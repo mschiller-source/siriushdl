@@ -4,7 +4,7 @@ from vunit import VUnit
 vu = VUnit.from_argv(compile_builtins=False)
 
 vu.add_vhdl_builtins() 
-
+vu.add_random()
 # Create library 'lib'
 cgc = vu.add_library("cern_general_cores")
 
