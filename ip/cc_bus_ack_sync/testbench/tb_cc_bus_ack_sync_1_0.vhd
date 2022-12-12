@@ -110,7 +110,7 @@ uut : entity work.cc_bus_ack_sync_1_0
   begin
     check_data  := x"FFFF0000";
     while num_tests_passed <= c_num_tests_to_run loop
-      
+      report "Checking test #" & integer'image(num_tests_passed) severity note;
       wait until clkA'event and clkA='0' and dataout_valid='1';
       check_equal(dataout,check_data,result("Failed Data"));
       check_data(31 downto 16) := check_data(31 downto 16) - 1;
