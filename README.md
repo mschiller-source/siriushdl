@@ -1,5 +1,5 @@
 # SiriusHDL
-SiriusHDL is a shared  VHDL library for sharing code between Radio Telescope design teams and other interested parties.  The library is intended to contain basic building
+SiriusHDL is a sharedVHDL library for sharing code between Radio Telescope design teams and other interested parties.  The library is intended to contain basic building
 blocks required to build high speed Signal Processing designs in Xilinx and Intel FPGA products.  It was originally developed as the base block set for the ngVLA Digital Back End 
 Processor as documented at [ngVLA Project](https://ngvla.nrao.edu)
 
@@ -33,12 +33,8 @@ Files will be organized into the following directory structure
 1. pkg_sirius_def.vhd  
    - Contains type definitions used Library-wide
    - (note this file will not be versioned in the filename)
-2. pkg_sirius_func.vhd
-   - Contains Functions used library-wide
-3. cc_toggle_sync_1_0
-   - Clock Crossing Toggle Sync Register
-4. cc_ack_sync_1_0
-   - Clock Crossing Ack-Based Synchronizer
+4. cc_pulse_sync_1_0
+   - Clock Crossing Ack-Based Pulse Synchronizer
 5. cc_bus_ack_sync_1_0
    - Clock Crossing Ack-based Synchronizer for bus-data with a valid signal
 6. dual_port_memory
