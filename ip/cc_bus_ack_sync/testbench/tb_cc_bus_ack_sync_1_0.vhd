@@ -108,14 +108,16 @@ uut : entity work.cc_bus_ack_sync_1_0
     variable check_data           : unsigned(31 downto 0);
     variable num_tests_passed     : integer := 0;
   begin
+    check_data  := x"FFFF0000";
     while num_tests_passed <= c_num_tests_to_run loop
-      check_data  := x"FFFF0000";
+      
       wait until clkA'event and clkA='0' and dataout_valid='1';
       check_equal(dataout,check_data,result("Failed Data"));
       check_data(31 downto 16) := check_data(31 downto 16) - 1;
       check_data(15 downto 00) := check_data(15 downto 00) + 1;
       num_tests_passed := num_tests_passed + 1;
       tests_complete <= num_tests_passed;
+      wait until clkA'event and clkA='1';
     end loop;
     wait;    
   end process checker_proc;
