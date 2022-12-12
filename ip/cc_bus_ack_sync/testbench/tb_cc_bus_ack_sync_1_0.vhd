@@ -106,14 +106,18 @@ uut : entity work.cc_bus_ack_sync_1_0
 
   checker_proc : process
     variable check_data           : unsigned(31 downto 0);
+    variable data_to_check        : unsigned(31 downto 0);
     variable num_tests_passed     : integer := 0;
   begin
     check_data  := x"FFFF0000";
     wait until clkA'event and clkA='1' and reset_clkA='0';
     while num_tests_passed <= c_num_tests_to_run loop
       report "Checking test #" & integer'image(num_tests_passed) severity note;
+      
       wait until clkA'event and clkA='0' and dataout_valid='1';
-      check_equal(dataout,check_data,result("Failed Data"));
+      data_to_check := dataout;
+      report "Data = 0x" & to_hstring(data_to_check) & " Expecting 0x" & to_hstring(check_data) severity note;
+      check_equal(data_to_check,check_data,result("Data"));
       num_tests_passed := num_tests_passed + 1;
       tests_complete <= num_tests_passed;
       wait until clkA'event and clkA='1';
