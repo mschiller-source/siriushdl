@@ -114,13 +114,13 @@ uut : entity work.cc_bus_ack_sync_1_0
     while num_tests_passed <= c_num_tests_to_run loop
       report "Checking test #" & integer'image(num_tests_passed) severity note;
       
-      wait until clkA'event and clkA='0' and dataout_valid='1';
+      wait until clkB'event and clkB='0' and dataout_valid='1';
       data_to_check := dataout;
       report "Data = 0x" & to_hstring(data_to_check) & " Expecting 0x" & to_hstring(check_data) severity note;
       check_equal(data_to_check,check_data,result("Data"));
       num_tests_passed := num_tests_passed + 1;
       tests_complete <= num_tests_passed;
-      wait until clkA'event and clkA='1';
+      wait until clkB'event and clkB='1';
       check_data(31 downto 16) := check_data(31 downto 16) - 1;
       check_data(15 downto 00) := check_data(15 downto 00) + 1;
     end loop;
