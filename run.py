@@ -17,7 +17,15 @@ shdl.add_source_files("./ip/pkg_siriushdl/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/cc_pulse_sync/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/cc_bus_ack_sync/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/cc_bus_ack_sync/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/dual_port_memory/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/dual_port_memory/testbench/*.vhd",allow_empty=True);
 
 # Run vunit function
-vu.add_compile_option("ghdl.a_flags",["-frelaxed"])
+shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
+shdl.set_sim_option("ghdl.elab_flags",["-frelaxed","-Wshared"])
+#shdl.set_sim_option("ghdl.sim_flags",["-frelaxed","-Wshared"])
+cgc.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared","-Whide"])
+#cgc.set_sim_option("ghdl.elab_flags",["-frelaxed","-Wshared"])
+#cgc.set_sim_option("ghdl.sim_flags",["-frelaxed","-Wshared"])
+
 vu.main()
