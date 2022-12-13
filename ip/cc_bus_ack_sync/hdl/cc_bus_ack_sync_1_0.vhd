@@ -33,6 +33,8 @@ signal send_valid_to_output_side  : std_logic;
 signal data_valid_p_clkB          : std_logic;
 signal data_captured_clkA         : std_logic;
 signal data_valid_delay           : std_logic_vector(g_delay_valid_clkb_cycles-1 downto 0);
+signal return_ack                 : std_logic;
+signal pulse_sync_ready_clkB      : std_logic;
 
 
 
@@ -55,8 +57,8 @@ B_to_A_pulseSyncInst : entity work.cc_pulse_sync_1_0
   port map(
     i_clkA                 => i_clkB,
     i_clkA_reset           => i_reset_clkB,
-    i_input_pulse_clkA     => data_valid_delay(data_valid_delay'length-1),
-    o_ready_for_pulse_clkA => open,
+    i_input_pulse_clkA     => return_ack,
+    o_ready_for_pulse_clkA => pulse_sync_ready_clkB,
     o_pulse_ack_clkA       => open,
     i_clkB                 => i_clkA,
     i_clkB_reset           => i_reset_clkA,
@@ -99,9 +101,19 @@ begin
 end process data_input_proc;
     
 data_output_proc : process (i_clkB)
+variable delay_ack : std_logic := '0';
 begin
   if rising_edge(i_clkB) then
     data_valid_delay <= data_valid_delay(data_valid_delay'length-2 downto 0) & data_valid_p_clkB;
+
+    return_ack      <= '0';
+    if delay_ack='1' and pulse_sync_ready_clkB='1' then
+        return_ack  <= '1';
+        delay_ack   := '0';
+    end if;
+    if data_valid_delay(data_valid_delay'length-1)='1' then
+        delay_ack := '1';
+    end if;
     if data_valid_delay(data_valid_delay'length-1)='1' then
       o_data      <= latched_data_clkB;
     end if;

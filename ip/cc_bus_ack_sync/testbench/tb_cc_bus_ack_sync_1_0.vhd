@@ -2,7 +2,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-library vunit_lib;
+library vunit_lib; 
 context vunit_lib.vunit_context;
 
 library osvvm;
@@ -20,7 +20,7 @@ signal clkB                 : std_logic := '0';
 signal reset_clkA           : std_logic := '0';
 signal datain               : unsigned(31 downto 0);
 signal datain_valid         : std_logic := '0';
-constant c_num_tests_to_run : integer := 200;
+constant c_num_tests_to_run : integer := 200000;
 signal data_ready           : std_logic;
 signal dataout              : unsigned(31 downto 0);
 signal dataout_valid        : std_logic;
@@ -110,7 +110,7 @@ uut : entity work.cc_bus_ack_sync_1_0
     variable num_tests_passed     : integer := 0;
   begin
     check_data  := x"FFFF0000";
-    wait until clkA'event and clkA='1' and reset_clkA='0';
+    wait until clkB'event and clkB='1' and reset_clkA='0';
     while num_tests_passed <= c_num_tests_to_run loop
       report "Checking test #" & integer'image(num_tests_passed) severity note;
       
