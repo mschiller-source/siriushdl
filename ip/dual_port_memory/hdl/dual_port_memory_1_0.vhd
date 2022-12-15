@@ -4,6 +4,8 @@ use ieee.numeric_std.all;
 
 library cern_general_cores;
 use cern_general_cores.genram_pkg.all;
+library siriushdl;
+use siriushdl.pkg_sirius_def.all;
 
 entity dual_port_memory_1_0 is
   generic (
@@ -30,7 +32,7 @@ entity dual_port_memory_1_0 is
     i_resetA                    : in std_logic := '0';      -- synchronous reset, active high
     i_byte_write_enable_clkA    : in  std_logic_vector((g_data_width+7)/8-1 downto 0);
     i_write_enable_clkA         : in  std_logic;
-    i_address_clkA              : in  unsigned(f_log2_size(g_size)-1 downto 0);
+    i_address_clkA              : in  unsigned(f_log2_ceil(g_size)-1 downto 0);
     i_wr_data_clkA              : in  std_logic_vector(g_data_width-1 downto 0);
     o_rd_data_clkA              : out std_logic_vector(g_data_width-1 downto 0);
     -- Port B
@@ -39,7 +41,7 @@ entity dual_port_memory_1_0 is
     i_resetB                    : in  std_logic := '0';      -- synchronous reset, active high
     i_byte_write_enable_clkB    : in  std_logic_vector((g_data_width+7)/8-1 downto 0);
     i_write_enable_clkB         : in  std_logic;
-    i_address_clkB              : in  unsigned(f_log2_size(g_size)-1 downto 0);
+    i_address_clkB              : in  unsigned(f_log2_ceil(g_size)-1 downto 0);
     i_wr_data_clkB              : in  std_logic_vector(g_data_width-1 downto 0);
     o_rd_data_clkB              : out std_logic_vector(g_data_width-1 downto 0)
     );
@@ -48,21 +50,21 @@ end entity dual_port_memory_1_0;
 architecture dual_port_memory_1_0_arch of dual_port_memory_1_0 is
   signal sel_byte_write_enable_clkB : std_logic_vector((g_data_width+7)/8-1 downto 0);
   signal sel_write_enable_clkB      : std_logic;
-  signal sel_address_clkB           : std_logic_vector(f_log2_size(g_size)-1 downto 0);
+  signal sel_address_clkB           : std_logic_vector(f_log2_ceil(g_size)-1 downto 0);
   signal sel_wr_data_clkB           : std_logic_vector(g_data_width-1 downto 0);
   signal rd_data_clkB               : std_logic_vector(g_data_width-1 downto 0);
   signal reg_wr_dataB               : std_logic_vector(g_data_width-1 downto 0);
-  signal reg_addressB               : std_logic_vector(f_log2_size(g_size)-1 downto 0);
+  signal reg_addressB               : std_logic_vector(f_log2_ceil(g_size)-1 downto 0);
   signal reg_rd_data_clkB           : std_logic_vector(g_data_width-1 downto 0);
   signal reg_ben_clkB               : std_logic_vector((g_data_width+7)/8-1 downto 0);
   signal reg_wen_clkB               : std_logic;
   signal sel_byte_write_enable_clkA : std_logic_vector((g_data_width+7)/8-1 downto 0);
   signal sel_write_enable_clkA      : std_logic;
-  signal sel_address_clkA           : std_logic_vector(f_log2_size(g_size)-1 downto 0);
+  signal sel_address_clkA           : std_logic_vector(f_log2_ceil(g_size)-1 downto 0);
   signal sel_wr_data_clkA           : std_logic_vector(g_data_width-1 downto 0);
   signal rd_data_clkA               : std_logic_vector(g_data_width-1 downto 0);
   signal reg_wr_dataA               : std_logic_vector(g_data_width-1 downto 0);
-  signal reg_addressA               : std_logic_vector(f_log2_size(g_size)-1 downto 0);
+  signal reg_addressA               : std_logic_vector(f_log2_ceil(g_size)-1 downto 0);
   signal reg_rd_data_clkA           : std_logic_vector(g_data_width-1 downto 0);
   signal reg_ben_clkA               : std_logic_vector((g_data_width+7)/8-1 downto 0);
   signal reg_wen_clkA               : std_logic;

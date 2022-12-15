@@ -57,7 +57,7 @@ entity generic_dpram is
 
     -- Port A
     clka_i : in  std_logic;
-    bwea_i : in  std_logic_vector((g_data_width+7)/8-1 downto 0);
+    bwea_i : in  std_logic_vector((g_data_width+7)/8-1 downto 0) := (others => '1');
     wea_i  : in  std_logic;
     aa_i   : in  std_logic_vector(f_log2_size(g_size)-1 downto 0);
     da_i   : in  std_logic_vector(g_data_width-1 downto 0);
@@ -65,10 +65,10 @@ entity generic_dpram is
     -- Port B
 
     clkb_i : in  std_logic;
-    bweb_i : in  std_logic_vector((g_data_width+7)/8-1 downto 0);
-    web_i  : in  std_logic;
-    ab_i   : in  std_logic_vector(f_log2_size(g_size)-1 downto 0);
-    db_i   : in  std_logic_vector(g_data_width-1 downto 0);
+    bweb_i : in  std_logic_vector((g_data_width+7)/8-1 downto 0)  := (others => '1');
+    web_i  : in  std_logic                                        := '0';
+    ab_i   : in  std_logic_vector(f_log2_size(g_size)-1 downto 0) := (others => '0');
+    db_i   : in  std_logic_vector(g_data_width-1 downto 0)        := (others => '0');
     qb_o   : out std_logic_vector(g_data_width-1 downto 0)
     );
 
