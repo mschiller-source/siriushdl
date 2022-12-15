@@ -21,6 +21,8 @@ shdl.add_source_files("./ip/dual_port_memory/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/dual_port_memory/testbench/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/fifo_sync/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/fifo_sync/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/fifo_async/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/fifo_async/testbench/*.vhd",allow_empty=True);
 
 # Run vunit function
 shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])

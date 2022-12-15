@@ -127,6 +127,11 @@ begin
     else
       o_count       <= to_unsigned(g_size,o_count'length);
     end if;
+    if i_reset='1' then
+      wren          <= '0';
+      rden          <= '0';
+      o_rddata_valid<= '0';
+    end if;
   end if;
 end process sfifo_helper_proc;
 
