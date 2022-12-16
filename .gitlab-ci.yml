@@ -1,4 +1,4 @@
-image: nrao:gitlabvunit
+image: gitlabvunit
 
 stages:          # List of stages for jobs, and their order of execution
   - test
