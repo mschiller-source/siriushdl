@@ -1,5 +1,4 @@
-
-image: ghdl/vunit:llvm-master
+image: nrao:gitlabvunit
 
 stages:          # List of stages for jobs, and their order of execution
   - test
