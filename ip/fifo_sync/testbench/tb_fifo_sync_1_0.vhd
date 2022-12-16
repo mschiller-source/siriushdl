@@ -163,7 +163,7 @@ begin
         check(almost_empty='1',"FIFO Should be almost empty");
         check(fifo_full='0', "fifo should not be full");
         check(almost_full='0',"fifo should not be almost full");
-        check(reads_recvd=256,"Incorrect number of reads received");
+        check(reads_recvd=100,"Incorrect number of reads received");
 
       elsif run("underflow check") then
         fifo_underflow_expected <= '1';
