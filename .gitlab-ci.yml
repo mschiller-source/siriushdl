@@ -9,6 +9,6 @@ unit-test-job:   # This job runs in the test stage.
   script:
     - echo Attempting to start Vunit Tests
     - cd /builds/mschille/siriushdl/
-    - echo Startin Vunit in python3
-    - /usr/bin/python3/python3 run.py
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py
 
