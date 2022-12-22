@@ -33,34 +33,34 @@ Files will be organized into the following directory structure
 1. pkg_sirius_def.vhd  
    - Contains type definitions used Library-wide
    - (note this file will not be versioned in the filename)
-4. cc_pulse_sync_1_0
+2. cc_pulse_sync_1_0
    - Clock Crossing Ack-Based Pulse Synchronizer
-5. cc_bus_ack_sync_1_0
+3. cc_bus_ack_sync_1_0
    - Clock Crossing Ack-based Synchronizer for bus-data with a valid signal
-6. dual_port_memory
+4. dual_port_memory
    - Dual port, dual clock Memory
-7. fifo_sync_1_0
+5. fifo_sync_1_0
    - Synchronous (one clock) FIFO
-8. fifo_async_1_0
+6. fifo_async_1_0
    - Asynchronous (dual clock) FIFO
-9. math_complex_mult_1_0
+7. math_complex_mult_1_0
    - Complex Multiplier
    - Will support seperate I/Q inputs or time-multiplexed I/Q inputs
-10. math_round_sat_1_0
+8. math_round_sat_1_0
    - Implements Round Nearest Even rounding + Saturation
    - Provides error output when saturating
-11. axi_lite_interconnect_1_0
+9. axi_lite_interconnect_1_0
    - Provides AXI Memory Map Interconnect and address decoding
-12. parallel_fir_1_0
+10. parallel_fir_1_0
    - FIR Filter designed to operates on data sampled at an Integer multiple of the clock rate
    - Features AXI bus reprogrammable Coefficients
    - Generic controlled Data width, and number of DSP elements
    - Can Accept either real or complex data.  Complex data is time-multiplexed and will be treated as two real-streams.
-13. parellel_fft_1_0
+11. parellel_fft_1_0
    - Implements a Radix2 FFT using parallel processing
    - Accepts FFTSize inputs (with time-multiplexed I/Q data) and provides FFTsize outputs (with time-multiplexed I/Q data)
    - Note: Not suitable for large FFTsizes
-14. parallel_lookup_nco_1_0
+12. parallel_lookup_nco_1_0
 
    
 
