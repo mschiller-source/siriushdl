@@ -165,13 +165,13 @@ begin
   
   main : process
     variable rnd : RandomPType;
-    variable test_delay : unsigned(7 downto 0);
-    variable num_tests : integer;
+    --variable test_delay : unsigned(7 downto 0);
+    --variable num_tests : integer;
   begin
     
     test_runner_setup(runner, runner_cfg);
     rnd.InitSeed(rnd'instance_name);
-    num_tests         := 0;
+    --num_tests         := 0;
     test_done         <= '0';
     checkerA_command  <= 0;
     checkerB_command  <= 0;
