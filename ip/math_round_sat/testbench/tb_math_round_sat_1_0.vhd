@@ -90,7 +90,7 @@ begin
           for idx in 0 to 22 loop
             -- generate -2:75:0.25:2.75
             
-            ffloat            := idx*0.25 - 2.75;
+            ffloat            := real(idx)*0.25 - 2.75;
             input_data_fixed  := to_sfixed(ffloat,input_data_fixed);
             in_data           <= signed(to_slv(input_data_fixed)); --take a binary representation of the signed value as input data;
             in_data_valid     <= '1';
