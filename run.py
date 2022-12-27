@@ -24,6 +24,10 @@ shdl.add_source_files("./ip/fifo_sync/testbench/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/fifo_async/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/fifo_async/testbench/*.vhd",allow_empty=True);
 
+shdl.add_source_files("./ip/math_round_sat/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/math_round_sat/testbench/*.vhd",allow_empty=True);
+
+
 # Run vunit function
 shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
 shdl.set_sim_option("ghdl.elab_flags",["-frelaxed","-Wshared"])

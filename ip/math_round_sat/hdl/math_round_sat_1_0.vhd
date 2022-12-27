@@ -143,7 +143,7 @@ elsif c_bits_to_round<0 generate
     end process noroundb_proc;
   end block no_round_block;
 else generate
-  -- We get here because there is no bits to round g_input_frac_width = g_output_frac_width  this is probably a case of the block being used for saturation only.library cern_general_cores;
+  -- We get here because there is no bits to round g_input_frac_width = g_output_frac_width  this is probably a case of the block being used for saturation only.
   -- But because that's the case we don't want to use the code above that assumes that g_input_fract_Width>0 or that c_bits_to_round is negative
   -- But because the fract width must be the same if we got here, we can just pass the pre_round data into rounded data.
   noround_proc : process (i_clk)
@@ -192,7 +192,7 @@ begin
         o_data                    <= rounded_data(o_data'length-1 downto 0);
       end if;
     elsif o_data'length >= rounded_data'length then
-      -- If the data is bigger we just flat need to resize too add integer bits (the fraction should already be fixed up above)
+      -- If the data is bigger we just flat need to resize to add integer bits (the fraction should already be fixed up above)
       o_data                      <= resize(rounded_data,o_data'length);
     end if; 
   end if;   
