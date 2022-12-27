@@ -16,7 +16,7 @@
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
-library cern_general_cores;
+--library cern_general_cores;
 library siriushdl;
 
 entity math_round_sat_1_0 is
