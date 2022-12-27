@@ -1,5 +1,6 @@
 from vunit import VUnit
 
+
 # Create VUnit instance by parsing command line arguments
 vu = VUnit.from_argv(compile_builtins=False)
 
@@ -26,7 +27,10 @@ shdl.add_source_files("./ip/fifo_async/testbench/*.vhd",allow_empty=True);
 
 shdl.add_source_files("./ip/math_round_sat/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/math_round_sat/testbench/*.vhd",allow_empty=True);
-
+#import_module("./ip/math_round_sat/testbench/tb_math_round_sat_1_0_setup.py")
+#math_round_sat.setup(shdl)
+from ip.math_round_sat.testbench import tb_math_round_sat_1_0_setup
+tb_math_round_sat_1_0_setup(shdl)
 
 # Run vunit function
 shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
@@ -35,5 +39,9 @@ shdl.set_sim_option("ghdl.elab_flags",["-frelaxed","-Wshared"])
 cgc.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared","-Whide"])
 #cgc.set_sim_option("ghdl.elab_flags",["-frelaxed","-Wshared"])
 #cgc.set_sim_option("ghdl.sim_flags",["-frelaxed","-Wshared"])
+
+# Don't optimize in GUI mode
+shdl.set_sim_option("modelsim.vsim_flags.gui",["-voptargs=+acc"])
+
 
 vu.main()

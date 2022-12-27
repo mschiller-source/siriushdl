@@ -5,3 +5,4 @@
 .project
 .settings/
 vunit_out/
+__pycache__
