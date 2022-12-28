@@ -58,7 +58,7 @@ begin
     pulse_o <= not data_i and dff;
   end generate gen_neg_pulse;
 
-  gen_async_rst : if g_ASYNC_RST = TRUE generate
+  gen_async_rst : if g_ASYNC_RST = TRUE generate -- @suppress "Redundant boolean equality check with true"
 
     sync_posedge : if g_CLOCK_EDGE = "positive" generate
       process (clk_i, rst_n_i)

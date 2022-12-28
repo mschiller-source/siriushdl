@@ -26,10 +26,10 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-library std;
+library std; -- @suppress "Superfluous library clause: access to library 'std' is implicit"
 use std.textio.all;
 
-library work;
+library work; -- @suppress "Superfluous library clause: access to library 'work' is implicit"
 use work.genram_pkg.all;
 
 package memory_loader_pkg is
@@ -130,7 +130,7 @@ package body memory_loader_pkg is
       end if;
       tmp_sv := to_stdlogicvector(tmp_bv);
       for J in 0 to mem_width-1 loop
-        mem(i, j) := tmp_sv(j);
+        mem(I, J) := tmp_sv(J);
       end loop;
     end loop;
 

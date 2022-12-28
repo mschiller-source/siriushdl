@@ -34,7 +34,7 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use std.textio.all;
 
-library work;
+library work; -- @suppress "Superfluous library clause: access to library 'work' is implicit"
 use work.genram_pkg.all;
 use work.memory_loader_pkg.all;
 
@@ -51,7 +51,7 @@ entity generic_dpram_sameclock is
     );
 
   port (
-    rst_n_i : in std_logic := '1';      -- synchronous reset, active LO
+    rst_n_i : in std_logic := '1';      -- synchronous reset, active LO -- @suppress "Unused port: rst_n_i is not used in cern_general_cores.generic_dpram_sameclock(syn)"
 
     -- Port A
     clk_i : in std_logic;
@@ -84,9 +84,9 @@ architecture syn of generic_dpram_sameclock is
   impure function f_file_to_ramtype return t_ram_type is
     variable tmp    : t_ram_type;
     variable n, pos : integer;
-    variable mem32  : t_ram32_type(0 to g_size-1);
-    variable mem16  : t_ram16_type(0 to g_size-1);
-    variable mem8   : t_ram8_type(0 to g_size-1);
+    variable mem32  : t_ram32_type(0 to g_size-1); -- @suppress "Unused declaration"
+    variable mem16  : t_ram16_type(0 to g_size-1); -- @suppress "Unused declaration"
+    variable mem8   : t_ram8_type(0 to g_size-1); -- @suppress "Unused declaration"
     variable arr    : t_meminit_array(0 to g_size-1, g_data_width-1 downto 0);
   begin
     -- If no file was given, there is nothing to convert, just return
@@ -135,7 +135,7 @@ begin
   s_we_a <= bwea_i and wea_rep;
   s_we_b <= bweb_i and web_rep;
 
-  gen_with_byte_enable_readfirst : if(g_with_byte_enable = true and (g_addr_conflict_resolution = "read_first" or
+  gen_with_byte_enable_readfirst : if(g_with_byte_enable = true and (g_addr_conflict_resolution = "read_first" or -- @suppress "Redundant boolean equality check with true"
                                                                      g_addr_conflict_resolution = "dont_care")) generate
 
     Port_A: process (clk_i)
@@ -270,7 +270,7 @@ begin
     
   end generate gen_without_byte_enable_nochange;
 
-   gen_with_byte_enable_writefirst : if(g_with_byte_enable = true and (g_addr_conflict_resolution = "write_first")) generate
+   gen_with_byte_enable_writefirst : if(g_with_byte_enable = true and (g_addr_conflict_resolution = "write_first")) generate -- @suppress "Redundant boolean equality check with true"
 
     Port_A: process (clk_i)
     begin

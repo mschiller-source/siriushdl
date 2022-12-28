@@ -45,8 +45,8 @@ entity inferred_sync_fifo is
     g_show_ahead_legacy_mode : boolean := true;
 
     -- Read-side flag selection
-    g_with_empty        : boolean := true;   -- with empty flag
-    g_with_full         : boolean := true;   -- with full flag
+    g_with_empty        : boolean := true;   -- with empty flag -- @suppress "Unused generic: g_with_empty is not used in cern_general_cores.inferred_sync_fifo(syn)"
+    g_with_full         : boolean := true;   -- with full flag -- @suppress "Unused generic: g_with_full is not used in cern_general_cores.inferred_sync_fifo(syn)"
     g_with_almost_empty : boolean := false;
     g_with_almost_full  : boolean := false;
     g_with_count        : boolean := false;  -- with words counter
@@ -100,13 +100,13 @@ begin  -- syn
   rd_int <= rd_i and not empty;
 
   U_FIFO_Ram : generic_dpram
-    generic map (
+    generic map ( -- @suppress "Generic map uses default values. Missing optional actuals: g_init_file, g_fail_if_file_not_found"
       g_data_width               => g_data_width,
       g_size                     => g_size,
       g_with_byte_enable         => false,
       g_addr_conflict_resolution => "dont_care",
       g_dual_clock               => false)
-    port map (
+    port map ( -- @suppress "Port map uses default values. Missing optional actuals: bwea_i, qa_o, bweb_i, web_i, db_i"
       rst_n_i => rst_n_i,
       clka_i  => clk_i,
       wea_i   => we_int,
@@ -147,8 +147,8 @@ begin  -- syn
     end if;
   end process;
 
-  gen_comb_flags_showahead_legacy : if g_show_ahead = true and
-                                      g_show_ahead_legacy_mode = true generate
+  gen_comb_flags_showahead_legacy : if g_show_ahead = true and -- @suppress "Redundant boolean equality check with true"
+                                      g_show_ahead_legacy_mode = true generate -- @suppress "Redundant boolean equality check with true"
 
     process(clk_i)
     begin
@@ -164,7 +164,7 @@ begin  -- syn
 
   end generate gen_comb_flags_showahead_legacy;
 
-  gen_comb_flags_showahead : if g_show_ahead = true and
+  gen_comb_flags_showahead : if g_show_ahead = true and -- @suppress "Redundant boolean equality check with true"
                                g_show_ahead_legacy_mode = false generate
 
     process(clk_i)
@@ -210,7 +210,7 @@ begin  -- syn
     end process;
   end generate gen_comb_flags;
 
-  gen_registered_flags : if(g_register_flag_outputs = true and g_show_ahead = false) generate
+  gen_registered_flags : if(g_register_flag_outputs = true and g_show_ahead = false) generate -- @suppress "Redundant boolean equality check with true"
     p_reg_flags : process(clk_i)
     begin
       if rising_edge(clk_i) then

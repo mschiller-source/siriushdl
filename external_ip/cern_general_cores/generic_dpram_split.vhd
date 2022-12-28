@@ -52,7 +52,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-library work;
+library work; -- @suppress "Superfluous library clause: access to library 'work' is implicit"
 use work.genram_pkg.all;
 use work.memory_loader_pkg.all;
 
@@ -63,7 +63,7 @@ entity generic_dpram_split is
     g_init_file                : string  := "";
     g_fail_if_file_not_found   : boolean := true);
   port (
-    rst_n_i : in std_logic := '1';
+    rst_n_i : in std_logic := '1'; -- @suppress "Unused port: rst_n_i is not used in cern_general_cores.generic_dpram_split(syn)"
     clk_i   : in std_logic;
 
     -- Port A
@@ -102,7 +102,7 @@ architecture syn of generic_dpram_split is
     return t_split_ram(mem8);
   end f_file_to_ramtype;
 
-  impure function f_file_contents return t_meminit_array is
+  impure function f_file_contents return t_meminit_array is -- @suppress "Unused declaration"
   begin
     return f_load_mem_from_file(g_init_file, g_size, c_data_width, g_fail_if_file_not_found);
   end f_file_contents;

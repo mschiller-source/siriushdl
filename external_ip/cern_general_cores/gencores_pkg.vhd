@@ -88,7 +88,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Pulse extender
   ------------------------------------------------------------------------------
-  component gc_extend_pulse
+  component gc_extend_pulse -- @suppress "Component declaration 'gc_extend_pulse' has none or multiple matching entity declarations"
     generic (
       g_width : natural);
     port (
@@ -98,7 +98,7 @@ package gencores_pkg is
       extended_o : out std_logic);
   end component;
 
-  component gc_dyn_extend_pulse is
+  component gc_dyn_extend_pulse is -- @suppress "Component declaration 'gc_dyn_extend_pulse' has none or multiple matching entity declarations"
     generic (
       g_len_width : natural := 10);
   port (
@@ -112,7 +112,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- CRC generator
   ------------------------------------------------------------------------------
-  component gc_crc_gen
+  component gc_crc_gen -- @suppress "Component declaration 'gc_crc_gen' has none or multiple matching entity declarations"
     generic (
       g_polynomial              : std_logic_vector       := x"04C11DB7";
       g_init_value              : std_logic_vector       := x"ffffffff";
@@ -137,7 +137,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Moving average
   ------------------------------------------------------------------------------
-  component gc_moving_average
+  component gc_moving_average -- @suppress "Component declaration 'gc_moving_average' has none or multiple matching entity declarations"
     generic (
       g_data_width : natural;
       g_avg_log2   : natural range 1 to 8);
@@ -152,7 +152,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Delay line
   ------------------------------------------------------------------------------
-  component gc_delay_line
+  component gc_delay_line -- @suppress "Component declaration 'gc_delay_line' has none or multiple matching entity declarations"
     generic (
       g_delay : integer;
       g_width : integer);
@@ -167,7 +167,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- PI controller
   ------------------------------------------------------------------------------
-  component gc_dual_pi_controller
+  component gc_dual_pi_controller -- @suppress "Component declaration 'gc_dual_pi_controller' has none or multiple matching entity declarations"
     generic (
       g_error_bits          : integer;
       g_dacval_bits         : integer;
@@ -196,7 +196,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Serial 16-bit DAC interface (SPI/QSPI/MICROWIRE compatible)
   ------------------------------------------------------------------------------
-  component gc_serial_dac
+  component gc_serial_dac -- @suppress "Component declaration 'gc_serial_dac' has none or multiple matching entity declarations"
     generic (
       g_num_data_bits  : integer;
       g_num_extra_bits : integer;
@@ -218,7 +218,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Comparator
   ------------------------------------------------------------------------------
-  component gc_comparator is
+  component gc_comparator is -- @suppress "Component declaration 'gc_comparator' has none or multiple matching entity declarations"
     generic (
       g_IN_WIDTH : natural := 32);
     port (
@@ -273,7 +273,7 @@ package gencores_pkg is
       pulse_o : out std_logic);
   end component gc_edge_detect;
 
-  component gc_negedge is
+  component gc_negedge is -- @suppress "Component declaration 'gc_negedge' has none or multiple matching entity declarations"
     generic (
       g_ASYNC_RST  : boolean := FALSE;
       g_CLOCK_EDGE : string  := "positive");
@@ -284,7 +284,7 @@ package gencores_pkg is
       pulse_o : out std_logic);
   end component gc_negedge;
 
-  component gc_posedge is
+  component gc_posedge is -- @suppress "Component declaration 'gc_posedge' has none or multiple matching entity declarations"
     generic (
       g_ASYNC_RST  : boolean := FALSE;
       g_CLOCK_EDGE : string  := "positive");
@@ -298,7 +298,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Pulse synchroniser
   ------------------------------------------------------------------------------
-  component gc_pulse_synchronizer
+  component gc_pulse_synchronizer -- @suppress "Component declaration 'gc_pulse_synchronizer' has none or multiple matching entity declarations"
     port (
       clk_in_i  : in  std_logic;
       clk_out_i : in  std_logic;
@@ -326,7 +326,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Word synchroniser
   ------------------------------------------------------------------------------
-  component gc_sync_word_wr is
+  component gc_sync_word_wr is -- @suppress "Component declaration 'gc_sync_word_wr' has none or multiple matching entity declarations"
     generic (
       g_AUTO_WR : boolean  := FALSE;
       g_WIDTH   : positive := 8);
@@ -346,7 +346,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Frequency meters
   ------------------------------------------------------------------------------
-  component gc_frequency_meter
+  component gc_frequency_meter -- @suppress "Component declaration 'gc_frequency_meter' has none or multiple matching entity declarations"
     generic (
       g_WITH_INTERNAL_TIMEBASE : boolean := TRUE;
       g_CLK_SYS_FREQ           : integer;
@@ -361,7 +361,7 @@ package gencores_pkg is
       freq_valid_o : out std_logic);
   end component;
 
-  component gc_multichannel_frequency_meter is
+  component gc_multichannel_frequency_meter is -- @suppress "Component declaration 'gc_multichannel_frequency_meter' has none or multiple matching entity declarations"
     generic (
       g_with_internal_timebase : boolean;
       g_clk_sys_freq           : integer;
@@ -380,7 +380,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Time-division multiplexer with round robin arbitration
   ------------------------------------------------------------------------------
-  component gc_arbitrated_mux
+  component gc_arbitrated_mux -- @suppress "Component declaration 'gc_arbitrated_mux' has none or multiple matching entity declarations"
     generic (
       g_num_inputs : integer;
       g_width      : integer);
@@ -398,7 +398,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Power-On reset generator
   ------------------------------------------------------------------------------
-  component gc_reset is
+  component gc_reset is -- @suppress "Component declaration 'gc_reset' has none or multiple matching entity declarations"
     generic(
       g_clocks    : natural := 1;
       g_logdelay  : natural := 10;
@@ -414,7 +414,7 @@ package gencores_pkg is
   -- Multiple clock domain reset generator and synchronizer with
   -- Asynchronous Assert and Syncrhonous Deassert (AASD)
   ------------------------------------------------------------------------------
-  component gc_reset_multi_aasd is
+  component gc_reset_multi_aasd is -- @suppress "Component declaration 'gc_reset_multi_aasd' has none or multiple matching entity declarations"
     generic (
       g_CLOCKS  : natural;
       g_RST_LEN : natural);
@@ -428,7 +428,7 @@ package gencores_pkg is
   -- Power-On reset generator of synchronous single reset from multiple
   -- asynchronous input reset signals
   ------------------------------------------------------------------------------
-  component gc_single_reset_gen is
+  component gc_single_reset_gen is -- @suppress "Component declaration 'gc_single_reset_gen' has none or multiple matching entity declarations"
     generic(
       g_out_reg_depth     : natural :=2;
       g_rst_in_num        : natural :=2);
@@ -443,7 +443,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Round robin arbiter
   ------------------------------------------------------------------------------
-  component gc_rr_arbiter
+  component gc_rr_arbiter -- @suppress "Component declaration 'gc_rr_arbiter' has none or multiple matching entity declarations"
     generic (
       g_size : integer);
     port (
@@ -457,7 +457,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Pack or unpack words
   ------------------------------------------------------------------------------
-  component gc_word_packer
+  component gc_word_packer -- @suppress "Component declaration 'gc_word_packer' has none or multiple matching entity declarations"
     generic (
       g_input_width  : integer;
       g_output_width : integer);
@@ -476,7 +476,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Adder
   ------------------------------------------------------------------------------
-  component gc_big_adder is
+  component gc_big_adder is -- @suppress "Component declaration 'gc_big_adder' has none or multiple matching entity declarations"
     generic(
       g_data_bits : natural := 64;
       g_parts     : natural := 4);
@@ -496,10 +496,10 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   constant c_i2cs_idle      : std_logic_vector(1 downto 0) := "00";
   constant c_i2cs_addr_good : std_logic_vector(1 downto 0) := "01";
-  constant c_i2cs_rd_done   : std_logic_vector(1 downto 0) := "10";
+  constant c_i2cs_rd_done   : std_logic_vector(1 downto 0) := "10"; -- @suppress "Component declaration 'gc_i2c_slave' has none or multiple matching entity declarations"
   constant c_i2cs_wr_done   : std_logic_vector(1 downto 0) := "11";
 
-  component gc_i2c_slave is
+  component gc_i2c_slave is -- @suppress "Component declaration 'gc_i2c_slave' has none or multiple matching entity declarations"
     generic
       (
         -- Length of glitch filter
@@ -559,7 +559,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Glitch filter
   ------------------------------------------------------------------------------
-  component gc_glitch_filt is
+  component gc_glitch_filt is -- @suppress "Component declaration 'gc_glitch_filt' has none or multiple matching entity declarations"
     generic
       (
         -- Length of glitch filter:
@@ -585,7 +585,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Dynamic glitch filter
   ------------------------------------------------------------------------------
-  component gc_dyn_glitch_filt is
+  component gc_dyn_glitch_filt is -- @suppress "Component declaration 'gc_dyn_glitch_filt' has none or multiple matching entity declarations"
     generic
       (
         -- Number of bit of the glitch filter length input
@@ -611,7 +611,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- FSM Watchdog Timer
   ------------------------------------------------------------------------------
-  component gc_fsm_watchdog is
+  component gc_fsm_watchdog is -- @suppress "Component declaration 'gc_fsm_watchdog' has none or multiple matching entity declarations"
     generic
       (
         -- Maximum value of watchdog timer in clk_i cycles
@@ -639,7 +639,7 @@ package gencores_pkg is
   constant c_led_red_green : std_logic_vector(1 downto 0) := "11";
   constant c_led_off       : std_logic_vector(1 downto 0) := "00";
 
-  component gc_bicolor_led_ctrl
+  component gc_bicolor_led_ctrl -- @suppress "Component declaration 'gc_bicolor_led_ctrl' has none or multiple matching entity declarations"
     generic(
       g_nb_column    : natural := 4;
       g_nb_line      : natural := 2;
@@ -668,7 +668,7 @@ package gencores_pkg is
       q_o       : out std_logic_vector(g_width-1 downto 0));
   end component gc_sync_register;
 
-  component gc_async_signals_input_stage is
+  component gc_async_signals_input_stage is -- @suppress "Component declaration 'gc_async_signals_input_stage' has none or multiple matching entity declarations"
     generic (
       g_signal_num                 : integer;
       g_extended_pulse_width       : integer;
@@ -687,7 +687,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Priority encoder
   ------------------------------------------------------------------------------
-  component gc_prio_encoder is
+  component gc_prio_encoder is -- @suppress "Component declaration 'gc_prio_encoder' has none or multiple matching entity declarations"
   generic (
     g_width : integer);
   port (
@@ -698,7 +698,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Delay generator
   ------------------------------------------------------------------------------
-  component gc_delay_gen is
+  component gc_delay_gen is -- @suppress "Component declaration 'gc_delay_gen' has none or multiple matching entity declarations"
   generic(
     g_delay_cycles : in natural;
     g_data_width   : in natural);
@@ -715,7 +715,7 @@ package gencores_pkg is
 
   -- Deprecated! Kept only for backward compatibility.
   -- Please use gc_ds1282x_readout instead
-  component gc_ds182x_interface is
+  component gc_ds182x_interface is -- @suppress "Component declaration 'gc_ds182x_interface' has none or multiple matching entity declarations"
     generic (
       freq               : integer := 40;
       g_USE_INTERNAL_PPS : boolean := false);
@@ -730,7 +730,7 @@ package gencores_pkg is
       id_ok_o   : out   std_logic);
   end component gc_ds182x_interface;
 
-  component gc_ds182x_readout is
+  component gc_ds182x_readout is -- @suppress "Component declaration 'gc_ds182x_readout' has none or multiple matching entity declarations"
     generic (
       g_CLOCK_FREQ_KHZ   : integer := 40000;
       g_USE_INTERNAL_PPS : boolean := false);
@@ -745,7 +745,7 @@ package gencores_pkg is
       id_ok_o   : out   std_logic);
   end component gc_ds182x_readout;
 
-  component gc_dec_8b10b is
+  component gc_dec_8b10b is -- @suppress "Component declaration 'gc_dec_8b10b' has none or multiple matching entity declarations"
     port (
       clk_i       : in  std_logic;
       rst_n_i     : in  std_logic;
@@ -760,7 +760,7 @@ package gencores_pkg is
   -- SFP I2C Adapter
   ------------------------------------------------------------------------------
 
-  component gc_sfp_i2c_adapter is
+  component gc_sfp_i2c_adapter is -- @suppress "Component declaration 'gc_sfp_i2c_adapter' has none or multiple matching entity declarations"
     port (
       clk_i           : in  std_logic;
       rst_n_i         : in  std_logic;
@@ -774,7 +774,7 @@ package gencores_pkg is
   ------------------------------------------------------------------------------
   -- Asynchronous counter inc/dec pulses
   ------------------------------------------------------------------------------
-  component gc_async_counter_diff is
+  component gc_async_counter_diff is -- @suppress "Component declaration 'gc_async_counter_diff' has none or multiple matching entity declarations"
     generic (
       g_bits         : integer := 8;
       g_output_clock : string  := "inc");

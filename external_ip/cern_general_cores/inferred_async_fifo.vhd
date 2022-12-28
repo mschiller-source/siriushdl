@@ -40,17 +40,17 @@ entity inferred_async_fifo is
     g_show_ahead : boolean := FALSE;
 
     -- Read-side flag selection
-    g_with_rd_empty        : boolean := TRUE;   -- with empty flag
+    g_with_rd_empty        : boolean := TRUE;   -- with empty flag -- @suppress "Unused generic: g_with_rd_empty is not used in cern_general_cores.inferred_async_fifo(syn)"
     g_with_rd_full         : boolean := FALSE;  -- with full flag
-    g_with_rd_almost_empty : boolean := FALSE;
+    g_with_rd_almost_empty : boolean := FALSE; -- @suppress "Unused generic: g_with_rd_almost_empty is not used in cern_general_cores.inferred_async_fifo(syn)"
     g_with_rd_almost_full  : boolean := FALSE;
-    g_with_rd_count        : boolean := FALSE;  -- with words counter
+    g_with_rd_count        : boolean := FALSE;  -- with words counter -- @suppress "Unused generic: g_with_rd_count is not used in cern_general_cores.inferred_async_fifo(syn)"
 
     g_with_wr_empty        : boolean := FALSE;
-    g_with_wr_full         : boolean := TRUE;
+    g_with_wr_full         : boolean := TRUE; -- @suppress "Unused generic: g_with_wr_full is not used in cern_general_cores.inferred_async_fifo(syn)"
     g_with_wr_almost_empty : boolean := FALSE;
-    g_with_wr_almost_full  : boolean := FALSE;
-    g_with_wr_count        : boolean := FALSE;
+    g_with_wr_almost_full  : boolean := FALSE; -- @suppress "Unused generic: g_with_wr_almost_full is not used in cern_general_cores.inferred_async_fifo(syn)"
+    g_with_wr_count        : boolean := FALSE; -- @suppress "Unused generic: g_with_wr_count is not used in cern_general_cores.inferred_async_fifo(syn)"
 
     g_almost_empty_threshold : integer;  -- threshold for almost empty flag
     g_almost_full_threshold  : integer   -- threshold for almost full flag
@@ -229,22 +229,22 @@ begin  -- syn
     end if;
   end process p_gen_empty;
 
-  gen_with_wr_empty : if g_with_wr_empty = TRUE generate
+  gen_with_wr_empty : if g_with_wr_empty = TRUE generate -- @suppress "Redundant boolean equality check with true"
     U_Sync_Empty : gc_sync_ffs
       generic map (
-        g_sync_edge => "positive")
-      port map (
+        g_SYNC_EDGE => "positive")
+      port map ( -- @suppress "Port map uses default values. Missing optional actuals: npulse_o, ppulse_o"
         clk_i    => clk_wr_i,
         rst_n_i  => rst_n_i,
         data_i   => empty_int,
         synced_o => wr_empty_x);
   end generate gen_with_wr_empty;
 
-  gen_with_rd_full : if g_with_rd_full = TRUE generate
+  gen_with_rd_full : if g_with_rd_full = TRUE generate -- @suppress "Redundant boolean equality check with true"
     U_Sync_Full : gc_sync_ffs
       generic map (
-        g_sync_edge => "positive")
-      port map (
+        g_SYNC_EDGE => "positive")
+      port map ( -- @suppress "Port map uses default values. Missing optional actuals: npulse_o, ppulse_o"
         clk_i    => clk_rd_i,
         rst_n_i  => rst_n_i,
         data_i   => full_int,
@@ -294,11 +294,11 @@ begin  -- syn
     end if;
   end process p_reg_almost_full;
 
-  gen_with_rd_almost_full : if g_with_rd_almost_full = TRUE generate
+  gen_with_rd_almost_full : if g_with_rd_almost_full = TRUE generate -- @suppress "Redundant boolean equality check with true"
     U_Sync_AlmostFull : gc_sync_ffs
       generic map (
-        g_sync_edge => "positive")
-      port map (
+        g_SYNC_EDGE => "positive")
+      port map ( -- @suppress "Port map uses default values. Missing optional actuals: npulse_o, ppulse_o"
         clk_i    => clk_rd_i,
         rst_n_i  => rst_n_i,
         data_i   => almost_full_int,
@@ -322,11 +322,11 @@ begin  -- syn
     end if;
   end process p_reg_almost_empty;
 
-  gen_with_wr_almost_empty : if g_with_wr_almost_empty = TRUE generate
+  gen_with_wr_almost_empty : if g_with_wr_almost_empty = TRUE generate -- @suppress "Redundant boolean equality check with true"
     U_Sync_AlmostEmpty : gc_sync_ffs
       generic map (
-        g_sync_edge => "positive")
-      port map (
+        g_SYNC_EDGE => "positive")
+      port map ( -- @suppress "Port map uses default values. Missing optional actuals: npulse_o, ppulse_o"
         clk_i    => clk_wr_i,
         rst_n_i  => rst_n_i,
         data_i   => almost_empty_int,

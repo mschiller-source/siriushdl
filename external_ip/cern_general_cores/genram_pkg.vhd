@@ -26,7 +26,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-library work;
+library work; -- @suppress "Superfluous library clause: access to library 'work' is implicit"
 use work.gencores_pkg.all;
 
 package genram_pkg is
@@ -42,7 +42,7 @@ package genram_pkg is
   type t_ram32_type is array (integer range <>) of std_logic_vector(31 downto 0);
   
   -- Single-port synchronous RAM
-  component generic_spram
+  component generic_spram -- @suppress "Component declaration 'generic_spram' has none or multiple matching entity declarations"
     generic (
       g_data_width               : natural;
       g_size                     : natural;
@@ -59,7 +59,7 @@ package genram_pkg is
       q_o     : out std_logic_vector(g_data_width-1 downto 0));
   end component;
 
-  component generic_simple_dpram
+  component generic_simple_dpram -- @suppress "Component declaration 'generic_simple_dpram' has none or multiple matching entity declarations"
     generic (
       g_data_width               : natural;
       g_size                     : natural;
@@ -80,31 +80,33 @@ package genram_pkg is
   end component;
 
   component generic_dpram
-    generic (
-      g_data_width               : natural;
-      g_size                     : natural;
+    generic(
+      g_data_width               : natural := 32;
+      g_size                     : natural := 16384;
       g_with_byte_enable         : boolean := false;
-      g_addr_conflict_resolution : string  := "dont_care";
-      g_init_file                : string  := "none";
-      g_fail_if_file_not_found   : boolean := true;
-      g_dual_clock               : boolean := true);
-    port (
-      rst_n_i : in  std_logic := '1';
+      g_addr_conflict_resolution : string  := "read_first";
+      g_init_file                : string  := "";
+      g_dual_clock               : boolean := true;
+      g_fail_if_file_not_found   : boolean := true
+    );
+    port(
+      rst_n_i : in  std_logic                                        := '1';
       clka_i  : in  std_logic;
-      bwea_i  : in  std_logic_vector((g_data_width+7)/8-1 downto 0) := f_gen_dummy_vec('1', (g_data_width+7)/8);
-      wea_i   : in  std_logic := '0';
+      bwea_i  : in  std_logic_vector((g_data_width+7)/8-1 downto 0)  := (others => '1');
+      wea_i   : in  std_logic;
       aa_i    : in  std_logic_vector(f_log2_size(g_size)-1 downto 0);
-      da_i    : in  std_logic_vector(g_data_width-1 downto 0) := f_gen_dummy_vec('0', g_data_width);
+      da_i    : in  std_logic_vector(g_data_width-1 downto 0);
       qa_o    : out std_logic_vector(g_data_width-1 downto 0);
       clkb_i  : in  std_logic;
-      bweb_i  : in  std_logic_vector((g_data_width+7)/8-1 downto 0) := f_gen_dummy_vec('1', (g_data_width+7)/8);
-      web_i   : in  std_logic := '0';
-      ab_i    : in  std_logic_vector(f_log2_size(g_size)-1 downto 0);
-      db_i    : in  std_logic_vector(g_data_width-1 downto 0) := f_gen_dummy_vec('0', g_data_width);
-      qb_o    : out std_logic_vector(g_data_width-1 downto 0));
-  end component;
+      bweb_i  : in  std_logic_vector((g_data_width+7)/8-1 downto 0)  := (others => '1');
+      web_i   : in  std_logic                                        := '0';
+      ab_i    : in  std_logic_vector(f_log2_size(g_size)-1 downto 0) := (others => '0');
+      db_i    : in  std_logic_vector(g_data_width-1 downto 0)        := (others => '0');
+      qb_o    : out std_logic_vector(g_data_width-1 downto 0)
+    );
+  end component generic_dpram;
 
-  component generic_dpram_mixed
+  component generic_dpram_mixed -- @suppress "Component declaration 'generic_dpram_mixed' has none or multiple matching entity declarations"
     generic (
       g_data_a_width             : natural;
       g_data_b_width             : natural;
@@ -128,7 +130,7 @@ package genram_pkg is
       qb_o    : out std_logic_vector(g_data_b_width-1 downto 0));
   end component;
 
-  component generic_async_fifo_dual_rst is
+  component generic_async_fifo_dual_rst is -- @suppress "Component declaration 'generic_async_fifo_dual_rst' has none or multiple matching entity declarations"
     generic (
       g_data_width             : natural;
       g_size                   : natural;
@@ -166,7 +168,7 @@ package genram_pkg is
       rd_count_o        : out std_logic_vector(f_log2_size(g_size)-1 downto 0)); 
   end component generic_async_fifo_dual_rst;
 
-  component generic_async_fifo
+  component generic_async_fifo -- @suppress "Component declaration 'generic_async_fifo' has none or multiple matching entity declarations"
     generic (
       g_data_width             : natural;
       g_size                   : natural;
@@ -204,7 +206,7 @@ package genram_pkg is
   end component;
 
 
-  component generic_sync_fifo
+  component generic_sync_fifo -- @suppress "Component declaration 'generic_sync_fifo' has none or multiple matching entity declarations"
     generic (
       g_data_width             : natural;
       g_size                   : natural;
@@ -232,7 +234,7 @@ package genram_pkg is
       count_o        : out std_logic_vector(f_log2_size(g_size)-1 downto 0));
   end component;
 
-  component generic_shiftreg_fifo
+  component generic_shiftreg_fifo -- @suppress "Component declaration 'generic_shiftreg_fifo' has none or multiple matching entity declarations"
     generic (
       g_data_width : integer;
       g_size       : integer);
