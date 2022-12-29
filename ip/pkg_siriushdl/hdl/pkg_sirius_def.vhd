@@ -36,7 +36,7 @@ function f_log2_ceil(N : natural)                 return positive;
 -- Define some matrix types we will use to pass signal between files
 type unsigned_array is array(natural range <>)    of unsigned;
 type slv_array is array(natural range <>)         of std_logic_vector;
-type signed_array is array(natural range <>)      of unsigned;
+type signed_array is array(natural range <>)      of signed;
       
 end package pkg_sirius_def;
 

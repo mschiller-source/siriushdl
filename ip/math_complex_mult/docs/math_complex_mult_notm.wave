@@ -1,0 +1,12 @@
+{signal: [
+  {name: 'i_clk', wave: 'p........|......'},
+  {name: 'i_dataA_real', wave: 'x.345xxxxx|=xxxxx', data: ['AI1', 'AI2', 'AI3', 'AI4']},
+  {name: 'i_dataA_imag', wave: 'x.345xxxxx|=xxxxx', data: ['AQ1', 'AQ2', 'AQ3', 'AQ4']},
+  {name: 'i_dataB_real', wave: 'x.345xxxxx|=xxxxx', data: ['BI1', 'BI2', 'BI3', 'BI4']},
+  {name: 'i_dataB_imag', wave: 'x.345xxxxx|=xxxxx', data: ['BQ1', 'BQ2', 'BQ3', 'BQ5']},
+  {name: 'i_data_valid', wave: '0.1..0....|10....'},
+  {},
+  {name: 'o_data_real', wave: 'x.....345x|xxx=x.', data: ['OI1', 'OI2', 'OI3', 'OI4']},
+  {name: 'o_data_imag', wave: 'x.....345x|xxx=x.', data: ['OQ1', 'OQ2', 'OQ3', 'OQ4']},
+  {name: 'o_data_valid', wave: '0.....1..0|...10.'}
+]}

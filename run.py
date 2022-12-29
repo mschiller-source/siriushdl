@@ -25,12 +25,22 @@ shdl.add_source_files("./ip/fifo_sync/testbench/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/fifo_async/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/fifo_async/testbench/*.vhd",allow_empty=True);
 
+# Round Sat actually has a setup script
 shdl.add_source_files("./ip/math_round_sat/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/math_round_sat/testbench/*.vhd",allow_empty=True);
 #import_module("./ip/math_round_sat/testbench/tb_math_round_sat_1_0_setup.py")
 #math_round_sat.setup(shdl)
 from ip.math_round_sat.testbench import tb_math_round_sat_1_0_setup
 tb_math_round_sat_1_0_setup(shdl)
+
+# Complex mult
+shdl.add_source_files("./ip/math_complex_mult/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/math_complex_mult/testbench/*.vhd",allow_empty=True);
+
+# Dual time Multiplex CMult
+shdl.add_source_files("./ip/math_complex_mult_altiq_dual/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/math_complex_mult_altiq_dual/testbench/*.vhd",allow_empty=True);
+
 
 # Run vunit function
 shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
