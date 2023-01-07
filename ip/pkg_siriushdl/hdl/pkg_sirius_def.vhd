@@ -37,6 +37,11 @@ function f_log2_ceil(N : natural)                 return positive;
 type unsigned_array is array(natural range <>)    of unsigned;
 type slv_array is array(natural range <>)         of std_logic_vector;
 type signed_array is array(natural range <>)      of signed;
+type integer_array is array(natural range <>)     of integer;
+
+function maxintarray(N: integer_array)            return integer;
+function resize_signedarray(input: signed_array; output_width : integer) return signed_array;
+
       
 end package pkg_sirius_def;
 
@@ -52,6 +57,29 @@ package body pkg_sirius_def is
     temp := cern_general_cores.gencores_pkg.f_log2_ceil(N); 
     return temp;
   end;
+
+  
+  function maxintarray(N: integer_array) return integer is
+  variable cur_max : integer;
+  begin
+    cur_max := N(N'low);
+    for idx in N'low to N'high loop
+      cur_max := maximum(cur_max,N(idx));
+    end loop;
+    return cur_max;
+  end function maxintarray;
+
+  function resize_signedarray(input: signed_array; output_width : integer) return signed_array is
+  -- Processed each element of signed_array and resizes it to the requested output_width
+  -- Note this function does not attempt to fix saturation issues and will cause roll-over if used improperly!
+  variable output : signed_array(input'length-1 downto 0)(output_width-1 downto 0);
+  begin
+    for idx in 0 to input'length-1 loop
+      output(idx) := resize(input(idx),output_width);
+    end loop;
+    return output;
+  end function resize_signedarray;
+
 
   
 end package body pkg_sirius_def;

@@ -10,16 +10,16 @@ use siriushdl.pkg_sirius_def.all;
 entity dual_port_memory_1_0 is
   generic (
     -- standard parameters
-    g_data_width                : natural := 32;
-    g_size                      : natural := 16384;
-    g_reg_inputs_clka           : boolean := false;
-    g_reg_outputs_clka          : boolean := false;
-    g_reg_inputs_clkb           : boolean := false;
-    g_reg_outputs_clkb          : boolean := false;
+    g_data_width                : natural := 16;
+    g_size                      : natural := 256;
+    g_reg_inputs_clka           : boolean := true;
+    g_reg_outputs_clka          : boolean := true;
+    g_reg_inputs_clkb           : boolean := true;
+    g_reg_outputs_clkb          : boolean := true;
     
     g_with_byte_enable          : boolean := false;
     g_addr_conflict_resolution  : string  := "read_first";
-    g_init_file                 : string  := "";  -- appears to be a text file with bit-vectors 1 per line  eg 11011110101011011011111011101111 on the first line would load address 0 = 0xDEADBEEF
+    g_init_file                 : string  := "/tmp/test.txt";  -- appears to be a text file with bit-vectors 1 per line  eg 11011110101011011011111011101111 on the first line would load address 0 = 0xDEADBEEF
     g_dual_clock                : boolean := true;
     g_fail_if_file_not_found    : boolean := true
     );
@@ -35,7 +35,7 @@ entity dual_port_memory_1_0 is
     i_address_clkA              : in  unsigned(f_log2_ceil(g_size)-1 downto 0);
     i_wr_data_clkA              : in  std_logic_vector(g_data_width-1 downto 0);
     o_rd_data_clkA              : out std_logic_vector(g_data_width-1 downto 0);
-    -- Port B
+    -- Port B is Read only
 
     i_clkB                      : in  std_logic;
     i_resetB                    : in  std_logic := '0';      -- synchronous reset, active high
@@ -96,8 +96,9 @@ gc_ram_inst : entity cern_general_cores.generic_dpram
     db_i                        => sel_wr_data_clkB,
     qb_o                        => rd_data_clkB
   ) ;
-sel_byte_write_enable_clkB  <= reg_ben_clkB when g_reg_inputs_clkb else i_byte_write_enable_clkB;
-sel_write_enable_clkB       <= reg_wen_clkB when g_reg_inputs_clkb else i_write_enable_clkB;
+
+sel_byte_write_enable_clkB  <= (others => '0') when g_dual_clock else reg_ben_clkB when g_reg_inputs_clkb else i_byte_write_enable_clkB;
+sel_write_enable_clkB       <= '0' when g_dual_clock else reg_wen_clkB when g_reg_inputs_clkb else i_write_enable_clkB;
 sel_address_clkB            <= reg_addressB when g_reg_inputs_clkb else std_logic_vector(i_address_clkB);
 sel_wr_data_clkB            <= reg_wr_dataB when g_reg_inputs_clkb else i_wr_data_clkB;
 o_rd_data_clkB              <= reg_rd_data_clkB when g_reg_outputs_clkb else rd_data_clkB;
@@ -117,6 +118,9 @@ begin
     reg_rd_data_clkB  <= rd_data_clkB;
     reg_ben_clkB      <= i_byte_write_enable_clkB;
     reg_wen_clkB      <= i_write_enable_clkB;
+    if i_write_enable_clkB='1' and g_dual_clock then
+      report "Dual Clock True Dual Port not supported!" severity failure;
+    end if;
     if i_resetB='1' then
       reg_rd_data_clkB<= (others => '0');
     end if;

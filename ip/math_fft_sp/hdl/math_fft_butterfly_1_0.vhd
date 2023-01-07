@@ -43,7 +43,7 @@ entity math_fft_butterfly_1_0 is
   generic (
     g_is_xilinx               : boolean;  -- When true= a Xilinx (versal) is targeted, when false = an Intel AgileX is targeted
     g_data_width              : integer range 1 to 18;  -- Max Datawidth is 17 bits in DIF mode
-    g_twiddle_width           : integer range 1 to 19;  -- Twiddle factors are defined as S0.<g_twiddle_width-1>  Since they are all fractional bits the result will
+    g_twiddle_width           : integer range 1 to 19;  -- Twiddle factors are defined as S1.<g_twiddle_width-2>  Since they are nearly fractional bits the result will
                                                         -- typically be rounded off 
     g_altiq_format            : boolean := false;       -- when true, I/Q is time-multiplexed and Xa_real is processed as a seperate channel doing it's own FFT.
     g_do_rounding             : boolean;
@@ -94,7 +94,7 @@ signal yb_imag_preround     : signed (g_data_width+g_twiddle_width+1 downto 0);
 
 signal preround_pipe        : std_logic_vector(g_pipe_width+1 downto 0);
 signal postround_pipe       : std_logic_vector(g_pipe_width+1 downto 0);
-constant c_zero_fractional  : std_logic_vector(g_twiddle_width-2 downto 0) := (others => '0'); -- equivalent to the fractional bits introduced by twiddle factors.
+constant c_zero_fractional  : std_logic_vector(g_twiddle_width-3 downto 0) := (others => '0'); -- equivalent to the fractional bits introduced by twiddle factors.
 begin
 
 dif_butterflygen : if g_do_dif generate
@@ -177,7 +177,7 @@ begin
     cmult_normal_mode_inst : entity siriushdl.math_complex_mult_1_0
       generic map(
         g_is_xilinx    => g_is_xilinx,
-        g_inputA_width => g_twiddle_width, -- we only test size 18/17
+        g_inputA_width => g_twiddle_width, 
         g_inputB_width => g_data_width+1,
         g_pipe_width   => cmult_pipe_in'length
       )
@@ -200,7 +200,7 @@ begin
   -- indexing is hard so let's use a concrete example
   -- G_pipe_width = 4
   -- G_data_width = 17
-  -- G_twiddle_Width = 18 (17 fractional bits)
+  -- G_twiddle_Width = 18 (16 fractional bits)
   -- pipe is therefore in 3 downto 0
   -- sumI is in 21 downto 4 (1 bit larger due to adder then g_data_Width)
   -- SumQ is therefore 39 downto 22
@@ -256,7 +256,7 @@ begin
     cmult_normal_mode_inst : entity siriushdl.math_complex_mult_1_0
       generic map(
         g_is_xilinx    => g_is_xilinx,
-        g_inputA_width => g_twiddle_width, -- we only test size 18/17
+        g_inputA_width => g_twiddle_width, 
         g_inputB_width => g_data_width,
         g_pipe_width   => cmult_pipe_in'length
       )
@@ -276,7 +276,7 @@ begin
     o_iq_sequence_error <= '0';
     cmult_pipe_out(cmult_pipe_out'length-2) <= '0'; -- time mult flag is zero in this case.
   end generate altiq_cmult_gen;
-  -- Temp should have grown Sxx.<g_twiddle_width-1>
+  -- Temp should have grown Sxx.<g_twiddle_width-2>
   -- So we need to align the fractional bits for the final add to work properly.
   tempXA_real  <= resize(signed(cmult_pipe_out(g_pipe_width+g_data_width-1 downto g_pipe_width) & c_zero_fractional),tempXA_real'length);
   tempXA_imag  <= resize(signed(cmult_pipe_out(cmult_pipe_out'length-3 downto g_pipe_width+g_data_width) & c_zero_fractional),tempXA_imag'length);
@@ -297,8 +297,8 @@ end generate dit_butterflygen;
 
 ya_round_real_rs_inst : entity siriushdl.math_round_sat_1_0
   generic map(
-    g_input_int_width   => (ya_real_preround'length-1)-((g_twiddle_width-1) - g_bits_to_round_off),
-    g_input_frac_width  => ((g_twiddle_width-1) - g_bits_to_round_off), -- normally we want to round off the twiddle fractional width g_twiddle_width-1, but we might be doing scaling. so that'll change the number of assumed fractional bits.
+    g_input_int_width   => (ya_real_preround'length-1)-((g_twiddle_width-2) + g_bits_to_round_off),
+    g_input_frac_width  => ((g_twiddle_width-2) + g_bits_to_round_off), -- normally we want to round off the twiddle fractional width g_twiddle_width-2, but we might be doing scaling. so that'll change the number of assumed fractional bits.
     g_output_int_width  => g_output_width-1,
     g_output_frac_width => 0,
     g_do_saturate       => g_do_saturation,
@@ -320,8 +320,8 @@ o_imag_real_n <= postround_pipe(postround_pipe'length-2);
 
 ya_round_imag_rs_inst : entity siriushdl.math_round_sat_1_0
   generic map(
-    g_input_int_width   => (ya_imag_preround'length-1)-((g_twiddle_width-1) - g_bits_to_round_off),
-    g_input_frac_width  => ((g_twiddle_width-1) - g_bits_to_round_off), -- normally we want to round off the twiddle fractional width g_twiddle_width-1, but we might be doing scaling. so that'll change the number of assumed fractional bits.
+    g_input_int_width   => (ya_imag_preround'length-1)-((g_twiddle_width-2) + g_bits_to_round_off),
+    g_input_frac_width  => ((g_twiddle_width-2) + g_bits_to_round_off), -- normally we want to round off the twiddle fractional width g_twiddle_width-2, but we might be doing scaling. so that'll change the number of assumed fractional bits.
     g_output_int_width  => g_output_width-1,
     g_output_frac_width => 0,
     g_do_saturate       => g_do_saturation,
@@ -339,8 +339,8 @@ ya_round_imag_rs_inst : entity siriushdl.math_round_sat_1_0
 
 yb_round_real_rs_inst : entity siriushdl.math_round_sat_1_0
   generic map(
-    g_input_int_width   => (yb_real_preround'length-1)-((g_twiddle_width-1) - g_bits_to_round_off),
-    g_input_frac_width  => ((g_twiddle_width-1) - g_bits_to_round_off), -- normally we want to round off the twiddle fractional width g_twiddle_width-1, but we might be doing scaling. so that'll change the number of assumed fractional bits.
+    g_input_int_width   => (yb_real_preround'length-1)-((g_twiddle_width-2) + g_bits_to_round_off),
+    g_input_frac_width  => ((g_twiddle_width-2) + g_bits_to_round_off), -- normally we want to round off the twiddle fractional width g_twiddle_width-2, but we might be doing scaling. so that'll change the number of assumed fractional bits.
     g_output_int_width  => g_output_width-1,
     g_output_frac_width => 0,
     g_do_saturate       => g_do_saturation,
@@ -357,8 +357,8 @@ yb_round_real_rs_inst : entity siriushdl.math_round_sat_1_0
   );
 yb_round_imag_rs_inst : entity siriushdl.math_round_sat_1_0
   generic map(
-    g_input_int_width   => (yb_imag_preround'length-1)-((g_twiddle_width-1) - g_bits_to_round_off),
-    g_input_frac_width  => ((g_twiddle_width-1) - g_bits_to_round_off), -- normally we want to round off the twiddle fractional width g_twiddle_width-1, but we might be doing scaling. so that'll change the number of assumed fractional bits.
+    g_input_int_width   => (yb_imag_preround'length-1)-((g_twiddle_width-2) + g_bits_to_round_off),
+    g_input_frac_width  => ((g_twiddle_width-2) + g_bits_to_round_off), -- normally we want to round off the twiddle fractional width g_twiddle_width-2, but we might be doing scaling. so that'll change the number of assumed fractional bits.
     g_output_int_width  => g_output_width-1,
     g_output_frac_width => 0,
     g_do_saturate       => g_do_saturation,

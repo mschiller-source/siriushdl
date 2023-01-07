@@ -12,22 +12,26 @@ library SiriusHDL;
 use SiriusHDL.pkg_sirius_def.all;
 
 entity tb_dual_port_memory_1_0 is
-  generic (runner_cfg : string);
+  generic (
+    g_dual_clock : boolean := true;
+    runner_cfg : string);
 end entity tb_dual_port_memory_1_0;
 
 architecture tb_dual_port_memory_1_0_arch of tb_dual_port_memory_1_0 is
 signal test_done            : std_logic := '0';
 signal clkA                 : std_logic := '0';
+signal clkA_temp            : std_logic := '0';
 signal clkB                 : std_logic := '0';
+signal clkB_temp            : std_logic := '0';
 
 signal reset_clkA           : std_logic := '0';
 signal write_enableA        : std_logic;
 signal addressA             : unsigned(f_log2_ceil(256)-1 downto 0);
 signal wrdataA              : std_logic_vector(15 downto 0);
 signal rddataA              : std_logic_vector(15 downto 0);
-signal write_enableB        : std_logic;
+signal write_enableB        : std_logic; 
 signal addressB             : unsigned(f_log2_ceil(256)-1 downto 0);
-signal wrdataB              : std_logic_vector(15 downto 0);
+signal wrdataB              : std_logic_vector(15 downto 0); 
 signal rddataB              : std_logic_vector(15 downto 0);
 signal checkerA_command     : integer;
 signal checkerB_command     : integer;
@@ -142,9 +146,9 @@ begin
   
   clkA_gen : process
   begin
-    clkA <= '0';
+    clkA_temp <= '0';
     wait for 3.66 nS;
-    clkA <= '1';
+    clkA_temp <= '1';
     wait for 3.66 nS;
     if test_done='1' then
       wait;
@@ -153,15 +157,17 @@ begin
   
   clkB_gen : process
   begin
-    clkB <= '0';
+    clkB_temp <= '0';
     wait for 30 nS;
-    clkB <= '1';
+    clkB_temp <= '1';
     wait for 30 nS;
     if test_done='1' then
       wait;
     end if;
-  end process clkB_gen;  
-  
+  end process clkB_gen;
+  clkA <= clkA_temp;
+  clkB <= clkB_temp when g_dual_clock else clkA; -- Note this will cause a delta cycle, but it should be fine if everything is synced properly to clkB
+
   
   main : process
     variable rnd : RandomPType;
@@ -204,10 +210,17 @@ begin
     checkerA_command <= 0;
     checkerB_command <= 0;
     wait for 1 us;
-    -- Now use port B to write a different pattern;
-    checkerB_command <= 3;
-    info("Writing Pattern 1 with portB");
-    wait until clkA'event and clkA='1' and cmd_ackB='1';  
+    if g_dual_clock then
+      -- Now use port A to write a different pattern (remember we only support a single write port so port B no longer supports writes)
+      checkerA_command <= 3;
+      info("Writing Pattern 1 with portA");
+      wait until clkA'event and clkA='1' and cmd_ackA='1';
+    else
+      -- in single clock mode we can use the other port, but the actual clocks are the same
+      checkerB_command <= 3;
+      info("Writing Pattern 1 with portB");
+      wait until clkB'event and clkB='1' and cmd_ackB='1';
+    end if;   
     checkerA_command <= 0;
     checkerB_command <= 0;
     wait for 1 us;
@@ -234,7 +247,7 @@ uut: entity work.dual_port_memory_1_0
     g_with_byte_enable         => false,
     g_addr_conflict_resolution => "read_first",
     g_init_file                => tb_path(runner_cfg) & "dpram_init.txt",
-    g_dual_clock               => true,
+    g_dual_clock               => g_dual_clock,
     g_fail_if_file_not_found   => true
   ) 
   port map(

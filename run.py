@@ -20,6 +20,8 @@ shdl.add_source_files("./ip/cc_bus_ack_sync/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/cc_bus_ack_sync/testbench/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/dual_port_memory/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/dual_port_memory/testbench/*.vhd",allow_empty=True);
+from ip.dual_port_memory.testbench import tb_dual_port_memory_1_0_setup
+tb_dual_port_memory_1_0_setup(shdl)
 shdl.add_source_files("./ip/fifo_sync/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/fifo_sync/testbench/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/fifo_async/hdl/*.vhd",allow_empty=True);
