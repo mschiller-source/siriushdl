@@ -5,11 +5,50 @@ variables:
 stages:          # List of stages for jobs, and their order of execution
   - test
 
-unit-test-job:   # This job runs in the test stage.
+bus_ack_sync_1_0:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py
+    - /usr/bin/python3 run.py *tb_cc_bus_ack_sync_1_0*
 
+dual_port_memory_1_0:   # This job runs in the test stage.
+  stage: test    # It only starts when the job in the build stage completes successfully.
+  script:
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_dual_port_memory_1_0*
+
+tb_fifo_sync_1_0:   # This job runs in the test stage.
+  stage: test    # It only starts when the job in the build stage completes successfully.
+  script:
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_fifo_sync_1_0*
+
+tb_math_round_sat_1_0:   # This job runs in the test stage.
+  stage: test    # It only starts when the job in the build stage completes successfully.
+  script:
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_math_round_sat_1_0*
+
+tb_math_complex_mult_1_0:   # This job runs in the test stage.
+  stage: test    # It only starts when the job in the build stage completes successfully.
+  script:
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_math_complex_mult_1_0* 
+
+tb_math_complex_mult_altiq_dual_1_0:   # This job runs in the test stage.
+  stage: test    # It only starts when the job in the build stage completes successfully.
+  script:
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_math_complex_mult_altiq_dual_1_0*  
