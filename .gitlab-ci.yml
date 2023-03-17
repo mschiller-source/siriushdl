@@ -18,6 +18,7 @@ bus_ack_sync_1_0:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/bus_ack_sync_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/bus_ack_sync_1_0_report.xml
+      
 dual_port_memory_1_0:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
   script:
