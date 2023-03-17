@@ -1,4 +1,6 @@
 image: gitlabvunit
+variables:
+  GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_CONCURRENT_ID/sirius_hdl
 
 stages:          # List of stages for jobs, and their order of execution
   - test
@@ -7,7 +9,7 @@ unit-test-job:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
   script:
     - echo Attempting to start Vunit Tests
-    - cd /builds/mschille/siriushdl/
+    - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py
 
