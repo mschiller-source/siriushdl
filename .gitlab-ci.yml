@@ -8,6 +8,8 @@ stages:          # List of stages for jobs, and their order of execution
 
 bus_ack_sync_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
+  tags:
+    - ghdl
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -23,6 +25,8 @@ bus_ack_sync_1_0_ghdl:   # This job runs in the test stage.
 
 dual_port_memory_1_0:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
+  tags:
+    - ghdl
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -37,6 +41,8 @@ dual_port_memory_1_0:   # This job runs in the test stage.
 
 fifo_sync_1_0:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
+  tags:
+    - ghdl
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -51,6 +57,8 @@ fifo_sync_1_0:   # This job runs in the test stage.
 
 math_round_sat_1_0:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
+  tags:
+    - ghdl
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -65,6 +73,8 @@ math_round_sat_1_0:   # This job runs in the test stage.
 
 math_complex_mult_1_0:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
+  tags:
+    - ghdl
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -79,6 +89,8 @@ math_complex_mult_1_0:   # This job runs in the test stage.
 
 math_complex_mult_altiq_dual_1_0:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
+  tags:
+    - ghdl
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -93,6 +105,8 @@ math_complex_mult_altiq_dual_1_0:   # This job runs in the test stage.
 
 QuestaSimVunit:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  tags:
+    - questa
   image: questasim:2023.1
   needs: []
   script:
