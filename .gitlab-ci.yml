@@ -4,8 +4,9 @@ variables:
 
 stages:          # List of stages for jobs, and their order of execution
   - test
+  - testquesta
 
-bus_ack_sync_1_0:   # This job runs in the test stage.
+bus_ack_sync_1_0_ghdl:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
   script:
     - echo Attempting to start Vunit Tests
@@ -18,7 +19,8 @@ bus_ack_sync_1_0:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/bus_ack_sync_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/bus_ack_sync_1_0_report.xml
-      
+
+
 dual_port_memory_1_0:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
   script:
@@ -88,3 +90,19 @@ math_complex_mult_altiq_dual_1_0:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/math_complex_mult_altiq_dual_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/math_complex_mult_altiq_dual_1_0_report.xml
+
+QuestaSim:   # This job runs in the test stage.
+  stage: testquesta    # It only starts when the job in the build stage completes successfully.
+  image: questasim:2023.1
+  script:
+    - echo Attempting to start Vunit Tests in Questa
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py --xunit-xml ./questasim_report.xml
+  when: manual
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/questasim_report.xml
+    reports:
+      junit: $GIT_CLONE_PATH/questasim_report.xml
