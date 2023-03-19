@@ -3,11 +3,11 @@ variables:
   GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_CONCURRENT_ID/sirius_hdl
 
 stages:          # List of stages for jobs, and their order of execution
-  - test
-  - testquesta
+  - GHDLSim
+  - QuestaSim
 
 bus_ack_sync_1_0_ghdl:   # This job runs in the test stage.
-  stage: test    # It only starts when the job in the build stage completes successfully.
+  stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -22,7 +22,7 @@ bus_ack_sync_1_0_ghdl:   # This job runs in the test stage.
 
 
 dual_port_memory_1_0:   # This job runs in the test stage.
-  stage: test    # It only starts when the job in the build stage completes successfully.
+  stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -36,7 +36,7 @@ dual_port_memory_1_0:   # This job runs in the test stage.
       junit: $GIT_CLONE_PATH/dual_port_memory_1_0_report.xml
 
 fifo_sync_1_0:   # This job runs in the test stage.
-  stage: test    # It only starts when the job in the build stage completes successfully.
+  stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -50,7 +50,7 @@ fifo_sync_1_0:   # This job runs in the test stage.
       junit: $GIT_CLONE_PATH/fifo_sync_1_0_report.xml
 
 math_round_sat_1_0:   # This job runs in the test stage.
-  stage: test    # It only starts when the job in the build stage completes successfully.
+  stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -64,7 +64,7 @@ math_round_sat_1_0:   # This job runs in the test stage.
       junit: $GIT_CLONE_PATH/math_round_sat_1_0_report.xml
 
 math_complex_mult_1_0:   # This job runs in the test stage.
-  stage: test    # It only starts when the job in the build stage completes successfully.
+  stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -78,7 +78,7 @@ math_complex_mult_1_0:   # This job runs in the test stage.
       junit: $GIT_CLONE_PATH/math_complex_mult_1_0_report.xml
 
 math_complex_mult_altiq_dual_1_0:   # This job runs in the test stage.
-  stage: test    # It only starts when the job in the build stage completes successfully.
+  stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -91,8 +91,8 @@ math_complex_mult_altiq_dual_1_0:   # This job runs in the test stage.
     reports:
       junit: $GIT_CLONE_PATH/math_complex_mult_altiq_dual_1_0_report.xml
 
-QuestaSim:   # This job runs in the test stage.
-  stage: testquesta    # It only starts when the job in the build stage completes successfully.
+QuestaSimVunit:   # This job runs in the test stage.
+  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   image: questasim:2023.1
   script:
     - echo Attempting to start Vunit Tests in Questa
