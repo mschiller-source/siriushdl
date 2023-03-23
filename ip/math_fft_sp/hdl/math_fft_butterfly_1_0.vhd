@@ -90,6 +90,9 @@ end entity math_fft_butterfly_1_0;
 
 architecture math_fft_butterfly_1_0_arch of math_fft_butterfly_1_0 is
 
+signal ya_real_preround_toresize : std_logic_vector(g_twiddle_width-3+g_data_width downto 0);
+signal ya_imag_preround_toresize : std_logic_vector(g_twiddle_width-3+g_data_width downto 0);
+
 signal ya_real_preround     : signed (g_data_width+g_twiddle_width+1 downto 0);
 signal ya_imag_preround     : signed (g_data_width+g_twiddle_width+1 downto 0);
 signal yb_real_preround     : signed (g_data_width+g_twiddle_width+1 downto 0);
@@ -208,8 +211,10 @@ begin
   -- pipe is therefore in 3 downto 0
   -- sumI is in 21 downto 4 (1 bit larger due to adder then g_data_Width)
   -- SumQ is therefore 39 downto 22
-  ya_real_preround <= resize(signed(cmult_pipe_out(g_data_width+g_pipe_width downto g_pipe_width) & c_zero_fractional),ya_real_preround'length);
-  ya_imag_preround <= resize(signed(cmult_pipe_out(cmult_pipe_out'length-1 downto (g_data_width+g_pipe_width+1)) & c_zero_fractional),ya_imag_preround'length);           
+  ya_real_preround_toresize <= cmult_pipe_out(g_data_width+g_pipe_width downto g_pipe_width) & c_zero_fractional;
+  ya_imag_preround_toresize <= cmult_pipe_out(cmult_pipe_out'length-1 downto (g_data_width+g_pipe_width+1)) & c_zero_fractional;
+  ya_real_preround <= resize(signed(ya_real_preround_toresize),ya_real_preround'length);
+  ya_imag_preround <= resize(signed(ya_imag_preround_toresize),ya_imag_preround'length);           
 end generate dif_butterflygen;
 
 dit_butterflygen : if g_do_dif=false generate
@@ -221,6 +226,9 @@ signal tempI          : signed (g_data_width+g_twiddle_width downto 0);
 signal tempQ          : signed (g_data_width+g_twiddle_width downto 0);
 signal cmult_pipe_in  : std_logic_vector((g_data_width)*2 + g_pipe_width-1 downto 0);
 signal cmult_pipe_out : std_logic_vector((g_data_width)*2 + g_pipe_width+1 downto 0);
+
+signal tempXA_real_toresize : std_logic_vector (g_data_width+g_twiddle_width-3 downto 0);
+signal tempXA_imag_toresize : std_logic_vector (g_data_width+g_twiddle_width-3 downto 0);
 signal tempXA_real    : signed (g_data_width+g_twiddle_width downto 0);
 signal tempXA_imag    : signed (g_data_width+g_twiddle_width downto 0);
 begin
@@ -282,8 +290,10 @@ begin
   end generate altiq_cmult_gen;
   -- Temp should have grown Sxx.<g_twiddle_width-2>
   -- So we need to align the fractional bits for the final add to work properly.
-  tempXA_real  <= resize(signed(cmult_pipe_out(g_pipe_width+g_data_width-1 downto g_pipe_width) & c_zero_fractional),tempXA_real'length);
-  tempXA_imag  <= resize(signed(cmult_pipe_out(cmult_pipe_out'length-3 downto g_pipe_width+g_data_width) & c_zero_fractional),tempXA_imag'length);
+  tempXA_real_toresize(c_zero_fractional'length-1 downto 0) <= cmult_pipe_out(g_pipe_width+g_data_width-1 downto g_pipe_width) & c_zero_fractional;
+  tempXA_imag_toresize <= cmult_pipe_out(cmult_pipe_out'length-3 downto g_pipe_width+g_data_width) & c_zero_fractional;
+  tempXA_real  <= resize(signed(tempXA_real_toresize),tempXA_real'length);
+  tempXA_imag  <= resize(signed(tempXA_imag_toresize),tempXA_imag'length);
 
   final_add_sub : process (i_clk)
   begin
