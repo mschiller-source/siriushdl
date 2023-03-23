@@ -22,7 +22,7 @@ for idxlog2=idxlog2range
    stage_num = stage_num + 1;
 end
 if g_do_dif
-    stageout=bitrevorder(stageout)
+    stageout=bitrevorder(stageout);
 end
 end
 

@@ -29,8 +29,8 @@ else
     ya = ya .* 2.^(-g_bits_to_round_off);
     yb = yb .* 2.^(-g_bits_to_round_off);
 end
-roundsat(ya,1,g_output_width-1,0,g_do_rounding,g_do_saturation);
-roundsat(yb,1,g_output_width-1,0,g_do_rounding,g_do_saturation);
+ya=roundsat(ya,1,g_output_width-1,0,g_do_rounding,g_do_saturation);
+yb=roundsat(yb,1,g_output_width-1,0,g_do_rounding,g_do_saturation);
 
 % Restore the path.
 path(oldpath)
