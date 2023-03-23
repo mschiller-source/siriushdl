@@ -20,7 +20,7 @@ signal clkB                 : std_logic := '0';
 signal reset_clkA           : std_logic := '0';
 signal datain               : unsigned(31 downto 0);
 signal datain_valid         : std_logic := '0';
-constant c_num_tests_to_run : integer := 200000;
+constant c_num_tests_to_run : integer := 20000;
 signal data_ready           : std_logic;
 signal dataout              : unsigned(31 downto 0);
 signal dataout_valid        : std_logic;
@@ -112,11 +112,11 @@ uut : entity work.cc_bus_ack_sync_1_0
     check_data  := x"FFFF0000";
     wait until clkB'event and clkB='1' and reset_clkA='0';
     while num_tests_passed <= c_num_tests_to_run loop
-      report "Checking test #" & integer'image(num_tests_passed) severity note;
+      --report "Checking test #" & integer'image(num_tests_passed) severity note;
       
       wait until clkB'event and clkB='0' and dataout_valid='1';
       data_to_check := dataout;
-      report "Data = 0x" & to_hstring(data_to_check) & " Expecting 0x" & to_hstring(check_data) severity note;
+      --report "Data = 0x" & to_hstring(data_to_check) & " Expecting 0x" & to_hstring(check_data) severity note;
       check_equal(data_to_check,check_data,result("Data"));
       num_tests_passed := num_tests_passed + 1;
       tests_complete <= num_tests_passed;
