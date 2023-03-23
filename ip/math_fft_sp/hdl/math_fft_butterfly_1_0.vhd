@@ -1,3 +1,6 @@
+-- vsg_off
+-- vsg_off
+-- vsg_off
 --------------------------------------------------------------------------------
 -- NRAO ngVLA
 -- SiriusHDL Library
@@ -45,7 +48,7 @@ entity math_fft_butterfly_1_0 is
     g_data_width              : integer range 1 to 18;  -- Max Datawidth is 17 bits in DIF mode
     g_twiddle_width           : integer range 1 to 19;  -- Twiddle factors are defined as S1.<g_twiddle_width-2>  Since they are nearly fractional bits the result will
                                                         -- typically be rounded off 
-    g_altiq_format            : boolean := false;       -- when true, I/Q is time-multiplexed and Xa_real is processed as a seperate channel doing it's own FFT.
+    g_altiq_format            : boolean := false;       -- when true, I/Q is time-multiplexed and Xa_real is processed as a seperate channel doing its own FFT.
     g_do_rounding             : boolean;
     g_do_saturation           : boolean;
     g_output_width            : integer range 1 to 25;  -- Typically this wants to be g_data_width, but you can saturate off bits using this.
@@ -131,8 +134,9 @@ begin
       twiddleQ      <= i_twiddleQ;
       if i_data_valid='1' then
         --Sum/Diff both grow by 1 bit to allow for rollover protection here.
-        sumI        <= resize(i_xa_real,sumI'length) + i_xb_real;  -- if these are time multiplexed in g_altiq_format=true, then these are two locked channels and this should still work as expected.
-        sumQ        <= resize(i_xa_imag,sumQ'length) + i_xb_imag;  -- Both I values will arrive at the same clock and then both Q, so these adder will still get what we need.APPEND_MODE
+        sumI        <= resize(i_xa_real,sumI'length) + i_xb_real;  
+        --if these are time multiplexed in g_altiq_format=true, then these are two locked channels and this should still work as expected.
+        sumQ        <= resize(i_xa_imag,sumQ'length) + i_xb_imag;  -- Both I values will arrive at the same clock and then both Q, so these adder will still get what we need.
         diffI       <= resize(i_xa_real,diffI'length) - i_xb_real;
         diffQ       <= resize(i_xa_imag,diffQ'length) - i_xb_imag;
         imag_real_n <= i_imag_real_n;
