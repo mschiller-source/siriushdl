@@ -1,4 +1,4 @@
-image: gitlabvunit
+image: ghdl/vunit:mcode-master
 variables:
   GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_CONCURRENT_ID/sirius_hdl
 
@@ -11,6 +11,8 @@ bus_ack_sync_1_0_ghdl:   # This job runs in the test stage.
   tags:
     - ghdl
   script:
+    - python3 -m pip install pytest --progress-bar off
+    - python3 -m pip install numpy --progress-bar off
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -28,6 +30,8 @@ dual_port_memory_1_0:   # This job runs in the test stage.
   tags:
     - ghdl
   script:
+    - python3 -m pip install pytest --progress-bar off
+    - python3 -m pip install numpy --progress-bar off
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -44,6 +48,8 @@ fifo_sync_1_0:   # This job runs in the test stage.
   tags:
     - ghdl
   script:
+    - python3 -m pip install pytest --progress-bar off
+    - python3 -m pip install numpy --progress-bar off
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -60,6 +66,8 @@ math_round_sat_1_0:   # This job runs in the test stage.
   tags:
     - ghdl
   script:
+    - python3 -m pip install pytest --progress-bar off
+    - python3 -m pip install numpy --progress-bar off
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -76,6 +84,8 @@ math_complex_mult_1_0:   # This job runs in the test stage.
   tags:
     - ghdl
   script:
+    - python3 -m pip install pytest --progress-bar off
+    - python3 -m pip install numpy --progress-bar off
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -92,6 +102,8 @@ math_complex_mult_altiq_dual_1_0:   # This job runs in the test stage.
   tags:
     - ghdl
   script:
+    - python3 -m pip install pytest --progress-bar off
+    - python3 -m pip install numpy --progress-bar off
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -107,7 +119,7 @@ QuestaSimVunit:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   tags:
     - questa
-  image: questasim:2023.1
+  image: gitlab.nrao.edu:5050/ngvlabackend/siriushdl/questa:2023.1
   needs: []
   script:
     - echo Attempting to start Vunit Tests in Questa
