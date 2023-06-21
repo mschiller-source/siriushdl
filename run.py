@@ -2,7 +2,7 @@ from vunit import VUnit
 
 
 # Create VUnit instance by parsing command line arguments
-vu = VUnit.from_argv(compile_builtins=False)
+vu = VUnit.from_argv()
 
 vu.add_vhdl_builtins() 
 vu.add_random()
