@@ -1,4 +1,4 @@
-image: ghdl/vunit:mcode-master
+image: ghcr.io/vunit/dev/nvc:latest
 variables:
   GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_CONCURRENT_ID/sirius_hdl
 
