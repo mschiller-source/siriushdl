@@ -1,13 +1,35 @@
-image: ghcr.io/vunit/dev/nvc:latest
+image: ghdl/vunit:llvm-master
 variables:
   GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_CONCURRENT_ID/sirius_hdl
 
 stages:          # List of stages for jobs, and their order of execution
   - GHDLSim
+  - NVCSim
   - QuestaSim
 
 bus_ack_sync_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
+  #image: ghcr.io/vunit/dev/nvc:latest
+  tags:
+    - ghdl
+  script:
+    - python3 -m pip install pytest --progress-bar off
+    - python3 -m pip install numpy --progress-bar off
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_cc_bus_ack_sync_1_0* --xunit-xml ./bus_ack_sync_1_0_report.xml
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/bus_ack_sync_1_0_report.xml
+    reports:
+      junit: $GIT_CLONE_PATH/bus_ack_sync_1_0_report.xml
+
+
+bus_ack_sync_1_0_nvc:   # This job runs in the test stage.
+  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  image: ghcr.io/vunit/dev/nvc:latest
   tags:
     - ghdl
   script:
