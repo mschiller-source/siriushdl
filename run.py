@@ -46,7 +46,7 @@ shdl.add_source_files("./ip/math_complex_mult_altiq_dual/testbench/*.vhd",allow_
 
 # Run vunit function
 shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
-shdl.add_compile_option("nvc.a_flags",["--relaxed"])
+shdl.add_compile_option("nvc.sim_flags",["--relaxed"])
 shdl.set_sim_option("ghdl.elab_flags",["-frelaxed","-Wshared"])
 shdl.set_sim_option("nvc.elab_flags",["--relaxed"])
 #shdl.set_sim_option("ghdl.sim_flags",["-frelaxed","-Wshared"])
