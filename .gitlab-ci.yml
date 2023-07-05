@@ -48,7 +48,7 @@ bus_ack_sync_1_0_nvc:   # This job runs in the test stage.
       junit: $GIT_CLONE_PATH/bus_ack_sync_1_0_report.xml
 
 
-dual_port_memory_1_0:   # This job runs in the test stage.
+dual_port_memory_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   tags:
     - ghdl
@@ -66,7 +66,27 @@ dual_port_memory_1_0:   # This job runs in the test stage.
     reports:
       junit: $GIT_CLONE_PATH/dual_port_memory_1_0_report.xml
 
-fifo_sync_1_0:   # This job runs in the test stage.
+dual_port_memory_1_0_nvc:   # This job runs in the test stage.
+  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  image: ghcr.io/vunit/dev/nvc:latest
+  tags:
+    - ghdl
+  script:
+    - python3 -m pip install pytest --progress-bar off
+    - python3 -m pip install numpy --progress-bar off
+    - python3 -m pip install -U tox colorama coverage vunit-hdl --progress-bar off
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_dual_port_memory_1_0* --xunit-xml ./dual_port_memory_1_0_report.xml
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/dual_port_memory_1_0_report.xml
+    reports:
+      junit: $GIT_CLONE_PATH/dual_port_memory_1_0_report.xml
+
+fifo_sync_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   tags:
     - ghdl
@@ -84,7 +104,27 @@ fifo_sync_1_0:   # This job runs in the test stage.
     reports:
       junit: $GIT_CLONE_PATH/fifo_sync_1_0_report.xml
 
-math_round_sat_1_0:   # This job runs in the test stage.
+fifo_sync_1_0_nvc:   # This job runs in the test stage.
+  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  image: ghcr.io/vunit/dev/nvc:latest
+  tags:
+    - ghdl
+  script:
+    - python3 -m pip install pytest --progress-bar off
+    - python3 -m pip install numpy --progress-bar off
+    - python3 -m pip install -U tox colorama coverage vunit-hdl --progress-bar off
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_fifo_sync_1_0* --xunit-xml ./fifo_sync_1_0_report.xml
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/fifo_sync_1_0_report.xml
+    reports:
+      junit: $GIT_CLONE_PATH/fifo_sync_1_0_report.xml
+
+math_round_sat_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   tags:
     - ghdl
@@ -102,7 +142,27 @@ math_round_sat_1_0:   # This job runs in the test stage.
     reports:
       junit: $GIT_CLONE_PATH/math_round_sat_1_0_report.xml
 
-math_complex_mult_1_0:   # This job runs in the test stage.
+math_round_sat_1_0_nvc:   # This job runs in the test stage.
+  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  image: ghcr.io/vunit/dev/nvc:latest
+  tags:
+    - ghdl
+  script:
+    - python3 -m pip install pytest --progress-bar off
+    - python3 -m pip install numpy --progress-bar off
+    - python3 -m pip install -U tox colorama coverage vunit-hdl --progress-bar off
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_math_round_sat_1_0* --xunit-xml ./math_round_sat_1_0_report.xml
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/math_round_sat_1_0_report.xml
+    reports:
+      junit: $GIT_CLONE_PATH/math_round_sat_1_0_report.xml
+
+math_complex_mult_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   tags:
     - ghdl
@@ -120,13 +180,53 @@ math_complex_mult_1_0:   # This job runs in the test stage.
     reports:
       junit: $GIT_CLONE_PATH/math_complex_mult_1_0_report.xml
 
-math_complex_mult_altiq_dual_1_0:   # This job runs in the test stage.
+math_complex_mult_1_0_nvc:   # This job runs in the test stage.
+  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  image: ghcr.io/vunit/dev/nvc:latest
+  tags:
+    - ghdl
+  script:
+    - python3 -m pip install pytest --progress-bar off
+    - python3 -m pip install numpy --progress-bar off
+    - python3 -m pip install -U tox colorama coverage vunit-hdl --progress-bar off
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_math_complex_mult_1_0* --xunit-xml ./math_complex_mult_1_0_report.xml
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/math_complex_mult_1_0_report.xml
+    reports:
+      junit: $GIT_CLONE_PATH/math_complex_mult_1_0_report.xml
+
+math_complex_mult_altiq_dual_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   tags:
     - ghdl
   script:
     - python3 -m pip install pytest --progress-bar off
     - python3 -m pip install numpy --progress-bar off
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_math_complex_mult_altiq_dual_1_0*  --xunit-xml ./math_complex_mult_altiq_dual_1_0_report.xml
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/math_complex_mult_altiq_dual_1_0_report.xml
+    reports:
+      junit: $GIT_CLONE_PATH/math_complex_mult_altiq_dual_1_0_report.xml
+
+math_complex_mult_altiq_dual_1_0_nvc:   # This job runs in the test stage.
+  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  image: ghcr.io/vunit/dev/nvc:latest
+  tags:
+    - ghdl
+  script:
+    - python3 -m pip install pytest --progress-bar off
+    - python3 -m pip install numpy --progress-bar off
+    - python3 -m pip install -U tox colorama coverage vunit-hdl --progress-bar off
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
