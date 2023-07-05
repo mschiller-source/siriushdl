@@ -18,6 +18,7 @@ entity tb_dual_port_memory_1_0 is
 end entity tb_dual_port_memory_1_0;
 
 architecture tb_dual_port_memory_1_0_arch of tb_dual_port_memory_1_0 is
+constant c_init_file        : string := tb_path(runner_cfg) & "dpram_init.txt";
 signal test_done            : std_logic := '0';
 signal clkA                 : std_logic := '0';
 signal clkA_temp            : std_logic := '0';
@@ -246,7 +247,7 @@ uut: entity work.dual_port_memory_1_0
     g_reg_outputs_clkb         => false,
     g_with_byte_enable         => false,
     g_addr_conflict_resolution => "read_first",
-    g_init_file                => tb_path(runner_cfg) & "dpram_init.txt",
+    g_init_file                => c_init_file, 
     g_dual_clock               => g_dual_clock,
     g_fail_if_file_not_found   => true
   ) 
