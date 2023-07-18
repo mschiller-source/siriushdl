@@ -27,6 +27,7 @@ bus_ack_sync_1_0_ghdl:   # This job runs in the test stage.
 
 bus_ack_sync_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   #image: ghcr.io/vunit/dev/nvc:latest
   tags:
     - ghdl
@@ -62,6 +63,7 @@ dual_port_memory_1_0_ghdl:   # This job runs in the test stage.
 
 dual_port_memory_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   #image: ghcr.io/vunit/dev/nvc:latest
   tags:
     - ghdl
@@ -96,6 +98,7 @@ fifo_sync_1_0_ghdl:   # This job runs in the test stage.
 
 fifo_sync_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   #image: ghcr.io/vunit/dev/nvc:latest
   tags:
     - ghdl
@@ -130,6 +133,7 @@ math_round_sat_1_0_ghdl:   # This job runs in the test stage.
 
 math_round_sat_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   #image: ghcr.io/vunit/dev/nvc:latest
   tags:
     - ghdl
@@ -164,6 +168,7 @@ math_complex_mult_1_0_ghdl:   # This job runs in the test stage.
 
 math_complex_mult_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   #image: ghcr.io/vunit/dev/nvc:latest
   tags:
     - ghdl
@@ -198,6 +203,7 @@ math_complex_mult_altiq_dual_1_0_ghdl:   # This job runs in the test stage.
 
 math_complex_mult_altiq_dual_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   #image: ghcr.io/vunit/dev/nvc:latest
   tags:
     - ghdl
