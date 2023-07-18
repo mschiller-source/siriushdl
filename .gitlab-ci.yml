@@ -1,4 +1,4 @@
-image: ghdl/vunit:llvm-master
+image: gcr.io/hdl-containers/sim/scipy:latest
 variables:
   GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_CONCURRENT_ID/sirius_hdl
 
@@ -13,8 +13,6 @@ bus_ack_sync_1_0_ghdl:   # This job runs in the test stage.
   tags:
     - ghdl
   script:
-    - python3 -m pip install pytest --progress-bar off
-    - python3 -m pip install numpy --progress-bar off
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -29,13 +27,11 @@ bus_ack_sync_1_0_ghdl:   # This job runs in the test stage.
 
 bus_ack_sync_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
-  image: ghcr.io/vunit/dev/nvc:latest
+  #image: ghcr.io/vunit/dev/nvc:latest
   tags:
     - ghdl
   script:
-    - python3 -m pip install pytest --progress-bar off
-    - python3 -m pip install numpy --progress-bar off
-    - python3 -m pip install -U tox colorama coverage vunit-hdl --progress-bar off
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -53,8 +49,6 @@ dual_port_memory_1_0_ghdl:   # This job runs in the test stage.
   tags:
     - ghdl
   script:
-    - python3 -m pip install pytest --progress-bar off
-    - python3 -m pip install numpy --progress-bar off
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -68,13 +62,11 @@ dual_port_memory_1_0_ghdl:   # This job runs in the test stage.
 
 dual_port_memory_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
-  image: ghcr.io/vunit/dev/nvc:latest
+  #image: ghcr.io/vunit/dev/nvc:latest
   tags:
     - ghdl
   script:
-    - python3 -m pip install pytest --progress-bar off
-    - python3 -m pip install numpy --progress-bar off
-    - python3 -m pip install -U tox colorama coverage vunit-hdl --progress-bar off
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -91,8 +83,6 @@ fifo_sync_1_0_ghdl:   # This job runs in the test stage.
   tags:
     - ghdl
   script:
-    - python3 -m pip install pytest --progress-bar off
-    - python3 -m pip install numpy --progress-bar off
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -106,13 +96,11 @@ fifo_sync_1_0_ghdl:   # This job runs in the test stage.
 
 fifo_sync_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
-  image: ghcr.io/vunit/dev/nvc:latest
+  #image: ghcr.io/vunit/dev/nvc:latest
   tags:
     - ghdl
   script:
-    - python3 -m pip install pytest --progress-bar off
-    - python3 -m pip install numpy --progress-bar off
-    - python3 -m pip install -U tox colorama coverage vunit-hdl --progress-bar off
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -129,8 +117,6 @@ math_round_sat_1_0_ghdl:   # This job runs in the test stage.
   tags:
     - ghdl
   script:
-    - python3 -m pip install pytest --progress-bar off
-    - python3 -m pip install numpy --progress-bar off
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -144,13 +130,11 @@ math_round_sat_1_0_ghdl:   # This job runs in the test stage.
 
 math_round_sat_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
-  image: ghcr.io/vunit/dev/nvc:latest
+  #image: ghcr.io/vunit/dev/nvc:latest
   tags:
     - ghdl
   script:
-    - python3 -m pip install pytest --progress-bar off
-    - python3 -m pip install numpy --progress-bar off
-    - python3 -m pip install -U tox colorama coverage vunit-hdl --progress-bar off
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -167,8 +151,6 @@ math_complex_mult_1_0_ghdl:   # This job runs in the test stage.
   tags:
     - ghdl
   script:
-    - python3 -m pip install pytest --progress-bar off
-    - python3 -m pip install numpy --progress-bar off
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -182,13 +164,11 @@ math_complex_mult_1_0_ghdl:   # This job runs in the test stage.
 
 math_complex_mult_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
-  image: ghcr.io/vunit/dev/nvc:latest
+  #image: ghcr.io/vunit/dev/nvc:latest
   tags:
     - ghdl
   script:
-    - python3 -m pip install pytest --progress-bar off
-    - python3 -m pip install numpy --progress-bar off
-    - python3 -m pip install -U tox colorama coverage vunit-hdl --progress-bar off
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -205,8 +185,6 @@ math_complex_mult_altiq_dual_1_0_ghdl:   # This job runs in the test stage.
   tags:
     - ghdl
   script:
-    - python3 -m pip install pytest --progress-bar off
-    - python3 -m pip install numpy --progress-bar off
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -220,13 +198,11 @@ math_complex_mult_altiq_dual_1_0_ghdl:   # This job runs in the test stage.
 
 math_complex_mult_altiq_dual_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
-  image: ghcr.io/vunit/dev/nvc:latest
+  #image: ghcr.io/vunit/dev/nvc:latest
   tags:
     - ghdl
   script:
-    - python3 -m pip install pytest --progress-bar off
-    - python3 -m pip install numpy --progress-bar off
-    - python3 -m pip install -U tox colorama coverage vunit-hdl --progress-bar off
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
