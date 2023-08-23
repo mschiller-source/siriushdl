@@ -31,7 +31,7 @@ use IEEE.STD_LOGIC_1164.ALL;
 --library UNISIM;
 --use UNISIM.VComponents.all;
 
-entity AXIS_start_packet_generator is
+entity axis_start_packet_generator_1_0 is
     GENERIC
     (
       TDATA_WIDTH : integer := 256;
@@ -67,9 +67,9 @@ entity AXIS_start_packet_generator is
        m00_TWAKEUP : out  STD_LOGIC;
        m00_TSTART : out STD_LOGIC
     );
-end AXIS_start_packet_generator;
+end axis_start_packet_generator_1_0;
 
-architecture Behavioral of AXIS_start_packet_generator is
+architecture axis_start_packet_generator_1_0_arch of axis_start_packet_generator_1_0 is
 
   type state_type is (idle, s0);
   signal state      : state_type := idle;
@@ -131,4 +131,4 @@ begin
 
   end process;
 
-end Behavioral;
+end axis_start_packet_generator_1_0_arch;

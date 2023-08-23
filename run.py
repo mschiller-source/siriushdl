@@ -43,6 +43,10 @@ shdl.add_source_files("./ip/math_complex_mult/testbench/*.vhd",allow_empty=True)
 shdl.add_source_files("./ip/math_complex_mult_altiq_dual/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/math_complex_mult_altiq_dual/testbench/*.vhd",allow_empty=True);
 
+# axi_receiver
+shdl.add_source_files("./ip/axi_receiver/hdl/axis_start_packet_generator_1_0.vhd",allow_empty=True);
+shdl.add_source_files("./ip/axi_receiver/testbench/tb_axis_start_packet_generator_1_0.vhd",allow_empty=True);
+
 
 # Run vunit function
 shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
