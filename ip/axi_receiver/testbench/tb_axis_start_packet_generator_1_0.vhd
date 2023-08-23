@@ -127,126 +127,128 @@ begin
     begin
       test_runner_setup(runner, runner_cfg);
       while test_suite loop
+        
         m00_TREADY <= '1';
         wait for clk_period;
         ARESET <= '1';
         wait for 100*clk_period;
-        
-        s00_TSTRB <= std_logic_vector(to_unsigned(19,TDATA_WIDTH/8));
-        s00_TKEEP <= std_logic_vector(to_unsigned(28,TDATA_WIDTH/8));
-        s00_TDEST <= std_logic_vector(to_unsigned(37,TDEST_WIDTH));
-        s00_TUSER <= std_logic_vector(to_unsigned(46,TUSER_WIDTH));
-        for I in 0 to 9 loop
-          for J in 0 to I loop
+        if run("RandNumCheck") then
+          s00_TSTRB <= std_logic_vector(to_unsigned(19,TDATA_WIDTH/8));
+          s00_TKEEP <= std_logic_vector(to_unsigned(28,TDATA_WIDTH/8));
+          s00_TDEST <= std_logic_vector(to_unsigned(37,TDEST_WIDTH));
+          s00_TUSER <= std_logic_vector(to_unsigned(46,TUSER_WIDTH));
+          for I in 0 to 9 loop
+            for J in 0 to I loop
+              s00_TVALID <= '1';
+              s00_TLAST  <= '1';
+              s00_TDATA <= std_logic_vector(to_unsigned(J+100*I,TDATA_WIDTH));
+              wait for clk_period/2;
+              assert m00_TSTART = '1' report "m00_TSTART invalid in repeated short packet" severity error;
+              wait for clk_period/2;
+            end loop;
+            s00_TVALID <= '0';
+            s00_TLAST  <= '0';
+            wait for clk_period/2;
+            assert m00_TSTART = '0' report "m00_TSTART invalid after repeated short packet" severity error;
+            wait for clk_period/2;
+            wait for clk_period*9;
+          end loop;
+          wait for 100*clk_period;
+          
+          s00_TSTRB <= std_logic_vector(to_unsigned(28,TDATA_WIDTH/8));
+          s00_TKEEP <= std_logic_vector(to_unsigned(37,TDATA_WIDTH/8));
+          s00_TDEST <= std_logic_vector(to_unsigned(46,TDEST_WIDTH));
+          s00_TUSER <= std_logic_vector(to_unsigned(55,TUSER_WIDTH));
+          for I in 0 to 9 loop
+            for J in 0 to I loop
+              s00_TVALID <= '1';
+              s00_TLAST  <= '0';
+              s00_TDATA <= std_logic_vector(to_unsigned(J+100*I+100000,TDATA_WIDTH));
+              wait for clk_period/2;
+              if(J = 0)then
+                assert m00_TSTART = '1' report "m00_TSTART invalid at start of repeated long packet" severity error;
+              else
+                assert m00_TSTART = '0' report "m00_TSTART invalid in repeated long packet" severity error;
+              end if;
+              wait for clk_period/2;
+            end loop;
             s00_TVALID <= '1';
             s00_TLAST  <= '1';
-            s00_TDATA <= std_logic_vector(to_unsigned(J+100*I,TDATA_WIDTH));
             wait for clk_period/2;
-            assert m00_TSTART = '1' report "m00_TSTART invalid in repeated short packet" severity error;
+            assert m00_TSTART = '0' report "m00_TSTART invalid at end of repeated long packet" severity error;
             wait for clk_period/2;
           end loop;
           s00_TVALID <= '0';
           s00_TLAST  <= '0';
-          wait for clk_period/2;
-          assert m00_TSTART = '0' report "m00_TSTART invalid after repeated short packet" severity error;
-          wait for clk_period/2;
-          wait for clk_period*9;
-        end loop;
-        wait for 100*clk_period;
-        
-        s00_TSTRB <= std_logic_vector(to_unsigned(28,TDATA_WIDTH/8));
-        s00_TKEEP <= std_logic_vector(to_unsigned(37,TDATA_WIDTH/8));
-        s00_TDEST <= std_logic_vector(to_unsigned(46,TDEST_WIDTH));
-        s00_TUSER <= std_logic_vector(to_unsigned(55,TUSER_WIDTH));
-        for I in 0 to 9 loop
-          for J in 0 to I loop
+          wait for 100*clk_period;
+          
+          s00_TSTRB <= std_logic_vector(to_unsigned(37,TDATA_WIDTH/8));
+          s00_TKEEP <= std_logic_vector(to_unsigned(46,TDATA_WIDTH/8));
+          s00_TDEST <= std_logic_vector(to_unsigned(55,TDEST_WIDTH));
+          s00_TUSER <= std_logic_vector(to_unsigned(64,TUSER_WIDTH));
+          for I in 0 to 9 loop
+            for J in 0 to I loop
+              s00_TVALID <= '1';
+              s00_TLAST  <= '0';
+              s00_TDATA <= std_logic_vector(to_unsigned(J+100*I+200000,TDATA_WIDTH));
+              wait for clk_period/2;
+              if(J = 0)then
+                assert m00_TSTART = '1' report "m00_TSTART invalid at start of seperated long packet" severity error;
+              else
+                assert m00_TSTART = '0' report "m00_TSTART invalid in seperated long packet" severity error;
+              end if;
+              wait for clk_period/2;
+            end loop;
             s00_TVALID <= '1';
-            s00_TLAST  <= '0';
-            s00_TDATA <= std_logic_vector(to_unsigned(J+100*I+100000,TDATA_WIDTH));
+            s00_TLAST  <= '1';
             wait for clk_period/2;
-            if(J = 0)then
-              assert m00_TSTART = '1' report "m00_TSTART invalid at start of repeated long packet" severity error;
-            else
-              assert m00_TSTART = '0' report "m00_TSTART invalid in repeated long packet" severity error;
-            end if;
-            wait for clk_period/2;
-          end loop;
-          s00_TVALID <= '1';
-          s00_TLAST  <= '1';
-          wait for clk_period/2;
-          assert m00_TSTART = '0' report "m00_TSTART invalid at end of repeated long packet" severity error;
-          wait for clk_period/2;
-        end loop;
-        s00_TVALID <= '0';
-        s00_TLAST  <= '0';
-        wait for 100*clk_period;
-        
-        s00_TSTRB <= std_logic_vector(to_unsigned(37,TDATA_WIDTH/8));
-        s00_TKEEP <= std_logic_vector(to_unsigned(46,TDATA_WIDTH/8));
-        s00_TDEST <= std_logic_vector(to_unsigned(55,TDEST_WIDTH));
-        s00_TUSER <= std_logic_vector(to_unsigned(64,TUSER_WIDTH));
-        for I in 0 to 9 loop
-          for J in 0 to I loop
-            s00_TVALID <= '1';
-            s00_TLAST  <= '0';
-            s00_TDATA <= std_logic_vector(to_unsigned(J+100*I+200000,TDATA_WIDTH));
-            wait for clk_period/2;
-            if(J = 0)then
-              assert m00_TSTART = '1' report "m00_TSTART invalid at start of seperated long packet" severity error;
-            else
-              assert m00_TSTART = '0' report "m00_TSTART invalid in seperated long packet" severity error;
-            end if;
-            wait for clk_period/2;
-          end loop;
-          s00_TVALID <= '1';
-          s00_TLAST  <= '1';
-          wait for clk_period/2;
-          assert m00_TSTART = '0' report "m00_TSTART invalid at end of seperated long packet" severity error;
-          wait for clk_period/2;
-          s00_TVALID <= '0';
-          s00_TLAST  <= '0';
-          wait for clk_period/2;
-          assert m00_TSTART = '0' report "m00_TSTART invalid after seperated long packet" severity error;
-          wait for clk_period/2;
-          wait for clk_period*9;
-        end loop;      
-        wait for 100*clk_period;
-        
-        
-        s00_TSTRB <= std_logic_vector(to_unsigned(46,TDATA_WIDTH/8));
-        s00_TKEEP <= std_logic_vector(to_unsigned(55,TDATA_WIDTH/8));
-        s00_TDEST <= std_logic_vector(to_unsigned(64,TDEST_WIDTH));
-        s00_TUSER <= std_logic_vector(to_unsigned(73,TUSER_WIDTH));
-        for I in 0 to 9 loop
-          for J in 0 to I loop
-            s00_TVALID <= '1';
-            s00_TLAST  <= '0';
-            s00_TDATA <= std_logic_vector(to_unsigned(J+100*I+300000,TDATA_WIDTH));
-            wait for clk_period/2;
-            if(J = 0)then
-              assert m00_TSTART = '1' report "m00_TSTART invalid at start of seperated long packet with TVALID modulation" severity error;
-            else
-              assert m00_TSTART = '0' report "m00_TSTART invalid in seperated long packet with TVALID modulation" severity error;
-            end if;
+            assert m00_TSTART = '0' report "m00_TSTART invalid at end of seperated long packet" severity error;
             wait for clk_period/2;
             s00_TVALID <= '0';
+            s00_TLAST  <= '0';
             wait for clk_period/2;
-            assert m00_TSTART = '0' report "m00_TSTART invalid in seperated long packet with TVALID modulation" severity error;
+            assert m00_TSTART = '0' report "m00_TSTART invalid after seperated long packet" severity error;
             wait for clk_period/2;
-          end loop;
-          s00_TVALID <= '1';
-          s00_TLAST  <= '1';
-          wait for clk_period/2;
-          assert m00_TSTART = '0' report "m00_TSTART invalid at end of seperated long packet with TVALID modulation" severity error;
-          wait for clk_period/2;
-          s00_TVALID <= '0';
-          s00_TLAST  <= '0';
-          wait for clk_period/2;
-          assert m00_TSTART = '0' report "m00_TSTART invalid after seperated long packet with TVALID modulation" severity error;
-          wait for clk_period/2;
-          wait for clk_period*9;
-        end loop;      
-        wait for 100*clk_period;
+            wait for clk_period*9;
+          end loop;      
+          wait for 100*clk_period;
+          
+          
+          s00_TSTRB <= std_logic_vector(to_unsigned(46,TDATA_WIDTH/8));
+          s00_TKEEP <= std_logic_vector(to_unsigned(55,TDATA_WIDTH/8));
+          s00_TDEST <= std_logic_vector(to_unsigned(64,TDEST_WIDTH));
+          s00_TUSER <= std_logic_vector(to_unsigned(73,TUSER_WIDTH));
+          for I in 0 to 9 loop
+            for J in 0 to I loop
+              s00_TVALID <= '1';
+              s00_TLAST  <= '0';
+              s00_TDATA <= std_logic_vector(to_unsigned(J+100*I+300000,TDATA_WIDTH));
+              wait for clk_period/2;
+              if(J = 0)then
+                assert m00_TSTART = '1' report "m00_TSTART invalid at start of seperated long packet with TVALID modulation" severity error;
+              else
+                assert m00_TSTART = '0' report "m00_TSTART invalid in seperated long packet with TVALID modulation" severity error;
+              end if;
+              wait for clk_period/2;
+              s00_TVALID <= '0';
+              wait for clk_period/2;
+              assert m00_TSTART = '0' report "m00_TSTART invalid in seperated long packet with TVALID modulation" severity error;
+              wait for clk_period/2;
+            end loop;
+            s00_TVALID <= '1';
+            s00_TLAST  <= '1';
+            wait for clk_period/2;
+            assert m00_TSTART = '0' report "m00_TSTART invalid at end of seperated long packet with TVALID modulation" severity error;
+            wait for clk_period/2;
+            s00_TVALID <= '0';
+            s00_TLAST  <= '0';
+            wait for clk_period/2;
+            assert m00_TSTART = '0' report "m00_TSTART invalid after seperated long packet with TVALID modulation" severity error;
+            wait for clk_period/2;
+            wait for clk_period*9;
+          end loop;      
+          wait for 100*clk_period;
+        end if;
       end loop;
       test_runner_cleanup(runner); -- Simulation ends here
       wait;
