@@ -52,7 +52,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-library work; -- @suppress "Superfluous library clause: access to library 'work' is implicit"
+library work;
 use work.genram_pkg.all;
 use work.memory_loader_pkg.all;
 
@@ -61,9 +61,10 @@ entity generic_dpram_split is
     g_size                     : natural := 16384;
     g_addr_conflict_resolution : string  := "read_first";
     g_init_file                : string  := "";
-    g_fail_if_file_not_found   : boolean := true);
+    g_fail_if_file_not_found   : boolean := true;
+    g_implementation_hint      : string  := "auto");
   port (
-    rst_n_i : in std_logic := '1'; -- @suppress "Unused port: rst_n_i is not used in cern_general_cores.generic_dpram_split(syn)"
+    rst_n_i : in std_logic := '1';
     clk_i   : in std_logic;
 
     -- Port A
@@ -102,7 +103,7 @@ architecture syn of generic_dpram_split is
     return t_split_ram(mem8);
   end f_file_to_ramtype;
 
-  impure function f_file_contents return t_meminit_array is -- @suppress "Unused declaration"
+  impure function f_file_contents return t_meminit_array is
   begin
     return f_load_mem_from_file(g_init_file, g_size, c_data_width, g_fail_if_file_not_found);
   end f_file_contents;
@@ -112,6 +113,12 @@ architecture syn of generic_dpram_split is
   shared variable ram2 : t_split_ram := f_file_to_ramtype(2);
   shared variable ram3 : t_split_ram := f_file_to_ramtype(3);
 
+  attribute ram_type : string;
+  attribute ram_type of ram0 : variable is g_implementation_hint;
+  attribute ram_type of ram1 : variable is g_implementation_hint;
+  attribute ram_type of ram2 : variable is g_implementation_hint;
+  attribute ram_type of ram3 : variable is g_implementation_hint;
+  
   signal s_we_a  : std_logic_vector(c_num_bytes-1 downto 0);
   signal s_we_b  : std_logic_vector(c_num_bytes-1 downto 0);
   signal wea_rep : std_logic_vector(c_num_bytes-1 downto 0);

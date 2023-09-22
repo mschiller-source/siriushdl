@@ -34,7 +34,7 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use std.textio.all;
 
-library work; -- @suppress "Superfluous library clause: access to library 'work' is implicit"
+library work;
 use work.genram_pkg.all;
 use work.memory_loader_pkg.all;
 
@@ -47,11 +47,12 @@ entity generic_dpram_sameclock is
     g_with_byte_enable         : boolean := false;
     g_addr_conflict_resolution : string  := "read_first";
     g_init_file                : string  := "";
-    g_fail_if_file_not_found   : boolean := true
+    g_fail_if_file_not_found   : boolean := true;
+    g_implementation_hint      : string  := "auto"
     );
 
   port (
-    rst_n_i : in std_logic := '1';      -- synchronous reset, active LO -- @suppress "Unused port: rst_n_i is not used in cern_general_cores.generic_dpram_sameclock(syn)"
+    rst_n_i : in std_logic := '1';      -- synchronous reset, active LO
 
     -- Port A
     clk_i : in std_logic;
@@ -84,9 +85,9 @@ architecture syn of generic_dpram_sameclock is
   impure function f_file_to_ramtype return t_ram_type is
     variable tmp    : t_ram_type;
     variable n, pos : integer;
-    variable mem32  : t_ram32_type(0 to g_size-1); -- @suppress "Unused declaration"
-    variable mem16  : t_ram16_type(0 to g_size-1); -- @suppress "Unused declaration"
-    variable mem8   : t_ram8_type(0 to g_size-1); -- @suppress "Unused declaration"
+    variable mem32  : t_ram32_type(0 to g_size-1);
+    variable mem16  : t_ram16_type(0 to g_size-1);
+    variable mem8   : t_ram8_type(0 to g_size-1);
     variable arr    : t_meminit_array(0 to g_size-1, g_data_width-1 downto 0);
   begin
     -- If no file was given, there is nothing to convert, just return
@@ -122,6 +123,9 @@ architecture syn of generic_dpram_sameclock is
 
   shared variable ram : t_ram_type := f_file_to_ramtype;
 
+  attribute ram_type : string;
+  attribute ram_type of ram : variable is g_implementation_hint;
+
   signal s_we_a     : std_logic_vector(c_num_bytes-1 downto 0);
   signal s_we_b     : std_logic_vector(c_num_bytes-1 downto 0);
 
@@ -135,7 +139,7 @@ begin
   s_we_a <= bwea_i and wea_rep;
   s_we_b <= bweb_i and web_rep;
 
-  gen_with_byte_enable_readfirst : if(g_with_byte_enable = true and (g_addr_conflict_resolution = "read_first" or -- @suppress "Redundant boolean equality check with true"
+  gen_with_byte_enable_readfirst : if(g_with_byte_enable = true and (g_addr_conflict_resolution = "read_first" or
                                                                      g_addr_conflict_resolution = "dont_care")) generate
 
     Port_A: process (clk_i)
@@ -270,7 +274,7 @@ begin
     
   end generate gen_without_byte_enable_nochange;
 
-   gen_with_byte_enable_writefirst : if(g_with_byte_enable = true and (g_addr_conflict_resolution = "write_first")) generate -- @suppress "Redundant boolean equality check with true"
+   gen_with_byte_enable_writefirst : if(g_with_byte_enable = true and (g_addr_conflict_resolution = "write_first")) generate
 
     Port_A: process (clk_i)
     begin

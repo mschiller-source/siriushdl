@@ -53,7 +53,7 @@ entity gc_sync_word_rd is
     --  Output data (wishbone side)
     data_out_o  : out std_logic_vector (g_WIDTH - 1 downto 0);
     --  Pulse when a data is transfered (user side)
-    rd_in_o     : out std_logic); -- @suppress "Unused port: rd_in_o is not used in cern_general_cores.gc_sync_word_rd(arch)"
+    rd_in_o     : out std_logic);
 end entity;
 
 architecture arch of gc_sync_word_rd is
@@ -64,9 +64,10 @@ architecture arch of gc_sync_word_rd is
 
   attribute keep of gc_sync_word_data : signal is "true";
 
-  signal d_ready : std_logic; -- @suppress "signal d_ready is never read"
+  signal d_ready : std_logic;
   signal wr_in   : std_logic;
   signal rd_out  : std_logic;
+
 begin
   cmp_pulse_sync : entity work.gc_pulse_synchronizer2
     port map (
@@ -88,16 +89,18 @@ begin
     end if;
   end process;
 
-  p_writer : process (clk_out_i)
+  p_writer : process(clk_out_i)
   begin
     if rising_edge(clk_out_i) then
-      if rst_in_n_i = '0' then
-        ack_out_o <= '0';
-      elsif wr_in = '1' then
+      if wr_in = '1' then
         --  Data is stable.
         data_out_o <= gc_sync_word_data;
-        ack_out_o    <= '1';
+        ack_out_o  <= '1';
       else
+        ack_out_o <= '0';
+      end if;
+
+      if rst_out_n_i = '0' then
         ack_out_o <= '0';
       end if;
     end if;

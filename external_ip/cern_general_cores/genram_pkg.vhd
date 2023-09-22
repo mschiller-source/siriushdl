@@ -26,7 +26,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-library work; -- @suppress "Superfluous library clause: access to library 'work' is implicit"
+library work;
 use work.gencores_pkg.all;
 
 package genram_pkg is
@@ -42,13 +42,14 @@ package genram_pkg is
   type t_ram32_type is array (integer range <>) of std_logic_vector(31 downto 0);
   
   -- Single-port synchronous RAM
-  component generic_spram -- @suppress "Component declaration 'generic_spram' has none or multiple matching entity declarations"
+  component generic_spram
     generic (
       g_data_width               : natural;
       g_size                     : natural;
       g_with_byte_enable         : boolean := false;
       g_init_file                : string  := "none";
-      g_addr_conflict_resolution : string  := "dont_care") ;
+      g_addr_conflict_resolution : string  := "dont_care";
+      g_implementation_hint      : string  := "auto") ;
     port (
       rst_n_i : in  std_logic;
       clk_i   : in  std_logic;
@@ -59,14 +60,16 @@ package genram_pkg is
       q_o     : out std_logic_vector(g_data_width-1 downto 0));
   end component;
 
-  component generic_simple_dpram -- @suppress "Component declaration 'generic_simple_dpram' has none or multiple matching entity declarations"
+  component generic_simple_dpram
     generic (
       g_data_width               : natural;
       g_size                     : natural;
       g_with_byte_enable         : boolean := false;
       g_addr_conflict_resolution : string  := "dont_care";
       g_init_file                : string  := "none";
-      g_dual_clock               : boolean := true);
+      g_dual_clock               : boolean := true;
+      g_implementation_hint      : string  := "auto"
+      );
     port (
       rst_n_i : in  std_logic := '1';
       clka_i  : in  std_logic;
@@ -80,40 +83,42 @@ package genram_pkg is
   end component;
 
   component generic_dpram
-    generic(
-      g_data_width               : natural := 32;
-      g_size                     : natural := 16384;
+    generic (
+      g_data_width               : natural;
+      g_size                     : natural;
       g_with_byte_enable         : boolean := false;
-      g_addr_conflict_resolution : string  := "read_first";
-      g_init_file                : string  := "";
+      g_addr_conflict_resolution : string  := "dont_care";
+      g_init_file                : string  := "none";
+      g_fail_if_file_not_found   : boolean := true;
       g_dual_clock               : boolean := true;
-      g_fail_if_file_not_found   : boolean := true
-    );
-    port(
-      rst_n_i : in  std_logic                                        := '1';
+      g_implementation_hint      : string  := "auto"
+      );
+    port (
+      rst_n_i : in  std_logic := '1';
       clka_i  : in  std_logic;
-      bwea_i  : in  std_logic_vector((g_data_width+7)/8-1 downto 0)  := (others => '1');
-      wea_i   : in  std_logic;
+      bwea_i  : in  std_logic_vector((g_data_width+7)/8-1 downto 0) := f_gen_dummy_vec('1', (g_data_width+7)/8);
+      wea_i   : in  std_logic := '0';
       aa_i    : in  std_logic_vector(f_log2_size(g_size)-1 downto 0);
-      da_i    : in  std_logic_vector(g_data_width-1 downto 0);
+      da_i    : in  std_logic_vector(g_data_width-1 downto 0) := f_gen_dummy_vec('0', g_data_width);
       qa_o    : out std_logic_vector(g_data_width-1 downto 0);
       clkb_i  : in  std_logic;
-      bweb_i  : in  std_logic_vector((g_data_width+7)/8-1 downto 0)  := (others => '1');
-      web_i   : in  std_logic                                        := '0';
-      ab_i    : in  std_logic_vector(f_log2_size(g_size)-1 downto 0) := (others => '0');
-      db_i    : in  std_logic_vector(g_data_width-1 downto 0)        := (others => '0');
-      qb_o    : out std_logic_vector(g_data_width-1 downto 0)
-    );
-  end component generic_dpram;
+      bweb_i  : in  std_logic_vector((g_data_width+7)/8-1 downto 0) := f_gen_dummy_vec('1', (g_data_width+7)/8);
+      web_i   : in  std_logic := '0';
+      ab_i    : in  std_logic_vector(f_log2_size(g_size)-1 downto 0);
+      db_i    : in  std_logic_vector(g_data_width-1 downto 0) := f_gen_dummy_vec('0', g_data_width);
+      qb_o    : out std_logic_vector(g_data_width-1 downto 0));
+  end component;
 
-  component generic_dpram_mixed -- @suppress "Component declaration 'generic_dpram_mixed' has none or multiple matching entity declarations"
+  component generic_dpram_mixed
     generic (
       g_data_a_width             : natural;
       g_data_b_width             : natural;
       g_size                     : natural;
       g_addr_conflict_resolution : string := "dont_care";
       g_init_file                : string := "none";
-      g_dual_clock               : boolean := true);
+      g_dual_clock               : boolean := true;
+      g_implementation_hint      : string  := "auto"
+      );
     port (
       rst_n_i : in  std_logic := '1';
       clka_i  : in  std_logic;
@@ -130,7 +135,7 @@ package genram_pkg is
       qb_o    : out std_logic_vector(g_data_b_width-1 downto 0));
   end component;
 
-  component generic_async_fifo_dual_rst is -- @suppress "Component declaration 'generic_async_fifo_dual_rst' has none or multiple matching entity declarations"
+  component generic_async_fifo_dual_rst is
     generic (
       g_data_width             : natural;
       g_size                   : natural;
@@ -146,7 +151,8 @@ package genram_pkg is
       g_with_wr_almost_full    : boolean := false;
       g_with_wr_count          : boolean := false;
       g_almost_empty_threshold : integer := 0;
-      g_almost_full_threshold  : integer := 0);
+      g_almost_full_threshold  : integer := 0;
+      g_memory_implementation_hint      : string  := "auto");
     port (
       rst_wr_n_i        : in  std_logic := '1';
       clk_wr_i          : in  std_logic;
@@ -168,7 +174,7 @@ package genram_pkg is
       rd_count_o        : out std_logic_vector(f_log2_size(g_size)-1 downto 0)); 
   end component generic_async_fifo_dual_rst;
 
-  component generic_async_fifo -- @suppress "Component declaration 'generic_async_fifo' has none or multiple matching entity declarations"
+  component generic_async_fifo
     generic (
       g_data_width             : natural;
       g_size                   : natural;
@@ -184,7 +190,9 @@ package genram_pkg is
       g_with_wr_almost_full    : boolean := false;
       g_with_wr_count          : boolean := false;
       g_almost_empty_threshold : integer := 0;
-      g_almost_full_threshold  : integer := 0);
+      g_almost_full_threshold  : integer := 0;
+      g_memory_implementation_hint      : string  := "auto"
+      );
     port (
       rst_n_i           : in  std_logic := '1';
       clk_wr_i          : in  std_logic;
@@ -206,7 +214,7 @@ package genram_pkg is
   end component;
 
 
-  component generic_sync_fifo -- @suppress "Component declaration 'generic_sync_fifo' has none or multiple matching entity declarations"
+  component generic_sync_fifo
     generic (
       g_data_width             : natural;
       g_size                   : natural;
@@ -219,7 +227,9 @@ package genram_pkg is
       g_with_count             : boolean := false;
       g_almost_empty_threshold : integer := 0;
       g_almost_full_threshold  : integer := 0;
-      g_register_flag_outputs  : boolean := true);
+      g_register_flag_outputs  : boolean := true;
+      g_memory_implementation_hint      : string  := "auto"
+      );
     port (
       rst_n_i        : in  std_logic := '1';
       clk_i          : in  std_logic;
@@ -234,7 +244,7 @@ package genram_pkg is
       count_o        : out std_logic_vector(f_log2_size(g_size)-1 downto 0));
   end component;
 
-  component generic_shiftreg_fifo -- @suppress "Component declaration 'generic_shiftreg_fifo' has none or multiple matching entity declarations"
+  component generic_shiftreg_fifo
     generic (
       g_data_width : integer;
       g_size       : integer);
@@ -250,6 +260,29 @@ package genram_pkg is
       q_valid_o     : out std_logic
       );
   end component;
+
+  component generic_dpram_split is
+    generic (
+      g_size                     : natural;
+      g_init_file                : string  := "none";
+      g_addr_conflict_resolution : string  := "dont_care";
+      g_fail_if_file_not_found   : boolean := true;
+      g_implementation_hint      : string  := "auto"
+    );
+    port (
+      rst_n_i : in  std_logic := '1';
+      clk_i   : in  std_logic;
+      bwea_i  : in  std_logic_vector(3 downto 0);
+      wea_i   : in  std_logic;
+      aa_i    : in  std_logic_vector(f_log2_size(g_size)-1 downto 0);
+      da_i    : in  std_logic_vector(31 downto 0);
+      qa_o    : out std_logic_vector(31 downto 0);
+      bweb_i  : in  std_logic_vector(3 downto 0);
+      web_i   : in  std_logic;
+      ab_i    : in  std_logic_vector(f_log2_size(g_size)-1 downto 0);
+      db_i    : in  std_logic_vector(31 downto 0);
+      qb_o    : out std_logic_vector(31 downto 0));
+  end component generic_dpram_split;
   
 end genram_pkg;
 
@@ -278,6 +311,7 @@ package body genram_pkg is
 
   function f_check_bounds(x : integer; minx : integer; maxx : integer) return integer is
   begin
+    -- synthesis translate_off
     if(x < minx) then
       return minx;
     elsif(x > maxx) then
@@ -285,6 +319,8 @@ package body genram_pkg is
     else
       return x;
     end if;
+    -- synthesis translate_on
+    return x;
   end f_check_bounds;
 
 end genram_pkg;

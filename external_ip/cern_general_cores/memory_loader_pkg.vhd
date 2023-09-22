@@ -26,10 +26,10 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-library std; -- @suppress "Superfluous library clause: access to library 'std' is implicit"
+library std;
 use std.textio.all;
 
-library work; -- @suppress "Superfluous library clause: access to library 'work' is implicit"
+library work;
 use work.genram_pkg.all;
 
 package memory_loader_pkg is
@@ -88,7 +88,7 @@ package body memory_loader_pkg is
     open_status      : in file_open_status;
     fail_if_notfound : in boolean) is
   begin
-    if open_status /= OPEN_OK then
+    if not (open_status = OPEN_OK) then
 
       if fail_if_notfound then
         report "f_load_mem_from_file(): can't open file '"&file_name&"'" severity FAILURE;
@@ -130,7 +130,7 @@ package body memory_loader_pkg is
       end if;
       tmp_sv := to_stdlogicvector(tmp_bv);
       for J in 0 to mem_width-1 loop
-        mem(I, J) := tmp_sv(J);
+        mem(i, j) := tmp_sv(j);
       end loop;
     end loop;
 

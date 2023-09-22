@@ -34,7 +34,7 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use std.textio.all;
 
-library work; -- @suppress "Superfluous library clause: access to library 'work' is implicit"
+library work;
 use work.genram_pkg.all;
 use work.memory_loader_pkg.all;
 
@@ -49,7 +49,8 @@ entity generic_dpram is
     g_addr_conflict_resolution : string  := "read_first";
     g_init_file                : string  := "";
     g_dual_clock               : boolean := true;
-    g_fail_if_file_not_found   : boolean := true
+    g_fail_if_file_not_found   : boolean := true;
+    g_implementation_hint      : string  := "auto"
     );
 
   port (
@@ -57,7 +58,7 @@ entity generic_dpram is
 
     -- Port A
     clka_i : in  std_logic;
-    bwea_i : in  std_logic_vector((g_data_width+7)/8-1 downto 0) := (others => '1');
+    bwea_i : in  std_logic_vector((g_data_width+7)/8-1 downto 0);
     wea_i  : in  std_logic;
     aa_i   : in  std_logic_vector(f_log2_size(g_size)-1 downto 0);
     da_i   : in  std_logic_vector(g_data_width-1 downto 0);
@@ -65,10 +66,10 @@ entity generic_dpram is
     -- Port B
 
     clkb_i : in  std_logic;
-    bweb_i : in  std_logic_vector((g_data_width+7)/8-1 downto 0)  := (others => '1');
-    web_i  : in  std_logic                                        := '0';
-    ab_i   : in  std_logic_vector(f_log2_size(g_size)-1 downto 0) := (others => '0');
-    db_i   : in  std_logic_vector(g_data_width-1 downto 0)        := (others => '0');
+    bweb_i : in  std_logic_vector((g_data_width+7)/8-1 downto 0);
+    web_i  : in  std_logic;
+    ab_i   : in  std_logic_vector(f_log2_size(g_size)-1 downto 0);
+    db_i   : in  std_logic_vector(g_data_width-1 downto 0);
     qb_o   : out std_logic_vector(g_data_width-1 downto 0)
     );
 
@@ -79,7 +80,7 @@ end generic_dpram;
 architecture syn of generic_dpram is
 
   constant c_gen_split :boolean := (g_dual_clock = false and g_data_width=32 and
-      g_with_byte_enable=true and (g_addr_conflict_resolution="dont_care" or -- @suppress "Redundant boolean equality check with true"
+      g_with_byte_enable=true and (g_addr_conflict_resolution="dont_care" or
       g_addr_conflict_resolution="read_first"));
   constant c_gen_sc    :boolean := (not c_gen_split) and (not g_dual_clock);
   constant c_gen_dc    :boolean := g_dual_clock;
@@ -89,7 +90,9 @@ architecture syn of generic_dpram is
       g_size                     : natural;
       g_addr_conflict_resolution : string  := "dont_care";
       g_init_file                : string  := "none";
-      g_fail_if_file_not_found   : boolean := true);
+      g_fail_if_file_not_found   : boolean := true;
+      g_implementation_hint      : string  := "auto"
+      );
     port (
       rst_n_i : in  std_logic := '1';
       clk_i   : in  std_logic;
@@ -112,7 +115,9 @@ architecture syn of generic_dpram is
       g_with_byte_enable         : boolean;
       g_addr_conflict_resolution : string;
       g_init_file                : string;
-      g_fail_if_file_not_found   : boolean);
+      g_fail_if_file_not_found   : boolean;
+      g_implementation_hint      : string
+      );
     port (
       rst_n_i : in  std_logic := '1';
       clk_i   : in  std_logic;
@@ -135,7 +140,9 @@ architecture syn of generic_dpram is
       g_with_byte_enable         : boolean;
       g_addr_conflict_resolution : string;
       g_init_file                : string;
-      g_fail_if_file_not_found   : boolean);
+      g_fail_if_file_not_found   : boolean;
+      g_implementation_hint      : string
+      );
     port (
       rst_n_i : in  std_logic := '1';
       clka_i  : in  std_logic;
@@ -167,20 +174,21 @@ begin
         g_size                     => g_size,
         g_addr_conflict_resolution => g_addr_conflict_resolution,
         g_init_file                => g_init_file,
-        g_fail_if_file_not_found   => g_fail_if_file_not_found)
+        g_fail_if_file_not_found   => g_fail_if_file_not_found,
+        g_implementation_hint      => g_implementation_hint)
       port map(
         rst_n_i => rst_n_i,
         clk_i   => clka_i,
         bwea_i  => bwea_i,
         wea_i   => wea_i,
         aa_i    => aa_i,
-        da_i    => da_i, -- @suppress "Incorrect array size in assignment: expected (<32>) but was (<g_data_width>)"
-        qa_o    => qa_o, -- @suppress "Incorrect array size in assignment: expected (<32>) but was (<g_data_width>)"
+        da_i    => da_i,
+        qa_o    => qa_o,
         bweb_i  => bweb_i,
         web_i   => web_i,
         ab_i    => ab_i,
-        db_i    => db_i, -- @suppress "Incorrect array size in assignment: expected (<32>) but was (<g_data_width>)"
-        qb_o    => qb_o); -- @suppress "Incorrect array size in assignment: expected (<32>) but was (<g_data_width>)"
+        db_i    => db_i,
+        qb_o    => qb_o);
   end generate gen_splitram;
 
   gen_single_clk : if c_gen_sc generate
@@ -191,7 +199,8 @@ begin
       g_with_byte_enable         => g_with_byte_enable,
       g_addr_conflict_resolution => g_addr_conflict_resolution,
       g_init_file                => g_init_file,
-      g_fail_if_file_not_found   => g_fail_if_file_not_found)
+      g_fail_if_file_not_found   => g_fail_if_file_not_found,
+      g_implementation_hint      => g_implementation_hint)
     port map (
       rst_n_i => rst_n_i,
       clk_i   => clka_i,
@@ -217,7 +226,8 @@ begin
         g_with_byte_enable         => g_with_byte_enable,
         g_addr_conflict_resolution => g_addr_conflict_resolution,
         g_init_file                => g_init_file,
-        g_fail_if_file_not_found   => g_fail_if_file_not_found)
+        g_fail_if_file_not_found   => g_fail_if_file_not_found,
+        g_implementation_hint      => g_implementation_hint)
       port map (
         rst_n_i => rst_n_i,
         clka_i  => clka_i,
