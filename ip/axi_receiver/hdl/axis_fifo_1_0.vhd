@@ -189,6 +189,7 @@ architecture Behavioral of AXIS_FIFO is
   signal m00_TVALIDn    : std_logic;
   signal s00_TREADYn    : std_logic;
   signal i_rd_pipe      : std_logic_vector(g_pipe_width - 1 downto 0) := (others => '0');
+  constant TSTRB_WIDTH      : integer := TDATA_WIDTH/8;
 
   constant TDEST_low        : integer := 0;  
   constant TDEST_high       : integer := TDEST_low       + TDEST_WIDTH - 1;  

@@ -34,7 +34,7 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use std.textio.all;
 
-library work;
+--library work;
 use work.genram_pkg.all;
 use work.memory_loader_pkg.all;
 
@@ -80,7 +80,7 @@ end generic_dpram;
 architecture syn of generic_dpram is
 
   constant c_gen_split :boolean := (g_dual_clock = false and g_data_width=32 and
-      g_with_byte_enable=true and (g_addr_conflict_resolution="dont_care" or
+      g_with_byte_enable and (g_addr_conflict_resolution="dont_care" or
       g_addr_conflict_resolution="read_first"));
   constant c_gen_sc    :boolean := (not c_gen_split) and (not g_dual_clock);
   constant c_gen_dc    :boolean := g_dual_clock;
@@ -182,13 +182,13 @@ begin
         bwea_i  => bwea_i,
         wea_i   => wea_i,
         aa_i    => aa_i,
-        da_i    => da_i,
-        qa_o    => qa_o,
+        da_i    => da_i, -- @suppress "Incorrect array size in assignment: expected (<32>) but was (<g_data_width>)"
+        qa_o    => qa_o, -- @suppress "Incorrect array size in assignment: expected (<32>) but was (<g_data_width>)"
         bweb_i  => bweb_i,
         web_i   => web_i,
         ab_i    => ab_i,
-        db_i    => db_i,
-        qb_o    => qb_o);
+        db_i    => db_i, -- @suppress "Incorrect array size in assignment: expected (<32>) but was (<g_data_width>)"
+        qb_o    => qb_o); -- @suppress "Incorrect array size in assignment: expected (<32>) but was (<g_data_width>)"
   end generate gen_splitram;
 
   gen_single_clk : if c_gen_sc generate

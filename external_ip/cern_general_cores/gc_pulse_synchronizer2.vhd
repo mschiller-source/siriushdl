@@ -64,7 +64,7 @@ architecture rtl of gc_pulse_synchronizer2 is
 
 begin  -- rtl
 
-  cmp_in2out_sync : gc_sync
+  cmp_in2out_sync : gc_sync -- @suppress "Generic map uses default values. Missing optional actuals: g_SYNC_EDGE"
     port map (
       clk_i     => clk_out_i,
       rst_n_a_i => rst_out_n_i,
@@ -73,7 +73,7 @@ begin  -- rtl
 
 
   cmp_pulse_out : gc_edge_detect
-    generic map (
+    generic map ( -- @suppress "Generic map uses default values. Missing optional actuals: g_PULSE_EDGE, g_CLOCK_EDGE"
       g_ASYNC_RST => true
     )
     port map (
@@ -82,7 +82,7 @@ begin  -- rtl
       data_i  => out_ext,
       pulse_o => q_p_o);
 
-  cmp_out2in_sync : gc_sync
+  cmp_out2in_sync : gc_sync -- @suppress "Generic map uses default values. Missing optional actuals: g_SYNC_EDGE"
     port map (
       clk_i     => clk_in_i,
       rst_n_a_i => rst_in_n_i,

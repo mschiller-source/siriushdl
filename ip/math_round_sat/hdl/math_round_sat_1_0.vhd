@@ -150,7 +150,7 @@ else generate
   begin
     if rising_edge(i_clk) then
       assert (g_input_int_width+g_output_frac_width+2)=(g_input_int_width+g_input_frac_width+2) report "Unexpected data widths in generate" severity failure;
-      rounded_data                        <= pre_round_data; -- @suppress "Incorrect array size in assignment: expected (<g_input_int_width + g_output_frac_width + 2>) but was (<g_input_int_width + g_input_frac_width + 2>)"
+      rounded_data                        <= pre_round_data; -- @suppress "Incorrect array size in assignment: expected (<g_input_int_width + g_output_frac_width + 2>) but was (<g_input_int_width + g_input_frac_width + 2>)" -- @suppress "Incorrect array size in assignment: expected (<g_input_int_width + g_output_frac_width + 2>) but was (<g_input_frac_width + g_input_int_width + 2>)"
       rounded_pipe                        <= pre_round_pipe;
     end if;
   end process noround_proc;

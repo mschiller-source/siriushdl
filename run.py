@@ -6,6 +6,7 @@ vu = VUnit.from_argv()
 
 vu.add_vhdl_builtins() 
 vu.add_random()
+vu.add_verification_components()
 # Create library 'lib'
 cgc = vu.add_library("cern_general_cores")
 
@@ -42,6 +43,11 @@ shdl.add_source_files("./ip/math_complex_mult/testbench/*.vhd",allow_empty=True)
 # Dual time Multiplex CMult
 shdl.add_source_files("./ip/math_complex_mult_altiq_dual/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/math_complex_mult_altiq_dual/testbench/*.vhd",allow_empty=True);
+
+# AXImm_fpga_version
+shdl.add_source_files("./ip/aximm_fpga_version/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/aximm_fpga_version/testbench/*.vhd",allow_empty=True);
+
 
 # axi_receiver
 shdl.add_source_files("./ip/axi_receiver/hdl/axis_start_packet_generator_1_0.vhd",allow_empty=True);

@@ -211,8 +211,8 @@ begin
   -- pipe is therefore in 3 downto 0
   -- sumI is in 21 downto 4 (1 bit larger due to adder then g_data_Width)
   -- SumQ is therefore 39 downto 22
-  ya_real_preround_toresize <= cmult_pipe_out(g_data_width+g_pipe_width downto g_pipe_width) & c_zero_fractional;
-  ya_imag_preround_toresize <= cmult_pipe_out(cmult_pipe_out'length-1 downto (g_data_width+g_pipe_width+1)) & c_zero_fractional;
+  ya_real_preround_toresize <= cmult_pipe_out(g_data_width+g_pipe_width downto g_pipe_width) & c_zero_fractional; -- @suppress "Incorrect array size in assignment: expected (<g_data_width + g_twiddle_width - 2>) but was (<g_data_width + g_twiddle_width - 1>)"
+  ya_imag_preround_toresize <= cmult_pipe_out(cmult_pipe_out'length-1 downto (g_data_width+g_pipe_width+1)) & c_zero_fractional; -- @suppress "Incorrect array size in assignment: expected (<g_data_width + g_twiddle_width - 2>) but was (<g_data_width + g_twiddle_width - 1>)"
   ya_real_preround <= resize(signed(ya_real_preround_toresize),ya_real_preround'length);
   ya_imag_preround <= resize(signed(ya_imag_preround_toresize),ya_imag_preround'length);           
 end generate dif_butterflygen;
@@ -290,7 +290,7 @@ begin
   end generate altiq_cmult_gen;
   -- Temp should have grown Sxx.<g_twiddle_width-2>
   -- So we need to align the fractional bits for the final add to work properly.
-  tempXA_real_toresize(c_zero_fractional'length-1 downto 0) <= cmult_pipe_out(g_pipe_width+g_data_width-1 downto g_pipe_width) & c_zero_fractional;
+  tempXA_real_toresize(c_zero_fractional'length-1 downto 0) <= cmult_pipe_out(g_pipe_width+g_data_width-1 downto g_pipe_width) & c_zero_fractional; -- @suppress "Incorrect array size in assignment: expected (<g_twiddle_width - 2>) but was (<g_data_width + g_twiddle_width - 2>)"
   tempXA_imag_toresize <= cmult_pipe_out(cmult_pipe_out'length-3 downto g_pipe_width+g_data_width) & c_zero_fractional;
   tempXA_real  <= resize(signed(tempXA_real_toresize),tempXA_real'length);
   tempXA_imag  <= resize(signed(tempXA_imag_toresize),tempXA_imag'length);

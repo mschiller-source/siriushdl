@@ -34,7 +34,7 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use std.textio.all;
 
-library work;
+--library work;
 use work.genram_pkg.all;
 use work.memory_loader_pkg.all;
 
@@ -53,7 +53,7 @@ entity generic_dpram_dualclock is
     );
 
   port (
-    rst_n_i : in std_logic := '1';      -- synchronous reset, active LO
+    rst_n_i : in std_logic := '1';      -- synchronous reset, active LO -- @suppress "Unused port: rst_n_i is not used in cern_general_cores.generic_dpram_dualclock(syn)"
 
     -- Port A
     clka_i : in  std_logic;
@@ -86,9 +86,9 @@ architecture syn of generic_dpram_dualclock is
   impure function f_file_to_ramtype return t_ram_type is
     variable tmp    : t_ram_type;
     variable n, pos : integer;
-    variable mem32  : t_ram32_type(0 to g_size-1);
-    variable mem16  : t_ram16_type(0 to g_size-1);
-    variable mem8   : t_ram8_type(0 to g_size-1);
+    --variable mem32  : t_ram32_type(0 to g_size-1); -- @suppress "Unused declaration"
+    --variable mem16  : t_ram16_type(0 to g_size-1);
+    --variable mem8   : t_ram8_type(0 to g_size-1);
     variable arr    : t_meminit_array(0 to g_size-1, g_data_width-1 downto 0);
   begin
     -- If no file was given, there is nothing to convert, just return
@@ -139,7 +139,7 @@ begin
   s_we_a <= bwea_i and wea_rep;
   s_we_b <= bweb_i and web_rep;
 
-  gen_with_byte_enable_readfirst : if(g_with_byte_enable = true and (g_addr_conflict_resolution = "read_first" or
+  gen_with_byte_enable_readfirst : if(g_with_byte_enable and (g_addr_conflict_resolution = "read_first" or
                                                                      g_addr_conflict_resolution = "dont_care")) generate
 
 

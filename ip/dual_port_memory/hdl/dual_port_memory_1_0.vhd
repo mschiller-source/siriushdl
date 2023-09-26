@@ -79,7 +79,8 @@ gc_ram_inst : entity cern_general_cores.generic_dpram
     g_addr_conflict_resolution  => g_addr_conflict_resolution,
     g_init_file                 => g_init_file,
     g_dual_clock                => g_dual_clock,
-    g_fail_if_file_not_found    => g_fail_if_file_not_found
+    g_fail_if_file_not_found    => g_fail_if_file_not_found,
+    g_implementation_hint       => "auto"
   ) 
   port map(
     rst_n_i                     => '1', -- underlying blocks don't actually use reset.

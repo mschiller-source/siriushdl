@@ -123,7 +123,8 @@ gc_async_fifo : entity cern_general_cores.inferred_async_fifo
     g_with_wr_almost_full    => true,
     g_with_wr_count          => true,
     g_almost_empty_threshold => g_almost_empty_threshold,
-    g_almost_full_threshold  => g_almost_full_threshold
+    g_almost_full_threshold  => g_almost_full_threshold,
+    g_memory_implementation_hint => "auto"
   ) 
   port map(
     rst_n_i           => not(i_wrreset),

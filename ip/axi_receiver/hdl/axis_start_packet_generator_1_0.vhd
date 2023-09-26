@@ -124,9 +124,6 @@ begin
           next_state <= s0;
           m00_TSTART <= '0';
         end if;
-      when others =>
-        next_state <= idle;
-        m00_TSTART <= '0';
     end case;
 
   end process;

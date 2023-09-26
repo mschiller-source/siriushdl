@@ -42,6 +42,8 @@ type integer_array is array(natural range <>)     of integer;
 function maxintarray(N: integer_array)            return integer;
 function resize_signedarray(input: signed_array; output_width : integer) return signed_array;
 
+
+
       
 end package pkg_sirius_def;
 

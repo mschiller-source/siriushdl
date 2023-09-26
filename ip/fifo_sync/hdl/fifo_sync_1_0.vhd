@@ -75,7 +75,8 @@ gc_sync_fifo : entity cern_general_cores.inferred_sync_fifo
     g_with_count             => true,
     g_almost_empty_threshold => g_almost_empty_threshold,
     g_almost_full_threshold  => g_almost_full_threshold,
-    g_register_flag_outputs  => false
+    g_register_flag_outputs  => false,
+    g_memory_implementation_hint => "auto"
   ) 
   port map(
     rst_n_i                  => not(i_reset),
