@@ -22,7 +22,7 @@ package pkg_sirius_axi_def is
 
     -- This is driven by the 'c'ontroller block
     -- Typically this would be a block that is either a CPU or a block upstream in Memory addressing
-    type axi_mm_lite32_c_to_w is record
+    type t_axi_mm_lite32_c_to_w is record
     -- while the clock/reset typically does come from the controller
     -- they are not included in the record
         awvalid : std_logic;
@@ -36,10 +36,10 @@ package pkg_sirius_axi_def is
         araddr  : unsigned(31 downto 0);
         arprot  : std_logic_vector(2 downto 0);
         rready  : std_logic;
-    end record axi_mm_lite32_c_to_w;
+    end record t_axi_mm_lite32_c_to_w;
     -- This is driven by the 'w'orker block
     -- Typically this would be a block that implements an AXI Register/Memory
-    type axi_mm_lite32_w_to_c is record
+    type t_axi_mm_lite32_w_to_c is record
         awready : std_logic;
         wready  : std_logic;
         bvalid  : std_logic;
@@ -48,8 +48,24 @@ package pkg_sirius_axi_def is
         rvalid  : std_logic;
         rdata   : std_logic_vector(31 downto 0);
         rresp   : std_logic_vector(1 downto 0); 
-    end record axi_mm_lite32_w_to_c;
+    end record t_axi_mm_lite32_w_to_c;
 
-    
+    -- AXI Streaming Records
+    type t_axi_s_c_to_w is record
+        tvalid  : std_logic;
+        tdata   : std_logic_vector;
+        tstrb   : std_logic_vector;
+        tkeep   : std_logic_vector;
+        tstart  : std_logic;
+        tlast   : std_logic;
+        tid     : std_logic_vector;
+        tdest   : std_logic_vector;
+        tuser   : std_logic_vector;
+        twakeup : std_logic;
+    end record t_axi_s_c_to_w;
+    type t_axi_s_w_to_c is record
+        tready  : std_logic;
+    end record;
+        
 end package pkg_sirius_axi_def;
 

@@ -21,8 +21,8 @@ constant c_init_file        : string := tb_path(runner_cfg) & "dpram_init.txt";
 signal test_done            : std_logic;
 signal aximm_clk            : std_logic;
 signal aximm_reset          : std_logic;
-signal aximm_c_to_w         : axi_mm_lite32_c_to_w;
-signal aximm_w_to_c         : axi_mm_lite32_w_to_c;
+signal aximm_c_to_w         : t_axi_mm_lite32_c_to_w;
+signal aximm_w_to_c         : t_axi_mm_lite32_w_to_c;
 constant axil_bus           : bus_master_t := new_bus(data_length => 32, address_length => 32);
 begin
   

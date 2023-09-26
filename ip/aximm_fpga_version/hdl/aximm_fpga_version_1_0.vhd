@@ -41,8 +41,8 @@ entity aximm_fpga_version_1_0 is
   port (
     i_aximm_clk             : in    std_logic;
     i_aximm_reset           : in    std_logic; -- positive asserted reset!
-    i_aximm_c_to_w          : in    axi_mm_lite32_c_to_w; -- addresses are assumed to be decoded already, ie only the least significant bits will be used.
-    o_aximm_w_to_c          : out   axi_mm_lite32_w_to_c
+    i_aximm_c_to_w          : in    t_axi_mm_lite32_c_to_w; -- addresses are assumed to be decoded already, ie only the least significant bits will be used.
+    o_aximm_w_to_c          : out   t_axi_mm_lite32_w_to_c
   );
 end aximm_fpga_version_1_0;
 
