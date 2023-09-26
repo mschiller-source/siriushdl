@@ -34,7 +34,7 @@ entity aximm_fpga_version_1_0 is
     g_build_major_version   : positive;
     g_build_minor_version   : positive;
     g_build_patch_version   : positive;
-    g_git_hash              : std_logic_vector(159 downto 0);  
+    g_git_hash              : std_logic_vector(31 downto 0);  
     g_rom_filename          : string
 
   );
@@ -92,11 +92,7 @@ cheby_mm_inst : entity siriushdl.aximm_fpga_version_cheby_1_0
         semantic_version_major_version_i   => std_logic_vector(to_unsigned(g_build_major_version,8)),
         semantic_version_minor_version_i   => std_logic_vector(to_unsigned(g_build_minor_version,8)),
         semantic_version_patch_version_i   => std_logic_vector(to_unsigned(g_build_patch_version,8)),
-        Git_Hash_159_128_i                 => g_git_hash(159 downto 128),
-        Git_Hash_127_96_i                  => g_git_hash(127 downto 96),
-        Git_Hash_95_64_i                   => g_git_hash(95 downto 64),
-        Git_Hash_63_32_i                   => g_git_hash(63 downto 32),
-        Git_Hash_31_00_i                   => g_git_hash(31 downto 00),
+        Git_Hash_i                         => g_git_hash,
         GitDescribeString_address_o        => rom_addr,
         GitDescribeString_readdata_i       => rom_data,
         GitDescribeString_writedata_o      => open,

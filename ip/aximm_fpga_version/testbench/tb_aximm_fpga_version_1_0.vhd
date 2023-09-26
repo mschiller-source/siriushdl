@@ -72,19 +72,7 @@ begin
 
 
     check_var := x"a899959b";
-    check_bus(net,axil_bus,c_AXIMM_FPGA_VERSION_GIT_HASH_159_128_ADDR,check_var,"GI128 not as expected"); 
-
-    check_var := x"583811f0";
-    check_bus(net,axil_bus,c_AXIMM_FPGA_VERSION_GIT_HASH_127_96_ADDR,check_var,"GIT96 not as expected"); 
-
-    check_var := x"5d6d7808";
-    check_bus(net,axil_bus,c_AXIMM_FPGA_VERSION_GIT_HASH_95_64_ADDR,check_var,"GIT64 not as expected"); 
-
-    check_var := x"a7bdfe5f";
-    check_bus(net,axil_bus,c_AXIMM_FPGA_VERSION_GIT_HASH_63_32_ADDR,check_var,"GIT32 not as expected"); 
-
-    check_var := x"3203dc93";
-    check_bus(net,axil_bus,c_AXIMM_FPGA_VERSION_GIT_HASH_31_00_ADDR,check_var,"GIT00 not as expected"); 
+    check_bus(net,axil_bus,c_AXIMM_FPGA_VERSION_GIT_HASH_ADDR,check_var,"Git Hash not as expected"); 
 
     uppercnt := to_unsigned(0,8);
     lowercnt := to_unsigned(192,8);
@@ -116,7 +104,7 @@ uut : entity siriushdl.aximm_fpga_version_1_0
         g_build_major_version => 1,
         g_build_minor_version => 2,
         g_build_patch_version => 3,
-        g_git_hash            => x"a899959b_583811f0_5d6d7808_a7bdfe5f_3203dc93",
+        g_git_hash            => x"a899959b",
         g_rom_filename        => c_init_file
     )
     port map(

@@ -85,30 +85,11 @@ memory-map:
             type: unsigned
             range: 7-0
   - reg:
-      name: Git_Hash_159_128  
-      description: Contains the top 28 bits of GIT Hash (as typically shown in gitlab and similar tools) as binary
+      name: Git_Hash
+      description: Contains the git hash has would be displayed in GitLab Web
       width: 32
       access: ro
-  - reg:
-      name: Git_Hash_127_96
-      description: Contains the GitHash bits 127:96 
-      width: 32
-      access: ro
-  - reg:
-      name: Git_Hash_95_64
-      description: Contains the GitHash bits 95:64
-      width: 32
-      access: ro
-  - reg:
-      name: Git_Hash_63_32
-      description: Contains the GitHash bits 63:32
-      width: 32
-      access: ro
-  - reg:
-      name: Git_Hash_31_00
-      description: Contains the GitHash bits 31:00
-      width: 32
-      access: ro
+
   - memory:
       name: GitDescribeString
       memsize: 1024

@@ -21,28 +21,8 @@
 
 |0x00c
 |REG
-|Git_Hash_159_128
-|Git_Hash_159_128
-
-|0x010
-|REG
-|Git_Hash_127_96
-|Git_Hash_127_96
-
-|0x014
-|REG
-|Git_Hash_95_64
-|Git_Hash_95_64
-
-|0x018
-|REG
-|Git_Hash_63_32
-|Git_Hash_63_32
-
-|0x01c
-|REG
-|Git_Hash_31_00
-|Git_Hash_31_00
+|Git_Hash
+|Git_Hash
 
 |0x400-0x7ff
 |MEMORY
@@ -284,14 +264,14 @@ The Minor Version Number of the FPGA
 patch_version::
 The Patch Version Number of the FPGA
 
-=== Git_Hash_159_128
+=== Git_Hash
 [horizontal]
-HDL name:: Git_Hash_159_128
+HDL name:: Git_Hash
 address:: 0xc
 block offset:: 0xc
 access mode:: ro
 
-Contains the top 28 bits of GIT Hash (as typically shown in gitlab and similar tools) as binary
+Contains the git hash has would be displayed in GitLab Web
 
 [cols="8*^"]
 |===
@@ -305,7 +285,7 @@ Contains the top 28 bits of GIT Hash (as typically shown in gitlab and similar t
 | 25
 | 24
 
-8+s| Git_Hash_159_128[31:24]
+8+s| Git_Hash[31:24]
 
 | 23
 | 22
@@ -316,7 +296,7 @@ Contains the top 28 bits of GIT Hash (as typically shown in gitlab and similar t
 | 17
 | 16
 
-8+s| Git_Hash_159_128[23:16]
+8+s| Git_Hash[23:16]
 
 | 15
 | 14
@@ -327,7 +307,7 @@ Contains the top 28 bits of GIT Hash (as typically shown in gitlab and similar t
 | 9
 | 8
 
-8+s| Git_Hash_159_128[15:8]
+8+s| Git_Hash[15:8]
 
 | 7
 | 6
@@ -338,231 +318,7 @@ Contains the top 28 bits of GIT Hash (as typically shown in gitlab and similar t
 | 1
 | 0
 
-8+s| Git_Hash_159_128[7:0]
-|===
-=== Git_Hash_127_96
-[horizontal]
-HDL name:: Git_Hash_127_96
-address:: 0x10
-block offset:: 0x10
-access mode:: ro
-
-Contains the GitHash bits 127:96
-
-[cols="8*^"]
-|===
-
-| 31
-| 30
-| 29
-| 28
-| 27
-| 26
-| 25
-| 24
-
-8+s| Git_Hash_127_96[31:24]
-
-| 23
-| 22
-| 21
-| 20
-| 19
-| 18
-| 17
-| 16
-
-8+s| Git_Hash_127_96[23:16]
-
-| 15
-| 14
-| 13
-| 12
-| 11
-| 10
-| 9
-| 8
-
-8+s| Git_Hash_127_96[15:8]
-
-| 7
-| 6
-| 5
-| 4
-| 3
-| 2
-| 1
-| 0
-
-8+s| Git_Hash_127_96[7:0]
-|===
-=== Git_Hash_95_64
-[horizontal]
-HDL name:: Git_Hash_95_64
-address:: 0x14
-block offset:: 0x14
-access mode:: ro
-
-Contains the GitHash bits 95:64
-
-[cols="8*^"]
-|===
-
-| 31
-| 30
-| 29
-| 28
-| 27
-| 26
-| 25
-| 24
-
-8+s| Git_Hash_95_64[31:24]
-
-| 23
-| 22
-| 21
-| 20
-| 19
-| 18
-| 17
-| 16
-
-8+s| Git_Hash_95_64[23:16]
-
-| 15
-| 14
-| 13
-| 12
-| 11
-| 10
-| 9
-| 8
-
-8+s| Git_Hash_95_64[15:8]
-
-| 7
-| 6
-| 5
-| 4
-| 3
-| 2
-| 1
-| 0
-
-8+s| Git_Hash_95_64[7:0]
-|===
-=== Git_Hash_63_32
-[horizontal]
-HDL name:: Git_Hash_63_32
-address:: 0x18
-block offset:: 0x18
-access mode:: ro
-
-Contains the GitHash bits 63:32
-
-[cols="8*^"]
-|===
-
-| 31
-| 30
-| 29
-| 28
-| 27
-| 26
-| 25
-| 24
-
-8+s| Git_Hash_63_32[31:24]
-
-| 23
-| 22
-| 21
-| 20
-| 19
-| 18
-| 17
-| 16
-
-8+s| Git_Hash_63_32[23:16]
-
-| 15
-| 14
-| 13
-| 12
-| 11
-| 10
-| 9
-| 8
-
-8+s| Git_Hash_63_32[15:8]
-
-| 7
-| 6
-| 5
-| 4
-| 3
-| 2
-| 1
-| 0
-
-8+s| Git_Hash_63_32[7:0]
-|===
-=== Git_Hash_31_00
-[horizontal]
-HDL name:: Git_Hash_31_00
-address:: 0x1c
-block offset:: 0x1c
-access mode:: ro
-
-Contains the GitHash bits 31:00
-
-[cols="8*^"]
-|===
-
-| 31
-| 30
-| 29
-| 28
-| 27
-| 26
-| 25
-| 24
-
-8+s| Git_Hash_31_00[31:24]
-
-| 23
-| 22
-| 21
-| 20
-| 19
-| 18
-| 17
-| 16
-
-8+s| Git_Hash_31_00[23:16]
-
-| 15
-| 14
-| 13
-| 12
-| 11
-| 10
-| 9
-| 8
-
-8+s| Git_Hash_31_00[15:8]
-
-| 7
-| 6
-| 5
-| 4
-| 3
-| 2
-| 1
-| 0
-
-8+s| Git_Hash_31_00[7:0]
+8+s| Git_Hash[7:0]
 |===
 === GitDescribeString.GitDescribeStringContents
 [horizontal]
