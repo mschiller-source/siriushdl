@@ -98,7 +98,7 @@ begin
         ARESET <= '0';
         wait for 100*clk_period;
 
-        if run("RandNumCheck") then
+        if run("SylasTest") then
           w00_axis_i.tstrb <= std_logic_vector(to_unsigned(19,TDATA_WIDTH/8));
           w00_axis_i.tkeep <= std_logic_vector(to_unsigned(28,TDATA_WIDTH/8));
           w00_axis_i.tdest <= std_logic_vector(to_unsigned(37,TDEST_WIDTH));
@@ -214,6 +214,8 @@ begin
             wait for clk_period*9;
           end loop;      
           wait for 100*clk_period;
+        --elsif run("Random_Vunit_Test") then
+        --  null;
         end if;
       end loop;
       test_runner_cleanup(runner); -- Simulation ends here
