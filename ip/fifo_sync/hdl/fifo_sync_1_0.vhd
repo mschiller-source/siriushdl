@@ -10,7 +10,7 @@ entity fifo_sync_1_0 is
     g_data_width              : natural;
     g_pipe_width              : natural := 1;
     g_size                    : natural;
-    g_show_ahead              : boolean := false;
+    g_show_ahead              : boolean := false; -- note while show ahead does show the next value eventually the pipeline delay is substantial for the rden to effect the output value due to pipelineing, so this block can't be used in AXI skid buffer implementations directly.
 
     g_almost_empty_threshold  : integer := 0;  -- threshold for almost empty flag
     g_almost_full_threshold   : integer := 0   -- threshold for almost full flag

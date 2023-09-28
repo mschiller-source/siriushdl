@@ -49,10 +49,13 @@ shdl.add_source_files("./ip/aximm_fpga_version/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/aximm_fpga_version/testbench/*.vhd",allow_empty=True);
 
 
-# axi_receiver
-shdl.add_source_files("./ip/axis_start_packet_generator/hdl/axis_start_packet_generator_1_0.vhd",allow_empty=True);
-shdl.add_source_files("./ip/axis_start_packet_generator/testbench/tb_axis_start_packet_generator_1_0.vhd",allow_empty=True);
+# axi Start packet generator
+shdl.add_source_files("./ip/axis_start_packet_generator/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/axis_start_packet_generator/testbench/*.vhd",allow_empty=True);
 
+# axi Buffer
+shdl.add_source_files("./ip/axis_buffer/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/axis_buffer/testbench/*.vhd",allow_empty=True);
 
 # Run vunit function
 shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
