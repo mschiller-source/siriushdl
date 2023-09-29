@@ -7,7 +7,7 @@ stages:          # List of stages for jobs, and their order of execution
   - NVCSim
   - QuestaSim
 
-axi_buffer_1_0_ghdl:   # This job runs in the test stage.
+axis_buffer_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   #image: ghcr.io/vunit/dev/nvc:latest
   tags:
@@ -16,15 +16,15 @@ axi_buffer_1_0_ghdl:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *axi_buffer_1_0* --xunit-xml ./axi_buffer_1_0_report.xml
+    - /usr/bin/python3 run.py *axis_buffer_1_0* --xunit-xml ./axis_buffer_1_0_report.xml
   artifacts:
     when: always
     paths:
-      - $GIT_CLONE_PATH/axi_buffer_1_0_report.xml
+      - $GIT_CLONE_PATH/axis_buffer_1_0_report.xml
     reports:
-      junit: $GIT_CLONE_PATH/axi_buffer_1_0_report.xml
+      junit: $GIT_CLONE_PATH/axis_buffer_1_0_report.xml
 
-axi_buffer_1_0_nvc:   # This job runs in the test stage.
+axis_buffer_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: []
   #image: ghcr.io/vunit/dev/nvc:latest
@@ -35,13 +35,13 @@ axi_buffer_1_0_nvc:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *axi_buffer_1_0* --xunit-xml ./axi_buffer_1_0.xml
+    - /usr/bin/python3 run.py *axis_buffer_1_0* --xunit-xml ./axis_buffer_1_0.xml
   artifacts:
     when: always
     paths:
-      - $GIT_CLONE_PATH/axi_buffer_1_0.xml
+      - $GIT_CLONE_PATH/axis_buffer_1_0.xml
     reports:
-      junit: $GIT_CLONE_PATH/axi_buffer_1_0.xm
+      junit: $GIT_CLONE_PATH/axis_buffer_1_0.xm
 
 aximm_fpga_version_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
