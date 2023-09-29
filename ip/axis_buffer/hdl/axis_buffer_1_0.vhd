@@ -137,10 +137,13 @@ constant c_packet_length_bit_in_meta    : integer := sel_a_b(g_use_tdest,i_w00_a
 
 constant c_meta_width                   : integer := f_calc_meta_width(g_use_meta_fifo,g_use_tid,g_use_tuser,g_use_tdest,g_packet_mode,i_w00_axis.tid'length,i_w00_axis.tuser'length,i_w00_axis.tdest'length,c_packet_length_width);
 constant c_data_width                   : integer := f_calc_data_width(g_use_meta_fifo,g_use_tid,g_use_tuser,g_use_tdest,i_w00_axis.tid'length,i_w00_axis.tuser'length,i_w00_axis.tdest'length,i_w00_axis.tdata'length);
+constant c_maxmeta_width                : integer := f_calc_meta_width(true,true,true,true,true,i_w00_axis.tid'length,i_w00_axis.tuser'length,i_w00_axis.tdest'length,c_packet_length_width);
+constant c_maxdata_width                : integer := f_calc_data_width(false,true,true,true,i_w00_axis.tid'length,i_w00_axis.tuser'length,i_w00_axis.tdest'length,i_w00_axis.tdata'length);
+
 
 signal packet_len_count                 : unsigned(c_packet_length_width-1 downto 0);
-signal meta_fifo_in                     : std_logic_vector(c_meta_width-1 downto 0);
-signal data_fifo_in                     : std_logic_vector(c_data_width-1 downto 0);
+signal meta_fifo_in                     : std_logic_vector(c_maxmeta_width-1 downto 0);
+signal data_fifo_in                     : std_logic_vector(c_maxdata_width-1 downto 0);
 signal data_fifo_wren                   : std_logic;
 signal meta_fifo_wren                   : std_logic;
 
@@ -292,8 +295,8 @@ use_meta_fifo_gen : if g_use_meta_fifo generate
         end if;
       end if;
 
-      data_fifo_in_d1                                                                                       <= data_fifo_in;
-      meta_fifo_in_d1                                                                                       <= meta_fifo_in;
+      data_fifo_in_d1                                                                                       <= data_fifo_in(c_data_width-1 downto 0);
+      meta_fifo_in_d1                                                                                       <= meta_fifo_in(c_meta_width-1 downto 0);
       meta_fifo_wren_d1                                                                                     <= meta_fifo_wren;
       data_fifo_wren_d1                                                                                     <= data_fifo_wren;
       if i_axis_wreset='1' then
@@ -397,7 +400,7 @@ else generate
         data_fifo_in(c_tdest_lsb_bit_in_data+i_w00_axis.tdest'length-1 downto c_tdest_lsb_bit_in_data)      <= start_c00_axis.tdest;
       end if;
 
-      data_fifo_in_d1                                                                                       <= data_fifo_in;
+      data_fifo_in_d1                                                                                       <= data_fifo_in(c_data_width-1 downto 0);
       data_fifo_wren_d1                                                                                     <= data_fifo_wren;   
       if i_axis_wreset='1' then
         data_fifo_wren                                                                                      <= '0';

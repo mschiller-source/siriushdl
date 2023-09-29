@@ -112,6 +112,10 @@ begin  -- syn
     port map ( -- @suppress "Port map uses default values. Missing optional actuals: bwea_i, qa_o, and 3 more"
       rst_n_i => rst_n_i,
       clka_i  => clk_i,
+      bwea_i  => (others => we_int),
+      bweb_i  => (others => '0'),
+      web_i   => '0',
+      db_i    => (others => '0'),
       wea_i   => we_int,
       aa_i    => std_logic_vector(wr_ptr(c_pointer_width-1 downto 0)),
       da_i    => d_i,

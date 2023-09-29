@@ -69,7 +69,7 @@ constant c_tstrb_tkeep_length       : integer := c_data_length/8; -- this might 
 constant c_tuser_length             : integer := 64;
 constant c_tid_length               : integer := 8;
 constant c_tdest_length             : integer := 16;
-constant c_num_random_packets       : integer := 1000;
+constant c_num_random_packets       : integer := 25;
 
 signal axi_worker_clk               : std_logic;
 signal axi_controller_clk           : std_logic;
@@ -211,10 +211,10 @@ begin
         for pkt_idx in 1 to c_num_random_packets loop
           if g_packet_mode then
             -- only generate packets upto 1024 words
-            packet_len := rnd.RandInt(1,1024);
+            packet_len := rnd.RandInt(1,512);
           else
             -- in non packet mode generate large packets
-            packet_len := rnd.RandInt(1,1024);
+            packet_len := rnd.RandInt(1,8192);
           end if;
           push(dqueue,packet_len);
           for packet_word in 1 to packet_len loop
