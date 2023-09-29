@@ -85,7 +85,8 @@ constant worker_axi_stream  : axi_stream_slave_t  := new_axi_stream_slave(
   stall_config => new_stall_config(0.05, 1, 10)
 );
 
-
+signal controller_clk_error : std_logic_vector(2 downto 0);
+signal worker_clk_error     : std_logic_vector(1 downto 0);
 begin
   
   clkA_gen : process
@@ -346,10 +347,36 @@ begin
       i_axis_wreset             => axi_worker_clk_reset,
       i_w00_axis                => worker_axis_c2w,
       o_w00_axis                => worker_axis_w2c,
+      o_meta_fifo_ovf           => worker_clk_error(0),
+      o_data_fifo_ovf           => worker_clk_error(1),
+
       i_axis_cclk               => axi_controller_clk,
       i_axis_creset             => axi_controller_clk_reset,
       o_c00_axis                => controller_axis_c2w,
-      i_c00_axis                => controller_axis_w2c
+      i_c00_axis                => controller_axis_w2c,
+
+      o_out_fifo_ovf            => controller_clk_error(0),
+      o_data_fifo_uf            => controller_clk_error(1),
+      o_meta_fifo_uf            => controller_clk_error(2),
+
+      i_read_packet             => '1' -- read packet mode is not tested yet
     );
-  
+    
+  chk_errors_worker : process (axi_worker_clk_reset)
+  begin
+    if rising_edge(axi_worker_clk_reset) then
+      if axi_worker_clk_reset='0' then
+        check(worker_clk_error="00","Worker Error Occured, not expected");
+      end if;
+    end if;
+  end process chk_errors_worker;
+  chk_errors_controller : process (axi_worker_clk_reset)
+  begin
+    if rising_edge(axi_worker_clk_reset) then
+      if axi_worker_clk_reset='0' then
+        check(controller_clk_error="000","Worker Error Occured, not expected");
+      end if;
+    end if;
+  end process chk_errors_controller; 
+
 end architecture tb_axis_buffer_1_0_arch;

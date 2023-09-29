@@ -53,16 +53,26 @@ entity axis_buffer_1_0 is
   ( 
 
       -- Worker[slave] input port (From Controller [master])
-      i_axis_wclk      : in  STD_LOGIC;
-      i_axis_wreset    : in  STD_LOGIC;
-      i_w00_axis      : in t_axi_s_c_to_w;
-      o_w00_axis      : out t_axi_s_w_to_c;
+      i_axis_wclk       : in  STD_LOGIC;
+      i_axis_wreset     : in  STD_LOGIC;
+      i_w00_axis        : in t_axi_s_c_to_w;
+      o_w00_axis        : out t_axi_s_w_to_c;
+
+      o_meta_fifo_ovf   : out std_logic;  -- Meta fifo overflow flag  on wclk
+      o_data_fifo_ovf   : out std_logic;  -- Data fifo overflow flag  on wclk
+      
+      
 
       -- Controller [master] output port (to workers [slaves])
-      i_axis_cclk      : in  STD_LOGIC;
-      i_axis_creset    : in  STD_LOGIC;
-      o_c00_axis      : out t_axi_s_c_to_w;
-      i_c00_axis      : in t_axi_s_w_to_c   
+      i_axis_cclk       : in  STD_LOGIC;
+      i_axis_creset     : in  STD_LOGIC;
+      o_c00_axis        : out t_axi_s_c_to_w;
+      i_c00_axis        : in t_axi_s_w_to_c;
+      o_out_fifo_ovf    : out std_logic;   -- Out fifo overflow flag  on cclk
+      o_data_fifo_uf    : out std_logic;   -- Data fifo underflow on cclk
+      o_meta_fifo_uf    : out std_logic;   -- Meta fifo underflow on cclk
+
+      i_read_packet     : in std_logic := '1'   -- When g_packet_mode='1' driving this low will prevent generation of new packets at the end of a packet. 
      
    );
 end axis_buffer_1_0;
@@ -191,9 +201,9 @@ constant c_tdest_lsb_bit_out_data       : integer := i_w00_axis.tuser'length+c_t
 constant c_out_data_width               : integer := c_tdest_lsb_bit_out_data + i_w00_axis.tdest'length;
 
 signal data_to_out_fifo_cclk            : std_logic_vector(c_out_data_width-1 downto 0);
-alias data_to_out_fifo_tid              : std_logic_vector(i_w00_axis.tid'length-1 downto 0) is data_to_out_fifo_cclk(c_tuser_lsb_bit_out_data-1 downto c_tid_lsb_bit_out_data);
-alias data_to_out_fifo_tuser            : std_logic_vector(i_w00_axis.tuser'length-1 downto 0) is data_to_out_fifo_cclk(c_tdest_lsb_bit_out_data-1 downto c_tuser_lsb_bit_out_data);
-alias data_to_out_fifo_tdest            : std_logic_vector(i_w00_axis.tdest'length-1 downto 0) is data_to_out_fifo_cclk(c_out_data_width-1 downto c_tdest_lsb_bit_out_data);
+alias data_to_out_fifo_tid              : std_logic_vector(i_w00_axis.tid'length-1 downto 0) is data_to_out_fifo_cclk(c_tuser_lsb_bit_out_data-1 downto c_tid_lsb_bit_out_data); -- @suppress "Unused declaration"
+alias data_to_out_fifo_tuser            : std_logic_vector(i_w00_axis.tuser'length-1 downto 0) is data_to_out_fifo_cclk(c_tdest_lsb_bit_out_data-1 downto c_tuser_lsb_bit_out_data); -- @suppress "Unused declaration"
+alias data_to_out_fifo_tdest            : std_logic_vector(i_w00_axis.tdest'length-1 downto 0) is data_to_out_fifo_cclk(c_out_data_width-1 downto c_tdest_lsb_bit_out_data); -- @suppress "Unused declaration"
 
 
 signal out_fifo_wren_cclk               : std_logic;
@@ -313,7 +323,7 @@ use_meta_fifo_gen : if g_use_meta_fifo generate
         o_full_wrclk              => open,
         o_almost_full_wrclk       => meta_fifo_almostfull_wrclk,
         o_count_wrclk             => open,
-        o_fifo_overflow_wrclk     => open,
+        o_fifo_overflow_wrclk     => o_meta_fifo_ovf,
         i_rdclk                   => i_axis_cclk,
         i_rdreset                 => i_axis_creset,
         i_rden                    => meta_fifo_rden_rdclk,
@@ -324,7 +334,7 @@ use_meta_fifo_gen : if g_use_meta_fifo generate
         o_empty_rdclk             => meta_fifo_empty_rdclk,
         o_almost_empty_rdclk      => open,
         o_count_rdclk             => open,
-        o_fifo_underflow          => open
+        o_fifo_underflow          => o_meta_fifo_uf
       );
   else generate
     meta_fifo_inst : entity siriushdl.fifo_sync_1_0
@@ -351,12 +361,14 @@ use_meta_fifo_gen : if g_use_meta_fifo generate
         o_almost_empty            => open,
         o_almost_full             => meta_fifo_almostfull_wrclk,
         o_count                   => open,
-        o_fifo_overflow           => open,
-        o_fifo_underflow          => open
+        o_fifo_overflow           => o_meta_fifo_ovf,
+        o_fifo_underflow          => o_meta_fifo_uf
       );
   end generate use_async_meta_fifo;
   
 else generate
+  o_meta_fifo_ovf  <= '0';
+  o_meta_fifo_uf   <= '0';
   meta_fifo_empty_rdclk <= '0';  -- Meta fifo is always not empty to allow state machine to progress through packet modes
   tready_to_w00_axis <= '1' when data_fifo_almostfull_wrclk='0' else '0';  
   
@@ -416,7 +428,7 @@ use_async_data_fifo : if g_async_fifo generate
       o_full_wrclk              => open,
       o_almost_full_wrclk       => data_fifo_almostfull_wrclk,
       o_count_wrclk             => open,
-      o_fifo_overflow_wrclk     => open,
+      o_fifo_overflow_wrclk     => o_data_fifo_ovf,
       i_rdclk                   => i_axis_cclk,
       i_rdreset                 => i_axis_creset,
       i_rden                    => data_fifo_rden_rdclk,
@@ -427,7 +439,7 @@ use_async_data_fifo : if g_async_fifo generate
       o_empty_rdclk             => data_fifo_empty_rdclk,
       o_almost_empty_rdclk      => open,
       o_count_rdclk             => open,
-      o_fifo_underflow          => open
+      o_fifo_underflow          => o_data_fifo_uf
     );
 else generate
   assert g_meta_buffsize>=4 report "Meta Buffer must be at least 4 deep" severity failure;
@@ -455,8 +467,8 @@ else generate
       o_almost_empty            => open,
       o_almost_full             => data_fifo_almostfull_wrclk,
       o_count                   => open,
-      o_fifo_overflow           => open,
-      o_fifo_underflow          => open
+      o_fifo_overflow           => o_data_fifo_ovf,
+      o_fifo_underflow          => o_data_fifo_uf
     );
 end generate use_async_data_fifo;
 
@@ -479,7 +491,7 @@ read_logic_packet_mode : if g_packet_mode generate
         when idle =>
           -- ready to read a new packet
           
-          if meta_fifo_empty_rdclk='0' then
+          if meta_fifo_empty_rdclk='0' and i_read_packet='1' then
             meta_fifo_rden_rdclk  <= '1';
             read_sm_cclk          <= read_meta;
           end if;
@@ -661,7 +673,7 @@ outfifo_inst : entity cern_general_cores.inferred_sync_fifo
     q_o                      => out_data_cclk,
     rd_i                     => out_fifo_read_cclk,
     empty_o                  => out_fifo_empty_cclk,
-    full_o                   => open,
+    full_o                   => o_out_fifo_ovf,
     almost_empty_o           => open,
     almost_full_o            => out_fifo_almost_full_cclk,
     count_o                  => open
