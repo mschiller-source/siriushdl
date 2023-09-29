@@ -100,28 +100,33 @@ begin  -- syn
 
   we_int <= we_i and not full;
   rd_int <= rd_i and not empty;
-
-  U_FIFO_Ram : generic_dpram
-    generic map ( -- @suppress "Generic map uses default values. Missing optional actuals: g_init_file, g_fail_if_file_not_found"
+  U_FIFO_Ram : entity work.generic_dpram
+    generic map(
       g_data_width               => g_data_width,
       g_size                     => g_size,
       g_with_byte_enable         => false,
       g_addr_conflict_resolution => "dont_care",
+      g_init_file                => "",
       g_dual_clock               => false,
-      g_implementation_hint      => g_memory_implementation_hint)
-    port map ( -- @suppress "Port map uses default values. Missing optional actuals: bwea_i, qa_o, and 3 more"
+      g_fail_if_file_not_found   => false,
+      g_implementation_hint      => g_memory_implementation_hint
+    )
+    port map(
       rst_n_i => rst_n_i,
       clka_i  => clk_i,
       bwea_i  => (others => we_int),
-      bweb_i  => (others => '0'),
-      web_i   => '0',
-      db_i    => (others => '0'),
       wea_i   => we_int,
       aa_i    => std_logic_vector(wr_ptr(c_pointer_width-1 downto 0)),
       da_i    => d_i,
-      clkb_i  => '0',
+      qa_o    => open,
+      clkb_i  => clk_i,
+      bweb_i  => (others => '0'),
+      web_i   => '0',
       ab_i    => std_logic_vector(rd_ptr_muxed(c_pointer_width-1 downto 0)),
-      qb_o    => q_comb);
+      db_i    => (others => '0'),
+      qb_o    => q_comb
+    );
+  
 
   p_rd_ptr_mux: process(rd_int, rd_ptr)
   begin
