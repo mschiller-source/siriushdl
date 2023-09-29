@@ -25,6 +25,10 @@ library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 
+
+library osvvm;
+use osvvm.RandomPkg.all;
+
 entity tb_axis_buffer_1_0 is
   generic (
     g_data_buffsize           : natural := 1024;
@@ -44,17 +48,28 @@ entity tb_axis_buffer_1_0 is
     g_use_tuser               : boolean := true;  -- when true: buffer the TUSER signal through the buffer, when false TUSER will be dropped and be set to 0 on the output o_c00_axis
     g_use_tdest               : boolean := true;  -- when true: buffer the TDEST signal through the buffer, when false TDEST will be dropped and be set to 0 on the output o_c00_axis
     
-    g_async_fifo              : boolean := true;   -- if true, use an Async FIFO to cross clock domains, the user should supply two different clocks on the read/write side.  if false be sure to set both clocks to the same clock domain.
+    g_fast_worker_clk         : boolean := true;
+    g_fast_controller_clk     : boolean := true;
+    --g_async_fifo              : boolean := true;   -- if true, use an Async FIFO to cross clock domains, the user should supply two different clocks on the read/write side.  if false be sure to set both clocks to the same clock domain.
     runner_cfg                : string);
 end entity tb_axis_buffer_1_0;
 
 architecture tb_axis_buffer_1_0_arch of tb_axis_buffer_1_0 is
+function f_calc_async_fifo(fast_worker_clk:boolean;fast_controller_clk:boolean) return boolean is
+begin
+  if fast_worker_clk = fast_controller_clk then
+    return false;
+  else
+    return true;
+  end if;
+end function f_calc_async_fifo;
+constant c_async_fifo               : boolean := f_calc_async_fifo(g_fast_worker_clk,g_fast_controller_clk);
 constant c_data_length              : integer := 32;
 constant c_tstrb_tkeep_length       : integer := c_data_length/8; -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
 constant c_tuser_length             : integer := 64;
 constant c_tid_length               : integer := 8;
 constant c_tdest_length             : integer := 16;
-
+constant c_num_random_packets       : integer := 1000;
 
 signal axi_worker_clk               : std_logic;
 signal axi_controller_clk           : std_logic;
@@ -87,21 +102,22 @@ constant worker_axi_stream  : axi_stream_slave_t  := new_axi_stream_slave(
 
 signal controller_clk_error : std_logic_vector(2 downto 0);
 signal worker_clk_error     : std_logic_vector(1 downto 0);
+signal dqueue               : queue_t := new_queue; -- @suppress "signal dqueue is never written"
 begin
   
   clkA_gen : process
   begin
     axi_worker_clk <= '0';
-    if g_async_fifo then
+    if g_fast_worker_clk then
       wait for 5 nS;
     else
-      wait for 5 ns;
+      wait for 10 ns;
     end if;
     axi_worker_clk <= '1';
-    if g_async_fifo then
+    if g_fast_worker_clk then
       wait for 5 nS;
     else
-      wait for 5 ns;
+      wait for 10 ns;
     end if;
     if test_done='1' then
       wait;
@@ -110,16 +126,16 @@ begin
   clkB_gen : process
   begin
     axi_controller_clk <= '0';
-    if g_async_fifo then
-      wait for 10 nS;
+    if g_fast_controller_clk then
+      wait for 5 nS;
     else
-      wait for 5 ns;
+      wait for 10 ns;
     end if;
     axi_controller_clk <= '1';
-    if g_async_fifo then
-      wait for 10 nS;
+    if g_fast_controller_clk then
+      wait for 5 nS;
     else
-      wait for 5 ns;
+      wait for 10 ns;
     end if;
     if test_done='1' then
       wait;
@@ -134,10 +150,13 @@ begin
   variable tid    : std_logic_vector(c_tid_length-1 downto 0);
   variable tdest  : std_logic_vector(c_tdest_length-1 downto 0);
   variable tlast  : std_logic;
+  variable rnd : RandomPType;
+  variable packet_len : integer;
   begin
     test_done                 <= '0';
     while test_suite loop
       test_runner_setup(runner, runner_cfg);
+      rnd.InitSeed(rnd'instance_name);
       axi_worker_clk_reset      <= '1';
       axi_controller_clk_reset  <= '1';
       tdata                     := (others => '0');
@@ -153,14 +172,20 @@ begin
       if run("4 packet test") then
         -- This is a simple 4 packet test
         -- the test bench will send 4 8 word long packets and verify that 4 packets are received
+        push(dqueue,4);
         for pkt_idx in 1 to 4 loop
+          push(dqueue,8);
           for packet_word in 1 to 8 loop
-            tuser               := std_logic_vector(to_unsigned(pkt_idx*1024+packet_word,tuser'length));
+            tuser               := rnd.RandSlv(tuser'length);
             tdata(15 downto 0)  := std_logic_vector(to_signed(pkt_idx*256+packet_word,16));
             tdata(31 downto 16) := std_logic_vector(to_signed(0-(pkt_idx*256+packet_word),16));
             tid                 := std_logic_vector(to_unsigned(pkt_idx*16+packet_word+1,tid'length));
             tdest(7 downto 0)   := std_logic_vector(to_signed(pkt_idx*16+packet_word,8));
             tdest(15 downto 8)  := std_logic_vector(to_signed(0-(pkt_idx*16+packet_word),8));
+            push(dqueue,tuser);
+            push(dqueue,tdata);
+            push(dqueue,tid);
+            push(dqueue,tdest);
             if packet_word=8 then
               tlast             := '1';
               if (pkt_idx mod 2)=0 then
@@ -180,7 +205,52 @@ begin
           end loop;
         end loop;
         wait for 50000 ns;
-        check(data_received='1', "All data was not verified after 200nS something went wrong");
+        check(data_received='1', "All data was not verified after 50000nS something went wrong");
+      elsif run("Random Packet Test") then
+        push(dqueue,c_num_random_packets);
+        for pkt_idx in 1 to c_num_random_packets loop
+          if g_packet_mode then
+            -- only generate packets upto 1024 words
+            packet_len := rnd.RandInt(1,1024);
+          else
+            -- in non packet mode generate large packets
+            packet_len := rnd.RandInt(1,1024);
+          end if;
+          push(dqueue,packet_len);
+          for packet_word in 1 to packet_len loop
+            tuser               := rnd.RandSlv(tuser'length);
+            push(dqueue,tuser);
+            tdata               := rnd.RandSlv(tdata'length);
+            push(dqueue,tdata);
+            tid                 := rnd.RandSlv(tid'length);
+            push(dqueue,tid);
+            tdest               := rnd.RandSlv(tdest'length);
+            push(dqueue,tdest);
+            if packet_word=packet_len then
+              tlast             := '1';
+              if (pkt_idx mod 2)=0 then
+                tkeep(3 downto 0) := (others => '1');
+                if (packet_word mod 4)=0 then
+                  tstrb(3 downto 0) := (others => '0');
+                else
+                  tstrb(3 downto 0) := (others => '1');
+                end if;
+              else
+                tkeep(3 downto 0) := (others => '0');
+              end if;
+            else
+              tlast             := '0';
+            end if;
+            push_axi_stream(net => net, axi_stream => controller_axi_stream, tdata => tdata, tlast => tlast, tkeep => tkeep, tstrb => tstrb, tid => tid, tdest => tdest, tuser => tuser);
+          end loop;
+        end loop;
+        for waitloopidx in 1 to 100000 loop
+          if data_received='0' then
+            wait for 1 us;
+            report "Time Check! " & integer'image(waitloopidx) & "us elapsed" severity note;
+          end if;
+        end loop;
+        check(data_received='1', "All data was not verified after 100mS something went wrong");
       end if;
     end loop;
     test_done <= '1';
@@ -196,7 +266,9 @@ begin
   variable ctid    : std_logic_vector(c_tid_length-1 downto 0);
   variable ctdest  : std_logic_vector(c_tdest_length-1 downto 0);
   variable ctlast  : std_logic;
-
+  variable ctuserg : std_logic_vector(c_tuser_length-1 downto 0);
+  variable ctidg   : std_logic_vector(c_tid_length-1 downto 0);
+  variable ctdestg : std_logic_vector(c_tdest_length-1 downto 0);
 
   variable tdata  : std_logic_vector(c_data_length-1 downto 0);
   variable tkeep  : std_logic_vector(c_tstrb_tkeep_length-1 downto 0);
@@ -205,7 +277,8 @@ begin
   variable tid    : std_logic_vector(c_tid_length-1 downto 0);
   variable tdest  : std_logic_vector(c_tdest_length-1 downto 0);
   variable tlast  : std_logic;
-
+  variable packets_to_verify : integer;
+  variable packet_length : integer;
   begin
     data_received                 <= '0';
     wait for 200 ns;
@@ -216,41 +289,43 @@ begin
     ctid                      := (others => '0');
     ctkeep                    := (others => '1');
     ctstrb                    := (others => '1');
-    if running_test_case="4 packet test" then
+    if running_test_case="4 packet test" or running_test_case="Random Packet Test"  then
       -- This is a simple 4 packet test
       -- the test bench will send 4 8 word long packets and verify that 4 packets are received
-      for pkt_idx in 1 to 4 loop
-        for packet_word in 1 to 8 loop
-          ctdata(15 downto 0)  := std_logic_vector(to_signed(pkt_idx*256+packet_word,16));
-          ctdata(31 downto 16) := std_logic_vector(to_signed(0-(pkt_idx*256+packet_word),16));
+      packets_to_verify := pop(dqueue);
+      for pkt_idx in 1 to packets_to_verify loop
+        packet_length := pop(dqueue);
+        for packet_word in 1 to packet_length loop
+          ctuserg := pop(dqueue);
+          ctdata := pop(dqueue);
+          ctidg   := pop(dqueue);
+          ctdestg := pop(dqueue);
           if g_use_meta_fifo then
             if packet_word=1 then
               -- when in meta mode, we only forward these at the start of a packet!
               if g_use_tuser then
-                ctuser             := std_logic_vector(to_unsigned(pkt_idx*1024+packet_word,tuser'length));
+                ctuser             := ctuserg;
               end if;
               if g_use_tid then
-                ctid               := std_logic_vector(to_unsigned(pkt_idx*16+packet_word+1,tid'length));
+                ctid               := ctidg;
               end if;
               if g_use_tdest then
-                ctdest(7 downto 0) := std_logic_vector(to_signed(pkt_idx*16+packet_word,8));
-                ctdest(15 downto 8):= std_logic_vector(to_signed(0-(pkt_idx*16+packet_word),8));
+                ctdest             := ctdestg;
               end if;
             end if;
           else
-            -- if we aren't in meta mode, we forward these regardless and therefore they changes
+            -- if we aren't in meta mode, we forward these regardless and therefore they change every clock
               if g_use_tuser then
-                ctuser             := std_logic_vector(to_unsigned(pkt_idx*1024+packet_word,tuser'length));
+                ctuser             := ctuserg;
               end if;
               if g_use_tid then
-                ctid               := std_logic_vector(to_unsigned(pkt_idx*16+packet_word+1,tid'length));
+                ctid               := ctidg;
               end if;
               if g_use_tdest then
-                ctdest(7 downto 0) := std_logic_vector(to_signed(pkt_idx*16+packet_word,8));
-                ctdest(15 downto 8):= std_logic_vector(to_signed(0-(pkt_idx*16+packet_word),8));
+                ctdest             := ctdestg;
               end if;
           end if;
-          if packet_word=8 then
+          if packet_word=packet_length then
             ctlast             := '1';
             if (pkt_idx mod 2)=0 then
               ctkeep(3 downto 0) := (others => '1');
@@ -340,7 +415,7 @@ begin
       g_use_tid                 => g_use_tid,
       g_use_tuser               => g_use_tuser,
       g_use_tdest               => g_use_tdest,
-      g_async_fifo              => g_async_fifo
+      g_async_fifo              => c_async_fifo
     )
     port map(
       i_axis_wclk               => axi_worker_clk,
@@ -361,7 +436,7 @@ begin
 
       i_read_packet             => '1' -- read packet mode is not tested yet
     );
-    
+
   chk_errors_worker : process (axi_worker_clk_reset)
   begin
     if rising_edge(axi_worker_clk_reset) then
