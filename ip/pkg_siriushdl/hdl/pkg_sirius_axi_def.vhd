@@ -61,7 +61,6 @@ package pkg_sirius_axi_def is
         tid     : std_logic_vector;
         tdest   : std_logic_vector;
         tuser   : std_logic_vector;
-        twakeup : std_logic;
     end record t_axi_s_c_to_w;
     type t_axi_s_w_to_c is record
         tready  : std_logic;

@@ -56,7 +56,8 @@ shdl.add_source_files("./ip/axis_start_packet_generator/testbench/*.vhd",allow_e
 # axi Buffer
 shdl.add_source_files("./ip/axis_buffer/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/axis_buffer/testbench/*.vhd",allow_empty=True);
-
+from ip.axis_buffer.testbench import tb_axis_buffer_1_0_setup
+tb_axis_buffer_1_0_setup(shdl)
 # Run vunit function
 shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
 shdl.add_compile_option("nvc.a_flags",["--relaxed"])

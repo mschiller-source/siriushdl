@@ -181,16 +181,21 @@ signal out_fifo_almost_full_cclk        : std_logic;
 
 
 constant c_data_lsb_bit_out_data        : integer := 0;
-constant c_data_tstrb_lsb_bin_out_data  : integer := c_data_lsb_bit_in_data + i_w00_axis.tdata'length;
-constant c_data_tkeep_lsb_bin_out_data  : integer := c_data_tstrb_lsb_bin_in_data + c_tusertkeep_length;
-constant c_data_tstart_out_data         : integer := c_data_tkeep_lsb_bin_in_data + c_tusertkeep_length ;
-constant c_data_tlast_out_data          : integer := c_data_tstart_in_data+1;
-constant c_tid_lsb_bit_out_data         : integer := (c_data_tlast_in_data+1);
-constant c_tuser_lsb_bit_out_data       : integer := c_tid_lsb_bit_in_data+i_w00_axis.tid'length;
-constant c_tdest_lsb_bit_out_data       : integer := i_w00_axis.tuser'length+c_tuser_lsb_bit_in_data;
+constant c_data_tstrb_lsb_bin_out_data  : integer := c_data_lsb_bit_out_data + i_w00_axis.tdata'length;
+constant c_data_tkeep_lsb_bin_out_data  : integer := c_data_tstrb_lsb_bin_out_data + c_tusertkeep_length;
+constant c_data_tstart_out_data         : integer := c_data_tkeep_lsb_bin_out_data + c_tusertkeep_length ;
+constant c_data_tlast_out_data          : integer := c_data_tstart_out_data+1;
+constant c_tid_lsb_bit_out_data         : integer := (c_data_tlast_out_data+1);
+constant c_tuser_lsb_bit_out_data       : integer := c_tid_lsb_bit_out_data+i_w00_axis.tid'length;
+constant c_tdest_lsb_bit_out_data       : integer := i_w00_axis.tuser'length+c_tuser_lsb_bit_out_data;
 constant c_out_data_width               : integer := c_tdest_lsb_bit_out_data + i_w00_axis.tdest'length;
 
 signal data_to_out_fifo_cclk            : std_logic_vector(c_out_data_width-1 downto 0);
+alias data_to_out_fifo_tid              : std_logic_vector(i_w00_axis.tid'length-1 downto 0) is data_to_out_fifo_cclk(c_tuser_lsb_bit_out_data-1 downto c_tid_lsb_bit_out_data);
+alias data_to_out_fifo_tuser            : std_logic_vector(i_w00_axis.tuser'length-1 downto 0) is data_to_out_fifo_cclk(c_tdest_lsb_bit_out_data-1 downto c_tuser_lsb_bit_out_data);
+alias data_to_out_fifo_tdest            : std_logic_vector(i_w00_axis.tdest'length-1 downto 0) is data_to_out_fifo_cclk(c_out_data_width-1 downto c_tdest_lsb_bit_out_data);
+
+
 signal out_fifo_wren_cclk               : std_logic;
 signal out_data_cclk                    : std_logic_vector(c_out_data_width-1 downto 0);
 signal out_fifo_read_cclk               : std_logic;
@@ -353,6 +358,7 @@ use_meta_fifo_gen : if g_use_meta_fifo generate
   
 else generate
   meta_fifo_empty_rdclk <= '0';  -- Meta fifo is always not empty to allow state machine to progress through packet modes
+  tready_to_w00_axis <= '1' when data_fifo_almostfull_wrclk='0' else '0';  
   
   assert g_packet_mode = false report "Packet mode can only be used with Meta Fifo support" severity failure;
   -- when we aren't using the meta fifo place all data into the data fifo
@@ -415,8 +421,8 @@ use_async_data_fifo : if g_async_fifo generate
       i_rdreset                 => i_axis_creset,
       i_rden                    => data_fifo_rden_rdclk,
       i_rd_pipe                 => "0",
-      o_rd_data                 => open,
-      o_rddata_valid            => open,
+      o_rd_data                 => data_fifo_out_rdclk,
+      o_rddata_valid            => data_fifo_rd_valid,
       o_rd_pipe                 => open,
       o_empty_rdclk             => data_fifo_empty_rdclk,
       o_almost_empty_rdclk      => open,
@@ -468,10 +474,11 @@ read_logic_packet_mode : if g_packet_mode generate
   -- Between packets a short (< 8 cycle) break may be needed to read the meta fifo word again.
   begin
     if rising_edge(i_axis_cclk) then
+      meta_fifo_rden_rdclk    <= '0';
       case read_sm_cclk is
         when idle =>
           -- ready to read a new packet
-          meta_fifo_rden_rdclk    <= '0';
+          
           if meta_fifo_empty_rdclk='0' then
             meta_fifo_rden_rdclk  <= '1';
             read_sm_cclk          <= read_meta;
@@ -507,7 +514,7 @@ read_logic_packet_mode : if g_packet_mode generate
           else
             data_fifo_rden_rdclk <= '0';
           end if;
-          if packet_length_cclk=1 then
+          if packet_length_cclk=0 then
             -- finished reading
             data_fifo_rden_rdclk  <= '0';
             read_sm_cclk          <= idle;
@@ -544,7 +551,7 @@ else generate
       end if;
       if g_use_meta_fifo then
         -- We are in the meta mode....
-        meta_fifo_rden_rdclk    <= data_fifo_rd_valid and data_to_out_fifo_cclk(c_data_tstart_in_data);  -- when start is high and the data fifo rd occurs.  read the meta fifo
+        meta_fifo_rden_rdclk    <= data_fifo_rd_valid and data_fifo_out_rdclk(c_data_tstart_in_data);  -- when start is high and the data fifo rd occurs.  read the meta fifo
         
         -- this assumes the read pipe delay of the meta fifo is 3 clocks.
         data_fifo_out_rdclk_d1  <= data_fifo_out_rdclk;
@@ -588,15 +595,15 @@ else generate
         end if;
         if g_use_tid then
           -- Tid is in the data fifo, grab it
-          data_to_out_fifo_cclk(c_tuser_lsb_bit_out_data-1 downto c_tid_lsb_bit_out_data) <= data_fifo_out_rdclk(c_tuser_lsb_bit_in_data+o_c00_axis.tid'length-1 downto c_tid_lsb_bit_in_data);
+          data_to_out_fifo_cclk(c_tuser_lsb_bit_out_data-1 downto c_tid_lsb_bit_out_data) <= data_fifo_out_rdclk(c_tid_lsb_bit_in_data+o_c00_axis.tid'length-1 downto c_tid_lsb_bit_in_data);
         else
           data_to_out_fifo_cclk(c_tuser_lsb_bit_out_data-1 downto c_tid_lsb_bit_out_data) <= (others => '0'); -- Zero out Tid
         end if;        
         if g_use_tdest then
           -- Tid is in the data fifo, grab it
-          data_to_out_fifo_cclk(c_out_data_width-1 downto c_tdest_lsb_bit_out_data) <= data_fifo_out_rdclk(c_tuser_lsb_bit_in_data+o_c00_axis.tdest'length-1 downto c_tdest_lsb_bit_in_data);
+          data_to_out_fifo_cclk(c_out_data_width-1 downto c_tdest_lsb_bit_out_data) <= data_fifo_out_rdclk(c_tdest_lsb_bit_in_data+o_c00_axis.tdest'length-1 downto c_tdest_lsb_bit_in_data);
         else
-          data_to_out_fifo_cclk(c_out_data_width-1 downto c_tdest_lsb_bit_out_data) <= (others => '0'); -- Zero out Tid
+          data_to_out_fifo_cclk(c_out_data_width-1 downto c_tdest_lsb_bit_out_data) <= (others => '0'); -- Zero out Tdest
         end if; 
         out_fifo_wren_cclk      <= data_fifo_rd_valid;
       end if;

@@ -63,8 +63,7 @@ begin
   o_c00_axis.tid    <= i_w00_axis.tid;
   o_c00_axis.tdest  <= i_w00_axis.tdest;
   o_c00_axis.tuser  <= i_w00_axis.tuser;
-  o_c00_axis.twakeup  <= i_w00_axis.twakeup;
-
+  
   
   enable <= i_w00_axis.tvalid and i_c00_axis.tready;
   last_enable <= enable and i_w00_axis.tlast;

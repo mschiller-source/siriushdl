@@ -44,7 +44,7 @@ entity tb_axis_buffer_1_0 is
     g_use_tuser               : boolean := true;  -- when true: buffer the TUSER signal through the buffer, when false TUSER will be dropped and be set to 0 on the output o_c00_axis
     g_use_tdest               : boolean := true;  -- when true: buffer the TDEST signal through the buffer, when false TDEST will be dropped and be set to 0 on the output o_c00_axis
     
-    g_async_fifo              : boolean := false;   -- if true, use an Async FIFO to cross clock domains, the user should supply two different clocks on the read/write side.  if false be sure to set both clocks to the same clock domain.
+    g_async_fifo              : boolean := true;   -- if true, use an Async FIFO to cross clock domains, the user should supply two different clocks on the read/write side.  if false be sure to set both clocks to the same clock domain.
     runner_cfg                : string);
 end entity tb_axis_buffer_1_0;
 
@@ -91,9 +91,17 @@ begin
   clkA_gen : process
   begin
     axi_worker_clk <= '0';
-    wait for 5 nS;
+    if g_async_fifo then
+      wait for 5 nS;
+    else
+      wait for 5 ns;
+    end if;
     axi_worker_clk <= '1';
-    wait for 5 nS;
+    if g_async_fifo then
+      wait for 5 nS;
+    else
+      wait for 5 ns;
+    end if;
     if test_done='1' then
       wait;
     end if;
@@ -101,9 +109,17 @@ begin
   clkB_gen : process
   begin
     axi_controller_clk <= '0';
-    wait for 10 nS;
+    if g_async_fifo then
+      wait for 10 nS;
+    else
+      wait for 5 ns;
+    end if;
     axi_controller_clk <= '1';
-    wait for 10 nS;
+    if g_async_fifo then
+      wait for 10 nS;
+    else
+      wait for 5 ns;
+    end if;
     if test_done='1' then
       wait;
     end if;
@@ -141,10 +157,11 @@ begin
             tuser               := std_logic_vector(to_unsigned(pkt_idx*1024+packet_word,tuser'length));
             tdata(15 downto 0)  := std_logic_vector(to_signed(pkt_idx*256+packet_word,16));
             tdata(31 downto 16) := std_logic_vector(to_signed(0-(pkt_idx*256+packet_word),16));
-            tid                 := std_logic_vector(to_unsigned(pkt_idx*16+packet_word,tid'length));
+            tid                 := std_logic_vector(to_unsigned(pkt_idx*16+packet_word+1,tid'length));
             tdest(7 downto 0)   := std_logic_vector(to_signed(pkt_idx*16+packet_word,8));
+            tdest(15 downto 8)  := std_logic_vector(to_signed(0-(pkt_idx*16+packet_word),8));
             if packet_word=8 then
-              tlast             := '0';
+              tlast             := '1';
               if (pkt_idx mod 2)=0 then
                 tkeep(3 downto 0) := (others => '1');
                 if (packet_word mod 4)=0 then
@@ -161,7 +178,7 @@ begin
             push_axi_stream(net => net, axi_stream => controller_axi_stream, tdata => tdata, tlast => tlast, tkeep => tkeep, tstrb => tstrb, tid => tid, tdest => tdest, tuser => tuser);
           end loop;
         end loop;
-        wait for 500 ns;
+        wait for 50000 ns;
         check(data_received='1', "All data was not verified after 200nS something went wrong");
       end if;
     end loop;
@@ -191,47 +208,75 @@ begin
   begin
     data_received                 <= '0';
     wait for 200 ns;
-    while test_suite loop
-      ctdata                    := (others => '0');
-      ctdest                    := (others => '0');
-      ctkeep                    := (others => '1');
-      ctstrb                    := (others => '1');
-      if running_test_case="4 packet test" then
-        -- This is a simple 4 packet test
-        -- the test bench will send 4 8 word long packets and verify that 4 packets are received
-        for pkt_idx in 1 to 4 loop
-          for packet_word in 1 to 8 loop
-            ctuser               := std_logic_vector(to_unsigned(pkt_idx*1024+packet_word,tuser'length));
-            ctdata(15 downto 0)  := std_logic_vector(to_signed(pkt_idx*256+packet_word,16));
-            ctdata(31 downto 16) := std_logic_vector(to_signed(0-(pkt_idx*256+packet_word),16));
-            ctid                 := std_logic_vector(to_unsigned(pkt_idx*16+packet_word,tid'length));
-            ctdest(7 downto 0)   := std_logic_vector(to_signed(pkt_idx*16+packet_word,8));
-            if packet_word=8 then
-              ctlast             := '0';
-              if (pkt_idx mod 2)=0 then
-                ctkeep(3 downto 0) := (others => '1');
-                if (packet_word mod 4)=0 then
-                  ctstrb(3 downto 0) := (others => '0');
-                else
-                  ctstrb(3 downto 0) := (others => '1');
-                end if;
+    --while test_suite loop
+    ctdata                    := (others => '0');
+    ctdest                    := (others => '0');
+    ctuser                    := (others => '0');
+    ctid                      := (others => '0');
+    ctkeep                    := (others => '1');
+    ctstrb                    := (others => '1');
+    if running_test_case="4 packet test" then
+      -- This is a simple 4 packet test
+      -- the test bench will send 4 8 word long packets and verify that 4 packets are received
+      for pkt_idx in 1 to 4 loop
+        for packet_word in 1 to 8 loop
+          ctdata(15 downto 0)  := std_logic_vector(to_signed(pkt_idx*256+packet_word,16));
+          ctdata(31 downto 16) := std_logic_vector(to_signed(0-(pkt_idx*256+packet_word),16));
+          if g_use_meta_fifo then
+            if packet_word=1 then
+              -- when in meta mode, we only forward these at the start of a packet!
+              if g_use_tuser then
+                ctuser             := std_logic_vector(to_unsigned(pkt_idx*1024+packet_word,tuser'length));
+              end if;
+              if g_use_tid then
+                ctid               := std_logic_vector(to_unsigned(pkt_idx*16+packet_word+1,tid'length));
+              end if;
+              if g_use_tdest then
+                ctdest(7 downto 0) := std_logic_vector(to_signed(pkt_idx*16+packet_word,8));
+                ctdest(15 downto 8):= std_logic_vector(to_signed(0-(pkt_idx*16+packet_word),8));
+              end if;
+            end if;
+          else
+            -- if we aren't in meta mode, we forward these regardless and therefore they changes
+              if g_use_tuser then
+                ctuser             := std_logic_vector(to_unsigned(pkt_idx*1024+packet_word,tuser'length));
+              end if;
+              if g_use_tid then
+                ctid               := std_logic_vector(to_unsigned(pkt_idx*16+packet_word+1,tid'length));
+              end if;
+              if g_use_tdest then
+                ctdest(7 downto 0) := std_logic_vector(to_signed(pkt_idx*16+packet_word,8));
+                ctdest(15 downto 8):= std_logic_vector(to_signed(0-(pkt_idx*16+packet_word),8));
+              end if;
+          end if;
+          if packet_word=8 then
+            ctlast             := '1';
+            if (pkt_idx mod 2)=0 then
+              ctkeep(3 downto 0) := (others => '1');
+              if (packet_word mod 4)=0 then
+                ctstrb(3 downto 0) := (others => '0');
               else
-                ctkeep(3 downto 0) := (others => '0');
+                ctstrb(3 downto 0) := (others => '1');
               end if;
             else
-              ctlast             := '0';
+              ctkeep(3 downto 0) := (others => '0');
             end if;
-            pop_axi_stream(net => net, axi_stream => worker_axi_stream, tdata => tdata, tlast => tlast, tkeep => tkeep, tstrb => tstrb, tid => tid, tdest => tdest, tuser => tuser);
-            -- We should add self checking features here. But I just want to run the test for now to see where we are.
-
-          end loop;
+          else
+            ctlast             := '0';
+          end if;
+          pop_axi_stream(net => net, axi_stream => worker_axi_stream, tdata => tdata, tlast => tlast, tkeep => tkeep, tstrb => tstrb, tid => tid, tdest => tdest, tuser => tuser);
+          check(tdata=ctdata,"Tdata not as expected");
+          check(tlast=ctlast,"tlast not as expected");
+          check(tkeep=ctkeep,"tkeep not as expected");
+          check(tstrb=ctstrb,"tstrb not as expected");
+          check(tid=ctid,"tid not as expected");
+          check(tdest=ctdest,"Tdest not as expected");
+          check(tuser=ctuser,"Tdest not as expected");
         end loop;
-        wait for 500 ns;
-        check(data_received='1', "All data was not verified after 200nS something went wrong");
-      end if;
-    end loop;
-    test_done <= '1';
-    test_runner_cleanup(runner); -- Simulation ends here
+      end loop;
+      wait for 500 ns;
+      data_received <= '1';
+    end if;
     wait;
   end process verify_proc;
 
