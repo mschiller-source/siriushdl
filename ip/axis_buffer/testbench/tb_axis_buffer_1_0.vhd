@@ -174,9 +174,9 @@ begin
       if run("4packet test") then
         -- This is a simple 4 packet test
         -- the test bench will send 4 8 word long packets and verify that 4 packets are received
-        push(dqueue,4);
+        --push(dqueue,4);
         for pkt_idx in 1 to 4 loop
-          push(dqueue,8);
+          --push(dqueue,8);
           for packet_word in 1 to 8 loop
             tuser               := rnd.RandSlv(tuser'length);
             tdata(15 downto 0)  := std_logic_vector(to_signed(pkt_idx*256+packet_word,16));
@@ -184,10 +184,10 @@ begin
             tid                 := std_logic_vector(to_unsigned(pkt_idx*16+packet_word+1,tid'length));
             tdest(7 downto 0)   := std_logic_vector(to_signed(pkt_idx*16+packet_word,8));
             tdest(15 downto 8)  := std_logic_vector(to_signed(0-(pkt_idx*16+packet_word),8));
-            push(dqueue,tuser);
-            push(dqueue,tdata);
-            push(dqueue,tid);
-            push(dqueue,tdest);
+            --push(dqueue,tuser);
+            --push(dqueue,tdata);
+            --push(dqueue,tid);
+            --push(dqueue,tdest);
             if (pkt_idx mod 2)=0 then
               tkeep(3 downto 0) := (others => '1');
               if (packet_word mod 4)=0 then
@@ -308,23 +308,17 @@ begin
     if running_test_case="4packet test" then
       -- This is a simple 4 packet test
       -- the test bench will send 4 8 word long packets and verify that 4 packets are received
-      while is_empty(dqueue) loop
-        wait until axi_controller_clk'event;
-      end loop;
-      packets_to_verify := pop(dqueue);
+      packets_to_verify := 4;
       for pkt_idx in 1 to packets_to_verify loop
-        while is_empty(dqueue) loop
-          wait until axi_controller_clk'event;
-        end loop;
-        packet_length := pop(dqueue);
+        packet_length := 8;
         for packet_word in 1 to packet_length loop
-          while is_empty(dqueue) loop
-            wait until axi_controller_clk'event;
-          end loop;
-          ctuserg := pop(dqueue);
-          ctdata  := pop(dqueue);
-          ctidg   := pop(dqueue);
-          ctdestg := pop(dqueue);
+          ctuserg               := rnd.RandSlv(tuser'length);
+          ctdata(15 downto 0)   := std_logic_vector(to_signed(pkt_idx*256+packet_word,16));
+          ctdata(31 downto 16)  := std_logic_vector(to_signed(0-(pkt_idx*256+packet_word),16));
+          ctidg                 := std_logic_vector(to_unsigned(pkt_idx*16+packet_word+1,tid'length));
+          ctdestg(7 downto 0)   := std_logic_vector(to_signed(pkt_idx*16+packet_word,8));
+          ctdestg(15 downto 8)  := std_logic_vector(to_signed(0-(pkt_idx*16+packet_word),8));
+
           if g_use_meta_fifo then
             if packet_word=1 then
               -- when in meta mode, we only forward these at the start of a packet!
