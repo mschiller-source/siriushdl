@@ -31,7 +31,7 @@ use osvvm.RandomPkg.all;
 
 entity tb_axis_buffer_1_0 is
   generic (
-    g_max_packet              : natural := 8192;
+    g_max_packet              : natural := 8192; -- that the simulation will generate
     g_num_random_packets      : natural := 25;
     g_data_buffsize           : natural := 1024;
     g_meta_buffsize           : natural := 32;
@@ -42,7 +42,7 @@ entity tb_axis_buffer_1_0 is
     g_tstart_exists           : boolean := false;  -- typically AXI streaming does not have tstart, we'll create it if this is false.
     g_packet_mode             : boolean := false;  -- when true the read-side of the buffer waits for an entire packet to be in the buffer (eg a tlast has been received) before the buffer is read.
                                                    -- when false the buffer is read as quickly as data becomes available
-    g_max_packet_size         : integer := 512;    -- Max packet size in packet mode.  In non packet mode, there is no max packet size.
+    g_max_packet_size         : integer := 512;    -- Max packet size in packet mode.  In non packet mode, there is no max packet size in the UUT  This refers to the UUT!
 
     g_use_meta_fifo           : boolean := true;
     -- TID/TUser/Tdest are considered meta data, and assumed to only change on the first sample of a packet when g_use_meta_fifo=true; when g_use_meta_fifo=false, these fields are treated as data;
@@ -221,11 +221,11 @@ begin
         for pkt_idx in 1 to c_num_random_packets loop
           if g_packet_mode then
             -- only generate packets upto 1024 words
-            packet_len := rnd.RandInt(1,512);
+            packet_len := rnd.RandInt(1,minimum(g_max_packet_size,g_max_packet));
           else
             -- in non packet mode generate large packets if on ghdl or modelsim
             -- but use low packet size for nvc due to heap problems
-            packet_len := rnd.RandInt(1,8192);
+            packet_len := rnd.RandInt(1,g_max_packet);
           end if;
           --push(dqueue,packet_len);
           for packet_word in 1 to packet_len loop
@@ -381,10 +381,10 @@ begin
       for pkt_idx in 1 to packets_to_verify loop
         if g_packet_mode then
           -- only generate packets upto 1024 words
-          packet_length := rnd.RandInt(1,512);
+          packet_length := rnd.RandInt(1,minimum(g_max_packet_size,g_max_packet));
         else
           -- in non packet mode generate large packets
-          packet_length := rnd.RandInt(1,8192);
+          packet_length := rnd.RandInt(1,g_max_packet);
         end if;
         for packet_word in 1 to packet_length loop
           ctuserg             := rnd.RandSlv(tuser'length);
