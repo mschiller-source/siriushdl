@@ -202,8 +202,10 @@ begin
               tlast             := '0';
             end if;
             push_axi_stream(net => net, axi_stream => controller_axi_stream, tdata => tdata, tlast => tlast, tkeep => tkeep, tstrb => tstrb, tid => tid, tdest => tdest, tuser => tuser);
-            wait until axi_worker_clk'event and axi_worker_clk='0' and worker_axis_c2w.tvalid='1' and worker_axis_c2w.tlast='1';
           end loop;
+          if pkt_idx<4 then
+             wait until axi_worker_clk'event and axi_worker_clk='0' and worker_axis_c2w.tvalid='1' and worker_axis_c2w.tlast='1';
+          end if;
         end loop;
         wait for 50000 ns;
         check(data_received='1', "All data was not verified after 50000nS something went wrong");
@@ -243,8 +245,10 @@ begin
               tlast             := '0';
             end if;
             push_axi_stream(net => net, axi_stream => controller_axi_stream, tdata => tdata, tlast => tlast, tkeep => tkeep, tstrb => tstrb, tid => tid, tdest => tdest, tuser => tuser);
-            wait until axi_worker_clk'event and axi_worker_clk='0' and worker_axis_c2w.tvalid='1' and worker_axis_c2w.tlast='1';
           end loop;
+          if pkt_idx<c_num_random_packets then
+             wait until axi_worker_clk'event and axi_worker_clk='0' and worker_axis_c2w.tvalid='1' and worker_axis_c2w.tlast='1';
+          end if;
         end loop;
         for waitloopidx in 1 to 100000 loop
           if data_received='0' then
@@ -294,14 +298,21 @@ begin
     if running_test_case="4 packet test" or running_test_case="Random Packet Test"  then
       -- This is a simple 4 packet test
       -- the test bench will send 4 8 word long packets and verify that 4 packets are received
-      wait until axi_controller_clk'event and is_empty(dqueue)=false;
+      while is_empty(dqueue) loop
+        wait until axi_controller_clk'event;
+      end loop;
       packets_to_verify := pop(dqueue);
       for pkt_idx in 1 to packets_to_verify loop
-        wait until axi_controller_clk'event and is_empty(dqueue)=false;
+        while is_empty(dqueue) loop
+          wait until axi_controller_clk'event;
+        end loop;
         packet_length := pop(dqueue);
         for packet_word in 1 to packet_length loop
+          while is_empty(dqueue) loop
+            wait until axi_controller_clk'event;
+          end loop;
           ctuserg := pop(dqueue);
-          ctdata := pop(dqueue);
+          ctdata  := pop(dqueue);
           ctidg   := pop(dqueue);
           ctdestg := pop(dqueue);
           if g_use_meta_fifo then
