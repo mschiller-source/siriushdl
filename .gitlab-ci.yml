@@ -24,7 +24,7 @@ axis_buffer_1_0_ghdl:   # This job runs in the test stage.
     reports:
       junit: $GIT_CLONE_PATH/axis_buffer_1_0_report.xml
 
-axis_buffer_1_0_nvc:   # This job runs in the test stage.
+axis_buffer_1_0_nvc_4packet:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: []
   #image: ghcr.io/vunit/dev/nvc:latest
@@ -35,13 +35,51 @@ axis_buffer_1_0_nvc:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *axis_buffer_1_0* --xunit-xml ./axis_buffer_1_0.xml --num-threads 4 --unique-sim
+    - /usr/bin/python3 run.py *axis_buffer_1_0*4P --xunit-xml ./axis_buffer_1_0.xml --num-threads 4 --unique-sim
   artifacts:
     when: always
     paths:
       - $GIT_CLONE_PATH/axis_buffer_1_0.xml
     reports:
-      junit: $GIT_CLONE_PATH/axis_buffer_1_0.xm
+      junit: $GIT_CLONE_PATH/axis_buffer_1_0.xml
+
+axis_buffer_1_0_nvc_Random_Normal:   # This job runs in the test stage.
+  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
+  #image: ghcr.io/vunit/dev/nvc:latest
+  tags:
+    - ghdl
+  script:
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *axis_buffer_1_0*Normal*Random --xunit-xml ./axis_buffer_1_0.xml --num-threads 4 --unique-sim
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/axis_buffer_1_0.xml
+    reports:
+      junit: $GIT_CLONE_PATH/axis_buffer_1_0.xml
+
+axis_buffer_1_0_nvc_Random_OnlyTuser:   # This job runs in the test stage.
+  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
+  #image: ghcr.io/vunit/dev/nvc:latest
+  tags:
+    - ghdl
+  script:
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *axis_buffer_1_0*OnlyTuser*Random --xunit-xml ./axis_buffer_1_0.xml --num-threads 4 --unique-sim
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/axis_buffer_1_0.xml
+    reports:
+      junit: $GIT_CLONE_PATH/axis_buffer_1_0.xml
 
 aximm_fpga_version_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
