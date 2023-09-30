@@ -31,6 +31,8 @@ use osvvm.RandomPkg.all;
 
 entity tb_axis_buffer_1_0 is
   generic (
+    g_max_packet              : natural := 8192;
+    g_num_random_packets      : natural := 25;
     g_data_buffsize           : natural := 1024;
     g_meta_buffsize           : natural := 32;
     g_data_almost_full_thresh : natural := 8;    
@@ -51,7 +53,7 @@ entity tb_axis_buffer_1_0 is
     g_fast_worker_clk         : boolean := true;
     g_fast_controller_clk     : boolean := true;
     --g_async_fifo              : boolean := true;   -- if true, use an Async FIFO to cross clock domains, the user should supply two different clocks on the read/write side.  if false be sure to set both clocks to the same clock domain.
-    runner_cfg                : string);
+    runner_cfg                : string := runner_cfg_default);
 end entity tb_axis_buffer_1_0;
 
 architecture tb_axis_buffer_1_0_arch of tb_axis_buffer_1_0 is
@@ -69,7 +71,7 @@ constant c_tstrb_tkeep_length       : integer := c_data_length/8; -- this might 
 constant c_tuser_length             : integer := 64;
 constant c_tid_length               : integer := 8;
 constant c_tdest_length             : integer := 16;
-constant c_num_random_packets       : integer := 25;
+constant c_num_random_packets       : integer := g_num_random_packets;
 
 signal axi_worker_clk               : std_logic;
 signal axi_controller_clk           : std_logic;
@@ -221,7 +223,8 @@ begin
             -- only generate packets upto 1024 words
             packet_len := rnd.RandInt(1,512);
           else
-            -- in non packet mode generate large packets
+            -- in non packet mode generate large packets if on ghdl or modelsim
+            -- but use low packet size for nvc due to heap problems
             packet_len := rnd.RandInt(1,8192);
           end if;
           --push(dqueue,packet_len);
