@@ -77,6 +77,6 @@ vu.set_sim_option("ghdl.sim_flags",["--max-stack-alloc=8192"])
 vu.set_compile_option("ghdl.a_flags", ["-frelaxed","-fsynopsys","-fexplicit","-Wno-hide"])
 vu.set_sim_option("ghdl.elab_flags", ["-frelaxed","-fsynopsys","-fexplicit","--syn-binding"])
 vu.set_sim_option("nvc.heap_size", "8192m")
-vu.set_sim_option("nvc.global_flags", ["-M8192mm"])
+vu.set_sim_option("nvc.global_flags", ["-M8192m"])
 
 vu.main()
