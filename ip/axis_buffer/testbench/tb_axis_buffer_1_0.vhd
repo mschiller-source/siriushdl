@@ -202,6 +202,7 @@ begin
               tlast             := '0';
             end if;
             push_axi_stream(net => net, axi_stream => controller_axi_stream, tdata => tdata, tlast => tlast, tkeep => tkeep, tstrb => tstrb, tid => tid, tdest => tdest, tuser => tuser);
+            wait until axi_worker_clk'event and axi_worker_clk='0' and worker_axis_c2w.tvalid='1' and worker_axis_c2w.tlast='1';
           end loop;
         end loop;
         wait for 50000 ns;
