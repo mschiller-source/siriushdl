@@ -294,8 +294,10 @@ begin
     if running_test_case="4 packet test" or running_test_case="Random Packet Test"  then
       -- This is a simple 4 packet test
       -- the test bench will send 4 8 word long packets and verify that 4 packets are received
+      wait until axi_controller_clk'event and is_empty(dqueue)=false;
       packets_to_verify := pop(dqueue);
       for pkt_idx in 1 to packets_to_verify loop
+        wait until axi_controller_clk'event and is_empty(dqueue)=false;
         packet_length := pop(dqueue);
         for packet_word in 1 to packet_length loop
           ctuserg := pop(dqueue);
