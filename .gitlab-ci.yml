@@ -24,7 +24,7 @@ axis_buffer_1_0_ghdl:   # This job runs in the test stage.
     reports:
       junit: $GIT_CLONE_PATH/axis_buffer_1_0_report.xml
 
-axis_buffer_1_0_nvc_4packet:   # This job runs in the test stage.
+axis_buffer_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: []
   #image: ghcr.io/vunit/dev/nvc:latest
