@@ -169,7 +169,7 @@ begin
       axi_controller_clk_reset  <= '0';
       wait until axi_worker_clk'event and axi_worker_clk='1';
       axi_worker_clk_reset      <= '0';
-      if run("4 packet test") then
+      if run("4packet test") then
         -- This is a simple 4 packet test
         -- the test bench will send 4 8 word long packets and verify that 4 packets are received
         push(dqueue,4);
@@ -295,7 +295,7 @@ begin
     ctid                      := (others => '0');
     ctkeep                    := (others => '1');
     ctstrb                    := (others => '1');
-    if running_test_case="4 packet test" or running_test_case="Random Packet Test"  then
+    if running_test_case="4packet test" or running_test_case="Random Packet Test"  then
       -- This is a simple 4 packet test
       -- the test bench will send 4 8 word long packets and verify that 4 packets are received
       while is_empty(dqueue) loop
