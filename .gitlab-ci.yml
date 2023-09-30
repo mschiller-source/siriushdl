@@ -54,7 +54,7 @@ axis_buffer_1_0_nvc_Random_Normal:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *axis_buffer_1_0*Normal*Random --xunit-xml ./axis_buffer_1_0.xml --num-threads 4 --unique-sim
+    - /usr/bin/python3 run.py *axis_buffer_1_0*Normal*Random* --xunit-xml ./axis_buffer_1_0.xml --num-threads 4 --unique-sim
   artifacts:
     when: always
     paths:
@@ -73,7 +73,7 @@ axis_buffer_1_0_nvc_Random_OnlyTuser:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *axis_buffer_1_0*OnlyTuser*Random --xunit-xml ./axis_buffer_1_0.xml --num-threads 4 --unique-sim
+    - /usr/bin/python3 run.py *axis_buffer_1_0*OnlyTuser*Random* --xunit-xml ./axis_buffer_1_0.xml --num-threads 4 --unique-sim
   artifacts:
     when: always
     paths:
