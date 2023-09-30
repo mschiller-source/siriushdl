@@ -16,7 +16,7 @@ axis_buffer_1_0_ghdl:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *axis_buffer_1_0* --xunit-xml ./axis_buffer_1_0_report.xml
+    - /usr/bin/python3 run.py *axis_buffer_1_0* --xunit-xml ./axis_buffer_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -35,7 +35,7 @@ axis_buffer_1_0_nvc:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *axis_buffer_1_0*4packet* --xunit-xml ./axis_buffer_1_0.xml
+    - /usr/bin/python3 run.py *axis_buffer_1_0* --xunit-xml ./axis_buffer_1_0.xml --num-threads 4
   artifacts:
     when: always
     paths:
@@ -52,7 +52,7 @@ aximm_fpga_version_1_0_ghdl:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *aximm_fpga_version_1_0* --xunit-xml ./aximm_fpga_version_1_0_report.xml
+    - /usr/bin/python3 run.py *aximm_fpga_version_1_0* --xunit-xml ./aximm_fpga_version_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -71,7 +71,7 @@ aximm_fpga_version_1_0_nvc:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *aximm_fpga_version_1_0* --xunit-xml ./aximm_fpga_version_1_0_report.xml
+    - /usr/bin/python3 run.py *aximm_fpga_version_1_0* --xunit-xml ./aximm_fpga_version_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -88,7 +88,7 @@ axis_start_packet_generator_1_0_ghdl:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *tb_axis_start_packet_generator_1_0* --xunit-xml ./axis_start_packet_generator_1_0_report.xml
+    - /usr/bin/python3 run.py *tb_axis_start_packet_generator_1_0* --xunit-xml ./axis_start_packet_generator_1_0_report.xml --num-threads 4
   artifacts:
     when: always
     paths:
@@ -108,7 +108,7 @@ axis_start_packet_generator_1_0_nvc:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *tb_axis_start_packet_generator_1_0* --xunit-xml ./axis_start_packet_generator_1_0_report.xml
+    - /usr/bin/python3 run.py *tb_axis_start_packet_generator_1_0* --xunit-xml ./axis_start_packet_generator_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -125,7 +125,7 @@ bus_ack_sync_1_0_ghdl:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *tb_cc_bus_ack_sync_1_0* --xunit-xml ./bus_ack_sync_1_0_report.xml
+    - /usr/bin/python3 run.py *tb_cc_bus_ack_sync_1_0* --xunit-xml ./bus_ack_sync_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -145,7 +145,7 @@ bus_ack_sync_1_0_nvc:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *tb_cc_bus_ack_sync_1_0* --xunit-xml ./bus_ack_sync_1_0_report.xml
+    - /usr/bin/python3 run.py *tb_cc_bus_ack_sync_1_0* --xunit-xml ./bus_ack_sync_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -162,7 +162,7 @@ dual_port_memory_1_0_ghdl:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *tb_dual_port_memory_1_0* --xunit-xml ./dual_port_memory_1_0_report.xml
+    - /usr/bin/python3 run.py *tb_dual_port_memory_1_0* --xunit-xml ./dual_port_memory_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -181,7 +181,7 @@ dual_port_memory_1_0_nvc:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *tb_dual_port_memory_1_0* --xunit-xml ./dual_port_memory_1_0_report.xml
+    - /usr/bin/python3 run.py *tb_dual_port_memory_1_0* --xunit-xml ./dual_port_memory_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -197,7 +197,7 @@ fifo_sync_1_0_ghdl:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *tb_fifo_sync_1_0* --xunit-xml ./fifo_sync_1_0_report.xml
+    - /usr/bin/python3 run.py *tb_fifo_sync_1_0* --xunit-xml ./fifo_sync_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -216,7 +216,7 @@ fifo_sync_1_0_nvc:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *tb_fifo_sync_1_0* --xunit-xml ./fifo_sync_1_0_report.xml
+    - /usr/bin/python3 run.py *tb_fifo_sync_1_0* --xunit-xml ./fifo_sync_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -232,7 +232,7 @@ math_round_sat_1_0_ghdl:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *tb_math_round_sat_1_0* --xunit-xml ./math_round_sat_1_0_report.xml
+    - /usr/bin/python3 run.py *tb_math_round_sat_1_0* --xunit-xml ./math_round_sat_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -251,7 +251,7 @@ math_round_sat_1_0_nvc:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *tb_math_round_sat_1_0* --xunit-xml ./math_round_sat_1_0_report.xml
+    - /usr/bin/python3 run.py *tb_math_round_sat_1_0* --xunit-xml ./math_round_sat_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -267,7 +267,7 @@ math_complex_mult_1_0_ghdl:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *tb_math_complex_mult_1_0* --xunit-xml ./math_complex_mult_1_0_report.xml
+    - /usr/bin/python3 run.py *tb_math_complex_mult_1_0* --xunit-xml ./math_complex_mult_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -286,7 +286,7 @@ math_complex_mult_1_0_nvc:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *tb_math_complex_mult_1_0* --xunit-xml ./math_complex_mult_1_0_report.xml
+    - /usr/bin/python3 run.py *tb_math_complex_mult_1_0* --xunit-xml ./math_complex_mult_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -302,7 +302,7 @@ math_complex_mult_altiq_dual_1_0_ghdl:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *tb_math_complex_mult_altiq_dual_1_0*  --xunit-xml ./math_complex_mult_altiq_dual_1_0_report.xml
+    - /usr/bin/python3 run.py *tb_math_complex_mult_altiq_dual_1_0*  --xunit-xml ./math_complex_mult_altiq_dual_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:
@@ -321,7 +321,7 @@ math_complex_mult_altiq_dual_1_0_nvc:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *tb_math_complex_mult_altiq_dual_1_0*  --xunit-xml ./math_complex_mult_altiq_dual_1_0_report.xml
+    - /usr/bin/python3 run.py *tb_math_complex_mult_altiq_dual_1_0*  --xunit-xml ./math_complex_mult_altiq_dual_1_0_report.xml  --num-threads 4
   artifacts:
     when: always
     paths:

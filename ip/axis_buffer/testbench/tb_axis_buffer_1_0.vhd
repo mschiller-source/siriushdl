@@ -103,6 +103,7 @@ constant worker_axi_stream  : axi_stream_slave_t  := new_axi_stream_slave(
 signal controller_clk_error : std_logic_vector(2 downto 0);
 signal worker_clk_error     : std_logic_vector(1 downto 0);
 signal dqueue               : queue_t := new_queue; -- @suppress "signal dqueue is never written"
+--signal inst_string          : string;
 begin
   
   clkA_gen : process
@@ -156,7 +157,8 @@ begin
     test_done                 <= '0';
     while test_suite loop
       test_runner_setup(runner, runner_cfg);
-      rnd.InitSeed(rnd'instance_name);
+      --inst_string <= rnd'instance_name;
+      rnd.InitSeed("RandSeedA");
       axi_worker_clk_reset      <= '1';
       axi_controller_clk_reset  <= '1';
       tdata                     := (others => '0');
@@ -186,18 +188,18 @@ begin
             push(dqueue,tdata);
             push(dqueue,tid);
             push(dqueue,tdest);
+            if (pkt_idx mod 2)=0 then
+              tkeep(3 downto 0) := (others => '1');
+              if (packet_word mod 4)=0 then
+                tstrb(3 downto 0) := (others => '0');
+              else
+                tstrb(3 downto 0) := (others => '1');
+              end if;
+            else
+              tkeep(3 downto 0) := (others => '0');
+            end if;
             if packet_word=8 then
               tlast             := '1';
-              if (pkt_idx mod 2)=0 then
-                tkeep(3 downto 0) := (others => '1');
-                if (packet_word mod 4)=0 then
-                  tstrb(3 downto 0) := (others => '0');
-                else
-                  tstrb(3 downto 0) := (others => '1');
-                end if;
-              else
-                tkeep(3 downto 0) := (others => '0');
-              end if;
             else
               tlast             := '0';
             end if;
@@ -210,7 +212,10 @@ begin
         wait for 50000 ns;
         check(data_received='1', "All data was not verified after 50000nS something went wrong");
       elsif run("Random Packet Test") then
-        push(dqueue,c_num_random_packets);
+        -- in random mode we don't use the queues, because GHDL and nvc seem to struggle with them
+        -- instead we use a random variable with the same initial value
+        --push(dqueue,rnd'instance_name);
+        --push(dqueue,c_num_random_packets);
         for pkt_idx in 1 to c_num_random_packets loop
           if g_packet_mode then
             -- only generate packets upto 1024 words
@@ -219,28 +224,28 @@ begin
             -- in non packet mode generate large packets
             packet_len := rnd.RandInt(1,8192);
           end if;
-          push(dqueue,packet_len);
+          --push(dqueue,packet_len);
           for packet_word in 1 to packet_len loop
             tuser               := rnd.RandSlv(tuser'length);
-            push(dqueue,tuser);
+            --push(dqueue,tuser);
             tdata               := rnd.RandSlv(tdata'length);
-            push(dqueue,tdata);
+            --push(dqueue,tdata);
             tid                 := rnd.RandSlv(tid'length);
-            push(dqueue,tid);
+            --push(dqueue,tid);
             tdest               := rnd.RandSlv(tdest'length);
-            push(dqueue,tdest);
+            --push(dqueue,tdest);
+            if (pkt_idx mod 2)=0 then
+              tkeep(3 downto 0) := (others => '1');
+              if (packet_word mod 4)=0 then
+                tstrb(3 downto 0) := (others => '0');
+              else
+                tstrb(3 downto 0) := (others => '1');
+              end if;
+            else
+              tkeep(3 downto 0) := (others => '0');
+            end if;
             if packet_word=packet_len then
               tlast             := '1';
-              if (pkt_idx mod 2)=0 then
-                tkeep(3 downto 0) := (others => '1');
-                if (packet_word mod 4)=0 then
-                  tstrb(3 downto 0) := (others => '0');
-                else
-                  tstrb(3 downto 0) := (others => '1');
-                end if;
-              else
-                tkeep(3 downto 0) := (others => '0');
-              end if;
             else
               tlast             := '0';
             end if;
@@ -285,17 +290,22 @@ begin
   variable tlast  : std_logic;
   variable packets_to_verify : integer;
   variable packet_length : integer;
+  variable rnd    : RandomPType; 
+
   begin
     data_received                 <= '0';
+   
     wait for 200 ns;
     --while test_suite loop
+    --instance_name := pop(dqueue);
+    rnd.InitSeed("RandSeedA");
     ctdata                    := (others => '0');
     ctdest                    := (others => '0');
     ctuser                    := (others => '0');
     ctid                      := (others => '0');
     ctkeep                    := (others => '1');
     ctstrb                    := (others => '1');
-    if running_test_case="4packet test" or running_test_case="Random Packet Test"  then
+    if running_test_case="4packet test" then
       -- This is a simple 4 packet test
       -- the test bench will send 4 8 word long packets and verify that 4 packets are received
       while is_empty(dqueue) loop
@@ -340,18 +350,19 @@ begin
                 ctdest             := ctdestg;
               end if;
           end if;
+          if (pkt_idx mod 2)=0 then
+            ctkeep(3 downto 0) := (others => '1');
+            if (packet_word mod 4)=0 then
+              ctstrb(3 downto 0) := (others => '0');
+            else
+              ctstrb(3 downto 0) := (others => '1');
+            end if;
+          else
+            ctkeep(3 downto 0) := (others => '0');
+          end if;
           if packet_word=packet_length then
             ctlast             := '1';
-            if (pkt_idx mod 2)=0 then
-              ctkeep(3 downto 0) := (others => '1');
-              if (packet_word mod 4)=0 then
-                ctstrb(3 downto 0) := (others => '0');
-              else
-                ctstrb(3 downto 0) := (others => '1');
-              end if;
-            else
-              ctkeep(3 downto 0) := (others => '0');
-            end if;
+
           else
             ctlast             := '0';
           end if;
@@ -367,6 +378,75 @@ begin
       end loop;
       wait for 500 ns;
       data_received <= '1';
+    elsif running_test_case="Random Packet Test" then
+
+      packets_to_verify := c_num_random_packets;
+      for pkt_idx in 1 to packets_to_verify loop
+        if g_packet_mode then
+          -- only generate packets upto 1024 words
+          packet_length := rnd.RandInt(1,512);
+        else
+          -- in non packet mode generate large packets
+          packet_length := rnd.RandInt(1,8192);
+        end if;
+        for packet_word in 1 to packet_length loop
+          ctuserg             := rnd.RandSlv(tuser'length);
+          ctdata              := rnd.RandSlv(tdata'length);
+          ctidg               := rnd.RandSlv(tid'length);
+          ctdestg             := rnd.RandSlv(tdest'length);
+          if g_use_meta_fifo then
+            if packet_word=1 then
+              -- when in meta mode, we only forward these at the start of a packet!
+              if g_use_tuser then
+                ctuser             := ctuserg;
+              end if;
+              if g_use_tid then
+                ctid               := ctidg;
+              end if;
+              if g_use_tdest then
+                ctdest             := ctdestg;
+              end if;
+            end if;
+          else
+            -- if we aren't in meta mode, we forward these regardless and therefore they change every clock
+              if g_use_tuser then
+                ctuser             := ctuserg;
+              end if;
+              if g_use_tid then
+                ctid               := ctidg;
+              end if;
+              if g_use_tdest then
+                ctdest             := ctdestg;
+              end if;
+          end if;
+          if (pkt_idx mod 2)=0 then
+            ctkeep(3 downto 0) := (others => '1');
+            if (packet_word mod 4)=0 then
+              ctstrb(3 downto 0) := (others => '0');
+            else
+              ctstrb(3 downto 0) := (others => '1');
+            end if;
+          else
+            ctkeep(3 downto 0) := (others => '0');
+          end if;
+          if packet_word=packet_length then
+            ctlast             := '1';
+
+          else
+            ctlast             := '0';
+          end if;
+          pop_axi_stream(net => net, axi_stream => worker_axi_stream, tdata => tdata, tlast => tlast, tkeep => tkeep, tstrb => tstrb, tid => tid, tdest => tdest, tuser => tuser);
+          check(tdata=ctdata,"Tdata not as expected");
+          check(tlast=ctlast,"tlast not as expected");
+          check(tkeep=ctkeep,"tkeep not as expected");
+          check(tstrb=ctstrb,"tstrb not as expected");
+          check(tid=ctid,"tid not as expected");
+          check(tdest=ctdest,"Tdest not as expected");
+          check(tuser=ctuser,"Tdest not as expected");
+        end loop;
+      end loop;
+      wait for 500 ns;
+      data_received <= '1';    
     end if;
     wait;
   end process verify_proc;
