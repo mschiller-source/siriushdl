@@ -31,12 +31,14 @@ use osvvm.RandomPkg.all;
 
 entity tb_axis_buffer_1_0 is
   generic (
-    g_max_packet              : natural := 8192; -- that the simulation will generate
-    g_num_random_packets      : natural := 25;
+    g_sim_max_packet              : natural := 8192; -- that the simulation will generate
+    g_sim_use_full_speed_input    : boolean;
+    g_sim_use_full_speed_output   : boolean;
+    g_sim_num_random_packets      : natural := 100;
     g_data_buffsize           : natural := 1024;
     g_meta_buffsize           : natural := 32;
     g_data_almost_full_thresh : natural := 8;    
-    g_meta_almost_full_thresh : natural := 2;   
+    g_meta_almost_full_thresh : natural := 8;   
     g_axi_mode_input          : boolean := true; --when false, Tready acts like a "wait" signal .  Tready='0' means the fifo is almost full, so please stop sending data.  However even when '0' the buffer will still accept incoming data if Tvalid='1'
                                                  -- when true Tready is used as specified by the AXIS specification
     g_tstart_exists           : boolean := false;  -- typically AXI streaming does not have tstart, we'll create it if this is false.
@@ -71,7 +73,7 @@ constant c_tstrb_tkeep_length       : integer := c_data_length/8; -- this might 
 constant c_tuser_length             : integer := 64;
 constant c_tid_length               : integer := 8;
 constant c_tdest_length             : integer := 16;
-constant c_num_random_packets       : integer := g_num_random_packets;
+constant c_num_random_packets       : integer := g_sim_num_random_packets;
 
 signal axi_worker_clk               : std_logic;
 signal axi_controller_clk           : std_logic;
@@ -87,19 +89,22 @@ signal controller_axis_c2w          : t_axi_s_c_to_w(tdata(c_data_length-1 downt
 signal controller_axis_w2c          : t_axi_s_w_to_c;
 
 signal data_received                : std_logic := '0';
+constant c_full_input : real := sel_a_b(g_sim_use_full_speed_input,0.0,0.05);
+constant c_full_output : real := sel_a_b(g_sim_use_full_speed_output,0.0,0.05);
+
 constant controller_axi_stream : axi_stream_master_t := new_axi_stream_master(
   data_length  => c_data_length,
   id_length    => c_tid_length,
   dest_length  => c_tdest_length,
   user_length  => c_tuser_length,
-  stall_config => new_stall_config(0.05, 1, 10)
+  stall_config => new_stall_config(c_full_input, 1, 10)
 );
 constant worker_axi_stream  : axi_stream_slave_t  := new_axi_stream_slave(
   data_length  => c_data_length,
   id_length    => c_tid_length,
   dest_length  => c_tdest_length,
   user_length  => c_tuser_length,
-  stall_config => new_stall_config(0.05, 1, 10)
+  stall_config => new_stall_config(c_full_output, 1, 10)
 );
 
 signal controller_clk_error : std_logic_vector(2 downto 0);
@@ -173,7 +178,48 @@ begin
       axi_controller_clk_reset  <= '0';
       wait until axi_worker_clk'event and axi_worker_clk='1';
       axi_worker_clk_reset      <= '0';
-      if run("4packet test") then
+      if run("length1 packet 2000") then
+        for pkt_idx in 1 to 2000 loop
+          packet_len := 1;
+          --push(dqueue,packet_len);
+          for packet_word in 1 to packet_len loop
+            tuser               := rnd.RandSlv(tuser'length);
+            --push(dqueue,tuser);
+            tdata               := std_logic_vector(unsigned(tdata)+1);--rnd.RandSlv(tdata'length);
+            --push(dqueue,tdata);
+            tid                 := rnd.RandSlv(tid'length);
+            --push(dqueue,tid);
+            tdest               := rnd.RandSlv(tdest'length);
+            --push(dqueue,tdest);
+            if (pkt_idx mod 2)=0 then
+              tkeep(3 downto 0) := (others => '1');
+              if (packet_word mod 4)=0 then
+                tstrb(3 downto 0) := (others => '0');
+              else
+                tstrb(3 downto 0) := (others => '1');
+              end if;
+            else
+              tkeep(3 downto 0) := (others => '0');
+            end if;
+            if packet_word=packet_len then
+              tlast             := '1';
+            else
+              tlast             := '0';
+            end if;
+            push_axi_stream(net => net, axi_stream => controller_axi_stream, tdata => tdata, tlast => tlast, tkeep => tkeep, tstrb => tstrb, tid => tid, tdest => tdest, tuser => tuser);
+          end loop;
+          if pkt_idx<2000 then
+             wait until axi_worker_clk'event and axi_worker_clk='0' and worker_axis_c2w.tvalid='1' and worker_axis_c2w.tlast='1';
+          end if;
+        end loop;
+        for waitloopidx in 1 to 100000 loop
+          if data_received='0' then
+            wait for 1 us;
+            report "Time Check! " & integer'image(waitloopidx) & "us elapsed" severity note;
+          end if;
+        end loop;
+        check(data_received='1', "All data was not verified after 100mS something went wrong");      
+      elsif run("4packet test") then
         -- This is a simple 4 packet test
         -- the test bench will send 4 8 word long packets and verify that 4 packets are received
         --push(dqueue,4);
@@ -221,11 +267,11 @@ begin
         for pkt_idx in 1 to c_num_random_packets loop
           if g_packet_mode then
             -- only generate packets upto 1024 words
-            packet_len := rnd.RandInt(1,minimum(g_max_packet_size,g_max_packet));
+            packet_len := rnd.RandInt(1,minimum(g_max_packet_size,g_sim_max_packet));
           else
             -- in non packet mode generate large packets if on ghdl or modelsim
             -- but use low packet size for nvc due to heap problems
-            packet_len := rnd.RandInt(1,g_max_packet);
+            packet_len := rnd.RandInt(1,g_sim_max_packet);
           end if;
           --push(dqueue,packet_len);
           for packet_word in 1 to packet_len loop
@@ -308,7 +354,70 @@ begin
     ctid                      := (others => '0');
     ctkeep                    := (others => '1');
     ctstrb                    := (others => '1');
-    if running_test_case="4packet test" then
+    if running_test_case="length1 packet 2000" then
+
+      packets_to_verify := 2000;
+      for pkt_idx in 1 to packets_to_verify loop
+        packet_length := 1;
+        for packet_word in 1 to packet_length loop
+          ctuserg             := rnd.RandSlv(tuser'length);
+          ctdata              := std_logic_vector(unsigned(ctdata)+1); --rnd.RandSlv(tdata'length);
+          ctidg               := rnd.RandSlv(tid'length);
+          ctdestg             := rnd.RandSlv(tdest'length);
+          if g_use_meta_fifo then
+            if packet_word=1 then
+              -- when in meta mode, we only forward these at the start of a packet!
+              if g_use_tuser then
+                ctuser             := ctuserg;
+              end if;
+              if g_use_tid then
+                ctid               := ctidg;
+              end if;
+              if g_use_tdest then
+                ctdest             := ctdestg;
+              end if;
+            end if;
+          else
+            -- if we aren't in meta mode, we forward these regardless and therefore they change every clock
+              if g_use_tuser then
+                ctuser             := ctuserg;
+              end if;
+              if g_use_tid then
+                ctid               := ctidg;
+              end if;
+              if g_use_tdest then
+                ctdest             := ctdestg;
+              end if;
+          end if;
+          if (pkt_idx mod 2)=0 then
+            ctkeep(3 downto 0) := (others => '1');
+            if (packet_word mod 4)=0 then
+              ctstrb(3 downto 0) := (others => '0');
+            else
+              ctstrb(3 downto 0) := (others => '1');
+            end if;
+          else
+            ctkeep(3 downto 0) := (others => '0');
+          end if;
+          if packet_word=packet_length then
+            ctlast             := '1';
+
+          else
+            ctlast             := '0';
+          end if;
+          pop_axi_stream(net => net, axi_stream => worker_axi_stream, tdata => tdata, tlast => tlast, tkeep => tkeep, tstrb => tstrb, tid => tid, tdest => tdest, tuser => tuser);
+          check(tdata=ctdata,"Tdata not as expected");
+          check(tlast=ctlast,"tlast not as expected");
+          check(tkeep=ctkeep,"tkeep not as expected");
+          check(tstrb=ctstrb,"tstrb not as expected");
+          check(tid=ctid,"tid not as expected");
+          check(tdest=ctdest,"Tdest not as expected");
+          check(tuser=ctuser,"Tdest not as expected");
+        end loop;
+      end loop;
+      wait for 500 ns;
+      data_received <= '1';         
+    elsif running_test_case="4packet test" then
       -- This is a simple 4 packet test
       -- the test bench will send 4 8 word long packets and verify that 4 packets are received
       packets_to_verify := 4;
@@ -381,10 +490,10 @@ begin
       for pkt_idx in 1 to packets_to_verify loop
         if g_packet_mode then
           -- only generate packets upto 1024 words
-          packet_length := rnd.RandInt(1,minimum(g_max_packet_size,g_max_packet));
+          packet_length := rnd.RandInt(1,minimum(g_max_packet_size,g_sim_max_packet));
         else
           -- in non packet mode generate large packets
-          packet_length := rnd.RandInt(1,g_max_packet);
+          packet_length := rnd.RandInt(1,g_sim_max_packet);
         end if;
         for packet_word in 1 to packet_length loop
           ctuserg             := rnd.RandSlv(tuser'length);
@@ -529,19 +638,19 @@ begin
       i_read_packet             => '1' -- read packet mode is not tested yet
     );
 
-  chk_errors_worker : process (axi_worker_clk_reset)
+  chk_errors_worker : process (axi_worker_clk)
   begin
-    if rising_edge(axi_worker_clk_reset) then
+    if rising_edge(axi_worker_clk) then
       if axi_worker_clk_reset='0' then
         check(worker_clk_error="00","Worker Error Occured, not expected");
       end if;
     end if;
   end process chk_errors_worker;
-  chk_errors_controller : process (axi_worker_clk_reset)
+  chk_errors_controller : process (axi_controller_clk)
   begin
-    if rising_edge(axi_worker_clk_reset) then
-      if axi_worker_clk_reset='0' then
-        check(controller_clk_error="000","Worker Error Occured, not expected");
+    if rising_edge(axi_controller_clk) then
+      if axi_controller_clk_reset='0' then
+        check(controller_clk_error="000","Controlled Error Occured, not expected");
       end if;
     end if;
   end process chk_errors_controller; 

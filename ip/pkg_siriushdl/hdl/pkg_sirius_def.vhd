@@ -42,7 +42,7 @@ type integer_array is array(natural range <>)     of integer;
 function maxintarray(N: integer_array)            return integer;
 function resize_signedarray(input: signed_array; output_width : integer) return signed_array;
 function sel_a_b(sel : boolean; a : integer; b : integer) return integer;
-
+function sel_a_b(sel : boolean; a : real; b : real) return real;
 
 
       
@@ -92,7 +92,14 @@ package body pkg_sirius_def is
     end if;
   end function sel_a_b;
 
-  
+  function sel_a_b(sel : boolean; a : real; b : real) return real is
+  begin
+    if sel then
+      return a;
+    else
+      return b;
+    end if;
+  end function sel_a_b;  
 
   
 end package body pkg_sirius_def;

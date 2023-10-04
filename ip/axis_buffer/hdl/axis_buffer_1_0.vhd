@@ -32,8 +32,9 @@ entity axis_buffer_1_0 is
   (
     g_data_buffsize           : natural := 1024;
     g_meta_buffsize           : natural := 32;
-    g_data_almost_full_thresh : natural := 8;    
-    g_meta_almost_full_thresh : natural := 2;   
+    g_data_almost_full_thresh : natural := 8;    -- setting this below 8 could cause problems depending on your clock rates and input/output data patterns
+    g_meta_almost_full_thresh : natural := 8;    -- setting this below 8 could cause problems depending on your clock rates and input/output data patterns
+
     g_axi_mode_input          : boolean := true; --when false, Tready acts like a "wait" signal .  Tready='0' means the fifo is almost full, so please stop sending data.  However even when '0' the buffer will still accept incoming data if Tvalid='1'
                                                  -- when true Tready is used as specified by the AXIS specification
     g_tstart_exists           : boolean := false;  -- typically AXI streaming does not have tstart, we'll create it if this is false.
@@ -191,7 +192,7 @@ signal meta_fifo_rden_rdclk             : std_logic;
 signal data_fifo_rden_rdclk             : std_logic;
 signal data_fifo_empty_rdclk            : std_logic;
 signal out_fifo_almost_full_cclk        : std_logic;
-
+signal data_fifo_uf                     : std_logic;
 
 constant c_data_lsb_bit_out_data        : integer := 0;
 constant c_data_tstrb_lsb_bin_out_data  : integer := c_data_lsb_bit_out_data + i_w00_axis.tdata'length;
@@ -240,7 +241,7 @@ end generate;
 -- Now we need to create the data fifo and meta fifo inputs
 use_meta_fifo_gen : if g_use_meta_fifo generate
   tready_to_w00_axis <= '1' when meta_fifo_almostfull_wrclk='0' and data_fifo_almostfull_wrclk='0' else '0';
-
+  
   prep_fifo_inputs : process(i_axis_wclk)
   begin
     if rising_edge(i_axis_wclk) then
@@ -307,7 +308,8 @@ use_meta_fifo_gen : if g_use_meta_fifo generate
       end if;     
     end if;
   end process prep_fifo_inputs;
-  assert g_meta_buffsize>(g_meta_almost_full_thresh+2) report "g_meta_buffsize must be at least 2 larger than g_meta_almost_full_thresh" severity failure;
+  assert g_meta_buffsize>(g_meta_almost_full_thresh+4) report "g_meta_buffsize must be at least 4 larger than g_meta_almost_full_thresh" severity failure;
+  assert g_meta_almost_full_thresh>=8 report "Setting meta almost full below 8 could cause meta fifo overflows" severity warning;
   use_async_meta_fifo : if g_async_fifo generate
     meta_fifo_inst : entity siriushdl.fifo_async_1_0
       generic map(
@@ -411,7 +413,7 @@ else generate
 
 end generate use_meta_fifo_gen;
 assert g_data_buffsize>(g_data_almost_full_thresh+8) report "g_data_buffsize must be at least 8 larger than g_data_almost_full_thresh" severity failure;
-
+assert g_data_almost_full_thresh>=8 report "Setting Data almost full below 8 could cause Data fifo overflows" severity warning;
 use_async_data_fifo : if g_async_fifo generate
 
   data_fifo_inst : entity siriushdl.fifo_async_1_0
@@ -442,7 +444,7 @@ use_async_data_fifo : if g_async_fifo generate
       o_empty_rdclk             => data_fifo_empty_rdclk,
       o_almost_empty_rdclk      => open,
       o_count_rdclk             => open,
-      o_fifo_underflow          => o_data_fifo_uf
+      o_fifo_underflow          => data_fifo_uf
     );
 else generate
   assert g_meta_buffsize>=4 report "Meta Buffer must be at least 4 deep" severity failure;
@@ -471,12 +473,12 @@ else generate
       o_almost_full             => data_fifo_almostfull_wrclk,
       o_count                   => open,
       o_fifo_overflow           => o_data_fifo_ovf,
-      o_fifo_underflow          => o_data_fifo_uf
+      o_fifo_underflow          => data_fifo_uf
     );
 end generate use_async_data_fifo;
 
 read_logic_packet_mode : if g_packet_mode generate
-
+  o_data_fifo_uf <= data_fifo_uf; -- pass the underflow in packet mode
   read_state_machine_proc: process (i_axis_cclk)
   -- When operating in packet mode we do the following
   -- 1) Wait for a meta fifo word
@@ -549,6 +551,8 @@ read_logic_packet_mode : if g_packet_mode generate
     end if;
   end process read_state_machine_proc;
 else generate
+  o_data_fifo_uf <= '0'; -- Because of the pipelining on data_fifo_empty, underflows are expected in this mode and don't indicate an error.
+
   -- when not in packet mode we could be operating in two modes
   -- In Meta fifo mode:
   -- we read the data fifo, as quickly as required to fill the output fifo
@@ -564,6 +568,7 @@ else generate
       else
         data_fifo_rden_rdclk <= '0';
       end if;
+      
       if g_use_meta_fifo then
         -- We are in the meta mode....
         meta_fifo_rden_rdclk    <= data_fifo_rd_valid and data_fifo_out_rdclk(c_data_tstart_in_data);  -- when start is high and the data fifo rd occurs.  read the meta fifo
