@@ -109,7 +109,7 @@ constant worker_axi_stream  : axi_stream_slave_t  := new_axi_stream_slave(
 
 signal controller_clk_error : std_logic_vector(2 downto 0);
 signal worker_clk_error     : std_logic_vector(1 downto 0);
-signal dqueue               : queue_t := new_queue; -- @suppress "signal dqueue is never written"
+--signal dqueue               : queue_t := new_queue; -- @suppress "signal dqueue is never written"
 --signal inst_string          : string;
 begin
   

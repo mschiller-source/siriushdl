@@ -36,9 +36,17 @@ shdl.add_source_files("./ip/math_round_sat/testbench/*.vhd",allow_empty=True);
 from ip.math_round_sat.testbench import tb_math_round_sat_1_0_setup
 tb_math_round_sat_1_0_setup(shdl)
 
+# Mult
+shdl.add_source_files("./ip/math_mult/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/math_mult/testbench/*.vhd",allow_empty=True);
+
 # Complex mult
 shdl.add_source_files("./ip/math_complex_mult/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/math_complex_mult/testbench/*.vhd",allow_empty=True);
+
+# Log10 mult
+shdl.add_source_files("./ip/math_log10/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/math_log10/testbench/*.vhd",allow_empty=True);
 
 # Dual time Multiplex CMult
 shdl.add_source_files("./ip/math_complex_mult_altiq_dual/hdl/*.vhd",allow_empty=True);
