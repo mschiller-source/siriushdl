@@ -171,6 +171,7 @@ math_complex_mult_altiq_dual_1_0_nvc:   # This job runs in the test stage.
 
 math_log10_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   image: $NVC_IMAGE
   tags:
     - ghdl
