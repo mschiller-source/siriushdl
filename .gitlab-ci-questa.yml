@@ -1,5 +1,6 @@
 axis_buffer_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   image: $QUESTA_IMAGE
   tags:
     - questa
@@ -18,6 +19,7 @@ axis_buffer_1_0_questa:   # This job runs in the test stage.
 
 aximm_fpga_version_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   image: $QUESTA_IMAGE
   tags:
     - questa
@@ -36,6 +38,7 @@ aximm_fpga_version_1_0_questa:   # This job runs in the test stage.
 
 axis_start_packet_generator_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   image: $QUESTA_IMAGE
   tags:
     - questa
@@ -54,6 +57,7 @@ axis_start_packet_generator_1_0_questa:   # This job runs in the test stage.
 
 bus_ack_sync_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   image: $QUESTA_IMAGE
   tags:
     - questa
@@ -72,6 +76,7 @@ bus_ack_sync_1_0_questa:   # This job runs in the test stage.
 
 dual_port_memory_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   image: $QUESTA_IMAGE
   tags:
     - questa
@@ -90,6 +95,7 @@ dual_port_memory_1_0_questa:   # This job runs in the test stage.
 
 fifo_sync_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   image: $QUESTA_IMAGE
   tags:
     - questa
@@ -108,6 +114,7 @@ fifo_sync_1_0_questa:   # This job runs in the test stage.
 
 math_round_sat_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   image: $QUESTA_IMAGE
   tags:
     - questa
@@ -126,6 +133,7 @@ math_round_sat_1_0_questa:   # This job runs in the test stage.
 
 math_complex_mult_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   image: $QUESTA_IMAGE
   tags:
     - questa
@@ -144,6 +152,7 @@ math_complex_mult_1_0_questa:   # This job runs in the test stage.
 
 math_complex_mult_altiq_dual_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   image: $QUESTA_IMAGE
   tags:
     - questa
@@ -162,6 +171,7 @@ math_complex_mult_altiq_dual_1_0_questa:   # This job runs in the test stage.
 
 math_log10_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
   image: $QUESTA_IMAGE
   tags:
     - questa
