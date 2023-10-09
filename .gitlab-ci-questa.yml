@@ -160,7 +160,7 @@ math_complex_mult_altiq_dual_1_0_questa:   # This job runs in the test stage.
     reports:
       junit: $GIT_CLONE_PATH/math_complex_mult_altiq_dual_1_0_report.xml
 
-math_log10_1_0_ghdl:   # This job runs in the test stage.
+math_log10_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   image: $QUESTA_IMAGE
   tags:
