@@ -26,7 +26,7 @@ use siriushdl.pkg_sirius_axi_def.all;
 entity aximm_fifo_fpga_to_sw_1_0 is
   generic (
     g_fifo_depth                          : integer range 8 to 1048576 := 8192;
-    g_prevent_fifo_writes_until_axistart  : boolean := true;
+    g_prevent_fifo_writes_until_tlast     : boolean := true;
     g_use_async_fifo                      : boolean := true  -- when false i_fpga_clk and i_aximm_clk must be the same clock or timing errors will occur
   );
   port (
@@ -62,6 +62,7 @@ signal fifo_overflow_wr_clk     : std_logic;
 constant c_fpga_clk_reset_ext   : integer := 16;
 signal fpga_reset_count         : unsigned(f_log2_ceil(c_fpga_clk_reset_ext) downto 0);
 signal fpga_clk_reset_pre       : std_logic;
+signal flag_ready_fpga_clk      : std_logic;
 
 -- signals on i_aximm_clk   
 signal aximm_reset              : std_logic;    
@@ -81,10 +82,11 @@ signal fifo_reset_counter       : unsigned(f_log2_ceil(c_min_reject_error_count)
 signal aximm_fifo_reset_req     : std_logic;
 
 signal fifo_count_resized       : std_logic_vector(31 downto 0);
+signal flag_ready               : std_logic;
 
 begin
 tready                <= not fifo_almost_full;
-o_worker_axis.tready  <= tready;
+o_worker_axis.tready  <= tready when fpga_clk_reset='0' and flag_ready_fpga_clk='1' else '0';
 
 input_helper_proc : process (i_fpga_clk)
 begin
@@ -100,7 +102,7 @@ begin
     end if;
     if fpga_clk_reset='1' then
       fifo_wr_en    <= '0'; -- force this low
-      if g_prevent_fifo_writes_until_axistart then
+      if g_prevent_fifo_writes_until_tlast then
         first_tlast_received <= '0';
       else
         first_tlast_received <= '1';
@@ -134,10 +136,10 @@ begin
       i_rdclk               => i_aximm_clk,
       i_rdreset             => aximm_reset,
       i_rden                => fifo_rden_axi_clk,
-      i_rd_pipe             => "0",
+      i_rd_pipe(0)          => fifo_rden_axi_clk,
       o_rd_data             => fifo_read_data_axi_clk,
-      o_rddata_valid        => fifo_read_valid_axi_clk,
-      o_rd_pipe             => open,
+      o_rddata_valid        => open,
+      o_rd_pipe(0)          => fifo_read_valid_axi_clk, -- we use the read pipe so reads already return, even when the fifo is underflowing.
       o_empty_rdclk         => fifo_empty_axi_clk,
       o_almost_empty_rdclk  => open,
       o_count_rdclk         => fifo_count_axi_clk,
@@ -159,6 +161,18 @@ data_double_reg : entity cern_general_cores.gc_sync_register
     d_i(0)    => aximm_reset,
     q_o(0)    => fpga_clk_reset_pre
   ) ;
+flagready_double_reg : entity cern_general_cores.gc_sync_register
+  generic map(
+    g_width   => 1
+  ) 
+  port map(
+    clk_i     => i_fpga_clk,
+    rst_n_a_i => '1', -- don't reset these
+    d_i(0)    => flag_ready,
+    q_o(0)    => flag_ready_fpga_clk
+  ) ;
+
+
 
 reset_gen_proc : process (i_fpga_clk)
 begin
@@ -194,6 +208,7 @@ fifo_overflow_cc : entity siriushdl.cc_pulse_sync_1_0
 end generate use_async_fifo;
 use_sync_fifo: if g_use_async_fifo=false generate
   fpga_clk_reset  <= aximm_reset; -- drive this directly.
+  flag_ready_fpga_clk <= flag_ready;
   fifo_sync_inst : entity siriushdl.fifo_sync_1_0
     generic map(
       g_data_width             => fifo_wr_data'length,
@@ -209,10 +224,10 @@ use_sync_fifo: if g_use_async_fifo=false generate
       i_wr_data        => fifo_wr_data,  -- this is driven from i_fpga_clk, but if the user followed directions, the clocks are the same at the higher level.
       i_wren           => fifo_wr_en,
       i_rden           => fifo_rden_axi_clk,
-      i_rd_pipe        => "0",
+      i_rd_pipe(0)     => fifo_rden_axi_clk,
       o_rd_data        => fifo_read_data_axi_clk,
-      o_rddata_valid   => fifo_read_valid_axi_clk,
-      o_rd_pipe        => open,
+      o_rddata_valid   => open,
+      o_rd_pipe(0)     => fifo_read_valid_axi_clk, -- we use the read pipe so reads already return, even when the fifo is underflowing.
       o_empty          => fifo_empty_axi_clk,
       o_full           => fifo_full_axi_clk,
       o_almost_empty   => open,
@@ -245,10 +260,12 @@ begin
       aximm_reset               <= '0';
     else     
       aximm_reset               <= '0';
+      flag_ready                <= '1';
     end if;
     if i_aximm_reset='1' or aximm_fifo_reset_req='1' then
       fifo_reset_counter        <= to_unsigned(0,fifo_reset_counter'length);
       aximm_reset               <= '1';
+      flag_ready                <= '0';
     end if;
   end if;
 end process fifo_error_helper_proc;

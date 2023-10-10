@@ -66,6 +66,14 @@ shdl.add_source_files("./ip/axis_buffer/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/axis_buffer/testbench/*.vhd",allow_empty=True);
 from ip.axis_buffer.testbench import tb_axis_buffer_1_0_setup
 tb_axis_buffer_1_0_setup(shdl,vu)
+
+
+# Compile the AXIMM Fifo FPGA to SW block
+shdl.add_source_files("./ip/aximm_fifo_fpga_to_sw/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/aximm_fifo_fpga_to_sw/testbench/*.vhd",allow_empty=True);
+from ip.aximm_fifo_fpga_to_sw.testbench import tb_aximm_fifo_fpga_to_sw_1_0_setup
+tb_aximm_fifo_fpga_to_sw_1_0_setup(shdl)
+
 # Run vunit function
 shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
 shdl.add_compile_option("nvc.a_flags",["--relaxed"])
