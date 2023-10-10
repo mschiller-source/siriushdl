@@ -1,0 +1,292 @@
+== Memory map summary
+(no description)
+
+|===
+|HW address | Type | Name | HDL name
+
+|0x0
+|REG
+|fifo_data
+|fifo_data
+
+|0x4
+|REG
+|fifo_flags
+|fifo_flags
+
+|0x8
+|REG
+|fifo_size
+|fifo_size
+
+|0xc
+|REG
+|fifo_count
+|fifo_count
+|===
+
+== Registers description
+=== fifo_data
+[horizontal]
+HDL name:: fifo_data
+address:: 0x0
+block offset:: 0x0
+access mode:: ro
+
+Reading This register pops one data word off the fifo
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| fifo_data[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| fifo_data[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| fifo_data[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| fifo_data[7:0]
+|===
+=== fifo_flags
+[horizontal]
+HDL name:: fifo_flags
+address:: 0x4
+block offset:: 0x4
+access mode:: rw
+
+Contains flags from Register
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+s| fifo_reset
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+s| fifo_underflow
+s| fifo_overflow
+s| fifo_empty
+s| fifo_full
+|===
+
+fifo_full::
+When '1', indicates Fifo Is Full
+fifo_empty::
+When '1', indicates Fifo Is Empty
+fifo_overflow::
+When '1', indicates FIFO has overflown, must be reset to restore normal operation
+fifo_underflow::
+When '1', indicates FIFO has underflown, must be reset to restore normal operation
+fifo_reset::
+When Written as a '1', will reset the fifo.
+
+=== fifo_size
+[horizontal]
+HDL name:: fifo_size
+address:: 0x8
+block offset:: 0x8
+access mode:: ro
+
+Informs software of the total depth of the fifo in 32-bit words
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| fifo_size[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| fifo_size[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| fifo_size[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| fifo_size[7:0]
+|===
+=== fifo_count
+[horizontal]
+HDL name:: fifo_count
+address:: 0xc
+block offset:: 0xc
+access mode:: ro
+
+Contains the number of 32-bit words currently available
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| fifo_count[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| fifo_count[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| fifo_count[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| fifo_count[7:0]
+|===
