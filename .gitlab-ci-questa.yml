@@ -1,22 +1,3 @@
-axis_buffer_1_0_questa:   # This job runs in the test stage.
-  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
-  image: $QUESTA_IMAGE
-  tags:
-    - questa
-  script:
-    - echo Attempting to start Vunit Tests
-    - cd $GIT_CLONE_PATH
-    - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *axis_buffer_1_0* --xunit-xml ./axis_buffer_1_0_report.xml  --num-threads 1
-  when: manual
-  artifacts:
-    when: always
-    paths:
-      - $GIT_CLONE_PATH/axis_buffer_1_0_report.xml
-    reports:
-      junit: $GIT_CLONE_PATH/axis_buffer_1_0_report.xml
-
 aximm_fpga_version_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -206,3 +187,22 @@ aximm_fifo_fpga_to_sw_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/tb_aximm_fifo_fpga_to_sw_report.xml
     reports:
       junit: $GIT_CLONE_PATH/tb_aximm_fifo_fpga_to_sw_report.xml
+
+axis_buffer_1_0_questa:   # This job runs in the test stage.
+  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
+  image: $QUESTA_IMAGE
+  tags:
+    - questa
+  script:
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *axis_buffer_1_0* --xunit-xml ./axis_buffer_1_0_report.xml  --num-threads 1
+  when: manual
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/axis_buffer_1_0_report.xml
+    reports:
+      junit: $GIT_CLONE_PATH/axis_buffer_1_0_report.xml

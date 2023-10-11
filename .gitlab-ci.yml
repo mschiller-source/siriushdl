@@ -3,7 +3,7 @@ variables:
   GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_CONCURRENT_ID/sirius_hdl
   GHDL_IMAGE: gcr.io/hdl-containers/sim/scipy:latest
   NVC_IMAGE: gcr.io/hdl-containers/sim/scipy:latest
-  QUESTA_IMAGE: questasim:2023.1
+  QUESTA_IMAGE: questasim:2023.3
 
 stages:          # List of stages for jobs, and their order of execution
   - GHDLSim
