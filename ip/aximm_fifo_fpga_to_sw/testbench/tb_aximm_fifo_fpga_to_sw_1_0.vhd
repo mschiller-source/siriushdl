@@ -50,8 +50,8 @@ constant c_tdest_length             : integer := 8;
 
 signal worker_axis_c2w      : t_axi_s_c_to_w(tdata(c_data_length-1 downto 0),tstrb(c_tstrb_tkeep_length-1 downto 0),tkeep(c_tstrb_tkeep_length-1 downto 0),tid(c_tid_length-1 downto 0),tuser(c_tuser_length-1 downto 0),tdest(c_tdest_length-1 downto 0));
 signal worker_axis_w2c      : t_axi_s_w_to_c;
-alias reset_axi is <<signal .uut.aximm_reset : std_logic>>;
-alias reset_fpga is <<signal .uut.fpga_clk_reset : std_logic>>;
+alias reset_axi is <<signal .tb_aximm_fifo_fpga_to_sw_1_0.uut.aximm_reset : std_logic>>;
+alias reset_fpga is <<signal .tb_aximm_fifo_fpga_to_sw_1_0.uut.fpga_clk_reset : std_logic>>;
 
 constant axil_bus           : bus_master_t := new_bus(data_length => 32, address_length => 32);
 
@@ -130,11 +130,11 @@ begin
     assert v_TIME > 200 ns report "Timestamp not as expected on reset_axi release" severity failure;
     wait until fpga_clk'event and reset_fpga='0'; -- axi clock counter is done;
     if g_use_async_fifo then
-      assert (now-v_Time) > 40 ns report "Time stamp not as expected on reset_fpga release" severity failure;
+      assert (now-v_TIME) > 40 ns report "Time stamp not as expected on reset_fpga release" severity failure;
     end if;
     v_TIME := now;
     wait until aximm_clk'event and aximm_clk='1' and worker_axis_w2c.tready='1'; -- this should go high when the fifo is fully ready
-    assert (now-v_Time) > 40 ns report "Time stamp not as expected on flag ready" severity failure;
+    assert (now-v_TIME) > 40 ns report "Time stamp not as expected on flag ready" severity failure;
     wait until aximm_clk'event and aximm_clk='1';
     -- First verify the initial condition of the FIFO
 
@@ -357,12 +357,12 @@ begin
       v_TIME := now;
       wait until fpga_clk'event and reset_fpga='0'; -- axi clock counter is done;
       if g_use_async_fifo then
-        assert (now-v_Time) > 40 ns report "Time stamp not as expected on reset_fpga release" severity failure;
+        assert (now-v_TIME) > 40 ns report "Time stamp not as expected on reset_fpga release" severity failure;
       end if;
       v_TIME := now;
       wait until aximm_clk'event and aximm_clk='1' and worker_axis_w2c.tready='1'; -- this should go high when the fifo is fully ready
       
-      assert (now-v_Time) > 40 ns report "Time stamp not as expected on flag ready" severity failure;
+      assert (now-v_TIME) > 40 ns report "Time stamp not as expected on flag ready" severity failure;
       wait until aximm_clk'event and aximm_clk='1';
 
       -- The Block should be ready again send in packets 5-8
