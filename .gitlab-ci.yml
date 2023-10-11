@@ -4,6 +4,7 @@ variables:
   GHDL_IMAGE: gcr.io/hdl-containers/sim/scipy:latest
   NVC_IMAGE: gcr.io/hdl-containers/sim/scipy:latest
   QUESTA_IMAGE: questasim:2023.3
+  QUESTA_STARTER_IMAGE: questa_starter:2023.2
 
 stages:          # List of stages for jobs, and their order of execution
   - GHDLSim
