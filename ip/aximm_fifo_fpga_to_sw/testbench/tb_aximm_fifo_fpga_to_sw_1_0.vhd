@@ -50,9 +50,11 @@ constant c_tdest_length             : integer := 8;
 
 signal worker_axis_c2w      : t_axi_s_c_to_w(tdata(c_data_length-1 downto 0),tstrb(c_tstrb_tkeep_length-1 downto 0),tkeep(c_tstrb_tkeep_length-1 downto 0),tid(c_tid_length-1 downto 0),tuser(c_tuser_length-1 downto 0),tdest(c_tdest_length-1 downto 0));
 signal worker_axis_w2c      : t_axi_s_w_to_c;
-alias reset_axi is <<signal .tb_aximm_fifo_fpga_to_sw_1_0.uut.aximm_reset : std_logic>>;
-alias reset_fpga is <<signal .tb_aximm_fifo_fpga_to_sw_1_0.uut.fpga_clk_reset : std_logic>>;
+--alias reset_axi is <<signal .tb_aximm_fifo_fpga_to_sw_1_0.uut.aximm_reset : std_logic>>;
+--alias reset_fpga is <<signal .tb_aximm_fifo_fpga_to_sw_1_0.uut.fpga_clk_reset : std_logic>>;
 
+signal reset_axi            : std_logic;
+signal reset_fpga           : std_logic;
 constant axil_bus           : bus_master_t := new_bus(data_length => 32, address_length => 32);
 
 constant controller_axi_stream : axi_stream_master_t := new_axi_stream_master(
@@ -476,6 +478,9 @@ begin
       tdest                   => worker_axis_c2w.tdest,
       tuser                   => worker_axis_c2w.tuser
     );
+
+reset_axi   <= <<signal .tb_aximm_fifo_fpga_to_sw_1_0.uut.aximm_reset : std_logic>>;
+reset_fpga  <=  <<signal .tb_aximm_fifo_fpga_to_sw_1_0.uut.fpga_clk_reset : std_logic>>;
 
 end architecture tb_aximm_fifo_fpga_to_sw_1_0_arch;
 
