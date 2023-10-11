@@ -431,7 +431,10 @@ begin
       i_aximm_clk    => aximm_clk,
       i_aximm_reset  => aximm_reset,
       i_aximm_c_to_w => aximm_c_to_w,
-      o_aximm_w_to_c => aximm_w_to_c
+      o_aximm_w_to_c => aximm_w_to_c,
+      o_worker_reset => reset_fpga,
+      o_aximm_reset  => reset_axi
+
     );
   
 
@@ -478,9 +481,6 @@ begin
       tdest                   => worker_axis_c2w.tdest,
       tuser                   => worker_axis_c2w.tuser
     );
-
-reset_axi   <= <<signal .tb_aximm_fifo_fpga_to_sw_1_0.uut.aximm_reset : std_logic>>;
-reset_fpga  <=  <<signal .tb_aximm_fifo_fpga_to_sw_1_0.uut.fpga_clk_reset : std_logic>>;
 
 end architecture tb_aximm_fifo_fpga_to_sw_1_0_arch;
 

@@ -44,7 +44,13 @@ entity aximm_fifo_fpga_to_sw_1_0 is
     i_aximm_clk             : in    std_logic;
     i_aximm_reset           : in    std_logic; -- positive asserted reset!
     i_aximm_c_to_w          : in    t_axi_mm_lite32_c_to_w; -- addresses are assumed to be decoded already, ie only the least significant bits will be used.
-    o_aximm_w_to_c          : out   t_axi_mm_lite32_w_to_c
+    o_aximm_w_to_c          : out   t_axi_mm_lite32_w_to_c;
+
+    -- Debug ports
+    -- external references don't work well in GHDL/NVC so we bring these signals out for the testbench.  In theory they could also be used for synthesis if there was a need to reset logic with the fifo
+    o_worker_reset          : out   std_logic;
+    o_aximm_reset           : out   std_logic
+
   );
 end aximm_fifo_fpga_to_sw_1_0;
 
@@ -87,6 +93,8 @@ signal flag_ready               : std_logic;
 begin
 tready                <= not fifo_almost_full;
 o_worker_axis.tready  <= tready when fpga_clk_reset='0' and flag_ready_fpga_clk='1' else '0';
+o_worker_reset <= fpga_clk_reset;
+o_aximm_reset  <= aximm_reset;
 
 input_helper_proc : process (i_fpga_clk)
 begin
