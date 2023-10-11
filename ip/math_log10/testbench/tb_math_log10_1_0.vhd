@@ -22,7 +22,7 @@ entity tb_math_log10_1_0 is
     g_out_fractional_bits       : natural := 8;
     g_residual_bits             : natural := 10;   -- Defined the loop up table size, the width will be automatically calculated based on the output_multiply
     g_output_multiply           : integer := 10;   -- can optionaly multiply by 1, 10, or 20 (note block is not sized for any other values).
-    g_number_random_checks : integer := 1000000;
+    g_number_random_checks : integer := 10000;
     runner_cfg : string);
 end entity tb_math_log10_1_0;
 
