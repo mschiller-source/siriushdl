@@ -13,5 +13,5 @@ stages:          # List of stages for jobs, and their order of execution
 
 include: 
   - '.gitlab-ci-ghdl.yml'
-  #- '.gitlab-ci-nvc.yml'
+  - '.gitlab-ci-nvc.yml'
   - '.gitlab-ci-questa.yml'
