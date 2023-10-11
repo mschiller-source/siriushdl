@@ -12,6 +12,6 @@ stages:          # List of stages for jobs, and their order of execution
   - QuestaSim
 
 include: 
-  #- '.gitlab-ci-ghdl.yml'
+  - '.gitlab-ci-ghdl.yml'
   #- '.gitlab-ci-nvc.yml'
   - '.gitlab-ci-questa.yml'

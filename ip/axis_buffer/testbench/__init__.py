@@ -3,8 +3,8 @@ def tb_axis_buffer_1_0_setup(ui,vu):
   testbench=ui.test_bench("tb_axis_buffer_1_0")
   simname=vu.get_simulator_name()
   if simname=="modelsim":
-    max_packet_size = 8192
-    num_random_pckts = 50
+    max_packet_size = 512
+    num_random_pckts = 500
   elif simname=="nvc": # really likes to run out of memory so do a short test there.
     max_packet_size = 256
     num_random_pckts = 25
