@@ -66,6 +66,23 @@ dual_port_memory_1_0_ghdl:   # This job runs in the test stage.
     reports:
       junit: $GIT_CLONE_PATH/dual_port_memory_1_0_report.xml
 
+fifo_async_1_0_ghdl:   # This job runs in the test stage.
+  stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
+  image: $GHDL_IMAGE
+  tags:
+    - ghdl
+  script:
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_fifo_async_1_0* --xunit-xml ./fifo_async_1_0_report.xml  --num-threads 5
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/fifo_async_1_0_report.xml
+    reports:
+      junit: $GIT_CLONE_PATH/fifo_async_1_0_report.xml
+
 fifo_sync_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   image: $GHDL_IMAGE
@@ -171,6 +188,7 @@ aximm_fifo_fpga_to_sw_ghdl:   # This job runs in the test stage.
 
 axis_buffer_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
+  needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_ghdl","axis_start_packet_generator_1_0_ghdl"]
   image: $GHDL_IMAGE
   tags:
     - ghdl
@@ -178,7 +196,7 @@ axis_buffer_1_0_ghdl:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *axis_buffer_1_0* --xunit-xml ./axis_buffer_1_0_report.xml  --num-threads 10
+    - /usr/bin/python3 run.py *axis_buffer_1_0* --xunit-xml ./axis_buffer_1_0_report.xml  --num-threads 15
   artifacts:
     when: always
     paths:

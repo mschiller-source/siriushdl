@@ -70,8 +70,8 @@ end function f_calc_async_fifo;
 constant c_async_fifo               : boolean := f_calc_async_fifo(g_fast_worker_clk,g_fast_controller_clk);
 constant c_data_length              : integer := 32;
 constant c_tstrb_tkeep_length       : integer := c_data_length/8; -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
-constant c_tuser_length             : integer := 64;
-constant c_tid_length               : integer := 8;
+constant c_tuser_length             : integer := 16;
+constant c_tid_length               : integer := 4;
 constant c_tdest_length             : integer := 16;
 constant c_num_random_packets       : integer := g_sim_num_random_packets;
 

@@ -74,6 +74,25 @@ dual_port_memory_1_0_questa:   # This job runs in the test stage.
     reports:
       junit: $GIT_CLONE_PATH/dual_port_memory_1_0_report.xml
 
+fifo_async_1_0_questa:   # This job runs in the test stage.
+  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
+  image: $QUESTA_STARTER_IMAGE
+  tags:
+    - ghdl
+  script:
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_fifo_async_1_0* --xunit-xml ./fifo_async_1_0_report.xml  --num-threads 5
+  #when: manual
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/fifo_async_1_0_report.xml
+    reports:
+      junit: $GIT_CLONE_PATH/fifo_async_1_0_report.xml
+
 fifo_sync_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -190,15 +209,15 @@ aximm_fifo_fpga_to_sw_questa:   # This job runs in the test stage.
 
 axis_buffer_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # This testbench is long use the licensed version
-  needs: []
-  image: $QUESTA_IMAGE
+  needs: ["fifo_sync_1_0_questa","fifo_async_1_0_questa","axis_start_packet_generator_1_0_questa"]
+  image: $QUESTA_STARTER_IMAGE
   tags:
-    - questa
+    - ghdl
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py *axis_buffer_1_0* --xunit-xml ./axis_buffer_1_0_report.xml  --num-threads 1
+    - /usr/bin/python3 run.py *axis_buffer_1_0* --xunit-xml ./axis_buffer_1_0_report.xml  --num-threads 15
   #when: manual
   artifacts:
     when: always
