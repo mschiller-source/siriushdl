@@ -26,6 +26,7 @@ use siriushdl.pkg_sirius_axi_def.all;
 entity aximm_fifo_fpga_to_sw_1_0 is
   generic (
     g_fifo_depth                          : integer range 8 to 1048576 := 8192;
+    g_extend_unsigned                     : boolean := true;
     g_prevent_fifo_writes_until_tlast     : boolean := true;
     g_use_async_fifo                      : boolean := true  -- when false i_fpga_clk and i_aximm_clk must be the same clock or timing errors will occur
   );
@@ -79,6 +80,7 @@ signal fifo_overflow_axi_clk    : std_logic;
 signal fifo_full_axi_clk        : std_logic;
 signal fifo_rden_axi_clk        : std_logic;
 signal fifo_read_data_axi_clk   : std_logic_vector(i_worker_axis.tdata'length-1 downto 0);
+
 signal fifo_read_valid_axi_clk  : std_logic;
 signal fifo_overflow_latched    : std_logic;
 signal fifo_underflow_latched   : std_logic;
@@ -91,6 +93,13 @@ signal fifo_count_resized       : std_logic_vector(31 downto 0);
 signal flag_ready               : std_logic;
 
 constant c_data_width_mult      : integer := i_worker_axis.tdata'length/32;
+signal fifo_read_data_axi_clk_ext : std_logic_vector((32*c_data_width_mult)-1 downto 0);
+signal stored_data              : unsigned((32*c_data_width_mult)-1 downto 0);
+signal reg_rden_axi_clk         : std_logic;
+signal reg_read_data_axi_clk    : std_logic_Vector(31 downto 0);
+signal reg_read_valid_axi_clk   : std_logic;
+
+
 begin
 tready                <= not fifo_almost_full;
 o_worker_axis.tready  <= tready when fpga_clk_reset='0' and flag_ready_fpga_clk='1' else '0';
@@ -247,10 +256,37 @@ use_sync_fifo: if g_use_async_fifo=false generate
     );
   
 end generate use_sync_fifo;
+fifo_read_data_axi_clk_ext <= std_logic_vector(resize(unsigned(fifo_read_data_axi_clk),32*c_data_width_mult)) when g_extend_unsigned else
+                              std_logic_vector(resize(signed(fifo_read_data_axi_clk),32*c_data_width_mult));
 
-fifo_error_helper_proc : process (i_aximm_clk)
+fifo_error_read_helper_proc : process (i_aximm_clk)
+variable read_num             : integer range 0 to c_data_width_mult := 0;
 begin
   if rising_edge(i_aximm_clk) then
+    if c_data_width_mult=1 then
+      fifo_rden_axi_clk       <= reg_rden_axi_clk;
+      reg_read_data_axi_clk   <= fifo_read_data_axi_clk_ext(31 downto 0);
+      reg_read_valid_axi_clk  <= fifo_read_valid_axi_clk;
+    else
+      if read_num = 0 then
+        fifo_rden_axi_clk       <= reg_rden_axi_clk;
+        reg_read_data_axi_clk   <= fifo_read_data_axi_clk_ext(fifo_read_data_axi_clk_ext'length-1 downto fifo_read_data_axi_clk_ext'length-32);
+        reg_read_valid_axi_clk  <= fifo_read_valid_axi_clk;
+        stored_data             <= shift_left(unsigned(fifo_read_data_axi_clk_ext),32);
+        if fifo_read_valid_axi_clk='1' then
+          read_num              := c_data_width_mult-1;
+        end if;
+      else
+        reg_read_valid_axi_clk    <= '0';
+        if reg_rden_axi_clk='1' then
+          reg_read_valid_axi_clk  <= '1';
+          reg_read_data_axi_clk   <= std_logic_vector(stored_data(stored_data'length-1 downto stored_data'length-32));
+          read_num                := read_num-1;
+          stored_data             <= shift_left(stored_data,32);
+        end if;
+      end if; 
+    end if;
+    -- handle flags and reset
     if fifo_overflow_axi_clk='1' then
       fifo_overflow_latched     <= '1';
     end if;
@@ -275,9 +311,10 @@ begin
       fifo_reset_counter        <= to_unsigned(0,fifo_reset_counter'length);
       aximm_reset               <= '1';
       flag_ready                <= '0';
+      read_num                  := 0;
     end if;
   end if;
-end process fifo_error_helper_proc;
+end process fifo_error_read_helper_proc;
 
 fifo_count_resized <= std_logic_vector(resize(c_data_width_mult*fifo_count_axi_clk,32));
 aximm_interface : entity siriushdl.aximm_fifo_fpga_to_sw_cheby_1_0
@@ -303,9 +340,9 @@ aximm_interface : entity siriushdl.aximm_fifo_fpga_to_sw_cheby_1_0
     rready                              => i_aximm_c_to_w.rready,
     rdata                               => o_aximm_w_to_c.rdata,
     rresp                               => o_aximm_w_to_c.rresp,
-    fifo_data_i                         => fifo_read_data_axi_clk,
-    fifo_data_rd_o                      => fifo_rden_axi_clk,
-    fifo_data_rack_i                    => fifo_read_valid_axi_clk,
+    fifo_data_i                         => reg_read_data_axi_clk,
+    fifo_data_rd_o                      => reg_rden_axi_clk,
+    fifo_data_rack_i                    => reg_read_valid_axi_clk,
     fifo_flags_fifo_full_i              => fifo_full_axi_clk,
     fifo_flags_fifo_full_o              => open,
     fifo_flags_fifo_empty_i             => fifo_empty_axi_clk,
