@@ -400,10 +400,10 @@ begin
       wait until fpga_clk'event and fpga_clk='0';
 
       if g_prevent_fifo_writes_until_tlast then
-        check_var := std_logic_vector(to_unsigned(48*c_depth_multiplier,32)); -- only 48 because the first packet is dropped in this mode.
+        check_var := std_logic_vector(to_unsigned(48,32)); -- only 48 because the first packet is dropped in this mode.
         packet_to_start := 6;
       else
-        check_var := std_logic_vector(to_unsigned(64*c_depth_multiplier,32));
+        check_var := std_logic_vector(to_unsigned(64,32));
         packet_to_start := 5;
       end if;
       check_bus(net,axil_bus,c_AXIMM_FIFO_FPGA_TO_SW_FIFO_COUNT_ADDR,check_var,"Fifo Count not as expected after packet write after reset");
