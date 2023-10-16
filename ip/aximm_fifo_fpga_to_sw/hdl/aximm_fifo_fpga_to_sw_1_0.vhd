@@ -98,7 +98,7 @@ signal stored_data              : unsigned((32*c_data_width_mult)-1 downto 0);
 signal reg_rden_axi_clk         : std_logic;
 signal reg_read_data_axi_clk    : std_logic_Vector(31 downto 0);
 signal reg_read_valid_axi_clk   : std_logic;
-
+signal read_num_sig             : unsigned(7 downto 0);
 
 begin
 tready                <= not fifo_almost_full;
@@ -267,6 +267,7 @@ begin
       fifo_rden_axi_clk       <= reg_rden_axi_clk;
       reg_read_data_axi_clk   <= fifo_read_data_axi_clk_ext(31 downto 0);
       reg_read_valid_axi_clk  <= fifo_read_valid_axi_clk;
+      read_num_sig            <= to_unsigned(c_data_width_mult-1,8);
     else
       if read_num = 0 then
         fifo_rden_axi_clk       <= reg_rden_axi_clk;
@@ -275,7 +276,9 @@ begin
         stored_data             <= shift_left(unsigned(fifo_read_data_axi_clk_ext),32);
         if fifo_read_valid_axi_clk='1' then
           read_num              := c_data_width_mult-1;
+          read_num_sig          <= to_unsigned(c_data_width_mult-1,8);
         end if;
+
       else
         reg_read_valid_axi_clk    <= '0';
         if reg_rden_axi_clk='1' then
@@ -283,9 +286,11 @@ begin
           reg_read_data_axi_clk   <= std_logic_vector(stored_data(stored_data'length-1 downto stored_data'length-32));
           read_num                := read_num-1;
           stored_data             <= shift_left(stored_data,32);
+          read_num_sig            <= read_num_sig-1;
         end if;
       end if; 
     end if;
+
     -- handle flags and reset
     if fifo_overflow_axi_clk='1' then
       fifo_overflow_latched     <= '1';
@@ -312,11 +317,13 @@ begin
       aximm_reset               <= '1';
       flag_ready                <= '0';
       read_num                  := 0;
+      read_num_sig              <= to_unsigned(0,8);
     end if;
   end if;
 end process fifo_error_read_helper_proc;
 
-fifo_count_resized <= std_logic_vector(resize(c_data_width_mult*fifo_count_axi_clk,32));
+fifo_count_resized <= std_logic_vector(read_num_sig) & std_logic_vector(resize(fifo_count_axi_clk,24));
+
 aximm_interface : entity siriushdl.aximm_fifo_fpga_to_sw_cheby_1_0
   port map(
     aclk                                => i_aximm_clk,
@@ -352,7 +359,8 @@ aximm_interface : entity siriushdl.aximm_fifo_fpga_to_sw_cheby_1_0
     fifo_flags_fifo_underflow_i         => fifo_underflow_latched,
     fifo_flags_fifo_underflow_o         => open,
     fifo_flags_fifo_reset_o             => aximm_fifo_reset_req,
-    fifo_size_i                         => std_logic_vector(to_unsigned(c_data_width_mult*g_fifo_depth,32)),
+    fifo_size_i(31 downto 24)           => std_logic_vector(to_unsigned(c_data_width_mult,8)),
+    fifo_size_i(23 downto 0)            => std_logic_vector(to_unsigned(g_fifo_depth,24)),
     fifo_count_i                        => fifo_count_resized
   );
 

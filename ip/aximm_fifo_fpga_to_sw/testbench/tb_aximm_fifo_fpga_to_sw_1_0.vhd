@@ -109,6 +109,7 @@ begin
     --variable test_delay : unsigned(7 downto 0);
     --variable num_tests : integer;
     variable check_var : std_logic_vector(31 downto 0);
+    variable tdata_ext : std_logic_vector((c_depth_multiplier*32)-1 downto 0);
     variable tdata  : std_logic_vector(c_data_length-1 downto 0);
     variable tkeep  : std_logic_vector(c_tstrb_tkeep_length-1 downto 0);
     variable tstrb  : std_logic_vector(c_tstrb_tkeep_length-1 downto 0);
@@ -151,7 +152,7 @@ begin
     check_bus(net,axil_bus,c_AXIMM_FIFO_FPGA_TO_SW_FIFO_FLAGS_ADDR,check_var,"Fifo Flag Register not as expected on Startup");
 
     -- Verify the FIFO depth is as expected
-    check_var := std_logic_vector(to_unsigned(c_fifo_depth*(c_depth_multiplier),32));
+    check_var := std_logic_vector(to_unsigned(c_depth_multiplier,8)) & std_logic_vector(to_unsigned(c_fifo_depth,24));
     check_bus(net,axil_bus,c_AXIMM_FIFO_FPGA_TO_SW_FIFO_SIZE_ADDR,check_var,"Fifo Depth not Correct");
     -- Verify the FIFO is currently empty
     check_var := x"00000000";
@@ -211,13 +212,13 @@ begin
       check_var(c_AXIMM_FIFO_FPGA_TO_SW_FIFO_FLAGS_FIFO_RESET_OFFSET)     := '0';
       check_bus(net,axil_bus,c_AXIMM_FIFO_FPGA_TO_SW_FIFO_FLAGS_ADDR,check_var,"Fifo Flag Register not showing fifo full!");      
       -- Verify the FIFO is currently Full and showing 8192 available.
-      check_var := std_logic_vector(to_unsigned(c_fifo_depth*c_depth_multiplier,32));
+      check_var := std_logic_vector(to_unsigned(c_fifo_depth,32));
       check_bus(net,axil_bus,c_AXIMM_FIFO_FPGA_TO_SW_FIFO_COUNT_ADDR,check_var,"Fifo Count not as expected");
       for packet_word in 1 to c_fifo_depth loop
-        tdata   := std_logic_vector(to_unsigned(packet_word*256,tdata'length));
+        tdata_ext   := std_logic_vector(to_unsigned(packet_word*256,tdata_ext'length));
         for data_read_idx in 1 to c_depth_multiplier loop
-          check_var := tdata(tdata'length-1 downto tdata'length-32);
-          tdata     := std_logic_vector(shift_left(unsigned(tdata),32));
+          check_var := tdata_ext(tdata_ext'length-1 downto tdata_ext'length-32);
+          tdata_ext := std_logic_vector(shift_left(unsigned(tdata_ext),32));
           -- read the fifo back to verify all data
           check_bus(net,axil_bus,c_AXIMM_FIFO_FPGA_TO_SW_FIFO_DATA_ADDR,check_var,"Fifo Data incorrect");
         end loop;
@@ -236,7 +237,7 @@ begin
         -- only check the fifo count at a few key places it should be fine....
         if packet_word = (c_fifo_depth/2) then
           -- verify the fifo count has dropped to c_fifo_depth/2
-          check_var := std_logic_vector(to_unsigned(c_depth_multiplier*(c_fifo_depth/2),32));
+          check_var := std_logic_vector(to_unsigned((c_fifo_depth/2),32));
           check_bus(net,axil_bus,c_AXIMM_FIFO_FPGA_TO_SW_FIFO_COUNT_ADDR,check_var,"Fifo Count not one half");
         elsif packet_word=c_fifo_depth then
           check_var := std_logic_vector(to_unsigned(0,32));
@@ -345,9 +346,9 @@ begin
       wait until fpga_clk'event and fpga_clk='0';
       -- Next We're going to verify those packets are in the fifo via counts
       if g_prevent_fifo_writes_until_tlast then
-        check_var := std_logic_vector(to_unsigned(48*c_depth_multiplier,32)); -- only 48 because the first packet is dropped in this mode.
+        check_var := std_logic_vector(to_unsigned(48,32)); -- only 48 because the first packet is dropped in this mode.
       else
-        check_var := std_logic_vector(to_unsigned(64*c_depth_multiplier,32));
+        check_var := std_logic_vector(to_unsigned(64,32));
       end if;
       check_bus(net,axil_bus,c_AXIMM_FIFO_FPGA_TO_SW_FIFO_COUNT_ADDR,check_var,"Fifo Count not as expected pre reset");
 
@@ -409,10 +410,10 @@ begin
 
       for packetidx in packet_to_start to 8 loop
         for idx in 1 to 16 loop
-          tdata   := std_logic_vector(to_unsigned(idx+256*packetidx,tdata'length));
+          tdata_ext   := std_logic_vector(to_unsigned(idx+256*packetidx,tdata_ext'length));
           for data_read_idx in 1 to c_depth_multiplier loop
-            check_var := tdata(tdata'length-1 downto tdata'length-32);
-            tdata     := std_logic_vector(shift_left(unsigned(tdata),32));
+            check_var := tdata_ext(tdata_ext'length-1 downto tdata_ext'length-32);
+            tdata_ext     := std_logic_vector(shift_left(unsigned(tdata_ext),32));
             -- read the fifo back to verify all data
             check_bus(net,axil_bus,c_AXIMM_FIFO_FPGA_TO_SW_FIFO_DATA_ADDR,check_var,"Fifo Data incorrect");
           end loop;
