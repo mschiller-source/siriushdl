@@ -90,6 +90,7 @@ signal aximm_fifo_reset_req     : std_logic;
 signal fifo_count_resized       : std_logic_vector(31 downto 0);
 signal flag_ready               : std_logic;
 
+constant c_data_width_mult      : integer := i_worker_axis.tdata'length/32;
 begin
 tready                <= not fifo_almost_full;
 o_worker_axis.tready  <= tready when fpga_clk_reset='0' and flag_ready_fpga_clk='1' else '0';
@@ -278,7 +279,7 @@ begin
   end if;
 end process fifo_error_helper_proc;
 
-fifo_count_resized <= std_logic_vector(resize(fifo_count_axi_clk,32));
+fifo_count_resized <= std_logic_vector(resize(c_data_width_mult*fifo_count_axi_clk,32));
 aximm_interface : entity siriushdl.aximm_fifo_fpga_to_sw_cheby_1_0
   port map(
     aclk                                => i_aximm_clk,
@@ -314,7 +315,7 @@ aximm_interface : entity siriushdl.aximm_fifo_fpga_to_sw_cheby_1_0
     fifo_flags_fifo_underflow_i         => fifo_underflow_latched,
     fifo_flags_fifo_underflow_o         => open,
     fifo_flags_fifo_reset_o             => aximm_fifo_reset_req,
-    fifo_size_i                         => std_logic_vector(to_unsigned(g_fifo_depth,32)),
+    fifo_size_i                         => std_logic_vector(to_unsigned(c_data_width_mult*g_fifo_depth,32)),
     fifo_count_i                        => fifo_count_resized
   );
 
