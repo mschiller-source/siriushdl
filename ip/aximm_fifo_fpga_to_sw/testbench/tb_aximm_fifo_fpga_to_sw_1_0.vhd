@@ -432,6 +432,7 @@ begin
   uut : entity siriushdl.aximm_fifo_fpga_to_sw_1_0
     generic map(
       g_fifo_depth                         => c_fifo_depth,
+      g_extend_unsigned                    => true, 
       g_prevent_fifo_writes_until_tlast    => g_prevent_fifo_writes_until_tlast,
       g_use_async_fifo                     => g_use_async_fifo
     )
