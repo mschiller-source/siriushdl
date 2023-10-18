@@ -70,6 +70,8 @@ tb_axis_buffer_1_0_setup(shdl,vu)
 # AXI width adapter
 shdl.add_source_files("./ip/axis_width_adapter/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/axis_width_adapter/testbench/*.vhd",allow_empty=True);
+from ip.axis_width_adapter.testbench import tb_axis_width_adapter_1_0_setup
+tb_axis_width_adapter_1_0_setup(shdl,vu)
 
 
 # Compile the AXIMM Fifo FPGA to SW block

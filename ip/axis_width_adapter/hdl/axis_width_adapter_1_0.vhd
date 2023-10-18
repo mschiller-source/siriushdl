@@ -122,6 +122,7 @@ entity axis_width_adapter_1_0 is
                                                 -- we will never use TSTRB (always set to '1') on output, and ignored on input.  But output Tkeep will be set based on used bits.
                                                 
     g_output_width_tdata      : natural := 32;
+    g_input_has_start         : boolean := false;
     g_use_tid                 : boolean := false;  -- buffer the TID signal through the buffer when true; when false TID will be set to 0 on the output o_controller_axis
     g_use_tuser               : boolean := false;  -- when true: buffer the TUSER signal through the buffer, when false TUSER will be dropped and be set to 0 on the output o_controller_axis
     g_use_tdest               : boolean := false  -- when true: buffer the TDEST signal through the buffer, when false TDEST will be dropped and be set to 0 on the output o_controller_axis
@@ -158,14 +159,30 @@ signal logic_axis_to_buffer       : t_axi_s_c_to_w(tdata(g_output_width_tdata-1 
 begin
 
   
-  output_eq_input : if g_input_width_tdata>g_output_width_tdata generate
+  output_eq_input : if g_input_width_tdata=g_output_width_tdata generate
   begin
-    -- this is the degenerate case
-    o_out_fifo_ovf      <= '0';
-    o_data_fifo_uf      <= '0';
-    o_data_fifo_ovf     <= '0';
-    o_worker_axis       <= i_controller_axis;
-    o_controller_axis   <= i_worker_axis;
+    -- this is the degenerate case but let's generate a start bit because this block normally does
+    add_start : if g_input_has_start generate
+    begin
+      o_out_fifo_ovf      <= '0';
+      o_data_fifo_uf      <= '0';
+      o_data_fifo_ovf     <= '0';
+      o_worker_axis       <= i_controller_axis;
+      o_controller_axis   <= i_worker_axis;
+    else generate
+      o_out_fifo_ovf      <= '0';
+      o_data_fifo_uf      <= '0';
+      o_data_fifo_ovf     <= '0';
+      add_start : entity siriushdl.axis_start_packet_generator_1_0
+        port map(
+          i_axis_clk   => i_clk,
+          i_axis_reset => i_reset,
+          i_w00_axis   => i_worker_axis,
+          o_w00_axis   => o_worker_axis,
+          o_c00_axis   => o_controller_axis,
+          i_c00_axis   => i_controller_axis
+        );
+    end generate;   
   end generate output_eq_input;
 
   output_smaller_inputgen : if g_input_width_tdata>g_output_width_tdata generate

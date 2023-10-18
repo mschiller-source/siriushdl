@@ -167,7 +167,7 @@ signal meta_fifo_wren_d1                : std_logic;
 signal meta_fifo_rdvalid_rdclk          : std_logic; -- @suppress "signal meta_fifo_rdvalid_rdclk is never read"
 
 
-constant c_tusertkeep_length            : integer := (2**(f_log2_ceil(i_w00_axis.tdata'length)-3));
+constant c_tusertkeep_length            : integer := integer(ceil(real(i_w00_axis.tdata'length)/(8.0)));--(2**(f_log2_ceil(i_w00_axis.tdata'length)-3));
 
 constant c_data_lsb_bit_in_data         : integer := 0;
 constant c_data_tstrb_lsb_bin_in_data   : integer := c_data_lsb_bit_in_data + i_w00_axis.tdata'length;

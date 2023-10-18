@@ -35,7 +35,7 @@ entity tb_axis_width_adapter_1_0 is
                                                 
     g_output_width_tdata      : natural := 32;
     g_random_packets_to_generate : integer := 50;
-    g_min_packet_length       : natural := 0;
+    g_min_packet_length       : natural := 1;
     g_max_packet_length       : natural := 1024;
     g_max_random_enable_wait  : natural := 8;
     g_max_random_tready_wait  : natural := 8;
@@ -261,6 +261,8 @@ begin
   variable tkeep_check            : std_logic_vector(c_out_tstrb_tkeep_length-1 downto 0);
   variable tbits_checked          : integer;
   variable tbits_expected         : integer;
+  variable tdest_check            : std_logic_vector(c_out_tdest_length-1 downto 0);
+  variable tid_check              : std_logic_vector(c_out_tid_length-1 downto 0);
   begin
     if rising_edge(clk) then
       if axis_from_width_adapter_out.tvalid='1' and  axis_from_width_adapter_in.tready='1' then
@@ -306,9 +308,11 @@ begin
             end if;
           end if;
         end loop;
-
-        check(axis_from_width_adapter_out.tdest=std_logic_vector(to_unsigned(input_packet_length mod (2**axis_from_width_adapter_out.tdest'length),axis_from_width_adapter_out.tdest'length)),"tdest not as expected");
-        check(axis_from_width_adapter_out.tid=std_logic_vector(to_unsigned(input_packet_length mod (2**axis_from_width_adapter_out.tid'length),axis_from_width_adapter_out.tid'length)),"tid not as expected");
+        tdest_check := std_logic_vector(to_unsigned(input_packet_length mod (2**axis_from_width_adapter_out.tdest'length),axis_from_width_adapter_out.tdest'length));
+        tid_check   := std_logic_vector(to_unsigned(input_packet_length mod (2**axis_from_width_adapter_out.tid'length),axis_from_width_adapter_out.tid'length));
+        report "Input Packet Length is " & integer'image(input_packet_length) severity note;
+        check(axis_from_width_adapter_out.tdest=tdest_check,"tdest not as expected expected 0x" & to_hstring(tdest_check) & " Received 0x" & to_hstring(axis_from_width_adapter_out.tdest));
+        check(axis_from_width_adapter_out.tid=tid_check,"tid not as expected 0x" & to_hstring(tid_check) & " Received 0x" & to_hstring(axis_from_width_adapter_out.tid));
         check(axis_from_width_adapter_out.tdata=odata_check,"tdata not asexpect expected 0x" & to_hstring(odata_check) & " Received 0x" & to_hstring(axis_from_width_adapter_out.tdata));
         
         tkeep_check := (others => '1');
@@ -372,6 +376,7 @@ uut : entity siriushdl.axis_width_adapter_1_0
   generic map(
     g_input_width_tdata  => g_input_width_tdata,
     g_output_width_tdata => g_output_width_tdata,
+    g_input_has_start    => false,
     g_use_tid            => true, -- we don't test the false case, as the block itself will always support tid/tuser/tdest, and the block that might not is the axi buffer which is seperately tested
     g_use_tuser          => true,
     g_use_tdest          => true
