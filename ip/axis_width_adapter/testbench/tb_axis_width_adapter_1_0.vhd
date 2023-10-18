@@ -34,13 +34,18 @@ entity tb_axis_width_adapter_1_0 is
                                                 -- we will never use TSTRB (always set to '1') on output, and ignored on input.  But output Tkeep will be set based on used bits.
                                                 
     g_output_width_tdata      : natural := 32;
+    g_random_packets_to_generate : integer := 50;
+    g_min_packet_length       : natural := 0;
+    g_max_packet_length       : natural := 1024;
+    g_max_random_enable_wait  : natural := 8;
+    g_max_random_tready_wait  : natural := 8;
     runner_cfg                : string := runner_cfg_default);
 end entity tb_axis_width_adapter_1_0;
 
 architecture tb_axis_width_adapter_1_0_arch of tb_axis_width_adapter_1_0 is
-signal clk          : std_logic := '0';
-signal reset        : std_logic := '1';
-signal test_done    : std_logic := '0';
+signal clk                              : std_logic := '0';
+signal reset                            : std_logic := '1';
+signal test_done                        : std_logic := '0';
 
 constant c_in_data_length               : integer := g_input_width_tdata;
 constant c_in_tstrb_tkeep_length        : integer := c_in_data_length/8; -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
@@ -49,25 +54,27 @@ constant c_in_tid_length                : integer := 4;
 constant c_in_tdest_length              : integer := 8;
 
 constant c_out_data_length              : integer := g_output_width_tdata;
-constant c_out_tstrb_tkeep_length       : integer := c_out_data_length/8; -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
+constant c_out_tstrb_tkeep_length       : integer := integer(ceil(real(c_out_data_length)/8.0)); -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
 constant c_out_tuser_length             : integer := c_in_tuser_length;
 constant c_out_tid_length               : integer := c_in_tid_length;
 constant c_out_tdest_length             : integer := c_in_tdest_length;
 
 
-signal axis_to_width_adapter_in     : t_axi_s_c_to_w(tdata(c_in_data_length-1 downto 0),tstrb(c_in_tstrb_tkeep_length-1 downto 0),tkeep(c_in_tstrb_tkeep_length-1 downto 0),tid(c_in_tid_length-1 downto 0),tuser(c_in_tuser_length-1 downto 0),tdest(c_in_tdest_length-1 downto 0));
-signal axis_to_width_adapter_out    : t_axi_s_w_to_c;
-signal axis_from_width_adapter_out  : t_axi_s_c_to_w(tdata(c_out_data_length-1 downto 0),tstrb(c_out_tstrb_tkeep_length-1 downto 0),tkeep(c_out_tstrb_tkeep_length-1 downto 0),tid(c_out_tid_length-1 downto 0),tuser(c_out_tuser_length-1 downto 0),tdest(c_out_tdest_length-1 downto 0));
-signal axis_from_width_adapter_in   : t_axi_s_w_to_c;
-signal error                        : unsigned(2 downto 0);
+signal axis_to_width_adapter_in         : t_axi_s_c_to_w(tdata(c_in_data_length-1 downto 0),tstrb(c_in_tstrb_tkeep_length-1 downto 0),tkeep(c_in_tstrb_tkeep_length-1 downto 0),tid(c_in_tid_length-1 downto 0),tuser(c_in_tuser_length-1 downto 0),tdest(c_in_tdest_length-1 downto 0));
+signal axis_to_width_adapter_out        : t_axi_s_w_to_c;
+signal axis_from_width_adapter_out      : t_axi_s_c_to_w(tdata(c_out_data_length-1 downto 0),tstrb(c_out_tstrb_tkeep_length-1 downto 0),tkeep(c_out_tstrb_tkeep_length-1 downto 0),tid(c_out_tid_length-1 downto 0),tuser(c_out_tuser_length-1 downto 0),tdest(c_out_tdest_length-1 downto 0));
+signal axis_from_width_adapter_in       : t_axi_s_w_to_c;
+signal error                            : unsigned(2 downto 0);
 
-procedure gen_counting_data_axis (signal clk : in std_logic; signal axis_out : out t_axi_s_c_to_w; signal axis_in : in t_axi_s_w_to_c; variable input_count : integer; constant use_rand_enable : boolean) is
+
+procedure gen_counting_data_axis (signal clk : in std_logic; signal axis_out : out t_axi_s_c_to_w; signal axis_in : in t_axi_s_w_to_c; variable input_count : integer; constant use_rand_enable : boolean; variable rnd: inout RandomPType) is
   variable bit_width_of_counter : integer;
   variable cur_data_count       : integer;
   variable cur_data_bit         : integer;
   variable temp_data            : std_logic_vector(minimum(g_input_width_tdata,g_output_width_tdata)-1 downto 0);
   variable temp_data_bits_left  : integer;
   variable tempint              : integer;
+  variable tempslv              : std_logic_vector(g_max_random_enable_wait-1 downto 0);
   begin
     report "Sending Message length=" & integer'image(input_count) severity note;
     bit_width_of_counter        := minimum(g_input_width_tdata,g_output_width_tdata);
@@ -139,13 +146,18 @@ procedure gen_counting_data_axis (signal clk : in std_logic; signal axis_out : o
       end if;
       if d_idx=1 then
         axis_out.tuser  <= std_logic_vector(to_unsigned(input_count,axis_out.tuser'length));
-        axis_out.tdest  <= std_logic_vector(to_unsigned(input_count,axis_out.tdest'length));
-        axis_out.tid  <= std_logic_vector(to_unsigned(input_count,axis_out.tid'length));
+        axis_out.tdest  <= std_logic_vector(to_unsigned(input_count mod (2**axis_out.tdest'length),axis_out.tdest'length));
+        axis_out.tid    <= std_logic_vector(to_unsigned(input_count mod (2**axis_out.tid'length),axis_out.tid'length));
       end if;
       wait until clk'event and clk='1' and axis_in.tready='1';
       axis_out.tvalid <= '0';
       if use_rand_enable then
-        null; -- TODO: ADD random spacing between enables here
+        tempslv := rnd.RandSlv(tempslv'length);
+        for idx in 0 to tempslv'length-1 loop
+          if tempslv(idx)='1' then
+            wait until clk'event and clk='1';
+          end if;
+        end loop;
       end if;
     end loop;
   end procedure gen_counting_data_axis;
@@ -167,11 +179,12 @@ begin
   end process clkA_gen;
 
   main_proc : process
-  variable rnd              : RandomPType;
+  --variable rnd              : RandomPType;
   variable packet_len       : integer; 
   variable expected_packets : integer;
   variable expected_data    : integer;
   variable temp_int         : integer;
+  variable rnd              : RandomPType;
   begin
     while test_suite loop
       test_done                 <= '0';
@@ -198,26 +211,35 @@ begin
         temp_int := packet_len*g_input_width_tdata; -- total number of bits; 
         expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
         report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
-        gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, false);
+        gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, false,rnd);
         packet_len := 32; 
         temp_int := packet_len*g_input_width_tdata; -- total number of bits; 
         expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
         report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
-        gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, false);
+        gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, false,rnd);
         packet_len := 7;
         temp_int := packet_len*g_input_width_tdata; -- total number of bits; 
         expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
         report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
-        gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, false);
+        gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, false,rnd);
         packet_len := 9;
         temp_int := packet_len*g_input_width_tdata; -- total number of bits; 
         expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
         report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
-        gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, false);
+        gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, false,rnd);
         wait for 2 us;
         
         check(packets_received=expected_packets,"Did not received all expected packets expected: " & integer'image(expected_packets) & " received: " & integer'image(packets_received));
         check(data_words_received=expected_data,"Did not receive all expected data words expected: " & integer'image(expected_data) & " received: " & integer'image(data_words_received));
+      elsif run("random_wait_random_enable_random_packet_length") then
+        for pckidx in 1 to g_random_packets_to_generate loop
+          packet_len :=  rnd.RandInt(g_min_packet_length, g_max_packet_length);
+          temp_int := packet_len*g_input_width_tdata; -- total number of bits; 
+          expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
+          report "Generating Random Packet #" & integer'image(pckidx) & " plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
+          gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, true,rnd);
+        end loop;
+        wait for 2 us;
       end if;
     end loop;
     test_done <= '1';
@@ -226,6 +248,19 @@ begin
   end process main_proc;
   
   data_check : process(clk)
+  variable input_packet_length    : integer;
+  variable cur_data_count         : integer;
+  constant c_bit_width_of_counter : integer := minimum(g_input_width_tdata,g_output_width_tdata);
+  variable next_bit_of_odata      : integer := g_output_width_tdata;
+  variable next_bit_of_cdata      : integer := c_bit_width_of_counter;
+  variable odata_check            : std_logic_vector(g_output_width_tdata-1 downto 0);
+  variable temp_data              : std_logic_vector(c_bit_width_of_counter-1 downto 0);
+  variable bits_to_use            : integer;
+  variable output_packet_length   : integer;
+  variable pkt_data_words         : integer;
+  variable tkeep_check            : std_logic_vector(c_out_tstrb_tkeep_length-1 downto 0);
+  variable tbits_checked          : integer;
+  variable tbits_expected         : integer;
   begin
     if rising_edge(clk) then
       if axis_from_width_adapter_out.tvalid='1' and  axis_from_width_adapter_in.tready='1' then
@@ -234,21 +269,89 @@ begin
         if axis_from_width_adapter_out.tlast='1' then
           packets_received  <= packets_received + 1;
         end if;
+        if axis_from_width_adapter_out.tstart='1' then
+          input_packet_length := to_integer(unsigned(axis_from_width_adapter_out.tuser)); -- trust Tuser, we'll find out if it's wrong if the generated data is wrong;
+          cur_data_count := 1; -- this is used to generate output data verifications.
+          output_packet_length := integer(ceil(real(input_packet_length*g_input_width_tdata)/real(g_output_width_tdata)));
+          pkt_data_words := 1;
+          next_bit_of_cdata := c_bit_width_of_counter;
+          tbits_expected       := input_packet_length*g_input_width_tdata;
+          tbits_checked        := 0;
+        else
+          pkt_data_words := pkt_data_words + 1;
+        end if;
+        next_bit_of_odata := g_output_width_tdata;
+        odata_check := (others => '0');
+        while next_bit_of_odata>0 loop
+          temp_data := std_logic_vector(to_signed(cur_data_count,c_bit_width_of_counter));
+          bits_to_use := minimum(next_bit_of_cdata,next_bit_of_odata);
+          
+          if (axis_from_width_adapter_out.tlast='1' and next_bit_of_odata<next_bit_of_cdata) or (axis_from_width_adapter_out.tlast='1' and tbits_checked=tbits_expected) then
+            -- this is the last word, we can complete a previously started word or complete a full new word, but we can't start a parital new one.
+            -- note in this case we deliberately leave next_bit_of_odata non zero as we need it for the tkeep calculation
+            exit;
+          else
+            tbits_checked := tbits_checked + bits_to_use;
+            odata_check(next_bit_of_odata-1 downto next_bit_of_odata-bits_to_use) := temp_data(next_bit_of_cdata-1 downto next_bit_of_cdata-bits_to_use);
+            next_bit_of_odata := next_bit_of_odata - bits_to_use;
+            next_bit_of_cdata := next_bit_of_cdata - bits_to_use;
+            if next_bit_of_cdata=0 then
+              -- get the next count
+              if cur_data_count >=0 then
+                cur_data_count := (-1 * (cur_data_count+1)); -- flip it negative
+              else
+                cur_data_count := (-1 * (cur_data_count-1)); -- flip it positive again and bigger by 1.
+              end if;
+              next_bit_of_cdata := c_bit_width_of_counter;
+            end if;
+          end if;
+        end loop;
+
+        check(axis_from_width_adapter_out.tdest=std_logic_vector(to_unsigned(input_packet_length mod (2**axis_from_width_adapter_out.tdest'length),axis_from_width_adapter_out.tdest'length)),"tdest not as expected");
+        check(axis_from_width_adapter_out.tid=std_logic_vector(to_unsigned(input_packet_length mod (2**axis_from_width_adapter_out.tid'length),axis_from_width_adapter_out.tid'length)),"tid not as expected");
+        check(axis_from_width_adapter_out.tdata=odata_check,"tdata not asexpect expected 0x" & to_hstring(odata_check) & " Received 0x" & to_hstring(axis_from_width_adapter_out.tdata));
+        
+        tkeep_check := (others => '1');
+        check(axis_from_width_adapter_out.tstrb=tkeep_check,"tstrb should be all '1'");
+        if axis_from_width_adapter_out.tlast='1' then
+          check(pkt_data_words=output_packet_length,"Packet output length not as expected! Expected length: " & integer'image(output_packet_length) & " Received " & integer'image(pkt_data_words) & " words");
+          
+          for benable in 0 to tkeep_check'length-1 loop
+            --report "bit_start_in_output=" & integer'image(bit_start_in_output) & " benable=" & integer'image(benable) & " benable+1 * 8=" & integer'image(((benable+1)*8)) severity note;
+            if next_bit_of_odata>=((benable+1)*8) then
+              -- if any bit is used in the byte, leave tkeep '1' from the default.
+              tkeep_check(benable) := '0';
+            end if;
+          end loop;
+        end if;
+        check(axis_from_width_adapter_out.tkeep=tkeep_check,"tkeep not as expected.  Expected 0x" & to_hstring(tkeep_check) & " Received 0x" & to_hstring(axis_from_width_adapter_out.tkeep));
       end if;
       if reset='1' then
         packets_received      <= 0;
         data_words_received   <= 0;
       end if;
     end if;
-  end process;
-
-
+  end process data_check;
+  
 
   wait_gen : process
+  variable tempslv              : std_logic_vector(g_max_random_tready_wait-1 downto 0);
+  variable rnd                  : RandomPType;
   begin
+    rnd.InitSeed(rnd'instance_name);
     while true loop
       if running_test_case="constant_enable_nowait_4packets" then
         axis_from_width_adapter_in.tready <= '1'; -- always ready
+      elsif running_test_case="random_wait_random_enable_random_packet_length" then
+        axis_from_width_adapter_in.tready   <= '1';
+        tempslv := rnd.RandSlv(tempslv'length);
+        for idx in 0 to tempslv'length-1 loop
+          if tempslv(idx)='1' then
+            axis_from_width_adapter_in.tready <= '0';
+            wait until clk'event and clk='1';
+            axis_from_width_adapter_in.tready <= '1';
+          end if;
+        end loop;
       end if;
       wait until clk'event and clk='1';
     end loop;
