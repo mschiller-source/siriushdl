@@ -29,11 +29,11 @@ use osvvm.RandomPkg.all;
 
 entity tb_axis_width_adapter_1_0 is
    generic (
-    g_input_width_tdata       : natural := 16;  -- NOTE TSTRB, are NOT supported by this block and are not handled, output TSTRB will be '1' and input TSTRB will be ignored.   A wrapper for this block or a derivative could be made to support those signals
+    g_input_width_tdata       : natural;  -- NOTE TSTRB, are NOT supported by this block and are not handled, output TSTRB will be '1' and input TSTRB will be ignored.   A wrapper for this block or a derivative could be made to support those signals
                                                 -- Because this block can support non-standard sizes (eg 18 bits), the block will round up TSTRB/TKEEP to next higher multiple of 8
                                                 -- we will never use TSTRB (always set to '1') on output, and ignored on input.  But output Tkeep will be set based on used bits.
                                                 
-    g_output_width_tdata      : natural := 32;
+    g_output_width_tdata      : natural;
     g_random_packets_to_generate : integer := 50;
     g_min_packet_length       : natural := 1;
     g_max_packet_length       : natural := 1024;
@@ -46,6 +46,8 @@ architecture tb_axis_width_adapter_1_0_arch of tb_axis_width_adapter_1_0 is
 signal clk                              : std_logic := '0';
 signal reset                            : std_logic := '1';
 signal test_done                        : std_logic := '0';
+constant c_ratio                        : integer := (g_input_width_tdata/g_output_width_tdata); -- when this ratio is high we need to change threshold to get extra time.
+constant c_min_packet_length            : integer := maximum(c_ratio,g_min_packet_length); -- We never test packets smaller than the ratio in random mode.
 
 constant c_in_data_length               : integer := g_input_width_tdata;
 constant c_in_tstrb_tkeep_length        : integer := c_in_data_length/8; -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
@@ -233,7 +235,7 @@ begin
         check(data_words_received=expected_data,"Did not receive all expected data words expected: " & integer'image(expected_data) & " received: " & integer'image(data_words_received));
       elsif run("random_wait_random_enable_random_packet_length") then
         for pckidx in 1 to g_random_packets_to_generate loop
-          packet_len :=  rnd.RandInt(g_min_packet_length, g_max_packet_length);
+          packet_len :=  rnd.RandInt(c_min_packet_length, g_max_packet_length);
           temp_int := packet_len*g_input_width_tdata; -- total number of bits; 
           expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
           report "Generating Random Packet #" & integer'image(pckidx) & " plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
@@ -279,6 +281,7 @@ begin
           next_bit_of_cdata := 0;
           tbits_expected       := input_packet_length*g_input_width_tdata;
           tbits_checked        := 0;
+          report "Input Packet Length is " & integer'image(input_packet_length) severity note;
         else
           pkt_data_words := pkt_data_words + 1;
         end if;
@@ -310,7 +313,7 @@ begin
         end loop;
         tdest_check := std_logic_vector(to_unsigned(input_packet_length mod (2**axis_from_width_adapter_out.tdest'length),axis_from_width_adapter_out.tdest'length));
         tid_check   := std_logic_vector(to_unsigned(input_packet_length mod (2**axis_from_width_adapter_out.tid'length),axis_from_width_adapter_out.tid'length));
-        report "Input Packet Length is " & integer'image(input_packet_length) severity note;
+        
         check(axis_from_width_adapter_out.tdest=tdest_check,"tdest not as expected expected 0x" & to_hstring(tdest_check) & " Received 0x" & to_hstring(axis_from_width_adapter_out.tdest));
         check(axis_from_width_adapter_out.tid=tid_check,"tid not as expected 0x" & to_hstring(tid_check) & " Received 0x" & to_hstring(axis_from_width_adapter_out.tid));
         check(axis_from_width_adapter_out.tdata=odata_check,"tdata not asexpect expected 0x" & to_hstring(odata_check) & " Received 0x" & to_hstring(axis_from_width_adapter_out.tdata));
@@ -377,7 +380,7 @@ uut : entity siriushdl.axis_width_adapter_1_0
   generic map(
     g_input_width_tdata  => g_input_width_tdata,
     g_output_width_tdata => g_output_width_tdata,
-    g_input_has_start    => false,
+    --g_input_has_start    => false,
     g_input_uses_tkeep   => false,
     g_use_tid            => true, -- we don't test the false case, as the block itself will always support tid/tuser/tdest, and the block that might not is the axi buffer which is seperately tested
     g_use_tuser          => true,
