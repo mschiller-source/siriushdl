@@ -90,13 +90,16 @@ procedure gen_counting_data_axis (signal clk : in std_logic; signal axis_out : o
       --report "d_idx = " & integer'image(d_idx) severity note;
       temp_data := std_logic_vector(to_signed(cur_data_count,bit_width_of_counter));
       cur_data_bit := 0;
+      --report "ttemplefta temp_data_bits_left=" & integer'image(temp_data_bits_left) & "tempdata=0x" & to_hstring(temp_data) severity note;
       if temp_data_bits_left>0 then
         -- we need to consume a data word from the last run around the loop
-        tempint := minimum(temp_data_bits_left,cur_data_bit); -- we'll consume as much as we can of this word
+        tempint := minimum(temp_data_bits_left,g_output_width_tdata-cur_data_bit); -- we'll consume as much as we can of this word
+        --report "ttempleftb tempint=" & integer'image(tempint) severity note;
         axis_out.tdata(cur_data_bit+tempint-1 downto cur_data_bit) <= temp_data(temp_data'length-1 downto temp_data'length-tempint);
         --report "partial start word cur_data_count = " & integer'image(cur_data_count) & " temp_Data_bits_left=" & integer'image(temp_data_bits_left) severity note;
         temp_data_bits_left := temp_data_bits_left - tempint;
         cur_data_bit := cur_data_bit + tempint;
+        --report "ttempleftc tempint=" & integer'image(tempint) & "temp_Data_bits_left=" & integer'image(temp_data_bits_left) & "cur_data_bit=" & integer'image(cur_data_bit) severity note;
         if temp_data_bits_left=0 then
           if cur_data_count >=0 then
             cur_data_count := (-1 * (cur_data_count+1)); -- flip it negative
@@ -104,6 +107,7 @@ procedure gen_counting_data_axis (signal clk : in std_logic; signal axis_out : o
             cur_data_count := (-1 * (cur_data_count-1)); -- flip it positive again and bigger by 1.
           end if;
           temp_data := std_logic_vector(to_signed(cur_data_count,bit_width_of_counter));   
+          --report "ttempleftd tempdata=0x" & to_hstring(temp_data);
         end if;
       end if;
 
@@ -129,6 +133,7 @@ procedure gen_counting_data_axis (signal clk : in std_logic; signal axis_out : o
 
       -- fill the current input with a partial if applicable.
       temp_data := std_logic_vector(to_signed(cur_data_count,bit_width_of_counter));
+      --report "tprefill: temp_data_bits_left=" & integer'image(temp_data_bits_left) & "cur_data_bit=" & integer'image(cur_data_bit) & " g_input_width_tdata=" & integer'image(g_input_width_tdata) severity note;
       if cur_data_bit<g_input_width_tdata and temp_data_bits_left=0 then
         -- we need a partial word to full up tdata
         --report "filling word cur_data_bit=" & integer'image(cur_data_bit) & " temp_Data_bits_left=" & integer'image(temp_data_bits_left);
@@ -136,6 +141,7 @@ procedure gen_counting_data_axis (signal clk : in std_logic; signal axis_out : o
         -- we haven't used all of this temp data so set a variable so we know how much is left
         temp_data_bits_left := temp_data'length-(g_input_width_tdata-cur_data_bit);
       end if;
+      --report "tpostfill: temp_data_bits_left=" & integer'image(temp_data_bits_left) & "cur_data_bit=" & integer'image(cur_data_bit) & " g_input_width_tdata=" & integer'image(g_input_width_tdata) severity note;
 
       -- at this point the data word should be full... So output the data
       axis_out.tvalid <= '1';
@@ -153,6 +159,7 @@ procedure gen_counting_data_axis (signal clk : in std_logic; signal axis_out : o
       end if;
       wait until clk'event and clk='1' and axis_in.tready='1';
       axis_out.tvalid <= '0';
+      --report "just sent 0x" & to_hstring(axis_out.tdata) severity note;
       if use_rand_enable then
         tempslv := rnd.RandSlv(tempslv'length);
         for idx in 0 to tempslv'length-1 loop
@@ -290,10 +297,13 @@ begin
         while next_bit_of_odata<g_output_width_tdata loop
           temp_data := std_logic_vector(to_signed(cur_data_count,c_bit_width_of_counter));
           bits_to_use := minimum(c_bit_width_of_counter-next_bit_of_cdata,g_output_width_tdata-next_bit_of_odata);
-          
+          if axis_from_width_adapter_out.tlast='1' then
+            report "in loop bits_to_use=" & integer'image(bits_to_use) & "tbits_checked=" & integer'image(tbits_checked) & "tbits_expected=" & integer'image(tbits_expected) severity note;
+          end if;
           if (axis_from_width_adapter_out.tlast='1' and (g_output_width_tdata-next_bit_of_odata)<(c_bit_width_of_counter-next_bit_of_cdata)) or (axis_from_width_adapter_out.tlast='1' and tbits_checked=tbits_expected) then
             -- this is the last word, we can complete a previously started word or complete a full new word, but we can't start a parital new one.
             -- note in this case we deliberately leave next_bit_of_odata non zero as we need it for the tkeep calculation
+            report "exiting loop" severity note;
             exit;
           else
             tbits_checked := tbits_checked + bits_to_use;
@@ -311,6 +321,16 @@ begin
             end if;
           end if;
         end loop;
+        if axis_from_width_adapter_out.tlast='1' then
+          report "out loop bits_to_use=" & integer'image(bits_to_use) & " next_bit_of_odata= " & integer'image(next_bit_of_odata) & " tbits_checked=" & integer'image(tbits_checked) & "tbits_expected=" & integer'image(tbits_expected) severity note;
+          -- zero out any bits that we shouldn't have gotten
+          if tbits_checked>tbits_expected then
+            for idx in 1 to (tbits_checked-tbits_expected) loop
+              odata_check(g_output_width_tdata-idx) := '0';
+              next_bit_of_odata := next_bit_of_odata -1;
+            end loop;
+          end if;
+        end if;
         tdest_check := std_logic_vector(to_unsigned(input_packet_length mod (2**axis_from_width_adapter_out.tdest'length),axis_from_width_adapter_out.tdest'length));
         tid_check   := std_logic_vector(to_unsigned(input_packet_length mod (2**axis_from_width_adapter_out.tid'length),axis_from_width_adapter_out.tid'length));
         
