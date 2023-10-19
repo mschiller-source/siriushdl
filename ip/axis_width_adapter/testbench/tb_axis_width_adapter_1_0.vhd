@@ -79,7 +79,7 @@ procedure gen_counting_data_axis (signal clk : in std_logic; signal axis_out : o
     report "Sending Message length=" & integer'image(input_count) severity note;
     bit_width_of_counter        := minimum(g_input_width_tdata,g_output_width_tdata);
     cur_data_count              := 1;
-    cur_data_bit                := g_input_width_tdata;
+    cur_data_bit                := 0;
     temp_data_bits_left         := 0;
     wait until clk'event and clk='1';
     -- we need to generate a counting pattern that accounts for the smallest bit width
@@ -87,14 +87,14 @@ procedure gen_counting_data_axis (signal clk : in std_logic; signal axis_out : o
     for d_idx in 1 to input_count loop
       --report "d_idx = " & integer'image(d_idx) severity note;
       temp_data := std_logic_vector(to_signed(cur_data_count,bit_width_of_counter));
-      cur_data_bit := g_input_width_tdata;
+      cur_data_bit := 0;
       if temp_data_bits_left>0 then
         -- we need to consume a data word from the last run around the loop
         tempint := minimum(temp_data_bits_left,cur_data_bit); -- we'll consume as much as we can of this word
-        axis_out.tdata(cur_data_bit-1 downto cur_data_bit-tempint) <= temp_data(temp_data_bits_left-1 downto temp_data_bits_left-tempint);
+        axis_out.tdata(cur_data_bit+tempint-1 downto cur_data_bit) <= temp_data(temp_data'length-1 downto temp_data'length-tempint);
         --report "partial start word cur_data_count = " & integer'image(cur_data_count) & " temp_Data_bits_left=" & integer'image(temp_data_bits_left) severity note;
         temp_data_bits_left := temp_data_bits_left - tempint;
-        cur_data_bit := cur_data_bit - tempint;
+        cur_data_bit := cur_data_bit + tempint;
         if temp_data_bits_left=0 then
           if cur_data_count >=0 then
             cur_data_count := (-1 * (cur_data_count+1)); -- flip it negative
@@ -109,12 +109,12 @@ procedure gen_counting_data_axis (signal clk : in std_logic; signal axis_out : o
           -- attempt to consume whole words.
 
         --report "cur_data_count = " & integer'image(cur_data_count) severity note;
-        while cur_data_bit>=bit_width_of_counter loop
+        while cur_data_bit<=(g_input_width_tdata-bit_width_of_counter) loop
           -- fill tdata with a counting pattern up until we run out of data
           temp_data := std_logic_vector(to_signed(cur_data_count,bit_width_of_counter));
-          axis_out.tdata(cur_data_bit-1 downto cur_data_bit-bit_width_of_counter) <= temp_data;
+          axis_out.tdata(cur_data_bit+bit_width_of_counter-1 downto cur_data_bit) <= temp_data;
           --report "cur_data_count = " & integer'image(cur_data_count) & " cur_data_bit =" & integer'image(cur_data_bit) & " bit_width_of_counter=" & integer'image(bit_width_of_counter) severity note;
-          cur_data_bit := cur_data_bit - bit_width_of_counter;
+          cur_data_bit := cur_data_bit + bit_width_of_counter;
           if cur_data_count >=0 then
             cur_data_count := (-1 * (cur_data_count+1)); -- flip it negative
           else
@@ -127,12 +127,12 @@ procedure gen_counting_data_axis (signal clk : in std_logic; signal axis_out : o
 
       -- fill the current input with a partial if applicable.
       temp_data := std_logic_vector(to_signed(cur_data_count,bit_width_of_counter));
-      if cur_data_bit>0 and temp_data_bits_left=0 then
+      if cur_data_bit<g_input_width_tdata and temp_data_bits_left=0 then
         -- we need a partial word to full up tdata
         --report "filling word cur_data_bit=" & integer'image(cur_data_bit) & " temp_Data_bits_left=" & integer'image(temp_data_bits_left);
-        axis_out.tdata(cur_data_bit-1 downto 0) <= temp_data(temp_data'length-1 downto temp_data'length-cur_data_bit);
+        axis_out.tdata(g_input_width_tdata-1 downto cur_data_bit) <= temp_data((g_input_width_tdata-cur_data_bit)-1 downto 0);
         -- we haven't used all of this temp data so set a variable so we know how much is left
-        temp_data_bits_left := temp_data'length-cur_data_bit;
+        temp_data_bits_left := temp_data'length-(g_input_width_tdata-cur_data_bit);
       end if;
 
       -- at this point the data word should be full... So output the data
@@ -276,35 +276,35 @@ begin
           cur_data_count := 1; -- this is used to generate output data verifications.
           output_packet_length := integer(ceil(real(input_packet_length*g_input_width_tdata)/real(g_output_width_tdata)));
           pkt_data_words := 1;
-          next_bit_of_cdata := c_bit_width_of_counter;
+          next_bit_of_cdata := 0;
           tbits_expected       := input_packet_length*g_input_width_tdata;
           tbits_checked        := 0;
         else
           pkt_data_words := pkt_data_words + 1;
         end if;
-        next_bit_of_odata := g_output_width_tdata;
+        next_bit_of_odata := 0;
         odata_check := (others => '0');
-        while next_bit_of_odata>0 loop
+        while next_bit_of_odata<g_output_width_tdata loop
           temp_data := std_logic_vector(to_signed(cur_data_count,c_bit_width_of_counter));
-          bits_to_use := minimum(next_bit_of_cdata,next_bit_of_odata);
+          bits_to_use := minimum(c_bit_width_of_counter-next_bit_of_cdata,g_output_width_tdata-next_bit_of_odata);
           
-          if (axis_from_width_adapter_out.tlast='1' and next_bit_of_odata<next_bit_of_cdata) or (axis_from_width_adapter_out.tlast='1' and tbits_checked=tbits_expected) then
+          if (axis_from_width_adapter_out.tlast='1' and (g_output_width_tdata-next_bit_of_odata)<(c_bit_width_of_counter-next_bit_of_cdata)) or (axis_from_width_adapter_out.tlast='1' and tbits_checked=tbits_expected) then
             -- this is the last word, we can complete a previously started word or complete a full new word, but we can't start a parital new one.
             -- note in this case we deliberately leave next_bit_of_odata non zero as we need it for the tkeep calculation
             exit;
           else
             tbits_checked := tbits_checked + bits_to_use;
-            odata_check(next_bit_of_odata-1 downto next_bit_of_odata-bits_to_use) := temp_data(next_bit_of_cdata-1 downto next_bit_of_cdata-bits_to_use);
-            next_bit_of_odata := next_bit_of_odata - bits_to_use;
-            next_bit_of_cdata := next_bit_of_cdata - bits_to_use;
-            if next_bit_of_cdata=0 then
+            odata_check(next_bit_of_odata+bits_to_use-1 downto next_bit_of_odata) := temp_data(next_bit_of_cdata+bits_to_use-1 downto next_bit_of_cdata);
+            next_bit_of_odata := next_bit_of_odata + bits_to_use;
+            next_bit_of_cdata := next_bit_of_cdata + bits_to_use;
+            if next_bit_of_cdata=c_bit_width_of_counter then
               -- get the next count
               if cur_data_count >=0 then
                 cur_data_count := (-1 * (cur_data_count+1)); -- flip it negative
               else
                 cur_data_count := (-1 * (cur_data_count-1)); -- flip it positive again and bigger by 1.
               end if;
-              next_bit_of_cdata := c_bit_width_of_counter;
+              next_bit_of_cdata := 0;
             end if;
           end if;
         end loop;
@@ -318,13 +318,14 @@ begin
         tkeep_check := (others => '1');
         check(axis_from_width_adapter_out.tstrb=tkeep_check,"tstrb should be all '1'");
         if axis_from_width_adapter_out.tlast='1' then
+          tkeep_check := (others => '0');
           check(pkt_data_words=output_packet_length,"Packet output length not as expected! Expected length: " & integer'image(output_packet_length) & " Received " & integer'image(pkt_data_words) & " words");
           
           for benable in 0 to tkeep_check'length-1 loop
             --report "bit_start_in_output=" & integer'image(bit_start_in_output) & " benable=" & integer'image(benable) & " benable+1 * 8=" & integer'image(((benable+1)*8)) severity note;
-            if next_bit_of_odata>=((benable+1)*8) then
+            if next_bit_of_odata>((benable)*8) then
               -- if any bit is used in the byte, leave tkeep '1' from the default.
-              tkeep_check(benable) := '0';
+              tkeep_check(benable) := '1';
             end if;
           end loop;
         end if;
@@ -377,6 +378,7 @@ uut : entity siriushdl.axis_width_adapter_1_0
     g_input_width_tdata  => g_input_width_tdata,
     g_output_width_tdata => g_output_width_tdata,
     g_input_has_start    => false,
+    g_input_uses_tkeep   => false,
     g_use_tid            => true, -- we don't test the false case, as the block itself will always support tid/tuser/tdest, and the block that might not is the axi buffer which is seperately tested
     g_use_tuser          => true,
     g_use_tdest          => true

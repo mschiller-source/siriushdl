@@ -123,6 +123,7 @@ entity axis_width_adapter_1_0 is
                                                 
     g_output_width_tdata      : natural := 32;
     g_input_has_start         : boolean := false;
+    g_input_uses_tkeep        : boolean := false;
     g_use_tid                 : boolean := false;  -- buffer the TID signal through the buffer when true; when false TID will be set to 0 on the output o_controller_axis
     g_use_tuser               : boolean := false;  -- when true: buffer the TUSER signal through the buffer, when false TUSER will be dropped and be set to 0 on the output o_controller_axis
     g_use_tdest               : boolean := false  -- when true: buffer the TDEST signal through the buffer, when false TDEST will be dropped and be set to 0 on the output o_controller_axis
@@ -149,6 +150,7 @@ entity axis_width_adapter_1_0 is
 end axis_width_adapter_1_0;
 
 architecture axis_width_adapter_1_0_arch of axis_width_adapter_1_0 is
+--constant c_byte_enable_in_length  : integer := integer(ceil(real(g_input_width_tdata)/8.0));
 constant c_byte_enable_out_length : integer := integer(ceil(real(g_output_width_tdata)/8.0));
 
 signal tready                     : std_logic;
@@ -185,125 +187,182 @@ begin
     end generate;   
   end generate output_eq_input;
 
-  output_smaller_inputgen : if g_input_width_tdata>g_output_width_tdata generate
+  resizer_gen : if g_input_width_tdata/=g_output_width_tdata generate
+  constant c_bit_shift_width  : integer := 4*maximum(g_output_width_tdata,g_input_width_tdata);
+  signal shift_reg            : std_logic_vector(c_bit_shift_width-1 downto 0);
+  
+  --signal tready_int           : std_logic := '0';
+  signal pstart_flag          : std_logic := '1';
+  signal latched_tid          : std_logic_vector(i_worker_axis.tid'length-1 downto 0);
+  signal latched_tuser        : std_logic_vector(i_worker_axis.tuser'length-1 downto 0);
+  signal latched_tdest        : std_logic_vector(i_worker_axis.tdest'length-1 downto 0);
+  signal tlast_ptrS           : integer range 0 to c_bit_shift_width-1; -- @suppress "signal tlast_ptrS is never read"
+  signal tstart_ptrS          : integer range 0 to c_bit_shift_width-1; -- @suppress "signal tstart_ptrS is never read"
+  signal write_pointerS       : integer range 0 to c_bit_shift_width-1; -- @suppress "signal write_pointerS is never read"
+  signal read_pointerS        : integer range 0 to c_bit_shift_width-1; -- @suppress "signal read_pointerS is never read"
+  signal bits_in_shift_regS   : integer range 0 to c_bit_shift_width; -- @suppress "signal bits_in_shift_regS is never read"
+  signal bit_to_readS         :  integer range 0 to g_output_width_tdata; -- @suppress "signal bit_to_readS is never read"
   begin
-    assert false report "Not implemented yet!" severity failure;
-  end generate output_smaller_inputgen;
-
-  output_larger_inputgen : if g_input_width_tdata<g_output_width_tdata generate
-  begin
+    --assert false report "Not implemented yet!" severity failure;
+    -- The input Width is larger than the output width, so we know that we are going to take multiple cycles
+    
     o_worker_axis.tready <= tready;
-    width_adapter_proc : process(i_clk)
-    variable bit_start_in_output  : integer range 0 to g_output_width_tdata  := 0;
-    variable bits_in_cache        : integer range 0 to g_input_width_tdata  := 0;
-    variable bits_to_use          : integer range 0 to g_input_width_tdata  := 0;
-    variable cachev               : std_logic_vector(g_input_width_tdata-1 downto 0) := (others => '0');
-    variable start_of_packet      : std_logic := '0';
-    variable output_last_word     : std_logic := '0';
+
+    width_adapter_proc : process (i_clk)
+
+    variable bits_in_shift_reg  : integer range 0 to c_bit_shift_width;
+    variable write_pointer      : integer range 0 to c_bit_shift_width-1;
+    variable read_pointer       : integer range 0 to c_bit_shift_width-1;
+    variable tlast_ptr          : integer range 0 to c_bit_shift_width-1;
+    variable tstart_ptr         : integer range 0 to c_bit_shift_width-1;
+    variable tlast_ptr_valid    : std_logic;
+    variable tstart_ptr_valid   : std_logic;
+    variable num_bits_to_read   : integer range 0 to g_output_width_tdata;
+    variable bit_to_read        : integer range 0 to g_output_width_tdata;
     begin
       if rising_edge(i_clk) then
-        logic_axis_to_buffer.tvalid   <= '0'; -- default this to not valid
-        logic_axis_to_buffer.tstrb    <= (others => '1');  -- we don't support TSTRB.
-        logic_axis_to_buffer.tkeep    <= (others => '1');
-        if logic_axis_to_buffer.tvalid='1' and logic_axis_to_buffer.tstart='1' then
-          -- this data should've been accepted
-          logic_axis_to_buffer.tstart <= '0';
+        if bits_in_shift_reg<=(c_bit_shift_width-(2*g_input_width_tdata)) then -- theres at least 2 input cells left in shift reg.  we can accept more data. since buffer is 4x the larger size, this should mean there is an output word in the shift register whenever we use flow control => no deadlocks.
+          tready              <= '1';
+        else
+          tready              <= '0';
         end if;
-        if logic_axis_to_buffer.tvalid='1' and logic_axis_to_buffer.tlast='1' then
-          -- this data should've been accepted
-          logic_axis_to_buffer.tlast <= '0';
+        if buffer_axis_to_logic.tready='0' then
+          tready              <= '0';
         end if;
-        if output_last_word='1' then
-          output_last_word              := '0';
-          logic_axis_to_buffer.tdata(bit_start_in_output-1 downto bit_start_in_output-bits_in_cache) <= cachev(bits_in_cache-1 downto 0);
-          
-          logic_axis_to_buffer.tlast                                                                 <= '1';
-          logic_axis_to_buffer.tvalid                                                                <= '1';
-          bit_start_in_output                                                                        := bit_start_in_output-bits_in_cache;
-          logic_axis_to_buffer.tdata(bit_start_in_output-1 downto 0)                                 <= (others => '0');
-          for benable in 0 to c_byte_enable_out_length-1 loop
-            --report "bit_start_in_output=" & integer'image(bit_start_in_output) & " benable=" & integer'image(benable) & " benable+1 * 8=" & integer'image(((benable+1)*8)) severity note;
-            if bit_start_in_output>=((benable+1)*8) then
-              -- if any bit is used in the byte, leave tkeep '1' from the default.
-              logic_axis_to_buffer.tkeep(benable) <= '0';
-            end if;
-          end loop;
+        -- READ Side
+        -- for better timing put the read size before the write side so data can't just "pass" through the shift register, but will always be there for at least one cycle.
+        logic_axis_to_buffer.tvalid   <= '0';
 
-          bit_start_in_output := g_output_width_tdata;
-          bits_in_cache       := 0;
-        elsif i_worker_axis.tvalid='1' and tready='1' then
-          -- error checks
+        if bits_in_shift_reg>0 then
+          if bit_to_read = 0 then
+            logic_axis_to_buffer.tkeep  <= (others => '0');
+            logic_axis_to_buffer.tstrb  <= (others => '1');
+            logic_axis_to_buffer.tlast  <= '0';
+            logic_axis_to_buffer.tstart <= '0';
+            logic_axis_to_buffer.tdata  <= (others => '0');
+          end if;
+          num_bits_to_read := minimum(g_output_width_tdata-bit_to_read,bits_in_shift_reg);
+          for bidx in 1 to num_bits_to_read loop
+            logic_axis_to_buffer.tdata(bit_to_read)  <= shift_reg(read_pointer);
+            if read_pointer=tstart_ptr and tstart_ptr_valid='1' then
+              -- this is a start word!
+              -- this logic assumes the least sifnificant bit is marked "start" by the write side.
+              logic_axis_to_buffer.tstart         <= '1';
+              logic_axis_to_buffer.tuser          <= latched_tuser;
+              logic_axis_to_buffer.tid            <= latched_tid;
+              logic_axis_to_buffer.tdest          <= latched_tdest;
+              tstart_ptr_valid                    := '0';
+            end if;
+            logic_axis_to_buffer.tkeep(bit_to_read/8)  <= '1';
+            if read_pointer=tlast_ptr and tlast_ptr_valid='1' then
+              -- this is the last valid bit bail out of this loop so we don't use bits from the next packet
+              logic_axis_to_buffer.tlast          <= '1';
+              tlast_ptr_valid                     := '0';
+              bits_in_shift_reg                   := bits_in_shift_reg -1;
+              if read_pointer=c_bit_shift_width-1 then
+                read_pointer     := 0; -- loop this instead of incrementing it
+              else
+                read_pointer     := read_pointer+1;
+              end if;
+              bit_to_read        := g_output_width_tdata; -- force this word out!
+              exit;
+            end if;
+            bits_in_shift_reg                     := bits_in_shift_reg -1;
+            if read_pointer=c_bit_shift_width-1 then
+              read_pointer        := 0; -- loop this instead of incrementing it
+            else
+              read_pointer        := read_pointer+1;
+            end if; 
+            bit_to_read           := bit_to_read +1;       
+          end loop;
+          if bit_to_read=g_output_width_tdata then
+            logic_axis_to_buffer.tvalid           <= '1';
+            bit_to_read                           := 0;
+          end if;
+        end if;
+
+
+        -- write side
+        if tready='1' and i_worker_axis.tvalid='1' then
+          -- write into the shift reg
+
           assert i_worker_axis.tstrb=c_input_bqual_all_ones report "axis_width_adapter_1_0: Tstrb not equal to '1'" severity failure;
           if i_worker_axis.tlast='0' then
-            assert i_worker_axis.tkeep=c_input_bqual_all_ones report "axis_width_adapter_1_0: Tkeep must be all '1' except whenTlast='1'" severity failure;
+             assert i_worker_axis.tkeep = c_input_bqual_all_ones report "axis_width_adapter_1_0: Tkeep must be all '1' except whenTlast='1'" severity failure;
           end if;
-
-          
-          if start_of_packet='1' then
-            -- capture the meta data at the start of a packet
-            logic_axis_to_buffer.tuser  <= i_worker_axis.tuser;
-            logic_axis_to_buffer.tid    <= i_worker_axis.tid;
-            logic_axis_to_buffer.tdest  <= i_worker_axis.tdest;
-            start_of_packet             := '0';
-            logic_axis_to_buffer.tstart <= '1'; -- this will be a start of packet... eventually....
-          end if;
-
-          -- first handle any data that is already in the input cache, since the output is larger that means we should always be able to use all of the remaining cache.
-          logic_axis_to_buffer.tdata(bit_start_in_output-1 downto bit_start_in_output-bits_in_cache) <= cachev(bits_in_cache-1 downto 0);
-          bit_start_in_output := bit_start_in_output - bits_in_cache;
-          cachev              := i_worker_axis.tdata;
-          bits_in_cache       := g_input_width_tdata;
-          -- now we should consume as much of the remainder as possible
-          bits_to_use         := minimum(bit_start_in_output,bits_in_cache);
-          logic_axis_to_buffer.tdata(bit_start_in_output-1 downto bit_start_in_output-bits_to_use)   <= cachev(bits_in_cache-1 downto bits_in_cache-bits_to_use);
-          bit_start_in_output := bit_start_in_output - bits_to_use;
-          bits_in_cache       := bits_in_cache - bits_to_use;
-
-          if i_worker_axis.tlast='1' then
-            -- if we've consumed all possible bits of the cache then there will be nothing to do the next cycle and we should generate a tlast in this cycle
-            start_of_packet           := '1';
-            if bits_in_cache=0 then
-              logic_axis_to_buffer.tlast  <= '1';
-              logic_axis_to_buffer.tvalid <= '1';
-              if bit_start_in_output>0 then
-                logic_axis_to_buffer.tdata(bit_start_in_output-1 downto 0) <= (others => '0');
-                for benable in 0 to c_byte_enable_out_length-1 loop
-                  if bit_start_in_output>=((benable+1)*8) then
-                    -- if any bit is used in the byte, leave tkeep '1' from the default.
-                    logic_axis_to_buffer.tkeep(benable) <= '0';
-                  end if;
-                end loop;
+          if pstart_flag='1' then
+            -- record the start location
+            assert tstart_ptr_valid='0' report "Latched TID/TUSER/TDEST not consumed before they are wiped out, this size of width adaption + enable pattern is broken, to fix a meta fifo needs to be implemented" severity failure;
+            tstart_ptr        := write_pointer;
+            pstart_flag       <= '0';
+            tstart_ptr_valid  := '1';
+            latched_tid       <= i_worker_axis.tid;
+            latched_tuser     <= i_worker_axis.tuser;
+            latched_tdest     <= i_worker_axis.tdest;
+          end if; 
+          if g_input_uses_tkeep=false then
+            for bidx in 0 to g_input_width_tdata-1 loop
+              shift_reg(write_pointer)      <= i_worker_axis.tdata(bidx);
+              bits_in_shift_reg   := bits_in_shift_reg + 1;
+              if i_worker_axis.tlast='1' then
+                tlast_ptr         := write_pointer;
+                tlast_ptr_valid   := '1';
+                pstart_flag       <= '1';
               end if;
-              bit_start_in_output := g_output_width_tdata; -- default back to the top of the word
-            else
-              -- this isn't the last word on the output, but we'll generate that next cycle.
-              output_last_word            := '1';
+              if write_pointer=c_bit_shift_width-1 then
+                write_pointer     := 0; -- loop this instead of incrementing it
+              else
+                write_pointer     := write_pointer+1;
+              end if;
+            end loop;
+            assert i_worker_axis.tkeep=c_input_bqual_all_ones report "axis_width_adapter_1_0: Tkeep must be all '1'" severity failure;
+          else
+            for bidx in 0 to g_input_width_tdata-1 loop
+              if i_worker_axis.tlast='0' or i_worker_axis.tkeep(bidx/8)='1' then
+                shift_reg(write_pointer)      <= i_worker_axis.tdata(bidx);
+                bits_in_shift_reg   := bits_in_shift_reg + 1;
+                if i_worker_axis.tlast='1' then
+                  tlast_ptr         := write_pointer;
+                  assert tlast_ptr_valid='0' report "Packet ended again before previous packet end consumed" severity failure;
+                  tlast_ptr_valid   := '1';
+                  pstart_flag       <= '1';
+                end if;
+                if write_pointer=c_bit_shift_width-1 then
+                  write_pointer     := 0; -- loop this instead of incrementing it
+                else
+                  write_pointer     := write_pointer+1;
+                end if;
+              end if;
+            end loop;
+            if i_worker_axis.tlast='0' then
+              assert i_worker_axis.tkeep=c_input_bqual_all_ones report "axis_width_adapter_1_0: Tkeep must be all '1' when tlast='0'" severity failure;
             end if;
           end if;
-        
-          if bit_start_in_output=0 then
-            logic_axis_to_buffer.tvalid <= '1';
-            bit_start_in_output := g_output_width_tdata; -- default back to the top of the word
-          end if;
-        end if;
 
-        if bits_in_cache<g_output_width_tdata and output_last_word='0' then
-          tready      <= buffer_axis_to_logic.tready;
-        else
-          tready      <= '0';
         end if;
+        tlast_ptrS           <= tlast_ptr;
+        tstart_ptrS          <= tstart_ptr;
+        write_pointerS       <= write_pointer;
+        read_pointerS        <= read_pointer;
+        bits_in_shift_regS   <= bits_in_shift_reg;
+        bit_to_readS         <= bit_to_read;
+
 
         if i_reset='1' then
-          bits_in_cache       := 0;
-          bit_start_in_output := g_output_width_tdata;
-          tready              <= '1';
-          start_of_packet     := '1';
-          output_last_word    := '0';
+          write_pointer       := 0;
+          read_pointer        := 0;
+          tlast_ptr           := 0;
+          tstart_ptr          := 0;
+          pstart_flag         <= '1';
+          tstart_ptr_valid    := '0';
+          tlast_ptr_valid     := '0';
           logic_axis_to_buffer.tvalid <= '0';
-          logic_axis_to_buffer.tlast  <= '0';
+          bit_to_read         := 0;
         end if;
+
       end if;
     end process width_adapter_proc;
+    
     out_buffer : entity siriushdl.axis_buffer_1_0
       generic map(
         g_data_buffsize           => 32,
@@ -336,12 +395,6 @@ begin
         o_meta_fifo_uf  => open,
         i_read_packet   => '1'
       );
-  end generate output_larger_inputgen;
-
-      
-
-
-      
-
+  end generate resizer_gen;
 
 end architecture axis_width_adapter_1_0_arch;
