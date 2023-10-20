@@ -113,38 +113,40 @@ begin
         logic_axis_to_buffer.tdata  <= (others => '0');
       end if;
       num_bits_to_read := minimum(g_output_width_tdata-bit_to_read,bits_in_shift_reg);
-      for bidx in 1 to num_bits_to_read loop
-        logic_axis_to_buffer.tdata(bit_to_read)  <= shift_reg(read_pointer);
-        if read_pointer=tstart_ptr and tstart_ptr_valid='1' then
-          -- this is a start word!
-          -- this logic assumes the least sifnificant bit is marked "start" by the write side.
-          logic_axis_to_buffer.tstart         <= '1';
-          logic_axis_to_buffer.tuser          <= latched_tuser;
-          logic_axis_to_buffer.tid            <= latched_tid;
-          logic_axis_to_buffer.tdest          <= latched_tdest;
-          tstart_ptr_valid                    := '0';
-        end if;
-        logic_axis_to_buffer.tkeep(bit_to_read/8)  <= '1';
-        if read_pointer=tlast_ptr and tlast_ptr_valid='1' then
-          -- this is the last valid bit bail out of this loop so we don't use bits from the next packet
-          logic_axis_to_buffer.tlast          <= '1';
-          tlast_ptr_valid                     := '0';
-          bits_in_shift_reg                   := bits_in_shift_reg -1;
-          if read_pointer=c_bit_shift_width-1 then
-            read_pointer     := 0; -- loop this instead of incrementing it
-          else
-            read_pointer     := read_pointer+1;
+      for bidx in 1 to g_output_width_tdata loop
+        if bidx<=num_bits_to_read then
+          logic_axis_to_buffer.tdata(bit_to_read)  <= shift_reg(read_pointer);
+          if read_pointer=tstart_ptr and tstart_ptr_valid='1' then
+            -- this is a start word!
+            -- this logic assumes the least sifnificant bit is marked "start" by the write side.
+            logic_axis_to_buffer.tstart         <= '1';
+            logic_axis_to_buffer.tuser          <= latched_tuser;
+            logic_axis_to_buffer.tid            <= latched_tid;
+            logic_axis_to_buffer.tdest          <= latched_tdest;
+            tstart_ptr_valid                    := '0';
           end if;
-          bit_to_read        := g_output_width_tdata; -- force this word out!
-          exit;
-        end if;
-        bits_in_shift_reg                     := bits_in_shift_reg -1;
-        if read_pointer=c_bit_shift_width-1 then
-          read_pointer        := 0; -- loop this instead of incrementing it
-        else
-          read_pointer        := read_pointer+1;
-        end if; 
-        bit_to_read           := bit_to_read +1;       
+          logic_axis_to_buffer.tkeep(bit_to_read/8)  <= '1';
+          if read_pointer=tlast_ptr and tlast_ptr_valid='1' then
+            -- this is the last valid bit bail out of this loop so we don't use bits from the next packet
+            logic_axis_to_buffer.tlast          <= '1';
+            tlast_ptr_valid                     := '0';
+            bits_in_shift_reg                   := bits_in_shift_reg -1;
+            if read_pointer=c_bit_shift_width-1 then
+              read_pointer     := 0; -- loop this instead of incrementing it
+            else
+              read_pointer     := read_pointer+1;
+            end if;
+            bit_to_read        := g_output_width_tdata; -- force this word out!
+            exit;
+          end if;
+          bits_in_shift_reg                     := bits_in_shift_reg -1;
+          if read_pointer=c_bit_shift_width-1 then
+            read_pointer        := 0; -- loop this instead of incrementing it
+          else
+            read_pointer        := read_pointer+1;
+          end if; 
+          bit_to_read           := bit_to_read +1;  
+        end if;     
       end loop;
       if bit_to_read=g_output_width_tdata then
         logic_axis_to_buffer.tvalid           <= '1';
