@@ -43,8 +43,8 @@ function maxintarray(N: integer_array)            return integer;
 function resize_signedarray(input: signed_array; output_width : integer) return signed_array;
 function sel_a_b(sel : boolean; a : integer; b : integer) return integer;
 function sel_a_b(sel : boolean; a : real; b : real) return real;
-
-
+function f_lcm (numa:integer;numb:integer) return integer;
+function f_lowest_zero : (data : std_logic_vector) return integer;
       
 end package pkg_sirius_def;
 
@@ -101,5 +101,34 @@ package body pkg_sirius_def is
     end if;
   end function sel_a_b;  
 
+  function f_lcm (numa:integer;numb:integer) return integer is
+  variable numa_sum     : integer;
+  variable numb_sum     : integer;
+  variable numa_smaller : boolean;
+  begin
+    numa_sum := numa;
+    numb_sum := numb;
+
+    while numa_sum/=numb_sum
+      if numa_sum<numb_sum then
+        numa_sum := numa_sum + numa;
+      else
+        numb_sum := numb_sum + numb;
+      end if;
+    end loop;
+    return numa_sum;
+  end function f_lcm;
+  
+  function f_lowest_zero : (data : std_logic_vector) return integer is
+  variable lowest_found : integer range 0 to data'length;
+  begin
+    data := data'length; -- if we return this, no '0' was found!
+    for idx in data'length-1 downto 0 loop
+      if data(idx)='0' then
+        data := idx;
+      end if;
+    end loop;
+    return data;
+  end function f_lowest_zero;
   
 end package body pkg_sirius_def;
