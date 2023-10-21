@@ -66,7 +66,7 @@ signal axis_to_width_adapter_in         : t_axi_s_c_to_w(tdata(c_in_data_length-
 signal axis_to_width_adapter_out        : t_axi_s_w_to_c;
 signal axis_from_width_adapter_out      : t_axi_s_c_to_w(tdata(c_out_data_length-1 downto 0),tstrb(c_out_tstrb_tkeep_length-1 downto 0),tkeep(c_out_tstrb_tkeep_length-1 downto 0),tid(c_out_tid_length-1 downto 0),tuser(c_out_tuser_length-1 downto 0),tdest(c_out_tdest_length-1 downto 0));
 signal axis_from_width_adapter_in       : t_axi_s_w_to_c;
-signal error                            : unsigned(2 downto 0);
+signal error                            : unsigned(3 downto 0);
 
 
 procedure gen_counting_data_axis (signal clk : in std_logic; signal axis_out : out t_axi_s_c_to_w; signal axis_in : in t_axi_s_w_to_c; variable input_count : integer; constant use_rand_enable : boolean; variable rnd: inout RandomPType) is
@@ -413,9 +413,10 @@ uut : entity siriushdl.axis_width_adapter_1_0
     o_worker_axis     => axis_to_width_adapter_out,
     o_controller_axis => axis_from_width_adapter_out,
     i_controller_axis => axis_from_width_adapter_in,
-    o_out_fifo_ovf    => error(0),
-    o_data_fifo_uf    => error(1),
-    o_data_fifo_ovf   => error(2)
+    o_width_adapt_error => error(0),
+    o_out_fifo_ovf    => error(1),
+    o_data_fifo_uf    => error(2),
+    o_data_fifo_ovf   => error(3)
   );
 
 

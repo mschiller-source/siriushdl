@@ -63,7 +63,7 @@ architecture axis_width_adapter_1_0_arch of axis_width_adapter_1_0 is
 
 
 
-constant c_reg_size   := integer := maximum(g_input_width_tdata,g_output_width_tdata);
+constant c_reg_size         : integer := 2*maximum(g_input_width_tdata,g_output_width_tdata);
 
 
 signal tready               : std_logic;
@@ -72,21 +72,16 @@ constant c_out_tstrb_tkeep_length       : integer := integer(ceil(real(g_output_
 
 signal d_to_buffer : t_axi_s_c_to_w(tdata(g_output_width_tdata-1 downto 0),tstrb(c_out_tstrb_tkeep_length-1 downto 0),tkeep(c_out_tstrb_tkeep_length-1 downto 0),tid(i_worker_axis.tid'length-1 downto 0),tuser(i_worker_axis.tuser'length-1 downto 0),tdest(i_worker_axis.tdest'length-1 downto 0));
 signal buffer_axis_to_logic : t_axi_s_w_to_c;
-constant c_out_slv_zero     : std_logic_vector(g_output_width_tdata-1 downto 0)     := (others => '0');
-constant c_out_tkeep_zero   : std_logic_vector(c_out_tstrb_tkeep_length-1 downto 0) := (others => '0');
 
 begin
-o_worker_axis.Tready    <= tready;
+o_worker_axis.tready    <= tready;
 worker_tvalid_qual      <= tready and i_worker_axis.tvalid;
 
 
 -- In mode 1 everything is on byte boundaries and life is good!
 
 mode1_width_adjust : if (g_output_width_tdata mod 8)=0 and (g_input_width_tdata mod 8)=0 generate
-signal regdata              : std_logic_vector(c_reg_size-1 downto 0);
-signal regdata_byte_enable  : std_logic_vector((C_reg_size/8)-1 downto 0);
-signal regstart_enable      : std_logic_vector((C_reg_size/8)-1 downto 0);
-signal reglast_enable       : std_logic_vector((C_reg_size/8)-1 downto 0);
+
 
 signal start_flag           : std_logic;
 signal tdest_tempA          : std_logic_vector(i_worker_axis.tdest'length-1 downto 0);
@@ -99,9 +94,13 @@ signal tuser_tempB          : std_logic_vector(i_worker_axis.tuser'length-1 down
 signal B_start_Valid        : std_logic;
 signal AB_ping_pongW        : std_logic; -- when '0' next to write is A, when '1' next to write is B.
 signal AB_ping_pongR        : std_logic; -- when '0' next to read is A, when '1' next to read is B.
+signal regdata_byte_enableS : std_logic_vector((c_reg_size/8)-1 downto 0);
+signal regdataS             : std_logic_vector(c_reg_size-1 downto 0);
+signal reglast_enableS      : std_logic_vector((c_reg_size/8)-1 downto 0);
+signal regstart_enableS     : std_logic_vector((c_reg_size/8)-1 downto 0);
 
 begin
-  ready <= '0' when (A_start_Valid='1' and B_start_Valid='1') else '1' when unsigned(regdata_byte_enable(regdata_byte_enable'length-1 downto regdata_byte_enable'length-i_worker_axis.tkeep'length))=0 else '0';
+  tready <= '0' when (A_start_Valid='1' and B_start_Valid='1') else '1' when unsigned(regdata_byte_enableS(regdata_byte_enableS'length-1 downto regdata_byte_enableS'length-i_worker_axis.tkeep'length))=0 else '0';
 
   width_adpt_proc : process (i_clk)
 
@@ -109,8 +108,59 @@ begin
   variable bytes_to_shift : integer range 0 to (c_reg_size/8);
   variable tlast_found    : boolean;
   variable do_shift       : boolean;
+  variable regdata              : std_logic_vector(c_reg_size-1 downto 0);
+  variable regdata_byte_enable  : std_logic_vector((c_reg_size/8)-1 downto 0);
+  variable regstart_enable      : std_logic_vector((c_reg_size/8)-1 downto 0);
+  variable reglast_enable       : std_logic_vector((c_reg_size/8)-1 downto 0);
   begin
     if rising_edge(i_clk) then
+      d_to_buffer.tvalid                                              <= '0';
+      d_to_buffer.tdata                                               <= (others => '0');
+      d_to_buffer.tkeep                                               <= (others => '0');
+      d_to_buffer.tstrb                                               <= (others => '1');
+      d_to_buffer.tlast                                               <= '0';
+      bytes_to_shift                                                  := 0;
+      tlast_found                                                     := false;
+      do_shift                                                        := false;
+
+      for byteidx in 0 to c_out_tstrb_tkeep_length-1 loop
+        if regdata_byte_enable(byteidx)='1' and tlast_found=false and buffer_axis_to_logic.tready='1' then
+          bytes_to_shift                                              := bytes_to_shift +1;
+          d_to_buffer.tdata(byteidx*8+7 downto byteidx*8)             <= regdata(byteidx*8+7 downto byteidx*8);
+          d_to_buffer.tkeep(byteidx)                                  <= '1';
+          if byteidx=c_out_tstrb_tkeep_length-1 then
+            do_shift                                                  := true;
+          end if;
+        end if;
+        if reglast_enable(byteidx)='1' and buffer_axis_to_logic.tready='1' then
+          d_to_buffer.tlast                                           <= '1';
+          tlast_found                                                 := true;
+          do_shift                                                    := true;
+        end if;
+      end loop;
+      if do_shift then
+        d_to_buffer.tvalid                                            <= '1';
+        d_to_buffer.tstart                                            <= '0';
+        if regstart_enable(0)='1' then -- it's a start!
+          d_to_buffer.tstart                                          <= '1';
+          AB_ping_pongR                                               <= not AB_ping_pongR;
+          if AB_ping_pongR='0' then
+            d_to_buffer.tdest                                         <= tdest_tempA;
+            d_to_buffer.tid                                           <= tid_tempA;
+            d_to_buffer.tuser                                         <= tuser_tempA;
+            A_start_Valid                                             <= '0';
+          else
+            d_to_buffer.tdest                                         <= tdest_tempB;
+            d_to_buffer.tid                                           <= tid_tempB;
+            d_to_buffer.tuser                                         <= tuser_tempB;
+            B_start_Valid                                             <= '0';
+          end if;
+        end if;
+        regdata                                                       := std_logic_vector(shift_right(unsigned(regdata),bytes_to_shift*8));
+        regdata_byte_enable                                           := std_logic_vector(shift_right(unsigned(regdata_byte_enable),bytes_to_shift));
+        reglast_enable                                                := std_logic_vector(shift_right(unsigned(reglast_enable),bytes_to_shift));
+        regstart_enable                                               := std_logic_vector(shift_right(unsigned(regstart_enable),bytes_to_shift));
+      end if;
       if worker_tvalid_qual='1' then -- new data to store!
         -- this assumes that there are not breaks in the "regdata_byte_enable
         -- eg a squence like 11110000110 would be bad.
@@ -118,7 +168,7 @@ begin
         -- But that shouldn't happen as this code will typically place data as close to the beginning of the queue as possible.
         -- and the read side strictly shifts "valid" data from the right side.
         byte_to_write                                                 := f_lowest_zero(regdata_byte_enable);
-        if byte_to_write>i_controller_axis.length then
+        if byte_to_write>(regdata_byte_enable'length-i_worker_axis.tkeep'length) then
           o_width_adapt_error                                         <= '1';
         end if;
         if start_flag='1' then
@@ -143,77 +193,39 @@ begin
           AB_ping_pongW                                               <= not AB_ping_pongW;
         end if;      
         for tkeepidx in 0 to i_worker_axis.tkeep'length-1 loop
-          if i_worker_axis.tkeep(tkeepidx)='1' then
-            reglast_enable(byte_to_write)                             <= '0';
+          if i_worker_axis.tkeep(tkeepidx)='1' or g_input_uses_tkeep=false then
+            reglast_enable(byte_to_write)                             := '0';
             if i_worker_axis.tlast='1' then
               if tkeepidx<i_worker_axis.tkeep'length-1 then
                 if i_worker_axis.tkeep(tkeepidx+1)='0' then -- this is the last valid
-                  reglast_enable(byte_to_write)                       <= '1';
+                  reglast_enable(byte_to_write)                       := '1';
+                  start_flag                                          <= '1';
                 end if;
               else
-                reglast_enable(byte_to_write)                         <= '1';
+                reglast_enable(byte_to_write)                         := '1';
+                start_flag                                            <= '1';
               end if;
             end if;
-            if tkeepidx==0 and start_flag='1' then
-              regstart_enable(byte_to_write)                          <= '1';
+            if tkeepidx=0 and start_flag='1' then
+              regstart_enable(byte_to_write)                          := '1';
             else
-              regstart_enable(byte_to_write)                          <= '0';
+              regstart_enable(byte_to_write)                          := '0';
             end if;
-            regdata(((byte_to_write)*8)+7 downto ((byte_to_write)*8)) <= i_worker_axis.tdata(tkeepidx*8+7 downto tkeepidx*8);
-            regdata_byte_enable(byte_to_write)                        <= '1';
+            regdata(((byte_to_write)*8)+7 downto ((byte_to_write)*8)) := i_worker_axis.tdata(tkeepidx*8+7 downto tkeepidx*8);
+            regdata_byte_enable(byte_to_write)                        := '1';
             byte_to_write                                             := byte_to_write + 1;
           end if;
         end loop;
     
       end if;
-      d_to_buffer.tvalid                                              <= '0';
-      d_to_buffer.tdata                                               <= (others => '0');
-      d_to_buffer.tkeep                                               <= (others => '0');
-      bytes_to_shift                                                  := 0;
-      tlast_found                                                     := false;
-      do_shift                                                        := false;
 
-      for byteidx in 0 to c_out_tstrb_tkeep_length-1 loop
-        if regdata_byte_enable(byteidx)='1' and tlast_found=false then
-          bytes_to_shift                                              := bytes_to_shift +1;
-          d_to_buffer.tdata(byteidx*8+7 downto byteidx*8)             <= regdata(byteidx*8+7 downto byteidx*8);
-          d_to_buffer.tkeep(byteidx)                                  <= '1';
-          if byteidx=c_out_tstrb_tkeep_length-1 then
-            do_shift                                                  : true;
-          end if;
-        end if;
-        if reglast_enable(byteidx)='1' then
-          d_to_buffer.tlast                                           <= '1';
-          tlast_found                                                 := true;
-          do_shift                                                    := true;
-        end if;
-      end loop;
-      if do_shift then
-        d_to_buffer.tvalid                                            <= '1';
-        if regstart_enable(0)='1' then -- it's a start!
-          d_to_buffer.tstart                                          <= '1';
-          AB_ping_pongR                                               <= not AB_ping_pongR;
-          if AB_ping_pongR='0' then
-            d_to_buffer.tdest                                         <= tdest_tempA;
-            d_to_buffer.tid                                           <= tid_tempA;
-            d_to_buffer.tuser                                         <= tuser_tempA;
-            A_start_Valid                                             <= '0';
-          else
-            d_to_buffer.tdest                                         <= tdest_tempB;
-            d_to_buffer.tid                                           <= tid_tempB;
-            d_to_buffer.tuser                                         <= tuser_tempB;
-            B_start_Valid                                             <= '0';
-          end if;
-        end if;
-        regdata                                                       <= std_logic_vector(shift_right(unsigned(regdata),bytes_to_shift*8));
-        regdata_byte_enable                                           <= std_logic_vector(shift_right(unsigned(regdata_byte_enable),bytes_to_shift));
-        reglast_enable                                                <= std_logic_vector(shift_right(unsigned(reglast_enable),bytes_to_shift));
-        regstart_enable                                               <= std_logic_vector(shift_right(unsigned(regstart_enable),bytes_to_shift));
-      end if;
-
+      regdata_byte_enableS                                            <= regdata_byte_enable;
+      regdataS                                                        <= regdata;
+      reglast_enableS                                                 <= reglast_enable;
+      regstart_enableS                                                <= regstart_enable;
       if i_reset='1' then
         o_width_adapt_error                                           <= '0';
-        regdata_byte_enable                                           <= (others => '0');
+        regdata_byte_enable                                           := (others => '0');
         d_to_buffer.tvalid                                            <= '0';
         start_flag                                                    <= '1';
         A_start_Valid                                                 <= '0';
@@ -226,9 +238,9 @@ begin
 
   out_buffer : entity siriushdl.axis_buffer_1_0
     generic map(
-      g_data_buffsize           => c_data_depth,
+      g_data_buffsize           => 32,
       g_meta_buffsize           => 16,
-      g_data_almost_full_thresh => c_data_af_threshold,
+      g_data_almost_full_thresh => 8,
       g_meta_almost_full_thresh => 8,
       g_axi_mode_input          => false,
       g_tstart_exists           => true,
@@ -257,8 +269,11 @@ begin
       i_read_packet   => '1'
     );
 
+else generate
+  -- not modulo 8 is not support
+  assert false report "Non Modulo 8 resizing not currently supported" severity failure;
+end generate;
 
-end generate 
 
 
         
