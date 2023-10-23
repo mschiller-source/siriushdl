@@ -50,7 +50,7 @@ constant c_ratio                        : integer := (g_input_width_tdata/g_outp
 constant c_min_packet_length            : integer := maximum(c_ratio,g_min_packet_length); -- We never test packets smaller than the ratio in random mode.
 
 constant c_in_data_length               : integer := g_input_width_tdata;
-constant c_in_tstrb_tkeep_length        : integer := c_in_data_length/8; -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
+constant c_in_tstrb_tkeep_length        : integer := integer(ceil(real(c_in_data_length)/8.0)); -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
 constant c_in_tuser_length              : integer := 16;
 constant c_in_tid_length                : integer := 4;
 constant c_in_tdest_length              : integer := 8;
