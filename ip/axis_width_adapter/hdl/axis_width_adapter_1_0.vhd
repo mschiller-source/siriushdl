@@ -548,7 +548,7 @@ mod8 : block
       generic map(
         g_data_buffsize           => c_outdatabuff_datasize,
         g_meta_buffsize           => 16,
-        g_data_almost_full_thresh => maximum(8,integer(4.0*(real(i_worker_axis.tdata'length)/real(d_to_buffer.tdata'length)))),
+        g_data_almost_full_thresh => c_outdatabuff_afullt,
         g_meta_almost_full_thresh => 8,
         g_axi_mode_input          => false,
         g_tstart_exists           => true,
