@@ -4,7 +4,8 @@ use ieee.numeric_std.all;
 use ieee.fixed_float_types.all;
 use ieee.fixed_pkg.all;
 use ieee.math_real.all;
-
+library siriushdl;
+use siriushdl.pkg_sirius_axi_def.all;
 library vunit_lib; 
 context vunit_lib.vunit_context;
 use vunit_lib.queue_pkg;
@@ -34,7 +35,7 @@ signal clkA                 : std_logic := '0';
 signal reset                : std_logic := '0';
 
 signal dqueue               : queue_t := new_queue; -- @suppress "signal dqueue_xilinx is never written"
-
+signal dqueue_axis          : queue_t := new_queue;
 
 
 signal dataI                : unsigned(g_input_width-1 downto 0);
@@ -44,7 +45,17 @@ signal pipe_test            : std_logic_vector(7 downto 0);
 signal dout                 : ufixed(f_log2_ceil(g_input_width)+2 downto (-g_out_fractional_bits));
 signal dout_valid           : std_logic;
 signal dout_pipe            : std_logic_vector(7 downto 0);
-
+signal dout_axis            : ufixed(f_log2_ceil(g_input_width)+2 downto (-g_out_fractional_bits));
+signal dout_axis_valid      : std_logic;
+signal dout_axis_pipe       : std_logic_vector(7 downto 0);
+constant c_data_out_width     : integer := f_log2_ceil(g_input_width)+3+g_out_fractional_bits;
+constant c_in_tstrb_tkeep_length : integer := integer(ceil(real(g_input_width)/8.0));
+constant c_out_tstrb_tkeep_length: integer := integer(ceil(real(c_data_out_width)/8.0));
+signal data_to_log10_axis   : t_axi_s_c_to_w(tdata(g_input_width-1 downto 0),tstrb(c_in_tstrb_tkeep_length-1 downto 0),tkeep(c_in_tstrb_tkeep_length-1 downto 0),tid(0 downto 0),tuser(7 downto 0),tdest(0 downto 0));
+signal log10_axis           : t_axi_s_w_to_c;
+signal controller_in        : t_axi_s_w_to_c;
+signal controller_out       : t_axi_s_c_to_w(tdata(c_data_out_width-1 downto 0),tstrb(c_out_tstrb_tkeep_length-1 downto 0),tkeep(c_out_tstrb_tkeep_length-1 downto 0),tid(0 downto 0),tuser(7 downto 0),tdest(0 downto 0));
+signal error                : std_logic_vector(2 downto 0);
 
 procedure checker_proc (
   signal queue      : inout queue_t; 
@@ -125,6 +136,37 @@ uut : entity siriushdl.math_log10_1_0
   );
 
 
+data_to_log10_axis.tvalid <= datavalid;
+data_to_log10_axis.tuser  <= pipe_test;
+data_to_log10_axis.tdata  <= std_logic_vector(dataI);
+data_to_log10_axis.tlast  <= '0'; -- We don't check Tlast/Tstart for simplicity
+data_to_log10_axis.tkeep  <= (others => '1');
+data_to_log10_axis.tstrb  <= (others => '1');
+controller_in.tready <= '1';
+uut_axis : entity siriushdl.math_log10_axis_1_0
+  generic map(
+    g_use_tid             => false,
+    g_use_tuser           => true,
+    g_use_tdest           => false,
+    g_tstart_exists       => false,
+    g_out_fractional_bits => g_out_fractional_bits,
+    g_residual_bits       => g_residual_bits,
+    g_output_multiply     => g_output_multiply
+  )
+  port map(
+    i_clk             => clkA,
+    i_reset           => reset,
+    i_worker_axis     => data_to_log10_axis,
+    o_worker_axis     => log10_axis,
+    o_controller_axis => controller_out,
+    i_controller_axis => controller_in,
+    o_data_fifo_ovf   => error(0),
+    o_out_fifo_ovf    => error(1),
+    o_data_fifo_uf    => error(2)
+  );
+dout_axis       <= to_ufixed(controller_out.tdata,dout_axis'left,dout_axis'right);
+dout_axis_valid <= controller_out.tvalid;
+dout_axis_pipe  <= controller_out.tuser;
 
 main : process
     variable rnd : RandomPType;
@@ -150,7 +192,8 @@ main : process
         randpipe                                  := (others => '1');
         push(dqueue,randunsigned);
         push(dqueue,randpipe);
-
+        push(dqueue_axis,randunsigned);
+        push(dqueue_axis,randpipe);
         datavalid                                 <= '1';
         dataI                                     <= randunsigned;
         pipe_test                                 <= randpipe;
@@ -160,7 +203,8 @@ main : process
         randpipe                                  := x"5A";
         push(dqueue,randunsigned);
         push(dqueue,randpipe);
-
+        push(dqueue_axis,randunsigned);
+        push(dqueue_axis,randpipe);
         datavalid                                 <= '1';
         dataI                                     <= randunsigned;
         pipe_test                                 <= randpipe;
@@ -172,7 +216,8 @@ main : process
           randpipe                                := std_logic_vector(to_unsigned(didx,8));
           push(dqueue,randunsigned);
           push(dqueue,randpipe);
-
+          push(dqueue_axis,randunsigned);
+          push(dqueue_axis,randpipe);
           datavalid                                 <= '1';
           dataI                                     <= randunsigned;
           pipe_test                                 <= randpipe;
@@ -186,7 +231,8 @@ main : process
           randpipe                                := std_logic_vector(to_unsigned(didx+128,8));
           push(dqueue,randunsigned);
           push(dqueue,randpipe);
-
+          push(dqueue_axis,randunsigned);
+          push(dqueue_axis,randpipe);
           datavalid                                 <= '1';
           dataI                                     <= randunsigned;
           pipe_test                                 <= randpipe;
@@ -210,6 +256,8 @@ main : process
           pipe_test                               <= randpipe;
           dataI                                   <= randunsigned;
           push(dqueue,randpipe);
+          push(dqueue_axis,randunsigned);
+          push(dqueue_axis,randpipe);
 
           report "Added Data #" & integer'image(idx) & " Queue Length Bytes " & integer'image(length(dqueue)) severity note;
           if rand_delayslv(4)='1' then
@@ -225,10 +273,11 @@ main : process
           end loop;
         end loop;
         wait for 1 us;
-        if is_empty(dqueue) and is_empty(dqueue) then
+        if is_empty(dqueue) and is_empty(dqueue_axis) then
           report "Queues Emptied as Expected" severity note;
         end if;
         check(is_empty(dqueue),"Queue did not Empty not all data processed!");
+        check(is_empty(dqueue_axis),"AXI Queue did not Empty not all data processed!");
       end if;
     end loop;       
     test_runner_cleanup(runner); -- Simulation ends here
@@ -243,5 +292,22 @@ begin
     end if;
   end if;
 end process;
+check_data_axis : process (clkA)
+begin
+  if rising_edge(clkA) then
+    if reset='0' then
+      checker_proc(dqueue_axis,"Log10 AXIS",dout_axis,dout_axis_valid,dout_axis_pipe);
+    end if;
+  end if;
+end process;
+error_check : process(clkA)
+begin
+  if rising_edge(clkA) then
+    if reset='0' then
+      check(unsigned(error)=0, "Fifo error has occuered");
+      check(log10_axis.tready='1', "This testbench does not support Tready and it's being driven low");
+    end if;
+  end if;
+end process error_check;
 
 end architecture tb_math_log10_1_0_arch;
