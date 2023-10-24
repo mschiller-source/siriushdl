@@ -69,6 +69,7 @@ end entity math_log10_axis_1_0;
 
 architecture math_log10_axis_1_0_arch of math_log10_axis_1_0 is
 signal input_valid                  : std_logic;
+constant c_data_in_width            : integer := i_worker_axis.tdata'length;
 constant c_data_out_width           : integer := f_log2_ceil(i_worker_axis.tdata'length)+3+g_out_fractional_bits;
 constant c_out_tstrb_tkeep_length   : integer := integer(ceil(real(c_data_out_width)/8.0));
 constant c_pipe_width               : integer := i_worker_axis.tuser'length + i_worker_axis.tdest'length + i_worker_axis.tid'length+2;
@@ -94,7 +95,7 @@ end process error_check;
 
 log10_inst : entity siriushdl.math_log10_1_0
   generic map(
-    g_input_width             => i_worker_axis.tdata'length,
+    g_input_width             => c_data_in_width,
     g_out_fractional_bits     => g_out_fractional_bits,
     g_residual_bits           => g_residual_bits,
     g_output_multiply         => g_output_multiply,
