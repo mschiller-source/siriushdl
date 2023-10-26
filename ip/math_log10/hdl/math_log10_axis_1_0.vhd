@@ -116,8 +116,8 @@ log10_inst : entity siriushdl.math_log10_1_0
     o_data_valid              => logic_to_buffer_axis.tvalid,
     o_pipe                    => pipe_out
   );
-logic_to_buffer_axis.tstrb  <= (others => '1');
-logic_to_buffer_axis.tkeep  <= (others => '1');
+logic_to_buffer_axis.tstrb  <= std_logic_vector(to_signed(-1,c_out_tstrb_tkeep_length));
+logic_to_buffer_axis.tkeep  <= std_logic_vector(to_signed(-1,c_out_tstrb_tkeep_length));
 logic_to_buffer_axis.tdest  <= pipe_out(i_worker_axis.tdest'left downto 0);
 logic_to_buffer_axis.tid    <= pipe_out(i_worker_axis.tdest'length+i_worker_axis.tid'left downto i_worker_axis.tdest'length);
 logic_to_buffer_axis.tuser  <= pipe_out(i_worker_axis.tdest'length+i_worker_axis.tid'length+i_worker_axis.tuser'left downto i_worker_axis.tdest'length+i_worker_axis.tid'length);
@@ -171,8 +171,8 @@ o_controller_axis.tdata     <= std_logic_vector(resize(unsigned(buff_out_axis.td
 o_controller_axis.tvalid    <= buff_out_axis.tvalid;
 o_controller_axis.tstart    <= buff_out_axis.tstart;
 o_controller_axis.tlast     <= buff_out_axis.tlast;
-o_controller_axis.tkeep     <= (others => '1');
-o_controller_axis.tstrb     <= (others => '1');
+o_controller_axis.tkeep     <= std_logic_vector(to_signed(-1,c_out_tstrb_tkeep_length));
+o_controller_axis.tstrb     <= std_logic_vector(to_signed(-1,c_out_tstrb_tkeep_length));
 o_controller_axis.tid       <= buff_out_axis.tid;
 o_controller_axis.tdest     <= buff_out_axis.tdest;
 o_controller_axis.tuser     <= buff_out_axis.tuser;
