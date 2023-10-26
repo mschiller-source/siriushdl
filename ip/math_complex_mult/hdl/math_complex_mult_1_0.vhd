@@ -83,6 +83,7 @@ entity math_complex_mult_1_0 is
     g_is_xilinx               : boolean;  -- When true= a Xilinx (versal) is targeted, when false = an Intel AgileX is targeted
     g_inputA_width            : integer range 1 to 19;  
     g_inputB_width            : integer range 1 to 18;
+    g_conjB                   : boolean;  --when true the B value is conjugated in the calculations
     g_pipe_width              : natural := 1
 
     );
@@ -176,9 +177,14 @@ versal_generate_notm_gen : if g_is_xilinx  generate
     cmplmult_adreg_versal : process(i_clk)
     begin
       if i_clk'event and i_clk = '1' then
-        addcommon                         <= resize(ar_d,c_versal_max_width+1) - resize(ai_d,c_versal_max_width+1);
-        addr                              <= resize(br_d,c_versal_max_width+1) - resize(bi_d,c_versal_max_width+1);
-        addi                              <= resize(br_d,c_versal_max_width+1) + resize(bi_d,c_versal_max_width+1);
+        addcommon                         <= resize(ar_d,c_versal_max_width+1) - resize(ai_d,c_versal_max_width+1); -- no change in conj mode
+        if g_conjB then
+          addi                            <= resize(br_d,c_versal_max_width+1) - resize(bi_d,c_versal_max_width+1); -- addr/addi need to be reversed in conj mode
+          addr                            <= resize(br_d,c_versal_max_width+1) + resize(bi_d,c_versal_max_width+1);
+        else
+          addr                            <= resize(br_d,c_versal_max_width+1) - resize(bi_d,c_versal_max_width+1); -- addr/addi need to be reversed in conj mode
+          addi                            <= resize(br_d,c_versal_max_width+1) + resize(bi_d,c_versal_max_width+1);
+        end if;          
       end if;     
     end process cmplmult_adreg_versal;
 
@@ -194,7 +200,7 @@ versal_generate_notm_gen : if g_is_xilinx  generate
    cmplmult_mreg_versal : process(i_clk)
     begin
       if i_clk'event and i_clk ='1' then
-        multcommon_d                      <= multcommon;
+        multcommon_d                      <= multcommon; -- multcommon is negative what it should be in conj mode
         multr_d                           <= multr;
         multi_d                           <= multi;
       end if;
@@ -204,8 +210,13 @@ versal_generate_notm_gen : if g_is_xilinx  generate
     cmplmult_oreg_versal : process(i_clk)
     begin
       if i_clk'event and i_clk = '1' then
-        pr                                <=  multcommon_d + multr_d ;
-        pi                                <=  multcommon_d + multi_d ;
+        if g_conjB then
+          pr                              <= multr_d - multcommon_d;
+          pi                              <= multi_d - multcommon_d;
+        else
+          pr                              <= multcommon_d + multr_d ;
+          pi                              <= multcommon_d + multi_d ;
+        end if;          
       end if;
     end process cmplmult_oreg_versal;
     o_data_real                           <= pr(o_data_real'length-1 downto 0);
@@ -275,8 +286,13 @@ agilex_generate_notm_gen : if g_is_xilinx=false generate
     cmplmult_outpur_reg_agilex : process (i_clk)
     begin
       if rising_edge(i_clk) then
-        out_real                          <= resize(multI1,out_real'length) - multI2;
-        out_imag                          <= resize(multQ1,out_imag'length) + multQ2;
+        if g_conjB then
+          out_real                        <= resize(multI1,out_real'length) + multI2; -- we know that bi should be -1 of what it was so that means MULTI2 is negative and MULTQ1 is negative, the other factors a no change in conj mode
+          out_imag                        <= multQ2-resize(multQ1,out_imag'length);
+        else
+          out_real                        <= resize(multI1,out_real'length) - multI2;
+          out_imag                        <= resize(multQ1,out_imag'length) + multQ2;
+        end if;
       end if;
     end process cmplmult_outpur_reg_agilex;
     o_data_real                           <= out_real(o_data_real'length-1 downto 0);

@@ -186,6 +186,7 @@ begin
         g_is_xilinx    => g_is_xilinx,
         g_inputA_width => g_twiddle_width, 
         g_inputB_width => g_data_width+1,
+        g_conjB        => false,
         g_pipe_width   => cmult_pipe_in'length
       )
       port map(
@@ -270,6 +271,7 @@ begin
         g_is_xilinx    => g_is_xilinx,
         g_inputA_width => g_twiddle_width, 
         g_inputB_width => g_data_width,
+        g_conjB        => false,
         g_pipe_width   => cmult_pipe_in'length
       )
       port map(

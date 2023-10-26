@@ -1,0 +1,1088 @@
+== Memory map summary
+(no description)
+
+|===
+|HW address | Type | Name | HDL name
+
+|0x00
+|REG
+|nci_mode
+|nci_mode
+
+|0x04
+|REG
+|offset
+|offset
+
+|0x08-0x17
+|BLOCK
+|engine_errors
+|engine_errors
+
+|0x08-0x0b
+|BLOCK
+|engine_errors.0
+|engine_errors_0
+
+|0x08
+|REG
+|engine_errors.0.engine_errorN
+|engine_errors_0_engine_errorN
+
+|0x0c-0x0f
+|BLOCK
+|engine_errors.1
+|engine_errors_1
+
+|0x0c
+|REG
+|engine_errors.1.engine_errorN
+|engine_errors_1_engine_errorN
+
+|0x10-0x13
+|BLOCK
+|engine_errors.2
+|engine_errors_2
+
+|0x10
+|REG
+|engine_errors.2.engine_errorN
+|engine_errors_2_engine_errorN
+
+|0x14-0x17
+|BLOCK
+|engine_errors.3
+|engine_errors_3
+
+|0x14
+|REG
+|engine_errors.3.engine_errorN
+|engine_errors_3_engine_errorN
+
+|0x18
+|REG
+|outbuffererrors
+|outbuffererrors
+
+|0x20-0x2f
+|SUBMAP
+|nci_data_fifo
+|nci_data_fifo
+
+|0x20
+|REG
+|nci_data_fifo.fifo_data
+|nci_data_fifo_fifo_data
+
+|0x24
+|REG
+|nci_data_fifo.fifo_flags
+|nci_data_fifo_fifo_flags
+
+|0x28
+|REG
+|nci_data_fifo.fifo_size
+|nci_data_fifo_fifo_size
+
+|0x2c
+|REG
+|nci_data_fifo.fifo_count
+|nci_data_fifo_fifo_count
+|===
+
+== Registers description
+=== nci_mode
+[horizontal]
+HDL name:: nci_mode
+address:: 0x0
+block offset:: 0x0
+access mode:: rw
+
+Mode for NCI block
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| fft_frames_per_output[15:8]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| fft_frames_per_output[7:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+4+s| function_select[3:0]
+|===
+
+function_select::
+When '1', indicates Fifo Is Full
+fft_frames_per_output::
+When '1', indicates Fifo Is Empty
+
+=== offset
+[horizontal]
+HDL name:: offset
+address:: 0x4
+block offset:: 0x4
+access mode:: rw
+
+Offset to add to dB data U24.8 format
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| offset[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| offset[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| offset[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| offset[7:0]
+|===
+=== engine_errors.0.engine_errorN
+[horizontal]
+HDL name:: engine_errors_0_engine_errorN
+address:: 0x8
+block offset:: 0x0
+access mode:: rw
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp3
+s| eng_data_fifo_underflowNp3
+s| eng_out_fifo_overflowNp3
+s| eng_data_fifo_overflowNp3
+s| eng_meta_fifo_overflowNp3
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp2
+s| eng_data_fifo_underflowNp2
+s| eng_out_fifo_overflowNp2
+s| eng_data_fifo_overflowNp2
+s| eng_meta_fifo_overflowNp2
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp1
+s| eng_data_fifo_underflowNp1
+s| eng_out_fifo_overflowNp1
+s| eng_data_fifo_overflowNp1
+s| eng_meta_fifo_overflowNp1
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp0
+s| eng_data_fifo_underflowNp0
+s| eng_out_fifo_overflowNp0
+s| eng_data_fifo_overflowNp0
+s| eng_meta_fifo_overflowNp0
+|===
+
+eng_meta_fifo_overflowNp0::
+when '1' the meta fifo has overflowed in Engine Np0
+eng_data_fifo_overflowNp0::
+when '1' the meta fifo has overflowed in Engine Np0
+eng_out_fifo_overflowNp0::
+when '1' the out fifo has overflowed in Engine Np0
+eng_data_fifo_underflowNp0::
+when '1' the data fifo has underflowed in Engine Np0
+eng_meta_fifo_underflowNp0::
+when '1' the meta fifo has underflowed in Engine Np0
+eng_meta_fifo_overflowNp1::
+when '1' the meta fifo has overflowed in Engine Np1
+eng_data_fifo_overflowNp1::
+when '1' the meta fifo has overflowed in Engine Np1
+eng_out_fifo_overflowNp1::
+when '1' the out fifo has overflowed in Engine Np1
+eng_data_fifo_underflowNp1::
+when '1' the data fifo has underflowed in Engine Np1
+eng_meta_fifo_underflowNp1::
+when '1' the meta fifo has underflowed in Engine Np1
+eng_meta_fifo_overflowNp2::
+when '1' the meta fifo has overflowed in Engine Np2
+eng_data_fifo_overflowNp2::
+when '1' the meta fifo has overflowed in Engine Np2
+eng_out_fifo_overflowNp2::
+when '1' the out fifo has overflowed in Engine Np2
+eng_data_fifo_underflowNp2::
+when '1' the data fifo has underflowed in Engine Np2
+eng_meta_fifo_underflowNp2::
+when '1' the meta fifo has underflowed in Engine Np2
+eng_meta_fifo_overflowNp3::
+when '1' the meta fifo has overflowed in Engine Np3
+eng_data_fifo_overflowNp3::
+when '1' the meta fifo has overflowed in Engine Np3
+eng_out_fifo_overflowNp3::
+when '1' the out fifo has overflowed in Engine Np3
+eng_data_fifo_underflowNp3::
+when '1' the data fifo has underflowed in Engine Np3
+eng_meta_fifo_underflowNp3::
+when '1' the meta fifo has underflowed in Engine Np3
+
+=== engine_errors.1.engine_errorN
+[horizontal]
+HDL name:: engine_errors_1_engine_errorN
+address:: 0xc
+block offset:: 0x0
+access mode:: rw
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp3
+s| eng_data_fifo_underflowNp3
+s| eng_out_fifo_overflowNp3
+s| eng_data_fifo_overflowNp3
+s| eng_meta_fifo_overflowNp3
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp2
+s| eng_data_fifo_underflowNp2
+s| eng_out_fifo_overflowNp2
+s| eng_data_fifo_overflowNp2
+s| eng_meta_fifo_overflowNp2
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp1
+s| eng_data_fifo_underflowNp1
+s| eng_out_fifo_overflowNp1
+s| eng_data_fifo_overflowNp1
+s| eng_meta_fifo_overflowNp1
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp0
+s| eng_data_fifo_underflowNp0
+s| eng_out_fifo_overflowNp0
+s| eng_data_fifo_overflowNp0
+s| eng_meta_fifo_overflowNp0
+|===
+
+eng_meta_fifo_overflowNp0::
+when '1' the meta fifo has overflowed in Engine Np0
+eng_data_fifo_overflowNp0::
+when '1' the meta fifo has overflowed in Engine Np0
+eng_out_fifo_overflowNp0::
+when '1' the out fifo has overflowed in Engine Np0
+eng_data_fifo_underflowNp0::
+when '1' the data fifo has underflowed in Engine Np0
+eng_meta_fifo_underflowNp0::
+when '1' the meta fifo has underflowed in Engine Np0
+eng_meta_fifo_overflowNp1::
+when '1' the meta fifo has overflowed in Engine Np1
+eng_data_fifo_overflowNp1::
+when '1' the meta fifo has overflowed in Engine Np1
+eng_out_fifo_overflowNp1::
+when '1' the out fifo has overflowed in Engine Np1
+eng_data_fifo_underflowNp1::
+when '1' the data fifo has underflowed in Engine Np1
+eng_meta_fifo_underflowNp1::
+when '1' the meta fifo has underflowed in Engine Np1
+eng_meta_fifo_overflowNp2::
+when '1' the meta fifo has overflowed in Engine Np2
+eng_data_fifo_overflowNp2::
+when '1' the meta fifo has overflowed in Engine Np2
+eng_out_fifo_overflowNp2::
+when '1' the out fifo has overflowed in Engine Np2
+eng_data_fifo_underflowNp2::
+when '1' the data fifo has underflowed in Engine Np2
+eng_meta_fifo_underflowNp2::
+when '1' the meta fifo has underflowed in Engine Np2
+eng_meta_fifo_overflowNp3::
+when '1' the meta fifo has overflowed in Engine Np3
+eng_data_fifo_overflowNp3::
+when '1' the meta fifo has overflowed in Engine Np3
+eng_out_fifo_overflowNp3::
+when '1' the out fifo has overflowed in Engine Np3
+eng_data_fifo_underflowNp3::
+when '1' the data fifo has underflowed in Engine Np3
+eng_meta_fifo_underflowNp3::
+when '1' the meta fifo has underflowed in Engine Np3
+
+=== engine_errors.2.engine_errorN
+[horizontal]
+HDL name:: engine_errors_2_engine_errorN
+address:: 0x10
+block offset:: 0x0
+access mode:: rw
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp3
+s| eng_data_fifo_underflowNp3
+s| eng_out_fifo_overflowNp3
+s| eng_data_fifo_overflowNp3
+s| eng_meta_fifo_overflowNp3
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp2
+s| eng_data_fifo_underflowNp2
+s| eng_out_fifo_overflowNp2
+s| eng_data_fifo_overflowNp2
+s| eng_meta_fifo_overflowNp2
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp1
+s| eng_data_fifo_underflowNp1
+s| eng_out_fifo_overflowNp1
+s| eng_data_fifo_overflowNp1
+s| eng_meta_fifo_overflowNp1
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp0
+s| eng_data_fifo_underflowNp0
+s| eng_out_fifo_overflowNp0
+s| eng_data_fifo_overflowNp0
+s| eng_meta_fifo_overflowNp0
+|===
+
+eng_meta_fifo_overflowNp0::
+when '1' the meta fifo has overflowed in Engine Np0
+eng_data_fifo_overflowNp0::
+when '1' the meta fifo has overflowed in Engine Np0
+eng_out_fifo_overflowNp0::
+when '1' the out fifo has overflowed in Engine Np0
+eng_data_fifo_underflowNp0::
+when '1' the data fifo has underflowed in Engine Np0
+eng_meta_fifo_underflowNp0::
+when '1' the meta fifo has underflowed in Engine Np0
+eng_meta_fifo_overflowNp1::
+when '1' the meta fifo has overflowed in Engine Np1
+eng_data_fifo_overflowNp1::
+when '1' the meta fifo has overflowed in Engine Np1
+eng_out_fifo_overflowNp1::
+when '1' the out fifo has overflowed in Engine Np1
+eng_data_fifo_underflowNp1::
+when '1' the data fifo has underflowed in Engine Np1
+eng_meta_fifo_underflowNp1::
+when '1' the meta fifo has underflowed in Engine Np1
+eng_meta_fifo_overflowNp2::
+when '1' the meta fifo has overflowed in Engine Np2
+eng_data_fifo_overflowNp2::
+when '1' the meta fifo has overflowed in Engine Np2
+eng_out_fifo_overflowNp2::
+when '1' the out fifo has overflowed in Engine Np2
+eng_data_fifo_underflowNp2::
+when '1' the data fifo has underflowed in Engine Np2
+eng_meta_fifo_underflowNp2::
+when '1' the meta fifo has underflowed in Engine Np2
+eng_meta_fifo_overflowNp3::
+when '1' the meta fifo has overflowed in Engine Np3
+eng_data_fifo_overflowNp3::
+when '1' the meta fifo has overflowed in Engine Np3
+eng_out_fifo_overflowNp3::
+when '1' the out fifo has overflowed in Engine Np3
+eng_data_fifo_underflowNp3::
+when '1' the data fifo has underflowed in Engine Np3
+eng_meta_fifo_underflowNp3::
+when '1' the meta fifo has underflowed in Engine Np3
+
+=== engine_errors.3.engine_errorN
+[horizontal]
+HDL name:: engine_errors_3_engine_errorN
+address:: 0x14
+block offset:: 0x0
+access mode:: rw
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp3
+s| eng_data_fifo_underflowNp3
+s| eng_out_fifo_overflowNp3
+s| eng_data_fifo_overflowNp3
+s| eng_meta_fifo_overflowNp3
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp2
+s| eng_data_fifo_underflowNp2
+s| eng_out_fifo_overflowNp2
+s| eng_data_fifo_overflowNp2
+s| eng_meta_fifo_overflowNp2
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp1
+s| eng_data_fifo_underflowNp1
+s| eng_out_fifo_overflowNp1
+s| eng_data_fifo_overflowNp1
+s| eng_meta_fifo_overflowNp1
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+s| eng_meta_fifo_underflowNp0
+s| eng_data_fifo_underflowNp0
+s| eng_out_fifo_overflowNp0
+s| eng_data_fifo_overflowNp0
+s| eng_meta_fifo_overflowNp0
+|===
+
+eng_meta_fifo_overflowNp0::
+when '1' the meta fifo has overflowed in Engine Np0
+eng_data_fifo_overflowNp0::
+when '1' the meta fifo has overflowed in Engine Np0
+eng_out_fifo_overflowNp0::
+when '1' the out fifo has overflowed in Engine Np0
+eng_data_fifo_underflowNp0::
+when '1' the data fifo has underflowed in Engine Np0
+eng_meta_fifo_underflowNp0::
+when '1' the meta fifo has underflowed in Engine Np0
+eng_meta_fifo_overflowNp1::
+when '1' the meta fifo has overflowed in Engine Np1
+eng_data_fifo_overflowNp1::
+when '1' the meta fifo has overflowed in Engine Np1
+eng_out_fifo_overflowNp1::
+when '1' the out fifo has overflowed in Engine Np1
+eng_data_fifo_underflowNp1::
+when '1' the data fifo has underflowed in Engine Np1
+eng_meta_fifo_underflowNp1::
+when '1' the meta fifo has underflowed in Engine Np1
+eng_meta_fifo_overflowNp2::
+when '1' the meta fifo has overflowed in Engine Np2
+eng_data_fifo_overflowNp2::
+when '1' the meta fifo has overflowed in Engine Np2
+eng_out_fifo_overflowNp2::
+when '1' the out fifo has overflowed in Engine Np2
+eng_data_fifo_underflowNp2::
+when '1' the data fifo has underflowed in Engine Np2
+eng_meta_fifo_underflowNp2::
+when '1' the meta fifo has underflowed in Engine Np2
+eng_meta_fifo_overflowNp3::
+when '1' the meta fifo has overflowed in Engine Np3
+eng_data_fifo_overflowNp3::
+when '1' the meta fifo has overflowed in Engine Np3
+eng_out_fifo_overflowNp3::
+when '1' the out fifo has overflowed in Engine Np3
+eng_data_fifo_underflowNp3::
+when '1' the data fifo has underflowed in Engine Np3
+eng_meta_fifo_underflowNp3::
+when '1' the meta fifo has underflowed in Engine Np3
+
+=== outbuffererrors
+[horizontal]
+HDL name:: outbuffererrors
+address:: 0x18
+block offset:: 0x18
+access mode:: rw
+
+Error Register for the output buffers
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+s| out_fifo_overflow_swout
+s| data_fifo_underflow_swout
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| data_fifo_overflow_swout
+s| meta_fifo_underflow_swout
+s| meta_fifo_overflow_swout
+s| out_fifo_overflow_axisout
+s| data_fifo_underflow_axisout
+s| data_fifo_overflow_axisout
+s| meta_fifo_underflow_axisout
+s| meta_fifo_overflow_axisout
+|===
+
+meta_fifo_overflow_axisout::
+when '1' the meta fifo has overflown
+meta_fifo_underflow_axisout::
+when '1' the meta fifo has underflown
+data_fifo_overflow_axisout::
+when '1' the data fifo has overflown
+data_fifo_underflow_axisout::
+when '1' the data fifo has underflown
+out_fifo_overflow_axisout::
+when '1' the out fifo has overflown
+meta_fifo_overflow_swout::
+when '1' the meta fifo has overflown
+meta_fifo_underflow_swout::
+when '1' the meta fifo has underflown
+data_fifo_overflow_swout::
+when '1' the data fifo has overflown
+data_fifo_underflow_swout::
+when '1' the data fifo  has underflown
+out_fifo_overflow_swout::
+when '1' the out fifo  has overflown
+
+=== nci_data_fifo.fifo_data
+[horizontal]
+HDL name:: nci_data_fifo_fifo_data
+address:: 0x20
+block offset:: 0x0
+access mode:: ro
+
+Reading This register pops one data word off the fifo
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| fifo_data[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| fifo_data[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| fifo_data[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| fifo_data[7:0]
+|===
+=== nci_data_fifo.fifo_flags
+[horizontal]
+HDL name:: nci_data_fifo_fifo_flags
+address:: 0x24
+block offset:: 0x4
+access mode:: rw
+
+Contains flags from Register
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+s| fifo_reset
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+s| fifo_underflow
+s| fifo_overflow
+s| fifo_empty
+s| fifo_full
+|===
+
+fifo_full::
+When '1', indicates Fifo Is Full
+fifo_empty::
+When '1', indicates Fifo Is Empty
+fifo_overflow::
+When '1', indicates FIFO has overflown, must be reset to restore normal operation
+fifo_underflow::
+When '1', indicates FIFO has underflown, must be reset to restore normal operation
+fifo_reset::
+When Written as a '1', will reset the fifo.
+
+=== nci_data_fifo.fifo_size
+[horizontal]
+HDL name:: nci_data_fifo_fifo_size
+address:: 0x28
+block offset:: 0x8
+access mode:: ro
+
+Informs software of the total depth of the fifo in 32-bit words
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| fifo_size[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| fifo_size[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| fifo_size[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| fifo_size[7:0]
+|===
+=== nci_data_fifo.fifo_count
+[horizontal]
+HDL name:: nci_data_fifo_fifo_count
+address:: 0x2c
+block offset:: 0xc
+access mode:: ro
+
+Contains the number of 32-bit words currently available
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| fifo_count[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| fifo_count[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| fifo_count[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| fifo_count[7:0]
+|===

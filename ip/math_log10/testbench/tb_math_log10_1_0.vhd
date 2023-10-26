@@ -148,7 +148,9 @@ uut_axis : entity siriushdl.math_log10_axis_1_0
     g_use_tid             => false,
     g_use_tuser           => true,
     g_use_tdest           => false,
+    g_use_axi_buffer      => true,
     g_tstart_exists       => false,
+    g_validate_tvalid     => true,
     g_out_fractional_bits => g_out_fractional_bits,
     g_residual_bits       => g_residual_bits,
     g_output_multiply     => g_output_multiply

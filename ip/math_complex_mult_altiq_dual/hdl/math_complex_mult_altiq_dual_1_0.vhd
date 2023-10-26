@@ -255,6 +255,7 @@ cmult_xilinx : entity siriushdl.math_complex_mult_1_0
     g_is_xilinx    => g_is_xilinx,
     g_inputA_width => g_inputA_width,
     g_inputB_width => g_inputB_width,
+    g_conjB        => false,
     g_pipe_width   => versal_pipe_in'length
   )
   port map(

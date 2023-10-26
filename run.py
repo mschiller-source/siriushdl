@@ -43,6 +43,8 @@ shdl.add_source_files("./ip/math_mult/testbench/*.vhd",allow_empty=True);
 # Complex mult
 shdl.add_source_files("./ip/math_complex_mult/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/math_complex_mult/testbench/*.vhd",allow_empty=True);
+from ip.math_complex_mult.testbench import tb_math_complex_mult_1_0_setup
+tb_math_complex_mult_1_0_setup(shdl)
 
 # Log10 mult
 shdl.add_source_files("./ip/math_log10/hdl/*.vhd",allow_empty=True);

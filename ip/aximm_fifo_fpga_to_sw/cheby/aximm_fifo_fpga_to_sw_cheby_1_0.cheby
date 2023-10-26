@@ -2,7 +2,6 @@ memory-map:
   bus: axi4-lite-32
   name: aximm_fifo_fpga_to_sw
   x-hdl:
-    busgroup: True
     name-suffix: _cheby_1_0
   children:
   - reg:
@@ -61,4 +60,3 @@ memory-map:
       width: 32
       access: ro
       type: unsigned
-

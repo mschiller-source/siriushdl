@@ -19,6 +19,7 @@ use SiriusHDL.pkg_sirius_def.all;
 entity tb_math_complex_mult_1_0 is
   generic ( 
     g_number_random_checks : integer := 1000;
+    g_conjB                : boolean := false;
     runner_cfg : string);
 end entity tb_math_complex_mult_1_0;
 
@@ -69,11 +70,17 @@ begin
     ai              := pop(queue);
     bi              := pop(queue);
     aq              := pop(queue);
+
     bq              := pop(queue);
     pipe_test       := pop(queue);
     -- Implement a cmult without any fanciness like pipeline delays...
-    cmult_testI     := resize(ai*bi,cmult_testI'length) - resize(aq*bq,cmult_testI'length);
-    cmult_testQ     := resize(ai*bq,cmult_testI'length) + resize(aq*bi,cmult_testI'length);
+    if g_conjB then
+      cmult_testI   := resize(ai*bi,cmult_testI'length) + resize(aq*bq,cmult_testI'length);
+      cmult_testQ   := resize(aq*bi,cmult_testI'length) - resize(ai*bq,cmult_testI'length);
+    else
+      cmult_testI   := resize(ai*bi,cmult_testI'length) - resize(aq*bq,cmult_testI'length);
+      cmult_testQ   := resize(ai*bq,cmult_testI'length) + resize(aq*bi,cmult_testI'length);
+    end if;
     check(cmult_testI = dataI,ident & ": I data incorrect.  Expected 0x" & to_hstring(cmult_testI) & " Received 0x" & to_hstring(dataI));
     check(cmult_testQ = dataQ,ident & ": Q data incorrect.  Expected 0x" & to_hstring(cmult_testQ) & " Received 0x" & to_hstring(dataQ));
     check(pipe_test = data_pipe,ident & ": pipe data incorrect.  Expected 0x" & to_hstring(pipe_test) & " Received 0x" & to_hstring(data_pipe));
@@ -100,6 +107,7 @@ begin
       g_is_xilinx    => true,
       g_inputA_width => 18, -- we only test size 18/17
       g_inputB_width => 17,
+      g_conjB        => g_conjB,
       g_pipe_width   => pipe_test'length
     )
     port map(
@@ -121,6 +129,7 @@ begin
       g_is_xilinx    => false,
       g_inputA_width => 18, -- we only test size 18/17
       g_inputB_width => 17,
+      g_conjB        => g_conjB,
       g_pipe_width   => pipe_test'length
     )
     port map(
