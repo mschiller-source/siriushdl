@@ -1,5 +1,11 @@
+import os
+import sys
 from vunit import VUnit
-
+#dir_path = os.path.dirname(os.path.realpath(__file__))
+#print(dir_path)
+#path_to_siriushdl_ip = os.path.join(dir_path,"../sirius_python/")
+#sys.path.append(path_to_siriushdl_ip)
+import sirius_python as sp
 
 # Create VUnit instance by parsing command line arguments
 vu = VUnit.from_argv()
@@ -21,8 +27,7 @@ shdl.add_source_files("./ip/cc_bus_ack_sync/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/cc_bus_ack_sync/testbench/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/dual_port_memory/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/dual_port_memory/testbench/*.vhd",allow_empty=True);
-from ip.dual_port_memory.testbench import tb_dual_port_memory_1_0_setup
-tb_dual_port_memory_1_0_setup(shdl)
+sp.tb_dual_port_memory_1_0_setup(shdl)
 shdl.add_source_files("./ip/fifo_sync/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/fifo_sync/testbench/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/fifo_async/hdl/*.vhd",allow_empty=True);
@@ -33,8 +38,7 @@ shdl.add_source_files("./ip/math_round_sat/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/math_round_sat/testbench/*.vhd",allow_empty=True);
 #import_module("./ip/math_round_sat/testbench/tb_math_round_sat_1_0_setup.py")
 #math_round_sat.setup(shdl)
-from ip.math_round_sat.testbench import tb_math_round_sat_1_0_setup
-tb_math_round_sat_1_0_setup(shdl)
+sp.tb_math_round_sat_1_0_setup(shdl)
 
 # Mult
 shdl.add_source_files("./ip/math_mult/hdl/*.vhd",allow_empty=True);
@@ -43,8 +47,7 @@ shdl.add_source_files("./ip/math_mult/testbench/*.vhd",allow_empty=True);
 # Complex mult
 shdl.add_source_files("./ip/math_complex_mult/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/math_complex_mult/testbench/*.vhd",allow_empty=True);
-from ip.math_complex_mult.testbench import tb_math_complex_mult_1_0_setup
-tb_math_complex_mult_1_0_setup(shdl)
+sp.tb_math_complex_mult_1_0_setup(shdl)
 
 # Log10 mult
 shdl.add_source_files("./ip/math_log10/hdl/*.vhd",allow_empty=True);
@@ -66,21 +69,18 @@ shdl.add_source_files("./ip/axis_start_packet_generator/testbench/*.vhd",allow_e
 # axi Buffer
 shdl.add_source_files("./ip/axis_buffer/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/axis_buffer/testbench/*.vhd",allow_empty=True);
-from ip.axis_buffer.testbench import tb_axis_buffer_1_0_setup
-tb_axis_buffer_1_0_setup(shdl,vu)
+sp.tb_axis_buffer_1_0_setup(shdl,vu)
 
 # AXI width adapter
 shdl.add_source_files("./ip/axis_width_adapter/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/axis_width_adapter/testbench/*.vhd",allow_empty=True);
-from ip.axis_width_adapter.testbench import tb_axis_width_adapter_1_0_setup
-tb_axis_width_adapter_1_0_setup(shdl,vu)
+sp.tb_axis_width_adapter_1_0_setup(shdl,vu)
 
 
 # Compile the AXIMM Fifo FPGA to SW block
 shdl.add_source_files("./ip/aximm_fifo_fpga_to_sw/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/aximm_fifo_fpga_to_sw/testbench/*.vhd",allow_empty=True);
-from ip.aximm_fifo_fpga_to_sw.testbench import tb_aximm_fifo_fpga_to_sw_1_0_setup
-tb_aximm_fifo_fpga_to_sw_1_0_setup(shdl)
+sp.tb_aximm_fifo_fpga_to_sw_1_0_setup(shdl)
 
 # Run vunit function
 shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])

@@ -297,10 +297,13 @@ begin
       when 2 => -- implement maximum;
         if use_ram_data_d4='1' then
           logic_to_buffer_axis.tdata <= (others => '0');
-          logic_to_buffer_axis.tdata(data_from_mult_unsigned'length-1 downto 0) <= std_logic_vector(maximum(data_from_mult_unsigned+ram_read_data(data_from_mult_unsigned'length-1 downto 0)));
+          logic_to_buffer_axis.tdata(data_from_mult_unsigned'length-1 downto 0) <= std_logic_vector(maximum(data_from_mult_unsigned,unsigned(ram_read_data(data_from_mult_unsigned'length-1 downto 0))));
         else
           logic_to_buffer_axis.tdata<= std_logic_vector(resize(data_from_mult_unsigned,g_accum_width));
         end if;
+      when others =>
+        report "UNexpected function" severity failure;
+        null;
     end case;
 
     -- phase 5... Pipeline stuff so Quartus can do it's timing magic.

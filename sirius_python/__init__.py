@@ -1,0 +1,8 @@
+import os
+import sys
+from sirius_python.tb_dual_port_memory_1_0 import tb_dual_port_memory_1_0_setup
+from sirius_python.tb_math_round_sat_1_0 import tb_math_round_sat_1_0_setup
+from sirius_python.tb_math_complex_mult_1_0 import tb_math_complex_mult_1_0_setup
+from sirius_python.tb_axis_buffer_1_0 import tb_axis_buffer_1_0_setup
+from sirius_python.tb_axis_width_adapter_1_0 import tb_axis_width_adapter_1_0_setup
+from sirius_python.tb_aximm_fifo_fpga_to_sw_1_0 import tb_aximm_fifo_fpga_to_sw_1_0_setup
