@@ -14,6 +14,18 @@ memory-map:
         port: reg
       children:
         - field:
+            name: axis_enable
+            description: When '1', data will be sent to AXIS output
+            range: 15
+            x-hdl:
+              type: reg
+        - field:
+            name: aximm_enable
+            description: When '1', data will be sent to AXIS output
+            range: 14
+            x-hdl:
+              type: reg         
+        - field:
             name: function_select
             description: When '1', indicates Fifo Is Full
             range: 3-0

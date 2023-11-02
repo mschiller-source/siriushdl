@@ -224,6 +224,9 @@ begin
 -- First Let's make sure we have a start bit.
 tstart_create_gen : if g_tstart_exists=false generate
   start_gen_inst : entity siriushdl.axis_start_packet_generator_1_0
+    generic map(
+      g_mask_until_tlast  => false
+    )
     port map(
       i_axis_clk          => i_axis_wclk,
       i_axis_reset        => i_axis_wreset,

@@ -31,12 +31,11 @@ use siriushdl.dsp_nci_spec_analyzer_cheby_1_0_consts_pkg.all;
 entity dsp_nci_spec_analyzer_1_0 is
   generic (
     g_is_xilinx                 : boolean := false;
-    g_wb_factor                 : integer := 16;
-    
+    g_wb_factor                 : integer range 1 to 65536 := 16;
     g_accum_width               : integer := 52;  
-    g_max_cells                 : integer := 8192;
-    g_use_external_tvalidate    : boolean := true;
-    g_engine_buffer_depth       : integer := 1024;
+    g_max_cells                 : integer := 8192;  -- typically set to the FFTsize.
+    g_engine_buffer_depth       : integer := 1024;  -- typically set to 2*FFTSize/g_wb_factor
+
     g_use_tid                   : boolean := false;
     g_use_tuser                 : boolean := false;
     g_use_tdest                 : boolean := false
@@ -49,7 +48,7 @@ entity dsp_nci_spec_analyzer_1_0 is
     i_datain_axis               : in t_axi_s_c_to_w;    -- Tstart must exist!  Tdata Input width is assumed to be even, and that I is Upper half and Q is Lower half.  Eg Typical is I=31:16 and Q=15:00.
     o_datain_tready             : out t_axi_s_w_to_c;   
     
-    o_speca_out                 : out t_axi_s_c_to_w(tdata(31 downto 0),tstrb(3 downto 0),tkeep(3 downto 0),tid(i_datain_axis.tid'length-1 downto 0),tuser(i_datain_axis.tuser'length-1 downto 0),tdest(i_datain_axis.tdest'length-1 downto 0));
+    o_speca_out                 : out t_axi_s_c_to_w;
     i_speca_tready              : in t_axi_s_w_to_c;
 
 
@@ -107,7 +106,9 @@ signal sw_out_tready                      : t_axi_s_w_to_c;
 
 signal axis_buff_error                    : std_logic_vector(9 downto 0);
 signal log10_offset_axis                  : t_axi_s_c_to_w(tdata(c_log10_data_out_width-1 downto 0),tstrb(c_log10_tstrb_tkeep_length-1 downto 0),tkeep(c_log10_tstrb_tkeep_length-1 downto 0),tid(i_datain_axis.tid'length-1 downto 0),tuser(i_datain_axis.tuser'length-1 downto 0),tdest(i_datain_axis.tdest'length-1 downto 0));
-signal offset                             : unsigned(31 downto 0);
+signal log10_offset_axismm                : t_axi_s_c_to_w(tdata(c_log10_data_out_width-1 downto 0),tstrb(c_log10_tstrb_tkeep_length-1 downto 0),tkeep(c_log10_tstrb_tkeep_length-1 downto 0),tid(i_datain_axis.tid'length-1 downto 0),tuser(i_datain_axis.tuser'length-1 downto 0),tdest(i_datain_axis.tdest'length-1 downto 0));
+
+signal offset                             : signed(31 downto 0);
 
 signal swdata_axis                        : t_axi_s_c_to_w(tdata(c_log10_data_out_width-1 downto 0),tstrb(c_log10_tstrb_tkeep_length-1 downto 0),tkeep(c_log10_tstrb_tkeep_length-1 downto 0),tid(i_datain_axis.tid'length-1 downto 0),tuser(i_datain_axis.tuser'length-1 downto 0),tdest(i_datain_axis.tdest'length-1 downto 0));
 signal swdata_axis_tready                 : t_axi_s_w_to_c;
@@ -123,11 +124,16 @@ signal offset_axi_clk                     : std_logic_vector(31 downto 0);
 signal offset_update_axi_clk              : std_logic;
 signal engine_errors_axi_clk              : std_logic_vector(127 downto 0);
 signal outbuffererrors_axi_clk            : std_logic_vector(31 downto 0) := (others => '0');
-
+signal aximm_enable                       : std_logic;
+signal axis_enable                        : std_logic;
+signal speca_out                          : t_axi_s_c_to_w(tdata(31 downto 0),tstrb(3 downto 0),tkeep(3 downto 0),tid(i_datain_axis.tid'length-1 downto 0),tuser(i_datain_axis.tuser'length-1 downto 0),tdest(i_datain_axis.tdest'length-1 downto 0));
 begin
 assert (c_log10_act_width+2) < c_log10_data_out_width report " Not enough room left in output data to implement log10 adjust" severity failure;
 
 start_insert_inst : entity siriushdl.axis_start_packet_generator_1_0
+  generic map(
+    g_mask_until_tlast => false 
+  )
   port map(
     i_axis_clk   => i_clk,
     i_axis_reset => nci_reset,
@@ -162,8 +168,8 @@ begin
     generic map(
       g_is_xilinx              => g_is_xilinx,
       g_accum_width            => g_accum_width,
-      g_max_cells              => g_max_cells,
-      g_use_external_tvalidate => g_use_external_tvalidate,
+      g_max_cells              => g_max_cells/g_wb_factor,
+      g_use_external_tvalidate => True,
       g_out_buffer_depth       => g_engine_buffer_depth,
       g_use_tid                => g_use_tid,
       g_use_tuser              => g_use_tuser,
@@ -207,6 +213,7 @@ begin
     axis_to_log10.tlast                   <= '0';
     if tready_to_engine(cur_channel).tready='1' and nci_engine_out_axisArr(cur_channel).tvalid='1' then
       -- we are getting data from cur_channel
+      axis_to_log10.tvalid                <= '1';
       tready_to_engine(cur_channel).tready<= '0'; -- remove the enable from cur channel as we just got data from there
       axis_to_log10.tdata                 <= nci_engine_out_axisArr(cur_channel).tdata;
       if cur_channel=0 then
@@ -269,7 +276,11 @@ offset_addr_proc : process(i_clk)
 begin
   if rising_edge(i_clk) then
     log10_offset_axis       <= log10_axis_out;
-    log10_offset_axis.tdata <= std_logic_vector(unsigned(log10_axis_out.tdata) + unsigned(offset(c_log10_act_width downto 0))); -- only use the relevant bits + 1
+    log10_offset_axismm     <= log10_axis_out;
+    log10_offset_axis.tvalid <= log10_axis_out.tvalid and axis_enable;
+    log10_offset_axismm.tvalid <= log10_axis_out.tvalid and aximm_enable;
+    log10_offset_axis.tdata <= std_logic_vector(signed(log10_axis_out.tdata) + offset(31 downto 0)); -- only use the relevant bits + 1
+    log10_offset_axismm.tdata <= std_logic_vector(signed(log10_axis_out.tdata) + offset(31 downto 0));
   end if;
 end process offset_addr_proc;
 
@@ -278,9 +289,9 @@ end process offset_addr_proc;
 axis_out_buffer : entity siriushdl.axis_buffer_1_0
   generic map(
     g_data_buffsize           => g_max_cells,
-    g_meta_buffsize           => 4,
+    g_meta_buffsize           => 16,
     g_data_almost_full_thresh => 10,
-    g_meta_almost_full_thresh => 2,
+    g_meta_almost_full_thresh => 8,
     g_axi_mode_input          => false,
     g_tstart_exists           => true,
     g_packet_mode             => false,
@@ -300,20 +311,20 @@ axis_out_buffer : entity siriushdl.axis_buffer_1_0
     o_data_fifo_ovf           => axis_buff_error(1),
     i_axis_cclk               => i_clk,
     i_axis_creset             => nci_reset,
-    o_c00_axis                => o_speca_out,
+    o_c00_axis                => speca_out,
     i_c00_axis                => i_speca_tready,
     o_out_fifo_ovf            => axis_buff_error(2),
     o_data_fifo_uf            => axis_buff_error(3),
     o_meta_fifo_uf            => axis_buff_error(4),
     i_read_packet             => '1'
   );
-
+o_speca_out <= speca_out;
 sw_out_buffer : entity siriushdl.axis_buffer_1_0  -- this buffer is only to convert back to real axi..  The AXI SW buffer is expected to be the primary buffer
   generic map(
     g_data_buffsize           => 32,
-    g_meta_buffsize           => 4,
+    g_meta_buffsize           => 16,
     g_data_almost_full_thresh => 10,
-    g_meta_almost_full_thresh => 2,
+    g_meta_almost_full_thresh => 8,
     g_axi_mode_input          => false,
     g_tstart_exists           => true,
     g_packet_mode             => false,
@@ -327,7 +338,7 @@ sw_out_buffer : entity siriushdl.axis_buffer_1_0  -- this buffer is only to conv
   port map(
     i_axis_wclk               => i_clk,
     i_axis_wreset             => nci_reset,
-    i_w00_axis                => log10_offset_axis,
+    i_w00_axis                => log10_offset_axismm,
     o_w00_axis                => sw_out_tready,
     o_meta_fifo_ovf           => axis_buff_error(5),
     o_data_fifo_ovf           => axis_buff_error(6),
@@ -363,7 +374,7 @@ sw_buffer_inst : entity siriushdl.aximm_fifo_fpga_to_sw_1_0
 buf_aximm_c_to_w.awaddr(1 downto 0)   <= (others => '0');
 buf_aximm_c_to_w.awaddr(31 downto 4)  <= (others => '0');
 buf_aximm_c_to_w.araddr(1 downto 0)   <= (others => '0');
-buf_aximm_c_to_w.araddr(31 downto 3)  <= (others => '0');
+buf_aximm_c_to_w.araddr(31 downto 4)  <= (others => '0');
 
 aximm_interface_inst : entity siriushdl.dsp_nci_spec_analyzer_cheby_1_0
   port map(
@@ -418,6 +429,7 @@ aximm_interface_inst : entity siriushdl.dsp_nci_spec_analyzer_cheby_1_0
     nci_data_fifo_rresp_i            => buf_aximm_w_to_c.rresp
   );
 
+
 cc_offset_inst : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
@@ -431,7 +443,7 @@ cc_offset_inst : entity siriushdl.cc_bus_ack_sync_1_0
     o_data_ready_clkA         => open,
     i_clkB                    => i_clk,
     i_reset_clkB              => nci_reset,
-    unsigned(o_data)          => offset,
+    signed(o_data)            => offset,
     o_data_valid              => open
   );
 
@@ -453,7 +465,8 @@ cc_ncifunction_inst : entity siriushdl.cc_bus_ack_sync_1_0
   );
   function_select     <= unsigned(nci_mode_fpga_clk(3+c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_FUNCTION_SELECT_OFFSET downto c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_FUNCTION_SELECT_OFFSET));
   frames_per_output   <= unsigned(nci_mode_fpga_clk(15+c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_FFT_FRAMES_PER_OUTPUT_OFFSET downto c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_FFT_FRAMES_PER_OUTPUT_OFFSET));
-
+  aximm_enable        <= nci_mode_fpga_clk(c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_AXIMM_ENABLE_OFFSET);
+  axis_enable         <= nci_mode_fpga_clk(c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_AXIS_ENABLE_OFFSET);
 axis_buffer_error_cc_gen : for idx in 0 to axis_buff_error'length-1 generate
   buffer_error_cc : entity siriushdl.cc_pulse_sync_1_0
     port map(

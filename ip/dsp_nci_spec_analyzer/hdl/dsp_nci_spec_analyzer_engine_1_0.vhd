@@ -172,7 +172,7 @@ begin
         ram_rd_address                <= ram_rd_address + 1;
       end if;
       if ram_rd_address=g_max_cells-1 then
-        if i_worker_axis.tlast='0' then
+        if i_worker_axis.tlast='0' and i_worker_axis.tstart='0' then
           o_packet_too_long_error     <= '1';
         end if;
       end if;

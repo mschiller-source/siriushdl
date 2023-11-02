@@ -63,7 +63,10 @@ architecture tb_axis_start_packet_generator_1_0_arch of tb_axis_start_packet_gen
 begin
 
   UUT: entity siriushdl.axis_start_packet_generator_1_0
-
+    Generic map
+    (
+      g_mask_until_tlast => false
+    )
     Port map
     (
       i_axis_clk   => ACLK,

@@ -83,7 +83,7 @@ signal dout                         : ufixed(f_log2_ceil(i_worker_axis.tdata'len
 signal buff_out_axis                : t_axi_s_c_to_w(tdata(c_data_out_width-1 downto 0),tstrb(c_out_tstrb_tkeep_length-1 downto 0),tkeep(c_out_tstrb_tkeep_length-1 downto 0),tid(i_worker_axis.tid'length-1 downto 0),tuser(i_worker_axis.tuser'length-1 downto 0),tdest(i_worker_axis.tdest'length-1 downto 0));
 
 constant c_controller_out_width     : integer := o_controller_axis.tdata'length;
-
+constant c_final_out_tstrb_tkeep_len: integer := integer(ceil(real(c_controller_out_width)/8.0));
 begin
 o_worker_axis.tready        <= buffer_axis_to_logic.tready;
 input_valid                 <= i_worker_axis.tvalid and buffer_axis_to_logic.tready when g_validate_tvalid else i_worker_axis.tvalid;
@@ -171,8 +171,8 @@ o_controller_axis.tdata     <= std_logic_vector(resize(unsigned(buff_out_axis.td
 o_controller_axis.tvalid    <= buff_out_axis.tvalid;
 o_controller_axis.tstart    <= buff_out_axis.tstart;
 o_controller_axis.tlast     <= buff_out_axis.tlast;
-o_controller_axis.tkeep     <= std_logic_vector(to_signed(-1,c_out_tstrb_tkeep_length));
-o_controller_axis.tstrb     <= std_logic_vector(to_signed(-1,c_out_tstrb_tkeep_length));
+o_controller_axis.tkeep     <= std_logic_vector(to_signed(-1,c_final_out_tstrb_tkeep_len));
+o_controller_axis.tstrb     <= std_logic_vector(to_signed(-1,c_final_out_tstrb_tkeep_len));
 o_controller_axis.tid       <= buff_out_axis.tid;
 o_controller_axis.tdest     <= buff_out_axis.tdest;
 o_controller_axis.tuser     <= buff_out_axis.tuser;

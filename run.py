@@ -1,10 +1,10 @@
 import os
 import sys
 from vunit import VUnit
-#dir_path = os.path.dirname(os.path.realpath(__file__))
-#print(dir_path)
-#path_to_siriushdl_ip = os.path.join(dir_path,"../sirius_python/")
-#sys.path.append(path_to_siriushdl_ip)
+dir_path = os.path.dirname(os.path.realpath(__file__))
+print(dir_path)
+path_to_siriushdl_ip = os.path.join(dir_path,"./sirius_python/")
+sys.path.append(path_to_siriushdl_ip)
 import sirius_python as sp
 
 # Create VUnit instance by parsing command line arguments
@@ -81,6 +81,12 @@ sp.tb_axis_width_adapter_1_0_setup(shdl,vu)
 shdl.add_source_files("./ip/aximm_fifo_fpga_to_sw/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/aximm_fifo_fpga_to_sw/testbench/*.vhd",allow_empty=True);
 sp.tb_aximm_fifo_fpga_to_sw_1_0_setup(shdl)
+
+
+# compile the dsp_nci_block
+shdl.add_source_files("./ip/dsp_nci_spec_analyzer/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/dsp_nci_spec_analyzer/testbench/*.vhd",allow_empty=True);
+sp.tb_dsp_nci_spec_analyzer_1_0_setup(shdl)
 
 # Run vunit function
 shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
