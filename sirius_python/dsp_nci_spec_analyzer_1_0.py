@@ -20,20 +20,14 @@ def dsp_nci_spec_analyzer_1_0_fp (datain,func_to_test,frames_per_output,fftsize,
   datas1 = np.reshape(data,[fftsize,-1,frames_per_output])
 
   mag = np.real(np.multiply(datas1,np.conjugate(datas1)))
-  match func_to_test:
-    case 0:
-      #grab the last value
-      nci_result = np.squeeze(mag[:,:,frames_per_output-1])
-    case 1:
-      #do the NCI sum
-      nci_result = np.squeeze(np.sum(mag,2))
-    case 2:
-      #maximum
-      nci_result = np.squeeze(np.max(mag,2))
-    case _ :
-      #otherwise return minimum.
-      nci_result = np.squeeze(np.min(mag,2))
-
+  if func_to_test==0:
+    nci_result = np.squeeze(mag[:,:,frames_per_output-1])
+  elif func_to_test==1:
+    nci_result = np.squeeze(np.sum(mag,2))
+  elif func_to_test==2:
+    nci_result = np.squeeze(np.max(mag,2))
+  else: #3
+    nci_result = np.squeeze(np.min(mag,2))
   logdb = math_log10.math_log10_fp(np.transpose(nci_result),10,c_output_fractional_bits,c_output_integer_bits)
   logdb = logdb + offset_db
   return logdb
