@@ -290,7 +290,7 @@ axis_out_buffer : entity siriushdl.axis_buffer_1_0
   generic map(
     g_data_buffsize           => g_max_cells,
     g_meta_buffsize           => 16,
-    g_data_almost_full_thresh => 10,
+    g_data_almost_full_thresh => 32,
     g_meta_almost_full_thresh => 8,
     g_axi_mode_input          => false,
     g_tstart_exists           => true,

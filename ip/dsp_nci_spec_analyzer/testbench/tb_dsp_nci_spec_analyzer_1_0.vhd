@@ -325,8 +325,13 @@ begin
     -- All the data has been sent to the NCI module
     -- Wait 16 * g_fftsize_log2 clocks and then verify we received all data
     -- 16 is assumed based on generics for delay.
-    for n in 1 to (64*fftsize) loop
-      wait until rising_edge(clk);
+    for reportidx in 1 to 256 loop
+      for n in 1 to (fftsize) loop
+        wait until rising_edge(clk);
+      end loop;
+      report "Data_cnt=" & integer'image(data_cnt) & " words_expected=" & integer'image(expected_words_axis) severity note;
+      report "data_cnt_aximm=" & integer'image(data_cnt_aximm) & " words_expected=" & integer'image(expected_words_aximm) severity note;
+      exit when (data_cnt>=expected_words_axis) and (data_cnt_aximm>=expected_words_aximm);
     end loop;
     report "Data_cnt=" & integer'image(data_cnt) & " words_expected=" & integer'image(expected_words_axis) severity note;
     check(data_cnt>=expected_words_axis,"tb_vu_rtwosdf_vfmodel: Data output count less than input data/frames_per_output");
