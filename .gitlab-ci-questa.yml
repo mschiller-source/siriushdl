@@ -228,7 +228,7 @@ axis_buffer_1_0_questa:   # This job runs in the test stage.
 
 axis_width_adapter_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_ghdl","axis_start_packet_generator_1_0_ghdl","axis_buffer_1_0_questa"]
+  needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
   image: $QUESTA_STARTER_IMAGE
   tags:
     - ghdl
@@ -243,3 +243,21 @@ axis_width_adapter_1_0_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/axis_width_adapter_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/axis_width_adapter_1_0_report.xml
+
+dsp_nci_spec_analyzer_1_0_questa:   # This job runs in the test stage.
+  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
+  image: $QUESTA_STARTER_IMAGE
+  tags:
+    - ghdl
+  script:
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_dsp_nci_spec_analyzer_1_0* --xunit-xml ./dsp_nci_spec_analyzer_1_0_report.xml  --num-threads 10
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/dsp_nci_spec_analyzer_1_0_report.xml
+    reports:
+      junit: $GIT_CLONE_PATH/dsp_nci_spec_analyzer_1_0_report.xml
