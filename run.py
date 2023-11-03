@@ -3,6 +3,7 @@ import sys
 from vunit import VUnit
 dir_path = os.path.dirname(os.path.realpath(__file__))
 print(dir_path)
+sys.path.append(dir_path)
 path_to_siriushdl_ip = os.path.join(dir_path,"./sirius_python/")
 sys.path.append(path_to_siriushdl_ip)
 import sirius_python as sp
