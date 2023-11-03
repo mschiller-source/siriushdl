@@ -1,6 +1,6 @@
 import os
 import sys
-from vunit import VUnit
+from vunit import VUnit, VUnitCLI
 dir_path = os.path.dirname(os.path.realpath(__file__))
 print(dir_path)
 sys.path.append(dir_path)
@@ -9,7 +9,11 @@ sys.path.append(path_to_siriushdl_ip)
 import sirius_python as sp
 
 # Create VUnit instance by parsing command line arguments
-vu = VUnit.from_argv()
+#vu = VUnit.from_argv()
+cli = VUnitCLI()
+cli.parser.add_argument('--long',action = 'store_true',help = 'Run the long Tests')
+args = cli.parse_args()
+vu = VUnit.from_args(args = args)
 
 vu.add_vhdl_builtins() 
 vu.add_random()
@@ -87,7 +91,10 @@ sp.tb_aximm_fifo_fpga_to_sw_1_0_setup(shdl)
 # compile the dsp_nci_block
 shdl.add_source_files("./ip/dsp_nci_spec_analyzer/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/dsp_nci_spec_analyzer/testbench/*.vhd",allow_empty=True);
-sp.tb_dsp_nci_spec_analyzer_1_0_setup(shdl)
+if args.long:
+  sp.tb_dsp_nci_spec_analyzer_1_0_setup(shdl,0)
+else:
+  sp.tb_dsp_nci_spec_analyzer_1_0_setup(shdl,1)
 
 # Run vunit function
 shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])

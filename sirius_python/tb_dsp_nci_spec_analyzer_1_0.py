@@ -32,7 +32,7 @@ def make_nci_preconfig(fft_size,data_bit_width,func_to_test,frames_per_output,of
         data = np.reshape(data,(-1,fft_size))
         data = fftshift(fft(data))
         data = np.reshape(data,-1)
-        data = math_rs.roundsat(data/256,1,data_bit_width,0,1,1,1)
+        data = math_rs.roundsat(data/(fft_size/32),1,data_bit_width,0,1,1,1)
         output_file = Path(output_path) / f"input_data.txt"
         f = open(output_file,'w')
         header = np.zeros(8,dtype=np.uint32)
@@ -160,35 +160,108 @@ def make_nci_postcheck(fft_size,data_bit_width,func_to_test,frames_per_output,of
 
     return post_check
 
-def tb_dsp_nci_spec_analyzer_1_0_setup(ui):
+def tb_dsp_nci_spec_analyzer_1_0_setup(ui,do_quick_test):
   testbench=ui.test_bench("tb_dsp_nci_spec_analyzer_1_0")
-  fftsize=8192
+  fftsize=1024
   data_bit_width=18
-  frames_per_output=32
-  #offset_db = -16.25
-  use_aximm = 1
-  use_axis = 1
-  enable_pattern = 0
-  axis_wait_pattern = 0
-  aximm_poll_rate = 1
-  g_wb_factor=1
-  #func_to_test=1 #0=last value, 1=NCI 2=max,3=min
+  frames_per_output=8
+
+
   func_to_testV=[0,1,2,3]
   offset_dbV=[-16.25,16.25]
   enable_patternV=[0,1,2,3,4]
   poll_rateV = [1, 100]
   wb_factorV = [1,16]
-  for g_wb_factor in wb_factorV:
+  use_aximm=1
+  use_axis=1
+  if do_quick_test==1:
+    # in quick test we just do a couple of hard coded configs we only change one factor and a time
+    g_wb_factor=1
+    func_to_test=1
+    offset_db=-16.25
+    enable_pattern=0
+    axis_wait_pattern=0
+    aximm_poll_rate=1
+    func_to_testV=[0,2,3]
+    offset_dbV=[-16.25,16.25]
+    enable_patternV=[1,2,3,4]
+    poll_rateV = [1, 100]
+    wb_factorV = [1,16]
+
+    for aximm_poll_rate in poll_rateV:
+      testbench.add_config(
+        pre_config=make_nci_preconfig(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+        post_check=make_nci_postcheck(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+        name=f"nci_functest{func_to_test}_fftsize{fftsize}_dw{data_bit_width}_frames{frames_per_output}_offset{offset_db}_useaximm{use_aximm}_use_axis{use_axis}_genablepat{enable_pattern}_gaxiswait{axis_wait_pattern}_aximmpoll{aximm_poll_rate}_wbfact{g_wb_factor}",
+        generics=dict(g_enable_pattern=enable_pattern,g_axis_wait_pattern=axis_wait_pattern,g_aximm_poll_rate=aximm_poll_rate,g_wb_factor=g_wb_factor,g_in_dat_w=data_bit_width))
+    aximm_poll_rate=2
+    for axis_wait_pattern in enable_patternV:
+      testbench.add_config(
+        pre_config=make_nci_preconfig(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+        post_check=make_nci_postcheck(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+        name=f"nci_functest{func_to_test}_fftsize{fftsize}_dw{data_bit_width}_frames{frames_per_output}_offset{offset_db}_useaximm{use_aximm}_use_axis{use_axis}_genablepat{enable_pattern}_gaxiswait{axis_wait_pattern}_aximmpoll{aximm_poll_rate}_wbfact{g_wb_factor}",
+        generics=dict(g_enable_pattern=enable_pattern,g_axis_wait_pattern=axis_wait_pattern,g_aximm_poll_rate=aximm_poll_rate,g_wb_factor=g_wb_factor,g_in_dat_w=data_bit_width))
+    axis_wait_pattern=0
+    for enable_pattern in enable_patternV:
+      testbench.add_config(
+        pre_config=make_nci_preconfig(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+        post_check=make_nci_postcheck(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+        name=f"nci_functest{func_to_test}_fftsize{fftsize}_dw{data_bit_width}_frames{frames_per_output}_offset{offset_db}_useaximm{use_aximm}_use_axis{use_axis}_genablepat{enable_pattern}_gaxiswait{axis_wait_pattern}_aximmpoll{aximm_poll_rate}_wbfact{g_wb_factor}",
+        generics=dict(g_enable_pattern=enable_pattern,g_axis_wait_pattern=axis_wait_pattern,g_aximm_poll_rate=aximm_poll_rate,g_wb_factor=g_wb_factor,g_in_dat_w=data_bit_width))
+    enable_pattern=0
+    offset_db=16.5
+    testbench.add_config(
+      pre_config=make_nci_preconfig(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+      post_check=make_nci_postcheck(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+      name=f"nci_functest{func_to_test}_fftsize{fftsize}_dw{data_bit_width}_frames{frames_per_output}_offset{offset_db}_useaximm{use_aximm}_use_axis{use_axis}_genablepat{enable_pattern}_gaxiswait{axis_wait_pattern}_aximmpoll{aximm_poll_rate}_wbfact{g_wb_factor}",
+      generics=dict(g_enable_pattern=enable_pattern,g_axis_wait_pattern=axis_wait_pattern,g_aximm_poll_rate=aximm_poll_rate,g_wb_factor=g_wb_factor,g_in_dat_w=data_bit_width))
+    offset_db=-16.5
     for func_to_test in func_to_testV:
-        for offset_db in offset_dbV:
-            for enable_pattern in enable_patternV:
-                for axis_wait_pattern in enable_patternV:
-                    for aximm_poll_rate in poll_rateV:
-                        testbench.add_config(
-                            pre_config=make_nci_preconfig(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
-                            post_check=make_nci_postcheck(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
-                            name=f"nci_functest{func_to_test}_fftsize{fftsize}_dw{data_bit_width}_frames{frames_per_output}_offset{offset_db}_useaximm{use_aximm}_use_axis{use_axis}_genablepat{enable_pattern}_gaxiswait{axis_wait_pattern}_aximmpoll{aximm_poll_rate}_wbfact{g_wb_factor}",
-                            generics=dict(g_enable_pattern=enable_pattern,g_axis_wait_pattern=axis_wait_pattern,g_aximm_poll_rate=aximm_poll_rate,g_wb_factor=g_wb_factor,g_in_dat_w=data_bit_width))
+      testbench.add_config(
+        pre_config=make_nci_preconfig(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+        post_check=make_nci_postcheck(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+        name=f"nci_functest{func_to_test}_fftsize{fftsize}_dw{data_bit_width}_frames{frames_per_output}_offset{offset_db}_useaximm{use_aximm}_use_axis{use_axis}_genablepat{enable_pattern}_gaxiswait{axis_wait_pattern}_aximmpoll{aximm_poll_rate}_wbfact{g_wb_factor}",
+        generics=dict(g_enable_pattern=enable_pattern,g_axis_wait_pattern=axis_wait_pattern,g_aximm_poll_rate=aximm_poll_rate,g_wb_factor=g_wb_factor,g_in_dat_w=data_bit_width))
+    func_to_test=1
+    g_wb_factor=16
+    testbench.add_config(
+      pre_config=make_nci_preconfig(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+      post_check=make_nci_postcheck(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+      name=f"nci_functest{func_to_test}_fftsize{fftsize}_dw{data_bit_width}_frames{frames_per_output}_offset{offset_db}_useaximm{use_aximm}_use_axis{use_axis}_genablepat{enable_pattern}_gaxiswait{axis_wait_pattern}_aximmpoll{aximm_poll_rate}_wbfact{g_wb_factor}",
+      generics=dict(g_enable_pattern=enable_pattern,g_axis_wait_pattern=axis_wait_pattern,g_aximm_poll_rate=aximm_poll_rate,g_wb_factor=g_wb_factor,g_in_dat_w=data_bit_width))
+    frames_per_output=64
+    for g_wb_factor in wb_factorV:
+      testbench.add_config(
+        pre_config=make_nci_preconfig(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+        post_check=make_nci_postcheck(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+        name=f"nci_Lfunctest{func_to_test}_fftsize{fftsize}_dw{data_bit_width}_frames{frames_per_output}_offset{offset_db}_useaximm{use_aximm}_use_axis{use_axis}_genablepat{enable_pattern}_gaxiswait{axis_wait_pattern}_aximmpoll{aximm_poll_rate}_wbfact{g_wb_factor}",
+        generics=dict(g_enable_pattern=enable_pattern,g_axis_wait_pattern=axis_wait_pattern,g_aximm_poll_rate=aximm_poll_rate,g_wb_factor=g_wb_factor,g_in_dat_w=data_bit_width))
+    axis_wait_pattern=3
+    testbench.add_config(
+      pre_config=make_nci_preconfig(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+      post_check=make_nci_postcheck(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+      name=f"nci_Lfunctest{func_to_test}_fftsize{fftsize}_dw{data_bit_width}_frames{frames_per_output}_offset{offset_db}_useaximm{use_aximm}_use_axis{use_axis}_genablepat{enable_pattern}_gaxiswait{axis_wait_pattern}_aximmpoll{aximm_poll_rate}_wbfact{g_wb_factor}",
+      generics=dict(g_enable_pattern=enable_pattern,g_axis_wait_pattern=axis_wait_pattern,g_aximm_poll_rate=aximm_poll_rate,g_wb_factor=g_wb_factor,g_in_dat_w=data_bit_width))
+
+
+  else: #do long test
+    func_to_testV=[0,1,2,3]
+    offset_dbV=[-16.25,16.25]
+    enable_patternV=[0,1,2,3,4]
+    poll_rateV = [1, 100]
+    wb_factorV = [1,16]
+
+    for g_wb_factor in wb_factorV:
+      for func_to_test in func_to_testV:
+          for offset_db in offset_dbV:
+              for enable_pattern in enable_patternV:
+                  for axis_wait_pattern in enable_patternV:
+                      for aximm_poll_rate in poll_rateV:
+                          testbench.add_config(
+                              pre_config=make_nci_preconfig(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+                              post_check=make_nci_postcheck(fftsize,data_bit_width,func_to_test,frames_per_output,offset_db,use_aximm,use_axis),
+                              name=f"nci_longfunctest{func_to_test}_fftsize{fftsize}_dw{data_bit_width}_frames{frames_per_output}_offset{offset_db}_useaximm{use_aximm}_use_axis{use_axis}_genablepat{enable_pattern}_gaxiswait{axis_wait_pattern}_aximmpoll{aximm_poll_rate}_wbfact{g_wb_factor}",
+                              generics=dict(g_enable_pattern=enable_pattern,g_axis_wait_pattern=axis_wait_pattern,g_aximm_poll_rate=aximm_poll_rate,g_wb_factor=g_wb_factor,g_in_dat_w=data_bit_width))
 
   #testbench.add_config(name="InputIntFracLargerSatRound",generics=dict(g_input_int_width=7,g_input_frac_width=8,g_output_int_width=5,g_output_frac_width=4,g_do_saturate=True,g_do_rounding=True))
 

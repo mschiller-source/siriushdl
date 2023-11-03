@@ -177,6 +177,9 @@ begin
         end if;
       end if;
     end if;
+    if i_reset='1' then
+      o_packet_too_long_error         <= '0';
+    end if;
   end if;
 end process read_ram_proc;
 
@@ -301,8 +304,15 @@ begin
         else
           logic_to_buffer_axis.tdata<= std_logic_vector(resize(data_from_mult_unsigned,g_accum_width));
         end if;
+      when 3 =>
+        if use_ram_data_d4='1' then
+          logic_to_buffer_axis.tdata <= (others => '0');
+          logic_to_buffer_axis.tdata(data_from_mult_unsigned'length-1 downto 0) <= std_logic_vector(minimum(data_from_mult_unsigned,unsigned(ram_read_data(data_from_mult_unsigned'length-1 downto 0))));
+        else
+          logic_to_buffer_axis.tdata<= std_logic_vector(resize(data_from_mult_unsigned,g_accum_width));
+        end if;      
       when others =>
-        report "UNexpected function" severity failure;
+        report "Unexpected function" severity failure;
         null;
     end case;
 

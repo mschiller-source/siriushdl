@@ -200,6 +200,7 @@ par_to_ser_proc : process (i_clk)
 -- this is a strict round robin mux,  we must get data from channel N to move to channel N+1
 -- data is muxed intra packet so the packets get longer.
 variable cur_channel : integer range 0 to g_wb_factor-1 := 0;
+variable process_error : boolean := false;
 begin
   if rising_edge(i_clk) then
     for idx in 0 to g_wb_factor-1 loop
@@ -237,11 +238,16 @@ begin
       tready_to_engine(cur_channel).tready<= tready_from_log10.tready;  -- prepare for the next round
     end if;
     if nci_reset then
+      process_error         := true;
       cur_channel           := 0;
       axis_to_log10.tvalid  <= '0';
       for idx in 0 to g_wb_factor-1 loop
         tready_to_engine(idx).tready        <= '0'; -- we aren't ready for data on most channels
       end loop;
+    end if;
+    if nci_reset='0' and process_error=True then
+      assert unsigned(engine_error)=0 report "Engine Error 0x" & to_hstring(engine_error) severity failure;
+      assert unsigned(axis_buff_error)=0 report "Axi Buffer Error 0x" & to_hstring(axis_buff_error) severity failure;
     end if;
   end if;
 end process par_to_ser_proc;
@@ -351,6 +357,7 @@ sw_out_buffer : entity siriushdl.axis_buffer_1_0  -- this buffer is only to conv
     o_meta_fifo_uf            => axis_buff_error(9),
     i_read_packet             => '1'
   );
+
 
 sw_buffer_inst : entity siriushdl.aximm_fifo_fpga_to_sw_1_0
   generic map(
