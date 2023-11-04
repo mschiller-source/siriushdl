@@ -74,7 +74,7 @@ shdl.add_source_files("./ip/axis_start_packet_generator/testbench/*.vhd",allow_e
 # axi Buffer
 shdl.add_source_files("./ip/axis_buffer/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/axis_buffer/testbench/*.vhd",allow_empty=True);
-if args.long
+if args.long:
   sp.tb_axis_buffer_1_0_setup(shdl,vu,0)
 else:
   sp.tb_axis_buffer_1_0_setup(shdl,vu,1)
