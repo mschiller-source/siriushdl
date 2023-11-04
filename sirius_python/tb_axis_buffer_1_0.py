@@ -1,16 +1,27 @@
 from vunit import VUnit
-def tb_axis_buffer_1_0_setup(ui,vu):
+def tb_axis_buffer_1_0_setup(ui,vu,shorttest):
   testbench=ui.test_bench("tb_axis_buffer_1_0")
   simname=vu.get_simulator_name()
-  if simname=="modelsim":
-    max_packet_size = 256
-    num_random_pckts = 25
-  elif simname=="nvc": # really likes to run out of memory so do a short test there.
-    max_packet_size = 256
-    num_random_pckts = 25
-  else:  # it's probably GHDL?
-    max_packet_size = 512 #use 512 packets on ghdl
-    num_random_pckts = 50
+  if shorttest==1:
+      if simname=="modelsim":
+        max_packet_size = 128
+        num_random_pckts = 12
+      elif simname=="nvc": # really likes to run out of memory so do a short test there.
+        max_packet_size = 128
+        num_random_pckts = 12
+      else:  # it's probably GHDL?
+        max_packet_size = 256 #use 512 packets on ghdl
+        num_random_pckts = 25
+  else:
+    if simname=="modelsim":
+      max_packet_size = 256
+      num_random_pckts = 25
+    elif simname=="nvc": # really likes to run out of memory so do a short test there.
+      max_packet_size = 256
+      num_random_pckts = 25
+    else:  # it's probably GHDL?
+      max_packet_size = 512 #use 512 packets on ghdl
+      num_random_pckts = 50
   testbench.add_config(name="swfcMetaFifo_Normal",generics=dict(g_sim_num_random_packets=num_random_pckts,g_sim_use_full_speed_output=True,g_sim_use_full_speed_input=True,g_sim_max_packet=max_packet_size,g_fast_controller_clk=True,g_fast_worker_clk=False,g_packet_mode=False,g_use_meta_fifo=True,g_use_tid=True,g_use_tuser=True,g_use_tdest=True))
   testbench.add_config(name="swfcMetaFifo_NoTid",generics=dict(g_sim_num_random_packets=num_random_pckts,g_sim_use_full_speed_output=True,g_sim_use_full_speed_input=True,g_sim_max_packet=max_packet_size,g_fast_controller_clk=True,g_fast_worker_clk=False,g_packet_mode=False,g_use_meta_fifo=True,g_use_tid=False,g_use_tuser=True,g_use_tdest=True))
   testbench.add_config(name="swfcMetaFifo_OnlyTdest",generics=dict(g_sim_num_random_packets=num_random_pckts,g_sim_use_full_speed_output=True,g_sim_use_full_speed_input=True,g_sim_max_packet=max_packet_size,g_fast_controller_clk=True,g_fast_worker_clk=False,g_packet_mode=False,g_use_meta_fifo=True,g_use_tid=False,g_use_tuser=False,g_use_tdest=True))
@@ -155,7 +166,6 @@ def tb_axis_buffer_1_0_setup(ui,vu):
   testbench.add_config(name="pctswfcMetaFifo_NoTuserSO",generics=dict(g_sim_num_random_packets=num_random_pckts,g_sim_use_full_speed_output=False,g_sim_use_full_speed_input=True,g_sim_max_packet=max_packet_size,g_fast_controller_clk=True,g_fast_worker_clk=False,g_packet_mode=True,g_use_meta_fifo=True,g_use_tid=True,g_use_tuser=False,g_use_tdest=True))
   testbench.add_config(name="pctswfcMetaFifo_OnlyTuserSO",generics=dict(g_sim_num_random_packets=num_random_pckts,g_sim_use_full_speed_output=False,g_sim_use_full_speed_input=True,g_sim_max_packet=max_packet_size,g_fast_controller_clk=True,g_fast_worker_clk=False,g_packet_mode=True,g_use_meta_fifo=True,g_use_tid=False,g_use_tuser=True,g_use_tdest=False))
   testbench.add_config(name="pctswfcMetaFifo_OnlyTidSO",generics=dict(g_sim_num_random_packets=num_random_pckts,g_sim_use_full_speed_output=False,g_sim_use_full_speed_input=True,g_sim_max_packet=max_packet_size,g_fast_controller_clk=True,g_fast_worker_clk=False,g_packet_mode=True,g_use_meta_fifo=True,g_use_tid=True,g_use_tuser=False,g_use_tdest=False))
-
   testbench.add_config(name="swfcMetaFifo_NormalSI",generics=dict(g_sim_num_random_packets=num_random_pckts,g_sim_use_full_speed_output=True,g_sim_use_full_speed_input=False,g_sim_max_packet=max_packet_size,g_fast_controller_clk=True,g_fast_worker_clk=False,g_packet_mode=False,g_use_meta_fifo=True,g_use_tid=True,g_use_tuser=True,g_use_tdest=True))
   testbench.add_config(name="swfcMetaFifo_NoTidSI",generics=dict(g_sim_num_random_packets=num_random_pckts,g_sim_use_full_speed_output=True,g_sim_use_full_speed_input=False,g_sim_max_packet=max_packet_size,g_fast_controller_clk=True,g_fast_worker_clk=False,g_packet_mode=False,g_use_meta_fifo=True,g_use_tid=False,g_use_tuser=True,g_use_tdest=True))
   testbench.add_config(name="swfcMetaFifo_OnlyTdestSI",generics=dict(g_sim_num_random_packets=num_random_pckts,g_sim_use_full_speed_output=True,g_sim_use_full_speed_input=False,g_sim_max_packet=max_packet_size,g_fast_controller_clk=True,g_fast_worker_clk=False,g_packet_mode=False,g_use_meta_fifo=True,g_use_tid=False,g_use_tuser=False,g_use_tdest=True))
