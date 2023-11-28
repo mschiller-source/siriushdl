@@ -5,6 +5,7 @@ aximm_fpga_version_1_0_questa:   # This job runs in the test stage.
   tags:
     - ghdl
   script:
+    - ifconfig -a
     - echo Attempting to start Vunit Tests
     - /usr/bin/pip3 install scipy
     - cd $GIT_CLONE_PATH
