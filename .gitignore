@@ -1,8 +1,6 @@
 # Some folks use Sigasi to edit these files, don't check those into git
 .nfs*
-.library_mapping.xml
 .metadata/
-.project
 .settings/
 vunit_out/
 __pycache__

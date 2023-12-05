@@ -245,7 +245,7 @@ begin
         tready_to_engine(idx).tready        <= '0'; -- we aren't ready for data on most channels
       end loop;
     end if;
-    if nci_reset='0' and process_error=True then
+    if nci_reset='0' and process_error then
       assert unsigned(engine_error)=0 report "Engine Error 0x" & to_hstring(engine_error) severity failure;
       assert unsigned(axis_buff_error)=0 report "Axi Buffer Error 0x" & to_hstring(axis_buff_error) severity failure;
     end if;

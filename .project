@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projectDescription>
+	<name>siriushdl</name>
+	<comment></comment>
+	<projects>
+	</projects>
+	<buildSpec>
+	</buildSpec>
+	<natures>
+		<nature>com.sigasi.hdt.vhdl.ui.vhdlNature</nature>
+		<nature>org.eclipse.xtext.ui.shared.xtextNature</nature>
+	</natures>
+	<linkedResources>
+		<link>
+			<name>Common Libraries</name>
+			<type>2</type>
+			<locationURI>virtual:/virtual</locationURI>
+		</link>
+		<link>
+			<name>Common Libraries/IEEE</name>
+			<type>2</type>
+			<locationURI>sigasiresource:/vhdl/2008/IEEE</locationURI>
+		</link>
+		<link>
+			<name>Common Libraries/IEEE Synopsys</name>
+			<type>2</type>
+			<locationURI>sigasiresource:/vhdl/2008/IEEE%20Synopsys</locationURI>
+		</link>
+		<link>
+			<name>Common Libraries/STD</name>
+			<type>2</type>
+			<locationURI>sigasiresource:/vhdl/2008/STD</locationURI>
+		</link>
+		<link>
+			<name>Common Libraries/altera_mf</name>
+			<type>2</type>
+			<location>/tools/quartus/2023.4/quartus/libraries/vhdl/altera_mf</location>
+		</link>
+		<link>
+			<name>Common Libraries/lpm</name>
+			<type>2</type>
+			<location>//tools/quartus/2023.4/quartus/libraries/vhdl/lpm</location>
+		</link>
+		<link>
+			<name>Common Libraries/vhdl</name>
+			<type>2</type>
+			<location>/tools/vunit/vunit/vhdl</location>
+		</link>
+	</linkedResources>
+</projectDescription>
