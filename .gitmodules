@@ -1,0 +1,4 @@
+[submodule "external_ip/casper_dspdevel"]
+	path = external_ip/casper_dspdevel
+	url = git@github.com:talonmyburgh/casper_dspdevel.git
+	branch = talon_sync_test
