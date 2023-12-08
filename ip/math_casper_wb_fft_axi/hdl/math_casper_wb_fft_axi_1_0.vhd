@@ -4,7 +4,7 @@
 -- 
 --------------------------------------------------------------------------------
 --
--- Unit name:   x_casper_wb_fft_axi_1_0
+-- Unit name:   math_casper_wb_fft_axi_1_0
 -- Created by: Matthew Schiller
 -- Created on: December 5, 2023
 -- Description: Wraps the Casper WB FFT as an AXI streaming block
@@ -32,7 +32,7 @@ use wb_fft_lib.fft_gnrcs_intrfcs_pkg.all;
 use r2sdf_fft_lib.rTwoSDFPkg.all;
 use ieee.math_real.all;
 
-entity x_casper_wb_fft_axi_1_0 is
+entity math_casper_wb_fft_axi_1_0 is
   Generic
   (
     g_do_fft                    : boolean := true;  --set to false to execute an IFFT
@@ -51,11 +51,11 @@ entity x_casper_wb_fft_axi_1_0 is
     
 
     g_meta_fifo_depth           : integer := 16; -- this should >= the maximum latency/g_fft_size of the fft, typically thats like 4 
-    g_data_buffsize             : integer := 16384; -- The FFT can not be stopped, 
-                                                         --so it could be necessary to make this as large as the 2xfft size, 
+    g_data_buffsize             : integer := 1024; -- The FFT can not be stopped, 
+                                                         --so it could be necessary to make this as large as the 2x(fft_size/g_wb_factor), 
                                                          -- smaller sizes should work if the down stream logic doesn't routinely use Tready
     
-    g_data_almost_full_thresh   : integer := 12288; -- 1.5*g_fftsize (while g_data_buff_size=2xg_fft_size) is probably the safest, but again in many use cases a much smaller bufer is possible.
+    g_data_almost_full_thresh   : integer := 768; -- 1.5*g_fftsize (while g_data_buff_size=2xg_fft_size) is probably the safest, but again in many use cases a much smaller bufer is possible.
     g_async_fifo                : boolean := true; -- set to false if i_in_clk is connected to the same clock as i_out_clk, otherwise true.
     g_use_tid                   : boolean := false;
     g_use_tdest                 : boolean := false;
@@ -103,9 +103,9 @@ entity x_casper_wb_fft_axi_1_0 is
 
 
   );
-end x_casper_wb_fft_axi_1_0;
+end math_casper_wb_fft_axi_1_0;
 
-architecture x_casper_wb_fft_axi_1_0_arch of x_casper_wb_fft_axi_1_0 is
+architecture math_casper_wb_fft_axi_1_0_arch of math_casper_wb_fft_axi_1_0 is
 constant c_in_data_width                : integer := g_input_width*2*g_wb_factor;
 constant c_in_tstrb_tkeep_length        : integer := integer(ceil(real(c_in_data_width)/8.0)); -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
 -- We override the default constant and convert to Generics for all control lines we use.
@@ -145,9 +145,9 @@ signal wb_fft_in_im_arr                 : t_slv_44_arr(g_wb_factor-1 downto 0);
 signal wb_fft_shiftreg                  : std_logic_vector(31  DOWNTO 0); --! Shift register
 signal input_cell_count                 : integer range 0 to g_fft_size;
 signal wait_for_data                    : std_logic;
-signal tuser_cap                        : std_logic_vector(i_fft_axis_in.tuser'length-1 downto 0);
-signal tid_cap                          : std_logic_vector(i_fft_axis_in.tid'length-1 downto 0);
-signal tdest_cap                        : std_logic_vector(i_fft_axis_in.tdest'length-1 downto 0);
+signal tuser_cap                        : std_logic_vector(i_fft_axis_in.tuser'length-1 downto 0) := (others => '0');
+signal tid_cap                          : std_logic_vector(i_fft_axis_in.tid'length-1 downto 0) := (others => '0');
+signal tdest_cap                        : std_logic_vector(i_fft_axis_in.tdest'length-1 downto 0) := (others => '0');
 signal meta_data_fifo_wren              : std_logic;
 constant c_meta_fifo_width              : integer := i_fft_axis_in.tuser'length + i_fft_axis_in.tid'length + i_fft_axis_in.tdest'length;
 
@@ -183,7 +183,8 @@ signal packet_data                      : std_logic_vector(c_out_data_width-1 do
 signal packet_data_valid                : std_logic;
 signal meta_rd_pipe_in                  : std_logic_vector(c_out_data_width+1 downto 0);
 signal meta_rd_pipe_out                 : std_logic_vector(c_out_data_width+1 downto 0);
-
+signal meta_reset                       : std_logic;
+signal meta_reseth                      : std_logic;
 begin
 
 -- the Casper block does not support DIT or IFFT yet, we need to add those...
@@ -287,6 +288,7 @@ begin
       wait_for_data         <= '0';
       input_cell_count      <= 0;
       force_sync            <= '0';
+		tuser_cap				 <= (others => '0');
     end if;
   end if;
 end process wb_fft_input_interface_proc;
@@ -335,9 +337,17 @@ begin
     packet_start        <= '0';
     packet_end          <= '0';
     packet_data_valid   <= '0';
-    if wb_fft_out_sync='1' and wb_fft_out_val='1' then
+    if wb_fft_out_sync='1' and wb_fft_out_val='1' and fft_out_cnt>0 then
       -- this should happen at startup (after reset), but also anytime we think we are out of sync
       fft_out_cnt       <= to_unsigned(0, fft_out_cnt'length);
+      -- send 1 word to "end" the packet, we realize that if resync happens things are going to be broken, but we don't want the first "fixed" packet to be too long.
+      -- note when this happens the meta fifo will be in reset, so a read won't actually occur.
+      packet_data_valid <= '1';
+      packet_end        <= '1';
+      meta_reseth       <= '1'; -- we hold reset until we know the current packet is "done" processing, given that the casper FFT block has significant latency when syncing, we shouldn't get valid data for quite some time allowing time for this during syncs.
+    end if;
+    if meta_rd_pipe_out(meta_rd_pipe_out'length-1)='1' and meta_rd_pipe_out(meta_rd_pipe_out'length-2)='1' then
+      meta_reseth       <= '0'; -- reset complete
     end if;
     if wb_fft_out_sync='0' and wb_fft_out_val='1' then
       -- it's valid data and not syncing
@@ -353,9 +363,6 @@ begin
       packet_data_valid <= '1';
     end if;
 
-
-
-
     if g_output_msb_order then
       for idx in 0 to (g_wb_factor-1) loop
         temp_dword                          := wb_fft_out_re_arr(g_wb_factor-idx-1)(g_output_width-1 downto 0) & wb_fft_out_im_arr(g_wb_factor-idx-1)(g_output_width-1 downto 0); 
@@ -367,8 +374,14 @@ begin
         packet_data(((temp_dword'length)*(idx+1))-1 downto (temp_dword'length)*(idx)) <= temp_dword;
       end loop;
     end if;
+    if i_in_reset='1' then
+      fft_out_cnt   <= to_unsigned(0, fft_out_cnt'length);
+      meta_reseth   <= '0'; -- we'll only hold reset based on the sync signal for this case, but that should happen since sync='1' during reset.
+    end if;
   end if;
 end process output_message_proc;
+
+meta_reset <= meta_reseth or wb_fft_out_sync;
 
 meta_rd_pipe_in     <= packet_end & packet_data_valid & packet_data;
 meta_data_fifo_rden <= packet_start;
@@ -384,7 +397,7 @@ meta_fifo_inst : entity work.fifo_sync_1_0
   )
   port map(
     i_clk            => i_in_clk,
-    i_reset          => wb_fft_in_sync, -- force a reset when we are syncing.
+    i_reset          => meta_reset, -- force a reset when we are syncing. and hold that reset while outputing the "last" word for a resync packet.
     i_wr_data        => meta_data_fifo_wrdata,
     i_wren           => meta_data_fifo_wren,
     i_rden           => meta_data_fifo_rden,
@@ -444,4 +457,4 @@ fft_axi_buf : entity siriushdl.axis_buffer_1_0
     i_read_packet             => '1'
   );
 
-end architecture x_casper_wb_fft_axi_1_0_arch;
+end architecture math_casper_wb_fft_axi_1_0_arch;

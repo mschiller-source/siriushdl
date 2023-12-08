@@ -4,3 +4,8 @@
 .settings/
 vunit_out/
 __pycache__
+quartus.*
+*.backup
+*.backup
+# we should be able to manually add files even though this directory isn't added in it's entirety.
+ip/math_casper_wb_fft_axi/quartus_test_proj/*
