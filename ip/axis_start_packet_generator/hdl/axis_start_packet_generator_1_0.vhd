@@ -48,9 +48,9 @@ end axis_start_packet_generator_1_0;
 
 architecture axis_start_packet_generator_1_0_arch of axis_start_packet_generator_1_0 is
 
-  type state_type is (idle, s0);
-  signal state      : state_type := idle;
-  signal next_state : state_type;
+  --type state_type is (idle, s0);
+  signal state      : STD_LOGIC;
+  signal next_state : STD_LOGIC;
   
   signal enable : STD_LOGIC;
   signal last_enable : STD_LOGIC;
@@ -85,34 +85,33 @@ begin
         else
           mask_until_tlast <= '0';
         end if;
-        state <= idle;
+        state <= '0';
       end if;
     end if;
   end process;
   
   process(state,last_enable,enable)
   begin
-    case(state)is
-      when idle =>
+    if state='0' then
         if(last_enable = '1')then
-          next_state <= idle;
+          next_state <= '0';
           c00_axis.tstart <= '1';
         elsif(enable = '1')then
-          next_state <= s0;
+          next_state <= '1';
           c00_axis.tstart <= '1';
         else
-          next_state <= idle;
+          next_state <= '0';
           c00_axis.tstart <= '0';
         end if;
-      when s0 =>
+   else
         if(last_enable = '1')then
-          next_state <= idle;
+          next_state <= '0';
           c00_axis.tstart <= '0';
         else
-          next_state <= s0;
+          next_state <= '1';
           c00_axis.tstart <= '0';
         end if;
-    end case;
+    end if;
 
   end process;
 

@@ -77,12 +77,25 @@ constant c_out_data_width               : integer := c_output_width*2*c_wb_facto
 constant c_out_tstrb_tkeep_length       : integer := integer(ceil(real(c_out_data_width)/8.0)); -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
 
 signal lfsr_vector                      : slv_array((c_wb_factor*2)-1 downto 0)(17 downto 0);
+signal lfsr_vector_d1                   : slv_array((c_wb_factor*2)-1 downto 0)(17 downto 0);
+signal lfsr_vector_d2                   : slv_array((c_wb_factor*2)-1 downto 0)(17 downto 0);
+signal lfsr_vector_d3                   : slv_array((c_wb_factor*2)-1 downto 0)(17 downto 0);
+signal lfsr_vector_d4                   : slv_array((c_wb_factor*2)-1 downto 0)(17 downto 0);
+signal lfsr_vector_d5                   : slv_array((c_wb_factor*2)-1 downto 0)(17 downto 0);
+signal lfsr_vector_d6                   : slv_array((c_wb_factor*2)-1 downto 0)(17 downto 0);
+
+
+
+
 signal fft_axis_in                      : t_axi_s_c_to_w(tdata(c_in_data_width-1 downto 0),tstrb(c_in_tstrb_tkeep_length-1 downto 0),tkeep(c_in_tstrb_tkeep_length-1 downto 0),tid(0 downto 0),tuser(95 downto 0),tdest(0 downto 0));
 signal cell_count                       : unsigned(15 downto 0);
 signal sample_count                     : unsigned(47 downto 0);
 signal fft_axis_in_tready               : t_axi_s_w_to_c;
 signal fft_axis_out_tready              : t_axi_s_w_to_c;
 signal fft_axis_out                     : t_axi_s_c_to_w(tdata(c_out_data_width-1 downto 0),tstrb(c_out_tstrb_tkeep_length-1 downto 0),tkeep(c_out_tstrb_tkeep_length-1 downto 0),tid(0 downto 0),tuser(95 downto 0),tdest(0 downto 0));
+signal fft_axis_out_d1                  : t_axi_s_c_to_w(tdata(c_out_data_width-1 downto 0),tstrb(c_out_tstrb_tkeep_length-1 downto 0),tkeep(c_out_tstrb_tkeep_length-1 downto 0),tid(0 downto 0),tuser(95 downto 0),tdest(0 downto 0));
+signal fft_axis_out_d2                  : t_axi_s_c_to_w(tdata(c_out_data_width-1 downto 0),tstrb(c_out_tstrb_tkeep_length-1 downto 0),tkeep(c_out_tstrb_tkeep_length-1 downto 0),tid(0 downto 0),tuser(95 downto 0),tdest(0 downto 0));
+
 component agilex_reset_release is -- @suppress "Component declaration 'agilex_reset_release' has none or multiple matching entity declarations"
 	port (
 		ninit_done : out std_logic   -- ninit_done
@@ -98,10 +111,15 @@ component clk_pll is -- @suppress "Component declaration 'clk_pll' has none or m
 end component clk_pll;	
 signal reset_sr 	: unsigned(15 downto 0);
 signal int_reset 	: std_logic;
+signal int_reset_p1: std_logic;
 signal dsp_clk		: std_logic;
 signal pll_reset  : std_logic;
 signal ninit_done : std_logic;
 signal pll_locked : std_logic;
+signal out_gt_lfsr    : std_logic_vector(31 downto 0);
+signal out_gt_lfsr_d1 : std_logic_vector(31 downto 0);
+signal out_gt_lfsr_d2 : std_logic_vector(31 downto 0);
+
 begin
 
 -- use an LFSR to generate synthetic input data.
@@ -116,12 +134,18 @@ begin
       lfsr_temp := lfsr_vector(idx);
       lfsr_vector(idx) <= (lfsr_temp(17) xor lfsr_temp(10)) & lfsr_temp(lfsr_temp'length-1 downto 1); -- calc teh next 18-bit term.
     end loop;
+    lfsr_vector_d1 <= lfsr_vector;
+    lfsr_vector_d2 <= lfsr_vector_d1;
+    lfsr_vector_d3 <= lfsr_vector_d2;
+    lfsr_vector_d4 <= lfsr_vector_d3;
+    lfsr_vector_d5 <= lfsr_vector_d4;
+    lfsr_vector_d6 <= lfsr_vector_d5;
 
     if fft_axis_in_tready.tready='1' and i_data_enable='1' then
       sample_count        <= sample_count+1;
       start_bitin         := 0;
       for idx in 0 to (c_wb_factor*2)-1 loop
-        fft_axis_in.tdata(start_bitin+c_input_width-1 downto start_bitin) <= lfsr_vector(idx)(c_input_width-1 downto 0);
+        fft_axis_in.tdata(start_bitin+c_input_width-1 downto start_bitin) <= lfsr_vector_d3(idx)(c_input_width-1 downto 0);
         start_bitin       := start_bitin+c_input_width;
       end loop;
       fft_axis_in.tuser   <= x"CCCCCCCC" & X"0000" & std_logic_vector(sample_count);
@@ -135,23 +159,28 @@ begin
     fft_axis_in.tvalid    <= i_data_enable;
 
     -- check output data equal?
-    o_out_tvalid    <= fft_axis_out.tvalid;
-    o_out_tlast     <= fft_axis_out.tlast;
+    fft_axis_out_d1 <= fft_axis_out;
+    fft_axis_out_d2 <= fft_axis_out_d1;
+    o_out_tvalid    <= fft_axis_out_d2.tvalid;
+    o_out_tlast     <= fft_axis_out_d2.tlast;
+    o_out_tcount    <= fft_axis_out_d2.tuser(79 downto 64);
+    o_out_tstamp    <= fft_axis_out_d2.tuser(47 downto 0);
     if fft_axis_out.tvalid='1' then
-      o_out_tcount  <= fft_axis_out.tuser(79 downto 64);
-      o_out_tstamp  <= fft_axis_out.tuser(47 downto 0);
+
       start_bitout         := 0;
       for idx in 0 to (c_wb_factor*2)-1 loop
         data_temp   			:= fft_axis_out.tdata(start_bitout+c_output_width-1 downto start_bitout);
         start_bitout   		:= start_bitout+c_output_width;
-        if resize(unsigned(lfsr_vector(idx)),c_output_width)>unsigned(data_temp) then
-          o_out_gt_lfsr(idx) <= '1';
+        if resize(unsigned(lfsr_vector_d6(idx)),c_output_width)>unsigned(data_temp) then
+          out_gt_lfsr(idx) <= '1';
         else
-          o_out_gt_lfsr(idx) <= '0';
+          out_gt_lfsr(idx) <= '0';
         end if;
       end loop;
     end if;
-
+    out_gt_lfsr_d1 <= out_gt_lfsr;
+    out_gt_lfsr_d2 <= out_gt_lfsr_d1;
+    o_out_gt_lfsr  <= out_gt_lfsr_d2;
     if int_reset='1' then
       for idx in 0 to (c_wb_factor*2)-1 loop
         lfsr_vector(idx)  <= std_logic_vector(to_unsigned(idx+53,18));
@@ -166,7 +195,7 @@ begin
       fft_axis_in.tdata   <= (others => '0');
       fft_axis_in.tkeep   <= (others => '1');
       fft_axis_in.tstrb   <= (others => '1');
-		fft_axis_in.tstart  <= '0';
+		  fft_axis_in.tstart  <= '0';
     end if;
   end if;
 end process lfsr_generate;
@@ -176,14 +205,15 @@ begin
 	if rising_edge(dsp_clk) then
 		reset_sr <= reset_sr(reset_sr'length-2 downto 0) & "0";
 		if reset_sr=to_unsigned(0,reset_sr'length) then
-			int_reset <= '0';
+			int_reset_p1 <= '0';
 		else
-			int_reset <= '1';
+			int_reset_p1 <= '1';
 		end if;
-	end if;
-	if pll_locked='0' then
-		reset_sr 	<= (others => '1');
-		int_reset 	<= '1';
+    int_reset <= int_reset_p1;
+    if pll_locked='0' then
+      reset_sr <= (others => '1');
+      int_reset_p1 <= '0';
+    end if;
 	end if;
 end process;
 
@@ -203,7 +233,7 @@ end process;
 		);
 
 
-fft_block : entity siriushdl.math_casper_wb_fft_axi_1_0_arch
+fft_block : entity siriushdl.math_casper_wb_fft_axi_1_0
   generic map(
     g_do_fft                  => true,
     g_do_dif                  => true,

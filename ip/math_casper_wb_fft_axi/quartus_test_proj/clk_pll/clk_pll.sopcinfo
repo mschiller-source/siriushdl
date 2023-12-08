@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <EnsembleReport name="clk_pll" kind="clk_pll" version="1.0" fabric="QSYS">
  <!-- Format version 23.4 79 (Future versions may contain additional information.) -->
- <!-- 2023.12.07.12:50:20 -->
+ <!-- 2023.12.08.15:13:22 -->
  <!-- A collection of modules and connections -->
  <parameter name="AUTO_GENERATION_ID">
   <type>java.lang.Integer</type>
@@ -108,7 +108,7 @@
    name="iopll_0"
    kind="altera_iopll"
    version="19.3.1"
-   entity="clk_pll_altera_iopll_1931_pq336cq"
+   entity="clk_pll_altera_iopll_1931_krg3uoa"
    library="altera_iopll_1931"
    path="iopll_0"
    hpath="iopll_0"
@@ -1344,7 +1344,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="gui_output_clock_frequency0">
    <type>double</type>
-   <value>575.0</value>
+   <value>800.0</value>
    <derived>false</derived>
    <enabled>true</enabled>
    <visible>true</visible>
@@ -1488,7 +1488,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="gui_output_clock_frequency_ps0">
    <type>double</type>
-   <value>1739.13</value>
+   <value>1250.0</value>
    <derived>false</derived>
    <enabled>true</enabled>
    <visible>false</visible>
@@ -1632,7 +1632,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="gui_actual_output_clock_frequency0">
    <type>java.lang.String</type>
-   <value>575.0</value>
+   <value>800.0</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>true</visible>
@@ -1776,7 +1776,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="gui_actual_output_clock_frequency_range0">
    <type>[Ljava.lang.String;</type>
-   <value>570.0,571.428571,572.222222,575.0,577.777778,578.571429</value>
+   <value>793.75,794.444444,795.0,800.0,810.0,811.111111</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>true</visible>
@@ -2496,7 +2496,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="gui_actual_phase_shift_range0">
    <type>[Ljava.lang.String;</type>
-   <value>0.0,108.7,217.4,326.1,434.8,543.5</value>
+   <value>0.0,78.1,156.2,234.4,312.5,390.6</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>true</visible>
@@ -3376,7 +3376,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="parameterTable_values">
    <type>[Ljava.lang.String;</type>
-   <value>23,2,1150.0 MHz,1,2,1,1,1,1,1,1,1,false,12,11,true,false,1,1,false,false,256,1,256,256,256,256,256,256,256,256,1,256,256,256,256,256,256,256,false,false,false,false,false,false,false,false,false,true,false,true,true,true,true,true,true,true,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,pll_cp_setting5,pll_bw_res_setting5</value>
+   <value>16,1,1600.0 MHz,1,2,1,1,1,1,1,1,1,false,8,8,false,false,256,256,false,true,256,1,256,256,256,256,256,256,256,256,1,256,256,256,256,256,256,256,false,false,false,false,false,false,false,false,false,true,false,true,true,true,true,true,true,true,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,pll_cp_setting4,pll_bw_res_setting5</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>true</visible>
@@ -3432,7 +3432,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="m_cnt_hi_div">
    <type>int</type>
-   <value>12</value>
+   <value>8</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>false</visible>
@@ -3448,7 +3448,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="multiply_factor">
    <type>int</type>
-   <value>23</value>
+   <value>16</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>false</visible>
@@ -3464,7 +3464,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="m_cnt_lo_div">
    <type>int</type>
-   <value>11</value>
+   <value>8</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>false</visible>
@@ -3472,7 +3472,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="n_cnt_hi_div">
    <type>int</type>
-   <value>1</value>
+   <value>256</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>false</visible>
@@ -3480,7 +3480,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="n_cnt_lo_div">
    <type>int</type>
-   <value>1</value>
+   <value>256</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>false</visible>
@@ -3496,7 +3496,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="n_cnt_bypass_en">
    <type>boolean</type>
-   <value>false</value>
+   <value>true</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>false</visible>
@@ -3504,7 +3504,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="m_cnt_odd_div_duty_en">
    <type>boolean</type>
-   <value>true</value>
+   <value>false</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>false</visible>
@@ -3528,7 +3528,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="pll_cp_current">
    <type>java.lang.String</type>
-   <value>pll_cp_setting5</value>
+   <value>pll_cp_setting4</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>false</visible>
@@ -3640,7 +3640,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="pll_output_clk_frequency">
    <type>java.lang.String</type>
-   <value>1150.0 MHz</value>
+   <value>1600.0 MHz</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>false</visible>
@@ -3648,7 +3648,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="pll_pfd_frequency">
    <type>java.lang.String</type>
-   <value>50.0 MHz</value>
+   <value>100.0 MHz</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>false</visible>
@@ -5056,7 +5056,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="output_clock_frequency1">
    <type>java.lang.String</type>
-   <value>575.0 MHz</value>
+   <value>800.0 MHz</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>false</visible>
@@ -6296,7 +6296,7 @@ the requested settings for a module instance. -->
   </parameter>
   <parameter name="hp_actual_output_clock_frequency_fp0">
    <type>double</type>
-   <value>575.0</value>
+   <value>800.0</value>
    <derived>true</derived>
    <enabled>true</enabled>
    <visible>false</visible>
@@ -6931,7 +6931,7 @@ parameters are a RESULT of the module parameters. -->
    </parameter>
    <parameter name="clockRate">
     <type>long</type>
-    <value>575000000</value>
+    <value>800000000</value>
     <derived>false</derived>
     <enabled>true</enabled>
     <visible>false</visible>

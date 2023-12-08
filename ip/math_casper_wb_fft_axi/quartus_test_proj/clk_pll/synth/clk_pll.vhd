@@ -17,20 +17,20 @@ entity clk_pll is
 end entity clk_pll;
 
 architecture rtl of clk_pll is
-	component clk_pll_altera_iopll_1931_pq336cq_cmp is
+	component clk_pll_altera_iopll_1931_krg3uoa_cmp is
 		port (
 			refclk   : in  std_logic := 'X'; -- clk
 			locked   : out std_logic;        -- export
 			rst      : in  std_logic := 'X'; -- reset
 			outclk_0 : out std_logic         -- clk
 		);
-	end component clk_pll_altera_iopll_1931_pq336cq_cmp;
+	end component clk_pll_altera_iopll_1931_krg3uoa_cmp;
 
-	for iopll_0 : clk_pll_altera_iopll_1931_pq336cq_cmp
-		use entity altera_iopll_1931.clk_pll_altera_iopll_1931_pq336cq;
+	for iopll_0 : clk_pll_altera_iopll_1931_krg3uoa_cmp
+		use entity altera_iopll_1931.clk_pll_altera_iopll_1931_krg3uoa;
 begin
 
-	iopll_0 : component clk_pll_altera_iopll_1931_pq336cq_cmp
+	iopll_0 : component clk_pll_altera_iopll_1931_krg3uoa_cmp
 		port map (
 			refclk   => refclk,   --  refclk.clk
 			locked   => locked,   --  locked.export

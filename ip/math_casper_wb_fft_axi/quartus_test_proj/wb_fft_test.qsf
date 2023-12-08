@@ -122,3 +122,4 @@ set_global_assignment -name PWRMGT_LINEAR_FORMAT_N "-12"
 set_global_assignment -name POWER_APPLY_THERMAL_MARGIN ADDITIONAL
 set_global_assignment -name IP_FILE agilex_reset_release.ip
 set_global_assignment -name IP_FILE clk_pll.ip
+set_global_assignment -name BOARD default

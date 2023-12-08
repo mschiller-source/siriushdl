@@ -1,4 +1,4 @@
-# system info clk_pll on 2023.12.07.12:50:16
+# system info clk_pll on 2023.12.08.15:13:17
 system_info:
 name,value
 DEVICE,AGIB027R31B1E1V
@@ -6,13 +6,13 @@ DEVICE_FAMILY,Agilex 7
 GENERATION_ID,0
 #
 #
-# Files generated for clk_pll on 2023.12.07.12:50:16
+# Files generated for clk_pll on 2023.12.08.15:13:17
 files:
 filepath,kind,attributes,module,is_top
 sim/clk_pll.vhd,VHDL,CONTAINS_INLINE_CONFIGURATION,clk_pll,true
-altera_iopll_1931/sim/clk_pll_altera_iopll_1931_pq336cq.vo,VERILOG,,clk_pll_altera_iopll_1931_pq336cq,false
+altera_iopll_1931/sim/clk_pll_altera_iopll_1931_krg3uoa.vo,VERILOG,,clk_pll_altera_iopll_1931_krg3uoa,false
 #
 # Map from instance-path to kind of module
 instances:
 instancePath,module
-clk_pll.iopll_0,clk_pll_altera_iopll_1931_pq336cq
+clk_pll.iopll_0,clk_pll_altera_iopll_1931_krg3uoa
