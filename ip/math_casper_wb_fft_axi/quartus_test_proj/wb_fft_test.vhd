@@ -110,12 +110,17 @@ component clk_pll is -- @suppress "Component declaration 'clk_pll' has none or m
 	);
 end component clk_pll;	
 signal reset_sr 	: unsigned(15 downto 0);
+signal reset_sr_d1: unsigned(15 downto 0);
+signal reset_sr_d2: unsigned(15 downto 0);
+
 signal int_reset 	: std_logic;
 signal int_reset_p1: std_logic;
 signal dsp_clk		: std_logic;
 signal pll_reset  : std_logic;
 signal ninit_done : std_logic;
 signal pll_locked : std_logic;
+signal pll_locked_d2 : std_logic;
+signal pll_locked_d1 : std_logic;
 signal out_gt_lfsr    : std_logic_vector(31 downto 0);
 signal out_gt_lfsr_d1 : std_logic_vector(31 downto 0);
 signal out_gt_lfsr_d2 : std_logic_vector(31 downto 0);
@@ -204,13 +209,17 @@ reset_gen : process(dsp_clk,pll_locked)
 begin
 	if rising_edge(dsp_clk) then
 		reset_sr <= reset_sr(reset_sr'length-2 downto 0) & "0";
-		if reset_sr=to_unsigned(0,reset_sr'length) then
+    reset_sr_d1 <= reset_sr;
+    reset_sr_d2 <= reset_sr_d1;
+    pll_locked_d1 <= pll_locked;
+    pll_locked_d2 <= pll_locked_d1;
+		if reset_sr_d1=to_unsigned(0,reset_sr'length) then
 			int_reset_p1 <= '0';
 		else
 			int_reset_p1 <= '1';
 		end if;
     int_reset <= int_reset_p1;
-    if pll_locked='0' then
+    if pll_locked_d2='0' then
       reset_sr <= (others => '1');
       int_reset_p1 <= '0';
     end if;

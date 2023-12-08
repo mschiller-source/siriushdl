@@ -123,3 +123,7 @@ set_global_assignment -name POWER_APPLY_THERMAL_MARGIN ADDITIONAL
 set_global_assignment -name IP_FILE agilex_reset_release.ip
 set_global_assignment -name IP_FILE clk_pll.ip
 set_global_assignment -name BOARD default
+set_global_assignment -name OPTIMIZATION_MODE "SUPERIOR PERFORMANCE"
+set_global_assignment -name FLOW_ENABLE_HYPER_RETIMER_FAST_FORWARD ON
+set_global_assignment -name ADV_NETLIST_OPT_ALLOWED ALWAYS_ALLOW -entity tech_agilex_versal_cmult
+set_global_assignment -name ADV_NETLIST_OPT_ALLOWED ALWAYS_ALLOW -entity rTwoWeights
