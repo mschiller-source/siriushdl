@@ -152,6 +152,10 @@ signal meta_data_fifo_wren              : std_logic;
 constant c_meta_fifo_width              : integer := i_fft_axis_in.tuser'length + i_fft_axis_in.tid'length + i_fft_axis_in.tdest'length;
 
 signal meta_data_fifo_wrdata            : std_logic_vector(c_meta_fifo_width-1 downto 0);
+signal meta_data_fifo_wrdata_d1         : std_logic_vector(c_meta_fifo_width-1 downto 0);
+signal meta_data_fifo_wrdata_d2         : std_logic_vector(c_meta_fifo_width-1 downto 0);
+signal meta_data_fifo_wren_d1           : std_logic;
+signal meta_data_fifo_wren_d2           : std_logic;
 signal meta_data_fifo_rddata            : std_logic_vector(c_meta_fifo_width-1 downto 0);
 signal meta_data_fifo_rden              : std_logic;
 signal meta_data_fifo_rddata_valid      : std_logic;
@@ -279,7 +283,10 @@ begin
     if wait_for_data='1' and wb_fft_in_sync='0' then
       wait_for_data         <= '0'; -- allow data to flow normally after a sync.
     end if;
-
+    meta_data_fifo_wrdata_d1 <= meta_data_fifo_wrdata;
+    meta_data_fifo_wrdata_d2 <= meta_data_fifo_wrdata_d1;
+    meta_data_fifo_wren_d1   <= meta_data_fifo_wren;
+    meta_data_fifo_wren_d2   <= meta_data_fifo_wren_d1;
     if i_in_reset='1' then
       wb_fft_in_val         <= '1'; -- always enabled in reset to allow syncing in reset
       wb_fft_in_sync        <= '1'; -- always syncing in reset
@@ -288,7 +295,7 @@ begin
       wait_for_data         <= '0';
       input_cell_count      <= 0;
       force_sync            <= '0';
-		tuser_cap				 <= (others => '0');
+		--tuser_cap				 <= (others => '0');
     end if;
   end if;
 end process wb_fft_input_interface_proc;
@@ -398,8 +405,8 @@ meta_fifo_inst : entity work.fifo_sync_1_0
   port map(
     i_clk            => i_in_clk,
     i_reset          => meta_reset, -- force a reset when we are syncing. and hold that reset while outputing the "last" word for a resync packet.
-    i_wr_data        => meta_data_fifo_wrdata,
-    i_wren           => meta_data_fifo_wren,
+    i_wr_data        => meta_data_fifo_wrdata_d2,
+    i_wren           => meta_data_fifo_wren_d2,
     i_rden           => meta_data_fifo_rden,
     i_rd_pipe        => meta_rd_pipe_in,
     o_rd_data        => meta_data_fifo_rddata,

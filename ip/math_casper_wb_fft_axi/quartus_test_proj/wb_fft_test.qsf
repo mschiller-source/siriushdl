@@ -26,6 +26,7 @@ set_global_assignment -name TOP_LEVEL_ENTITY wb_fft_test
 set_global_assignment -name ORIGINAL_QUARTUS_VERSION 23.4.0
 set_global_assignment -name PROJECT_CREATION_TIME_DATE "09:04:34  DECEMBER 07, 2023"
 set_global_assignment -name LAST_QUARTUS_VERSION "23.4.0 Pro Edition"
+set_global_assignment -name SDC_FILE wb_fft_test.out.sdc
 set_global_assignment -name VHDL_FILE ../../../external_ip/casper_dspdevel/common_pkg/common_str_pkg.vhd -hdl_version VHDL_2008 -library common_pkg_lib
 set_global_assignment -name VHDL_FILE ../../../external_ip/casper_dspdevel/common_pkg/fixed_float_types_c.vhd -library common_pkg_lib
 set_global_assignment -name VHDL_FILE ../../../external_ip/casper_dspdevel/casper_multiplier/tech_agilex_versal_cmult.vhd -library casper_multiplier_lib

@@ -918,7 +918,7 @@
           </parameter>
           <parameter>
             <name>gui_actual_output_clock_frequency0</name>
-            <value>800.0</value>
+            <value>750.0</value>
           </parameter>
           <parameter>
             <name>gui_actual_output_clock_frequency1</name>
@@ -990,7 +990,7 @@
           </parameter>
           <parameter>
             <name>gui_actual_output_clock_frequency_range0</name>
-            <value>793.75,794.444444,795.0,800.0,810.0,811.111111</value>
+            <value>743.75,744.444444,745.0,750.0,755.0,755.555556</value>
           </parameter>
           <parameter>
             <name>gui_actual_output_clock_frequency_range1</name>
@@ -1278,7 +1278,7 @@
           </parameter>
           <parameter>
             <name>gui_actual_phase_shift_range0</name>
-            <value>0.0,78.1,156.2,234.4,312.5,390.6</value>
+            <value>0.0,83.3,166.7,250.0,333.3,416.7</value>
           </parameter>
           <parameter>
             <name>gui_actual_phase_shift_range1</name>
@@ -1874,7 +1874,7 @@
           </parameter>
           <parameter>
             <name>gui_output_clock_frequency0</name>
-            <value>800.0</value>
+            <value>750.0</value>
           </parameter>
           <parameter>
             <name>gui_output_clock_frequency1</name>
@@ -1946,7 +1946,7 @@
           </parameter>
           <parameter>
             <name>gui_output_clock_frequency_ps0</name>
-            <value>1250.0</value>
+            <value>1333.333</value>
           </parameter>
           <parameter>
             <name>gui_output_clock_frequency_ps1</name>
@@ -2434,7 +2434,7 @@
           </parameter>
           <parameter>
             <name>hp_actual_output_clock_frequency_fp0</name>
-            <value>800.0</value>
+            <value>750.0</value>
           </parameter>
           <parameter>
             <name>hp_actual_output_clock_frequency_fp1</name>
@@ -2618,11 +2618,11 @@
           </parameter>
           <parameter>
             <name>m_cnt_lo_div</name>
-            <value>8</value>
+            <value>7</value>
           </parameter>
           <parameter>
             <name>m_cnt_odd_div_duty_en</name>
-            <value>false</value>
+            <value>true</value>
           </parameter>
           <parameter>
             <name>merging_permitted</name>
@@ -2642,7 +2642,7 @@
           </parameter>
           <parameter>
             <name>multiply_factor</name>
-            <value>16</value>
+            <value>15</value>
           </parameter>
           <parameter>
             <name>n_cnt_bypass_en</name>
@@ -2930,7 +2930,7 @@
           </parameter>
           <parameter>
             <name>output_clock_frequency1</name>
-            <value>800.0 MHz</value>
+            <value>750.0 MHz</value>
           </parameter>
           <parameter>
             <name>output_clock_frequency10</name>
@@ -3002,7 +3002,7 @@
           </parameter>
           <parameter>
             <name>parameterTable_values</name>
-            <value>16,1,1600.0 MHz,1,2,1,1,1,1,1,1,1,false,8,8,false,false,256,256,false,true,256,1,256,256,256,256,256,256,256,256,1,256,256,256,256,256,256,256,false,false,false,false,false,false,false,false,false,true,false,true,true,true,true,true,true,true,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,pll_cp_setting4,pll_bw_res_setting5</value>
+            <value>15,1,1500.0 MHz,1,2,1,1,1,1,1,1,1,false,8,7,true,false,256,256,false,true,256,1,256,256,256,256,256,256,256,256,1,256,256,256,256,256,256,256,false,false,false,false,false,false,false,false,false,true,false,true,true,true,true,true,true,true,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,pll_cp_setting4,pll_bw_res_setting4</value>
           </parameter>
           <parameter>
             <name>parameter_table_hex_file</name>
@@ -3094,7 +3094,7 @@
           </parameter>
           <parameter>
             <name>pll_bwctrl</name>
-            <value>pll_bw_res_setting5</value>
+            <value>pll_bw_res_setting4</value>
           </parameter>
           <parameter>
             <name>pll_cal_done</name>
@@ -3182,7 +3182,7 @@
           </parameter>
           <parameter>
             <name>pll_output_clk_frequency</name>
-            <value>1600.0 MHz</value>
+            <value>1500.0 MHz</value>
           </parameter>
           <parameter>
             <name>pll_pfd_frequency</name>
@@ -3317,7 +3317,7 @@
         <className>altera_iopll</className>
         <version>19.3.1</version>
         <name>iopll_0</name>
-        <uniqueName>clk_pll_altera_iopll_1931_krg3uoa</uniqueName>
+        <uniqueName>clk_pll_altera_iopll_1931_hmfwfsq</uniqueName>
         <nonce>0</nonce>
         <incidentConnections></incidentConnections>
         <path>clk_pll.iopll_0</path>
