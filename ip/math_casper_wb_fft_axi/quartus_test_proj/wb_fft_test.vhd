@@ -115,6 +115,7 @@ signal reset_sr_d2: unsigned(15 downto 0);
 
 signal int_reset 	: std_logic;
 signal int_reset_p1: std_logic;
+signal int_reset_p2: std_logic;
 signal dsp_clk		: std_logic;
 signal pll_reset  : std_logic;
 signal ninit_done : std_logic;
@@ -214,14 +215,15 @@ begin
     pll_locked_d1 <= pll_locked;
     pll_locked_d2 <= pll_locked_d1;
 		if reset_sr_d1=to_unsigned(0,reset_sr'length) then
-			int_reset_p1 <= '0';
+			int_reset_p2 <= '0';
 		else
-			int_reset_p1 <= '1';
+			int_reset_p2 <= '1';
 		end if;
-    int_reset <= int_reset_p1;
+    int_reset_p1 <= int_reset_p2;
+    int_reset    <= int_reset_p1;
     if pll_locked_d2='0' then
       reset_sr <= (others => '1');
-      int_reset_p1 <= '0';
+      int_reset_p2 <= '0';
     end if;
 	end if;
 end process;

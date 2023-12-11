@@ -108,7 +108,7 @@ set_clock_groups -asynchronous -group [get_clocks {internal_clk}]
 #**************************************************************
 
 set_false_path -through [get_pins {clkgen|iopll_0|tennm_pll|dprio_rst_n}]  
-set_false_path -from [get_keepers -no_duplicates {clkgen|iopll_0|tennm_pll~pll_e_reg__nff}] -to [get_keepers -no_duplicates {pll_locked_d1~IRTM_2}]
+set_false_path -from [get_keepers -no_duplicates {clkgen|iopll_0|tennm_pll~pll_e_reg__nff}] -to [get_keepers -no_duplicates {pll_locked_d1*}]
 
 
 #**************************************************************
