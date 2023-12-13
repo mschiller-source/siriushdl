@@ -1,6 +1,8 @@
 image: gcr.io/hdl-containers/sim/scipy:latest
 variables:
   GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_CONCURRENT_ID/sirius_hdl
+  GIT_SUBMODULE_STRATEGY: recursive
+  GIT_SUBMODULE_FORCE_HTTPS: "true"
   GHDL_IMAGE: gcr.io/hdl-containers/sim/scipy:latest
   NVC_IMAGE: gcr.io/hdl-containers/sim/scipy:latest
   QUESTA_IMAGE: questasim:2023.3
