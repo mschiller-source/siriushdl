@@ -1,5 +1,5 @@
 [submodule "external_ip/casper_dspdevel"]
 	path = external_ip/casper_dspdevel
-	url = git@github.com:talonmyburgh/casper_dspdevel.git
+	url = https://github.com/talonmyburgh/casper_dspdevel.git
 	branch = mschiller_ngvla_quartus
         update = rebase
