@@ -135,7 +135,7 @@ ip_xpm_file_cr_cw = ip_xpm_ram_lib.add_source_files(join(script_dir, "external_i
 ip_xpm_file_cr_cw.add_dependency_on(xpm_source_file_sdpram)
 ip_xpm_file_crw_crw = ip_xpm_ram_lib.add_source_files(join(script_dir, "external_ip/casper_dspdevel/ip_xpm/ram/ip_xpm_ram_crw_crw.vhd"))
 ip_xpm_file_crw_crw.add_dependency_on(xpm_source_file_tdpram)
-ip_xpm_file_crw_crw = ip_xpm_ram_lib.add_source_files(join(script_dir, "../ip_xpm/ram/ip_xpm_rom_r_r.vhd"))
+ip_xpm_file_crw_crw = ip_xpm_ram_lib.add_source_files(join(script_dir, "external_ip/casper_dspdevel/ip_xpm/ram/ip_xpm_rom_r_r.vhd"))
 ip_xpm_file_crw_crw.add_dependency_on(xpm_source_file_tdpram)
 
 # STRATIXIV RAM Library
