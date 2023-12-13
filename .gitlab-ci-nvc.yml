@@ -83,9 +83,8 @@ dual_port_memory_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/dual_port_memory_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/dual_port_memory_1_0_report.xml
-  job:
-    only:
-      - schedules
+  only:
+    - schedules
 fifo_async_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -273,9 +272,8 @@ axis_width_adapter_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/axis_width_adapter_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/axis_width_adapter_1_0_report.xml
-  job:
-    only:
-      - schedules
+  only:
+    - schedules
 dsp_nci_spec_analyzer_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: ["fifo_async_1_0_nvc","fifo_sync_1_0_nvc","axis_start_packet_generator_1_0_nvc","axis_buffer_1_0_nvc"]
