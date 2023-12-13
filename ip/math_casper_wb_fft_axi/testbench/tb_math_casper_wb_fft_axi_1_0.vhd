@@ -92,7 +92,7 @@ constant c_dcnt_init        : integer := 125647;
 
 signal out_data_axis        : t_axi_s_c_to_w(tdata(c_out_data_width-1 downto 0),tstrb(c_out_tstrb_tkeep_length-1 downto 0),tkeep(c_out_tstrb_tkeep_length-1 downto 0),tid(0 downto 0),tuser(95 downto 0),tdest(0 downto 0));
 signal out_data_axis_tr     : t_axi_s_w_to_c;
-signal dcnt_sig             : unsigned(63 downto 0);
+signal dcnt_sig             : unsigned(63 downto 0); -- @suppress "signal dcnt_sig is never read"
 
 BEGIN
 

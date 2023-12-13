@@ -194,7 +194,7 @@ signal packet_data_valid                : std_logic;
 signal meta_rd_pipe_in                  : std_logic_vector(c_out_data_width+1 downto 0);
 signal meta_rd_pipe_out                 : std_logic_vector(c_out_data_width+1 downto 0);
 signal meta_reset                       : std_logic;
-signal meta_reseth                      : std_logic;
+--signal meta_reseth                      : std_logic;
 begin
 
 -- the Casper block does not support DIT or IFFT yet, we need to add those...
@@ -390,7 +390,7 @@ begin
     end if;
     if i_in_reset='1' then
       fft_out_cnt   <= to_unsigned(0, fft_out_cnt'length);
-      meta_reseth   <= '0'; -- we'll only hold reset based on the sync signal for this case, but that should happen since sync='1' during reset.
+      --meta_reseth   <= '0'; -- we'll only hold reset based on the sync signal for this case, but that should happen since sync='1' during reset.
     end if;
   end if;
 end process output_message_proc;
