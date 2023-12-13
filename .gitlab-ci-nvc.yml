@@ -277,3 +277,23 @@ dsp_nci_spec_analyzer_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/dsp_nci_spec_analyzer_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/dsp_nci_spec_analyzer_1_0_report.xml
+
+math_casper_wb_fft_axi_nvc:   # This job runs in the test stage.
+  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  needs: ["fifo_async_1_0_nvc","fifo_sync_1_0_nvc","axis_start_packet_generator_1_0_nvc","axis_buffer_1_0_nvc"]
+  image: $NVC_IMAGE
+  tags:
+    - ghdl
+  script:
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Attempting to start Vunit Tests
+    - /usr/bin/pip3 install scipy
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *tb_math_casper_wb_fft_axi_1_0* --xunit-xml ./tb_math_casper_wb_fft_axi_1_0_report.xml  --num-threads 8
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/tb_math_casper_wb_fft_axi_1_0_report.xml
+    reports:
+      junit: $GIT_CLONE_PATH/tb_math_casper_wb_fft_axi_1_0_report.xml

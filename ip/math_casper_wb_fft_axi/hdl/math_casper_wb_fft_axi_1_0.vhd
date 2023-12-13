@@ -68,6 +68,7 @@ entity math_casper_wb_fft_axi_1_0 is
 
     g_fft_cell_to_capture_ts    : natural -- We capture the TS of TUser on a specific sample, to allow the timestamp to be free-flowing on the input
                                            -- for an overlap/save fft this is critical because we have to match the timestamp captured to the timestamp after overlap removal
+                                          -- Units are G_WB_FACTOR samples, so you can only capture on 0,16,32,48, etc on a WB_Factor=16 fft.
     
   );
   Port
@@ -227,8 +228,9 @@ wb_fft_input_interface_proc : process(i_in_clk)
 variable temp_dword : std_logic_vector((g_input_width*2)-1 downto 0);
 begin
   if rising_edge(i_in_clk) then
-    wb_fft_in_val                             <= '0';
+    wb_fft_in_val                             <= in_data_valid;
     wb_fft_in_sync                            <= '0';
+    meta_data_fifo_wren                       <= '0';
     o_fft_input_size_unexpected               <= '0';
     if in_data_valid='1' then
       input_cell_count                        <= input_cell_count + 1;
@@ -253,7 +255,7 @@ begin
     
     if in_data_axis.tlast='1' and in_data_valid='1' then
       -- last data word according to AXI.
-      if input_cell_count=(g_fft_size-1) then
+      if input_cell_count=((g_fft_size/g_wb_factor)-1) then
         input_cell_count                          <= 0;
         meta_data_fifo_wrdata                     <= tuser_cap & tid_cap & tdest_cap;
         meta_data_fifo_wren                       <= '1';
@@ -341,7 +343,7 @@ wb_fft_inst : entity wb_fft_lib.fft_r2_wide
 -- a packet start is either the first sample after sync='1' and val='1' or the place where the counters are 0.
 -- We will have a pipe delay on the wb_out data such that we can read the meta fifo at the start of a packet
 -- This read of the meta fifo will allow us to properly timestamp the output data.
-
+ 
 output_message_proc : process (i_in_clk)
 variable temp_dword : std_logic_vector((g_output_width*2)-1 downto 0);
 begin
@@ -356,10 +358,10 @@ begin
       -- note when this happens the meta fifo will be in reset, so a read won't actually occur.
       packet_data_valid <= '1';
       packet_end        <= '1';
-      meta_reseth       <= '1'; -- we hold reset until we know the current packet is "done" processing, given that the casper FFT block has significant latency when syncing, we shouldn't get valid data for quite some time allowing time for this during syncs.
+      --meta_reseth       <= '1'; -- we hold reset until we know the current packet is "done" processing, given that the casper FFT block has significant latency when syncing, we shouldn't get valid data for quite some time allowing time for this during syncs.
     end if;
     if meta_rd_pipe_out(meta_rd_pipe_out'length-1)='1' and meta_rd_pipe_out(meta_rd_pipe_out'length-2)='1' then
-      meta_reseth       <= '0'; -- reset complete
+      --meta_reseth       <= '0'; -- reset complete
     end if;
     if wb_fft_out_sync='0' and wb_fft_out_val='1' then
       -- it's valid data and not syncing
@@ -393,7 +395,7 @@ begin
   end if;
 end process output_message_proc;
 
-meta_reset <= meta_reseth or wb_fft_out_sync;
+meta_reset <= wb_fft_in_sync;
 
 meta_rd_pipe_in     <= packet_end & packet_data_valid & packet_data;
 meta_data_fifo_rden <= packet_start;
@@ -409,7 +411,7 @@ meta_fifo_inst : entity work.fifo_sync_1_0
   )
   port map(
     i_clk            => i_in_clk,
-    i_reset          => meta_reset, -- force a reset when we are syncing. and hold that reset while outputing the "last" word for a resync packet.
+    i_reset          => meta_reset, -- force a reset when we are syncing
     i_wr_data        => meta_data_fifo_wrdata_d2,
     i_wren           => meta_data_fifo_wren_d2,
     i_rden           => meta_data_fifo_rden,

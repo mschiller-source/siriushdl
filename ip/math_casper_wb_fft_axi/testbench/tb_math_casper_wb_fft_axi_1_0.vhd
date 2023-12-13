@@ -33,7 +33,7 @@ use siriushdl.pkg_sirius_axi_def.all;
 library osvvm;
 use osvvm.RandomPkg.all;
 
-entity tb_vu_wb_fft_vfmodel is
+entity tb_math_casper_wb_fft_axi_1_0 is
     GENERIC(
         g_use_reorder       : boolean                   := true;  -- TRUE = "FFTorder", False = "BitRevorder"
         g_in_dat_w          : integer range 1 to 32     := 14;
@@ -61,9 +61,9 @@ entity tb_vu_wb_fft_vfmodel is
         --tb_path : string
 
     );
-end tb_vu_wb_fft_vfmodel;
+end tb_math_casper_wb_fft_axi_1_0;
 
-architecture tb_vu_wb_fft_vfmodel_arch of tb_vu_wb_fft_vfmodel is
+architecture tb_math_casper_wb_fft_axi_1_0_arch of tb_math_casper_wb_fft_axi_1_0 is
 constant c_fftsize          : integer := 2**g_fftsize_log2;
 
 signal clk                  : std_logic;
@@ -88,10 +88,11 @@ signal in_data_axis_tr      : t_axi_s_w_to_c;
 
 constant c_out_data_width               : integer := g_out_dat_w*2*g_wb_factor;
 constant c_out_tstrb_tkeep_length       : integer := integer(ceil(real(c_out_data_width)/8.0)); -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
-
+constant c_dcnt_init        : integer := 125647;
 
 signal out_data_axis        : t_axi_s_c_to_w(tdata(c_out_data_width-1 downto 0),tstrb(c_out_tstrb_tkeep_length-1 downto 0),tkeep(c_out_tstrb_tkeep_length-1 downto 0),tid(0 downto 0),tuser(95 downto 0),tdest(0 downto 0));
 signal out_data_axis_tr     : t_axi_s_w_to_c;
+signal dcnt_sig             : unsigned(63 downto 0);
 
 BEGIN
 
@@ -296,7 +297,7 @@ uut : entity work.math_casper_wb_fft_axi_1_0
     in_data_axis.tvalid <= '0';
     in_data_axis.tid    <= "0";
     in_data_axis.tdest  <= "0";
-    dcnt    := to_unsigned(132515,64);
+    dcnt    := to_unsigned(c_dcnt_init,64);
     --shiftreg <= (others => '0');
     -- before we start the simulation create the Twiddle refernce binaries for all the stages of this fft
     -- We'll need these files for 100% bit accurate simulation
@@ -410,11 +411,12 @@ uut : entity work.math_casper_wb_fft_axi_1_0
       end if;
       in_data_axis.tuser(63 downto 0) <= std_logic_Vector(dcnt);
       dcnt := dcnt + g_wb_factor;
-      if (dcnt mod c_fftsize)=0 then
+      if (dcnt mod c_fftsize)=(c_dcnt_init mod c_fftsize) then -- we use the same counter for sample count (timestamp) and detecting when to put a tlast.  Therefore we compare modulo values
         in_data_axis.tlast <= '1';
       else
         in_data_axis.tlast <= '0';
       end if;
+      dcnt_sig <= dcnt;
       in_data_axis.tvalid <= '1';
       wait until rising_edge(clk) and in_data_axis_tr.tready='1';
       in_data_axis.tvalid <= '0';
@@ -492,7 +494,15 @@ uut : entity work.math_casper_wb_fft_axi_1_0
   error_proc : process
   begin
     wait until falling_edge(clk) and rst='0' and unsigned(error)>0;
-    check(unsigned(error)=0,"tb_math_casper_wb_fft_axi_1_0: Overflow detected: 0x" & to_hstring(ovflw));
+    assert error(0)='0' report "Meta Fifo Overflow Detected" severity warning;
+    assert error(1)='0' report "Meta Fifo Underflow Detected" severity warning;
+    assert error(2)='0' report "FFT Input Size unexpected" severity warning;
+    assert error(3)='0' report "Meta Fifo OVF (axibuffer)" severity warning;
+    assert error(4)='0' report "Data Fifo OVF (axibuffer)" severity warning;
+    assert error(5)='0' report "Out Fifo OVF (axibuffer)" severity warning;
+    assert error(6)='0' report "Data Fifo UF (axibuffer)" severity warning;
+    assert error(7)='0' report "Meta Fifo UF (axibuffer)" severity warning;
+    check(unsigned(error)=0,"tb_math_casper_wb_fft_axi_1_0: Error detected: 0x" & to_hstring(error));
   end process error_proc;
 
-END tb_vu_wb_fft_vfmodel_arch;
+END tb_math_casper_wb_fft_axi_1_0_arch;
