@@ -297,7 +297,7 @@ dsp_nci_spec_analyzer_1_0_questa:   # This job runs in the test stage.
 math_casper_wb_fft_axi_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: ["fifo_async_1_0_questa","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
-  image: $QUESTA_STARTER_IMAGE
+  image: $QUESTA_IMAGE
   tags:
     - ghdl
   script:
