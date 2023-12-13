@@ -17,6 +17,9 @@ aximm_fpga_version_1_0_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/aximm_fpga_version_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/aximm_fpga_version_1_0_report.xml
+  job:
+    only:
+      - schedules
 
 axis_start_packet_generator_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
@@ -37,7 +40,9 @@ axis_start_packet_generator_1_0_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/axis_start_packet_generator_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/axis_start_packet_generator_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 bus_ack_sync_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -60,7 +65,9 @@ bus_ack_sync_1_0_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/bus_ack_sync_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/bus_ack_sync_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 dual_port_memory_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -80,7 +87,9 @@ dual_port_memory_1_0_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/dual_port_memory_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/dual_port_memory_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 fifo_async_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -100,7 +109,9 @@ fifo_async_1_0_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/fifo_async_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/fifo_async_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 fifo_sync_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -120,7 +131,9 @@ fifo_sync_1_0_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/fifo_sync_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/fifo_sync_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 math_round_sat_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -140,7 +153,9 @@ math_round_sat_1_0_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/math_round_sat_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/math_round_sat_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 math_complex_mult_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -160,7 +175,9 @@ math_complex_mult_1_0_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/math_complex_mult_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/math_complex_mult_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 math_complex_mult_altiq_dual_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -180,7 +197,9 @@ math_complex_mult_altiq_dual_1_0_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/math_complex_mult_altiq_dual_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/math_complex_mult_altiq_dual_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 math_log10_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -200,7 +219,9 @@ math_log10_1_0_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/tb_math_log10_report.xml
     reports:
       junit: $GIT_CLONE_PATH/tb_math_log10_report.xml
-
+  job:
+    only:
+      - schedules
 aximm_fifo_fpga_to_sw_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -220,7 +241,9 @@ aximm_fifo_fpga_to_sw_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/tb_aximm_fifo_fpga_to_sw_report.xml
     reports:
       junit: $GIT_CLONE_PATH/tb_aximm_fifo_fpga_to_sw_report.xml
-
+  job:
+    only:
+      - schedules
 axis_buffer_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # This testbench is long use the licensed version
   needs: ["fifo_sync_1_0_questa","fifo_async_1_0_questa","axis_start_packet_generator_1_0_questa"]
@@ -240,7 +263,9 @@ axis_buffer_1_0_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/axis_buffer_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/axis_buffer_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 axis_width_adapter_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
@@ -259,7 +284,9 @@ axis_width_adapter_1_0_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/axis_width_adapter_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/axis_width_adapter_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 dsp_nci_spec_analyzer_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: ["fifo_async_1_0_questa","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
@@ -278,7 +305,9 @@ dsp_nci_spec_analyzer_1_0_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/dsp_nci_spec_analyzer_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/dsp_nci_spec_analyzer_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 math_casper_wb_fft_axi_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: ["fifo_async_1_0_questa","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
@@ -297,3 +326,6 @@ math_casper_wb_fft_axi_questa:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/tb_math_casper_wb_fft_axi_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/tb_math_casper_wb_fft_axi_1_0_report.xml
+  job:
+    only:
+      - schedules

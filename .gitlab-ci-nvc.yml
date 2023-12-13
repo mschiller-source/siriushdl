@@ -17,6 +17,11 @@ aximm_fpga_version_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/aximm_fpga_version_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/aximm_fpga_version_1_0_report.xm
+  job:
+    only:
+      - schedules
+
+    
 
 axis_start_packet_generator_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
@@ -37,7 +42,9 @@ axis_start_packet_generator_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/axis_start_packet_generator_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/axis_start_packet_generator_1_0_report.xm
-
+  job:
+    only:
+      - schedules
 bus_ack_sync_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -57,7 +64,9 @@ bus_ack_sync_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/bus_ack_sync_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/bus_ack_sync_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 dual_port_memory_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -77,7 +86,9 @@ dual_port_memory_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/dual_port_memory_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/dual_port_memory_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 fifo_async_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -97,7 +108,9 @@ fifo_async_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/fifo_async_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/fifo_async_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 fifo_sync_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -117,7 +130,9 @@ fifo_sync_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/fifo_sync_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/fifo_sync_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 math_round_sat_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -137,7 +152,9 @@ math_round_sat_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/math_round_sat_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/math_round_sat_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 math_complex_mult_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -157,7 +174,9 @@ math_complex_mult_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/math_complex_mult_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/math_complex_mult_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 math_complex_mult_altiq_dual_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -177,7 +196,9 @@ math_complex_mult_altiq_dual_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/math_complex_mult_altiq_dual_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/math_complex_mult_altiq_dual_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 math_log10_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -197,7 +218,9 @@ math_log10_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/tb_math_log10_report.xml
     reports:
       junit: $GIT_CLONE_PATH/tb_math_log10_report.xml
-
+  job:
+    only:
+      - schedules
 aximm_fifo_fpga_to_sw_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: []
@@ -217,7 +240,9 @@ aximm_fifo_fpga_to_sw_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/tb_aximm_fifo_fpga_to_sw_report.xml
     reports:
       junit: $GIT_CLONE_PATH/tb_aximm_fifo_fpga_to_sw_report.xml
-
+  job:
+    only:
+      - schedules
 axis_buffer_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: ["fifo_async_1_0_nvc","fifo_sync_1_0_nvc","axis_start_packet_generator_1_0_nvc"]
@@ -237,7 +262,9 @@ axis_buffer_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/axis_buffer_1_0.xml
     reports:
       junit: $GIT_CLONE_PATH/axis_buffer_1_0.xml
-
+  job:
+    only:
+      - schedules
 axis_width_adapter_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: ["fifo_async_1_0_nvc","fifo_sync_1_0_nvc","axis_start_packet_generator_1_0_nvc","axis_buffer_1_0_nvc"]
@@ -257,7 +284,9 @@ axis_width_adapter_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/axis_width_adapter_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/axis_width_adapter_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 dsp_nci_spec_analyzer_1_0_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: ["fifo_async_1_0_nvc","fifo_sync_1_0_nvc","axis_start_packet_generator_1_0_nvc","axis_buffer_1_0_nvc"]
@@ -277,7 +306,9 @@ dsp_nci_spec_analyzer_1_0_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/dsp_nci_spec_analyzer_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/dsp_nci_spec_analyzer_1_0_report.xml
-
+  job:
+    only:
+      - schedules
 math_casper_wb_fft_axi_nvc:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: ["fifo_async_1_0_nvc","fifo_sync_1_0_nvc","axis_start_packet_generator_1_0_nvc","axis_buffer_1_0_nvc"]
@@ -297,3 +328,6 @@ math_casper_wb_fft_axi_nvc:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/tb_math_casper_wb_fft_axi_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/tb_math_casper_wb_fft_axi_1_0_report.xml
+  job:
+    only:
+      - schedules
