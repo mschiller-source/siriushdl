@@ -48,7 +48,12 @@ entity math_casper_wb_fft_axi_1_0 is
     g_fft_size                  : integer := 8192;
     g_input_width               : integer := 12;
     g_output_width              : integer := 18;
-    
+    g_guard_w                   : integer range 0 to 32     := 2;
+    g_twiddle_width             : integer range 1 to 32     := 18;
+    g_stage_dat_w               : integer range 1 to 32     := 18;
+    g_ovflw_behav               : string                    := "SATURATE"; --! = "WRAP" or "SATURATE" will default to WRAP if invalid option used
+    g_use_round                 : string                    := "ROUND"; --! = "ROUND" or "TRUNCATE" will default to TRUNCATE if invalid option used
+    g_use_mult_round            : string                    := "ROUND";		--! Rounding behaviour "ROUND" or "TRUNCATE"    
 
     g_meta_fifo_depth           : integer := 16; -- this should >= the maximum latency/g_fft_size of the fft, typically thats like 4 
     g_data_buffsize             : integer := 1024; -- The FFT can not be stopped, 
@@ -120,11 +125,11 @@ constant c_fft_mode                     : t_fft :=
                                                   in_dat_w            => g_input_width, 
                                                   out_dat_w           => g_output_width, 
                                                   out_gain_w          => 0, 
-                                                  stage_dat_w         => 18, 
-                                                  twiddle_dat_w       => 18, 
+                                                  stage_dat_w         => g_stage_dat_w, 
+                                                  twiddle_dat_w       => g_twiddle_width, 
                                                   max_addr_w          => c_max_addr_w,
-                                                  guard_w             => 0,
-                                                  guard_enable        => false,
+                                                  guard_w             => g_guard_w,
+                                                  guard_enable        => (g_guard_w>0),
                                                   stat_data_w         => 56,
                                                   stat_data_sz        => 2,
                                                   pipe_reo_in_place   => false
@@ -132,7 +137,7 @@ constant c_fft_mode                     : t_fft :=
 
 signal in_data_axis                     : t_axi_s_c_to_w(tdata(c_in_data_width-1 downto 0),tstrb(c_in_tstrb_tkeep_length-1 downto 0),tkeep(c_in_tstrb_tkeep_length-1 downto 0),tid(i_fft_axis_in.tid'length-1 downto 0),tuser(i_fft_axis_in.tuser'length-1 downto 0),tdest(i_fft_axis_in.tdest'length-1 downto 0));
 signal in_data_axis_tr                  : t_axi_s_w_to_c;
-constant c_round_mode                   : t_rounding_mode := ROUND;
+--constant c_round_mode                   : t_rounding_mode := ROUND;
 signal tready                           : std_logic;
 signal in_data_valid                    : std_logic;
 
@@ -310,9 +315,9 @@ wb_fft_inst : entity wb_fft_lib.fft_r2_wide
     g_alt_output      => true,
     g_use_variant     => "4DSP",
     g_use_dsp         => "yes",
-    g_ovflw_behav     => "SATURATE",
-    g_round           => c_round_mode,
-    g_use_mult_round  => c_round_mode,
+    g_ovflw_behav     => g_ovflw_behav,
+    g_round           => stringround_to_enum_round(g_use_round),
+    g_use_mult_round  => stringround_to_enum_round(g_use_mult_round),
     g_ram_primitive   => "auto",
     g_twid_file_stem  => "UNUSED"
   )
