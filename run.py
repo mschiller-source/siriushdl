@@ -135,7 +135,7 @@ ip_xpm_file_cr_cw = ip_xpm_ram_lib.add_source_files(join(script_dir, "external_i
 ip_xpm_file_cr_cw.add_dependency_on(xpm_source_file_sdpram)
 ip_xpm_file_crw_crw = ip_xpm_ram_lib.add_source_files(join(script_dir, "external_ip/casper_dspdevel/ip_xpm/ram/ip_xpm_ram_crw_crw.vhd"))
 ip_xpm_file_crw_crw.add_dependency_on(xpm_source_file_tdpram)
-ip_xpm_file_crw_crw = ip_xpm_ram_lib.add_source_files(join(script_dir, "external_ip/casper_dspdevel/ip_xpm/ram/ip_xpm_rom_r_r.vhd"))
+ip_xpm_file_crw_crw = ip_xpm_ram_lib.add_source_files(join(script_dir, "../ip_xpm/ram/ip_xpm_rom_r_r.vhd"))
 ip_xpm_file_crw_crw.add_dependency_on(xpm_source_file_tdpram)
 
 # STRATIXIV RAM Library
@@ -157,7 +157,7 @@ common_components_lib.add_source_files(join(script_dir, "external_ip/casper_dspd
 # COMMON PACKAGE Library
 common_pkg_lib = vu.add_library("common_pkg_lib")
 common_pkg_lib.add_source_files(join(script_dir, "external_ip/casper_dspdevel/common_pkg/fixed_float_types_c.vhd"))
-if SIMULATOR_FACTORY.select_simulator().name == "ghdl":
+if SIMULATOR_FACTORY.select_simulator().name == "ghdl" or SIMULATOR_FACTORY.select_simulator().name == "nvc":
     common_pkg_lib.add_source_files(join(script_dir, "external_ip/casper_dspdevel/common_pkg/fixed_generic_pkg_2008redirect.vhdl"))
     common_pkg_lib.add_source_files(join(script_dir, "external_ip/casper_dspdevel/common_pkg/float_generic_pkg_2008redirect.vhdl"))
     common_pkg_lib.add_source_files(join(script_dir, "external_ip/casper_dspdevel/common_pkg/float_pkg_c_2008redirect.vhdl"))
