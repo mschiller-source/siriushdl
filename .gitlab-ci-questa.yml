@@ -299,7 +299,7 @@ math_casper_wb_fft_axi_questa:   # This job runs in the test stage.
   needs: ["fifo_async_1_0_questa","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
   image: $QUESTA_IMAGE
   tags:
-    - ghdl
+    - questa
   script:
     - echo Attempting to start Vunit Tests
     - /usr/bin/pip3 install scipy
