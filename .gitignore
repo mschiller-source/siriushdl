@@ -9,3 +9,5 @@ quartus.*
 *.backup
 # we should be able to manually add files even though this directory isn't added in it's entirety.
 ip/math_casper_wb_fft_axi/quartus_test_proj/*
+ip/dbe_input_processor/testbench/quartus_ip/*
+ip/dbe_input_processor/testbench/quartus_ip/sim/*
