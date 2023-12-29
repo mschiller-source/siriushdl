@@ -1,6 +1,7 @@
 import os
 import sys
 from os.path import join, abspath, split,realpath,dirname
+from pathlib import Path
 from vunit import VUnit, VUnitCLI
 from vunit.sim_if.factory import SIMULATOR_FACTORY
 dir_path = os.path.dirname(os.path.realpath(__file__))
@@ -16,6 +17,7 @@ cli = VUnitCLI()
 cli.parser.add_argument('--long',action = 'store_true',help = 'Run the long Tests')
 cli.parser.add_argument('--versal',action = 'store_true',help = 'Run with Versal DSP components')
 cli.parser.add_argument('--xilinx',action = 'store_true',help = 'Run with xilinx (pre-versal) DSP components')
+cli.parser.add_argument('--use_quartus_ip',action = 'store_true',help = 'Run with components that require Quartus IP')
 
 args = cli.parse_args()
 vu = VUnit.from_args(args = args)
@@ -104,6 +106,15 @@ if args.long:
 else:
   sp.tb_dsp_nci_spec_analyzer_1_0_setup(shdl,1)
 
+if args.use_quartus_ip:
+  #generate the JESD test IP required for the dbe_input_processor
+  ROOT = "./ip/dbe_input_processor/testbench/quartus_ip"
+  SIM_PATH = ROOT / "sim"
+  quartus_project_file = str(Path(ROOT) / "test_jesd.qpf")
+
+  elab_option = sp.add_quartus_ips(vu, SIM_PATH, quartus_project_file, 
+                      simulator=None, ip_generation='yes', support_logic='yes',
+                      standard_lib='yes', sim_lang='verilog')
 
 # Compile Casper Libs
 lib_xpm = vu.add_library("xpm")
@@ -285,5 +296,7 @@ vu.set_compile_option("ghdl.a_flags", ["-frelaxed","-fsynopsys","-fexplicit","-W
 vu.set_sim_option("ghdl.elab_flags", ["-frelaxed","-fsynopsys","-fexplicit","--syn-binding"])
 vu.set_sim_option("nvc.heap_size", "512m")
 vu.set_sim_option("nvc.global_flags", ["-M512m"])
+if elab_option:
+  vu.set_sim_option("modelsim.vsim_flags", [elab_option])
 
 vu.main()
