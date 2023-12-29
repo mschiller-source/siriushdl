@@ -108,7 +108,7 @@ else:
 
 if args.use_quartus_ip:
   #generate the JESD test IP required for the dbe_input_processor
-  ROOT = "./ip/dbe_input_processor/testbench/quartus_ip"
+  ROOT = Path("./ip/dbe_input_processor/testbench/quartus_ip")
   SIM_PATH = ROOT / "sim"
   quartus_project_file = str(Path(ROOT) / "test_jesd.qpf")
 

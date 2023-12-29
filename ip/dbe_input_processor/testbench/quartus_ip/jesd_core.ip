@@ -170,7 +170,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="addressSpan" type="string">
           <ipxact:name>addressSpan</ipxact:name>
           <ipxact:displayName>Address span</ipxact:displayName>
-          <ipxact:value>8388608</ipxact:value>
+          <ipxact:value>4194304</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="addressUnits" type="string">
           <ipxact:name>addressUnits</ipxact:name>
@@ -1155,7 +1155,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="dataBitsPerSymbol" type="int">
           <ipxact:name>dataBitsPerSymbol</ipxact:name>
           <ipxact:displayName>Data bits per symbol</ipxact:displayName>
-          <ipxact:value>480</ipxact:value>
+          <ipxact:value>240</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="emptyWithinPacket" type="bit">
           <ipxact:name>emptyWithinPacket</ipxact:name>
@@ -1310,7 +1310,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="dataBitsPerSymbol" type="int">
           <ipxact:name>dataBitsPerSymbol</ipxact:name>
           <ipxact:displayName>Data bits per symbol</ipxact:displayName>
-          <ipxact:value>48</ipxact:value>
+          <ipxact:value>24</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="emptyWithinPacket" type="bit">
           <ipxact:name>emptyWithinPacket</ipxact:name>
@@ -3309,6 +3309,100 @@ https://fpgasoftware.intel.com/eula.-->
       </ipxact:vendorExtensions>
     </ipxact:busInterface>
     <ipxact:busInterface>
+      <ipxact:name>j204c_rx_alldev_emblock_align</ipxact:name>
+      <ipxact:busType vendor="intel" library="intel" name="conduit" version="23.4"></ipxact:busType>
+      <ipxact:abstractionTypes>
+        <ipxact:abstractionType>
+          <ipxact:abstractionRef vendor="intel" library="intel" name="conduit" version="23.4"></ipxact:abstractionRef>
+          <ipxact:portMaps>
+            <ipxact:portMap>
+              <ipxact:logicalPort>
+                <ipxact:name>export</ipxact:name>
+              </ipxact:logicalPort>
+              <ipxact:physicalPort>
+                <ipxact:name>j204c_rx_alldev_emblock_align</ipxact:name>
+              </ipxact:physicalPort>
+            </ipxact:portMap>
+          </ipxact:portMaps>
+        </ipxact:abstractionType>
+      </ipxact:abstractionTypes>
+      <ipxact:slave></ipxact:slave>
+      <ipxact:parameters>
+        <ipxact:parameter parameterId="associatedClock" type="string">
+          <ipxact:name>associatedClock</ipxact:name>
+          <ipxact:displayName>associatedClock</ipxact:displayName>
+          <ipxact:value></ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="associatedReset" type="string">
+          <ipxact:name>associatedReset</ipxact:name>
+          <ipxact:displayName>associatedReset</ipxact:displayName>
+          <ipxact:value></ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="prSafe" type="bit">
+          <ipxact:name>prSafe</ipxact:name>
+          <ipxact:displayName>Partial Reconfiguration Safe</ipxact:displayName>
+          <ipxact:value>false</ipxact:value>
+        </ipxact:parameter>
+      </ipxact:parameters>
+      <ipxact:vendorExtensions>
+        <altera:altera_assignments>
+          <ipxact:parameters>
+            <ipxact:parameter parameterId="ui.blockdiagram.direction" type="string">
+              <ipxact:name>ui.blockdiagram.direction</ipxact:name>
+              <ipxact:value>input</ipxact:value>
+            </ipxact:parameter>
+          </ipxact:parameters>
+        </altera:altera_assignments>
+      </ipxact:vendorExtensions>
+    </ipxact:busInterface>
+    <ipxact:busInterface>
+      <ipxact:name>j204c_rx_dev_emblock_align</ipxact:name>
+      <ipxact:busType vendor="intel" library="intel" name="conduit" version="23.4"></ipxact:busType>
+      <ipxact:abstractionTypes>
+        <ipxact:abstractionType>
+          <ipxact:abstractionRef vendor="intel" library="intel" name="conduit" version="23.4"></ipxact:abstractionRef>
+          <ipxact:portMaps>
+            <ipxact:portMap>
+              <ipxact:logicalPort>
+                <ipxact:name>export</ipxact:name>
+              </ipxact:logicalPort>
+              <ipxact:physicalPort>
+                <ipxact:name>j204c_rx_dev_emblock_align</ipxact:name>
+              </ipxact:physicalPort>
+            </ipxact:portMap>
+          </ipxact:portMaps>
+        </ipxact:abstractionType>
+      </ipxact:abstractionTypes>
+      <ipxact:slave></ipxact:slave>
+      <ipxact:parameters>
+        <ipxact:parameter parameterId="associatedClock" type="string">
+          <ipxact:name>associatedClock</ipxact:name>
+          <ipxact:displayName>associatedClock</ipxact:displayName>
+          <ipxact:value></ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="associatedReset" type="string">
+          <ipxact:name>associatedReset</ipxact:name>
+          <ipxact:displayName>associatedReset</ipxact:displayName>
+          <ipxact:value></ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="prSafe" type="bit">
+          <ipxact:name>prSafe</ipxact:name>
+          <ipxact:displayName>Partial Reconfiguration Safe</ipxact:displayName>
+          <ipxact:value>false</ipxact:value>
+        </ipxact:parameter>
+      </ipxact:parameters>
+      <ipxact:vendorExtensions>
+        <altera:altera_assignments>
+          <ipxact:parameters>
+            <ipxact:parameter parameterId="ui.blockdiagram.direction" type="string">
+              <ipxact:name>ui.blockdiagram.direction</ipxact:name>
+              <ipxact:value>output</ipxact:value>
+            </ipxact:parameter>
+          </ipxact:parameters>
+        </altera:altera_assignments>
+      </ipxact:vendorExtensions>
+    </ipxact:busInterface>
+    <ipxact:busInterface>
       <ipxact:name>j204c_rx_avst</ipxact:name>
       <ipxact:busType vendor="intel" library="intel" name="avalon_streaming" version="23.4"></ipxact:busType>
       <ipxact:abstractionTypes>
@@ -3362,7 +3456,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="dataBitsPerSymbol" type="int">
           <ipxact:name>dataBitsPerSymbol</ipxact:name>
           <ipxact:displayName>Data bits per symbol</ipxact:displayName>
-          <ipxact:value>480</ipxact:value>
+          <ipxact:value>240</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="emptyWithinPacket" type="bit">
           <ipxact:name>emptyWithinPacket</ipxact:name>
@@ -3517,7 +3611,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="dataBitsPerSymbol" type="int">
           <ipxact:name>dataBitsPerSymbol</ipxact:name>
           <ipxact:displayName>Data bits per symbol</ipxact:displayName>
-          <ipxact:value>48</ipxact:value>
+          <ipxact:value>24</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="emptyWithinPacket" type="bit">
           <ipxact:name>emptyWithinPacket</ipxact:name>
@@ -24248,7 +24342,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>20</ipxact:right>
+              <ipxact:right>19</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -24554,7 +24648,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>479</ipxact:right>
+              <ipxact:right>239</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -24608,7 +24702,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>47</ipxact:right>
+              <ipxact:right>23</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25280,13 +25374,37 @@ https://fpgasoftware.intel.com/eula.-->
         </ipxact:wire>
       </ipxact:port>
       <ipxact:port>
+        <ipxact:name>j204c_rx_alldev_emblock_align</ipxact:name>
+        <ipxact:wire>
+          <ipxact:direction>in</ipxact:direction>
+          <ipxact:wireTypeDefs>
+            <ipxact:wireTypeDef>
+              <ipxact:typeName>STD_LOGIC</ipxact:typeName>
+              <ipxact:viewRef>QUARTUS_SYNTH</ipxact:viewRef>
+            </ipxact:wireTypeDef>
+          </ipxact:wireTypeDefs>
+        </ipxact:wire>
+      </ipxact:port>
+      <ipxact:port>
+        <ipxact:name>j204c_rx_dev_emblock_align</ipxact:name>
+        <ipxact:wire>
+          <ipxact:direction>out</ipxact:direction>
+          <ipxact:wireTypeDefs>
+            <ipxact:wireTypeDef>
+              <ipxact:typeName>STD_LOGIC</ipxact:typeName>
+              <ipxact:viewRef>QUARTUS_SYNTH</ipxact:viewRef>
+            </ipxact:wireTypeDef>
+          </ipxact:wireTypeDefs>
+        </ipxact:wire>
+      </ipxact:port>
+      <ipxact:port>
         <ipxact:name>j204c_rx_avst_data</ipxact:name>
         <ipxact:wire>
           <ipxact:direction>out</ipxact:direction>
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>479</ipxact:right>
+              <ipxact:right>239</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25340,7 +25458,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>47</ipxact:right>
+              <ipxact:right>23</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25382,7 +25500,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>7</ipxact:right>
+              <ipxact:right>3</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25424,7 +25542,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>7</ipxact:right>
+              <ipxact:right>3</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25478,7 +25596,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>7</ipxact:right>
+              <ipxact:right>3</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25496,7 +25614,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>7</ipxact:right>
+              <ipxact:right>3</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25514,7 +25632,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>7</ipxact:right>
+              <ipxact:right>3</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25532,7 +25650,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>7</ipxact:right>
+              <ipxact:right>3</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25622,7 +25740,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="bonded_mode" type="int">
           <ipxact:name>bonded_mode</ipxact:name>
           <ipxact:displayName>Bonding mode</ipxact:displayName>
-          <ipxact:value>0</ipxact:value>
+          <ipxact:value>1</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="d_refclk_freq" type="real">
           <ipxact:name>d_refclk_freq</ipxact:name>
@@ -25632,7 +25750,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="d_syspll_freq" type="real">
           <ipxact:name>d_syspll_freq</ipxact:name>
           <ipxact:displayName>System PLL frequency</ipxact:displayName>
-          <ipxact:value>506.88</ipxact:value>
+          <ipxact:value>825.0</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="BIT_REV" type="int">
           <ipxact:name>BIT_REV</ipxact:name>
@@ -25642,12 +25760,12 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="L" type="int">
           <ipxact:name>L</ipxact:name>
           <ipxact:displayName>Lanes per converter device (L)</ipxact:displayName>
-          <ipxact:value>8</ipxact:value>
+          <ipxact:value>4</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="M" type="int">
           <ipxact:name>M</ipxact:name>
           <ipxact:displayName>Converters per device (M)</ipxact:displayName>
-          <ipxact:value>8</ipxact:value>
+          <ipxact:value>4</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="F" type="int">
           <ipxact:name>F</ipxact:name>
@@ -25742,7 +25860,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="RX_PIPELINE" type="int">
           <ipxact:name>RX_PIPELINE</ipxact:name>
           <ipxact:displayName>Enable tile to fabric RX data pipestage</ipxact:displayName>
-          <ipxact:value>0</ipxact:value>
+          <ipxact:value>1</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="RX_GB_MLAB" type="int">
           <ipxact:name>RX_GB_MLAB</ipxact:name>
@@ -25777,7 +25895,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="MULTI_LINK" type="int">
           <ipxact:name>MULTI_LINK</ipxact:name>
           <ipxact:displayName>Multilink mode</ipxact:displayName>
-          <ipxact:value>0</ipxact:value>
+          <ipxact:value>1</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="CSR_OPT" type="int">
           <ipxact:name>CSR_OPT</ipxact:name>
@@ -25922,7 +26040,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="ED_TYPE" type="string">
           <ipxact:name>ED_TYPE</ipxact:name>
           <ipxact:displayName>Select design</ipxact:displayName>
-          <ipxact:value>DATAPATH</ipxact:value>
+          <ipxact:value>NONE</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="ED_FILESET_SIM" type="bit">
           <ipxact:name>ED_FILESET_SIM</ipxact:name>
@@ -25947,7 +26065,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="GUI_ED_DEV_KIT" type="string">
           <ipxact:name>GUI_ED_DEV_KIT</ipxact:name>
           <ipxact:displayName>Select board</ipxact:displayName>
-          <ipxact:value>Intel Agilex 7 FPGA I-Series Transceiver-SoC Development Kit</ipxact:value>
+          <ipxact:value>None</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="GUI_OSC_CLOCK" type="string">
           <ipxact:name>GUI_OSC_CLOCK</ipxact:name>
@@ -26234,11 +26352,11 @@ https://fpgasoftware.intel.com/eula.-->
                 &lt;consumedSystemInfos&gt;
                     &lt;entry&gt;
                         &lt;key&gt;ADDRESS_MAP&lt;/key&gt;
-                        &lt;value&gt;&amp;lt;address-map&amp;gt;&amp;lt;slave name='reconfig_xcvr' start='0x0' end='0x800000' datawidth='32' /&amp;gt;&amp;lt;/address-map&amp;gt;&lt;/value&gt;
+                        &lt;value&gt;&amp;lt;address-map&amp;gt;&amp;lt;slave name='reconfig_xcvr' start='0x0' end='0x400000' datawidth='32' /&amp;gt;&amp;lt;/address-map&amp;gt;&lt;/value&gt;
                     &lt;/entry&gt;
                     &lt;entry&gt;
                         &lt;key&gt;ADDRESS_WIDTH&lt;/key&gt;
-                        &lt;value&gt;23&lt;/value&gt;
+                        &lt;value&gt;22&lt;/value&gt;
                     &lt;/entry&gt;
                     &lt;entry&gt;
                         &lt;key&gt;MAX_SLAVE_DATA_WIDTH&lt;/key&gt;
@@ -26261,7 +26379,9 @@ https://fpgasoftware.intel.com/eula.-->
       <altera:interface_mapping altera:name="j204c_pll_refclk" altera:internal="intel_jesd204c_f_0.j204c_pll_refclk" altera:type="ftile_hssi_reference_clock" altera:dir="end">
         <altera:port_mapping altera:name="j204c_pll_refclk" altera:internal="j204c_pll_refclk"></altera:port_mapping>
       </altera:interface_mapping>
-      <altera:interface_mapping altera:name="j204c_rx_alldev_emblock_align" altera:internal="intel_jesd204c_f_0.j204c_rx_alldev_emblock_align"></altera:interface_mapping>
+      <altera:interface_mapping altera:name="j204c_rx_alldev_emblock_align" altera:internal="intel_jesd204c_f_0.j204c_rx_alldev_emblock_align" altera:type="conduit" altera:dir="end">
+        <altera:port_mapping altera:name="j204c_rx_alldev_emblock_align" altera:internal="j204c_rx_alldev_emblock_align"></altera:port_mapping>
+      </altera:interface_mapping>
       <altera:interface_mapping altera:name="j204c_rx_alldev_lane_align" altera:internal="intel_jesd204c_f_0.j204c_rx_alldev_lane_align" altera:type="conduit" altera:dir="end">
         <altera:port_mapping altera:name="j204c_rx_alldev_lane_align" altera:internal="j204c_rx_alldev_lane_align"></altera:port_mapping>
       </altera:interface_mapping>
@@ -26332,7 +26452,9 @@ https://fpgasoftware.intel.com/eula.-->
       <altera:interface_mapping altera:name="j204c_rx_csr_testmode" altera:internal="intel_jesd204c_f_0.j204c_rx_csr_testmode" altera:type="conduit" altera:dir="end">
         <altera:port_mapping altera:name="j204c_rx_csr_testmode" altera:internal="j204c_rx_csr_testmode"></altera:port_mapping>
       </altera:interface_mapping>
-      <altera:interface_mapping altera:name="j204c_rx_dev_emblock_align" altera:internal="intel_jesd204c_f_0.j204c_rx_dev_emblock_align"></altera:interface_mapping>
+      <altera:interface_mapping altera:name="j204c_rx_dev_emblock_align" altera:internal="intel_jesd204c_f_0.j204c_rx_dev_emblock_align" altera:type="conduit" altera:dir="end">
+        <altera:port_mapping altera:name="j204c_rx_dev_emblock_align" altera:internal="j204c_rx_dev_emblock_align"></altera:port_mapping>
+      </altera:interface_mapping>
       <altera:interface_mapping altera:name="j204c_rx_dev_lane_align" altera:internal="intel_jesd204c_f_0.j204c_rx_dev_lane_align" altera:type="conduit" altera:dir="end">
         <altera:port_mapping altera:name="j204c_rx_dev_lane_align" altera:internal="j204c_rx_dev_lane_align"></altera:port_mapping>
       </altera:interface_mapping>
@@ -26485,7 +26607,7 @@ https://fpgasoftware.intel.com/eula.-->
         <altera:port_mapping altera:name="tx_serial_data_n" altera:internal="tx_serial_data_n"></altera:port_mapping>
       </altera:interface_mapping>
     </altera:altera_interface_boundary>
-    <altera:altera_has_warnings>true</altera:altera_has_warnings>
+    <altera:altera_has_warnings>false</altera:altera_has_warnings>
     <altera:altera_has_errors>false</altera:altera_has_errors>
   </ipxact:vendorExtensions>
 </ipxact:component>
