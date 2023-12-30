@@ -109,11 +109,14 @@ else:
 if args.use_quartus_ip:
   #generate the JESD test IP required for the dbe_input_processor
   ROOT = Path("./ip/dbe_input_processor/testbench/quartus_ip")
-  SIM_PATH = ROOT / "sim"
+  SIM_PATH = Path("./vunit_out")
+  # the standard lib path started in the quartus_ip directory, which is not ideal
+  standard_lib_path = Path("../../../../vunit_out")
+  #ROOT / "sim"
   quartus_project_file = str(Path(ROOT) / "test_jesd.qpf")
-
-  elab_option = sp.add_quartus_ips(vu, SIM_PATH, quartus_project_file, 
-                      simulator=None, ip_generation='yes', support_logic='yes',
+  
+  elab_option = sp.add_quartus_ips(vu, SIM_PATH, standard_lib_path, quartus_project_file, 
+                      simulator='modelsim', ip_generation='yes', support_logic='yes',
                       standard_lib='yes', sim_lang='verilog')
 
 # Compile Casper Libs

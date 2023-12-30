@@ -44,6 +44,7 @@ load_package project
 set options {\
     { "project.arg" "" "Project name" }\
     { "sim_path.arg" "" "Simulation path" }\
+    { "standard_lib_dir.arg" "" "Simulation standard lib path" }\
     { "simulator.arg" "" "simulator <modelsim/questasim>" }\
     { "ip_generation.arg" "" "do ip generation <yes/no>" }\
     { "support_logic.arg" "" "do support-logic Generation <yes/no>" }
@@ -53,6 +54,7 @@ set options {\
 array set opts [::cmdline::getoptions quartus(args) $options]
 
 append sim_dir $opts(sim_path) /quartus
+append standard_lib_dir $opts(standard_lib_dir) /quartus
 
 # generate IP files (default ON, default sim language verilog)
 if {$opts(ip_generation)} {
@@ -96,12 +98,12 @@ if {$opts(standard_lib)} {
   # The syntax for the device family name in lowercase letters, with no spaces
   set family [string tolower [string map {" " ""} [get_global_assignment -name FAMILY]]]
   puts "GENERATE QUARTUS SIM SCRIPT INFO: Start Compiling Quartus Standard Libraries.\n"
-  if {[catch {qexec "quartus_sh --simlib_comp -family $family -tool $opts(simulator) -language $opts(sim_lang) -directory $sim_dir"} result]} {
+  if {[catch {qexec "quartus_sh --simlib_comp -family $family -tool questasim -language $opts(sim_lang) -directory $standard_lib_dir"} result]} {
       puts "Result: $result\n"
       post_message -type error "GENERATE QUARTUS SIM SCRIPT ERROR: Compiling Quartus Standard Libraries failed.\n"
       exit
   } else {
       puts "GENERATE QUARTUS SIM SCRIPT INFO: Compiling Quartus Standard Libraries was successful.\n"
-      puts "Quartus $opts(sim_lang) standard libraries have been compiled into $sim_dir\\$opts(sim_lang)_libs"
+      puts "Quartus $opts(sim_lang) standard libraries have been compiled into $sim_dir/$opts(sim_lang)_libs"
   }
 }
