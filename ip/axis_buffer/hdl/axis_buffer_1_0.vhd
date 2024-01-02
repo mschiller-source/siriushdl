@@ -81,7 +81,7 @@ end axis_buffer_1_0;
 architecture axis_buffer_1_0_arch of axis_buffer_1_0 is
 
 function f_calc_meta_width(use_meta_fifo : boolean; use_tid : boolean; use_tuser : boolean; use_tdest : boolean; use_packet_mode : boolean; tid_length : integer; tuser_length : integer; tdest_length : integer; count_width : integer) return integer is
-variable tmeta_width : integer;
+variable tmeta_width : integer range 0 to 65535;
 begin
   tmeta_width := 0;
 
@@ -107,7 +107,7 @@ begin
 end function f_calc_meta_width;
 
 function f_calc_data_width(use_meta_fifo : boolean; use_tid : boolean; use_tuser : boolean; use_tdest : boolean; tid_length : integer; tuser_length : integer; tdest_length : integer; tdata_length : integer) return integer is
-variable tdata_width : integer;
+variable tdata_width : integer range 0 to 65535;
 begin
   tdata_width := tdata_length; -- we always have the length of the data.
   tdata_width := tdata_width + (2**(f_log2_ceil(tdata_length)-2)); -- Tstrb and Tkeep each add tdata_length/8 but use log2 ceil to make sure we get a rounded value.

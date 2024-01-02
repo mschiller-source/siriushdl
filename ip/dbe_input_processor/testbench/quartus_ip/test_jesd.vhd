@@ -114,7 +114,7 @@ entity test_jesd is
 end entity test_jesd;
 
 architecture test_jesd_arch of test_jesd is
-	component jesd_sys_pll is
+	component jesd_sys_pll is -- @suppress "Component declaration 'jesd_sys_pll' has none or multiple matching entity declarations"
 		port (
 			out_systempll_synthlock_0 : out std_logic;        -- out_systempll_synthlock
 			out_systempll_clk_0       : out std_logic;        -- clk
@@ -123,7 +123,7 @@ architecture test_jesd_arch of test_jesd is
 		);
 	end component jesd_sys_pll;
 
-	component jesd_core is
+	component jesd_core is -- @suppress "Component declaration 'jesd_core' has none or multiple matching entity declarations"
 		port (
 			reconfig_xcvr_clk             : in  std_logic                      := 'X';             -- clk
 			reconfig_xcvr_reset           : in  std_logic                      := 'X';             -- reset

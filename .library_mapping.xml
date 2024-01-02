@@ -68,6 +68,8 @@
   <Mappings Location="external_ip/casper_dspdevel/casper_wbpfb/wbpfb_gnrcs_intrfcs_pkg.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wbpfb/wbpfb_unit_dev.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wbpfb/wbpfb_vivproj" Library="not mapped"/>
+  <Mappings Location="ip/dbe_input_processor/testbench/quartus_ip/jesd_core" Library="not mapped"/>
+  <Mappings Location="ip/dbe_input_processor/testbench/quartus_ip/jesd_sys_pll" Library="not mapped"/>
   <Mappings Location="ip/math_casper_wb_fft/quartus_test_proj" Library="not mapped"/>
   <Mappings Location="ip/math_casper_wb_fft_axi/quartus_test_proj" Library="not mapped"/>
   <Mappings Location="Common Libraries/vhdl/osvvm" Library="osvvm"/>
