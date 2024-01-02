@@ -7,7 +7,7 @@ aximm_fpga_version_1_0_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -32,7 +32,7 @@ axis_start_packet_generator_1_0_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -54,7 +54,7 @@ bus_ack_sync_1_0_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -76,7 +76,7 @@ dual_port_memory_1_0_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -98,7 +98,7 @@ fifo_async_1_0_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -120,7 +120,7 @@ fifo_sync_1_0_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -142,7 +142,7 @@ math_round_sat_1_0_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -164,7 +164,7 @@ math_complex_mult_1_0_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -186,7 +186,7 @@ math_complex_mult_altiq_dual_1_0_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -208,7 +208,7 @@ math_log10_1_0_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -230,7 +230,7 @@ aximm_fifo_fpga_to_sw_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -252,7 +252,7 @@ axis_buffer_1_0_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -274,7 +274,7 @@ axis_width_adapter_1_0_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -296,7 +296,7 @@ dsp_nci_spec_analyzer_1_0_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
@@ -319,7 +319,7 @@ math_casper_wb_fft_axi_nvc:   # This job runs in the test stage.
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
     - /usr/bin/pip3 install scipy
-    - apt-get install python3-tk
+    - apt install -y python3-tk
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *tb_math_casper_wb_fft_axi_1_0* --xunit-xml ./tb_math_casper_wb_fft_axi_1_0_report.xml  --num-threads 8
