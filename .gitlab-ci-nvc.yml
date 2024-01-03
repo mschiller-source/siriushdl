@@ -290,8 +290,6 @@ math_casper_wb_fft_axi_nvc:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
-    - /usr/bin/pip3 install scipy
-    - apt install -y python3-tk
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *tb_math_casper_wb_fft_axi_1_0* --xunit-xml ./tb_math_casper_wb_fft_axi_1_0_report.xml  --num-threads 8
