@@ -116,6 +116,7 @@ if args.use_quartus_ip:
   quartus_project_file = str(Path(ROOT) / "test_jesd.qpf")
   
   lib_path = Path(SIM_PATH) / "quartus" / "verilog_libs"
+  elab_option = False
   if Path(lib_path).exists(): # save time if the verilog_libs already exists, don't regenerate
     elab_option = sp.add_quartus_ips(vu, SIM_PATH, standard_lib_path, quartus_project_file, 
                         simulator='modelsim', ip_generation='yes', support_logic='yes',
