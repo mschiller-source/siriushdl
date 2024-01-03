@@ -8,6 +8,8 @@ aximm_fpga_version_1_0_questa:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
     - export VUNIT_MODELSIM_PATH=/tools/quartus/2023.3/questa_fse/bin  
+    - ifconfig
+    - echo $LM_LICENSE_FILE
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *aximm_fpga_version_1_0* --xunit-xml ./aximm_fpga_version_1_0_report.xml  --num-threads 5
