@@ -1,6 +1,6 @@
 image: fpga_vol:2023
 variables:
-  GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_CONCURRENT_ID/sirius_hdl
+  GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_CONCURRENT_ID/$CI_PIPELINE_IID/sirius_hdl
   GIT_SUBMODULE_STRATEGY: recursive
   GHDL_IMAGE: fpga_vol:2023
   NVC_IMAGE: fpga_vol:2023
