@@ -3,7 +3,7 @@ aximm_fpga_version_1_0_nvc:   # This job runs in the test stage.
   needs: []
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -26,7 +26,7 @@ axis_start_packet_generator_1_0_nvc:   # This job runs in the test stage.
   needs: []
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -46,7 +46,7 @@ bus_ack_sync_1_0_nvc:   # This job runs in the test stage.
   needs: []
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -66,7 +66,7 @@ dual_port_memory_1_0_nvc:   # This job runs in the test stage.
   needs: []
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -86,7 +86,7 @@ fifo_async_1_0_nvc:   # This job runs in the test stage.
   needs: []
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -106,7 +106,7 @@ fifo_sync_1_0_nvc:   # This job runs in the test stage.
   needs: []
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -126,7 +126,7 @@ math_round_sat_1_0_nvc:   # This job runs in the test stage.
   needs: []
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -146,7 +146,7 @@ math_complex_mult_1_0_nvc:   # This job runs in the test stage.
   needs: []
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -166,7 +166,7 @@ math_complex_mult_altiq_dual_1_0_nvc:   # This job runs in the test stage.
   needs: []
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -186,7 +186,7 @@ math_log10_1_0_nvc:   # This job runs in the test stage.
   needs: []
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -206,7 +206,7 @@ aximm_fifo_fpga_to_sw_nvc:   # This job runs in the test stage.
   needs: []
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -226,7 +226,7 @@ axis_buffer_1_0_nvc:   # This job runs in the test stage.
   needs: ["fifo_async_1_0_nvc","fifo_sync_1_0_nvc","axis_start_packet_generator_1_0_nvc"]
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -246,7 +246,7 @@ axis_width_adapter_1_0_nvc:   # This job runs in the test stage.
   needs: ["fifo_async_1_0_nvc","fifo_sync_1_0_nvc","axis_start_packet_generator_1_0_nvc","axis_buffer_1_0_nvc"]
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -266,7 +266,7 @@ dsp_nci_spec_analyzer_1_0_nvc:   # This job runs in the test stage.
   needs: ["fifo_async_1_0_nvc","fifo_sync_1_0_nvc","axis_start_packet_generator_1_0_nvc","axis_buffer_1_0_nvc"]
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -286,7 +286,7 @@ math_casper_wb_fft_axi_nvc:   # This job runs in the test stage.
   needs: ["fifo_async_1_0_nvc","fifo_sync_1_0_nvc","axis_start_packet_generator_1_0_nvc","axis_buffer_1_0_nvc"]
   image: $NVC_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests

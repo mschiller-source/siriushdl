@@ -2,7 +2,7 @@ aximm_fpga_version_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -19,7 +19,7 @@ axis_start_packet_generator_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -36,7 +36,7 @@ bus_ack_sync_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -53,7 +53,7 @@ dual_port_memory_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -70,7 +70,7 @@ fifo_async_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -87,7 +87,7 @@ fifo_sync_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -104,7 +104,7 @@ math_round_sat_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -121,7 +121,7 @@ math_complex_mult_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -138,7 +138,7 @@ math_complex_mult_altiq_dual_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -155,7 +155,7 @@ math_log10_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -173,7 +173,7 @@ aximm_fifo_fpga_to_sw_ghdl:   # This job runs in the test stage.
   needs: []
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -191,7 +191,7 @@ axis_buffer_1_0_ghdl:   # This job runs in the test stage.
   needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_ghdl","axis_start_packet_generator_1_0_ghdl"]
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -209,7 +209,7 @@ axis_width_adapter_1_0_ghdl:   # This job runs in the test stage.
   needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_ghdl","axis_start_packet_generator_1_0_ghdl","axis_buffer_1_0_ghdl"]
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -227,7 +227,7 @@ dsp_nci_spec_analyzer_1_0_ghdl:   # This job runs in the test stage.
   needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_ghdl","axis_start_packet_generator_1_0_ghdl","axis_buffer_1_0_ghdl"]
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
@@ -245,7 +245,7 @@ math_casper_wb_fft_axi_ghdl:   # This job runs in the test stage.
   needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_ghdl","axis_start_packet_generator_1_0_ghdl","axis_buffer_1_0_ghdl"]
   image: $GHDL_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH

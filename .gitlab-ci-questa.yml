@@ -3,7 +3,7 @@ aximm_fpga_version_1_0_questa:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
@@ -26,7 +26,7 @@ axis_start_packet_generator_1_0_questa:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
@@ -48,7 +48,7 @@ bus_ack_sync_1_0_questa:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - ifconfig -a
     - ifconfig eth0 hw ether 54:bf:64:73:59:70
@@ -73,7 +73,7 @@ dual_port_memory_1_0_questa:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
@@ -95,7 +95,7 @@ fifo_async_1_0_questa:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
@@ -117,7 +117,7 @@ fifo_sync_1_0_questa:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
@@ -139,7 +139,7 @@ math_round_sat_1_0_questa:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
@@ -161,7 +161,7 @@ math_complex_mult_1_0_questa:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
@@ -183,7 +183,7 @@ math_complex_mult_altiq_dual_1_0_questa:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
@@ -205,7 +205,7 @@ math_log10_1_0_questa:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
@@ -227,7 +227,7 @@ aximm_fifo_fpga_to_sw_questa:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
@@ -249,7 +249,7 @@ axis_buffer_1_0_questa:   # This job runs in the test stage.
   needs: ["fifo_sync_1_0_questa","fifo_async_1_0_questa","axis_start_packet_generator_1_0_questa"]
   image: $QUESTA_STARTER_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
@@ -271,7 +271,7 @@ axis_width_adapter_1_0_questa:   # This job runs in the test stage.
   needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
   image: $QUESTA_STARTER_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
@@ -292,7 +292,7 @@ dsp_nci_spec_analyzer_1_0_questa:   # This job runs in the test stage.
   needs: ["fifo_async_1_0_questa","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
   image: $QUESTA_STARTER_IMAGE
   tags:
-    - ghdl
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
