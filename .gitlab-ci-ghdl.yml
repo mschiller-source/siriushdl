@@ -5,6 +5,7 @@ aximm_fpga_version_1_0_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *aximm_fpga_version_1_0* --xunit-xml ./aximm_fpga_version_1_0_report.xml  --num-threads 5
@@ -22,6 +23,7 @@ axis_start_packet_generator_1_0_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *tb_axis_start_packet_generator_1_0* --xunit-xml ./axis_start_packet_generator_1_0_report.xml --num-threads 5
@@ -39,6 +41,7 @@ bus_ack_sync_1_0_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *tb_cc_bus_ack_sync_1_0* --xunit-xml ./bus_ack_sync_1_0_report.xml  --num-threads 5
@@ -56,6 +59,7 @@ dual_port_memory_1_0_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *tb_dual_port_memory_1_0* --xunit-xml ./dual_port_memory_1_0_report.xml  --num-threads 5
@@ -73,6 +77,7 @@ fifo_async_1_0_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *tb_fifo_async_1_0* --xunit-xml ./fifo_async_1_0_report.xml  --num-threads 5
@@ -90,6 +95,7 @@ fifo_sync_1_0_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *tb_fifo_sync_1_0* --xunit-xml ./fifo_sync_1_0_report.xml  --num-threads 5
@@ -107,6 +113,7 @@ math_round_sat_1_0_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *tb_math_round_sat_1_0* --xunit-xml ./math_round_sat_1_0_report.xml  --num-threads 5
@@ -124,6 +131,7 @@ math_complex_mult_1_0_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *tb_math_complex_mult_1_0* --xunit-xml ./math_complex_mult_1_0_report.xml  --num-threads 5
@@ -141,6 +149,7 @@ math_complex_mult_altiq_dual_1_0_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *tb_math_complex_mult_altiq_dual_1_0*  --xunit-xml ./math_complex_mult_altiq_dual_1_0_report.xml  --num-threads 5
@@ -158,6 +167,7 @@ math_log10_1_0_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *tb_math_log10*  --xunit-xml ./tb_math_log10_report.xml  --num-threads 5
@@ -176,6 +186,7 @@ aximm_fifo_fpga_to_sw_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *tb_aximm_fifo_fpga_to_sw*  --xunit-xml ./tb_aximm_fifo_fpga_to_sw_report.xml  --num-threads 5
@@ -194,6 +205,7 @@ axis_buffer_1_0_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *axis_buffer_1_0* --xunit-xml ./axis_buffer_1_0_report.xml  --num-threads 15
@@ -212,6 +224,7 @@ axis_width_adapter_1_0_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *axis_width_adapter_1_0* --xunit-xml ./axis_width_adapter_1_0_report.xml  --num-threads 5
@@ -230,6 +243,7 @@ dsp_nci_spec_analyzer_1_0_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *tb_dsp_nci_spec_analyzer_1_0* --xunit-xml ./dsp_nci_spec_analyzer_1_0_report.xml  --num-threads 10
@@ -248,6 +262,7 @@ math_casper_wb_fft_axi_ghdl:   # This job runs in the test stage.
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *tb_math_casper_wb_fft_axi_1_0* --xunit-xml ./tb_math_casper_wb_fft_axi_1_0_report.xml  --num-threads 8
