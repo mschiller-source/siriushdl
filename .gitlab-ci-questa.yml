@@ -1,6 +1,6 @@
 aximm_fpga_version_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
+  #needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
     - fpga_vol
@@ -23,7 +23,7 @@ aximm_fpga_version_1_0_questa:   # This job runs in the test stage.
 
 axis_start_packet_generator_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
+  #needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
     - fpga_vol
@@ -45,7 +45,7 @@ axis_start_packet_generator_1_0_questa:   # This job runs in the test stage.
     - schedules
 bus_ack_sync_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
+  #needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
     - fpga_vol
@@ -70,7 +70,7 @@ bus_ack_sync_1_0_questa:   # This job runs in the test stage.
     - schedules
 dual_port_memory_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
+  #needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
     - fpga_vol
@@ -92,7 +92,7 @@ dual_port_memory_1_0_questa:   # This job runs in the test stage.
     - schedules
 fifo_async_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
+  #needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
     - fpga_vol
@@ -114,7 +114,7 @@ fifo_async_1_0_questa:   # This job runs in the test stage.
     - schedules
 fifo_sync_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
+  #needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
     - fpga_vol
@@ -136,7 +136,7 @@ fifo_sync_1_0_questa:   # This job runs in the test stage.
     - schedules
 math_round_sat_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
+  #needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
     - fpga_vol
@@ -158,7 +158,7 @@ math_round_sat_1_0_questa:   # This job runs in the test stage.
     - schedules
 math_complex_mult_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
+  #needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
     - fpga_vol
@@ -180,7 +180,7 @@ math_complex_mult_1_0_questa:   # This job runs in the test stage.
     - schedules
 math_complex_mult_altiq_dual_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
+  #needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
     - fpga_vol
@@ -202,7 +202,7 @@ math_complex_mult_altiq_dual_1_0_questa:   # This job runs in the test stage.
     - schedules
 math_log10_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
+  #needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
     - fpga_vol
@@ -224,7 +224,7 @@ math_log10_1_0_questa:   # This job runs in the test stage.
     - schedules
 aximm_fifo_fpga_to_sw_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
+  #needs: []
   image: $QUESTA_STARTER_IMAGE
   tags:
     - fpga_vol
@@ -246,7 +246,7 @@ aximm_fifo_fpga_to_sw_questa:   # This job runs in the test stage.
     - schedules
 axis_buffer_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # This testbench is long use the licensed version
-  needs: ["fifo_sync_1_0_questa","fifo_async_1_0_questa","axis_start_packet_generator_1_0_questa"]
+  #needs: ["fifo_sync_1_0_questa","fifo_async_1_0_questa","axis_start_packet_generator_1_0_questa"]
   image: $QUESTA_STARTER_IMAGE
   tags:
     - fpga_vol
@@ -268,7 +268,7 @@ axis_buffer_1_0_questa:   # This job runs in the test stage.
     - schedules
 axis_width_adapter_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
+  #needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
   image: $QUESTA_STARTER_IMAGE
   tags:
     - fpga_vol
@@ -289,7 +289,7 @@ axis_width_adapter_1_0_questa:   # This job runs in the test stage.
     - schedules
 dsp_nci_spec_analyzer_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: ["fifo_async_1_0_questa","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
+  #needs: ["fifo_async_1_0_questa","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
   image: $QUESTA_STARTER_IMAGE
   tags:
     - fpga_vol
@@ -310,7 +310,7 @@ dsp_nci_spec_analyzer_1_0_questa:   # This job runs in the test stage.
     - schedules
 math_casper_wb_fft_axi_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-  needs: ["fifo_async_1_0_questa","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
+  #needs: ["fifo_async_1_0_questa","fifo_sync_1_0_questa","axis_start_packet_generator_1_0_questa","axis_buffer_1_0_questa"]
   image: $QUESTA_IMAGE
   tags:
     - questa

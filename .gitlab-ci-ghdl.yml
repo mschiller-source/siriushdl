@@ -180,7 +180,7 @@ math_log10_1_0_ghdl:   # This job runs in the test stage.
 
 aximm_fifo_fpga_to_sw_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
+  #needs: []
   image: $GHDL_IMAGE
   tags:
     - fpga_vol
@@ -199,7 +199,7 @@ aximm_fifo_fpga_to_sw_ghdl:   # This job runs in the test stage.
 
 axis_buffer_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
-  needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_ghdl","axis_start_packet_generator_1_0_ghdl"]
+  #needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_ghdl","axis_start_packet_generator_1_0_ghdl"]
   image: $GHDL_IMAGE
   tags:
     - fpga_vol
@@ -218,7 +218,7 @@ axis_buffer_1_0_ghdl:   # This job runs in the test stage.
 
 axis_width_adapter_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
-  needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_ghdl","axis_start_packet_generator_1_0_ghdl","axis_buffer_1_0_ghdl"]
+  #needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_ghdl","axis_start_packet_generator_1_0_ghdl","axis_buffer_1_0_ghdl"]
   image: $GHDL_IMAGE
   tags:
     - fpga_vol
@@ -237,7 +237,7 @@ axis_width_adapter_1_0_ghdl:   # This job runs in the test stage.
 
 dsp_nci_spec_analyzer_1_0_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
-  needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_ghdl","axis_start_packet_generator_1_0_ghdl","axis_buffer_1_0_ghdl"]
+  #needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_ghdl","axis_start_packet_generator_1_0_ghdl","axis_buffer_1_0_ghdl"]
   image: $GHDL_IMAGE
   tags:
     - fpga_vol
@@ -256,7 +256,7 @@ dsp_nci_spec_analyzer_1_0_ghdl:   # This job runs in the test stage.
       
 math_casper_wb_fft_axi_ghdl:   # This job runs in the test stage.
   stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
-  needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_ghdl","axis_start_packet_generator_1_0_ghdl","axis_buffer_1_0_ghdl"]
+  #needs: ["fifo_async_1_0_ghdl","fifo_sync_1_0_ghdl","axis_start_packet_generator_1_0_ghdl","axis_buffer_1_0_ghdl"]
   image: $GHDL_IMAGE
   tags:
     - fpga_vol
