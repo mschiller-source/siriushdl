@@ -5,7 +5,7 @@ variables:
   GHDL_IMAGE: fpga_vol:2023
   NVC_IMAGE: fpga_vol:2023
   QUESTA_IMAGE: fpga_vol:2023
-  QUESTA_STARTER_IMAGE: fpga_vol
+  QUESTA_STARTER_IMAGE: fpga_vol:2023
 
 stages:          # List of stages for jobs, and their order of execution
   - GHDLSim
