@@ -245,15 +245,15 @@ aximm_fifo_fpga_to_sw_questa:   # This job runs in the test stage.
   only:
     - schedules
 axis_buffer_1_0_questa:   # This job runs in the test stage.
-  stage: QuestaSim    # This testbench is long use the licensed version
+  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
-  image: $QUESTA_STARTER_IMAGE
+  image: $QUESTA_IMAGE
   tags:
-    - fpga_vol
+    - questa
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
-    - export VUNIT_MODELSIM_PATH=/tools/quartus/2023.4/questa_fse/bin  
+    - export VUNIT_MODELSIM_PATH=/tools/questa/2023.3/questasim/bin  
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *axis_buffer_1_0* --xunit-xml ./axis_buffer_1_0_report.xml  --num-threads 15
@@ -269,13 +269,13 @@ axis_buffer_1_0_questa:   # This job runs in the test stage.
 axis_width_adapter_1_0_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
-  image: $QUESTA_STARTER_IMAGE
+  image: $QUESTA_IMAGE
   tags:
-    - fpga_vol
+    - questa
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
-    - export VUNIT_MODELSIM_PATH=/tools/quartus/2023.4/questa_fse/bin  
+    - export VUNIT_MODELSIM_PATH=/tools/questa/2023.3/questasim/bin  
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py *axis_width_adapter_1_0* --xunit-xml ./axis_width_adapter_1_0_report.xml  --num-threads 5
