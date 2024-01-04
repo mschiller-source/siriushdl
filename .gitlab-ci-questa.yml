@@ -53,9 +53,6 @@ bus_ack_sync_1_0_questa:   # This job runs in the test stage.
   tags:
     - fpga_vol
   script:
-    - ifconfig -a
-    - ifconfig eth0 hw ether 54:bf:64:73:59:70
-    - ifconfig -a
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
     - export VUNIT_MODELSIM_PATH=/tools/quartus/2023.4/questa_fse/bin  
