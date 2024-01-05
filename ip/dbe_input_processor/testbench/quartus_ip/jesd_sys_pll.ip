@@ -186,6 +186,63 @@ https://fpgasoftware.intel.com/eula.-->
         </altera:altera_assignments>
       </ipxact:vendorExtensions>
     </ipxact:busInterface>
+    <ipxact:busInterface>
+      <ipxact:name>out_coreclk_0</ipxact:name>
+      <ipxact:busType vendor="intel" library="intel" name="clock" version="23.4"></ipxact:busType>
+      <ipxact:abstractionTypes>
+        <ipxact:abstractionType>
+          <ipxact:abstractionRef vendor="intel" library="intel" name="clock" version="23.4"></ipxact:abstractionRef>
+          <ipxact:portMaps>
+            <ipxact:portMap>
+              <ipxact:logicalPort>
+                <ipxact:name>clk</ipxact:name>
+              </ipxact:logicalPort>
+              <ipxact:physicalPort>
+                <ipxact:name>out_coreclk_0</ipxact:name>
+              </ipxact:physicalPort>
+            </ipxact:portMap>
+          </ipxact:portMaps>
+        </ipxact:abstractionType>
+      </ipxact:abstractionTypes>
+      <ipxact:master></ipxact:master>
+      <ipxact:parameters>
+        <ipxact:parameter parameterId="associatedDirectClock" type="string">
+          <ipxact:name>associatedDirectClock</ipxact:name>
+          <ipxact:displayName>Associated direct clock</ipxact:displayName>
+          <ipxact:value></ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="clockRate" type="longint">
+          <ipxact:name>clockRate</ipxact:name>
+          <ipxact:displayName>Clock rate</ipxact:displayName>
+          <ipxact:value>0</ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="clockRateKnown" type="bit">
+          <ipxact:name>clockRateKnown</ipxact:name>
+          <ipxact:displayName>Clock rate known</ipxact:displayName>
+          <ipxact:value>false</ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="externallyDriven" type="bit">
+          <ipxact:name>externallyDriven</ipxact:name>
+          <ipxact:displayName>Externally driven</ipxact:displayName>
+          <ipxact:value>false</ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="ptfSchematicName" type="string">
+          <ipxact:name>ptfSchematicName</ipxact:name>
+          <ipxact:displayName>PTF schematic name</ipxact:displayName>
+          <ipxact:value></ipxact:value>
+        </ipxact:parameter>
+      </ipxact:parameters>
+      <ipxact:vendorExtensions>
+        <altera:altera_assignments>
+          <ipxact:parameters>
+            <ipxact:parameter parameterId="ui.blockdiagram.direction" type="string">
+              <ipxact:name>ui.blockdiagram.direction</ipxact:name>
+              <ipxact:value>output</ipxact:value>
+            </ipxact:parameter>
+          </ipxact:parameters>
+        </altera:altera_assignments>
+      </ipxact:vendorExtensions>
+    </ipxact:busInterface>
   </ipxact:busInterfaces>
   <ipxact:model>
     <ipxact:views>
@@ -245,6 +302,18 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:name>in_refclk_fgt_0</ipxact:name>
         <ipxact:wire>
           <ipxact:direction>in</ipxact:direction>
+          <ipxact:wireTypeDefs>
+            <ipxact:wireTypeDef>
+              <ipxact:typeName>STD_LOGIC</ipxact:typeName>
+              <ipxact:viewRef>QUARTUS_SYNTH</ipxact:viewRef>
+            </ipxact:wireTypeDef>
+          </ipxact:wireTypeDefs>
+        </ipxact:wire>
+      </ipxact:port>
+      <ipxact:port>
+        <ipxact:name>out_coreclk_0</ipxact:name>
+        <ipxact:wire>
+          <ipxact:direction>out</ipxact:direction>
           <ipxact:wireTypeDefs>
             <ipxact:wireTypeDef>
               <ipxact:typeName>STD_LOGIC</ipxact:typeName>
@@ -567,7 +636,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="refclk_fgt_coreclk_enable_0" type="bit">
           <ipxact:name>refclk_fgt_coreclk_enable_0</ipxact:name>
           <ipxact:displayName>Export Refclk #0 for use in user logic</ipxact:displayName>
-          <ipxact:value>false</ipxact:value>
+          <ipxact:value>true</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="refclk_fgt_coreclk_enable_1" type="bit">
           <ipxact:name>refclk_fgt_coreclk_enable_1</ipxact:name>
@@ -828,7 +897,21 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:name>systemInfos</ipxact:name>
           <ipxact:displayName>systemInfos</ipxact:displayName>
           <ipxact:value>&lt;systemInfosDefinition&gt;
-    &lt;connPtSystemInfos/&gt;
+    &lt;connPtSystemInfos&gt;
+        &lt;entry&gt;
+            &lt;key&gt;out_coreclk_0&lt;/key&gt;
+            &lt;value&gt;
+                &lt;connectionPointName&gt;out_coreclk_0&lt;/connectionPointName&gt;
+                &lt;suppliedSystemInfos/&gt;
+                &lt;consumedSystemInfos&gt;
+                    &lt;entry&gt;
+                        &lt;key&gt;CLOCK_RATE&lt;/key&gt;
+                        &lt;value&gt;0&lt;/value&gt;
+                    &lt;/entry&gt;
+                &lt;/consumedSystemInfos&gt;
+            &lt;/value&gt;
+        &lt;/entry&gt;
+    &lt;/connPtSystemInfos&gt;
 &lt;/systemInfosDefinition&gt;</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="dflBitArray" type="string">
@@ -848,7 +931,9 @@ https://fpgasoftware.intel.com/eula.-->
       <altera:interface_mapping altera:name="en_refclk_fgt_1" altera:internal="systemclk_f_0.en_refclk_fgt_1"></altera:interface_mapping>
       <altera:interface_mapping altera:name="out_cdrclk_0" altera:internal="systemclk_f_0.out_cdrclk_0"></altera:interface_mapping>
       <altera:interface_mapping altera:name="out_cdrclk_1" altera:internal="systemclk_f_0.out_cdrclk_1"></altera:interface_mapping>
-      <altera:interface_mapping altera:name="out_coreclk_0" altera:internal="systemclk_f_0.out_coreclk_0"></altera:interface_mapping>
+      <altera:interface_mapping altera:name="out_coreclk_0" altera:internal="systemclk_f_0.out_coreclk_0" altera:type="clock" altera:dir="start">
+        <altera:port_mapping altera:name="out_coreclk_0" altera:internal="out_coreclk_0"></altera:port_mapping>
+      </altera:interface_mapping>
       <altera:interface_mapping altera:name="out_fht_cmmpll_clk_0" altera:internal="systemclk_f_0.out_fht_cmmpll_clk_0"></altera:interface_mapping>
       <altera:interface_mapping altera:name="out_refclk_fgt_0" altera:internal="systemclk_f_0.out_refclk_fgt_0" altera:type="ftile_hssi_reference_clock" altera:dir="start">
         <altera:port_mapping altera:name="out_refclk_fgt_0" altera:internal="out_refclk_fgt_0"></altera:port_mapping>

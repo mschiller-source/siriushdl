@@ -41,5 +41,6 @@ set_global_assignment -name BOARD default
 set_global_assignment -name VHDL_FILE test_jesd.vhd
 set_global_assignment -name IP_FILE jesd_sys_pll.ip
 set_global_assignment -name POWER_APPLY_THERMAL_MARGIN ADDITIONAL
+set_global_assignment -name IP_FILE jesd_io_pll.ip
 set_global_assignment -name QIP_FILE support_logic/test_jesd_auto_tiles.qip -comment "This order dependent setting should appear after all other QIP_FILE and IP_FILE settings" -tag quartus_tlg
 set_global_assignment -name SPD_FILE support_logic/test_jesd_auto_tiles.spd -tag quartus_tlg

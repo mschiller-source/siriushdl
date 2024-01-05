@@ -26,12 +26,12 @@ entity test_jesd is
 			reconfig_xcvr_readdata        : out std_logic_vector(31 downto 0);                     -- readdata
 			reconfig_xcvr_waitrequest     : out std_logic;                                         -- waitrequest
 			reconfig_xcvr_byteenable      : in  std_logic_vector(3 downto 0)   := (others => 'X'); -- byteenable
-			j204c_txlink_clk              : in  std_logic                      := 'X';             -- clk
-			j204c_txframe_clk             : in  std_logic                      := 'X';             -- clk
+			--j204c_txlink_clk              : in  std_logic                      := 'X';             -- clk
+			--j204c_txframe_clk             : in  std_logic                      := 'X';             -- clk
 			j204c_tx_rst_n                : in  std_logic                      := 'X';             -- reset_n
 			j204c_tx_rst_ack_n            : out std_logic;                                         -- export
-			j204c_txlclk_ctrl             : in  std_logic                      := 'X';             -- export
-			j204c_txfclk_ctrl             : in  std_logic                      := 'X';             -- export
+			--j204c_txlclk_ctrl             : in  std_logic                      := 'X';             -- export
+			--j204c_txfclk_ctrl             : in  std_logic                      := 'X';             -- export
 			j204c_tx_avs_clk              : in  std_logic                      := 'X';             -- clk
 			j204c_tx_avs_rst_n            : in  std_logic                      := 'X';             -- reset_n
 			j204c_tx_avs_chipselect       : in  std_logic                      := 'X';             -- chipselect
@@ -81,10 +81,10 @@ entity test_jesd is
 			j204c_rx_csr_cf               : out std_logic_vector(4 downto 0);                      -- export
 			j204c_rx_csr_e                : out std_logic_vector(7 downto 0);                      -- export
 			j204c_rx_csr_testmode         : out std_logic_vector(1 downto 0);                      -- export
-			j204c_rxlink_clk              : in  std_logic                      := 'X';             -- clk
-			j204c_rxframe_clk             : in  std_logic                      := 'X';             -- clk
-			j204c_rxlclk_ctrl             : in  std_logic                      := 'X';             -- export
-			j204c_rxfclk_ctrl             : in  std_logic                      := 'X';             -- export
+			--j204c_rxlink_clk              : in  std_logic                      := 'X';             -- clk
+			--j204c_rxframe_clk             : in  std_logic                      := 'X';             -- clk
+			--j204c_rxlclk_ctrl             : in  std_logic                      := 'X';             -- export
+			--j204c_rxfclk_ctrl             : in  std_logic                      := 'X';             -- export
 			j204c_rx_sysref               : in  std_logic                      := 'X';             -- export
 			j204c_rx_rst_n                : in  std_logic                      := 'X';             -- reset_n
 			j204c_rx_rst_ack_n            : out std_logic;                                         -- export
@@ -119,7 +119,8 @@ architecture test_jesd_arch of test_jesd is
 			out_systempll_synthlock_0 : out std_logic;        -- out_systempll_synthlock
 			out_systempll_clk_0       : out std_logic;        -- clk
 			out_refclk_fgt_0          : out std_logic;        -- clk
-			in_refclk_fgt_0           : in  std_logic := 'X'  -- in_refclk_fgt_0
+			in_refclk_fgt_0           : in  std_logic := 'X';  -- in_refclk_fgt_0
+			out_coreclk_0             : out std_logic         -- clk
 		);
 	end component jesd_sys_pll;
 
@@ -222,14 +223,36 @@ architecture test_jesd_arch of test_jesd is
 	end component jesd_core;
 signal j204c_pll_refclk : std_logic;
 signal sysclk : std_logic;
+signal io_pll_ref_clk : std_logic;
+signal linkclk : std_logic;
+signal frameclk : std_logic;
+
+	component jesd_io_pll is
+		port (
+			refclk   : in  std_logic := 'X'; -- clk
+			locked   : out std_logic;        -- export
+			rst      : in  std_logic := 'X'; -- reset
+			outclk_0 : out std_logic;        -- clk
+			outclk_1 : out std_logic         -- clk
+		);
+	end component jesd_io_pll;
 
 begin
+	u0_ioclkpll : component jesd_io_pll
+		port map (
+			refclk   => io_pll_ref_clk,   --  refclk.clk
+			locked   => open,   --  locked.export
+			rst      => '0',      --   reset.reset
+			outclk_0 => linkclk, -- outclk0.clk
+			outclk_1 => frameclk  -- outclk1.clk
+		);
 	u0_sysclkpll : component jesd_sys_pll
 		port map (
 			out_systempll_synthlock_0 => open, -- out_systempll_synthlock_0.out_systempll_synthlock
 			out_systempll_clk_0       => sysclk,       --       out_systempll_clk_0.clk
 			out_refclk_fgt_0          => j204c_pll_refclk,          --          out_refclk_fgt_0.clk
-			in_refclk_fgt_0           => j204c_pll_refclkA            --                refclk_fgt.in_refclk_fgt_0
+			in_refclk_fgt_0           => j204c_pll_refclkA,            --                refclk_fgt.in_refclk_fgt_0
+			out_coreclk_0             => io_pll_ref_clk 
 		);
 	u0 : component jesd_core
 		port map (
@@ -242,12 +265,12 @@ begin
 			reconfig_xcvr_readdata        => reconfig_xcvr_readdata,        --                              .readdata
 			reconfig_xcvr_waitrequest     => reconfig_xcvr_waitrequest,     --                              .waitrequest
 			reconfig_xcvr_byteenable      => reconfig_xcvr_byteenable,      --                              .byteenable
-			j204c_txlink_clk              => j204c_txlink_clk,              --              j204c_txlink_clk.clk
-			j204c_txframe_clk             => j204c_txframe_clk,             --             j204c_txframe_clk.clk
+			j204c_txlink_clk              => linkclk,              --              j204c_txlink_clk.clk
+			j204c_txframe_clk             => frameclk,             --             j204c_txframe_clk.clk
 			j204c_tx_rst_n                => j204c_tx_rst_n,                --                j204c_tx_rst_n.reset_n
 			j204c_tx_rst_ack_n            => j204c_tx_rst_ack_n,            --            j204c_tx_rst_ack_n.export
-			j204c_txlclk_ctrl             => j204c_txlclk_ctrl,             --             j204c_txlclk_ctrl.export
-			j204c_txfclk_ctrl             => j204c_txfclk_ctrl,             --             j204c_txfclk_ctrl.export
+			j204c_txlclk_ctrl             => '1',             --             j204c_txlclk_ctrl.export
+			j204c_txfclk_ctrl             => '1',             --             j204c_txfclk_ctrl.export
 			j204c_tx_avs_clk              => j204c_tx_avs_clk,              --              j204c_tx_avs_clk.clk
 			j204c_tx_avs_rst_n            => j204c_tx_avs_rst_n,            --            j204c_tx_avs_rst_n.reset_n
 			j204c_tx_avs_chipselect       => j204c_tx_avs_chipselect,       --                  j204c_tx_avs.chipselect
@@ -297,10 +320,10 @@ begin
 			j204c_rx_csr_cf               => j204c_rx_csr_cf,               --               j204c_rx_csr_cf.export
 			j204c_rx_csr_e                => j204c_rx_csr_e,                --                j204c_rx_csr_e.export
 			j204c_rx_csr_testmode         => j204c_rx_csr_testmode,         --         j204c_rx_csr_testmode.export
-			j204c_rxlink_clk              => j204c_rxlink_clk,              --              j204c_rxlink_clk.clk
-			j204c_rxframe_clk             => j204c_rxframe_clk,             --             j204c_rxframe_clk.clk
-			j204c_rxlclk_ctrl             => j204c_rxlclk_ctrl,             --             j204c_rxlclk_ctrl.export
-			j204c_rxfclk_ctrl             => j204c_rxfclk_ctrl,             --             j204c_rxfclk_ctrl.export
+			j204c_rxlink_clk              => linkclk,              --              j204c_rxlink_clk.clk
+			j204c_rxframe_clk             => frameclk,             --             j204c_rxframe_clk.clk
+			j204c_rxlclk_ctrl             => '1',             --             j204c_rxlclk_ctrl.export
+			j204c_rxfclk_ctrl             => '1',             --             j204c_rxfclk_ctrl.export
 			j204c_rx_sysref               => j204c_rx_sysref,               --               j204c_rx_sysref.export
 			j204c_rx_rst_n                => j204c_rx_rst_n,                --                j204c_rx_rst_n.reset_n
 			j204c_rx_rst_ack_n            => j204c_rx_rst_ack_n,            --            j204c_rx_rst_ack_n.export
