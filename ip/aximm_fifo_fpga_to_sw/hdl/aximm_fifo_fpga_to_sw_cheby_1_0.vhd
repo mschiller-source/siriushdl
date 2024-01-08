@@ -153,7 +153,7 @@ begin
   -- pipelining for wr-in+rd-out
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for registers 'rd_data', 'wr_adr_d0', 'wr_dat_d0'"
         rd_ack <= '0';
         wr_req_d0 <= '0';
       else
