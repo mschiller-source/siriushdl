@@ -115,15 +115,17 @@ if args.use_quartus_ip:
   #ROOT / "sim"
   quartus_project_file = str(Path(ROOT) / "test_jesd.qpf")
   
-  lib_path = Path(SIM_PATH) / "quartus" / "verilog_libs"
-  if Path(lib_path).exists(): # save time if the verilog_libs already exists, don't regenerate
-    elab_option = sp.add_quartus_ips(vu, SIM_PATH, standard_lib_path, quartus_project_file, 
-                        simulator='modelsim', ip_generation='yes', support_logic='yes',
-                        standard_lib='no', sim_lang='verilog')
-  else:
-    elab_option = sp.add_quartus_ips(vu, SIM_PATH, standard_lib_path, quartus_project_file, 
-                        simulator='modelsim', ip_generation='yes', support_logic='yes',
-                        standard_lib='true', sim_lang='verilog')
+  lib_path = Path(SIM_PATH) / "quartus" / "verilog_libs" 
+  #if Path(lib_path).exists(): # save time if the verilog_libs already exists, don't regenerate
+  elab_option = sp.add_quartus_ips(vu, SIM_PATH, standard_lib_path, quartus_project_file, 
+                      simulator='modelsim', ip_generation='yes', support_logic='yes',
+                      standard_lib='true', sim_lang='verilog')
+  #else:
+  #  elab_option = sp.add_quartus_ips(vu, SIM_PATH, standard_lib_path, quartus_project_file, 
+  #                      simulator='modelsim', ip_generation='yes', support_logic='yes',
+  #                      standard_lib='true', sim_lang='verilog')
+  # if we are using Quartus IP we can compile the following code successfully and add those tests
+  shdl.add_source_files("./ip/dbe_input_processor/testbench/tb_test_jesd_loopback.vhd",allow_empty=True);
 
 # Compile Casper Libs
 lib_xpm = vu.add_library("xpm")
@@ -136,9 +138,9 @@ xpm_source_file_tdpram = lib_xpm.add_source_file(join(script_dir, "external_ip/c
 xpm_source_file_tdpram = lib_xpm.add_source_file(join(script_dir, "external_ip/casper_dspdevel/xilinx/xpm_vhdl/src/xpm/xpm_memory/hdl/xpm_memory_dprom.vhd"))
 xpm_source_file_sdpram.add_dependency_on(xpm_source_file_base)
 xpm_source_file_tdpram.add_dependency_on(xpm_source_file_base)
-lib_altera_mf = vu.add_library("altera_mf")
-lib_altera_mf.add_source_file(join(script_dir, "external_ip/casper_dspdevel/intel/altera_mf/altera_mf_components.vhd"))
-altera_mf_source_file = lib_altera_mf.add_source_file(join(script_dir, "external_ip/casper_dspdevel/intel/altera_mf/altera_mf.vhd"))
+#lib_altera_mf = vu.add_library("altera_mf")
+#lib_altera_mf.add_source_file(join(script_dir, "external_ip/casper_dspdevel/intel/altera_mf/altera_mf_components.vhd"))
+#altera_mf_source_file = lib_altera_mf.add_source_file(join(script_dir, "external_ip/casper_dspdevel/intel/altera_mf/altera_mf.vhd"))
 
 ip_xpm_mult_lib = vu.add_library("ip_xpm_mult_lib", allow_duplicate=True)
 ip_cmult_3dsp = ip_xpm_mult_lib.add_source_file(join(script_dir, "external_ip/casper_dspdevel/ip_xpm/mult/ip_cmult_rtl_3dsp.vhd"))
@@ -147,7 +149,7 @@ ip_cmult_4dsp = ip_xpm_mult_lib.add_source_file(join(script_dir, "external_ip/ca
 ip_stratixiv_mult_lib = vu.add_library("ip_stratixiv_mult_lib", allow_duplicate=True)
 ip_stratixiv_complex_mult_rtl = ip_stratixiv_mult_lib.add_source_file(join(script_dir, "external_ip/casper_dspdevel/ip_stratixiv/mult/ip_stratixiv_complex_mult_rtl.vhd"))
 ip_stratixiv_complex_mult = ip_stratixiv_mult_lib.add_source_file(join(script_dir, "external_ip/casper_dspdevel/ip_stratixiv/mult/ip_stratixiv_complex_mult.vhd"))
-ip_stratixiv_complex_mult.add_dependency_on(altera_mf_source_file)
+#ip_stratixiv_complex_mult.add_dependency_on(altera_mf_source_file)
 
 # XPM RAM library
 ip_xpm_ram_lib = vu.add_library("ip_xpm_ram_lib")
@@ -162,8 +164,8 @@ ip_xpm_file_crw_crw.add_dependency_on(xpm_source_file_tdpram)
 ip_stratixiv_ram_lib = vu.add_library("ip_stratixiv_ram_lib")
 ip_stratix_file_cr_cw = ip_stratixiv_ram_lib.add_source_file(join(script_dir, "external_ip/casper_dspdevel/ip_stratixiv/ram/ip_stratixiv_ram_cr_cw.vhd"))
 ip_stratix_file_crw_crw = ip_stratixiv_ram_lib.add_source_file(join(script_dir, "external_ip/casper_dspdevel/ip_stratixiv/ram/ip_stratixiv_ram_crw_crw.vhd"))
-ip_stratix_file_cr_cw.add_dependency_on(altera_mf_source_file)
-ip_stratix_file_crw_crw.add_dependency_on(altera_mf_source_file)
+#ip_stratix_file_cr_cw.add_dependency_on(altera_mf_source_file)
+#ip_stratix_file_crw_crw.add_dependency_on(altera_mf_source_file)
 
 # COMMON COMPONENTS Library 
 common_components_lib = vu.add_library("common_components_lib")

@@ -227,7 +227,7 @@ signal io_pll_ref_clk : std_logic;
 signal linkclk : std_logic;
 signal frameclk : std_logic;
 
-	component jesd_io_pll is
+	component jesd_io_pll is -- @suppress "Component declaration 'jesd_io_pll' has none or multiple matching entity declarations"
 		port (
 			refclk   : in  std_logic := 'X'; -- clk
 			locked   : out std_logic;        -- export

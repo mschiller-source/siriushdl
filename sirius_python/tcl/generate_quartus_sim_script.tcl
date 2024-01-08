@@ -98,12 +98,21 @@ if {$opts(standard_lib)} {
   # The syntax for the device family name in lowercase letters, with no spaces
   set family [string tolower [string map {" " ""} [get_global_assignment -name FAMILY]]]
   puts "GENERATE QUARTUS SIM SCRIPT INFO: Start Compiling Quartus Standard Libraries.\n"
-  if {[catch {qexec "quartus_sh --simlib_comp -family $family -tool questasim -language $opts(sim_lang) -directory $standard_lib_dir"} result]} {
+  if {[catch {qexec "quartus_sh --simlib_comp -family $family -tool questasim -language vhdl -directory $standard_lib_dir"} result]} {
       puts "Result: $result\n"
-      post_message -type error "GENERATE QUARTUS SIM SCRIPT ERROR: Compiling Quartus Standard Libraries failed.\n"
+      post_message -type error "GENERATE QUARTUS SIM SCRIPT ERROR: Compiling Quartus vhdl Standard Libraries failed.\n"
       exit
   } else {
-      puts "GENERATE QUARTUS SIM SCRIPT INFO: Compiling Quartus Standard Libraries was successful.\n"
-      puts "Quartus $opts(sim_lang) standard libraries have been compiled into $sim_dir/$opts(sim_lang)_libs"
+      puts "GENERATE QUARTUS SIM SCRIPT INFO: Compiling Quartus vhdl Standard Libraries was successful.\n"
+      puts "Quartus vhdl standard libraries have been compiled into $sim_dir/vhdl_libs"
+  }
+  if {[catch {qexec "quartus_sh --simlib_comp -family $family -tool questasim -language verilog -directory $standard_lib_dir"} result]} {
+      puts "Result: $result\n"
+      post_message -type error "GENERATE QUARTUS SIM SCRIPT ERROR: Compiling Quartus Verilog Standard Libraries failed.\n"
+      exit
+  } else {
+      puts "GENERATE QUARTUS SIM SCRIPT INFO: Compiling Quartus Verilog Standard Libraries was successful.\n"
+      puts "Quartus verilog standard libraries have been compiled into $sim_dir/verilog_libs"
   }
 }
+
