@@ -170,7 +170,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="addressSpan" type="string">
           <ipxact:name>addressSpan</ipxact:name>
           <ipxact:displayName>Address span</ipxact:displayName>
-          <ipxact:value>4194304</ipxact:value>
+          <ipxact:value>8388608</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="addressUnits" type="string">
           <ipxact:name>addressUnits</ipxact:name>
@@ -1155,7 +1155,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="dataBitsPerSymbol" type="int">
           <ipxact:name>dataBitsPerSymbol</ipxact:name>
           <ipxact:displayName>Data bits per symbol</ipxact:displayName>
-          <ipxact:value>240</ipxact:value>
+          <ipxact:value>480</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="emptyWithinPacket" type="bit">
           <ipxact:name>emptyWithinPacket</ipxact:name>
@@ -1310,7 +1310,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="dataBitsPerSymbol" type="int">
           <ipxact:name>dataBitsPerSymbol</ipxact:name>
           <ipxact:displayName>Data bits per symbol</ipxact:displayName>
-          <ipxact:value>24</ipxact:value>
+          <ipxact:value>48</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="emptyWithinPacket" type="bit">
           <ipxact:name>emptyWithinPacket</ipxact:name>
@@ -3456,7 +3456,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="dataBitsPerSymbol" type="int">
           <ipxact:name>dataBitsPerSymbol</ipxact:name>
           <ipxact:displayName>Data bits per symbol</ipxact:displayName>
-          <ipxact:value>240</ipxact:value>
+          <ipxact:value>480</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="emptyWithinPacket" type="bit">
           <ipxact:name>emptyWithinPacket</ipxact:name>
@@ -3611,7 +3611,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="dataBitsPerSymbol" type="int">
           <ipxact:name>dataBitsPerSymbol</ipxact:name>
           <ipxact:displayName>Data bits per symbol</ipxact:displayName>
-          <ipxact:value>24</ipxact:value>
+          <ipxact:value>48</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="emptyWithinPacket" type="bit">
           <ipxact:name>emptyWithinPacket</ipxact:name>
@@ -24342,7 +24342,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>19</ipxact:right>
+              <ipxact:right>20</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -24648,7 +24648,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>239</ipxact:right>
+              <ipxact:right>479</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -24702,7 +24702,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>23</ipxact:right>
+              <ipxact:right>47</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25404,7 +25404,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>239</ipxact:right>
+              <ipxact:right>479</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25458,7 +25458,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>23</ipxact:right>
+              <ipxact:right>47</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25500,7 +25500,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>3</ipxact:right>
+              <ipxact:right>7</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25542,7 +25542,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>3</ipxact:right>
+              <ipxact:right>7</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25596,7 +25596,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>3</ipxact:right>
+              <ipxact:right>7</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25614,7 +25614,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>3</ipxact:right>
+              <ipxact:right>7</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25632,7 +25632,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>3</ipxact:right>
+              <ipxact:right>7</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25650,7 +25650,7 @@ https://fpgasoftware.intel.com/eula.-->
           <ipxact:vectors>
             <ipxact:vector>
               <ipxact:left>0</ipxact:left>
-              <ipxact:right>3</ipxact:right>
+              <ipxact:right>7</ipxact:right>
             </ipxact:vector>
           </ipxact:vectors>
           <ipxact:wireTypeDefs>
@@ -25735,7 +25735,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="lane_rate" type="real">
           <ipxact:name>lane_rate</ipxact:name>
           <ipxact:displayName>Data rate</ipxact:displayName>
-          <ipxact:value>12375.0</ipxact:value>
+          <ipxact:value>13200.0</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="bonded_mode" type="int">
           <ipxact:name>bonded_mode</ipxact:name>
@@ -25745,7 +25745,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="d_refclk_freq" type="real">
           <ipxact:name>d_refclk_freq</ipxact:name>
           <ipxact:displayName>PLL/CDR reference clock frequency</ipxact:displayName>
-          <ipxact:value>125.0</ipxact:value>
+          <ipxact:value>100.0</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="d_syspll_freq" type="real">
           <ipxact:name>d_syspll_freq</ipxact:name>
@@ -25760,12 +25760,12 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="L" type="int">
           <ipxact:name>L</ipxact:name>
           <ipxact:displayName>Lanes per converter device (L)</ipxact:displayName>
-          <ipxact:value>4</ipxact:value>
+          <ipxact:value>8</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="M" type="int">
           <ipxact:name>M</ipxact:name>
           <ipxact:displayName>Converters per device (M)</ipxact:displayName>
-          <ipxact:value>4</ipxact:value>
+          <ipxact:value>8</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="F" type="int">
           <ipxact:name>F</ipxact:name>
@@ -26352,11 +26352,11 @@ https://fpgasoftware.intel.com/eula.-->
                 &lt;consumedSystemInfos&gt;
                     &lt;entry&gt;
                         &lt;key&gt;ADDRESS_MAP&lt;/key&gt;
-                        &lt;value&gt;&amp;lt;address-map&amp;gt;&amp;lt;slave name='reconfig_xcvr' start='0x0' end='0x400000' datawidth='32' /&amp;gt;&amp;lt;/address-map&amp;gt;&lt;/value&gt;
+                        &lt;value&gt;&amp;lt;address-map&amp;gt;&amp;lt;slave name='reconfig_xcvr' start='0x0' end='0x800000' datawidth='32' /&amp;gt;&amp;lt;/address-map&amp;gt;&lt;/value&gt;
                     &lt;/entry&gt;
                     &lt;entry&gt;
                         &lt;key&gt;ADDRESS_WIDTH&lt;/key&gt;
-                        &lt;value&gt;22&lt;/value&gt;
+                        &lt;value&gt;23&lt;/value&gt;
                     &lt;/entry&gt;
                     &lt;entry&gt;
                         &lt;key&gt;MAX_SLAVE_DATA_WIDTH&lt;/key&gt;

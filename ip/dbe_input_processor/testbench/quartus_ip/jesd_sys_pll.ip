@@ -426,7 +426,7 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="refclk_fgt_freq_mhz_0" type="string">
           <ipxact:name>refclk_fgt_freq_mhz_0</ipxact:name>
           <ipxact:displayName>Refclk frequency #0</ipxact:displayName>
-          <ipxact:value>125.000000</ipxact:value>
+          <ipxact:value>100.000000</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="refclk_fgt_output_enable_1" type="bit">
           <ipxact:name>refclk_fgt_output_enable_1</ipxact:name>
