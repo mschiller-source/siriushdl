@@ -25880,12 +25880,12 @@ https://fpgasoftware.intel.com/eula.-->
         <ipxact:parameter parameterId="RX_POL_EN" type="int">
           <ipxact:name>RX_POL_EN</ipxact:name>
           <ipxact:displayName>Enable lane polarity detection</ipxact:displayName>
-          <ipxact:value>3</ipxact:value>
+          <ipxact:value>255</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="RX_POL_INV" type="int">
           <ipxact:name>RX_POL_INV</ipxact:name>
           <ipxact:displayName>Polarity inversion</ipxact:displayName>
-          <ipxact:value>3</ipxact:value>
+          <ipxact:value>0</ipxact:value>
         </ipxact:parameter>
         <ipxact:parameter parameterId="SL_CMD" type="int">
           <ipxact:name>SL_CMD</ipxact:name>

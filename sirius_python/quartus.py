@@ -140,8 +140,11 @@ def add_from_quartus_compile_order_file(vunit_obj, simulation_dir_path, quartus_
         key = (Path(line).name)
         if key in unique:
           continue
-        unique.add(key)
-        quartus_lib.add_source_files(line.strip())
+        unique.add(key)  #auto_tiles
+        if "test_jesd_auto_tiles" in line.strip():
+          quartus_lib.add_source_files(line.strip(),defines={"TOP_LEVEL_ENTITY_INSTANCE_PATH":"test_jesd_inst"})
+        else:
+          quartus_lib.add_source_files(line.strip())
 
     # copy required quartus ip memory files to vunit_out/modelsim
     destination = str(simulation_dir_path / "modelsim")

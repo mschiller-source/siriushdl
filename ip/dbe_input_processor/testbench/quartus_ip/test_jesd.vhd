@@ -7,7 +7,7 @@
 -- Unit name:   test_jesd.vhd
 -- Created by: Matthew Schiller
 -- Created on: December 29, 2023
--- Description: Simple wrapper to generate the jesd IP warper
+-- Description: Simple wrapper to generate the jesd IP wrapper
 --------------------------------------------------------------------------------
 -- Copyright NRAO 12/29/2023
 --------------------------------------------------------------------------------
@@ -109,7 +109,12 @@ entity test_jesd is
 			tx_serial_data                : out std_logic_vector(3 downto 0);                      -- export
 			tx_serial_data_n              : out std_logic_vector(3 downto 0);                      -- export
 			rx_serial_data                : in  std_logic_vector(3 downto 0)   := (others => 'X'); -- export
-			rx_serial_data_n              : in  std_logic_vector(3 downto 0)   := (others => 'X')  -- export
+			rx_serial_data_n              : in  std_logic_vector(3 downto 0)   := (others => 'X');  -- export
+			o_linkclk						  				: out std_logic;
+			o_frameclk										: out std_logic;
+			syspll_lock										: out std_logic;
+			iopll_lock										: out std_logic
+
 		);
 end entity test_jesd;
 
@@ -238,17 +243,19 @@ signal frameclk : std_logic;
 	end component jesd_io_pll;
 
 begin
+o_frameclk <= frameclk;
+o_linkclk <= linkclk;
 	u0_ioclkpll : component jesd_io_pll
 		port map (
 			refclk   => io_pll_ref_clk,   --  refclk.clk
-			locked   => open,   --  locked.export
+			locked   => iopll_lock,   --  locked.export
 			rst      => '0',      --   reset.reset
 			outclk_0 => linkclk, -- outclk0.clk
 			outclk_1 => frameclk  -- outclk1.clk
 		);
 	u0_sysclkpll : component jesd_sys_pll
 		port map (
-			out_systempll_synthlock_0 => open, -- out_systempll_synthlock_0.out_systempll_synthlock
+			out_systempll_synthlock_0 => syspll_lock, -- out_systempll_synthlock_0.out_systempll_synthlock
 			out_systempll_clk_0       => sysclk,       --       out_systempll_clk_0.clk
 			out_refclk_fgt_0          => j204c_pll_refclk,          --          out_refclk_fgt_0.clk
 			in_refclk_fgt_0           => j204c_pll_refclkA,            --                refclk_fgt.in_refclk_fgt_0

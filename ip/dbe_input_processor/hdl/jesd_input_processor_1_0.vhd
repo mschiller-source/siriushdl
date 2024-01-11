@@ -17,6 +17,7 @@
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
+use IEEE.math_real.all;
 library cern_general_cores;
 
 library siriushdl;
@@ -24,41 +25,96 @@ use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 
 entity jesd_input_processor_1_0 is
+  generic (
+      g_1pps_error_threshold        : integer := 4; -- if there is more than 4 cycles of error, assume the 1pps is broken and assert an error output;
+      g_input_samples_wide          : integer := 40;
+      g_sample_width                : integer := 12;
+      g_output_samples_wide         : integer := 16
+
+  );
   port(
-			i_j204_rx_rst                 : in  std_logic                      := 'X';             -- 
+      -- i_j204_rx_clk clock domain!
+			i_j204_rx_rst                 : in  std_logic                       := 'X';             -- 
       -- note this block will work best if the RxLink and RxFrame clk are the same we don't support seperate clocks for avst and cmd
       -- That should be possible if the JESD core is operating in the mode that has those the same frequency
 
-			i_j204_rx_clk                 : in  std_logic                      := 'X';             -- 200MHz "Frame" Clock (8GSPS) or 175MHz (7GSPS)
+			i_j204_rx_clk                 : in  std_logic                       := 'X';             -- 200MHz "Frame" Clock (8GSPS) or 175MHz (7GSPS)
 
 
-			i_j204c_rx_avst_data          : in  std_logic_vector(479 downto 0);                    -- ADC12SJ5200RF JMODE 30 uses a 240/256 format with "tail bits"
-                                                                                             -- Therefore this is a full 64/66 frame across eight lanes.
+			i_j204c_rx_avst_data          : in  std_logic_vector((g_input_samples_wide*g_sample_width)-1 downto 0);                     -- ADC12SJ5200RF JMODE 30 uses a 240/256 format with "tail bits"
+                                                                                              -- Therefore this is a full 64/66 frame across eight lanes.
       -- 12.375Gbps data x 8 lanes = 99Gbit/sec *64/66 = 96gbit/sec
       -- the Frame clock is thus 400MHz with this port size.
-			i_j204c_rx_avst_valid         : in  std_logic;                                         -- valid
-			o_j204c_rx_avst_ready         : out std_logic                      := 'X';             -- ready
+			i_j204c_rx_avst_valid         : in  std_logic;                                          -- valid
+			o_j204c_rx_avst_ready         : out std_logic                       := 'X';             -- ready
 
-			i_j204c_rx_cmd_data           : in  std_logic_vector(23 downto 0);                     -- CMD data comes in once every MultiBlock
-			i_j204c_rx_cmd_valid          : in  std_logic;                                         -- valid
-			o_j204c_rx_cmd_ready          : out std_logic                      := 'X';             -- ready
+			i_j204c_rx_cmd_data           : in  std_logic_vector(23 downto 0);                      -- CMD data comes in once every MultiBlock -- @suppress "Unused port: i_j204c_rx_cmd_data is not used in siriushdl.jesd_input_processor_1_0(jesd_input_processor_1_0_arch)"
+			i_j204c_rx_cmd_valid          : in  std_logic;                                          -- valid
+			o_j204c_rx_cmd_ready          : out std_logic                       := 'X';             -- ready
 
+      i_length_of_second_reg        : in  unsigned(31 downto 0)           := x"0BEBC200";     -- The nominal clock rate is 200MHz @8GSPS, however if the external PLLs are changing the sample rate from the nominal sample then this might change.   This will also be lower if operating at 7GSPS
+      i_second_delay_time_reg       : in  unsigned(31 downto 0)           := x"0BEBC1C0";     -- Typically 160ns (@8GSPS) less than a second.
+
+      o_pps_error_flag              : out std_logic;
+      o_pps_error                   : out signed(31 downto 0);
+      o_validated_pps               : out std_logic;
+
+      o_frame_error                 : out std_logic;
+      o_pps_arrival_frame           : out unsigned(5 downto 0);
+      o_predata_fifo_ovf            : out std_logic;
 
       -- No clock or unknown clock domain sig
-      i_pps_no_clock                : out std_logic;
+      i_pps_no_clock                : in std_logic;
 
-      -- We transition to a 16 wide output
-      i_output_clk                  : out std_logic; -- outputclk at 500MHz (8GSPS) or 437.5 (7GSPS)
-      o_samples                     : out signed_array(15 downto 0)(11 downto 0);
-      o_samples_valid               : out std_logic;
-      o_sample_1pps                 : out std_logic_vector(15 downto 0)
+      -- We transition to a faster clock for output data
+      i_output_clk                  : in std_logic; -- outputclk at 500MHz (8GSPS) or 437.5 (7GSPS)
+      i_out_reset                   : in std_logic;
+      o_controller_axis             : out t_axi_s_c_to_w;
+      i_controller_axis             : in t_axi_s_w_to_c;
+     
+      o_width_adapt_error           : out std_logic;
+      o_preout_fifo_ovf             : out std_logic;
+      o_predata_fifo_uf             : out std_logic;
+      o_out_fifo_ovf                : out std_logic;   -- Out fifo overflow flag  on cclk
+      o_data_fifo_uf                : out std_logic;   -- Data fifo underflow on cclk
+      o_data_fifo_ovf               : out std_logic   -- Data fifo overflow flag  on wclk
 
   );
 end entity jesd_input_processor_1_0;
 
 architecture jesd_input_processor_1_0_arch of jesd_input_processor_1_0 is
-signal pps_jesd_clk     : std_logic;
+signal pps_jesd_clk               : std_logic;
+constant c_1pps_ring_protection   : integer := 4;
+signal pps_jesd_clk_v             : unsigned(c_1pps_ring_protection-1 downto 0);
+signal validated_1pps             : std_logic;
+signal validated_1pps_d1          : std_logic;
+signal pps_count                  : unsigned(31 downto 0);
+signal length_of_second           : unsigned(31 downto 0);
+signal second_delay_time          : unsigned(31 downto 0);
+signal pps_error                  : signed(31 downto 0);
+signal ignore_error               : std_logic_vector(1 downto 0);
+signal internal_1pps              : std_logic;
+
+signal wide_data                  : std_logic_vector((g_input_samples_wide*(g_sample_width+1))-1 downto 0); -- add 1 bit to each sample for 1pps, we treat it as data for simplicity.
+constant c_wide_tstrb_length      : integer := integer(ceil(real(g_input_samples_wide*(g_sample_width+1))/8.0)); -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
+signal frame_cnt                  : unsigned(5 downto 0);
+signal avst_data_en               : std_logic;
+signal avst_data                  : std_logic_vector((g_input_samples_wide*g_sample_width)-1 downto 0);
+signal cmd_valid                  : std_logic;
+signal wide_data_valid            : std_logic;
+signal pps_pending                : std_logic;
+
+signal d_to_buffer                : t_axi_s_c_to_w(tdata((g_input_samples_wide*(g_sample_width+1))-1 downto 0),tstrb(c_wide_tstrb_length-1 downto 0),tkeep(c_wide_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal wide_tlast                 : std_logic;
+signal axis_to_width_adapt        : t_axi_s_c_to_w(tdata((g_input_samples_wide*(g_sample_width+1))-1 downto 0),tstrb(c_wide_tstrb_length-1 downto 0),tkeep(c_wide_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal axis_to_width_adapt_tready : t_axi_s_w_to_c;
+
 begin
+
+-- This block DOES NOT ever allow waits back to the JESD core..
+o_j204c_rx_cmd_ready    <= '1';
+o_j204c_rx_avst_ready   <= '1';
+
 
 pps_double_reg : entity cern_general_cores.gc_sync_register
   generic map(
@@ -71,6 +127,70 @@ pps_double_reg : entity cern_general_cores.gc_sync_register
     q_o(0)        => pps_jesd_clk
   ) ;
 
+pps_delay_proc: process (i_j204_rx_clk)
+begin
+  if rising_edge(i_j204_rx_clk) then
+    -- to simplify 1pps assignment logic we will detect the 1pps rising edge and delay that rising edge some large number of clocks to allow the 1pps to always arrive before the super-frame it applies to
+    -- In real hardware, this will mean we typically delay by 1sec-160ns (just under a second)
+    -- This code will also implement a 1pps monitoring circuit that will end up in the FPGA status registers
+    -- This same code can be used to effect an arbitrary time correction/delay
+    -- because the 1pps could "ring" depending on the signal integerity
+    -- we validate that it's been low for at least c_1pps_ring_protection clock cycles, before accepting a rising_edge (eg 1pps)
+    pps_jesd_clk_v            <= pps_jesd_clk_v(pps_jesd_clk_v'length-2 downto 0) & pps_jesd_clk;
+    validated_1pps            <= '0';
+    length_of_second          <= i_length_of_second_reg;
+    second_delay_time         <= i_second_delay_time_reg;
+    if pps_jesd_clk_v=0 and pps_jesd_clk='1' then
+      validated_1pps          <= '1';
+      ignore_error(0)         <= '0';
+    end if;
+    -- This logic assumes that hold-over is handled upstream by the timing subsystem.  we assume 1pps is reliable here.
+    -- while we will detect gross errors and provide error outputs for monitoring
+    -- we don't attempt to fix the errors using a pll-like functionality or to implement hold-over
+    -- 1pps could still "jitter" a few samples back and forth on the i_j204_rx_clk, but since the "real" 1pps will be found on the data itself, that shouldn't be a problem.
+    if validated_1pps='1' then
+      pps_count               <= to_unsigned(1,pps_count'length);
+      pps_error               <= signed(pps_count) - signed(length_of_second); -- positive error indicates the second was longer than expected, while negative error indicates it was shorter than expected.
+    
+    elsif pps_count(31 downto 30)="00" then -- don't allow the count to get too large so that the counter doesn't roll over and the error always is in the "right" direction.
+      pps_count               <= pps_count + 1;
+      
+    end if;
+    validated_1pps_d1         <= validated_1pps;
+    o_pps_error_flag          <= '0';
+    o_validated_pps           <= validated_1pps_d1;
+    if pps_error>g_1pps_error_threshold or pps_error<(-g_1pps_error_threshold) then
+      o_pps_error_flag        <= '1';
+    end if;
+    o_pps_error               <= pps_error;
+    if pps_count(31 downto 30)/="00" then -- if pps count is stopped, trigger an error update.
+      pps_error               <= signed(pps_count) - signed(length_of_second); -- go ahead an update the pps_error, which should trigger and error on the next cycle.
+    end if;
+    if ignore_error/="00" then
+      o_pps_error_flag        <= '0';
+    end if;
+
+    internal_1pps             <= '0';
+    if pps_count=second_delay_time then
+      internal_1pps           <= '1';
+      ignore_error(1)         <= '0';
+    end if;
+
+    if i_j204_rx_rst='1' then
+      internal_1pps           <= '0';
+      pps_count               <= x"FFFFFFFF"; -- default FFFFFFFF which will cause a unique error that can only happen if we NEVER receive a 1pps.
+      o_pps_error_flag        <= '0';
+      validated_1pps          <= '0';
+      pps_jesd_clk_v          <= (others => '1');  -- require some cycles of 0 before any validated 1pps.
+      ignore_error            <= "11";
+    end if;
+  end if;
+end process pps_delay_proc;
+
+
+
+
+
 -- Timestamping is "interesting" on JESD204.   the 1pps may have an unknown delay relative to the data
 -- but if the 1pps is aligned with the rising edge of the sysref  then we know 1pps correponds with the first sample
 -- of the multi-frame.  However because the delay is not known relative to the data, that means the 1pps could arrive before or
@@ -82,22 +202,132 @@ pps_double_reg : entity cern_general_cores.gc_sync_register
 -- the the 1pps is at >= <threshold> we'll apply it at the next 0 (eg sample 32)
 
 -- But that logic is tricky.  A simpler approach is to only deal with the future, and if necessary deliberately delay the 1pps to be just before the 1pps data
--- If we assume the 1pps is always early by a few nanoseconds.  then
+-- If we assume the 1pps is always early by a few nanoseconds.  then the 1pps will always apply to the next multi-frame which grossly simplifies the logic here.
+-- it will mean that we will need to get the delay parameter right, as in effect there is a "setup" and "hold" issue here.
+-- We want to delay the 1pps in such a way to get it arriving near the middle of a multi-frame, so it has plenty of margin to apply cleanly.
+-- to help with that we'll provide a timing-offset output that software can read.
 
--- We probably want to make threshold programmable in case the 1pps "jitters" between 15 and 16. [the default threshold would be 16]
--- in the Jittering case we probably want to pick either 0 or 32 (next multi-frame) and not allow the jitterin
+-- A secondary function of the input processor is to convert from 200MHz extremely wide data, to 500MHz data.
+-- this can accomplished most simply using an AxiBuffer AND axis_width_adapter
+-- To ensure that approach works, and also to store the 1pps, we expand from 12-bit adc data to 16-bits, using bits for 1pps
+
+expand_input_data : process (i_j204_rx_clk)
+begin
+  if rising_edge(i_j204_rx_clk) then
+    avst_data                                 <= i_j204c_rx_avst_data;
+    avst_data_en                              <= i_j204c_rx_avst_valid; -- ready is always one, so no qualification;
+    cmd_valid                                 <= i_j204c_rx_cmd_valid;
+
+    
+    
+    if internal_1pps='1' then
+      o_pps_arrival_frame                     <= frame_cnt;
+      pps_pending                             <= '1';
+    end if;
+
+    wide_data_valid                         <= avst_data_en;
+    if avst_data_en='1' then
+      wide_tlast                              <= '0';
+      if i_j204c_rx_avst_valid='0' then
+        wide_tlast                            <= '1';
+      end if;
+
+      for idx in 0 to (g_input_samples_wide-1) loop
+        -- resize to 16-bit data adding 4 flags that we can use to indicate data valid state and timing flags
+        wide_data(idx*(g_sample_width+1)+g_sample_width downto idx*(g_sample_width+1))  <= "0" & avst_data(idx*g_sample_width+(g_sample_width-1) downto idx*g_sample_width);
+      end loop;
+      wide_data(g_sample_width)               <= pps_pending and cmd_valid; -- indicate the first sample of the frame is pps_pending when cmd_valid='1';
+      
+      if cmd_valid='1' then -- top of a multi-block!
+        pps_pending                           <= '0';
+        frame_cnt                             <= to_unsigned(0,frame_cnt'length);
+        o_frame_error                         <= '0';
+      elsif frame_cnt(frame_cnt'length-1)='0' then -- frame count should go from 0 to 31 and then a new cmd should arrive.  if we flip over to 32, we'll stop counting and that's an error condition.
+        frame_cnt                             <= frame_cnt + 1;  
+      else
+        o_frame_error                         <= '1';
+      end if;
+      
+    end if;
+    if i_j204_rx_rst ='1' then
+      frame_cnt                               <= to_unsigned(0,frame_cnt'length);
+      o_frame_error                           <= '0';
+      wide_tlast                              <= '0';
+      wide_data_valid                         <= '0';
+      pps_pending                             <= '0';
+    end if;
+  end if;
+end process expand_input_data;
+
+d_to_buffer.tdata   <= wide_data;
+d_to_buffer.tkeep   <= (others => '1');
+d_to_buffer.tstrb   <= (others => '1');
+d_to_buffer.tdest   <= "0";
+d_to_buffer.tid     <= "0";
+d_to_buffer.tuser   <= "0";
+d_to_buffer.tvalid  <= wide_data_valid;
+d_to_buffer.tlast   <= wide_tlast;
+
+pre_buffer : entity siriushdl.axis_buffer_1_0
+  generic map(
+    g_data_buffsize           => 32,
+    g_meta_buffsize           => 16,
+    g_data_almost_full_thresh => 16,
+    g_meta_almost_full_thresh => 8,
+    g_axi_mode_input          => false,
+    g_tstart_exists           => false,
+    g_packet_mode             => false,
+    g_max_packet_size         => 64,
+    g_use_meta_fifo           => false,
+    g_use_tid                 => false,
+    g_use_tuser               => false,
+    g_use_tdest               => false,
+    g_async_fifo              => true
+  )
+  port map(
+    i_axis_wclk     => i_j204_rx_clk,
+    i_axis_wreset   => i_j204_rx_rst,
+    i_w00_axis      => d_to_buffer,
+    o_w00_axis      => open, -- we don't support waits at all
+    o_meta_fifo_ovf => open, -- we don't use Meta Fifos
+    o_data_fifo_ovf => o_predata_fifo_ovf,
+    i_axis_cclk     => i_output_clk,
+    i_axis_creset   => i_out_reset,
+    o_c00_axis      => axis_to_width_adapt,
+    i_c00_axis      => axis_to_width_adapt_tready,
+    o_out_fifo_ovf  => o_preout_fifo_ovf,
+    o_data_fifo_uf  => o_predata_fifo_uf,
+    o_meta_fifo_uf  => open,
+    i_read_packet   => '1'
+  );
 
 
--- To Timestamp the samples we need to keep samples around and tag a sample
--- potentially after the data arrives that is corresponds with 1pps.
--- To accomplish that this block will store at least 1296  (1 multi-frame + 16 samples) samples into block ram
--- 1296x12 = 15,552 bits
--- operating in Intel Mlab, we'd likely target 32x20 mlab mode.  The input width is 480 bits or 40 samples.   because the output wants
--- to be in multiples of 16, we probably should widen even further doing the write to 80 samples, as reading will be more straightforward
--- this will result in 48 MLABs wide, with a necessary depth of just over 16.   But instead we'll implement 30,720 bits (2560 samples)
--- since it fits nicely into mlab memory.
--- We also need to change clock rates, as the JESD core runs pretty slow at 200MHz or so.
--- to save resources down stream we'll upconvert to a 16sample wide bus.
+width_adapt : entity siriushdl.axis_width_adapter_1_0
+  generic map(
+    g_input_width_tdata  => g_input_samples_wide*(g_sample_width+1),
+    g_output_width_tdata => g_output_samples_wide*(g_sample_width+1),
+    g_input_uses_tkeep   => false,
+    g_use_tid            => false,
+    g_use_tuser          => false,
+    g_use_tdest          => false
+  )
+  port map(
+    i_clk               => i_output_clk,
+    i_reset             => i_out_reset,
+    i_worker_axis       => axis_to_width_adapt,
+    o_worker_axis       => axis_to_width_adapt_tready,
+    o_controller_axis   => o_controller_axis,
+    i_controller_axis   => i_controller_axis,
+    o_width_adapt_error => o_width_adapt_error,
+    o_out_fifo_ovf      => o_out_fifo_ovf,
+    o_data_fifo_uf      => o_data_fifo_uf,
+    o_data_fifo_ovf     => o_data_fifo_ovf
+  );
+
+    
+
+
+
 
 
 end architecture jesd_input_processor_1_0_arch;

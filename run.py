@@ -116,16 +116,19 @@ if args.use_quartus_ip:
   quartus_project_file = str(Path(ROOT) / "test_jesd.qpf")
   
   lib_path = Path(SIM_PATH) / "quartus" / "verilog_libs" 
-  #if Path(lib_path).exists(): # save time if the verilog_libs already exists, don't regenerate
-  elab_option = sp.add_quartus_ips(vu, SIM_PATH, standard_lib_path, quartus_project_file, 
-                      simulator='modelsim', ip_generation='yes', support_logic='yes',
-                      standard_lib='true', sim_lang='verilog')
-  #else:
-  #  elab_option = sp.add_quartus_ips(vu, SIM_PATH, standard_lib_path, quartus_project_file, 
-  #                      simulator='modelsim', ip_generation='yes', support_logic='yes',
-  #                      standard_lib='true', sim_lang='verilog')
+  if Path(lib_path).exists(): # save time if the verilog_libs already exists, don't regenerate
+    elab_option = sp.add_quartus_ips(vu, SIM_PATH, standard_lib_path, quartus_project_file, 
+                        simulator='modelsim', ip_generation='yes', support_logic='yes',
+                        standard_lib='false', sim_lang='verilog')
+  else:
+    elab_option = sp.add_quartus_ips(vu, SIM_PATH, standard_lib_path, quartus_project_file, 
+                        simulator='modelsim', ip_generation='yes', support_logic='yes',
+                        standard_lib='true', sim_lang='verilog')
   # if we are using Quartus IP we can compile the following code successfully and add those tests
+  shdl.add_source_files("./ip/dbe_input_processor/testbench/quartus_ip/test_jesd.vhd",allow_empty=True);
   shdl.add_source_files("./ip/dbe_input_processor/testbench/tb_test_jesd_loopback.vhd",allow_empty=True);
+shdl.add_source_files("./ip/dbe_input_processor/hdl/jesd_input_processor_1_0.vhd",allow_empty=True);
+shdl.add_source_files("./ip/dbe_input_processor/testbench/tb_jesd_input_processor_1_0.vhd",allow_empty=True);
 
 # Compile Casper Libs
 lib_xpm = vu.add_library("xpm")
@@ -308,6 +311,7 @@ vu.set_sim_option("ghdl.elab_flags", ["-frelaxed","-fsynopsys","-fexplicit","--s
 vu.set_sim_option("nvc.heap_size", "512m")
 vu.set_sim_option("nvc.global_flags", ["-M512m"])
 if args.use_quartus_ip:
+  # this inherrently assumes that testjesd is always instantiated in the top level testbench as test_jesd_inst
   vu.set_sim_option("modelsim.vsim_flags", [elab_option])
 
 vu.main()
