@@ -274,7 +274,8 @@ math_casper_wb_fft_axi_ghdl:   # This job runs in the test stage.
       junit: $GIT_CLONE_PATH/tb_math_casper_wb_fft_axi_1_0_report.xml
 
 dbe_input_processor_ghdl:   
-  stage: GHDLSim    
+  stage: GHDLSim
+  needs: []    
   image: $GHDL_IMAGE
   tags:
     - fpga_vol

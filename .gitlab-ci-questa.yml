@@ -333,6 +333,7 @@ math_casper_wb_fft_axi_questa:   # This job runs in the test stage.
 dbe_input_processor_questa:   
   stage: QuestaSim    
   image: $QUESTA_STARTER_IMAGE
+  needs: []
   tags:
     - fpga_vol
   script:

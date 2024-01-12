@@ -305,6 +305,7 @@ math_casper_wb_fft_axi_nvc:   # This job runs in the test stage.
 dbe_input_processor_nvc:   
   stage: NVCSim    
   image: $NVC_IMAGE
+  needs: []
   tags:
     - fpga_vol
   script:
