@@ -329,3 +329,24 @@ math_casper_wb_fft_axi_questa:   # This job runs in the test stage.
       junit: $GIT_CLONE_PATH/tb_math_casper_wb_fft_axi_1_0_report.xml
   only:
     - schedules
+
+dbe_input_processor_questa:   
+  stage: QuestaSim    
+  image: $QUESTA_STARTER_IMAGE
+  tags:
+    - fpga_vol
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=modelsim
+    - export VUNIT_MODELSIM_PATH=/tools/quartus/2023.4/questa_fse/bin  
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *input_processor* --xunit-xml ./dbe_input_processor.xml  --num-threads 8
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/dbe_input_processor.xml
+    reports:
+      junit: $GIT_CLONE_PATH/dbe_input_processor.xml
+  only:
+    - schedules

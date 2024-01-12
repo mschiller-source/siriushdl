@@ -272,3 +272,21 @@ math_casper_wb_fft_axi_ghdl:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/tb_math_casper_wb_fft_axi_1_0_report.xml
     reports:
       junit: $GIT_CLONE_PATH/tb_math_casper_wb_fft_axi_1_0_report.xml
+
+dbe_input_processor_ghdl:   
+  stage: GHDLSim    
+  image: $GHDL_IMAGE
+  tags:
+    - fpga_vol
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py *input_processor* --xunit-xml ./dbe_input_processor.xml  --num-threads 8
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/dbe_input_processor.xml
+    reports:
+      junit: $GIT_CLONE_PATH/dbe_input_processor.xml

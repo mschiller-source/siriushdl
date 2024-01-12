@@ -32,6 +32,7 @@ entity tb_jesd_input_processor_1_0 is
     g_output_samples_wide         : integer := 16;
     g_mult_frame_phase            : integer := 0;
     g_num_mult_frames_to_send     : integer := 40000;
+    g_use_tready                  : boolean := false;
     runner_cfg : string);
 end entity tb_jesd_input_processor_1_0;
 
@@ -61,6 +62,9 @@ signal error_jclk_d1    : std_logic_vector(1 downto 0) := "00";
 
 signal matrix           : slv_array(g_output_samples_wide-1 downto 0)(g_sample_width downto 0);
 signal matrix_valid     : std_logic;
+signal all_data_received : std_logic := '0';
+signal tready           : std_logic;
+signal pps_arrival_frame: unsigned(5 downto 0);
 begin
 
 jclk_proc : process
@@ -106,12 +110,12 @@ uut : entity work.jesd_input_processor_1_0
     i_j204c_rx_cmd_valid    => cmd_valid,
     o_j204c_rx_cmd_ready    => open,
     i_length_of_second_reg  => to_unsigned(200000,32),   --assuming a 200MHz clock, program for 1000pps (1mS pps repeat)
-    i_second_delay_time_reg => to_unsigned(199968,32),
+    i_second_delay_time_reg => to_unsigned(199944,32),  -- tuned for arrival frame 16!
     o_pps_error_flag        => pps_error_flag,
     o_pps_error             => pps_error,
     o_validated_pps         => validated_pps,
     o_frame_error           => error_jclk(0),
-    o_pps_arrival_frame     => open,
+    o_pps_arrival_frame     => pps_arrival_frame,
     o_predata_fifo_ovf      => error_jclk(1),
     i_pps_no_clock          => pps,
     i_output_clk            => oclk,
@@ -127,10 +131,12 @@ uut : entity work.jesd_input_processor_1_0
   );
 
 -- for now let's not test Tready
-axis_out_tready.tready <= '1';
+axis_out_tready.tready <= '1' when g_use_tready=false else tready;
+assert g_use_tready=false report "Tready support not implemented yet" severity failure;
 
 
 pps_gen : process
+variable pps_toggle : boolean := false;
 begin
   --assume 10% duty cycle with settings as is...
   -- Use 1ms instead of 1hz eg this is really a 1000pps, instead of 1pps.
@@ -139,15 +145,23 @@ begin
   pps <= '1';
   wait for 100 us;
   pps <= '0';
+  pps_toggle := not pps_toggle;
   case g_pps_length_sel is
     when 0 =>
       wait for 800 us;
     when 1 =>
       --cause some postive error, that doesn't cause an error to occur
-      wait for 800010 ns; -- the pps is too long, by 10ns, this won't cause an error here, but will cause pps_error to become positive by ~2 cycles
+      if pps_toggle then
+        wait for 800010 ns; -- the pps is too long, by 10ns, this won't cause an error here, but will cause pps_error to become positive by ~2 cycles
+      else
+        wait for 799990 ns;
+      end if;
     when 2 =>
-      --cause some negative error, that doesn't cause an error to occur
-      wait for 799985 ns; -- the pps is too short by 15ns;this won't cause an error here, but will cause pps_error to become negative by ~3 cycles
+      if pps_toggle then
+        wait for 799985 ns; -- the pps is too long, by 10ns, this won't cause an error here, but will cause pps_error to become positive by ~2 cycles
+      else
+        wait for 800015 ns;
+      end if;
     when 3 =>
       -- cause significant positive error by waiting 900us (100uS too long)
       wait for 900 us;
@@ -163,10 +177,39 @@ begin
 end process pps_gen;
 
 pps_error_disp : process (jclk)
+variable pps_init_rx : boolean := false;
+variable pps_toggle : boolean := false;
 begin
   if rising_edge(jclk) then
     if validated_pps='1' then
-      report "PPS Received!  PPS Error = " & integer'image(to_integer(pps_error)) & " Error Flag = " & std_logic'image(pps_error_flag);
+      report "PPS Received! PPS Arrival Frame" & integer'image(to_integer(pps_arrival_frame)) & " PPS Error = " & integer'image(to_integer(pps_error)) & " Error Flag = " & std_logic'image(pps_error_flag);
+      if pps_init_rx then
+        pps_toggle := not pps_toggle;
+        case g_pps_length_sel is
+          when 0 =>
+            check(pps_error_flag='0',"We should not have PPS errors with low error");
+            check(pps_error=0, "We expect zero pps error in mode0");
+          when 1 =>
+            check(pps_error_flag='0',"We should not have PPS errors with low error");
+            if pps_toggle then
+              check(pps_error=2, "We expect 2 pps error in mode1");
+            else
+              check(pps_error=-2, "We expect 2 pps error in mode1");
+            end if;
+          when 2 =>
+            check(pps_error_flag='0',"We should not have PPS errors with low error");
+            if pps_toggle then
+              check(pps_error=-3, "We expect +/-3 pps error in mode2");
+            else
+              check(pps_error=3, "We expect +/-3 pps error in mode3");
+            end if;
+          when 3|4 =>
+            check(pps_error_flag='1',"Errors are expected on 1pps! and no error occured");
+          when others =>
+            report "Error not implemented 1pps length" severity error;
+        end case;
+      end if;
+      pps_init_rx := true;
     end if;
     if reset_jclk='0' then
       error_jclk_d1 <= error_jclk;
@@ -246,12 +289,15 @@ begin
       wait for 10 us;
     end if;
   end loop;
+  check(all_data_received='1',"Data not completely received!");
   end_sim <= '1';
   test_runner_cleanup(runner); -- Simulation ends here
   wait;
 end process main_proc;
 
-matrix_valid <= axis_out.tvalid;
+
+
+matrix_valid <= axis_out.tvalid and axis_out_tready.tready;
 convert_to_matrix_process : process(all)
 variable sidx : integer;
 begin
@@ -261,6 +307,66 @@ begin
     sidx := sidx - (g_sample_width+1);
   end loop;
 end process convert_to_matrix_process;
+
+self_check_proc : process
+--variable jdata_temp : std_logic_vector(jdata'length-1 downto 0);
+variable sample     : std_logic_vector(g_sample_width-1 downto 0);
+--variable temp_slvc   : std_logic_vector(31 downto 0);
+variable used_samples : integer := (g_output_samples_wide-1);
+variable pps_bit      : std_logic;
+variable fidx         : unsigned(g_sample_width-7 downto 0);
+variable pps_init_rec : boolean := false;
+variable tcheck       : time;
+variable last_pps     : time;
+begin
+  all_data_received <= '0';
+  assert ((32*g_num_mult_frames_to_send*g_input_samples_wide) mod g_output_samples_wide)=0 report "Check logic requires generics to be set such that no data is leftover in the pipeline" severity error;
+  fidx                      := to_unsigned(0,fidx'length);
+  for multiframes in 0 to g_num_mult_frames_to_send-1 loop
+    for idx in 0 to 31 loop
+      --temp_slvc              := std_logic_vector(to_unsigned(fidx,32));
+      --report "temp_slvc = 0x" & to_hstring(temp_slvc) severity note;
+      for sidx in 0 to g_input_samples_wide-1 loop
+        sample(5 downto 0)  := std_logic_vector(to_unsigned(sidx,6));
+        sample(g_sample_width-1 downto 6) := std_logic_vector(fidx); -- grab the lower 6 bits of the frame count. [or whatever number fills up the sample width).
+        if multiframes=0 and idx=0 then
+          pps_bit := '-';
+        else
+          pps_bit := '0';
+        end if;
+        if used_samples=(g_output_samples_wide-1) then
+          wait until falling_edge(oclk) and matrix_valid='1';
+        end if;
+        --report "fidx=" & integer'image(fidx) & " tempslv 0x" & to_hstring(temp_slvc) & " sample 0x" & to_hstring(sample) & " expected 0x" & to_hstring(sample) severity note;
+        check(matrix(used_samples)(g_sample_width-1 downto 0) = sample,"multframe=" & integer'image(multiframes) & " idx=" & integer'image(idx) & " sidx=" & integer'image(sidx) & " expected 0x" & to_hstring(pps_bit & sample) & " Received 0x" & to_hstring(matrix(used_samples)));
+        if matrix(used_samples)(g_sample_width)='1' then
+          report "1pps received!" severity note;
+          check(sidx=0 and idx=0,"1pps must occurs on sample 0 of frame0, idx=" & integer'image(idx) & ", sidx=" & integer'image(sidx));
+          if pps_init_rec then
+            -- verify the time between samples but only if we don't use tready
+            if g_use_tready=false then
+              tcheck := now - last_pps;
+              if g_pps_length_sel<3 then --only do 1pps output checks for small errors in 1pps, the 1pps is less reliable in other modes as we'd need to model how it aligns with data framing
+                --report "time between 1pps is tcheck = " & time'image(tcheck) severity note;
+                check(tcheck = (1 ms),"time between 1pps not 1ms as expected! tcheck = " & time'image(tcheck));
+              end if;
+            end if;
+          end if;
+          pps_init_rec := true;
+          last_pps     := now;
+        end if;
+        if used_samples=0 then
+          used_samples := (g_output_samples_wide-1);
+        else
+          used_samples := used_samples - 1;
+        end if;
+      end loop;
+      fidx                      := fidx + 1;
+    end loop;
+  end loop;
+  all_data_received <= '1';
+  wait;
+end process self_check_proc;
 
 
 end architecture tb_jesd_input_processor_1_0_arch;

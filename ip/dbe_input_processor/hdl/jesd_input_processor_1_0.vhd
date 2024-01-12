@@ -142,7 +142,7 @@ begin
     second_delay_time         <= i_second_delay_time_reg;
     if pps_jesd_clk_v=0 and pps_jesd_clk='1' then
       validated_1pps          <= '1';
-      ignore_error(0)         <= '0';
+      --ignore_error(0)         <= '0';
     end if;
     -- This logic assumes that hold-over is handled upstream by the timing subsystem.  we assume 1pps is reliable here.
     -- while we will detect gross errors and provide error outputs for monitoring
@@ -166,14 +166,14 @@ begin
     if pps_count(31 downto 30)/="00" then -- if pps count is stopped, trigger an error update.
       pps_error               <= signed(pps_count) - signed(length_of_second); -- go ahead an update the pps_error, which should trigger and error on the next cycle.
     end if;
-    if ignore_error/="00" then
-      o_pps_error_flag        <= '0';
-    end if;
+    --if ignore_error/="00" then
+    --  o_pps_error_flag        <= '0';
+    --end if;
 
     internal_1pps             <= '0';
     if pps_count=second_delay_time then
       internal_1pps           <= '1';
-      ignore_error(1)         <= '0';
+      --ignore_error(1)         <= '0';
     end if;
 
     if i_j204_rx_rst='1' then
@@ -182,7 +182,7 @@ begin
       o_pps_error_flag        <= '0';
       validated_1pps          <= '0';
       pps_jesd_clk_v          <= (others => '1');  -- require some cycles of 0 before any validated 1pps.
-      ignore_error            <= "11";
+      --ignore_error            <= "11";
     end if;
   end if;
 end process pps_delay_proc;
