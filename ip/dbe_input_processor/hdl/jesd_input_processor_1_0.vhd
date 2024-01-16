@@ -47,7 +47,7 @@ entity jesd_input_processor_1_0 is
       -- the Frame clock is thus 400MHz with this port size.
 			i_j204c_rx_avst_valid         : in  std_logic;                                          -- valid
 			o_j204c_rx_avst_ready         : out std_logic                       := 'X';             -- ready
-
+      i_j204c_link_ready            : in  std_logic;
 			i_j204c_rx_cmd_data           : in  std_logic_vector(23 downto 0);                      -- CMD data comes in once every MultiBlock -- @suppress "Unused port: i_j204c_rx_cmd_data is not used in siriushdl.jesd_input_processor_1_0(jesd_input_processor_1_0_arch)"
 			i_j204c_rx_cmd_valid          : in  std_logic;                                          -- valid
 			o_j204c_rx_cmd_ready          : out std_logic                       := 'X';             -- ready
@@ -92,11 +92,10 @@ signal pps_count                  : unsigned(31 downto 0);
 signal length_of_second           : unsigned(31 downto 0);
 signal second_delay_time          : unsigned(31 downto 0);
 signal pps_error                  : signed(31 downto 0);
-signal ignore_error               : std_logic_vector(1 downto 0);
 signal internal_1pps              : std_logic;
 
-signal wide_data                  : std_logic_vector((g_input_samples_wide*(g_sample_width+1))-1 downto 0); -- add 1 bit to each sample for 1pps, we treat it as data for simplicity.
-constant c_wide_tstrb_length      : integer := integer(ceil(real(g_input_samples_wide*(g_sample_width+1))/8.0)); -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
+signal wide_data                  : std_logic_vector((g_input_samples_wide*(g_sample_width+2))-1 downto 0); -- add 1 bit to each sample for 1pps and linkvalid, we treat it as data for simplicity.
+constant c_wide_tstrb_length      : integer := integer(ceil(real(g_input_samples_wide*(g_sample_width+2))/8.0)); -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
 signal frame_cnt                  : unsigned(5 downto 0);
 signal avst_data_en               : std_logic;
 signal avst_data                  : std_logic_vector((g_input_samples_wide*g_sample_width)-1 downto 0);
@@ -104,11 +103,22 @@ signal cmd_valid                  : std_logic;
 signal wide_data_valid            : std_logic;
 signal pps_pending                : std_logic;
 
-signal d_to_buffer                : t_axi_s_c_to_w(tdata((g_input_samples_wide*(g_sample_width+1))-1 downto 0),tstrb(c_wide_tstrb_length-1 downto 0),tkeep(c_wide_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal d_to_buffer                : t_axi_s_c_to_w(tdata((g_input_samples_wide*(g_sample_width+2))-1 downto 0),tstrb(c_wide_tstrb_length-1 downto 0),tkeep(c_wide_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal wide_tlast                 : std_logic;
-signal axis_to_width_adapt        : t_axi_s_c_to_w(tdata((g_input_samples_wide*(g_sample_width+1))-1 downto 0),tstrb(c_wide_tstrb_length-1 downto 0),tkeep(c_wide_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal axis_to_width_adapt        : t_axi_s_c_to_w(tdata((g_input_samples_wide*(g_sample_width+2))-1 downto 0),tstrb(c_wide_tstrb_length-1 downto 0),tkeep(c_wide_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal axis_to_width_adapt_tready : t_axi_s_w_to_c;
 
+constant c_resize_out_d_length    : integer := g_output_samples_wide*(g_sample_width+2);
+constant c_resize_out_tstrb_len   : integer := integer(ceil(real(c_resize_out_d_length)/8.0));
+
+signal resize_out                 : t_axi_s_c_to_w(tdata((c_resize_out_d_length)-1 downto 0),tstrb(c_resize_out_tstrb_len-1 downto 0),tkeep(c_resize_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+
+constant c_resize_out_tuser_dlen  : integer := g_output_samples_wide*(g_sample_width);
+constant c_resize_tuser_length    : integer := 2*g_output_samples_wide;
+constant c_resize_tusout_tstrb_len: integer := integer(ceil(real(c_resize_out_tuser_dlen)/8.0));
+
+signal resize_out_with_tuser      : t_axi_s_c_to_w(tdata((c_resize_out_tuser_dlen)-1 downto 0),tstrb(c_resize_tusout_tstrb_len-1 downto 0),tkeep(c_resize_tusout_tstrb_len-1 downto 0),tid(0 downto 0),tuser(c_resize_tuser_length-1 downto 0),tdest(0 downto 0));
+signal j204c_link_ready           : std_logic;
 begin
 
 -- This block DOES NOT ever allow waits back to the JESD core..
@@ -131,10 +141,10 @@ pps_delay_proc: process (i_j204_rx_clk)
 begin
   if rising_edge(i_j204_rx_clk) then
     -- to simplify 1pps assignment logic we will detect the 1pps rising edge and delay that rising edge some large number of clocks to allow the 1pps to always arrive before the super-frame it applies to
-    -- In real hardware, this will mean we typically delay by 1sec-160ns (just under a second)
+    -- In real hardware, this will mean we typically delay by approximately 1sec-160ns (just under a second)
     -- This code will also implement a 1pps monitoring circuit that will end up in the FPGA status registers
     -- This same code can be used to effect an arbitrary time correction/delay
-    -- because the 1pps could "ring" depending on the signal integerity
+    -- In addition, because the 1pps could "ring" depending on the signal integerity
     -- we validate that it's been low for at least c_1pps_ring_protection clock cycles, before accepting a rising_edge (eg 1pps)
     pps_jesd_clk_v            <= pps_jesd_clk_v(pps_jesd_clk_v'length-2 downto 0) & pps_jesd_clk;
     validated_1pps            <= '0';
@@ -146,7 +156,8 @@ begin
     end if;
     -- This logic assumes that hold-over is handled upstream by the timing subsystem.  we assume 1pps is reliable here.
     -- while we will detect gross errors and provide error outputs for monitoring
-    -- we don't attempt to fix the errors using a pll-like functionality or to implement hold-over
+    -- we don't attempt to fix the errors using a pll-like functionality or to implement hold-over in this block
+    -- if that functionality is needed, a block above this should be added.
     -- 1pps could still "jitter" a few samples back and forth on the i_j204_rx_clk, but since the "real" 1pps will be found on the data itself, that shouldn't be a problem.
     if validated_1pps='1' then
       pps_count               <= to_unsigned(1,pps_count'length);
@@ -164,7 +175,7 @@ begin
     end if;
     o_pps_error               <= pps_error;
     if pps_count(31 downto 30)/="00" then -- if pps count is stopped, trigger an error update.
-      pps_error               <= signed(pps_count) - signed(length_of_second); -- go ahead an update the pps_error, which should trigger and error on the next cycle.
+      pps_error               <= signed(pps_count) - signed(length_of_second); -- go ahead an update the pps_error, which should trigger an error on the next cycle.
     end if;
     --if ignore_error/="00" then
     --  o_pps_error_flag        <= '0';
@@ -206,16 +217,26 @@ end process pps_delay_proc;
 -- it will mean that we will need to get the delay parameter right, as in effect there is a "setup" and "hold" issue here.
 -- We want to delay the 1pps in such a way to get it arriving near the middle of a multi-frame, so it has plenty of margin to apply cleanly.
 -- to help with that we'll provide a timing-offset output that software can read.
+-- This arbitrary delay to "frame" up the setup and hold, will cause a time offset that will need to applied later, but we can deal with that when we timestamp output data
+-- (and it can be calculated during on-sky calibration)
+-- The delay logic should be used to get all channels within a multiframe of each other though.
 
 -- A secondary function of the input processor is to convert from 200MHz extremely wide data, to 500MHz data.
 -- this can accomplished most simply using an AxiBuffer AND axis_width_adapter
--- To ensure that approach works, and also to store the 1pps, we expand from 12-bit adc data to 16-bits, using bits for 1pps
+-- To ensure that approach works, and also to store the 1pps, we expand from 12-bit adc data to 13-bits, using 1 bit for 1pps
 
 expand_input_data : process (i_j204_rx_clk)
 begin
   if rising_edge(i_j204_rx_clk) then
-    avst_data                                 <= i_j204c_rx_avst_data;
-    avst_data_en                              <= i_j204c_rx_avst_valid; -- ready is always one, so no qualification;
+    j204c_link_ready                          <= i_j204c_link_ready;
+    if i_j204c_link_ready='1' then
+      -- when the link isn't ready force zeros through the data path
+      avst_data                               <= i_j204c_rx_avst_data;
+      avst_data_en                            <= i_j204c_rx_avst_valid; -- ready is always one, so no qualification;
+    else
+      avst_data                               <= (others => '0');
+      avst_data_en                            <= '1';
+    end if;
     cmd_valid                                 <= i_j204c_rx_cmd_valid;
 
     
@@ -225,7 +246,7 @@ begin
       pps_pending                             <= '1';
     end if;
 
-    wide_data_valid                         <= avst_data_en;
+    wide_data_valid                           <= avst_data_en;
     if avst_data_en='1' then
       wide_tlast                              <= '0';
       if i_j204c_rx_avst_valid='0' then
@@ -234,9 +255,9 @@ begin
 
       for idx in 0 to (g_input_samples_wide-1) loop
         -- resize to 16-bit data adding 4 flags that we can use to indicate data valid state and timing flags
-        wide_data(idx*(g_sample_width+1)+g_sample_width downto idx*(g_sample_width+1))  <= "0" & avst_data(idx*g_sample_width+(g_sample_width-1) downto idx*g_sample_width);
+        wide_data(idx*(g_sample_width+2)+g_sample_width+1 downto idx*(g_sample_width+2))  <= "0" & j204c_link_ready & avst_data(idx*g_sample_width+(g_sample_width-1) downto idx*g_sample_width);
       end loop;
-      wide_data(g_sample_width)               <= pps_pending and cmd_valid; -- indicate the first sample of the frame is pps_pending when cmd_valid='1';
+      wide_data(g_sample_width+1)             <= pps_pending and cmd_valid; -- indicate the first sample of the frame is pps_pending when cmd_valid='1';
       
       if cmd_valid='1' then -- top of a multi-block!
         pps_pending                           <= '0';
@@ -255,6 +276,7 @@ begin
       wide_tlast                              <= '0';
       wide_data_valid                         <= '0';
       pps_pending                             <= '0';
+      avst_data_en                            <= '0';
     end if;
   end if;
 end process expand_input_data;
@@ -304,8 +326,8 @@ pre_buffer : entity siriushdl.axis_buffer_1_0
 
 width_adapt : entity siriushdl.axis_width_adapter_1_0
   generic map(
-    g_input_width_tdata  => g_input_samples_wide*(g_sample_width+1),
-    g_output_width_tdata => g_output_samples_wide*(g_sample_width+1),
+    g_input_width_tdata  => g_input_samples_wide*(g_sample_width+2),
+    g_output_width_tdata => g_output_samples_wide*(g_sample_width+2),
     g_input_uses_tkeep   => false,
     g_use_tid            => false,
     g_use_tuser          => false,
@@ -316,7 +338,7 @@ width_adapt : entity siriushdl.axis_width_adapter_1_0
     i_reset             => i_out_reset,
     i_worker_axis       => axis_to_width_adapt,
     o_worker_axis       => axis_to_width_adapt_tready,
-    o_controller_axis   => o_controller_axis,
+    o_controller_axis   => resize_out,
     i_controller_axis   => i_controller_axis,
     o_width_adapt_error => o_width_adapt_error,
     o_out_fifo_ovf      => o_out_fifo_ovf,
@@ -324,7 +346,21 @@ width_adapt : entity siriushdl.axis_width_adapter_1_0
     o_data_fifo_ovf     => o_data_fifo_ovf
   );
 
-    
+createtuser : process (resize_out)
+begin
+  for sidx in 0 to g_output_samples_wide-1 loop
+    resize_out_with_tuser.tdata(sidx*g_sample_width+(g_sample_width-1) downto g_sample_width*sidx) <=  resize_out.tdata(sidx*(g_sample_width+2)+(g_sample_width-1) downto (g_sample_width+2)*sidx);
+    resize_out_with_tuser.tuser(sidx*2+1 downto sidx*2) <= resize_out.tdata(sidx*(g_sample_width+2)+(g_sample_width+1) downto (g_sample_width+2)*sidx+(g_sample_width));
+  end loop;
+  resize_out_with_tuser.tdest <= "0";
+  resize_out_with_tuser.tid   <= "0";
+  resize_out_with_tuser.tkeep <= (others => '1');
+  resize_out_with_tuser.tstrb <= (others => '1');
+  resize_out_with_tuser.tstart<= 'X';
+  resize_out_with_tuser.tvalid<= resize_out.tvalid;
+  resize_out_with_tuser.tlast <= resize_out.tlast;
+end process createtuser;
+o_controller_axis <= resize_out_with_tuser;
 
 
 

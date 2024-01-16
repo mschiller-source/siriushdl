@@ -50,8 +50,8 @@ signal reset_oclk       : std_logic;
 
 
 signal axis_out_tready  : t_axi_s_w_to_c;
-constant c_tstrb_length      : integer := integer(ceil(real(g_output_samples_wide*(g_sample_width+1))/8.0)); -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
-signal axis_out         : t_axi_s_c_to_w(tdata((g_output_samples_wide*(g_sample_width+1))-1 downto 0),tstrb(c_tstrb_length-1 downto 0),tkeep(c_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0)); -- @suppress "signal axis_out is never read"
+constant c_tstrb_length      : integer := integer(ceil(real(g_output_samples_wide*(g_sample_width))/8.0)); -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
+signal axis_out         : t_axi_s_c_to_w(tdata((g_output_samples_wide*(g_sample_width))-1 downto 0),tstrb(c_tstrb_length-1 downto 0),tkeep(c_tstrb_length-1 downto 0),tid(0 downto 0),tuser(g_output_samples_wide*2-1 downto 0),tdest(0 downto 0)); -- @suppress "signal axis_out is never read"
 signal error_oclk       : std_logic_vector(5 downto 0);
 signal error_oclk_d1    : std_logic_vector(5 downto 0) := "000000";
 signal pps_error_flag   : std_logic;
@@ -60,11 +60,12 @@ signal validated_pps    : std_logic;
 signal error_jclk       : std_logic_vector(1 downto 0);
 signal error_jclk_d1    : std_logic_vector(1 downto 0) := "00";
 
-signal matrix           : slv_array(g_output_samples_wide-1 downto 0)(g_sample_width downto 0);
+signal matrix           : slv_array(g_output_samples_wide-1 downto 0)(g_sample_width+1 downto 0);
 signal matrix_valid     : std_logic;
 signal all_data_received : std_logic := '0';
-signal tready           : std_logic;
+signal tready           : std_logic := '1';
 signal pps_arrival_frame: unsigned(5 downto 0);
+signal jdata_link_ready : std_logic := '0';
 begin
 
 jclk_proc : process
@@ -106,6 +107,7 @@ uut : entity work.jesd_input_processor_1_0
     i_j204c_rx_avst_data    => jdata,
     i_j204c_rx_avst_valid   => jdata_valid,
     o_j204c_rx_avst_ready   => open,
+    i_j204c_link_ready      => jdata_link_ready,
     i_j204c_rx_cmd_data     => (others => '0'),
     i_j204c_rx_cmd_valid    => cmd_valid,
     o_j204c_rx_cmd_ready    => open,
@@ -254,6 +256,7 @@ begin
     reset_jclk                  <= '1';
     jdata                       <= (others => '0');
     jdata_valid                 <= '0';
+    jdata_link_ready            <= '0';
     cmd_valid                   <= '0';
     wait for 1 us;
     wait until rising_edge(jclk);
@@ -261,6 +264,7 @@ begin
     wait for 100 us;
     wait until rising_edge(oclk);
     reset_oclk                  <= '0';
+    jdata_link_ready            <= '1';
     if run("Basic_JESD_InputTest") then
       fidx                      := 0;
       wait for 10 us; -- simulate some time for the links to stabilize
@@ -300,11 +304,15 @@ end process main_proc;
 matrix_valid <= axis_out.tvalid and axis_out_tready.tready;
 convert_to_matrix_process : process(all)
 variable sidx : integer;
+variable s_pps : std_logic;
+variable link_valid : std_logic;
 begin
   sidx := axis_out.tdata'length-1;
   for sample_out in 0 to g_output_samples_wide-1 loop
-    matrix(sample_out) <= axis_out.tdata(sidx downto sidx-g_sample_width);
-    sidx := sidx - (g_sample_width+1);
+    s_pps              := axis_out.tuser((g_output_samples_wide-1 - sample_out)*2+1);
+    link_valid         := axis_out.tuser((g_output_samples_wide-1 - sample_out)*2);
+    matrix(sample_out) <= s_pps & link_valid & axis_out.tdata(sidx downto sidx-(g_sample_width-1));
+    sidx := sidx - (g_sample_width);
   end loop;
 end process convert_to_matrix_process;
 
@@ -334,12 +342,26 @@ begin
         else
           pps_bit := '0';
         end if;
+
+        -- lets find some valid data to check
         if used_samples=(g_output_samples_wide-1) then
           wait until falling_edge(oclk) and matrix_valid='1';
         end if;
+        while matrix(used_samples)(g_sample_width)='0' loop
+          -- this data has the link-valid set to '0' we expect 0x0
+          -- verify it's zero
+          check(unsigned(matrix(used_samples)(g_sample_width-1 downto 0))=0,"multframe=" & integer'image(multiframes) & " idx=" & integer'image(idx) & " sidx=" & integer'image(sidx) & " expected 0x0" & to_hstring(pps_bit & sample));
+          -- and skip to next sample
+          if used_samples=0 then
+            used_samples := (g_output_samples_wide-1);
+            wait until falling_edge(oclk) and matrix_valid='1';
+          else
+            used_samples := used_samples - 1;
+          end if;
+        end loop;          
         --report "fidx=" & integer'image(fidx) & " tempslv 0x" & to_hstring(temp_slvc) & " sample 0x" & to_hstring(sample) & " expected 0x" & to_hstring(sample) severity note;
         check(matrix(used_samples)(g_sample_width-1 downto 0) = sample,"multframe=" & integer'image(multiframes) & " idx=" & integer'image(idx) & " sidx=" & integer'image(sidx) & " expected 0x" & to_hstring(pps_bit & sample) & " Received 0x" & to_hstring(matrix(used_samples)));
-        if matrix(used_samples)(g_sample_width)='1' then
+        if matrix(used_samples)(g_sample_width+1)='1' then
           report "1pps received!" severity note;
           check(sidx=0 and idx=0,"1pps must occurs on sample 0 of frame0, idx=" & integer'image(idx) & ", sidx=" & integer'image(sidx));
           if pps_init_rec then
