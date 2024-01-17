@@ -277,17 +277,17 @@ use_meta_fifo_gen : if g_use_meta_fifo generate
 
       end if;
       
-
+      if start_c00_axis.tstart='1' and start_c00_axis.tlast='1' then
+        -- packet counter isn't valid yet, we need to mux in 1
+        meta_fifo_in(c_packet_length_bit_in_meta+c_packet_length_width-1 downto c_packet_length_bit_in_meta) <= std_logic_vector(to_unsigned(1,packet_len_count'length));
+      else
+        --packet counter should be valid for this case, so just grab the packet_len count.
+        meta_fifo_in(c_packet_length_bit_in_meta+c_packet_length_width-1 downto c_packet_length_bit_in_meta) <= std_logic_vector(packet_len_count);
+      end if;
       if g_axi_mode_input then
         if g_packet_mode then
           meta_fifo_wren                                                                                    <= tready_to_w00_axis and start_c00_axis.tvalid and start_c00_axis.tlast;
-          if start_c00_axis.tstart='1' and start_c00_axis.tlast='1' then
-            -- packet counter isn't valid yet, we need to mux in 1
-            meta_fifo_in(c_packet_length_bit_in_meta+c_packet_length_width-1 downto c_packet_length_bit_in_meta) <= std_logic_vector(to_unsigned(1,packet_len_count'length));
-          else
-            --packet counter should be valid for this case, so just grab the packet_len count.
-            meta_fifo_in(c_packet_length_bit_in_meta+c_packet_length_width-1 downto c_packet_length_bit_in_meta) <= std_logic_vector(packet_len_count);
-          end if;
+
         else
           meta_fifo_wren                                                                                    <= tready_to_w00_axis and start_c00_axis.tvalid and start_c00_axis.tstart;
         end if;
