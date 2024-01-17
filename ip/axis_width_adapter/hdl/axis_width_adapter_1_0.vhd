@@ -324,7 +324,7 @@ elsif (g_output_width_tdata=16) and (g_input_width_tdata=36) generate
                   packer_mux_state    := packer_mux_state-3; -- we have spare bits! state 4/5/6 result in 4/8 or 12 extra bits go back relevant cases to handle
                 end if;
               end if;
-            when 9|10!11 =>
+            when 9|10|11 =>
               --4,8,12 bits in cache and we're ending handle appropriately 
               d_to_buffer.tdata       <= (others => '0');
               d_to_buffer.tdata((packer_mux_state-9)*4+3 downto 0) <= cache_data((packer_mux_state-9)*4+3 downto 00);

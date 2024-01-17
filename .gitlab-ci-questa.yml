@@ -330,7 +330,7 @@ math_casper_wb_fft_axi_questa:   # This job runs in the test stage.
   only:
     - schedules
 
-dbe_input_processor_questa:   
+dbe_input_processor_questa:   # runs in all CI runs, because GHDL crashes on this simulation for some un-known reason  
   stage: QuestaSim    
   image: $QUESTA_STARTER_IMAGE
   needs: []
@@ -349,5 +349,4 @@ dbe_input_processor_questa:
       - $GIT_CLONE_PATH/dbe_input_processor.xml
     reports:
       junit: $GIT_CLONE_PATH/dbe_input_processor.xml
-  only:
-    - schedules
+

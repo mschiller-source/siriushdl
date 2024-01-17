@@ -176,6 +176,7 @@ assert g_use_tready=false report "Tready support not implemented yet" severity f
 
 pps_gen : process
 variable pps_toggle : boolean := false;
+variable first_pps  : boolean := true;
 begin
   --assume 10% duty cycle with settings as is...
   -- Use 1ms instead of 1hz eg this is really a 1000pps, instead of 1pps.
@@ -206,10 +207,16 @@ begin
       wait for 900 us;
     when 4 =>
       -- cause significant negative error by waiting 750uS (50uS too short)
-      wait for 750 us;
+      -- But don't do it initially, because we need at least 1 good pps to start processing data
+      if first_pps then
+        wait for 800 us;
+      else
+        wait for 750 us;
+      end if;
     when others =>
       report "Unknown pps length sel" severity failure;
   end case;
+  first_pps := false;
   if end_sim='1' then
     wait;
   end if;
@@ -217,6 +224,7 @@ end process pps_gen;
 
 pps_error_disp : process (jclk)
 variable pps_init_rx : boolean := false;
+variable pps_init2_rx : boolean := false;
 variable pps_toggle : boolean := false;
 begin
   if rising_edge(jclk) then
@@ -242,11 +250,16 @@ begin
             else
               check(pps_error=3, "We expect +/-3 pps error in mode3");
             end if;
-          when 3|4 =>
+          when 3 =>
             check(pps_error_flag='1',"Errors are expected on 1pps! and no error occured");
+          when 4 =>
+            if pps_init2_rx then
+              check(pps_error_flag='1',"Errors are expected on 1pps! and no error occured");
+            end if;
           when others =>
             report "Error not implemented 1pps length" severity error;
         end case;
+        pps_init2_rx := true;
       end if;
       pps_init_rx := true;
     end if;
