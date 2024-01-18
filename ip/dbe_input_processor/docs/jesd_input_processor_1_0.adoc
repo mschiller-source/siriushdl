@@ -1,0 +1,26 @@
+= JESD Input Processor v1.0
+
+== Jesd input Processor High Level Description
+The JESD Input Processor implements the following functions:
+
+* Demuxes data from Intel JESD204C IP cores into ADC samples
+* Associates 1pps with incoming data, with the expectation that 1pps is in a known frame of the incoming data (eg in frame 0 of a multiframe)
+** The assumption is the JESD204 SYSREF is phase aligned with the rising edge of 1pps at the ADC, which will gurantee a timing relationship between the multi-frame edge and 1pps as described in the link:https://aocalimapp.ad.nrao.edu/ALIM/Search/QuickLink.aspx?n=020.30.25.00.00-0007%3aDSN&t=3&d=Main%5cNRAOPROD&sc=Global&state=LatestRevision&i=view[ngVLA LO, IRD, and DBE Timestamping] memo.
+* Upon a software controlled command, initializes a sample counter to a software programmed start count time-aligned to a 1pps pulse
+* Transfers from the ADC/JESD IP extremely wide bus to a faster clock domain (and thus less wide bus)
+** With the TI ADC
+* Outputs data as AXI streaming Packetized data.  Each packet will have a sample count embedded for down stream use and a link valid bit in AXI's Tuser field
+* If input data stops, after initially being started, the block will insert 0's and keep data flowing internally to maintain sample count.
+
+
+
+
+will be instantiated for each ADC channel.  The block assumes that the input data is from an Intel JESD204C IP core, which presents an entire 64/66 Frame of data together.  While the Intel Block does exclude tail bits that are not part of Analog to Digital Samples, it otherwise presents the data from all bonded links together as a very wide bus consisting of the upto 64 bits of adc data per a frame from all the bonded high-speed pairs for the interface.  In addition a command channel is presented.  This command channel arrives every 32 frames.   
+
+* test
+** test2
+*** test3
+
+Let's embed an image
+
+image::jesd_input_processor_1_0.drawio.svg[align=center]

@@ -80,6 +80,7 @@ entity jesd_input_processor_1_0 is
       --from axi Register
       -- These defines how data is packetized on the output.
       i_force_sync                  : in std_logic;                     -- Software sets this at the bottom of second, eg they might set it at 1:59:59.5 (1/2 second from 2 o'clock) at the top of the second we reset the sample counter  must be set initially to get data flow
+      i_sample_at_sync              : in unsigned(g_sample_cnt_width-1 downto 0);
       i_frame_length_init           : in unsigned(15 downto 0);         -- The Frame length allows control of the start and end flags for packets, note when syncing packets could be short or long, and downstream will need to handle that
       i_frame_length                : in unsigned(15 downto 0);         -- typically this will be configured to the FFT overlap size (eg the number of samples actually used) but the first packet should be FFTsize to give the overlap/add algorithm sufficient samples
                                                                         -- therefore the init value will be used for the initial packet after a sync, and regular length will be used for other packets
@@ -152,6 +153,7 @@ signal latched_frame_len_initm1   : unsigned(15 downto 0);
 signal latched_frame_len_m1       : unsigned(15 downto 0);
 signal first_packet               : std_logic;
 signal next_samplenum             : unsigned(g_sample_cnt_width-1 downto 0);
+signal sample_at_sync             : unsigned(g_sample_cnt_width-1 downto 0);
 begin
 assert real(g_input_samples_wide)/real(g_output_samples_wide)=2.5 report "JESD_INPUT_PROCESS: Only 2.5 input/output ratio is supported currently" severity failure;
 
@@ -420,7 +422,7 @@ begin
     if i_force_sync='1' then
       sync_pending        <= '1';
     end if;
-
+    sample_at_sync                <= i_sample_at_sync;
     if currently_running='1' then
       data_to_output.tvalid       <= resize_tuser.tvalid;
       if resize_tuser.tvalid='1' and resize_tuser_tready.tready='1' then
@@ -481,8 +483,8 @@ begin
           data_to_output.tstart <= '1';
           data_to_output.tvalid <= '1'; -- this data is good to output!
           data_to_output.tlast  <= '0';
-          data_to_output.tuser(g_sample_cnt_width-1 downto 0) <= std_logic_vector(to_unsigned(0,g_sample_cnt_width)); -- Set 48-bit sample count to 0.
-          next_samplenum        <= to_unsigned(g_output_samples_wide, next_samplenum'length);
+          data_to_output.tuser(g_sample_cnt_width-1 downto 0) <= std_logic_vector(sample_at_sync); -- Set 48-bit sample count to 0.
+          next_samplenum        <= sample_at_sync + to_unsigned(g_output_samples_wide, next_samplenum'length);
           data_to_output.tid    <= std_logic_vector(to_unsigned(g_channel_num,data_to_output.tid'length));
           data_to_output.tdest  <= "0";
           data_to_output.tuser(g_sample_cnt_width) <= or (resize_tuser.tuser(g_output_samples_wide+(g_output_samples_wide-1) downto g_output_samples_wide)); -- or
@@ -497,12 +499,12 @@ begin
           data_to_output.tstart <= '1';
           data_to_output.tvalid <= '0'; -- this data is not good to output yet!
           data_to_output.tlast  <= '0';
-          data_to_output.tuser(g_sample_cnt_width-1 downto 0) <= std_logic_vector(to_unsigned(0,g_sample_cnt_width)); -- Set 48-bit sample count to 0.
+          data_to_output.tuser(g_sample_cnt_width-1 downto 0) <= std_logic_vector(sample_at_sync); -- Set 48-bit sample count to 0.
           data_to_output.tid    <= std_logic_vector(to_unsigned(g_channel_num,data_to_output.tid'length));
           data_to_output.tdest  <= "0";
           data_to_output.tuser(g_sample_cnt_width) <= and (resize_tuser.tuser(g_output_samples_wide+(g_output_samples_wide-1) downto g_output_samples_wide)); -- or
           sample_count          <= to_unsigned(0,sample_count'length);
-          next_samplenum        <= to_unsigned(0, next_samplenum'length);
+          next_samplenum        <= sample_at_sync;
           sync_pending          <= '0'; -- we've started, sync is no longer pending
         end if;
       end if;

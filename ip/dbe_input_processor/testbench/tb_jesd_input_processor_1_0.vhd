@@ -133,6 +133,7 @@ uutb : entity work.jesd_input_processor_1_0
     i_out_reset             => reset_oclk,
 
     i_force_sync            => force_sync,
+    i_sample_at_sync        => to_unsigned(0,48),
     i_frame_length_init     => to_unsigned(g_input_samples_wide*2,16),
     i_frame_length          => to_unsigned(g_input_samples_wide*4,16),
     o_width_adapt_error     => error_oclk(0),
