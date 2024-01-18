@@ -92,11 +92,9 @@ entity jesd_input_processor_1_0 is
       o_width_data_fifo_ovf         : out std_logic;
       o_outmeta_fifo_ov             : out std_logic;
       o_outdata_fifo_ovf            : out std_logic;
-      -- dsp clock domain
-      i_dsp_clk                     : in std_logic;
-      i_dsp_reset                   : in std_logic;
-      o_controller_axis             : out t_axi_s_c_to_w;
-      i_controller_axis             : in t_axi_s_w_to_c;
+
+      o_jesd_axis                   : out t_axi_s_c_to_w;
+      i_jesd_axis                   : in t_axi_s_w_to_c;
       
       o_outdata_fifo_uf             : out std_logic;
       o_outdataout_fifo_ovf         : out std_logic;
@@ -262,7 +260,7 @@ end process pps_delay_proc;
 -- this can accomplished most simply using an AxiBuffer AND axis_width_adapter
 -- To ensure that approach works, and also to store the 1pps, we expand from 12-bit adc data to 13-bits, using 1 bit for 1pps
 
-expand_input_data : process (i_j204_rx_clk)
+expand_input_data_proc : process (i_j204_rx_clk)
 variable valid_data_arrived : std_logic := '0';
 begin
   if rising_edge(i_j204_rx_clk) then
@@ -321,7 +319,7 @@ begin
       valid_data_arrived                      := '0';
     end if;
   end if;
-end process expand_input_data;
+end process expand_input_data_proc;
 
 d_to_buffer.tdata   <= wide_data;
 d_to_buffer.tkeep   <= (others => '1');
@@ -388,7 +386,7 @@ width_adapt : entity siriushdl.axis_width_adapter_1_0
     o_data_fifo_ovf     => o_width_data_fifo_ovf
   );
 
-createtuser : process (resize_out)
+create_tuser_proc : process (resize_out)
 begin
   for sidx in 0 to g_output_samples_wide-1 loop
     resize_tuser.tdata(sidx*g_sample_width+(g_sample_width-1) downto g_sample_width*sidx) <=  resize_out.tdata(sidx*(g_sample_width+2)+(g_sample_width-1) downto (g_sample_width+2)*sidx);
@@ -404,12 +402,12 @@ begin
   resize_tuser.tstart<= 'X';
   resize_tuser.tvalid<= resize_out.tvalid;
   resize_tuser.tlast <= resize_out.tlast;
-end process createtuser;
+end process create_tuser_proc;
 resize_tuser_tready.tready <= '1' when currently_running='0' else data_to_output_tready.tready; -- always set to '1' when not running.
 
 
 
-rotate_1pps_and_packetize : process (i_output_clk)
+rotate_1pps_and_packetize_proc : process (i_output_clk)
 
 
 begin
@@ -522,7 +520,7 @@ begin
     end if;
 
   end if;
-end process rotate_1pps_and_packetize;
+end process rotate_1pps_and_packetize_proc;
 
 
 output_buffer : entity siriushdl.axis_buffer_1_0
@@ -539,7 +537,7 @@ output_buffer : entity siriushdl.axis_buffer_1_0
     g_use_tid                 => true,
     g_use_tuser               => true,
     g_use_tdest               => false,
-    g_async_fifo              => true
+    g_async_fifo              => false
   )
   port map(
     i_axis_wclk     => i_output_clk,
@@ -548,10 +546,10 @@ output_buffer : entity siriushdl.axis_buffer_1_0
     o_w00_axis      => data_to_output_tready, 
     o_meta_fifo_ovf => o_outmeta_fifo_ov, 
     o_data_fifo_ovf => o_outdata_fifo_ovf,
-    i_axis_cclk     => i_dsp_clk,
-    i_axis_creset   => i_dsp_reset,
-    o_c00_axis      => o_controller_axis,
-    i_c00_axis      => i_controller_axis,
+    i_axis_cclk     => i_output_clk,
+    i_axis_creset   => i_out_reset,
+    o_c00_axis      => o_jesd_axis,
+    i_c00_axis      => i_jesd_axis,
     o_out_fifo_ovf  => o_outdataout_fifo_ovf,
     o_data_fifo_uf  => o_outdata_fifo_uf,
     o_meta_fifo_uf  => o_outmeta_fifo_uf,

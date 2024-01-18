@@ -70,8 +70,6 @@ signal tready           : std_logic := '1';
 signal pps_arrival_frame: unsigned(5 downto 0);
 signal jdata_link_ready : std_logic := '0';
 signal force_sync       : std_logic;
-signal dsp_clk          : std_logic;
-signal reset_dsp        : std_logic;
 begin
 
 jclk_proc : process
@@ -99,19 +97,6 @@ begin
     wait;
   end if;
 end process oclk_proc;
-
-dsp_clkproc : process
--- Generate a 625Mhz clock
-begin
-  dsp_clk <= '0';
-  wait for 0.8 ns;
-  dsp_clk <= '1';
-  wait for 0.8 ns;
-  dsp_clk <= '0';
-  if end_sim='1' then
-    wait;
-  end if;
-end process dsp_clkproc;
 
 
 uutb : entity work.jesd_input_processor_1_0
@@ -158,10 +143,8 @@ uutb : entity work.jesd_input_processor_1_0
     o_width_data_fifo_ovf   => error_oclk(5),
     o_outmeta_fifo_ov       => error_oclk(6),
     o_outdata_fifo_ovf      => error_oclk(7),
-    i_dsp_clk               => dsp_clk,
-    i_dsp_reset             => reset_dsp,
-    o_controller_axis       => axis_out,
-    i_controller_axis       => axis_out_tready,    
+    o_jesd_axis             => axis_out,
+    i_jesd_axis             => axis_out_tready,    
     o_outdata_fifo_uf       => error_dspclk(0),
     o_outdataout_fifo_ovf   => error_dspclk(1),
     o_outmeta_fifo_uf       => error_dspclk(2)
@@ -292,10 +275,10 @@ begin
   end if;
 end process oclk_error_disp;
 
-dspclk_error_disp : process(dsp_clk)
+dspclk_error_disp : process(oclk)
 begin
-  if rising_edge(dsp_clk) then
-    if reset_dsp='0' then
+  if rising_edge(oclk) then
+    if reset_oclk='0' then
       error_dspclk_d1 <= error_dspclk;
       if error_dspclk /= error_dspclk_d1 then
         if unsigned(error_dspclk)>0 then
@@ -319,7 +302,7 @@ begin
 	while test_suite loop
     reset_oclk                  <= '1';
     reset_jclk                  <= '1';
-    reset_dsp                   <= '1';
+    --reset_dsp                   <= '1';
     jdata                       <= (others => '0');
     jdata_valid                 <= '0';
     jdata_link_ready            <= '0';
@@ -332,8 +315,8 @@ begin
     wait until rising_edge(oclk);
     reset_oclk                  <= '0';
     wait for 1 us;
-    reset_dsp                   <= '0';
-    wait until rising_edge(dsp_clk);
+    --reset_dsp                   <= '0';
+    --wait until rising_edge(dsp_clk);
     wait until rising_edge(jclk);
     jdata_link_ready            <= '1';
     
@@ -418,7 +401,7 @@ begin
 
         -- lets find some valid data to check
         if used_samples=(g_output_samples_wide-1) then
-          wait until falling_edge(dsp_clk) and matrix_valid='1';
+          wait until falling_edge(oclk) and matrix_valid='1';
         end if;
         while matrix(used_samples)(g_sample_width)='0' loop
           -- this data has the link-valid set to '0' we expect 0x0
@@ -427,7 +410,7 @@ begin
           -- and skip to next sample
           if used_samples=0 then
             used_samples := (g_output_samples_wide-1);
-            wait until falling_edge(dsp_clk) and matrix_valid='1';
+            wait until falling_edge(oclk) and matrix_valid='1';
           else
             used_samples := used_samples - 1;
           end if;
