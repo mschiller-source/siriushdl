@@ -30,7 +30,7 @@ ghdl_simulation:
     reports:
       junit: $GIT_CLONE_PATH/ghdl_sim_results.xml
 
-questa_starter:   # This job runs in the test stage.
+questa_fe:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
   image: $QUESTA_STARTER_IMAGE
@@ -39,18 +39,18 @@ questa_starter:   # This job runs in the test stage.
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
-    - export VUNIT_MODELSIM_PATH=/tools/quartus/2023.4/questa_fse/bin  
+    - export VUNIT_MODELSIM_PATH=/tools/quartus/2023.4/questa_fe/bin  
     - ifconfig
     - echo $LM_LICENSE_FILE
     - cat /tools/quartus/quartus_docker.dat
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py --without-attribute .noquestafree --xunit-xml ./questa_starter.xml  --num-threads 28
+    - /usr/bin/python3 run.py --without-attribute .noquestafree --xunit-xml ./questa_fe.xml  --num-threads 28
   #when: manual
   artifacts:
     when: always
     paths:
-      - $GIT_CLONE_PATH/questa_starter.xml
+      - $GIT_CLONE_PATH/questa_fe.xml
     reports:
       junit: $GIT_CLONE_PATH/questa_starter.xml
 
