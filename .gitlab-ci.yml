@@ -12,7 +12,89 @@ stages:          # List of stages for jobs, and their order of execution
   - NVCSim
   - QuestaSim
 
-include: 
-  - '.gitlab-ci-ghdl.yml'
-  - '.gitlab-ci-nvc.yml'
-  - '.gitlab-ci-questa.yml'
+ghdl_simulation:   
+  stage: GHDLSim    
+  image: $GHDL_IMAGE
+  tags:
+    - fpga_vol
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py --without-attribute .noghdl --xunit-xml ./ghdl_sim_results.xml  --num-threads 28
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/ghdl_sim_results.xml
+    reports:
+      junit: $GIT_CLONE_PATH/ghdl_sim_results.xml
+
+questa_starter:   # This job runs in the test stage.
+  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
+  image: $QUESTA_STARTER_IMAGE
+  tags:
+    - fpga_vol
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=modelsim
+    - export VUNIT_MODELSIM_PATH=/tools/quartus/2023.4/questa_fse/bin  
+    - ifconfig
+    - echo $LM_LICENSE_FILE
+    - cat /tools/quartus/quartus_docker.dat
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py --without-attribute .noquestafree --xunit-xml ./questa_starter.xml  --num-threads 28
+  #when: manual
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/questa_starter.xml
+    reports:
+      junit: $GIT_CLONE_PATH/questa_starter.xml
+
+licensed_questa:   # This job runs in the test stage.
+  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
+  image: $QUESTA_IMAGE
+  tags:
+    - questa
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=modelsim
+    - export VUNIT_MODELSIM_PATH=/tools/questa/2023.3/questasim/bin  
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py --with-attribute .licquestaonly  --xunit-xml ./licensed_questa.xml  --num-threads 1 # we only used licensed questa for a small subset of tests
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/licensed_questa.xml
+    reports:
+      junit: $GIT_CLONE_PATH/licensed_questa.xml
+
+nvc_sim:   # This job runs in the test stage.
+  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
+  image: $NVC_IMAGE
+  tags:
+    - fpga_vol
+  script:
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py --without-attribute .nonvc --xunit-xml ./nvc_sim.xml  --num-threads 28
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/nvc_sim.xml
+    reports:
+      junit: $GIT_CLONE_PATH/nvc_sim.xml
+  only:
+    - schedules
+#include: 
+#  - '.gitlab-ci-ghdl.yml'
+#  - '.gitlab-ci-nvc.yml'
+#  - '.gitlab-ci-questa.yml'
