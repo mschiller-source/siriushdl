@@ -27,6 +27,8 @@ ghdl_simulation:
     when: always
     paths:
       - $GIT_CLONE_PATH/ghdl_sim_results.xml
+      - $GIT_CLONE_PATH/vunit_out/**/output.txt
+    expire_in: 1 week
     reports:
       junit: $GIT_CLONE_PATH/ghdl_sim_results.xml
 
@@ -51,6 +53,8 @@ questa_fe:   # This job runs in the test stage.
     when: always
     paths:
       - $GIT_CLONE_PATH/questa_fe.xml
+      - $GIT_CLONE_PATH/vunit_out/**/output.txt
+    expire_in: 1 week
     reports:
       junit: $GIT_CLONE_PATH/questa_starter.xml
 
@@ -71,6 +75,8 @@ licensed_questa:   # This job runs in the test stage.
     when: always
     paths:
       - $GIT_CLONE_PATH/licensed_questa.xml
+      - $GIT_CLONE_PATH/vunit_out/**/output.txt
+    expire_in: 1 week
     reports:
       junit: $GIT_CLONE_PATH/licensed_questa.xml
 
@@ -90,6 +96,8 @@ nvc_sim:   # This job runs in the test stage.
     when: always
     paths:
       - $GIT_CLONE_PATH/nvc_sim.xml
+      - $GIT_CLONE_PATH/vunit_out/**/output.txt
+    expire_in: 1 week
     reports:
       junit: $GIT_CLONE_PATH/nvc_sim.xml
 #include: 
