@@ -92,8 +92,6 @@ nvc_sim:   # This job runs in the test stage.
       - $GIT_CLONE_PATH/nvc_sim.xml
     reports:
       junit: $GIT_CLONE_PATH/nvc_sim.xml
-  only:
-    - schedules
 #include: 
 #  - '.gitlab-ci-ghdl.yml'
 #  - '.gitlab-ci-nvc.yml'
