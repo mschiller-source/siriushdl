@@ -66,6 +66,7 @@ package pkg_sirius_axi_def is
         tready  : std_logic;
     end record;
 
-    
+    type t_array_axi_s_c_to_w is array(natural range <>)    of t_axi_s_c_to_w;
+    type t_array_axi_s_w_to_c is array(natural range <>)    of t_axi_s_w_to_c;
 end package pkg_sirius_axi_def;
 

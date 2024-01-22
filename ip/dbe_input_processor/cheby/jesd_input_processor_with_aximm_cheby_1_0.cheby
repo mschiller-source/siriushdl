@@ -1,0 +1,179 @@
+memory-map:
+  bus: axi4-lite-32
+  name: jesd_input_processor_with_aximm
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - reg:
+      name: length_of_second
+      description: Length of A Second for this channel
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+  - reg:
+      name: second_delay_time
+      description: Amount to delay a 1pps to align properly with frame structure
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+  - reg:
+      name: pps_error
+      description: Captured typically 1pps to indicate the error on the 1pps signal
+      width: 32
+      access: ro
+      x-hdl:
+        write-strobe: True
+      type: signed
+  - reg:
+      name: Frame_1pps_Error
+      description: Captured typically 1pps to indicate the error on the 1pps signal
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+        port: reg
+      children:
+        - field:
+            name: pps_arrival_frame
+            description: Tuning indicator for pps delay, should always be between 6-10 in normal operation
+            range: 7-0
+            type: unsigned
+            x-hdl:
+              type: reg
+        - field:
+            name: PPS_Error_Flag
+            description: Indicates an Error has occured on 1pps
+            range: 16
+            x-hdl:
+              type: or-clr
+        - field:
+            name: jesd_frame_error
+            description: Indicates a JESD Framining error has occurred
+            range: 17
+            x-hdl:
+              type: or-clr
+        - field:
+            name: PreData_Fifo_Overflow
+            description: Indicates the JESD Pre AXI FIFO Overflow has occurred
+            range: 18
+            x-hdl:
+              type: or-clr
+  - reg:
+      name: sync_sample_count
+      description: Initial Sample Count value when a channel synchronizes
+      width: 64
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+  - reg:
+      name: Frame_Length
+      description: Packet Frame Length
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+      children:
+        - field:
+            name: Initial_frame_length
+            description: Initial Frame Length of packet for first packet after sync.
+            range: 15-0
+            type: unsigned
+            x-hdl:
+              type: reg
+        - field:
+            name: Frame_Length
+            description: Frame (packet) lengths after initial packet
+            range: 31-16
+            type: unsigned
+            x-hdl:
+              type: reg
+  - reg:
+      name: ForceSync
+      description: Write this register to force a sync, must be written at the bottom of a second, eg 11:31:59.5 (1/2 second from 11:32am)
+      width: 32
+      access: wo
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+  - reg:
+      name: axi_buffer_errors
+      description: Captured typically 1pps to indicate the error on the 1pps signal
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+        port: reg
+      children:
+        - field:
+            name: width_adapt_error
+            description: Indicates a width adaption error
+            range: 0
+            type: unsigned
+            x-hdl:
+              type: or-clr
+        - field:
+            name: preout_fifo_overflow
+            description: Indicates a preout fifo overflow
+            range: 1
+            x-hdl:
+              type: or-clr
+        - field:
+            name: predata_fifo_underflow
+            description: Indicates a pre-data fifo underflow
+            range: 2
+            x-hdl:
+              type: or-clr
+        - field:
+            name: width_adapt_outfifo_overflow
+            description: Width adapter output fifo overflow
+            range: 3
+            x-hdl:
+              type: or-clr
+        - field:
+            name: width_adapt_datafifo_underflow
+            description: Width adapter data fifo underflow
+            range: 4
+            x-hdl:
+              type: or-clr
+        - field:
+            name: width_adapt_datafifo_overflow
+            description: Width adapter data fifo overflow
+            range: 5
+            x-hdl:
+              type: or-clr
+        - field:
+            name: out_meta_fifo_overflow
+            description: AXIS output meta fifo overflow
+            range: 6
+            x-hdl:
+              type: or-clr
+        - field:
+            name: out_data_fifo_overflow
+            description: AXIS output data fifo overflow
+            range: 7
+            x-hdl:
+              type: or-clr
+        - field:
+            name: out_data_fifo_underflow
+            description: AXIS output data fifo underflow
+            range: 8
+            x-hdl:
+              type: or-clr
+        - field:
+            name: out_data_final_fifo_overflow
+            description: AXIS output final data fifo overflow
+            range: 9
+            x-hdl:
+              type: or-clr
+        - field:
+            name: out_data_meta_fifo_underflow
+            description: AXIS output meta fifo underflow
+            range: 10
+            x-hdl:
+              type: or-clr
