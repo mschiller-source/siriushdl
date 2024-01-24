@@ -27,7 +27,7 @@ use siriushdl.pkg_sirius_axi_def.all;
 
 entity dsp_input_processor_1_0 is
   generic (
-      g_jesd_adcs                   : integer := 2;
+      g_jesd_adcs                   : integer range 1 to 10:= 2 ;  -- in the ngVLA application we may need 2x of these to cover dual polarizations.
       g_out_buff_size               : integer := 1024; -- should be >=2x the g_max_packet_size, but the units are g_output_Samples_wide, so this programs 16,384 samples of storage with default genertics.
       g_max_packet_size             : integer range 1 to 32768 := 512;  -- max packet size in g_output_samples_wide units.. eg this is 8192 with defaults.
       g_1pps_error_threshold        : integer := 4; -- if there is more than 4 cycles of error, assume the 1pps is broken and assert an error output;
@@ -58,6 +58,7 @@ entity dsp_input_processor_1_0 is
 			i_j204c_rx_cmd_data           : in  slv_array(g_jesd_adcs-1 downto 0)(23 downto 0);                      -- CMD data comes in once every MultiBlock -- @suppress "Unused port: i_j204c_rx_cmd_data is not used in siriushdl.jesd_input_processor_1_0(jesd_input_processor_1_0_arch)"
 			i_j204c_rx_cmd_valid          : in  std_logic_vector(g_jesd_adcs-1 downto 0);                                          -- valid
 			o_j204c_rx_cmd_ready          : out std_logic_vector(g_jesd_adcs-1 downto 0);             -- ready
+      o_validated_pps               : out std_logic_vector(g_jesd_adcs-1 downto 0);
 
       i_aximm_clk                   : in    std_logic;
       i_aximm_reset                 : in    std_logic; -- positive asserted reset!
@@ -67,72 +68,306 @@ entity dsp_input_processor_1_0 is
 
       i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
       i_dsp_reset                   : in std_logic;
-      o_dspA_axis                   : out t_axi_s_c_to_w;
+      -- note double width as logic is included to read I/Q together
+      o_dspA_axis                   : out t_axi_s_c_to_w; 
       i_dspA_axis_tready            : in t_axi_s_w_to_c;
       o_dspB_axis                   : out t_axi_s_c_to_w;
       i_dspB_axis_tready            : in t_axi_s_w_to_c
+
+
   );
 end entity dsp_input_processor_1_0;
 
 architecture dsp_input_processor_1_0_arch of dsp_input_processor_1_0 is
-signal jesd_axis                    : t_array_axi_s_c_to_w(g_jesd_adcs-1 downto 0);
+constant c_jesd_out_dlen          : integer := g_output_samples_wide*(g_sample_width);
+constant c_jesd_out_tstrb_len     : integer := integer(ceil(real(c_jesd_out_dlen)/8.0));
+
+
+signal jesd_axis                    : t_array_axi_s_c_to_w(g_jesd_adcs-1 downto 0)(tdata((c_jesd_out_dlen)-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(7 downto 0),tuser(g_sample_cnt_width downto 0),tdest(0 downto 0));
 signal jesd_axis_tready             : t_array_axi_s_w_to_c(g_jesd_adcs-1 downto 0);
+signal jesd_aximm_c_to_w            : t_array_axi_mm_lite32_c_to_w(9 downto 0) := (others => c_t_axi_mm_lite32_c_to_w_init);
+signal jesd_aximm_w_to_c            : t_array_axi_mm_lite32_w_to_c(9 downto 0) := (others => c_t_axi_mm_lite32_w_to_c_init);
+
 begin
   jesd_input_gen : for channelidx in 0 to g_jesd_adcs-1 generate
   begin
- 
-    jesd_input_inst : entity work.jesd_input_processor_1_0
+    jesd_input_proc_inst : entity work.jesd_input_processor_with_aximm_1_0
       generic map(
-        g_out_buff_size         => g_out_buff_size,
-        g_max_packet_size       => g_max_packet_size,
-        g_1pps_error_threshold  => g_1pps_error_threshold,
-        g_channel_num           => channelidx,
-        g_sample_cnt_width      => g_sample_cnt_width,
-        g_input_samples_wide    => g_input_samples_wide,
-        g_sample_width          => g_sample_width,
-        g_output_samples_wide   => g_output_samples_wide
+        g_out_buff_size                                           => g_out_buff_size,
+        g_max_packet_size                                         => g_max_packet_size,
+        g_1pps_error_threshold                                    => g_1pps_error_threshold,
+        g_channel_num                                             => channelidx,
+        g_sample_cnt_width                                        => g_sample_cnt_width,
+        g_input_samples_wide                                      => g_input_samples_wide,
+        g_sample_width                                            => g_sample_width,
+        g_output_samples_wide                                     => g_output_samples_wide
       )
       port map(
-        i_j204_rx_rst           => i_j204_rx_rst(channelidx),
-        i_j204_rx_clk           => i_j204_rx_clk(channelidx),
-        i_j204c_rx_avst_data    => i_j204c_rx_avst_data(channelidx),
-        i_j204c_rx_avst_valid   => i_j204c_rx_avst_valid(channelidx),
-        o_j204c_rx_avst_ready   => o_j204c_rx_avst_ready(channelidx),
-        i_j204c_link_ready      => i_j204c_link_ready(channelidx),
-        i_j204c_rx_cmd_data     => i_j204c_rx_cmd_data(channelidx),
-        i_j204c_rx_cmd_valid    => i_j204c_rx_cmd_valid(channelidx),
-        o_j204c_rx_cmd_ready    => o_j204c_rx_cmd_ready(channelidx),
-        i_length_of_second_reg  => i_length_of_second_reg,
-        i_second_delay_time_reg => i_second_delay_time_reg,
-        o_pps_error_flag        => o_pps_error_flag,
-        o_pps_error             => o_pps_error,
-        o_validated_pps         => o_validated_pps,
-        o_pps_arrival_frame     => o_pps_arrival_frame,
-        o_frame_error           => o_frame_error,
-        o_predata_fifo_ovf      => o_predata_fifo_ovf,
-        i_pps_no_clock          => i_pps_no_clock,
-
-
-        i_output_clk            => i_dsp_clk,
-        i_out_reset             => i_dsp_reset,
-        i_force_sync            => i_force_sync,
-        i_sample_at_sync        => i_sample_at_sync,
-        i_frame_length_init     => i_frame_length_init,
-        i_frame_length          => i_frame_length,
-        o_width_adapt_error     => o_width_adapt_error,
-        o_preout_fifo_ovf       => o_preout_fifo_ovf,
-        o_predata_fifo_uf       => o_predata_fifo_uf,
-        o_width_out_fifo_ovf    => o_width_out_fifo_ovf,
-        o_width_data_fifo_uf    => o_width_data_fifo_uf,
-        o_width_data_fifo_ovf   => o_width_data_fifo_ovf,
-        o_outmeta_fifo_ov       => o_outmeta_fifo_ov,
-        o_outdata_fifo_ovf      => o_outdata_fifo_ovf,
-        o_jesd_axis             => jesd_axis(channelidx),
-        i_jesd_axis             => jesd_axis_tready(channelidx),
-        o_outdata_fifo_uf       => o_outdata_fifo_uf,
-        o_outdataout_fifo_ovf   => o_outdataout_fifo_ovf,
-        o_outmeta_fifo_uf       => o_outmeta_fifo_uf
+        i_aximm_clk                                               => i_aximm_clk,
+        i_aximm_reset                                             => i_aximm_reset,
+        i_aximm_c_to_w                                            => jesd_aximm_c_to_w(channelidx),
+        o_aximm_w_to_c                                            => jesd_aximm_w_to_c(channelidx),
+        i_j204_rx_rst                                             => i_j204_rx_rst(channelidx),
+        i_j204_rx_clk                                             => i_j204_rx_clk(channelidx),
+        i_j204c_rx_avst_data                                      => i_j204c_rx_avst_data(channelidx),
+        i_j204c_rx_avst_valid                                     => i_j204c_rx_avst_valid(channelidx),
+        o_j204c_rx_avst_ready                                     => o_j204c_rx_avst_ready(channelidx),
+        i_j204c_link_ready                                        => i_j204c_link_ready(channelidx),
+        i_j204c_rx_cmd_data                                       => i_j204c_rx_cmd_data(channelidx),
+        i_j204c_rx_cmd_valid                                      => i_j204c_rx_cmd_valid(channelidx),
+        o_j204c_rx_cmd_ready                                      => o_j204c_rx_cmd_ready(channelidx),
+        o_validated_pps                                           => o_validated_pps(channelidx),
+        i_pps_no_clock                                            => i_pps_no_clock,
+        i_output_clk                                              => i_dsp_clk,
+        i_out_reset                                               => i_dsp_reset,
+        o_jesd_axis                                               => jesd_axis(channelidx),
+        i_jesd_axis                                               => jesd_axis_tready(channelidx)
       );
   end generate jesd_input_gen;
+
+jesd_axi_mm_inst : entity work.dbe_input_processor_cheby_1_0
+  port map(
+    aclk                                                          => i_aximm_clk,
+    areset_n                                                      => not(i_aximm_reset),
+    awvalid                                                       => i_aximm_c_to_w.awvalid,
+    awready                                                       => o_aximm_w_to_c.awready,
+    awaddr                                                        => std_logic_vector(i_aximm_c_to_w.awaddr(9 downto 2)),
+    awprot                                                        => i_aximm_c_to_w.awprot,
+    wvalid                                                        => i_aximm_c_to_w.wvalid,
+    wready                                                        => o_aximm_w_to_c.wready,
+    wdata                                                         => i_aximm_c_to_w.wdata,
+    wstrb                                                         => i_aximm_c_to_w.wstrb,
+    bvalid                                                        => o_aximm_w_to_c.bvalid,
+    bready                                                        => i_aximm_c_to_w.bready,
+    bresp                                                         => o_aximm_w_to_c.bresp,
+    arvalid                                                       => i_aximm_c_to_w.arvalid,
+    arready                                                       => o_aximm_w_to_c.arready,
+    araddr                                                        => std_logic_vector(i_aximm_c_to_w.araddr(9 downto 2)),
+    arprot                                                        => i_aximm_c_to_w.arprot,
+    rvalid                                                        => o_aximm_w_to_c.rvalid,
+    rready                                                        => i_aximm_c_to_w.rready,
+    rdata                                                         => o_aximm_w_to_c.rdata,
+    rresp                                                         => o_aximm_w_to_c.rresp,
+    Epoch_Time_o                                                  => open,
+    Epoch_Time_wr_o                                               => open,
+
+    jesd_input_channels_0_jesd_input_processor_awvalid_o          => jesd_aximm_c_to_w(0).awvalid,
+    jesd_input_channels_0_jesd_input_processor_awready_i          => jesd_aximm_w_to_c(0).awready,
+    unsigned(jesd_input_channels_0_jesd_input_processor_awaddr_o) => jesd_aximm_c_to_w(0).awaddr(5 downto 2),
+    jesd_input_channels_0_jesd_input_processor_awprot_o           => jesd_aximm_c_to_w(0).awprot,
+    jesd_input_channels_0_jesd_input_processor_wvalid_o           => jesd_aximm_c_to_w(0).wvalid,
+    jesd_input_channels_0_jesd_input_processor_wready_i           => jesd_aximm_w_to_c(0).wready,
+    jesd_input_channels_0_jesd_input_processor_wdata_o            => jesd_aximm_c_to_w(0).wdata,
+    jesd_input_channels_0_jesd_input_processor_wstrb_o            => jesd_aximm_c_to_w(0).wstrb,
+    jesd_input_channels_0_jesd_input_processor_bvalid_i           => jesd_aximm_w_to_c(0).bvalid,
+    jesd_input_channels_0_jesd_input_processor_bready_o           => jesd_aximm_c_to_w(0).bready,
+    jesd_input_channels_0_jesd_input_processor_bresp_i            => jesd_aximm_w_to_c(0).bresp,
+    jesd_input_channels_0_jesd_input_processor_arvalid_o          => jesd_aximm_c_to_w(0).arvalid,
+    jesd_input_channels_0_jesd_input_processor_arready_i          => jesd_aximm_w_to_c(0).arready,
+    unsigned(jesd_input_channels_0_jesd_input_processor_araddr_o) => jesd_aximm_c_to_w(0).araddr(5 downto 2),
+    jesd_input_channels_0_jesd_input_processor_arprot_o           => jesd_aximm_c_to_w(0).arprot,
+    jesd_input_channels_0_jesd_input_processor_rvalid_i           => jesd_aximm_w_to_c(0).rvalid,
+    jesd_input_channels_0_jesd_input_processor_rready_o           => jesd_aximm_c_to_w(0).rready,
+    jesd_input_channels_0_jesd_input_processor_rdata_i            => jesd_aximm_w_to_c(0).rdata,
+    jesd_input_channels_0_jesd_input_processor_rresp_i            => jesd_aximm_w_to_c(0).rresp,
+
+    jesd_input_channels_1_jesd_input_processor_awvalid_o          => jesd_aximm_c_to_w(1).awvalid,
+    jesd_input_channels_1_jesd_input_processor_awready_i          => jesd_aximm_w_to_c(1).awready,
+    unsigned(jesd_input_channels_1_jesd_input_processor_awaddr_o) => jesd_aximm_c_to_w(1).awaddr(5 downto 2),
+    jesd_input_channels_1_jesd_input_processor_awprot_o           => jesd_aximm_c_to_w(1).awprot,
+    jesd_input_channels_1_jesd_input_processor_wvalid_o           => jesd_aximm_c_to_w(1).wvalid,
+    jesd_input_channels_1_jesd_input_processor_wready_i           => jesd_aximm_w_to_c(1).wready,
+    jesd_input_channels_1_jesd_input_processor_wdata_o            => jesd_aximm_c_to_w(1).wdata,
+    jesd_input_channels_1_jesd_input_processor_wstrb_o            => jesd_aximm_c_to_w(1).wstrb,
+    jesd_input_channels_1_jesd_input_processor_bvalid_i           => jesd_aximm_w_to_c(1).bvalid,
+    jesd_input_channels_1_jesd_input_processor_bready_o           => jesd_aximm_c_to_w(1).bready,
+    jesd_input_channels_1_jesd_input_processor_bresp_i            => jesd_aximm_w_to_c(1).bresp,
+    jesd_input_channels_1_jesd_input_processor_arvalid_o          => jesd_aximm_c_to_w(1).arvalid,
+    jesd_input_channels_1_jesd_input_processor_arready_i          => jesd_aximm_w_to_c(1).arready,
+    unsigned(jesd_input_channels_1_jesd_input_processor_araddr_o) => jesd_aximm_c_to_w(1).araddr(5 downto 2),
+    jesd_input_channels_1_jesd_input_processor_arprot_o           => jesd_aximm_c_to_w(1).arprot,
+    jesd_input_channels_1_jesd_input_processor_rvalid_i           => jesd_aximm_w_to_c(1).rvalid,
+    jesd_input_channels_1_jesd_input_processor_rready_o           => jesd_aximm_c_to_w(1).rready,
+    jesd_input_channels_1_jesd_input_processor_rdata_i            => jesd_aximm_w_to_c(1).rdata,
+    jesd_input_channels_1_jesd_input_processor_rresp_i            => jesd_aximm_w_to_c(1).rresp,
+
+    jesd_input_channels_2_jesd_input_processor_awvalid_o          => jesd_aximm_c_to_w(2).awvalid,
+    jesd_input_channels_2_jesd_input_processor_awready_i          => jesd_aximm_w_to_c(2).awready,
+    unsigned(jesd_input_channels_2_jesd_input_processor_awaddr_o) => jesd_aximm_c_to_w(2).awaddr(5 downto 2),
+    jesd_input_channels_2_jesd_input_processor_awprot_o           => jesd_aximm_c_to_w(2).awprot,
+    jesd_input_channels_2_jesd_input_processor_wvalid_o           => jesd_aximm_c_to_w(2).wvalid,
+    jesd_input_channels_2_jesd_input_processor_wready_i           => jesd_aximm_w_to_c(2).wready,
+    jesd_input_channels_2_jesd_input_processor_wdata_o            => jesd_aximm_c_to_w(2).wdata,
+    jesd_input_channels_2_jesd_input_processor_wstrb_o            => jesd_aximm_c_to_w(2).wstrb,
+    jesd_input_channels_2_jesd_input_processor_bvalid_i           => jesd_aximm_w_to_c(2).bvalid,
+    jesd_input_channels_2_jesd_input_processor_bready_o           => jesd_aximm_c_to_w(2).bready,
+    jesd_input_channels_2_jesd_input_processor_bresp_i            => jesd_aximm_w_to_c(2).bresp,
+    jesd_input_channels_2_jesd_input_processor_arvalid_o          => jesd_aximm_c_to_w(2).arvalid,
+    jesd_input_channels_2_jesd_input_processor_arready_i          => jesd_aximm_w_to_c(2).arready,
+    unsigned(jesd_input_channels_2_jesd_input_processor_araddr_o) => jesd_aximm_c_to_w(2).araddr(5 downto 2),
+    jesd_input_channels_2_jesd_input_processor_arprot_o           => jesd_aximm_c_to_w(2).arprot,
+    jesd_input_channels_2_jesd_input_processor_rvalid_i           => jesd_aximm_w_to_c(2).rvalid,
+    jesd_input_channels_2_jesd_input_processor_rready_o           => jesd_aximm_c_to_w(2).rready,
+    jesd_input_channels_2_jesd_input_processor_rdata_i            => jesd_aximm_w_to_c(2).rdata,
+    jesd_input_channels_2_jesd_input_processor_rresp_i            => jesd_aximm_w_to_c(2).rresp,
+
+    jesd_input_channels_3_jesd_input_processor_awvalid_o          => jesd_aximm_c_to_w(3).awvalid,
+    jesd_input_channels_3_jesd_input_processor_awready_i          => jesd_aximm_w_to_c(3).awready,
+    unsigned(jesd_input_channels_3_jesd_input_processor_awaddr_o) => jesd_aximm_c_to_w(3).awaddr(5 downto 2),
+    jesd_input_channels_3_jesd_input_processor_awprot_o           => jesd_aximm_c_to_w(3).awprot,
+    jesd_input_channels_3_jesd_input_processor_wvalid_o           => jesd_aximm_c_to_w(3).wvalid,
+    jesd_input_channels_3_jesd_input_processor_wready_i           => jesd_aximm_w_to_c(3).wready,
+    jesd_input_channels_3_jesd_input_processor_wdata_o            => jesd_aximm_c_to_w(3).wdata,
+    jesd_input_channels_3_jesd_input_processor_wstrb_o            => jesd_aximm_c_to_w(3).wstrb,
+    jesd_input_channels_3_jesd_input_processor_bvalid_i           => jesd_aximm_w_to_c(3).bvalid,
+    jesd_input_channels_3_jesd_input_processor_bready_o           => jesd_aximm_c_to_w(3).bready,
+    jesd_input_channels_3_jesd_input_processor_bresp_i            => jesd_aximm_w_to_c(3).bresp,
+    jesd_input_channels_3_jesd_input_processor_arvalid_o          => jesd_aximm_c_to_w(3).arvalid,
+    jesd_input_channels_3_jesd_input_processor_arready_i          => jesd_aximm_w_to_c(3).arready,
+    unsigned(jesd_input_channels_3_jesd_input_processor_araddr_o) => jesd_aximm_c_to_w(3).araddr(5 downto 2),
+    jesd_input_channels_3_jesd_input_processor_arprot_o           => jesd_aximm_c_to_w(3).arprot,
+    jesd_input_channels_3_jesd_input_processor_rvalid_i           => jesd_aximm_w_to_c(3).rvalid,
+    jesd_input_channels_3_jesd_input_processor_rready_o           => jesd_aximm_c_to_w(3).rready,
+    jesd_input_channels_3_jesd_input_processor_rdata_i            => jesd_aximm_w_to_c(3).rdata,
+    jesd_input_channels_3_jesd_input_processor_rresp_i            => jesd_aximm_w_to_c(3).rresp,
+
+    jesd_input_channels_4_jesd_input_processor_awvalid_o          => jesd_aximm_c_to_w(4).awvalid,
+    jesd_input_channels_4_jesd_input_processor_awready_i          => jesd_aximm_w_to_c(4).awready,
+    unsigned(jesd_input_channels_4_jesd_input_processor_awaddr_o) => jesd_aximm_c_to_w(4).awaddr(5 downto 2),
+    jesd_input_channels_4_jesd_input_processor_awprot_o           => jesd_aximm_c_to_w(4).awprot,
+    jesd_input_channels_4_jesd_input_processor_wvalid_o           => jesd_aximm_c_to_w(4).wvalid,
+    jesd_input_channels_4_jesd_input_processor_wready_i           => jesd_aximm_w_to_c(4).wready,
+    jesd_input_channels_4_jesd_input_processor_wdata_o            => jesd_aximm_c_to_w(4).wdata,
+    jesd_input_channels_4_jesd_input_processor_wstrb_o            => jesd_aximm_c_to_w(4).wstrb,
+    jesd_input_channels_4_jesd_input_processor_bvalid_i           => jesd_aximm_w_to_c(4).bvalid,
+    jesd_input_channels_4_jesd_input_processor_bready_o           => jesd_aximm_c_to_w(4).bready,
+    jesd_input_channels_4_jesd_input_processor_bresp_i            => jesd_aximm_w_to_c(4).bresp,
+    jesd_input_channels_4_jesd_input_processor_arvalid_o          => jesd_aximm_c_to_w(4).arvalid,
+    jesd_input_channels_4_jesd_input_processor_arready_i          => jesd_aximm_w_to_c(4).arready,
+    unsigned(jesd_input_channels_4_jesd_input_processor_araddr_o) => jesd_aximm_c_to_w(4).araddr(5 downto 2),
+    jesd_input_channels_4_jesd_input_processor_arprot_o           => jesd_aximm_c_to_w(4).arprot,
+    jesd_input_channels_4_jesd_input_processor_rvalid_i           => jesd_aximm_w_to_c(4).rvalid,
+    jesd_input_channels_4_jesd_input_processor_rready_o           => jesd_aximm_c_to_w(4).rready,
+    jesd_input_channels_4_jesd_input_processor_rdata_i            => jesd_aximm_w_to_c(4).rdata,
+    jesd_input_channels_4_jesd_input_processor_rresp_i            => jesd_aximm_w_to_c(4).rresp,
+
+    jesd_input_channels_5_jesd_input_processor_awvalid_o          => jesd_aximm_c_to_w(5).awvalid,
+    jesd_input_channels_5_jesd_input_processor_awready_i          => jesd_aximm_w_to_c(5).awready,
+    unsigned(jesd_input_channels_5_jesd_input_processor_awaddr_o) => jesd_aximm_c_to_w(5).awaddr(5 downto 2),
+    jesd_input_channels_5_jesd_input_processor_awprot_o           => jesd_aximm_c_to_w(5).awprot,
+    jesd_input_channels_5_jesd_input_processor_wvalid_o           => jesd_aximm_c_to_w(5).wvalid,
+    jesd_input_channels_5_jesd_input_processor_wready_i           => jesd_aximm_w_to_c(5).wready,
+    jesd_input_channels_5_jesd_input_processor_wdata_o            => jesd_aximm_c_to_w(5).wdata,
+    jesd_input_channels_5_jesd_input_processor_wstrb_o            => jesd_aximm_c_to_w(5).wstrb,
+    jesd_input_channels_5_jesd_input_processor_bvalid_i           => jesd_aximm_w_to_c(5).bvalid,
+    jesd_input_channels_5_jesd_input_processor_bready_o           => jesd_aximm_c_to_w(5).bready,
+    jesd_input_channels_5_jesd_input_processor_bresp_i            => jesd_aximm_w_to_c(5).bresp,
+    jesd_input_channels_5_jesd_input_processor_arvalid_o          => jesd_aximm_c_to_w(5).arvalid,
+    jesd_input_channels_5_jesd_input_processor_arready_i          => jesd_aximm_w_to_c(5).arready,
+    unsigned(jesd_input_channels_5_jesd_input_processor_araddr_o) => jesd_aximm_c_to_w(5).araddr(5 downto 2),
+    jesd_input_channels_5_jesd_input_processor_arprot_o           => jesd_aximm_c_to_w(5).arprot,
+    jesd_input_channels_5_jesd_input_processor_rvalid_i           => jesd_aximm_w_to_c(5).rvalid,
+    jesd_input_channels_5_jesd_input_processor_rready_o           => jesd_aximm_c_to_w(5).rready,
+    jesd_input_channels_5_jesd_input_processor_rdata_i            => jesd_aximm_w_to_c(5).rdata,
+    jesd_input_channels_5_jesd_input_processor_rresp_i            => jesd_aximm_w_to_c(5).rresp,
+
+    jesd_input_channels_6_jesd_input_processor_awvalid_o          => jesd_aximm_c_to_w(6).awvalid,
+    jesd_input_channels_6_jesd_input_processor_awready_i          => jesd_aximm_w_to_c(6).awready,
+    unsigned(jesd_input_channels_6_jesd_input_processor_awaddr_o) => jesd_aximm_c_to_w(6).awaddr(5 downto 2),
+    jesd_input_channels_6_jesd_input_processor_awprot_o           => jesd_aximm_c_to_w(6).awprot,
+    jesd_input_channels_6_jesd_input_processor_wvalid_o           => jesd_aximm_c_to_w(6).wvalid,
+    jesd_input_channels_6_jesd_input_processor_wready_i           => jesd_aximm_w_to_c(6).wready,
+    jesd_input_channels_6_jesd_input_processor_wdata_o            => jesd_aximm_c_to_w(6).wdata,
+    jesd_input_channels_6_jesd_input_processor_wstrb_o            => jesd_aximm_c_to_w(6).wstrb,
+    jesd_input_channels_6_jesd_input_processor_bvalid_i           => jesd_aximm_w_to_c(6).bvalid,
+    jesd_input_channels_6_jesd_input_processor_bready_o           => jesd_aximm_c_to_w(6).bready,
+    jesd_input_channels_6_jesd_input_processor_bresp_i            => jesd_aximm_w_to_c(6).bresp,
+    jesd_input_channels_6_jesd_input_processor_arvalid_o          => jesd_aximm_c_to_w(6).arvalid,
+    jesd_input_channels_6_jesd_input_processor_arready_i          => jesd_aximm_w_to_c(6).arready,
+    unsigned(jesd_input_channels_6_jesd_input_processor_araddr_o) => jesd_aximm_c_to_w(6).araddr(5 downto 2),
+    jesd_input_channels_6_jesd_input_processor_arprot_o           => jesd_aximm_c_to_w(6).arprot,
+    jesd_input_channels_6_jesd_input_processor_rvalid_i           => jesd_aximm_w_to_c(6).rvalid,
+    jesd_input_channels_6_jesd_input_processor_rready_o           => jesd_aximm_c_to_w(6).rready,
+    jesd_input_channels_6_jesd_input_processor_rdata_i            => jesd_aximm_w_to_c(6).rdata,
+    jesd_input_channels_6_jesd_input_processor_rresp_i            => jesd_aximm_w_to_c(6).rresp,
+
+    jesd_input_channels_7_jesd_input_processor_awvalid_o          => jesd_aximm_c_to_w(7).awvalid,
+    jesd_input_channels_7_jesd_input_processor_awready_i          => jesd_aximm_w_to_c(7).awready,
+    unsigned(jesd_input_channels_7_jesd_input_processor_awaddr_o) => jesd_aximm_c_to_w(7).awaddr(5 downto 2),
+    jesd_input_channels_7_jesd_input_processor_awprot_o           => jesd_aximm_c_to_w(7).awprot,
+    jesd_input_channels_7_jesd_input_processor_wvalid_o           => jesd_aximm_c_to_w(7).wvalid,
+    jesd_input_channels_7_jesd_input_processor_wready_i           => jesd_aximm_w_to_c(7).wready,
+    jesd_input_channels_7_jesd_input_processor_wdata_o            => jesd_aximm_c_to_w(7).wdata,
+    jesd_input_channels_7_jesd_input_processor_wstrb_o            => jesd_aximm_c_to_w(7).wstrb,
+    jesd_input_channels_7_jesd_input_processor_bvalid_i           => jesd_aximm_w_to_c(7).bvalid,
+    jesd_input_channels_7_jesd_input_processor_bready_o           => jesd_aximm_c_to_w(7).bready,
+    jesd_input_channels_7_jesd_input_processor_bresp_i            => jesd_aximm_w_to_c(7).bresp,
+    jesd_input_channels_7_jesd_input_processor_arvalid_o          => jesd_aximm_c_to_w(7).arvalid,
+    jesd_input_channels_7_jesd_input_processor_arready_i          => jesd_aximm_w_to_c(7).arready,
+    unsigned(jesd_input_channels_7_jesd_input_processor_araddr_o) => jesd_aximm_c_to_w(7).araddr(5 downto 2),
+    jesd_input_channels_7_jesd_input_processor_arprot_o           => jesd_aximm_c_to_w(7).arprot,
+    jesd_input_channels_7_jesd_input_processor_rvalid_i           => jesd_aximm_w_to_c(7).rvalid,
+    jesd_input_channels_7_jesd_input_processor_rready_o           => jesd_aximm_c_to_w(7).rready,
+    jesd_input_channels_7_jesd_input_processor_rdata_i            => jesd_aximm_w_to_c(7).rdata,
+    jesd_input_channels_7_jesd_input_processor_rresp_i            => jesd_aximm_w_to_c(7).rresp,
+
+    jesd_input_channels_8_jesd_input_processor_awvalid_o          => jesd_aximm_c_to_w(7).awvalid,
+    jesd_input_channels_8_jesd_input_processor_awready_i          => jesd_aximm_w_to_c(7).awready,
+    unsigned(jesd_input_channels_8_jesd_input_processor_awaddr_o) => jesd_aximm_c_to_w(7).awaddr(5 downto 2),
+    jesd_input_channels_8_jesd_input_processor_awprot_o           => jesd_aximm_c_to_w(7).awprot,
+    jesd_input_channels_8_jesd_input_processor_wvalid_o           => jesd_aximm_c_to_w(7).wvalid,
+    jesd_input_channels_8_jesd_input_processor_wready_i           => jesd_aximm_w_to_c(7).wready,
+    jesd_input_channels_8_jesd_input_processor_wdata_o            => jesd_aximm_c_to_w(7).wdata,
+    jesd_input_channels_8_jesd_input_processor_wstrb_o            => jesd_aximm_c_to_w(7).wstrb,
+    jesd_input_channels_8_jesd_input_processor_bvalid_i           => jesd_aximm_w_to_c(7).bvalid,
+    jesd_input_channels_8_jesd_input_processor_bready_o           => jesd_aximm_c_to_w(7).bready,
+    jesd_input_channels_8_jesd_input_processor_bresp_i            => jesd_aximm_w_to_c(7).bresp,
+    jesd_input_channels_8_jesd_input_processor_arvalid_o          => jesd_aximm_c_to_w(7).arvalid,
+    jesd_input_channels_8_jesd_input_processor_arready_i          => jesd_aximm_w_to_c(7).arready,
+    unsigned(jesd_input_channels_8_jesd_input_processor_araddr_o) => jesd_aximm_c_to_w(7).araddr(5 downto 2),
+    jesd_input_channels_8_jesd_input_processor_arprot_o           => jesd_aximm_c_to_w(7).arprot,
+    jesd_input_channels_8_jesd_input_processor_rvalid_i           => jesd_aximm_w_to_c(7).rvalid,
+    jesd_input_channels_8_jesd_input_processor_rready_o           => jesd_aximm_c_to_w(7).rready,
+    jesd_input_channels_8_jesd_input_processor_rdata_i            => jesd_aximm_w_to_c(7).rdata,
+    jesd_input_channels_8_jesd_input_processor_rresp_i            => jesd_aximm_w_to_c(7).rresp,
+
+    jesd_input_channels_9_jesd_input_processor_awvalid_o          => jesd_aximm_c_to_w(9).awvalid,
+    jesd_input_channels_9_jesd_input_processor_awready_i          => jesd_aximm_w_to_c(9).awready,
+    unsigned(jesd_input_channels_9_jesd_input_processor_awaddr_o) => jesd_aximm_c_to_w(9).awaddr(5 downto 2),
+    jesd_input_channels_9_jesd_input_processor_awprot_o           => jesd_aximm_c_to_w(9).awprot,
+    jesd_input_channels_9_jesd_input_processor_wvalid_o           => jesd_aximm_c_to_w(9).wvalid,
+    jesd_input_channels_9_jesd_input_processor_wready_i           => jesd_aximm_w_to_c(9).wready,
+    jesd_input_channels_9_jesd_input_processor_wdata_o            => jesd_aximm_c_to_w(9).wdata,
+    jesd_input_channels_9_jesd_input_processor_wstrb_o            => jesd_aximm_c_to_w(9).wstrb,
+    jesd_input_channels_9_jesd_input_processor_bvalid_i           => jesd_aximm_w_to_c(9).bvalid,
+    jesd_input_channels_9_jesd_input_processor_bready_o           => jesd_aximm_c_to_w(9).bready,
+    jesd_input_channels_9_jesd_input_processor_bresp_i            => jesd_aximm_w_to_c(9).bresp,
+    jesd_input_channels_9_jesd_input_processor_arvalid_o          => jesd_aximm_c_to_w(9).arvalid,
+    jesd_input_channels_9_jesd_input_processor_arready_i          => jesd_aximm_w_to_c(9).arready,
+    unsigned(jesd_input_channels_9_jesd_input_processor_araddr_o) => jesd_aximm_c_to_w(9).araddr(5 downto 2),
+    jesd_input_channels_9_jesd_input_processor_arprot_o           => jesd_aximm_c_to_w(9).arprot,
+    jesd_input_channels_9_jesd_input_processor_rvalid_i           => jesd_aximm_w_to_c(9).rvalid,
+    jesd_input_channels_9_jesd_input_processor_rready_o           => jesd_aximm_c_to_w(9).rready,
+    jesd_input_channels_9_jesd_input_processor_rdata_i            => jesd_aximm_w_to_c(9).rdata,
+    jesd_input_channels_9_jesd_input_processor_rresp_i            => jesd_aximm_w_to_c(9).rresp
+
+  );
+-- The next step is to mux into our two output channels
+-- to do that we first time-align them in fifos being careful to grab the correct packet
+-- then we start channels up and read the packets in a time aligned fashion for each channel
+-- We widen the output bus to allow I/Q to be processed together down stream by combining two selected channels together
+-- (eg Ch0 and Ch1 might be output together on o_dspA_axis, while ch2 and ch3 are output together on o_dspB_Axis)
+-- A huge assumption coming into this block is that all channels are packetized the same way, that is they all are timestamped with the same offset
+-- from 0.  This is complicated by the fact that channels may not be enabled at the same time if using fiber optic switching or power management on IRDs
+-- Software has the ability to fix this problem by calculating the expected sample count for the packet containing 1pps when turning on a channel
+-- because of sampling error, this could mean upto 40 samples of error is added, as sometimes the top of a second doesn't line up with a multi-frame boundary in the case
+-- that the multi-frame clock rate is not a multiple of 1hz.   When possible we should try to select multi-frame clock rates that are a multiple of 1hz to limit this error
+-- alternatively, if all ADCs are physically connected to the FPGA (eg no fiber optic switching), we should turn all ADCs on at startup and "set" the clock with all ADCs active
+-
+
+
+
+
+
 
 end architecture dsp_input_processor_1_0_arch;

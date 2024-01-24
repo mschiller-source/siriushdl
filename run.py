@@ -132,7 +132,9 @@ if args.use_quartus_ip:
   # if we are using Quartus IP we can compile the following code successfully and add those tests
   shdl.add_source_files("./ip/dbe_input_processor/testbench/quartus_ip/test_jesd.vhd",allow_empty=True)
   shdl.add_source_files("./ip/dbe_input_processor/testbench/tb_test_jesd_loopback.vhd",allow_empty=True)
-shdl.add_source_files("./ip/dbe_input_processor/hdl/jesd_input_processor_1_0.vhd",allow_empty=True);
+# we don't use as many wild cards in this block, so we can exclude some testbenches if we don't have quartus IP compiled
+shdl.add_source_files("./ip/dbe_input_processor/hdl/*.vhd",allow_empty=True);
+
 shdl.add_source_files("./ip/dbe_input_processor/testbench/tb_jesd_input_processor_1_0.vhd",allow_empty=True);
 sp.tb_jesd_input_processor_1_0_setup(shdl)
 

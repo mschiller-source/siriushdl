@@ -1,0 +1,23 @@
+memory-map:
+  bus: axi4-lite-32
+  name: dbe_input_processor
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - reg:
+      name: Epoch_Time
+      description: Time at the forced sync
+      width: 64
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+  - repeat:
+      name: jesd_input_channels
+      count: 10
+      align: False
+      children:
+      - submap:
+          name: jesd_input_processor
+          description: Jesd Input Processor for each input ADC
+          filename: ./jesd_input_processor_with_aximm_cheby_1_0.cheby

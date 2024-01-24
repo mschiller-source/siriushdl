@@ -1,0 +1,6428 @@
+== Memory map summary
+(no description)
+
+|===
+|HW address | Type | Name | HDL name
+
+|0x000
+|REG
+|Epoch_Time
+|Epoch_Time
+
+|0x040-0x2bf
+|BLOCK
+|jesd_input_channels
+|jesd_input_channels
+
+|0x040-0x07f
+|BLOCK
+|jesd_input_channels.0
+|jesd_input_channels_0
+
+|0x040-0x07f
+|SUBMAP
+|jesd_input_channels.0.jesd_input_processor
+|jesd_input_channels_0_jesd_input_processor
+
+|0x040
+|REG
+|jesd_input_channels.0.jesd_input_processor.length_of_second
+|jesd_input_channels_jesd_input_processor_length_of_second
+
+|0x044
+|REG
+|jesd_input_channels.0.jesd_input_processor.second_delay_time
+|jesd_input_channels_jesd_input_processor_second_delay_time
+
+|0x048
+|REG
+|jesd_input_channels.0.jesd_input_processor.pps_error
+|jesd_input_channels_jesd_input_processor_pps_error
+
+|0x04c
+|REG
+|jesd_input_channels.0.jesd_input_processor.Frame_1pps_Error
+|jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+
+|0x050
+|REG
+|jesd_input_channels.0.jesd_input_processor.sync_sample_count
+|jesd_input_channels_jesd_input_processor_sync_sample_count
+
+|0x058
+|REG
+|jesd_input_channels.0.jesd_input_processor.Frame_Length
+|jesd_input_channels_jesd_input_processor_Frame_Length
+
+|0x05c
+|REG
+|jesd_input_channels.0.jesd_input_processor.ForceSync
+|jesd_input_channels_jesd_input_processor_ForceSync
+
+|0x060
+|REG
+|jesd_input_channels.0.jesd_input_processor.axi_buffer_errors
+|jesd_input_channels_jesd_input_processor_axi_buffer_errors
+
+|0x080-0x0bf
+|BLOCK
+|jesd_input_channels.1
+|jesd_input_channels_1
+
+|0x080-0x0bf
+|SUBMAP
+|jesd_input_channels.1.jesd_input_processor
+|jesd_input_channels_1_jesd_input_processor
+
+|0x080
+|REG
+|jesd_input_channels.1.jesd_input_processor.length_of_second
+|jesd_input_channels_jesd_input_processor_length_of_second
+
+|0x084
+|REG
+|jesd_input_channels.1.jesd_input_processor.second_delay_time
+|jesd_input_channels_jesd_input_processor_second_delay_time
+
+|0x088
+|REG
+|jesd_input_channels.1.jesd_input_processor.pps_error
+|jesd_input_channels_jesd_input_processor_pps_error
+
+|0x08c
+|REG
+|jesd_input_channels.1.jesd_input_processor.Frame_1pps_Error
+|jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+
+|0x090
+|REG
+|jesd_input_channels.1.jesd_input_processor.sync_sample_count
+|jesd_input_channels_jesd_input_processor_sync_sample_count
+
+|0x098
+|REG
+|jesd_input_channels.1.jesd_input_processor.Frame_Length
+|jesd_input_channels_jesd_input_processor_Frame_Length
+
+|0x09c
+|REG
+|jesd_input_channels.1.jesd_input_processor.ForceSync
+|jesd_input_channels_jesd_input_processor_ForceSync
+
+|0x0a0
+|REG
+|jesd_input_channels.1.jesd_input_processor.axi_buffer_errors
+|jesd_input_channels_jesd_input_processor_axi_buffer_errors
+
+|0x0c0-0x0ff
+|BLOCK
+|jesd_input_channels.2
+|jesd_input_channels_2
+
+|0x0c0-0x0ff
+|SUBMAP
+|jesd_input_channels.2.jesd_input_processor
+|jesd_input_channels_2_jesd_input_processor
+
+|0x0c0
+|REG
+|jesd_input_channels.2.jesd_input_processor.length_of_second
+|jesd_input_channels_jesd_input_processor_length_of_second
+
+|0x0c4
+|REG
+|jesd_input_channels.2.jesd_input_processor.second_delay_time
+|jesd_input_channels_jesd_input_processor_second_delay_time
+
+|0x0c8
+|REG
+|jesd_input_channels.2.jesd_input_processor.pps_error
+|jesd_input_channels_jesd_input_processor_pps_error
+
+|0x0cc
+|REG
+|jesd_input_channels.2.jesd_input_processor.Frame_1pps_Error
+|jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+
+|0x0d0
+|REG
+|jesd_input_channels.2.jesd_input_processor.sync_sample_count
+|jesd_input_channels_jesd_input_processor_sync_sample_count
+
+|0x0d8
+|REG
+|jesd_input_channels.2.jesd_input_processor.Frame_Length
+|jesd_input_channels_jesd_input_processor_Frame_Length
+
+|0x0dc
+|REG
+|jesd_input_channels.2.jesd_input_processor.ForceSync
+|jesd_input_channels_jesd_input_processor_ForceSync
+
+|0x0e0
+|REG
+|jesd_input_channels.2.jesd_input_processor.axi_buffer_errors
+|jesd_input_channels_jesd_input_processor_axi_buffer_errors
+
+|0x100-0x13f
+|BLOCK
+|jesd_input_channels.3
+|jesd_input_channels_3
+
+|0x100-0x13f
+|SUBMAP
+|jesd_input_channels.3.jesd_input_processor
+|jesd_input_channels_3_jesd_input_processor
+
+|0x100
+|REG
+|jesd_input_channels.3.jesd_input_processor.length_of_second
+|jesd_input_channels_jesd_input_processor_length_of_second
+
+|0x104
+|REG
+|jesd_input_channels.3.jesd_input_processor.second_delay_time
+|jesd_input_channels_jesd_input_processor_second_delay_time
+
+|0x108
+|REG
+|jesd_input_channels.3.jesd_input_processor.pps_error
+|jesd_input_channels_jesd_input_processor_pps_error
+
+|0x10c
+|REG
+|jesd_input_channels.3.jesd_input_processor.Frame_1pps_Error
+|jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+
+|0x110
+|REG
+|jesd_input_channels.3.jesd_input_processor.sync_sample_count
+|jesd_input_channels_jesd_input_processor_sync_sample_count
+
+|0x118
+|REG
+|jesd_input_channels.3.jesd_input_processor.Frame_Length
+|jesd_input_channels_jesd_input_processor_Frame_Length
+
+|0x11c
+|REG
+|jesd_input_channels.3.jesd_input_processor.ForceSync
+|jesd_input_channels_jesd_input_processor_ForceSync
+
+|0x120
+|REG
+|jesd_input_channels.3.jesd_input_processor.axi_buffer_errors
+|jesd_input_channels_jesd_input_processor_axi_buffer_errors
+
+|0x140-0x17f
+|BLOCK
+|jesd_input_channels.4
+|jesd_input_channels_4
+
+|0x140-0x17f
+|SUBMAP
+|jesd_input_channels.4.jesd_input_processor
+|jesd_input_channels_4_jesd_input_processor
+
+|0x140
+|REG
+|jesd_input_channels.4.jesd_input_processor.length_of_second
+|jesd_input_channels_jesd_input_processor_length_of_second
+
+|0x144
+|REG
+|jesd_input_channels.4.jesd_input_processor.second_delay_time
+|jesd_input_channels_jesd_input_processor_second_delay_time
+
+|0x148
+|REG
+|jesd_input_channels.4.jesd_input_processor.pps_error
+|jesd_input_channels_jesd_input_processor_pps_error
+
+|0x14c
+|REG
+|jesd_input_channels.4.jesd_input_processor.Frame_1pps_Error
+|jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+
+|0x150
+|REG
+|jesd_input_channels.4.jesd_input_processor.sync_sample_count
+|jesd_input_channels_jesd_input_processor_sync_sample_count
+
+|0x158
+|REG
+|jesd_input_channels.4.jesd_input_processor.Frame_Length
+|jesd_input_channels_jesd_input_processor_Frame_Length
+
+|0x15c
+|REG
+|jesd_input_channels.4.jesd_input_processor.ForceSync
+|jesd_input_channels_jesd_input_processor_ForceSync
+
+|0x160
+|REG
+|jesd_input_channels.4.jesd_input_processor.axi_buffer_errors
+|jesd_input_channels_jesd_input_processor_axi_buffer_errors
+
+|0x180-0x1bf
+|BLOCK
+|jesd_input_channels.5
+|jesd_input_channels_5
+
+|0x180-0x1bf
+|SUBMAP
+|jesd_input_channels.5.jesd_input_processor
+|jesd_input_channels_5_jesd_input_processor
+
+|0x180
+|REG
+|jesd_input_channels.5.jesd_input_processor.length_of_second
+|jesd_input_channels_jesd_input_processor_length_of_second
+
+|0x184
+|REG
+|jesd_input_channels.5.jesd_input_processor.second_delay_time
+|jesd_input_channels_jesd_input_processor_second_delay_time
+
+|0x188
+|REG
+|jesd_input_channels.5.jesd_input_processor.pps_error
+|jesd_input_channels_jesd_input_processor_pps_error
+
+|0x18c
+|REG
+|jesd_input_channels.5.jesd_input_processor.Frame_1pps_Error
+|jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+
+|0x190
+|REG
+|jesd_input_channels.5.jesd_input_processor.sync_sample_count
+|jesd_input_channels_jesd_input_processor_sync_sample_count
+
+|0x198
+|REG
+|jesd_input_channels.5.jesd_input_processor.Frame_Length
+|jesd_input_channels_jesd_input_processor_Frame_Length
+
+|0x19c
+|REG
+|jesd_input_channels.5.jesd_input_processor.ForceSync
+|jesd_input_channels_jesd_input_processor_ForceSync
+
+|0x1a0
+|REG
+|jesd_input_channels.5.jesd_input_processor.axi_buffer_errors
+|jesd_input_channels_jesd_input_processor_axi_buffer_errors
+
+|0x1c0-0x1ff
+|BLOCK
+|jesd_input_channels.6
+|jesd_input_channels_6
+
+|0x1c0-0x1ff
+|SUBMAP
+|jesd_input_channels.6.jesd_input_processor
+|jesd_input_channels_6_jesd_input_processor
+
+|0x1c0
+|REG
+|jesd_input_channels.6.jesd_input_processor.length_of_second
+|jesd_input_channels_jesd_input_processor_length_of_second
+
+|0x1c4
+|REG
+|jesd_input_channels.6.jesd_input_processor.second_delay_time
+|jesd_input_channels_jesd_input_processor_second_delay_time
+
+|0x1c8
+|REG
+|jesd_input_channels.6.jesd_input_processor.pps_error
+|jesd_input_channels_jesd_input_processor_pps_error
+
+|0x1cc
+|REG
+|jesd_input_channels.6.jesd_input_processor.Frame_1pps_Error
+|jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+
+|0x1d0
+|REG
+|jesd_input_channels.6.jesd_input_processor.sync_sample_count
+|jesd_input_channels_jesd_input_processor_sync_sample_count
+
+|0x1d8
+|REG
+|jesd_input_channels.6.jesd_input_processor.Frame_Length
+|jesd_input_channels_jesd_input_processor_Frame_Length
+
+|0x1dc
+|REG
+|jesd_input_channels.6.jesd_input_processor.ForceSync
+|jesd_input_channels_jesd_input_processor_ForceSync
+
+|0x1e0
+|REG
+|jesd_input_channels.6.jesd_input_processor.axi_buffer_errors
+|jesd_input_channels_jesd_input_processor_axi_buffer_errors
+
+|0x200-0x23f
+|BLOCK
+|jesd_input_channels.7
+|jesd_input_channels_7
+
+|0x200-0x23f
+|SUBMAP
+|jesd_input_channels.7.jesd_input_processor
+|jesd_input_channels_7_jesd_input_processor
+
+|0x200
+|REG
+|jesd_input_channels.7.jesd_input_processor.length_of_second
+|jesd_input_channels_jesd_input_processor_length_of_second
+
+|0x204
+|REG
+|jesd_input_channels.7.jesd_input_processor.second_delay_time
+|jesd_input_channels_jesd_input_processor_second_delay_time
+
+|0x208
+|REG
+|jesd_input_channels.7.jesd_input_processor.pps_error
+|jesd_input_channels_jesd_input_processor_pps_error
+
+|0x20c
+|REG
+|jesd_input_channels.7.jesd_input_processor.Frame_1pps_Error
+|jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+
+|0x210
+|REG
+|jesd_input_channels.7.jesd_input_processor.sync_sample_count
+|jesd_input_channels_jesd_input_processor_sync_sample_count
+
+|0x218
+|REG
+|jesd_input_channels.7.jesd_input_processor.Frame_Length
+|jesd_input_channels_jesd_input_processor_Frame_Length
+
+|0x21c
+|REG
+|jesd_input_channels.7.jesd_input_processor.ForceSync
+|jesd_input_channels_jesd_input_processor_ForceSync
+
+|0x220
+|REG
+|jesd_input_channels.7.jesd_input_processor.axi_buffer_errors
+|jesd_input_channels_jesd_input_processor_axi_buffer_errors
+
+|0x240-0x27f
+|BLOCK
+|jesd_input_channels.8
+|jesd_input_channels_8
+
+|0x240-0x27f
+|SUBMAP
+|jesd_input_channels.8.jesd_input_processor
+|jesd_input_channels_8_jesd_input_processor
+
+|0x240
+|REG
+|jesd_input_channels.8.jesd_input_processor.length_of_second
+|jesd_input_channels_jesd_input_processor_length_of_second
+
+|0x244
+|REG
+|jesd_input_channels.8.jesd_input_processor.second_delay_time
+|jesd_input_channels_jesd_input_processor_second_delay_time
+
+|0x248
+|REG
+|jesd_input_channels.8.jesd_input_processor.pps_error
+|jesd_input_channels_jesd_input_processor_pps_error
+
+|0x24c
+|REG
+|jesd_input_channels.8.jesd_input_processor.Frame_1pps_Error
+|jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+
+|0x250
+|REG
+|jesd_input_channels.8.jesd_input_processor.sync_sample_count
+|jesd_input_channels_jesd_input_processor_sync_sample_count
+
+|0x258
+|REG
+|jesd_input_channels.8.jesd_input_processor.Frame_Length
+|jesd_input_channels_jesd_input_processor_Frame_Length
+
+|0x25c
+|REG
+|jesd_input_channels.8.jesd_input_processor.ForceSync
+|jesd_input_channels_jesd_input_processor_ForceSync
+
+|0x260
+|REG
+|jesd_input_channels.8.jesd_input_processor.axi_buffer_errors
+|jesd_input_channels_jesd_input_processor_axi_buffer_errors
+
+|0x280-0x2bf
+|BLOCK
+|jesd_input_channels.9
+|jesd_input_channels_9
+
+|0x280-0x2bf
+|SUBMAP
+|jesd_input_channels.9.jesd_input_processor
+|jesd_input_channels_9_jesd_input_processor
+
+|0x280
+|REG
+|jesd_input_channels.9.jesd_input_processor.length_of_second
+|jesd_input_channels_jesd_input_processor_length_of_second
+
+|0x284
+|REG
+|jesd_input_channels.9.jesd_input_processor.second_delay_time
+|jesd_input_channels_jesd_input_processor_second_delay_time
+
+|0x288
+|REG
+|jesd_input_channels.9.jesd_input_processor.pps_error
+|jesd_input_channels_jesd_input_processor_pps_error
+
+|0x28c
+|REG
+|jesd_input_channels.9.jesd_input_processor.Frame_1pps_Error
+|jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+
+|0x290
+|REG
+|jesd_input_channels.9.jesd_input_processor.sync_sample_count
+|jesd_input_channels_jesd_input_processor_sync_sample_count
+
+|0x298
+|REG
+|jesd_input_channels.9.jesd_input_processor.Frame_Length
+|jesd_input_channels_jesd_input_processor_Frame_Length
+
+|0x29c
+|REG
+|jesd_input_channels.9.jesd_input_processor.ForceSync
+|jesd_input_channels_jesd_input_processor_ForceSync
+
+|0x2a0
+|REG
+|jesd_input_channels.9.jesd_input_processor.axi_buffer_errors
+|jesd_input_channels_jesd_input_processor_axi_buffer_errors
+|===
+
+== Registers description
+=== Epoch_Time
+[horizontal]
+HDL name:: Epoch_Time
+address:: 0x0
+block offset:: 0x0
+access mode:: rw
+
+Time at the forced sync
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| Epoch_Time[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| Epoch_Time[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| Epoch_Time[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| Epoch_Time[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Epoch_Time[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Epoch_Time[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Epoch_Time[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Epoch_Time[7:0]
+|===
+=== jesd_input_channels.0.jesd_input_processor.length_of_second
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
+address:: 0x40
+block offset:: 0x0
+access mode:: rw
+
+Length of A Second for this channel
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| length_of_second[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| length_of_second[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| length_of_second[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| length_of_second[7:0]
+|===
+=== jesd_input_channels.0.jesd_input_processor.second_delay_time
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
+address:: 0x44
+block offset:: 0x4
+access mode:: rw
+
+Amount to delay a 1pps to align properly with frame structure
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| second_delay_time[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| second_delay_time[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| second_delay_time[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| second_delay_time[7:0]
+|===
+=== jesd_input_channels.0.jesd_input_processor.pps_error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_pps_error
+address:: 0x48
+block offset:: 0x8
+access mode:: ro
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| pps_error[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| pps_error[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| pps_error[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_error[7:0]
+|===
+=== jesd_input_channels.0.jesd_input_processor.Frame_1pps_Error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+address:: 0x4c
+block offset:: 0xc
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+s| PreData_Fifo_Overflow
+s| jesd_frame_error
+s| PPS_Error_Flag
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_arrival_frame[7:0]
+|===
+
+pps_arrival_frame::
+Tuning indicator for pps delay, should always be between 6-10 in normal operation
+PPS_Error_Flag::
+Indicates an Error has occured on 1pps
+jesd_frame_error::
+Indicates a JESD Framining error has occurred
+PreData_Fifo_Overflow::
+Indicates the JESD Pre AXI FIFO Overflow has occurred
+
+=== jesd_input_channels.0.jesd_input_processor.sync_sample_count
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
+address:: 0x50
+block offset:: 0x10
+access mode:: rw
+
+Initial Sample Count value when a channel synchronizes
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| sync_sample_count[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| sync_sample_count[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| sync_sample_count[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| sync_sample_count[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| sync_sample_count[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| sync_sample_count[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| sync_sample_count[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| sync_sample_count[7:0]
+|===
+=== jesd_input_channels.0.jesd_input_processor.Frame_Length
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_Length
+address:: 0x58
+block offset:: 0x18
+access mode:: rw
+
+Packet Frame Length
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Frame_Length[15:8]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Frame_Length[7:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Initial_frame_length[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Initial_frame_length[7:0]
+|===
+
+Initial_frame_length::
+Initial Frame Length of packet for first packet after sync.
+Frame_Length::
+Frame (packet) lengths after initial packet
+
+=== jesd_input_channels.0.jesd_input_processor.ForceSync
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_ForceSync
+address:: 0x5c
+block offset:: 0x1c
+access mode:: wo
+
+Write this register to force a sync, must be written at the bottom of a second, eg 11:31:59.5 (1/2 second from 11:32am)
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ForceSync[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ForceSync[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ForceSync[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ForceSync[7:0]
+|===
+=== jesd_input_channels.0.jesd_input_processor.axi_buffer_errors
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
+address:: 0x60
+block offset:: 0x20
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+s| out_data_meta_fifo_underflow
+s| out_data_final_fifo_overflow
+s| out_data_fifo_underflow
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| out_data_fifo_overflow
+s| out_meta_fifo_overflow
+s| width_adapt_datafifo_overflow
+s| width_adapt_datafifo_underflow
+s| width_adapt_outfifo_overflow
+s| predata_fifo_underflow
+s| preout_fifo_overflow
+s| width_adapt_error
+|===
+
+width_adapt_error::
+Indicates a width adaption error
+preout_fifo_overflow::
+Indicates a preout fifo overflow
+predata_fifo_underflow::
+Indicates a pre-data fifo underflow
+width_adapt_outfifo_overflow::
+Width adapter output fifo overflow
+width_adapt_datafifo_underflow::
+Width adapter data fifo underflow
+width_adapt_datafifo_overflow::
+Width adapter data fifo overflow
+out_meta_fifo_overflow::
+AXIS output meta fifo overflow
+out_data_fifo_overflow::
+AXIS output data fifo overflow
+out_data_fifo_underflow::
+AXIS output data fifo underflow
+out_data_final_fifo_overflow::
+AXIS output final data fifo overflow
+out_data_meta_fifo_underflow::
+AXIS output meta fifo underflow
+
+=== jesd_input_channels.1.jesd_input_processor.length_of_second
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
+address:: 0x80
+block offset:: 0x0
+access mode:: rw
+
+Length of A Second for this channel
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| length_of_second[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| length_of_second[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| length_of_second[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| length_of_second[7:0]
+|===
+=== jesd_input_channels.1.jesd_input_processor.second_delay_time
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
+address:: 0x84
+block offset:: 0x4
+access mode:: rw
+
+Amount to delay a 1pps to align properly with frame structure
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| second_delay_time[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| second_delay_time[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| second_delay_time[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| second_delay_time[7:0]
+|===
+=== jesd_input_channels.1.jesd_input_processor.pps_error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_pps_error
+address:: 0x88
+block offset:: 0x8
+access mode:: ro
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| pps_error[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| pps_error[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| pps_error[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_error[7:0]
+|===
+=== jesd_input_channels.1.jesd_input_processor.Frame_1pps_Error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+address:: 0x8c
+block offset:: 0xc
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+s| PreData_Fifo_Overflow
+s| jesd_frame_error
+s| PPS_Error_Flag
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_arrival_frame[7:0]
+|===
+
+pps_arrival_frame::
+Tuning indicator for pps delay, should always be between 6-10 in normal operation
+PPS_Error_Flag::
+Indicates an Error has occured on 1pps
+jesd_frame_error::
+Indicates a JESD Framining error has occurred
+PreData_Fifo_Overflow::
+Indicates the JESD Pre AXI FIFO Overflow has occurred
+
+=== jesd_input_channels.1.jesd_input_processor.sync_sample_count
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
+address:: 0x90
+block offset:: 0x10
+access mode:: rw
+
+Initial Sample Count value when a channel synchronizes
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| sync_sample_count[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| sync_sample_count[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| sync_sample_count[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| sync_sample_count[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| sync_sample_count[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| sync_sample_count[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| sync_sample_count[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| sync_sample_count[7:0]
+|===
+=== jesd_input_channels.1.jesd_input_processor.Frame_Length
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_Length
+address:: 0x98
+block offset:: 0x18
+access mode:: rw
+
+Packet Frame Length
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Frame_Length[15:8]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Frame_Length[7:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Initial_frame_length[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Initial_frame_length[7:0]
+|===
+
+Initial_frame_length::
+Initial Frame Length of packet for first packet after sync.
+Frame_Length::
+Frame (packet) lengths after initial packet
+
+=== jesd_input_channels.1.jesd_input_processor.ForceSync
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_ForceSync
+address:: 0x9c
+block offset:: 0x1c
+access mode:: wo
+
+Write this register to force a sync, must be written at the bottom of a second, eg 11:31:59.5 (1/2 second from 11:32am)
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ForceSync[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ForceSync[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ForceSync[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ForceSync[7:0]
+|===
+=== jesd_input_channels.1.jesd_input_processor.axi_buffer_errors
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
+address:: 0xa0
+block offset:: 0x20
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+s| out_data_meta_fifo_underflow
+s| out_data_final_fifo_overflow
+s| out_data_fifo_underflow
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| out_data_fifo_overflow
+s| out_meta_fifo_overflow
+s| width_adapt_datafifo_overflow
+s| width_adapt_datafifo_underflow
+s| width_adapt_outfifo_overflow
+s| predata_fifo_underflow
+s| preout_fifo_overflow
+s| width_adapt_error
+|===
+
+width_adapt_error::
+Indicates a width adaption error
+preout_fifo_overflow::
+Indicates a preout fifo overflow
+predata_fifo_underflow::
+Indicates a pre-data fifo underflow
+width_adapt_outfifo_overflow::
+Width adapter output fifo overflow
+width_adapt_datafifo_underflow::
+Width adapter data fifo underflow
+width_adapt_datafifo_overflow::
+Width adapter data fifo overflow
+out_meta_fifo_overflow::
+AXIS output meta fifo overflow
+out_data_fifo_overflow::
+AXIS output data fifo overflow
+out_data_fifo_underflow::
+AXIS output data fifo underflow
+out_data_final_fifo_overflow::
+AXIS output final data fifo overflow
+out_data_meta_fifo_underflow::
+AXIS output meta fifo underflow
+
+=== jesd_input_channels.2.jesd_input_processor.length_of_second
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
+address:: 0xc0
+block offset:: 0x0
+access mode:: rw
+
+Length of A Second for this channel
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| length_of_second[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| length_of_second[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| length_of_second[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| length_of_second[7:0]
+|===
+=== jesd_input_channels.2.jesd_input_processor.second_delay_time
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
+address:: 0xc4
+block offset:: 0x4
+access mode:: rw
+
+Amount to delay a 1pps to align properly with frame structure
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| second_delay_time[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| second_delay_time[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| second_delay_time[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| second_delay_time[7:0]
+|===
+=== jesd_input_channels.2.jesd_input_processor.pps_error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_pps_error
+address:: 0xc8
+block offset:: 0x8
+access mode:: ro
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| pps_error[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| pps_error[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| pps_error[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_error[7:0]
+|===
+=== jesd_input_channels.2.jesd_input_processor.Frame_1pps_Error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+address:: 0xcc
+block offset:: 0xc
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+s| PreData_Fifo_Overflow
+s| jesd_frame_error
+s| PPS_Error_Flag
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_arrival_frame[7:0]
+|===
+
+pps_arrival_frame::
+Tuning indicator for pps delay, should always be between 6-10 in normal operation
+PPS_Error_Flag::
+Indicates an Error has occured on 1pps
+jesd_frame_error::
+Indicates a JESD Framining error has occurred
+PreData_Fifo_Overflow::
+Indicates the JESD Pre AXI FIFO Overflow has occurred
+
+=== jesd_input_channels.2.jesd_input_processor.sync_sample_count
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
+address:: 0xd0
+block offset:: 0x10
+access mode:: rw
+
+Initial Sample Count value when a channel synchronizes
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| sync_sample_count[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| sync_sample_count[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| sync_sample_count[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| sync_sample_count[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| sync_sample_count[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| sync_sample_count[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| sync_sample_count[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| sync_sample_count[7:0]
+|===
+=== jesd_input_channels.2.jesd_input_processor.Frame_Length
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_Length
+address:: 0xd8
+block offset:: 0x18
+access mode:: rw
+
+Packet Frame Length
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Frame_Length[15:8]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Frame_Length[7:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Initial_frame_length[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Initial_frame_length[7:0]
+|===
+
+Initial_frame_length::
+Initial Frame Length of packet for first packet after sync.
+Frame_Length::
+Frame (packet) lengths after initial packet
+
+=== jesd_input_channels.2.jesd_input_processor.ForceSync
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_ForceSync
+address:: 0xdc
+block offset:: 0x1c
+access mode:: wo
+
+Write this register to force a sync, must be written at the bottom of a second, eg 11:31:59.5 (1/2 second from 11:32am)
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ForceSync[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ForceSync[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ForceSync[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ForceSync[7:0]
+|===
+=== jesd_input_channels.2.jesd_input_processor.axi_buffer_errors
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
+address:: 0xe0
+block offset:: 0x20
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+s| out_data_meta_fifo_underflow
+s| out_data_final_fifo_overflow
+s| out_data_fifo_underflow
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| out_data_fifo_overflow
+s| out_meta_fifo_overflow
+s| width_adapt_datafifo_overflow
+s| width_adapt_datafifo_underflow
+s| width_adapt_outfifo_overflow
+s| predata_fifo_underflow
+s| preout_fifo_overflow
+s| width_adapt_error
+|===
+
+width_adapt_error::
+Indicates a width adaption error
+preout_fifo_overflow::
+Indicates a preout fifo overflow
+predata_fifo_underflow::
+Indicates a pre-data fifo underflow
+width_adapt_outfifo_overflow::
+Width adapter output fifo overflow
+width_adapt_datafifo_underflow::
+Width adapter data fifo underflow
+width_adapt_datafifo_overflow::
+Width adapter data fifo overflow
+out_meta_fifo_overflow::
+AXIS output meta fifo overflow
+out_data_fifo_overflow::
+AXIS output data fifo overflow
+out_data_fifo_underflow::
+AXIS output data fifo underflow
+out_data_final_fifo_overflow::
+AXIS output final data fifo overflow
+out_data_meta_fifo_underflow::
+AXIS output meta fifo underflow
+
+=== jesd_input_channels.3.jesd_input_processor.length_of_second
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
+address:: 0x100
+block offset:: 0x0
+access mode:: rw
+
+Length of A Second for this channel
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| length_of_second[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| length_of_second[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| length_of_second[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| length_of_second[7:0]
+|===
+=== jesd_input_channels.3.jesd_input_processor.second_delay_time
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
+address:: 0x104
+block offset:: 0x4
+access mode:: rw
+
+Amount to delay a 1pps to align properly with frame structure
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| second_delay_time[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| second_delay_time[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| second_delay_time[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| second_delay_time[7:0]
+|===
+=== jesd_input_channels.3.jesd_input_processor.pps_error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_pps_error
+address:: 0x108
+block offset:: 0x8
+access mode:: ro
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| pps_error[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| pps_error[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| pps_error[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_error[7:0]
+|===
+=== jesd_input_channels.3.jesd_input_processor.Frame_1pps_Error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+address:: 0x10c
+block offset:: 0xc
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+s| PreData_Fifo_Overflow
+s| jesd_frame_error
+s| PPS_Error_Flag
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_arrival_frame[7:0]
+|===
+
+pps_arrival_frame::
+Tuning indicator for pps delay, should always be between 6-10 in normal operation
+PPS_Error_Flag::
+Indicates an Error has occured on 1pps
+jesd_frame_error::
+Indicates a JESD Framining error has occurred
+PreData_Fifo_Overflow::
+Indicates the JESD Pre AXI FIFO Overflow has occurred
+
+=== jesd_input_channels.3.jesd_input_processor.sync_sample_count
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
+address:: 0x110
+block offset:: 0x10
+access mode:: rw
+
+Initial Sample Count value when a channel synchronizes
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| sync_sample_count[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| sync_sample_count[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| sync_sample_count[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| sync_sample_count[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| sync_sample_count[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| sync_sample_count[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| sync_sample_count[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| sync_sample_count[7:0]
+|===
+=== jesd_input_channels.3.jesd_input_processor.Frame_Length
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_Length
+address:: 0x118
+block offset:: 0x18
+access mode:: rw
+
+Packet Frame Length
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Frame_Length[15:8]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Frame_Length[7:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Initial_frame_length[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Initial_frame_length[7:0]
+|===
+
+Initial_frame_length::
+Initial Frame Length of packet for first packet after sync.
+Frame_Length::
+Frame (packet) lengths after initial packet
+
+=== jesd_input_channels.3.jesd_input_processor.ForceSync
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_ForceSync
+address:: 0x11c
+block offset:: 0x1c
+access mode:: wo
+
+Write this register to force a sync, must be written at the bottom of a second, eg 11:31:59.5 (1/2 second from 11:32am)
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ForceSync[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ForceSync[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ForceSync[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ForceSync[7:0]
+|===
+=== jesd_input_channels.3.jesd_input_processor.axi_buffer_errors
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
+address:: 0x120
+block offset:: 0x20
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+s| out_data_meta_fifo_underflow
+s| out_data_final_fifo_overflow
+s| out_data_fifo_underflow
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| out_data_fifo_overflow
+s| out_meta_fifo_overflow
+s| width_adapt_datafifo_overflow
+s| width_adapt_datafifo_underflow
+s| width_adapt_outfifo_overflow
+s| predata_fifo_underflow
+s| preout_fifo_overflow
+s| width_adapt_error
+|===
+
+width_adapt_error::
+Indicates a width adaption error
+preout_fifo_overflow::
+Indicates a preout fifo overflow
+predata_fifo_underflow::
+Indicates a pre-data fifo underflow
+width_adapt_outfifo_overflow::
+Width adapter output fifo overflow
+width_adapt_datafifo_underflow::
+Width adapter data fifo underflow
+width_adapt_datafifo_overflow::
+Width adapter data fifo overflow
+out_meta_fifo_overflow::
+AXIS output meta fifo overflow
+out_data_fifo_overflow::
+AXIS output data fifo overflow
+out_data_fifo_underflow::
+AXIS output data fifo underflow
+out_data_final_fifo_overflow::
+AXIS output final data fifo overflow
+out_data_meta_fifo_underflow::
+AXIS output meta fifo underflow
+
+=== jesd_input_channels.4.jesd_input_processor.length_of_second
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
+address:: 0x140
+block offset:: 0x0
+access mode:: rw
+
+Length of A Second for this channel
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| length_of_second[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| length_of_second[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| length_of_second[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| length_of_second[7:0]
+|===
+=== jesd_input_channels.4.jesd_input_processor.second_delay_time
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
+address:: 0x144
+block offset:: 0x4
+access mode:: rw
+
+Amount to delay a 1pps to align properly with frame structure
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| second_delay_time[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| second_delay_time[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| second_delay_time[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| second_delay_time[7:0]
+|===
+=== jesd_input_channels.4.jesd_input_processor.pps_error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_pps_error
+address:: 0x148
+block offset:: 0x8
+access mode:: ro
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| pps_error[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| pps_error[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| pps_error[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_error[7:0]
+|===
+=== jesd_input_channels.4.jesd_input_processor.Frame_1pps_Error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+address:: 0x14c
+block offset:: 0xc
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+s| PreData_Fifo_Overflow
+s| jesd_frame_error
+s| PPS_Error_Flag
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_arrival_frame[7:0]
+|===
+
+pps_arrival_frame::
+Tuning indicator for pps delay, should always be between 6-10 in normal operation
+PPS_Error_Flag::
+Indicates an Error has occured on 1pps
+jesd_frame_error::
+Indicates a JESD Framining error has occurred
+PreData_Fifo_Overflow::
+Indicates the JESD Pre AXI FIFO Overflow has occurred
+
+=== jesd_input_channels.4.jesd_input_processor.sync_sample_count
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
+address:: 0x150
+block offset:: 0x10
+access mode:: rw
+
+Initial Sample Count value when a channel synchronizes
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| sync_sample_count[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| sync_sample_count[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| sync_sample_count[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| sync_sample_count[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| sync_sample_count[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| sync_sample_count[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| sync_sample_count[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| sync_sample_count[7:0]
+|===
+=== jesd_input_channels.4.jesd_input_processor.Frame_Length
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_Length
+address:: 0x158
+block offset:: 0x18
+access mode:: rw
+
+Packet Frame Length
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Frame_Length[15:8]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Frame_Length[7:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Initial_frame_length[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Initial_frame_length[7:0]
+|===
+
+Initial_frame_length::
+Initial Frame Length of packet for first packet after sync.
+Frame_Length::
+Frame (packet) lengths after initial packet
+
+=== jesd_input_channels.4.jesd_input_processor.ForceSync
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_ForceSync
+address:: 0x15c
+block offset:: 0x1c
+access mode:: wo
+
+Write this register to force a sync, must be written at the bottom of a second, eg 11:31:59.5 (1/2 second from 11:32am)
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ForceSync[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ForceSync[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ForceSync[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ForceSync[7:0]
+|===
+=== jesd_input_channels.4.jesd_input_processor.axi_buffer_errors
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
+address:: 0x160
+block offset:: 0x20
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+s| out_data_meta_fifo_underflow
+s| out_data_final_fifo_overflow
+s| out_data_fifo_underflow
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| out_data_fifo_overflow
+s| out_meta_fifo_overflow
+s| width_adapt_datafifo_overflow
+s| width_adapt_datafifo_underflow
+s| width_adapt_outfifo_overflow
+s| predata_fifo_underflow
+s| preout_fifo_overflow
+s| width_adapt_error
+|===
+
+width_adapt_error::
+Indicates a width adaption error
+preout_fifo_overflow::
+Indicates a preout fifo overflow
+predata_fifo_underflow::
+Indicates a pre-data fifo underflow
+width_adapt_outfifo_overflow::
+Width adapter output fifo overflow
+width_adapt_datafifo_underflow::
+Width adapter data fifo underflow
+width_adapt_datafifo_overflow::
+Width adapter data fifo overflow
+out_meta_fifo_overflow::
+AXIS output meta fifo overflow
+out_data_fifo_overflow::
+AXIS output data fifo overflow
+out_data_fifo_underflow::
+AXIS output data fifo underflow
+out_data_final_fifo_overflow::
+AXIS output final data fifo overflow
+out_data_meta_fifo_underflow::
+AXIS output meta fifo underflow
+
+=== jesd_input_channels.5.jesd_input_processor.length_of_second
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
+address:: 0x180
+block offset:: 0x0
+access mode:: rw
+
+Length of A Second for this channel
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| length_of_second[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| length_of_second[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| length_of_second[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| length_of_second[7:0]
+|===
+=== jesd_input_channels.5.jesd_input_processor.second_delay_time
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
+address:: 0x184
+block offset:: 0x4
+access mode:: rw
+
+Amount to delay a 1pps to align properly with frame structure
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| second_delay_time[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| second_delay_time[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| second_delay_time[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| second_delay_time[7:0]
+|===
+=== jesd_input_channels.5.jesd_input_processor.pps_error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_pps_error
+address:: 0x188
+block offset:: 0x8
+access mode:: ro
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| pps_error[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| pps_error[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| pps_error[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_error[7:0]
+|===
+=== jesd_input_channels.5.jesd_input_processor.Frame_1pps_Error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+address:: 0x18c
+block offset:: 0xc
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+s| PreData_Fifo_Overflow
+s| jesd_frame_error
+s| PPS_Error_Flag
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_arrival_frame[7:0]
+|===
+
+pps_arrival_frame::
+Tuning indicator for pps delay, should always be between 6-10 in normal operation
+PPS_Error_Flag::
+Indicates an Error has occured on 1pps
+jesd_frame_error::
+Indicates a JESD Framining error has occurred
+PreData_Fifo_Overflow::
+Indicates the JESD Pre AXI FIFO Overflow has occurred
+
+=== jesd_input_channels.5.jesd_input_processor.sync_sample_count
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
+address:: 0x190
+block offset:: 0x10
+access mode:: rw
+
+Initial Sample Count value when a channel synchronizes
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| sync_sample_count[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| sync_sample_count[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| sync_sample_count[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| sync_sample_count[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| sync_sample_count[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| sync_sample_count[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| sync_sample_count[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| sync_sample_count[7:0]
+|===
+=== jesd_input_channels.5.jesd_input_processor.Frame_Length
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_Length
+address:: 0x198
+block offset:: 0x18
+access mode:: rw
+
+Packet Frame Length
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Frame_Length[15:8]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Frame_Length[7:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Initial_frame_length[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Initial_frame_length[7:0]
+|===
+
+Initial_frame_length::
+Initial Frame Length of packet for first packet after sync.
+Frame_Length::
+Frame (packet) lengths after initial packet
+
+=== jesd_input_channels.5.jesd_input_processor.ForceSync
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_ForceSync
+address:: 0x19c
+block offset:: 0x1c
+access mode:: wo
+
+Write this register to force a sync, must be written at the bottom of a second, eg 11:31:59.5 (1/2 second from 11:32am)
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ForceSync[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ForceSync[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ForceSync[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ForceSync[7:0]
+|===
+=== jesd_input_channels.5.jesd_input_processor.axi_buffer_errors
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
+address:: 0x1a0
+block offset:: 0x20
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+s| out_data_meta_fifo_underflow
+s| out_data_final_fifo_overflow
+s| out_data_fifo_underflow
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| out_data_fifo_overflow
+s| out_meta_fifo_overflow
+s| width_adapt_datafifo_overflow
+s| width_adapt_datafifo_underflow
+s| width_adapt_outfifo_overflow
+s| predata_fifo_underflow
+s| preout_fifo_overflow
+s| width_adapt_error
+|===
+
+width_adapt_error::
+Indicates a width adaption error
+preout_fifo_overflow::
+Indicates a preout fifo overflow
+predata_fifo_underflow::
+Indicates a pre-data fifo underflow
+width_adapt_outfifo_overflow::
+Width adapter output fifo overflow
+width_adapt_datafifo_underflow::
+Width adapter data fifo underflow
+width_adapt_datafifo_overflow::
+Width adapter data fifo overflow
+out_meta_fifo_overflow::
+AXIS output meta fifo overflow
+out_data_fifo_overflow::
+AXIS output data fifo overflow
+out_data_fifo_underflow::
+AXIS output data fifo underflow
+out_data_final_fifo_overflow::
+AXIS output final data fifo overflow
+out_data_meta_fifo_underflow::
+AXIS output meta fifo underflow
+
+=== jesd_input_channels.6.jesd_input_processor.length_of_second
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
+address:: 0x1c0
+block offset:: 0x0
+access mode:: rw
+
+Length of A Second for this channel
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| length_of_second[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| length_of_second[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| length_of_second[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| length_of_second[7:0]
+|===
+=== jesd_input_channels.6.jesd_input_processor.second_delay_time
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
+address:: 0x1c4
+block offset:: 0x4
+access mode:: rw
+
+Amount to delay a 1pps to align properly with frame structure
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| second_delay_time[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| second_delay_time[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| second_delay_time[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| second_delay_time[7:0]
+|===
+=== jesd_input_channels.6.jesd_input_processor.pps_error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_pps_error
+address:: 0x1c8
+block offset:: 0x8
+access mode:: ro
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| pps_error[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| pps_error[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| pps_error[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_error[7:0]
+|===
+=== jesd_input_channels.6.jesd_input_processor.Frame_1pps_Error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+address:: 0x1cc
+block offset:: 0xc
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+s| PreData_Fifo_Overflow
+s| jesd_frame_error
+s| PPS_Error_Flag
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_arrival_frame[7:0]
+|===
+
+pps_arrival_frame::
+Tuning indicator for pps delay, should always be between 6-10 in normal operation
+PPS_Error_Flag::
+Indicates an Error has occured on 1pps
+jesd_frame_error::
+Indicates a JESD Framining error has occurred
+PreData_Fifo_Overflow::
+Indicates the JESD Pre AXI FIFO Overflow has occurred
+
+=== jesd_input_channels.6.jesd_input_processor.sync_sample_count
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
+address:: 0x1d0
+block offset:: 0x10
+access mode:: rw
+
+Initial Sample Count value when a channel synchronizes
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| sync_sample_count[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| sync_sample_count[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| sync_sample_count[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| sync_sample_count[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| sync_sample_count[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| sync_sample_count[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| sync_sample_count[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| sync_sample_count[7:0]
+|===
+=== jesd_input_channels.6.jesd_input_processor.Frame_Length
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_Length
+address:: 0x1d8
+block offset:: 0x18
+access mode:: rw
+
+Packet Frame Length
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Frame_Length[15:8]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Frame_Length[7:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Initial_frame_length[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Initial_frame_length[7:0]
+|===
+
+Initial_frame_length::
+Initial Frame Length of packet for first packet after sync.
+Frame_Length::
+Frame (packet) lengths after initial packet
+
+=== jesd_input_channels.6.jesd_input_processor.ForceSync
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_ForceSync
+address:: 0x1dc
+block offset:: 0x1c
+access mode:: wo
+
+Write this register to force a sync, must be written at the bottom of a second, eg 11:31:59.5 (1/2 second from 11:32am)
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ForceSync[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ForceSync[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ForceSync[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ForceSync[7:0]
+|===
+=== jesd_input_channels.6.jesd_input_processor.axi_buffer_errors
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
+address:: 0x1e0
+block offset:: 0x20
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+s| out_data_meta_fifo_underflow
+s| out_data_final_fifo_overflow
+s| out_data_fifo_underflow
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| out_data_fifo_overflow
+s| out_meta_fifo_overflow
+s| width_adapt_datafifo_overflow
+s| width_adapt_datafifo_underflow
+s| width_adapt_outfifo_overflow
+s| predata_fifo_underflow
+s| preout_fifo_overflow
+s| width_adapt_error
+|===
+
+width_adapt_error::
+Indicates a width adaption error
+preout_fifo_overflow::
+Indicates a preout fifo overflow
+predata_fifo_underflow::
+Indicates a pre-data fifo underflow
+width_adapt_outfifo_overflow::
+Width adapter output fifo overflow
+width_adapt_datafifo_underflow::
+Width adapter data fifo underflow
+width_adapt_datafifo_overflow::
+Width adapter data fifo overflow
+out_meta_fifo_overflow::
+AXIS output meta fifo overflow
+out_data_fifo_overflow::
+AXIS output data fifo overflow
+out_data_fifo_underflow::
+AXIS output data fifo underflow
+out_data_final_fifo_overflow::
+AXIS output final data fifo overflow
+out_data_meta_fifo_underflow::
+AXIS output meta fifo underflow
+
+=== jesd_input_channels.7.jesd_input_processor.length_of_second
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
+address:: 0x200
+block offset:: 0x0
+access mode:: rw
+
+Length of A Second for this channel
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| length_of_second[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| length_of_second[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| length_of_second[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| length_of_second[7:0]
+|===
+=== jesd_input_channels.7.jesd_input_processor.second_delay_time
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
+address:: 0x204
+block offset:: 0x4
+access mode:: rw
+
+Amount to delay a 1pps to align properly with frame structure
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| second_delay_time[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| second_delay_time[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| second_delay_time[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| second_delay_time[7:0]
+|===
+=== jesd_input_channels.7.jesd_input_processor.pps_error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_pps_error
+address:: 0x208
+block offset:: 0x8
+access mode:: ro
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| pps_error[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| pps_error[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| pps_error[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_error[7:0]
+|===
+=== jesd_input_channels.7.jesd_input_processor.Frame_1pps_Error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+address:: 0x20c
+block offset:: 0xc
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+s| PreData_Fifo_Overflow
+s| jesd_frame_error
+s| PPS_Error_Flag
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_arrival_frame[7:0]
+|===
+
+pps_arrival_frame::
+Tuning indicator for pps delay, should always be between 6-10 in normal operation
+PPS_Error_Flag::
+Indicates an Error has occured on 1pps
+jesd_frame_error::
+Indicates a JESD Framining error has occurred
+PreData_Fifo_Overflow::
+Indicates the JESD Pre AXI FIFO Overflow has occurred
+
+=== jesd_input_channels.7.jesd_input_processor.sync_sample_count
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
+address:: 0x210
+block offset:: 0x10
+access mode:: rw
+
+Initial Sample Count value when a channel synchronizes
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| sync_sample_count[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| sync_sample_count[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| sync_sample_count[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| sync_sample_count[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| sync_sample_count[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| sync_sample_count[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| sync_sample_count[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| sync_sample_count[7:0]
+|===
+=== jesd_input_channels.7.jesd_input_processor.Frame_Length
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_Length
+address:: 0x218
+block offset:: 0x18
+access mode:: rw
+
+Packet Frame Length
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Frame_Length[15:8]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Frame_Length[7:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Initial_frame_length[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Initial_frame_length[7:0]
+|===
+
+Initial_frame_length::
+Initial Frame Length of packet for first packet after sync.
+Frame_Length::
+Frame (packet) lengths after initial packet
+
+=== jesd_input_channels.7.jesd_input_processor.ForceSync
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_ForceSync
+address:: 0x21c
+block offset:: 0x1c
+access mode:: wo
+
+Write this register to force a sync, must be written at the bottom of a second, eg 11:31:59.5 (1/2 second from 11:32am)
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ForceSync[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ForceSync[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ForceSync[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ForceSync[7:0]
+|===
+=== jesd_input_channels.7.jesd_input_processor.axi_buffer_errors
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
+address:: 0x220
+block offset:: 0x20
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+s| out_data_meta_fifo_underflow
+s| out_data_final_fifo_overflow
+s| out_data_fifo_underflow
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| out_data_fifo_overflow
+s| out_meta_fifo_overflow
+s| width_adapt_datafifo_overflow
+s| width_adapt_datafifo_underflow
+s| width_adapt_outfifo_overflow
+s| predata_fifo_underflow
+s| preout_fifo_overflow
+s| width_adapt_error
+|===
+
+width_adapt_error::
+Indicates a width adaption error
+preout_fifo_overflow::
+Indicates a preout fifo overflow
+predata_fifo_underflow::
+Indicates a pre-data fifo underflow
+width_adapt_outfifo_overflow::
+Width adapter output fifo overflow
+width_adapt_datafifo_underflow::
+Width adapter data fifo underflow
+width_adapt_datafifo_overflow::
+Width adapter data fifo overflow
+out_meta_fifo_overflow::
+AXIS output meta fifo overflow
+out_data_fifo_overflow::
+AXIS output data fifo overflow
+out_data_fifo_underflow::
+AXIS output data fifo underflow
+out_data_final_fifo_overflow::
+AXIS output final data fifo overflow
+out_data_meta_fifo_underflow::
+AXIS output meta fifo underflow
+
+=== jesd_input_channels.8.jesd_input_processor.length_of_second
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
+address:: 0x240
+block offset:: 0x0
+access mode:: rw
+
+Length of A Second for this channel
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| length_of_second[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| length_of_second[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| length_of_second[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| length_of_second[7:0]
+|===
+=== jesd_input_channels.8.jesd_input_processor.second_delay_time
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
+address:: 0x244
+block offset:: 0x4
+access mode:: rw
+
+Amount to delay a 1pps to align properly with frame structure
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| second_delay_time[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| second_delay_time[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| second_delay_time[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| second_delay_time[7:0]
+|===
+=== jesd_input_channels.8.jesd_input_processor.pps_error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_pps_error
+address:: 0x248
+block offset:: 0x8
+access mode:: ro
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| pps_error[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| pps_error[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| pps_error[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_error[7:0]
+|===
+=== jesd_input_channels.8.jesd_input_processor.Frame_1pps_Error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+address:: 0x24c
+block offset:: 0xc
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+s| PreData_Fifo_Overflow
+s| jesd_frame_error
+s| PPS_Error_Flag
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_arrival_frame[7:0]
+|===
+
+pps_arrival_frame::
+Tuning indicator for pps delay, should always be between 6-10 in normal operation
+PPS_Error_Flag::
+Indicates an Error has occured on 1pps
+jesd_frame_error::
+Indicates a JESD Framining error has occurred
+PreData_Fifo_Overflow::
+Indicates the JESD Pre AXI FIFO Overflow has occurred
+
+=== jesd_input_channels.8.jesd_input_processor.sync_sample_count
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
+address:: 0x250
+block offset:: 0x10
+access mode:: rw
+
+Initial Sample Count value when a channel synchronizes
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| sync_sample_count[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| sync_sample_count[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| sync_sample_count[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| sync_sample_count[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| sync_sample_count[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| sync_sample_count[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| sync_sample_count[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| sync_sample_count[7:0]
+|===
+=== jesd_input_channels.8.jesd_input_processor.Frame_Length
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_Length
+address:: 0x258
+block offset:: 0x18
+access mode:: rw
+
+Packet Frame Length
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Frame_Length[15:8]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Frame_Length[7:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Initial_frame_length[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Initial_frame_length[7:0]
+|===
+
+Initial_frame_length::
+Initial Frame Length of packet for first packet after sync.
+Frame_Length::
+Frame (packet) lengths after initial packet
+
+=== jesd_input_channels.8.jesd_input_processor.ForceSync
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_ForceSync
+address:: 0x25c
+block offset:: 0x1c
+access mode:: wo
+
+Write this register to force a sync, must be written at the bottom of a second, eg 11:31:59.5 (1/2 second from 11:32am)
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ForceSync[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ForceSync[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ForceSync[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ForceSync[7:0]
+|===
+=== jesd_input_channels.8.jesd_input_processor.axi_buffer_errors
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
+address:: 0x260
+block offset:: 0x20
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+s| out_data_meta_fifo_underflow
+s| out_data_final_fifo_overflow
+s| out_data_fifo_underflow
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| out_data_fifo_overflow
+s| out_meta_fifo_overflow
+s| width_adapt_datafifo_overflow
+s| width_adapt_datafifo_underflow
+s| width_adapt_outfifo_overflow
+s| predata_fifo_underflow
+s| preout_fifo_overflow
+s| width_adapt_error
+|===
+
+width_adapt_error::
+Indicates a width adaption error
+preout_fifo_overflow::
+Indicates a preout fifo overflow
+predata_fifo_underflow::
+Indicates a pre-data fifo underflow
+width_adapt_outfifo_overflow::
+Width adapter output fifo overflow
+width_adapt_datafifo_underflow::
+Width adapter data fifo underflow
+width_adapt_datafifo_overflow::
+Width adapter data fifo overflow
+out_meta_fifo_overflow::
+AXIS output meta fifo overflow
+out_data_fifo_overflow::
+AXIS output data fifo overflow
+out_data_fifo_underflow::
+AXIS output data fifo underflow
+out_data_final_fifo_overflow::
+AXIS output final data fifo overflow
+out_data_meta_fifo_underflow::
+AXIS output meta fifo underflow
+
+=== jesd_input_channels.9.jesd_input_processor.length_of_second
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
+address:: 0x280
+block offset:: 0x0
+access mode:: rw
+
+Length of A Second for this channel
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| length_of_second[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| length_of_second[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| length_of_second[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| length_of_second[7:0]
+|===
+=== jesd_input_channels.9.jesd_input_processor.second_delay_time
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
+address:: 0x284
+block offset:: 0x4
+access mode:: rw
+
+Amount to delay a 1pps to align properly with frame structure
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| second_delay_time[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| second_delay_time[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| second_delay_time[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| second_delay_time[7:0]
+|===
+=== jesd_input_channels.9.jesd_input_processor.pps_error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_pps_error
+address:: 0x288
+block offset:: 0x8
+access mode:: ro
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| pps_error[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| pps_error[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| pps_error[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_error[7:0]
+|===
+=== jesd_input_channels.9.jesd_input_processor.Frame_1pps_Error
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_1pps_Error
+address:: 0x28c
+block offset:: 0xc
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+s| PreData_Fifo_Overflow
+s| jesd_frame_error
+s| PPS_Error_Flag
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_arrival_frame[7:0]
+|===
+
+pps_arrival_frame::
+Tuning indicator for pps delay, should always be between 6-10 in normal operation
+PPS_Error_Flag::
+Indicates an Error has occured on 1pps
+jesd_frame_error::
+Indicates a JESD Framining error has occurred
+PreData_Fifo_Overflow::
+Indicates the JESD Pre AXI FIFO Overflow has occurred
+
+=== jesd_input_channels.9.jesd_input_processor.sync_sample_count
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
+address:: 0x290
+block offset:: 0x10
+access mode:: rw
+
+Initial Sample Count value when a channel synchronizes
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| sync_sample_count[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| sync_sample_count[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| sync_sample_count[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| sync_sample_count[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| sync_sample_count[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| sync_sample_count[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| sync_sample_count[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| sync_sample_count[7:0]
+|===
+=== jesd_input_channels.9.jesd_input_processor.Frame_Length
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_Frame_Length
+address:: 0x298
+block offset:: 0x18
+access mode:: rw
+
+Packet Frame Length
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Frame_Length[15:8]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Frame_Length[7:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Initial_frame_length[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Initial_frame_length[7:0]
+|===
+
+Initial_frame_length::
+Initial Frame Length of packet for first packet after sync.
+Frame_Length::
+Frame (packet) lengths after initial packet
+
+=== jesd_input_channels.9.jesd_input_processor.ForceSync
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_ForceSync
+address:: 0x29c
+block offset:: 0x1c
+access mode:: wo
+
+Write this register to force a sync, must be written at the bottom of a second, eg 11:31:59.5 (1/2 second from 11:32am)
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ForceSync[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ForceSync[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ForceSync[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ForceSync[7:0]
+|===
+=== jesd_input_channels.9.jesd_input_processor.axi_buffer_errors
+[horizontal]
+HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
+address:: 0x2a0
+block offset:: 0x20
+access mode:: rw
+
+Captured typically 1pps to indicate the error on the 1pps signal
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+s| out_data_meta_fifo_underflow
+s| out_data_final_fifo_overflow
+s| out_data_fifo_underflow
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| out_data_fifo_overflow
+s| out_meta_fifo_overflow
+s| width_adapt_datafifo_overflow
+s| width_adapt_datafifo_underflow
+s| width_adapt_outfifo_overflow
+s| predata_fifo_underflow
+s| preout_fifo_overflow
+s| width_adapt_error
+|===
+
+width_adapt_error::
+Indicates a width adaption error
+preout_fifo_overflow::
+Indicates a preout fifo overflow
+predata_fifo_underflow::
+Indicates a pre-data fifo underflow
+width_adapt_outfifo_overflow::
+Width adapter output fifo overflow
+width_adapt_datafifo_underflow::
+Width adapter data fifo underflow
+width_adapt_datafifo_overflow::
+Width adapter data fifo overflow
+out_meta_fifo_overflow::
+AXIS output meta fifo overflow
+out_data_fifo_overflow::
+AXIS output data fifo overflow
+out_data_fifo_underflow::
+AXIS output data fifo underflow
+out_data_final_fifo_overflow::
+AXIS output final data fifo overflow
+out_data_meta_fifo_underflow::
+AXIS output meta fifo underflow
+

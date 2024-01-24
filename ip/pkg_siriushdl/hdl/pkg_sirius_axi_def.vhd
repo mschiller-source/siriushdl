@@ -37,6 +37,8 @@ package pkg_sirius_axi_def is
         arprot  : std_logic_vector(2 downto 0);
         rready  : std_logic;
     end record t_axi_mm_lite32_c_to_w;
+    constant c_t_axi_mm_lite32_c_to_w_init : t_axi_mm_lite32_c_to_w := (awvalid => '0',awaddr=>(others => '0'),awprot=>"000",wvalid=> '0',wdata=>(others => '0'),wstrb=>(others => '0'),bready=>'0',arvalid=>'0',araddr=>(others => '0'),arprot=>"000",rready=>'0');
+    
     -- This is driven by the 'w'orker block
     -- Typically this would be a block that implements an AXI Register/Memory
     type t_axi_mm_lite32_w_to_c is record
@@ -49,6 +51,8 @@ package pkg_sirius_axi_def is
         rdata   : std_logic_vector(31 downto 0);
         rresp   : std_logic_vector(1 downto 0); 
     end record t_axi_mm_lite32_w_to_c;
+    constant c_t_axi_mm_lite32_w_to_c_init : t_axi_mm_lite32_w_to_c := (awready => '0',wready=>'0',bvalid=>'0',bresp=>"00",arready=>'0',rvalid=>'0',rdata=>(others => '0'),rresp=>"00");
+
 
     -- AXI Streaming Records
     type t_axi_s_c_to_w is record
@@ -68,5 +72,7 @@ package pkg_sirius_axi_def is
 
     type t_array_axi_s_c_to_w is array(natural range <>)    of t_axi_s_c_to_w;
     type t_array_axi_s_w_to_c is array(natural range <>)    of t_axi_s_w_to_c;
+    type t_array_axi_mm_lite32_c_to_w is array(natural range <>)    of t_axi_mm_lite32_c_to_w;
+    type t_array_axi_mm_lite32_w_to_c is array(natural range <>)    of t_axi_mm_lite32_w_to_c;
 end package pkg_sirius_axi_def;
 

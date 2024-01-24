@@ -323,14 +323,14 @@ begin
   end if;
 end process expand_input_data_proc;
 
-d_to_buffer.tdata   <= wide_data;
-d_to_buffer.tkeep   <= (others => '1');
-d_to_buffer.tstrb   <= (others => '1');
-d_to_buffer.tdest   <= "0";
-d_to_buffer.tid     <= "0";
-d_to_buffer.tuser   <= "0";
-d_to_buffer.tvalid  <= wide_data_valid;
-d_to_buffer.tlast   <= wide_tlast;
+d_to_buffer.tdata                             <= wide_data;
+d_to_buffer.tkeep                             <= (others => '1');
+d_to_buffer.tstrb                             <= (others => '1');
+d_to_buffer.tdest                             <= "0";
+d_to_buffer.tid                               <= "0";
+d_to_buffer.tuser                             <= "0";
+d_to_buffer.tvalid                            <= wide_data_valid;
+d_to_buffer.tlast                             <= wide_tlast;
 
 pre_buffer : entity siriushdl.axis_buffer_1_0
   generic map(
@@ -349,43 +349,43 @@ pre_buffer : entity siriushdl.axis_buffer_1_0
     g_async_fifo              => true
   )
   port map(
-    i_axis_wclk     => i_j204_rx_clk,
-    i_axis_wreset   => i_j204_rx_rst,
-    i_w00_axis      => d_to_buffer,
-    o_w00_axis      => open, -- we don't support waits at all
-    o_meta_fifo_ovf => open, -- we don't use Meta Fifos
-    o_data_fifo_ovf => o_predata_fifo_ovf,
-    i_axis_cclk     => i_output_clk,
-    i_axis_creset   => i_out_reset,
-    o_c00_axis      => axis_to_width_adapt,
-    i_c00_axis      => axis_to_width_adapt_tready,
-    o_out_fifo_ovf  => o_preout_fifo_ovf,
-    o_data_fifo_uf  => o_predata_fifo_uf,
-    o_meta_fifo_uf  => open,
-    i_read_packet   => '1'
+    i_axis_wclk               => i_j204_rx_clk,
+    i_axis_wreset             => i_j204_rx_rst,
+    i_w00_axis                => d_to_buffer,
+    o_w00_axis                => open, -- we don't support waits at all
+    o_meta_fifo_ovf           => open, -- we don't use Meta Fifos
+    o_data_fifo_ovf           => o_predata_fifo_ovf,
+    i_axis_cclk               => i_output_clk,
+    i_axis_creset             => i_out_reset,
+    o_c00_axis                => axis_to_width_adapt,
+    i_c00_axis                => axis_to_width_adapt_tready,
+    o_out_fifo_ovf            => o_preout_fifo_ovf,
+    o_data_fifo_uf            => o_predata_fifo_uf,
+    o_meta_fifo_uf            => open,
+    i_read_packet             => '1'
   );
 
 
 width_adapt : entity siriushdl.axis_width_adapter_1_0
   generic map(
-    g_input_width_tdata  => g_input_samples_wide*(g_sample_width+2),
-    g_output_width_tdata => g_output_samples_wide*(g_sample_width+2),
-    g_input_uses_tkeep   => false,
-    g_use_tid            => false,
-    g_use_tuser          => false,
-    g_use_tdest          => false
+    g_input_width_tdata       => g_input_samples_wide*(g_sample_width+2),
+    g_output_width_tdata      => g_output_samples_wide*(g_sample_width+2),
+    g_input_uses_tkeep        => false,
+    g_use_tid                 => false,
+    g_use_tuser               => false,
+    g_use_tdest               => false
   )
   port map(
-    i_clk               => i_output_clk,
-    i_reset             => i_out_reset,
-    i_worker_axis       => axis_to_width_adapt,
-    o_worker_axis       => axis_to_width_adapt_tready,
-    o_controller_axis   => resize_out,
-    i_controller_axis   => resize_tuser_tready,
-    o_width_adapt_error => o_width_adapt_error,
-    o_out_fifo_ovf      => o_width_out_fifo_ovf,
-    o_data_fifo_uf      => o_width_data_fifo_uf,
-    o_data_fifo_ovf     => o_width_data_fifo_ovf
+    i_clk                     => i_output_clk,
+    i_reset                   => i_out_reset,
+    i_worker_axis             => axis_to_width_adapt,
+    o_worker_axis             => axis_to_width_adapt_tready,
+    o_controller_axis         => resize_out,
+    i_controller_axis         => resize_tuser_tready,
+    o_width_adapt_error       => o_width_adapt_error,
+    o_out_fifo_ovf            => o_width_out_fifo_ovf,
+    o_data_fifo_uf            => o_width_data_fifo_uf,
+    o_data_fifo_ovf           => o_width_data_fifo_ovf
   );
 
 create_tuser_proc : process (resize_out)
@@ -397,13 +397,13 @@ begin
     -- capture link_valid flag
     resize_tuser.tuser(sidx+g_output_samples_wide) <= resize_out.tdata((g_sample_width+2)*sidx+(g_sample_width));
   end loop;
-  resize_tuser.tdest <= "0";
-  resize_tuser.tid   <= "0";
-  resize_tuser.tkeep <= (others => '1');
-  resize_tuser.tstrb <= (others => '1');
-  resize_tuser.tstart<= 'X';
-  resize_tuser.tvalid<= resize_out.tvalid;
-  resize_tuser.tlast <= resize_out.tlast;
+  resize_tuser.tdest      <= "0";
+  resize_tuser.tid        <= "0";
+  resize_tuser.tkeep      <= (others => '1');
+  resize_tuser.tstrb      <= (others => '1');
+  resize_tuser.tstart     <= 'X';
+  resize_tuser.tvalid     <= resize_out.tvalid;
+  resize_tuser.tlast      <= resize_out.tlast;
 end process create_tuser_proc;
 resize_tuser_tready.tready <= '1' when currently_running='0' else data_to_output_tready.tready; -- always set to '1' when not running.
 
@@ -420,7 +420,7 @@ begin
   -- we'll only do it during "force" sync, as that's the only time we care about where 1pps is.
   if rising_edge(i_output_clk) then
     if i_force_sync='1' then
-      sync_pending        <= '1';
+      sync_pending                <= '1';
     end if;
     sample_at_sync                <= i_sample_at_sync;
     if currently_running='1' then
@@ -542,20 +542,20 @@ output_buffer : entity siriushdl.axis_buffer_1_0
     g_async_fifo              => false
   )
   port map(
-    i_axis_wclk     => i_output_clk,
-    i_axis_wreset   => i_out_reset,
-    i_w00_axis      => data_to_output,
-    o_w00_axis      => data_to_output_tready, 
-    o_meta_fifo_ovf => o_outmeta_fifo_ov, 
-    o_data_fifo_ovf => o_outdata_fifo_ovf,
-    i_axis_cclk     => i_output_clk,
-    i_axis_creset   => i_out_reset,
-    o_c00_axis      => o_jesd_axis,
-    i_c00_axis      => i_jesd_axis,
-    o_out_fifo_ovf  => o_outdataout_fifo_ovf,
-    o_data_fifo_uf  => o_outdata_fifo_uf,
-    o_meta_fifo_uf  => o_outmeta_fifo_uf,
-    i_read_packet   => '1'
+    i_axis_wclk               => i_output_clk,
+    i_axis_wreset             => i_out_reset,
+    i_w00_axis                => data_to_output,
+    o_w00_axis                => data_to_output_tready, 
+    o_meta_fifo_ovf           => o_outmeta_fifo_ov, 
+    o_data_fifo_ovf           => o_outdata_fifo_ovf,
+    i_axis_cclk               => i_output_clk,
+    i_axis_creset             => i_out_reset,
+    o_c00_axis                => o_jesd_axis,
+    i_c00_axis                => i_jesd_axis,
+    o_out_fifo_ovf            => o_outdataout_fifo_ovf,
+    o_data_fifo_uf            => o_outdata_fifo_uf,
+    o_meta_fifo_uf            => o_outmeta_fifo_uf,
+    i_read_packet             => '1'
   );
 
 
