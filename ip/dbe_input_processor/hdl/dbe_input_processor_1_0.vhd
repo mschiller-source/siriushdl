@@ -363,7 +363,7 @@ jesd_axi_mm_inst : entity work.dbe_input_processor_cheby_1_0
 -- because of sampling error, this could mean upto 40 samples of error is added, as sometimes the top of a second doesn't line up with a multi-frame boundary in the case
 -- that the multi-frame clock rate is not a multiple of 1hz.   When possible we should try to select multi-frame clock rates that are a multiple of 1hz to limit this error
 -- alternatively, if all ADCs are physically connected to the FPGA (eg no fiber optic switching), we should turn all ADCs on at startup and "set" the clock with all ADCs active
--
+
 
 
 
