@@ -4,15 +4,42 @@
 -- 
 --------------------------------------------------------------------------------
 --
--- Unit name:  jesd_input_processor_1_0
+-- Unit name:  jesd_input_processor_2_0
 -- Created by: Matthew Schiller
--- Created on: Jan 10, 2024
+-- Created on: Jan 24, 2024
 -- Description: The JESD Input Processor accepts a 1pps input as well as the cmd and streaming interface
--- from the JESD 204C/D core
--- The CMD channel is treated as a user input from the JESD input core.  Neither the JESD input or the CMD
--- input ever use the ready signal
+-- from the JESD 204C/D core.
+-- It's assumed that the JESD204C/D core is shared between several ADCs via a upstream Fiber optic muxing
+-- This could be a fiber optic switch or it could be a mux in the wrapper between two JESD204C/D cores with parallel interfaces to the ADCs
+-- Virtual channels inside this block keep track of the current sample count on each channel
+-- This is accomplished with seperate sample counters for each configured channel
+-- initially the sample counters for no channels are counting
+-- When the first channel, eg channel 0, is turned on, software will provide a force sync bit and an initial sample count
+-- This will be applied on the detected multi-frame frame 0 on a 1pps edge.
+-- once started the sample counter for that channel will be free-running as it's assumed that i_j204_rx_clk is frequency locked to all adcs
+-- Sometime later, after software changes the channel mux to connect to a different adc,
+-- this process will repeat for the next channel, eg channel 1.  Software will set a different initial sample count thus
+-- aligning channel 1 to where channel0 would've been on this 1pps edge.
+-- Note if the frame clock rate, eg the clock rate of i_j204_rx_clk is not a multiple of 1hz, it's possible that there will be initial jitter on the timing
+-- difference between channel 0 and channel 1, but that timing difference will be locked in during startup.
+-- A good plan might be to deliberately run all channels during power up one by one on a defined schedule to achieve a reliable startup
+-- eg
+-- sec 0      - enable channel 0
+-- sec 1-4    - <run bit tests>
+-- sec 5      - enable channel 1 <run bit tests>
+-- sec 6-9    - <run bit tests>
+-- sec 10     - enable channel 2 <run bit tests>
+-- sec 11-14  - <run bit tests>
+-- <etc>
+-- To limit variability, this is the schedule at the DBE level, but the IRDs should all be enabled at the same second... eg Sec0 as the ADCs will run in parallel [even if the mux and/or fiber optic laser is not selected for a given IRD channel]
+
+-- When a channel change is requested (Assumed to be atleast 0.5 seconds before the 1pps boundary if syncing or sometime prior to the old channel's adc  being disconnected at the higher level)
+-- data will be marked invalid in this block and will be set to 0x0 during the channel change.
+--
+--
+
 --------------------------------------------------------------------------------
--- Copyright NRAO 1/10/2024
+-- Copyright NRAO 1/24/2024
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -24,86 +51,82 @@ library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 
-entity jesd_input_processor_1_0 is
+
+entity jesd_input_processor_2_0 is
   generic (
-      g_out_buff_size               : integer := 1024; -- should be >=2x the g_max_packet_size, but the units are g_output_Samples_wide, so this programs 16,384 samples of storage with default genertics.
-      g_max_packet_size             : integer range 1 to 32768 := 512;  -- max packet size in g_output_samples_wide units.. eg this is 8192 with defaults.
-      g_1pps_error_threshold        : integer := 4; -- if there is more than 4 cycles of error, assume the 1pps is broken and assert an error output;
-      g_channel_num                 : integer := 0;
-      g_sample_cnt_width            : integer := 48;
-      g_input_samples_wide          : integer := 40;
-      g_sample_width                : integer := 12;
-      g_output_samples_wide         : integer := 16
+      g_1pps_error_threshold            : integer range 1 to 12 := 4; -- if there is more than 4 cycles of error, assume the 1pps is broken and assert an error output;
+      g_output_packet_size              : integer range 5 to 8:= 7; -- Packet sizes are always a 2^g_output_packet_size multiple of input_samples_wide 5= 32, 6=64, etc and can't exceed 1/2 the size of the buffer.
+      g_input_samples_wide              : integer := 40;
+      g_sample_width                    : integer := 12;
+      g_output_samples_wide             : integer := 16
 
   );
   port(
       -- i_j204_rx_clk clock domain!
-			i_j204_rx_rst                 : in  std_logic                       := 'X';             -- 
+			i_j204_rx_rst                     : in  std_logic                       := 'X';             -- 
       -- note this block will work best if the RxLink and RxFrame clk are the same we don't support seperate clocks for avst and cmd
       -- That should be possible if the JESD core is operating in the mode that has those the same frequency
 
-			i_j204_rx_clk                 : in  std_logic                       := 'X';             -- 200MHz "Frame" Clock (8GSPS) or 175MHz (7GSPS)
+			i_j204_rx_clk                     : in  std_logic                       := 'X';             -- 200MHz "Frame" Clock (8GSPS) or 175MHz (7GSPS)
 
 
-			i_j204c_rx_avst_data          : in  std_logic_vector((g_input_samples_wide*g_sample_width)-1 downto 0);                     
+			i_j204c_rx_avst_data              : in  std_logic_vector((g_input_samples_wide*g_sample_width)-1 downto 0);                     
       -- ADC12SJ5200RF JMODE 30 uses a 240/256 format with "tail bits"
       -- Therefore this is a full 64/66 frame across eight lanes.
       -- 12.375Gbps data x 8 lanes = 99Gbit/sec *64/66 = 96gbit/sec
       -- Note it's assumed that this has the oldest sample in the lowest bits.  eg 11:0 = the oldest sample.
-			i_j204c_rx_avst_valid         : in  std_logic;                                          -- valid
-			o_j204c_rx_avst_ready         : out std_logic                       := 'X';             -- ready
-      i_j204c_link_ready            : in  std_logic;
-			i_j204c_rx_cmd_data           : in  std_logic_vector(23 downto 0);                      -- CMD data comes in once every MultiBlock -- @suppress "Unused port: i_j204c_rx_cmd_data is not used in siriushdl.jesd_input_processor_1_0(jesd_input_processor_1_0_arch)"
-			i_j204c_rx_cmd_valid          : in  std_logic;                                          -- valid
-			o_j204c_rx_cmd_ready          : out std_logic                       := 'X';             -- ready
+			i_j204c_rx_avst_valid             : in  std_logic;                                          -- valid
+			o_j204c_rx_avst_ready             : out std_logic                       := 'X';             -- ready
+      i_j204c_link_ready                : in  std_logic;
+			i_j204c_rx_cmd_data               : in  std_logic_vector(23 downto 0);                      -- CMD data comes in once every MultiBlock -- @suppress "Unused port: i_j204c_rx_cmd_data is not used in siriushdl.jesd_input_processor_1_0(jesd_input_processor_1_0_arch)"
+			i_j204c_rx_cmd_valid              : in  std_logic;                                          -- valid
+			o_j204c_rx_cmd_ready              : out std_logic                       := 'X';             -- ready
 
-      i_length_of_second_reg        : in  unsigned(31 downto 0)           := x"0BEBC200";     -- The nominal clock rate is 200MHz @8GSPS, however if the external PLLs are changing the sample rate from the nominal sample then this might change.   This will also be lower if operating at 7GSPS
-      i_second_delay_time_reg       : in  unsigned(31 downto 0)           := x"0BEBC1C0";     -- Typically 160ns (@8GSPS) less than a second.
+      i_length_of_second_reg            : in  unsigned(31 downto 0)           := x"0BEBC200";     -- The nominal clock rate is 200MHz @8GSPS, however if the external PLLs are changing the sample rate from the nominal sample then this might change.   This will also be lower if operating at 7GSPS
+      i_second_delay_time_reg           : in  unsigned(31 downto 0)           := x"0BEBC1C0";     -- Typically 160ns (@8GSPS) less than a second.
 
-      o_pps_error_flag              : out std_logic;
-      o_pps_error                   : out signed(31 downto 0);
-      o_validated_pps               : out std_logic;
+      o_pps_error_flag                  : out std_logic;
+      o_pps_error                       : out signed(31 downto 0);
+      o_frame_error_cnt                 : out unsigned(31 downto 0); -- sw register to monitor frame error
+      o_multiframes_processed_cnt       : out unsigned(31 downto 0); -- sw register to monitor multiframes processed
+      o_frame_to_long_error             : out std_logic;
+      o_channel_to_channel_frame_error  : out std_logic; -- we expect only a small change in framing between channels, if it's alot... Tell software we're probably broken.
+      o_pps_arrival_frame               : out unsigned(5 downto 0);
+      o_new_pps_arrival_frame           : out std_logic;
+      i_channel_change_in_progress_reg  : in std_logic; -- an actual software data bit, since software will set and clear this bit.
+      o_validated_pps                   : out std_logic;
+      i_pps_sync_request_reg            : in std_logic; -- triggered for on order 1 cycle by the write of a register, not by the actual data bits.
 
-      
-      o_pps_arrival_frame           : out unsigned(5 downto 0);
-      o_frame_error                 : out std_logic;
-      o_predata_fifo_ovf            : out std_logic;
+      i_fpga_channel_num                : in unsigned(7 downto 0);
+      i_stream_number_reg               : in std_logic_vector(31 downto 0);
+
+      o_meta_fifo_ovf                   : out std_logic;
 
       -- No clock or unknown clock domain sig
-      i_pps_no_clock                : in std_logic;
+      i_pps_no_clock                    : in std_logic;
 
       -- We transition to a faster clock for output data
-      i_output_clk                  : in std_logic; -- outputclk at 500MHz (8GSPS) or 437.5 (7GSPS)
-      i_out_reset                   : in std_logic;
+      i_output_clk                      : in std_logic; -- outputclk at 500MHz (8GSPS) or 437.5 (7GSPS)
+      i_out_reset                       : in std_logic;
 
+      i_epoch_second_reg                : in unsigned(31 downto 0);
+      i_starting_sample_cnt_reg         : in unsigned(63 downto 0);
+      o_preout_fifo_ovf                 : out std_logic;
+      o_predata_fifo_ovf                : out std_logic;
+      o_predata_fifo_uf                 : out std_logic;
 
-      --from axi Register
-      -- These defines how data is packetized on the output.
-      i_force_sync                  : in std_logic;                     -- Software sets this at the bottom of second, eg they might set it at 1:59:59.5 (1/2 second from 2 o'clock) at the top of the second we reset the sample counter  must be set initially to get data flow
-      i_sample_at_sync              : in unsigned(g_sample_cnt_width-1 downto 0);
-      i_frame_length_init           : in unsigned(15 downto 0);         -- The Frame length allows control of the start and end flags for packets, note when syncing packets could be short or long, and downstream will need to handle that
-      i_frame_length                : in unsigned(15 downto 0);         -- typically this will be configured to the FFT overlap size (eg the number of samples actually used) but the first packet should be FFTsize to give the overlap/add algorithm sufficient samples
-                                                                        -- therefore the init value will be used for the initial packet after a sync, and regular length will be used for other packets
-                                                                        -- When a sync is received, the current packet will be completed. But data will end after that packet and remain off, until the sync is applied.  
-      o_width_adapt_error           : out std_logic;
-      o_preout_fifo_ovf             : out std_logic;
-      o_predata_fifo_uf             : out std_logic;
-      o_width_out_fifo_ovf          : out std_logic;   
-      o_width_data_fifo_uf          : out std_logic;   
-      o_width_data_fifo_ovf         : out std_logic;
-      o_outmeta_fifo_ov             : out std_logic;
-      o_outdata_fifo_ovf            : out std_logic;
+      o_width_adapt_error               : out std_logic;
+      o_width_out_fifo_ovf              : out std_logic;
+      o_width_data_fifo_uf              : out std_logic;
+      o_width_data_fifo_ovf             : out std_logic;
 
-      o_jesd_axis                   : out t_axi_s_c_to_w;
-      i_jesd_axis                   : in t_axi_s_w_to_c;
-      
-      o_outdata_fifo_uf             : out std_logic;
-      o_outdataout_fifo_ovf         : out std_logic;
-      o_outmeta_fifo_uf             : out std_logic
+      o_jesd_axis                       : out t_axi_s_c_to_w;
+      i_jesd_axis                       : in t_axi_s_w_to_c
+
   );
-end entity jesd_input_processor_1_0;
+end entity jesd_input_processor_2_0;
 
-architecture jesd_input_processor_1_0_arch of jesd_input_processor_1_0 is
+architecture jesd_input_processor_2_0_arch of jesd_input_processor_2_0 is
 signal pps_jesd_clk               : std_logic;
 constant c_1pps_ring_protection   : integer := 4;
 signal pps_jesd_clk_v             : unsigned(c_1pps_ring_protection-1 downto 0);
@@ -115,49 +138,58 @@ signal second_delay_time          : unsigned(31 downto 0);
 signal pps_error                  : signed(31 downto 0);
 signal internal_1pps              : std_logic;
 
-signal wide_data                  : std_logic_vector((g_input_samples_wide*(g_sample_width+2))-1 downto 0); -- add 1 bit to each sample for 1pps and linkvalid, we treat it as data for simplicity.
-constant c_wide_tstrb_length      : integer := integer(ceil(real(g_input_samples_wide*(g_sample_width+2))/8.0)); -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
-signal frame_cnt                  : unsigned(5 downto 0);
 signal avst_data_en               : std_logic;
 signal avst_data                  : std_logic_vector((g_input_samples_wide*g_sample_width)-1 downto 0);
 signal cmd_valid                  : std_logic;
-signal wide_data_valid            : std_logic;
+signal j204c_link_ready           : std_logic;
 signal pps_pending                : std_logic;
+signal channel_change_in_progress : std_logic;
+signal first_mb_after_channel_chg : std_logic;
 
-signal d_to_buffer                : t_axi_s_c_to_w(tdata((g_input_samples_wide*(g_sample_width+2))-1 downto 0),tstrb(c_wide_tstrb_length-1 downto 0),tkeep(c_wide_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
-signal wide_tlast                 : std_logic;
-signal axis_to_width_adapt        : t_axi_s_c_to_w(tdata((g_input_samples_wide*(g_sample_width+2))-1 downto 0),tstrb(c_wide_tstrb_length-1 downto 0),tkeep(c_wide_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal frame_cnt_addr             : unsigned(8 downto 0);
+signal frame_cnt_addr_d1          : unsigned(8 downto 0);
+signal frame_cnt                  : unsigned(5 downto 0);
+signal frame_error_cnt            : unsigned(31 downto 0);
+signal multiframes_processed_cnt  : unsigned(31 downto 0);
+signal init_sync                  : std_logic;
+signal cb_write_enable            : std_logic;
+signal cb_write_data              : std_logic_vector((g_input_samples_wide*g_sample_width)-1 downto 0);
+signal pps_sync_flag              : std_logic;
+signal accumulated_link_valid     : std_logic;
+signal j204c_link_ready_d1        : std_logic;
+signal accumulated_channel_change : std_logic;
+signal meta_fifo_write_data       : std_logic_vector(42 downto 0);
+signal meta_fifo_write_enable     : std_logic;
+signal channel_change_in_progress_d1  : std_logic;
+signal channel_for_packet         : unsigned(7 downto 0);
+signal stream_number_for_packet   : std_logic_vector(31 downto 0);
+
+signal meta_fifo_rden             : std_logic;
+signal meta_fifo_rd_valid         : std_logic;
+signal meta_fifo_empty            : std_logic;
+signal meta_fifo_rd_data          : std_logic_vector(42 downto 0);
+signal cb_read_data               : std_logic_vector((g_input_samples_wide*g_sample_width)-1 downto 0);
+signal cb_read_address            : unsigned(8 downto 0);
+
+signal sample_counter             : unsigned(63 downto 0);
+signal starting_sample_cnt_reg    : unsigned(63 downto 0);
+signal epoch_second_latched       : unsigned(31 downto 0);
+signal epoch_second_reg           : unsigned(31 downto 0);
+type t_packet_sm is (idle,wait_for_meta,read_data0,read_data1,read_data2,read_dataN,finish_packet0,finish_packet1,finish_packet2);
+signal packet_sm                  : t_packet_sm;
+constant c_wide_tstrb_length      : integer := integer(ceil(real(g_input_samples_wide*(g_sample_width))/8.0)); 
+signal axis_to_prebuf             : t_axi_s_c_to_w(tdata((g_input_samples_wide*(g_sample_width))-1 downto 0),tstrb(c_wide_tstrb_length-1 downto 0),tkeep(c_wide_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal axis_to_prebuf_tready      : t_axi_s_w_to_c;
+
+signal axis_to_width_adapt        : t_axi_s_c_to_w(tdata((g_input_samples_wide*(g_sample_width))-1 downto 0),tstrb(c_wide_tstrb_length-1 downto 0),tkeep(c_wide_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal axis_to_width_adapt_tready : t_axi_s_w_to_c;
 
-constant c_resize_out_d_length    : integer := g_output_samples_wide*(g_sample_width+2);
-constant c_resize_out_tstrb_len   : integer := integer(ceil(real(c_resize_out_d_length)/8.0));
-
-signal resize_out                 : t_axi_s_c_to_w(tdata((c_resize_out_d_length)-1 downto 0),tstrb(c_resize_out_tstrb_len-1 downto 0),tkeep(c_resize_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
-
-constant c_resize_out_tuser_dlen  : integer := g_output_samples_wide*(g_sample_width);
-constant c_resize_tuser_length    : integer := 2*g_output_samples_wide;
-constant c_resize_tusout_tstrb_len: integer := integer(ceil(real(c_resize_out_tuser_dlen)/8.0));
-
-signal resize_tuser               : t_axi_s_c_to_w(tdata((c_resize_out_tuser_dlen)-1 downto 0),tstrb(c_resize_tusout_tstrb_len-1 downto 0),tkeep(c_resize_tusout_tstrb_len-1 downto 0),tid(0 downto 0),tuser(c_resize_tuser_length-1 downto 0),tdest(0 downto 0));
-signal resize_tuser_tready        : t_axi_s_w_to_c;
-signal j204c_link_ready           : std_logic;
-
-signal data_to_output             : t_axi_s_c_to_w(tdata((c_resize_out_tuser_dlen)-1 downto 0),tstrb(c_resize_tusout_tstrb_len-1 downto 0),tkeep(c_resize_tusout_tstrb_len-1 downto 0),tid(7 downto 0),tuser(g_sample_cnt_width downto 0),tdest(0 downto 0));
-signal data_to_output_tready      : t_axi_s_w_to_c;
-signal sync_pending               : std_logic;
-signal shift_data                 : std_logic;
-signal currently_running          : std_logic;
-signal stored_data                : std_logic_vector((c_resize_out_tuser_dlen/2)-1 downto 0);
-signal sample_count               : unsigned(15 downto 0);
-signal latched_frame_len_initm1   : unsigned(15 downto 0);
-signal latched_frame_len_m1       : unsigned(15 downto 0);
-signal first_packet               : std_logic;
-signal next_samplenum             : unsigned(g_sample_cnt_width-1 downto 0);
-signal sample_at_sync             : unsigned(g_sample_cnt_width-1 downto 0);
 begin
-assert real(g_input_samples_wide)/real(g_output_samples_wide)=2.5 report "JESD_INPUT_PROCESS: Only 2.5 input/output ratio is supported currently" severity failure;
 
--- This block DOES NOT ever allow waits back to the JESD core..
+assert g_input_samples_wide=40 report "JESD_INPUT_PROCESS: samples must be 40 in this version" severity failure;
+assert g_output_samples_wide=16 report "JESD_INPUT_PROCESS: samples must be 16 in this version" severity failure;
+
+-- This block DOES NOT ever allow waits back to the JESD core.. as 1we need continously streaming data whenever possible.
 o_j204c_rx_cmd_ready    <= '1';
 o_j204c_rx_avst_ready   <= '1';
 
@@ -235,124 +267,336 @@ begin
   end if;
 end process pps_delay_proc;
 
+-- The Frame Sync cbuffer write proc
+-- Generates and maintains a frame counter.
+-- Software helps to synchronize this counter in the following way:
+-- Initialially software will:
+--   a) Set a flag, i_channel_change_in_progress_reg to '1' indicating the adc change over is expected
+-------- This has the effect of zeroing out input data, as will any data from the JESD code marked as invalid
+-------- also some error flags are suppressed
+--   b) Set the external "channel" change mux to the desired value
+--   c) start the JESD sys_ref signal syncing on both the DBE and the IRDS, by either sending a SPI transaction to an external PLL and/or by setting registers in the JESD204 core
+--   d) Verify the JESD core reports lock
+--   e) Set the channel number (i_cur_channel_number_reg), stream number (i_stream_number_reg), Epoch second (i_epoch_second_reg)
+--   f) set the flag i_pps_sync_request_reg to '1'
+-------- This action must be done at the "bottom of a second" eg at 11:59:59.5 if the time is to be set to 12noon
+-- No packets will be generated until the 1pps is received, which should be about 0.5 seconds.
+-- Data will not be flowing in the DBE during 1pps sync [data will also not flow initially until the force pps sync is received]
+--   g) clear the i_channel_change_in_progress_reg to '0' [this action registers in the new configuration on the next packet]
 
 
+-- On a channel change software will:
+--   a) Set a flag, i_channel_change_in_progress_reg to '1' indicating the adc change over is expected
+-------- This has the effect of zeroing out input data, as will any data from the JESD code marked as invalid
+-------- also some error flags are suppressed
+--   b) Set the external "channel" change mux to the desired value
+--   c) start the LOCAL JESD sys_ref signal syncing, by either sending a SPI transaction to an external PLL or by setting registers in the JESD204 core
+--   d) Verify the JESD core reports lock
+--   d) Set the channel number (i_cur_channel_number_reg), stream number (i_stream_number_reg), Epoch second (i_epoch_second_reg)
+--   e) clear the i_channel_change_in_progress_reg to '0' [this action registers in the new configuration on the next packet]
 
+-- Critical points for software:
+-- 1) Do not enable sysref pulsing on the ADCs (IRDs), only the FPGA
+-- 2) Only change the channel changing in progress flag when JESD reports "all good"
+-- 3) Do not sync 1pps for most channel changes [1pps can be resynced if you like, but calibration will need to be implemented after any 1pps sync]
 
--- Timestamping is "interesting" on JESD204.   the 1pps may have an unknown delay relative to the data
--- but if the 1pps is aligned with the rising edge of the sysref  then we know 1pps correponds with the first sample
--- of the multi-frame.  However because the delay is not known relative to the data, that means the 1pps could arrive before or
--- after the relevant sample.  To give the highest margin, we need to figure out where in the multi-frame it arrives.
--- since there are 32 frames of data in a multi-frame, when we detect the 1pps we need to either go back in time or forward in time
-
--- eg if the 1pps rising edge is at sample 0 of the multi-frame than we'll apply it immediately.
--- if the 1pps is at < <threshold> we'll apply it to 0
--- the the 1pps is at >= <threshold> we'll apply it at the next 0 (eg sample 32)
-
--- But that logic is tricky.  A simpler approach is to only deal with the future, and if necessary deliberately delay the 1pps to be just before the 1pps data
--- If we assume the 1pps is always early by a few nanoseconds.  then the 1pps will always apply to the next multi-frame which grossly simplifies the logic here.
--- it will mean that we will need to get the delay parameter right, as in effect there is a "setup" and "hold" issue here.
--- We want to delay the 1pps in such a way to get it arriving near the middle of a multi-frame, so it has plenty of margin to apply cleanly.
--- to help with that we'll provide a timing-offset output that software can read.
--- This arbitrary delay to "frame" up the setup and hold, will cause a time offset that will need to applied later, but we can deal with that when we timestamp output data
--- (and it can be calculated during on-sky calibration)
--- The delay logic should be used to get all channels within a multiframe of each other though.
-
--- A secondary function of the input processor is to convert from 200MHz extremely wide data, to 500MHz data.
--- this can accomplished most simply using an AxiBuffer AND axis_width_adapter
--- To ensure that approach works, and also to store the 1pps, we expand from 12-bit adc data to 13-bits, using 1 bit for 1pps
-
-expand_input_data_proc : process (i_j204_rx_clk)
-variable valid_data_arrived : std_logic := '0';
+-- Once the Frame counter is generated it is used as the write address into a 512x40sample Data buffer.
+-- During Channel changes, it's expected for the frame counter to be forced set to a multiple of 32.  The delta between the current cell and the "closest" multiple of 32 will be used
+-- to indicate an error.  Channel changes shouldn't result in changes of more than +/- 8 frames.
+-- Once synchronized to a new channel frame error should drop to zero.
+-- Status registers will be provided to software to indicate the last non-zero value
+-- as well as a count of errors while channel is not changing.
+frame_sync_cbuffer_write_proc : process (i_j204_rx_clk)
+variable valid_data_arrived         : std_logic;
 begin
   if rising_edge(i_j204_rx_clk) then
     j204c_link_ready                          <= i_j204c_link_ready;
-    if i_j204c_link_ready='1' then
+    channel_change_in_progress                <= i_channel_change_in_progress_reg ;
+    o_frame_error_cnt                         <= frame_error_cnt;
+    o_multiframes_processed_cnt               <= multiframes_processed_cnt;
+    if i_j204c_link_ready='1' and channel_change_in_progress='0' then
       -- when the link isn't ready force zeros through the data path
       avst_data                               <= i_j204c_rx_avst_data;
       if i_j204c_rx_avst_valid='1' then
         valid_data_arrived                    := '1'; -- once valid data arrives the first time... it will never stop flowing again (until reset)
       end if; 
       avst_data_en                            <= valid_data_arrived; -- ready is always one, so no qualification;
-    else
+    else -- if we changing channels or link isn't ready we zero out the data.
       avst_data                               <= (others => '0');
       avst_data_en                            <= valid_data_arrived;
     end if;
     cmd_valid                                 <= i_j204c_rx_cmd_valid;
-
-    
-    
+    o_new_pps_arrival_frame                   <= '0';
     if internal_1pps='1' then
       o_pps_arrival_frame                     <= frame_cnt;
+      o_new_pps_arrival_frame                 <= '1';
       pps_pending                             <= '1';
     end if;
+    if i_pps_sync_request_reg='1' then
+      init_sync                               <= '0'; -- if software requets a pps sync, we stop processing immediately.
+    end if;
 
-    wide_data_valid                           <= avst_data_en;
-    if avst_data_en='1' then
-      wide_tlast                              <= '0';
-      if i_j204c_rx_avst_valid='0' then
-        wide_tlast                            <= '1';
+    if cmd_valid='1' and avst_data_en='1' and j204c_link_ready='1' then -- top of a multi-block!
+      if first_mb_after_channel_chg='0' then
+        first_mb_after_channel_chg            <= '1';
       end if;
+      pps_pending                             <= '0';
+      frame_cnt                               <= to_unsigned(0,frame_cnt'length);
+      if channel_change_in_progress='0' then
+        multiframes_processed_cnt             <= multiframes_processed_cnt + 1;
+      end if;
+      if frame_cnt/="011111" and first_mb_after_channel_chg='1' then
+        frame_error_cnt                       <= frame_error_cnt + 1;
+      end if;
+    elsif frame_cnt(frame_cnt'length-1)='0' then -- frame count should go from 0 to 31 and then a new cmd should arrive.  if we flip over to 32, we'll stop counting and that's an error condition.
+      frame_cnt                               <= frame_cnt + 1;
+    else
+      o_frame_to_long_error                   <= not channel_change_in_progress;
+    end if;
 
-      for idx in 0 to (g_input_samples_wide-1) loop
-        -- resize to 14-bit data adding 2 flags that we can use to indicate data valid state and timing flags
-        wide_data(idx*(g_sample_width+2)+g_sample_width+1 downto idx*(g_sample_width+2))  <= "0" & j204c_link_ready & avst_data(idx*g_sample_width+(g_sample_width-1) downto idx*g_sample_width);
-      end loop;
-      wide_data(g_sample_width+1)             <= pps_pending and cmd_valid; -- indicate the first sample of the frame is pps_pending when cmd_valid='1';
-      
-      if cmd_valid='1' then -- top of a multi-block!
-        pps_pending                           <= '0';
-        frame_cnt                             <= to_unsigned(0,frame_cnt'length);
-        o_frame_error                         <= '0';
-      elsif frame_cnt(frame_cnt'length-1)='0' then -- frame count should go from 0 to 31 and then a new cmd should arrive.  if we flip over to 32, we'll stop counting and that's an error condition.
-        frame_cnt                             <= frame_cnt + 1;  
-      else
-        o_frame_error                         <= '1';
-      end if;
+    if init_sync='1' then
+      --regardless of input data, we increment if we've achieved initial synchronization
+      frame_cnt_addr                            <= frame_cnt_addr+1;
+    end if;
+
+    cb_write_enable                             <= avst_data_en;
+    cb_write_data                               <= avst_data;
+    -- frame_cnt_addr IS the cb_write_address
+    frame_cnt_addr_d1                           <= frame_cnt_addr;
+    j204c_link_ready_d1                         <= j204c_link_ready;
+    accumulated_link_valid                      <= cb_write_enable and j204c_link_ready_d1 and accumulated_link_valid;
+    accumulated_channel_change                  <= channel_change_in_progress or accumulated_channel_change;
+    meta_fifo_write_enable                      <= '0';
+    if frame_cnt_addr(g_output_packet_size-1 downto 0)=0 and frame_cnt_addr/=frame_cnt_addr_d1 and init_sync='1' then
+      -- we just rolled over tell the reader to generate a packet by writing to the meta_fifo
+      meta_fifo_write_data                      <= pps_sync_flag & accumulated_link_valid & accumulated_channel_change & std_logic_vector(channel_for_packet) & stream_number_for_packet;
+      meta_fifo_write_enable                    <= '1';
+      pps_sync_flag                             <= '0';
+      accumulated_link_valid                    <= j204c_link_ready_d1 and avst_data_en;
+      accumulated_channel_change                <= channel_change_in_progress;
       
     end if;
-    if i_j204_rx_rst ='1' then
-      frame_cnt                               <= to_unsigned(0,frame_cnt'length);
-      o_frame_error                           <= '0';
-      wide_tlast                              <= '0';
-      wide_data_valid                         <= '0';
-      pps_pending                             <= '0';
-      avst_data_en                            <= '0';
+    channel_change_in_progress_d1               <= channel_change_in_progress;
+    if channel_change_in_progress='0' and channel_change_in_progress_d1='1' then
+      channel_for_packet                        <= i_fpga_channel_num;
+      stream_number_for_packet                  <= i_stream_number_reg;
+    end if;
+
+    if avst_data_en='1' then
+
+      if init_sync='1' then     
+        if cmd_valid='1' and j204c_link_ready='1' then
+          -- force set the frame cnt_addr if this is the top of a multi-block.
+          frame_cnt_addr(4 downto 0)          <= "00000";
+          if frame_cnt_addr(4 downto 0)<8 then
+            -- don't increment the top bits in this case we're syncing BACK to the closest multi-frame boundary
+            frame_cnt_addr(4 downto 0)          <= "00000";
+          elsif frame_cnt_addr(4 downto 0)>=24 then
+            frame_cnt_addr(4 downto 0)          <= "00000";
+            frame_cnt_addr(frame_cnt_addr'length-1 downto 5) <= frame_cnt_addr(frame_cnt_addr'length-1 downto 5) + 1;
+          else
+            o_channel_to_channel_frame_error    <= not channel_change_in_progress;
+          end if;
+        end if;
+      else
+        -- when we're syncing, we stop all processing of data including meta fifo writes
+        -- this will mean data will stop being packetized on the read side as well.
+        -- 1pps syncs are therefore disruptive to telescope operations.
+        frame_cnt_addr                        <= (others => '0');
+        if pps_pending='1' and cmd_valid='1' and j204c_link_ready='1' then
+          init_sync                           <= '1'; -- we achieve sync when pps arrives and a cmd_valid arrives!
+        end if;
+        pps_sync_flag                         <= '1'; -- a flag that will go in the next meta fifo write to indicate that the read side should "set the clock"
+      end if;
+    end if;
+                                             
+    if i_j204_rx_rst='1' then
       valid_data_arrived                      := '0';
+      init_sync                               <= '0';
+      frame_cnt_addr                          <= (others => '0');
+      cmd_valid                               <= '0';
+      j204c_link_ready                        <= '0';
     end if;
   end if;
-end process expand_input_data_proc;
+end process frame_sync_cbuffer_write_proc;
 
-d_to_buffer.tdata                             <= wide_data;
-d_to_buffer.tkeep                             <= (others => '1');
-d_to_buffer.tstrb                             <= (others => '1');
-d_to_buffer.tdest                             <= "0";
-d_to_buffer.tid                               <= "0";
-d_to_buffer.tuser                             <= "0";
-d_to_buffer.tvalid                            <= wide_data_valid;
-d_to_buffer.tlast                             <= wide_tlast;
+cb_buffer_ram : entity siriushdl.dual_port_memory_1_0
+  generic map(
+    g_data_width               => cb_write_data'length,
+    g_size                     => 512,
+    g_reg_inputs_clka          => true,
+    g_reg_outputs_clka         => true,
+    g_reg_inputs_clkb          => true,
+    g_reg_outputs_clkb         => true,
+    g_with_byte_enable         => false,
+    g_addr_conflict_resolution => "read_first",
+    g_init_file                => "none",
+    g_dual_clock               => true,
+    g_fail_if_file_not_found   => false
+  )
+  port map(
+    i_clkA                   => i_j204_rx_clk,
+    i_resetA                 => i_j204_rx_rst,
+    i_byte_write_enable_clkA => (others => '1'),
+    i_write_enable_clkA      => cb_write_enable,
+    i_address_clkA           => frame_cnt_addr,
+    i_wr_data_clkA           => cb_write_data,
+    o_rd_data_clkA           => open,
+    i_clkB                   => i_output_clk,
+    i_resetB                 => i_out_reset,
+    i_byte_write_enable_clkB => (others => '0'),
+    i_write_enable_clkB      => '0',
+    i_address_clkB           => cb_read_address,
+    i_wr_data_clkB           => (others => '0'),
+    o_rd_data_clkB           => cb_read_data
+  );
+
+meta_fifo_cc_inst : entity siriushdl.fifo_async_1_0
+  generic map(
+    g_data_width             => meta_fifo_write_data'length,
+    g_pipe_width             => 1,
+    g_size                   => 32,
+    g_show_ahead             => false,
+    g_almost_empty_threshold => 2,
+    g_almost_full_threshold  => 2
+  )
+  port map(
+    i_wrclk               => i_j204_rx_clk,
+    i_wrreset             => i_j204_rx_rst,
+    i_wr_data             => meta_fifo_write_data,
+    i_wren                => meta_fifo_write_enable,
+    o_full_wrclk          => open,
+    o_almost_full_wrclk   => open,
+    o_count_wrclk         => open,
+    o_fifo_overflow_wrclk => o_meta_fifo_ovf,
+    i_rdclk               => i_output_clk,
+    i_rdreset             => i_out_reset,
+    i_rden                => meta_fifo_rden,
+    i_rd_pipe             => "0",
+    o_rd_data             => meta_fifo_rd_data,
+    o_rddata_valid        => meta_fifo_rd_valid,
+    o_rd_pipe             => open,
+    o_empty_rdclk         => meta_fifo_empty,
+    o_almost_empty_rdclk  => open,
+    o_count_rdclk         => open,
+    o_fifo_underflow      => open
+  );
+--meta_fifo_write_data                      <= pps_sync_flag & accumulated_link_valid & accumulated_channel_change & std_logic_vector(channel_for_packet) & stream_number_for_packet;
+-- Now that the data is in the metafifo (header information) and in the CB ram, we should be able to read it out.
+-- Packets are marked with the following header on the output
+-- The size of the header is deliberately choosen to be a multiple of g_input_samples_wide that divides by g_output_samples_wide
+-- with default generics, that means the header is 80 samples wide or two words wide on the input,
+-- Since the output is a smaller bitwidth, the header becomes 5 words wide after the size change with default generics.
+-- This internal header is partially based on the VITA49 header, which should make downstream processing easier
+-- W0 =>
+-- 137     - channel change_flag '0' when channel is changing '1' when channel is stable inpacket.
+-- 136     - jesd_link_valid  ('1' when jesd link is valid for all cells in packet)
+-- 135:128 - FPGA channel number of starting cell in packet
+-- 127:64  - Sample Count of starting cell
+-- 63:32   - SW Provided Epoch Second
+-- 31:00   - StreamNumber of the first data sample in packet (could be changing mid packet bit channel_change_n is '0')
+-- W1 =>
+-- <empty>
+-- This state machine generates the packets
+
+packet_sm_proc : process (i_output_clk)
+
+begin
+  if rising_edge(i_output_clk) then
+    epoch_second_reg              <= i_epoch_second_reg;
+    starting_sample_cnt_reg       <= i_starting_sample_cnt_reg;
+    axis_to_prebuf.tvalid         <= '0';
+    axis_to_prebuf.tstart         <= '0';
+    axis_to_prebuf.tlast          <= '0';
+    axis_to_prebuf.tdest          <= (others => '0');
+    axis_to_prebuf.tid            <= (others => '0');
+    axis_to_prebuf.tuser          <= (others => '0');
+    axis_to_prebuf.tkeep          <= (others => '1');
+    axis_to_prebuf.tstrb          <= (others => '1');
+    case packet_sm is
+      when idle =>
+        if meta_fifo_empty='0' and axis_to_prebuf_tready.tready='1' then -- packet is available!
+          meta_fifo_rden          <= '1';
+          packet_sm               <= wait_for_meta;
+        end if;
+      when wait_for_meta =>
+        if meta_fifo_rd_valid='1' then
+          if meta_fifo_rd_data(meta_fifo_rd_data'length-1)='1' then -- if pps_Sync_flag='1'!
+            sample_counter        <= starting_sample_cnt_reg;
+            epoch_second_latched  <= epoch_second_reg;
+            cb_read_address       <= (others => '0');
+          end if;
+          packet_sm               <= read_data0;
+        end if;
+      when read_data0 =>
+        -- send the meta data for this packet
+        sample_counter                        <= sample_counter + 1;
+        cb_read_address                       <= cb_read_address + 1;
+        axis_to_prebuf.tdata                  <= (others => '0');
+        axis_to_prebuf.tdata(137 downto 00)   <= meta_fifo_rd_data(41) & not(meta_fifo_rd_data(40)) & meta_fifo_rd_data(39 downto 32) & std_logic_vector(sample_counter) & std_logic_vector(epoch_second_latched) & meta_fifo_rd_data(31 downto 0);
+        axis_to_prebuf.tvalid                 <= '1';
+        axis_to_prebuf.tstart                 <= '1';
+        packet_sm                             <= read_data1;
+      when read_data1 =>
+        cb_read_address                       <= cb_read_address + 1;
+        sample_counter                        <= sample_counter + 1;
+        axis_to_prebuf.tdata                  <= (others => '0'); -- second header word is zero.
+        axis_to_prebuf.tvalid                 <= '1';
+        packet_sm                             <= read_data2;
+      when read_data2 =>
+        -- no data is valid yet, so we skip this cycle
+        packet_sm                             <= read_dataN;
+        cb_read_address                       <= cb_read_address + 1;
+        sample_counter                        <= sample_counter + 1;
+      when read_dataN =>
+        -- by here The read data should be valid even if we changed the address in wait_for_meta
+        axis_to_prebuf.tdata                  <= cb_read_data;
+        axis_to_prebuf.tvalid                 <= '1';
+        cb_read_address                       <= cb_read_address + 1;
+        sample_counter                        <= sample_counter + 1;
+        if cb_read_address(g_output_packet_size-1 downto 0) = to_unsigned((2**g_output_packet_size)-1,g_output_packet_size) then
+          packet_sm                           <= finish_packet0;
+        end if;
+      when finish_packet0 =>
+        axis_to_prebuf.tdata                  <= cb_read_data;
+        axis_to_prebuf.tvalid                 <= '1';
+        packet_sm                             <= finish_packet1;
+      when finish_packet1 =>
+        axis_to_prebuf.tdata                  <= cb_read_data;
+        axis_to_prebuf.tvalid                 <= '1';
+        packet_sm                             <= finish_packet2;            
+      when finish_packet2 =>
+        axis_to_prebuf.tdata                  <= cb_read_data;
+        axis_to_prebuf.tvalid                 <= '1';
+        packet_sm                             <= idle; 
+    end case;
+    if i_out_reset='1' then
+      packet_sm                               <= idle;                  
+    end if;
+  end if;
+end process packet_sm_proc;
 
 pre_buffer : entity siriushdl.axis_buffer_1_0
   generic map(
-    g_data_buffsize           => 32,
+    g_data_buffsize           => 2**(1+g_output_packet_size),
     g_meta_buffsize           => 16,
     g_data_almost_full_thresh => 16,
     g_meta_almost_full_thresh => 8,
     g_axi_mode_input          => false,
-    g_tstart_exists           => false,
+    g_tstart_exists           => true,
     g_packet_mode             => false,
-    g_max_packet_size         => 64,
+    g_max_packet_size         => 2**g_output_packet_size,
     g_use_meta_fifo           => false,
     g_use_tid                 => false,
     g_use_tuser               => false,
     g_use_tdest               => false,
-    g_async_fifo              => true
+    g_async_fifo              => false
   )
   port map(
     i_axis_wclk               => i_j204_rx_clk,
     i_axis_wreset             => i_j204_rx_rst,
-    i_w00_axis                => d_to_buffer,
-    o_w00_axis                => open, -- we don't support waits at all
+    i_w00_axis                => axis_to_prebuf,
+    o_w00_axis                => axis_to_prebuf_tready, 
     o_meta_fifo_ovf           => open, -- we don't use Meta Fifos
     o_data_fifo_ovf           => o_predata_fifo_ovf,
     i_axis_cclk               => i_output_clk,
@@ -368,8 +612,8 @@ pre_buffer : entity siriushdl.axis_buffer_1_0
 
 width_adapt : entity siriushdl.axis_width_adapter_1_0
   generic map(
-    g_input_width_tdata       => g_input_samples_wide*(g_sample_width+2),
-    g_output_width_tdata      => g_output_samples_wide*(g_sample_width+2),
+    g_input_width_tdata       => g_input_samples_wide*(g_sample_width),
+    g_output_width_tdata      => g_output_samples_wide*(g_sample_width),
     g_input_uses_tkeep        => false,
     g_use_tid                 => false,
     g_use_tuser               => false,
@@ -380,184 +624,12 @@ width_adapt : entity siriushdl.axis_width_adapter_1_0
     i_reset                   => i_out_reset,
     i_worker_axis             => axis_to_width_adapt,
     o_worker_axis             => axis_to_width_adapt_tready,
-    o_controller_axis         => resize_out,
-    i_controller_axis         => resize_tuser_tready,
+    o_controller_axis         => o_jesd_axis,
+    i_controller_axis         => i_jesd_axis,
     o_width_adapt_error       => o_width_adapt_error,
     o_out_fifo_ovf            => o_width_out_fifo_ovf,
     o_data_fifo_uf            => o_width_data_fifo_uf,
     o_data_fifo_ovf           => o_width_data_fifo_ovf
   );
 
-create_tuser_proc : process (resize_out)
-begin
-  for sidx in 0 to g_output_samples_wide-1 loop
-    resize_tuser.tdata(sidx*g_sample_width+(g_sample_width-1) downto g_sample_width*sidx) <=  resize_out.tdata(sidx*(g_sample_width+2)+(g_sample_width-1) downto (g_sample_width+2)*sidx);
-    -- capture 1pps 
-    resize_tuser.tuser(sidx) <= resize_out.tdata(sidx*(g_sample_width+2)+(g_sample_width+1));
-    -- capture link_valid flag
-    resize_tuser.tuser(sidx+g_output_samples_wide) <= resize_out.tdata((g_sample_width+2)*sidx+(g_sample_width));
-  end loop;
-  resize_tuser.tdest      <= "0";
-  resize_tuser.tid        <= "0";
-  resize_tuser.tkeep      <= (others => '1');
-  resize_tuser.tstrb      <= (others => '1');
-  resize_tuser.tstart     <= 'X';
-  resize_tuser.tvalid     <= resize_out.tvalid;
-  resize_tuser.tlast      <= resize_out.tlast;
-end process create_tuser_proc;
-resize_tuser_tready.tready <= '1' when currently_running='0' else data_to_output_tready.tready; -- always set to '1' when not running.
-
-
-
-rotate_1pps_and_packetize_proc : process (i_output_clk)
-
-
-begin
-  -- For the next stage of logic, we want to ensure that 1pps is in a particular cell of the packetized data
-  -- This will involve a mux that uses the incoming 1pps flag
-  -- and shifts the data to place the 1pps in the highest order bits.
-  -- This will have the effect of adding a variable delay, to limit the "badness" of that
-  -- we'll only do it during "force" sync, as that's the only time we care about where 1pps is.
-  if rising_edge(i_output_clk) then
-    if i_force_sync='1' then
-      sync_pending                <= '1';
-    end if;
-    sample_at_sync                <= i_sample_at_sync;
-    if currently_running='1' then
-      data_to_output.tvalid       <= resize_tuser.tvalid;
-      if resize_tuser.tvalid='1' and resize_tuser_tready.tready='1' then
-        next_samplenum            <= next_samplenum + g_output_samples_wide;
-        sample_count              <= sample_count + 1;
-        data_to_output.tstart     <= '0';
-        data_to_output.tlast      <= '0';
-        if sample_count=0 then
-          data_to_output.tstart   <= '1';
-          data_to_output.tuser(next_samplenum'length-1 downto 0) <= std_logic_vector(next_samplenum);
-        elsif first_packet='1' then
-          if sample_count=latched_frame_len_initm1 then
-            data_to_output.tlast  <= '1';
-            sample_count          <= to_unsigned(0,sample_count'length);
-            first_packet          <= '0';
-          else
-            sample_count          <= sample_count + 1;
-          end if;
-        else
-          if sample_count=latched_frame_len_m1 then
-            data_to_output.tlast  <= '1';
-            sample_count          <= to_unsigned(0,sample_count'length);
-            if sync_pending='1' then -- time to stop!
-              currently_running   <= '0';
-            end if;
-          else
-            sample_count          <= sample_count + 1;
-          end if;          
-        end if;
-
-        if shift_data='1' then
-          data_to_output.tdata  <= resize_tuser.tdata(resize_tuser.tdata'length/2 -1 downto 0) & stored_data;
-          stored_data           <= data_to_output.tdata(data_to_output.tdata'length-1 downto data_to_output.tdata'length/2);
-
-          data_to_output.tvalid <= '1'; -- this data is good to output!
-          --data_to_output.tlast  <= '0';
-          --data_to_output.tuser(g_sample_cnt_width-1 downto 0) <= std_logic_vector(to_unsigned(0,g_sample_cnt_width)); -- Set 48-bit sample count to 0.
-          data_to_output.tuser(g_sample_cnt_width) <= data_to_output.tuser(g_sample_cnt_width) and and(resize_tuser.tuser(g_output_samples_wide+(g_output_samples_wide-1) downto g_output_samples_wide)); -- capture link valid
-        else
-          data_to_output.tdata  <= resize_tuser.tdata;
-          data_to_output.tvalid <= '1'; -- this data is good to output!
-          --data_to_output.tlast  <= '0';
-          --data_to_output.tuser(g_sample_cnt_width-1 downto 0) <= std_logic_vector(to_unsigned(0,g_sample_cnt_width)); -- Set 48-bit sample count to 0.
-          data_to_output.tuser(g_sample_cnt_width) <= data_to_output.tuser(g_sample_cnt_width) and and(resize_tuser.tuser(g_output_samples_wide+(g_output_samples_wide-1) downto g_output_samples_wide)); -- capture link valid
-        end if;                     
-      end if;
-    else
-      --when we aren't running if sync is pending, we should look for a 1pps in the data coming in.
-      -- because we limit to 2.5 that will occur in either cell 0 (the highest word) or in cell 8 (the middle word)  [assuming a 16 word output scheme]
-      if sync_pending='1' and resize_tuser.tvalid='1' and resize_tuser_tready.tready='1' then
-        first_packet            <= '1';
-        latched_frame_len_initm1<= unsigned(i_frame_length_init) - 1;
-        latched_frame_len_m1    <= unsigned(i_frame_length) - 1;
-        if resize_tuser.tuser(0) = '1' then -- sync in the proper position!
-          shift_data            <= '0';
-          currently_running     <= '1';
-          data_to_output.tdata  <=  resize_tuser.tdata;
-          data_to_output.tstart <= '1';
-          data_to_output.tvalid <= '1'; -- this data is good to output!
-          data_to_output.tlast  <= '0';
-          data_to_output.tuser(g_sample_cnt_width-1 downto 0) <= std_logic_vector(sample_at_sync); -- Set 48-bit sample count to 0.
-          next_samplenum        <= sample_at_sync + to_unsigned(g_output_samples_wide, next_samplenum'length);
-          data_to_output.tid    <= std_logic_vector(to_unsigned(g_channel_num,data_to_output.tid'length));
-          data_to_output.tdest  <= "0";
-          data_to_output.tuser(g_sample_cnt_width) <= or (resize_tuser.tuser(g_output_samples_wide+(g_output_samples_wide-1) downto g_output_samples_wide)); -- or
-          sample_count          <= to_unsigned(1,sample_count'length);
-          sync_pending          <= '0'; -- we've started, sync is no longer pending
-
-        elsif resize_tuser.tuser((g_output_samples_wide/2))='1' then
-          shift_data            <= '1';
-          -- shift the data over.
-          stored_data           <= data_to_output.tdata(data_to_output.tdata'length-1 downto data_to_output.tdata'length/2);
-          currently_running     <= '1';
-          data_to_output.tstart <= '1';
-          data_to_output.tvalid <= '0'; -- this data is not good to output yet!
-          data_to_output.tlast  <= '0';
-          data_to_output.tuser(g_sample_cnt_width-1 downto 0) <= std_logic_vector(sample_at_sync); -- Set 48-bit sample count to 0.
-          data_to_output.tid    <= std_logic_vector(to_unsigned(g_channel_num,data_to_output.tid'length));
-          data_to_output.tdest  <= "0";
-          data_to_output.tuser(g_sample_cnt_width) <= and (resize_tuser.tuser(g_output_samples_wide+(g_output_samples_wide-1) downto g_output_samples_wide)); -- or
-          sample_count          <= to_unsigned(0,sample_count'length);
-          next_samplenum        <= sample_at_sync;
-          sync_pending          <= '0'; -- we've started, sync is no longer pending
-        end if;
-      end if;
-
-    end if;
-    
-
-    if i_out_reset='1' then
-      sync_pending        <= '0';
-      currently_running   <= '0';
-      data_to_output.tvalid <= '0';
-      data_to_output.tstrb <= (others => '1');
-      data_to_output.tkeep <= (others => '1');
-      first_packet        <= '0';
-    end if;
-
-  end if;
-end process rotate_1pps_and_packetize_proc;
-
-
-output_buffer : entity siriushdl.axis_buffer_1_0
-  generic map(
-    g_data_buffsize           => g_out_buff_size,
-    g_meta_buffsize           => 16,
-    g_data_almost_full_thresh => 16,
-    g_meta_almost_full_thresh => 8,
-    g_axi_mode_input          => false,
-    g_tstart_exists           => true,
-    g_packet_mode             => true,
-    g_max_packet_size         => g_max_packet_size,
-    g_use_meta_fifo           => true,
-    g_use_tid                 => true,
-    g_use_tuser               => true,
-    g_use_tdest               => false,
-    g_async_fifo              => false
-  )
-  port map(
-    i_axis_wclk               => i_output_clk,
-    i_axis_wreset             => i_out_reset,
-    i_w00_axis                => data_to_output,
-    o_w00_axis                => data_to_output_tready, 
-    o_meta_fifo_ovf           => o_outmeta_fifo_ov, 
-    o_data_fifo_ovf           => o_outdata_fifo_ovf,
-    i_axis_cclk               => i_output_clk,
-    i_axis_creset             => i_out_reset,
-    o_c00_axis                => o_jesd_axis,
-    i_c00_axis                => i_jesd_axis,
-    o_out_fifo_ovf            => o_outdataout_fifo_ovf,
-    o_data_fifo_uf            => o_outdata_fifo_uf,
-    o_meta_fifo_uf            => o_outmeta_fifo_uf,
-    i_read_packet             => '1'
-  );
-
-
-
-end architecture jesd_input_processor_1_0_arch;
+end architecture jesd_input_processor_2_0_arch;
