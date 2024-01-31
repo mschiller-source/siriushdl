@@ -16,13 +16,13 @@
 
 |0x08
 |REG
-|pps_error
-|pps_error
+|stream_number
+|stream_number
 
 |0x0c
 |REG
-|Frame_1pps_Error
-|Frame_1pps_Error
+|epoch_sec
+|epoch_sec
 
 |0x10
 |REG
@@ -31,15 +31,30 @@
 
 |0x18
 |REG
-|Frame_Length
-|Frame_Length
+|startchannel_reg
+|startchannel_reg
 
 |0x1c
 |REG
-|ForceSync
-|ForceSync
+|pps_error
+|pps_error
 
 |0x20
+|REG
+|frame_error_cnt
+|frame_error_cnt
+
+|0x24
+|REG
+|multi_frames_counter
+|multi_frames_counter
+
+|0x28
+|REG
+|j204_Errors
+|j204_Errors
+
+|0x2c
 |REG
 |axi_buffer_errors
 |axi_buffer_errors
@@ -158,14 +173,14 @@ Amount to delay a 1pps to align properly with frame structure
 
 8+s| second_delay_time[7:0]
 |===
-=== pps_error
+=== stream_number
 [horizontal]
-HDL name:: pps_error
+HDL name:: stream_number
 address:: 0x8
 block offset:: 0x8
-access mode:: ro
+access mode:: rw
 
-Captured typically 1pps to indicate the error on the 1pps signal
+The VITA49 Stream Number for this channel
 
 [cols="8*^"]
 |===
@@ -179,7 +194,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 | 25
 | 24
 
-8+s| pps_error[31:24]
+8+s| stream_number[31:24]
 
 | 23
 | 22
@@ -190,7 +205,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 | 17
 | 16
 
-8+s| pps_error[23:16]
+8+s| stream_number[23:16]
 
 | 15
 | 14
@@ -201,7 +216,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 | 9
 | 8
 
-8+s| pps_error[15:8]
+8+s| stream_number[15:8]
 
 | 7
 | 6
@@ -212,16 +227,16 @@ Captured typically 1pps to indicate the error on the 1pps signal
 | 1
 | 0
 
-8+s| pps_error[7:0]
+8+s| stream_number[7:0]
 |===
-=== Frame_1pps_Error
+=== epoch_sec
 [horizontal]
-HDL name:: Frame_1pps_Error
+HDL name:: epoch_sec
 address:: 0xc
 block offset:: 0xc
 access mode:: rw
 
-Captured typically 1pps to indicate the error on the 1pps signal
+The VITA49 Second reference set to +1 from the current time, and then use start channel Reg to "Set the time".
 
 [cols="8*^"]
 |===
@@ -235,14 +250,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 | 25
 | 24
 
-| -
-| -
-| -
-| -
-| -
-| -
-| -
-| -
+8+s| epoch_sec[31:24]
 
 | 23
 | 22
@@ -253,14 +261,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 | 17
 | 16
 
-| -
-| -
-| -
-| -
-| -
-s| PreData_Fifo_Overflow
-s| jesd_frame_error
-s| PPS_Error_Flag
+8+s| epoch_sec[23:16]
 
 | 15
 | 14
@@ -271,14 +272,7 @@ s| PPS_Error_Flag
 | 9
 | 8
 
-| -
-| -
-| -
-| -
-| -
-| -
-| -
-| -
+8+s| epoch_sec[15:8]
 
 | 7
 | 6
@@ -289,18 +283,8 @@ s| PPS_Error_Flag
 | 1
 | 0
 
-8+s| pps_arrival_frame[7:0]
+8+s| epoch_sec[7:0]
 |===
-
-pps_arrival_frame::
-Tuning indicator for pps delay, should always be between 6-10 in normal operation
-PPS_Error_Flag::
-Indicates an Error has occured on 1pps
-jesd_frame_error::
-Indicates a JESD Framining error has occurred
-PreData_Fifo_Overflow::
-Indicates the JESD Pre AXI FIFO Overflow has occurred
-
 === sync_sample_count
 [horizontal]
 HDL name:: sync_sample_count
@@ -308,7 +292,7 @@ address:: 0x10
 block offset:: 0x10
 access mode:: rw
 
-Initial Sample Count value when a channel synchronizes
+Initial Sample Count value on initial synchronization.
 
 [cols="8*^"]
 |===
@@ -401,14 +385,14 @@ Initial Sample Count value when a channel synchronizes
 
 8+s| sync_sample_count[7:0]
 |===
-=== Frame_Length
+=== startchannel_reg
 [horizontal]
-HDL name:: Frame_Length
+HDL name:: startchannel_reg
 address:: 0x18
 block offset:: 0x18
 access mode:: rw
 
-Packet Frame Length
+Fields necessary to start or end a channel and control sync
 
 [cols="8*^"]
 |===
@@ -422,7 +406,14 @@ Packet Frame Length
 | 25
 | 24
 
-8+s| Frame_Length[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -433,7 +424,14 @@ Packet Frame Length
 | 17
 | 16
 
-8+s| Frame_Length[7:0]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -444,7 +442,14 @@ Packet Frame Length
 | 9
 | 8
 
-8+s| Initial_frame_length[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+s| pps_sync_req
+s| channel_changing_flag
 
 | 7
 | 6
@@ -455,22 +460,24 @@ Packet Frame Length
 | 1
 | 0
 
-8+s| Initial_frame_length[7:0]
+8+s| fpga_channel_num[7:0]
 |===
 
-Initial_frame_length::
-Initial Frame Length of packet for first packet after sync.
-Frame_Length::
-Frame (packet) lengths after initial packet
+fpga_channel_num::
+Channel Number to use internally on DBE
+channel_changing_flag::
+set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
+pps_sync_req::
+Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
 
-=== ForceSync
+=== pps_error
 [horizontal]
-HDL name:: ForceSync
+HDL name:: pps_error
 address:: 0x1c
 block offset:: 0x1c
-access mode:: wo
+access mode:: ro
 
-Write this register to force a sync, must be written at the bottom of a second, eg 11:31:59.5 (1/2 second from 11:32am)
+Captured typically 1pps to indicate the error on the 1pps signal
 
 [cols="8*^"]
 |===
@@ -484,7 +491,7 @@ Write this register to force a sync, must be written at the bottom of a second, 
 | 25
 | 24
 
-8+s| ForceSync[31:24]
+8+s| pps_error[31:24]
 
 | 23
 | 22
@@ -495,7 +502,7 @@ Write this register to force a sync, must be written at the bottom of a second, 
 | 17
 | 16
 
-8+s| ForceSync[23:16]
+8+s| pps_error[23:16]
 
 | 15
 | 14
@@ -506,7 +513,7 @@ Write this register to force a sync, must be written at the bottom of a second, 
 | 9
 | 8
 
-8+s| ForceSync[15:8]
+8+s| pps_error[15:8]
 
 | 7
 | 6
@@ -517,13 +524,214 @@ Write this register to force a sync, must be written at the bottom of a second, 
 | 1
 | 0
 
-8+s| ForceSync[7:0]
+8+s| pps_error[7:0]
 |===
+=== frame_error_cnt
+[horizontal]
+HDL name:: frame_error_cnt
+address:: 0x20
+block offset:: 0x20
+access mode:: ro
+
+Indicates the number of Frame Errors that have occured
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| frame_error_cnt[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| frame_error_cnt[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| frame_error_cnt[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| frame_error_cnt[7:0]
+|===
+=== multi_frames_counter
+[horizontal]
+HDL name:: multi_frames_counter
+address:: 0x24
+block offset:: 0x24
+access mode:: ro
+
+Indicates the number of multiframes processed
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| multi_frames_counter[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| multi_frames_counter[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| multi_frames_counter[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| multi_frames_counter[7:0]
+|===
+=== j204_Errors
+[horizontal]
+HDL name:: j204_Errors
+address:: 0x28
+block offset:: 0x28
+access mode:: rw
+
+Error Flags and status monitors
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+s| meta_fifo_ovf
+s| channe_to_channel_frame_error
+s| frame_to_long_error
+s| pps_error_flag
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| pps_arrival_frame[7:0]
+|===
+
+pps_arrival_frame::
+Tuning indicator for pps delay, should always be between 6-10 in normal operation
+pps_error_flag::
+Indicates an Error has occured on 1pps
+frame_to_long_error::
+Indicates a JESD Framining error has occurred
+channe_to_channel_frame_error::
+Indicates the JESD Pre AXI FIFO Overflow has occurred
+meta_fifo_ovf::
+Indicates the Packet Meta fifo has overflown
+
 === axi_buffer_errors
 [horizontal]
 HDL name:: axi_buffer_errors
-address:: 0x20
-block offset:: 0x20
+address:: 0x2c
+block offset:: 0x2c
 access mode:: rw
 
 Captured typically 1pps to indicate the error on the 1pps signal
@@ -581,9 +789,9 @@ Captured typically 1pps to indicate the error on the 1pps signal
 | -
 | -
 | -
-s| out_data_meta_fifo_underflow
-s| out_data_final_fifo_overflow
-s| out_data_fifo_underflow
+| -
+| -
+| -
 
 | 7
 | 6
@@ -594,36 +802,28 @@ s| out_data_fifo_underflow
 | 1
 | 0
 
-s| out_data_fifo_overflow
-s| out_meta_fifo_overflow
+| -
 s| width_adapt_datafifo_overflow
 s| width_adapt_datafifo_underflow
-s| width_adapt_outfifo_overflow
-s| predata_fifo_underflow
-s| preout_fifo_overflow
+s| width_out_fifo_ovf
 s| width_adapt_error
+s| predata_fifo_uf
+s| predata_fifo_ovf
+s| preout_fifo_ovf
 |===
 
-width_adapt_error::
+preout_fifo_ovf::
 Indicates a width adaption error
-preout_fifo_overflow::
+predata_fifo_ovf::
 Indicates a preout fifo overflow
-predata_fifo_underflow::
+predata_fifo_uf::
 Indicates a pre-data fifo underflow
-width_adapt_outfifo_overflow::
+width_adapt_error::
 Width adapter output fifo overflow
-width_adapt_datafifo_underflow::
+width_out_fifo_ovf::
 Width adapter data fifo underflow
-width_adapt_datafifo_overflow::
+width_adapt_datafifo_underflow::
 Width adapter data fifo overflow
-out_meta_fifo_overflow::
+width_adapt_datafifo_overflow::
 AXIS output meta fifo overflow
-out_data_fifo_overflow::
-AXIS output data fifo overflow
-out_data_fifo_underflow::
-AXIS output data fifo underflow
-out_data_final_fifo_overflow::
-AXIS output final data fifo overflow
-out_data_meta_fifo_underflow::
-AXIS output meta fifo underflow
 

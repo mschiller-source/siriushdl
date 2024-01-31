@@ -52,12 +52,15 @@ use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 
 
-entity jesd_input_processor_2_0 is
+entity jesd_input_processor_1_0 is
   generic (
+      g_transceiver_id                  : integer range 0 to 255;
       g_1pps_error_threshold            : integer range 1 to 12 := 4; -- if there is more than 4 cycles of error, assume the 1pps is broken and assert an error output;
       g_output_packet_size              : integer range 5 to 8:= 7; -- Packet sizes are always a 2^g_output_packet_size multiple of input_samples_wide 5= 32, 6=64, etc and can't exceed 1/2 the size of the buffer.
+      g_sample_cnt_width                : integer range 16 to 64 := 64;
       g_input_samples_wide              : integer := 40;
       g_sample_width                    : integer := 12;
+      g_out_buff_size                   : integer := 256; --needs to be at least 2x the packet size programmed in g_output_packet_size.
       g_output_samples_wide             : integer := 16
 
   );
@@ -82,25 +85,30 @@ entity jesd_input_processor_2_0 is
 			i_j204c_rx_cmd_valid              : in  std_logic;                                          -- valid
 			o_j204c_rx_cmd_ready              : out std_logic                       := 'X';             -- ready
 
+      -- Software Registers on j204 Clock
       i_length_of_second_reg            : in  unsigned(31 downto 0)           := x"0BEBC200";     -- The nominal clock rate is 200MHz @8GSPS, however if the external PLLs are changing the sample rate from the nominal sample then this might change.   This will also be lower if operating at 7GSPS
       i_second_delay_time_reg           : in  unsigned(31 downto 0)           := x"0BEBC1C0";     -- Typically 160ns (@8GSPS) less than a second.
-
-      o_pps_error_flag                  : out std_logic;
-      o_pps_error                       : out signed(31 downto 0);
-      o_frame_error_cnt                 : out unsigned(31 downto 0); -- sw register to monitor frame error
-      o_multiframes_processed_cnt       : out unsigned(31 downto 0); -- sw register to monitor multiframes processed
-      o_frame_to_long_error             : out std_logic;
-      o_channel_to_channel_frame_error  : out std_logic; -- we expect only a small change in framing between channels, if it's alot... Tell software we're probably broken.
-      o_pps_arrival_frame               : out unsigned(5 downto 0);
-      o_new_pps_arrival_frame           : out std_logic;
-      i_channel_change_in_progress_reg  : in std_logic; -- an actual software data bit, since software will set and clear this bit.
-      o_validated_pps                   : out std_logic;
-      i_pps_sync_request_reg            : in std_logic; -- triggered for on order 1 cycle by the write of a register, not by the actual data bits.
-
       i_fpga_channel_num                : in unsigned(7 downto 0);
       i_stream_number_reg               : in std_logic_vector(31 downto 0);
+      o_pps_arrival_frame               : out unsigned(5 downto 0);
+      o_new_pps_arrival_frame           : out std_logic;
+      i_pps_sync_request_reg            : in std_logic; -- triggered for on order 1 cycle by the write of a register, not by the actual data bits.
+      i_channel_change_in_progress_reg  : in std_logic; -- an actual software data bit, since software will set and clear this bit.
 
+      o_frame_error_cnt                 : out unsigned(31 downto 0); -- sw register to monitor frame error
+      o_multiframes_processed_cnt       : out unsigned(31 downto 0); -- sw register to monitor multiframes processed
+      o_pps_error                       : out signed(31 downto 0);
+
+      -- error flags
+      o_pps_error_flag                  : out std_logic;
+      o_frame_to_long_error             : out std_logic;
+      o_channel_to_channel_frame_error  : out std_logic; -- we expect only a small change in framing between channels, if it's alot... Tell software we're probably broken.
       o_meta_fifo_ovf                   : out std_logic;
+
+
+
+
+      o_validated_pps                   : out std_logic;
 
       -- No clock or unknown clock domain sig
       i_pps_no_clock                    : in std_logic;
@@ -110,7 +118,7 @@ entity jesd_input_processor_2_0 is
       i_out_reset                       : in std_logic;
 
       i_epoch_second_reg                : in unsigned(31 downto 0);
-      i_starting_sample_cnt_reg         : in unsigned(63 downto 0);
+      i_starting_sample_cnt_reg         : in unsigned(g_sample_cnt_width-1 downto 0);
       o_preout_fifo_ovf                 : out std_logic;
       o_predata_fifo_ovf                : out std_logic;
       o_predata_fifo_uf                 : out std_logic;
@@ -124,9 +132,9 @@ entity jesd_input_processor_2_0 is
       i_jesd_axis                       : in t_axi_s_w_to_c
 
   );
-end entity jesd_input_processor_2_0;
+end entity jesd_input_processor_1_0;
 
-architecture jesd_input_processor_2_0_arch of jesd_input_processor_2_0 is
+architecture jesd_input_processor_1_0_arch of jesd_input_processor_1_0 is
 signal pps_jesd_clk               : std_logic;
 constant c_1pps_ring_protection   : integer := 4;
 signal pps_jesd_clk_v             : unsigned(c_1pps_ring_protection-1 downto 0);
@@ -171,8 +179,8 @@ signal meta_fifo_rd_data          : std_logic_vector(42 downto 0);
 signal cb_read_data               : std_logic_vector((g_input_samples_wide*g_sample_width)-1 downto 0);
 signal cb_read_address            : unsigned(8 downto 0);
 
-signal sample_counter             : unsigned(63 downto 0);
-signal starting_sample_cnt_reg    : unsigned(63 downto 0);
+signal sample_counter             : unsigned(g_sample_cnt_width-1 downto 0);
+signal starting_sample_cnt_reg    : unsigned(g_sample_cnt_width-1 downto 0);
 signal epoch_second_latched       : unsigned(31 downto 0);
 signal epoch_second_reg           : unsigned(31 downto 0);
 type t_packet_sm is (idle,wait_for_meta,read_data0,read_data1,read_data2,read_dataN,finish_packet0,finish_packet1,finish_packet2);
@@ -489,8 +497,9 @@ meta_fifo_cc_inst : entity siriushdl.fifo_async_1_0
 -- Since the output is a smaller bitwidth, the header becomes 5 words wide after the size change with default generics.
 -- This internal header is partially based on the VITA49 header, which should make downstream processing easier
 -- W0 =>
--- 137     - channel change_flag '0' when channel is changing '1' when channel is stable inpacket.
--- 136     - jesd_link_valid  ('1' when jesd link is valid for all cells in packet)
+-- 145     - channel change_flag '0' when channel is changing '1' when channel is stable inpacket.
+-- 144     - jesd_link_valid  ('1' when jesd link is valid for all cells in packet)
+-- 143:136 - Transciver ID
 -- 135:128 - FPGA channel number of starting cell in packet
 -- 127:64  - Sample Count of starting cell
 -- 63:32   - SW Provided Epoch Second
@@ -530,16 +539,16 @@ begin
         end if;
       when read_data0 =>
         -- send the meta data for this packet
-        sample_counter                        <= sample_counter + 1;
+        sample_counter                        <= sample_counter + g_input_samples_wide;
         cb_read_address                       <= cb_read_address + 1;
         axis_to_prebuf.tdata                  <= (others => '0');
-        axis_to_prebuf.tdata(137 downto 00)   <= meta_fifo_rd_data(41) & not(meta_fifo_rd_data(40)) & meta_fifo_rd_data(39 downto 32) & std_logic_vector(sample_counter) & std_logic_vector(epoch_second_latched) & meta_fifo_rd_data(31 downto 0);
+        axis_to_prebuf.tdata(145 downto 00)   <= meta_fifo_rd_data(41) & not(meta_fifo_rd_data(40)) & std_logic_vector(to_unsigned(g_transceiver_id,8)) & meta_fifo_rd_data(39 downto 32) & std_logic_vector(resize(sample_counter,64)) & std_logic_vector(epoch_second_latched) & meta_fifo_rd_data(31 downto 0);
         axis_to_prebuf.tvalid                 <= '1';
         axis_to_prebuf.tstart                 <= '1';
         packet_sm                             <= read_data1;
       when read_data1 =>
         cb_read_address                       <= cb_read_address + 1;
-        sample_counter                        <= sample_counter + 1;
+        sample_counter                        <= sample_counter + g_input_samples_wide;
         axis_to_prebuf.tdata                  <= (others => '0'); -- second header word is zero.
         axis_to_prebuf.tvalid                 <= '1';
         packet_sm                             <= read_data2;
@@ -547,13 +556,13 @@ begin
         -- no data is valid yet, so we skip this cycle
         packet_sm                             <= read_dataN;
         cb_read_address                       <= cb_read_address + 1;
-        sample_counter                        <= sample_counter + 1;
+        sample_counter                        <= sample_counter + g_input_samples_wide;
       when read_dataN =>
         -- by here The read data should be valid even if we changed the address in wait_for_meta
         axis_to_prebuf.tdata                  <= cb_read_data;
         axis_to_prebuf.tvalid                 <= '1';
         cb_read_address                       <= cb_read_address + 1;
-        sample_counter                        <= sample_counter + 1;
+        sample_counter                        <= sample_counter + g_input_samples_wide;
         if cb_read_address(g_output_packet_size-1 downto 0) = to_unsigned((2**g_output_packet_size)-1,g_output_packet_size) then
           packet_sm                           <= finish_packet0;
         end if;
@@ -578,7 +587,7 @@ end process packet_sm_proc;
 
 pre_buffer : entity siriushdl.axis_buffer_1_0
   generic map(
-    g_data_buffsize           => 2**(1+g_output_packet_size),
+    g_data_buffsize           => g_out_buff_size,
     g_meta_buffsize           => 16,
     g_data_almost_full_thresh => 16,
     g_meta_almost_full_thresh => 8,
@@ -632,4 +641,4 @@ width_adapt : entity siriushdl.axis_width_adapter_1_0
     o_data_fifo_ovf           => o_width_data_fifo_ovf
   );
 
-end architecture jesd_input_processor_2_0_arch;
+end architecture jesd_input_processor_1_0_arch;

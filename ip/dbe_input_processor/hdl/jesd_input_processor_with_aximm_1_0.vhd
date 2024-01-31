@@ -24,11 +24,11 @@ use siriushdl.jesd_input_processor_with_aximm_cheby_1_0_consts_pkg.all;
 
 entity jesd_input_processor_with_aximm_1_0 is
   generic (
-      g_out_buff_size               : integer := 1024; -- should be >=2x the g_max_packet_size, but the units are g_output_Samples_wide, so this programs 16,384 samples of storage with default genertics.
-      g_max_packet_size             : integer range 1 to 32768 := 512;  -- max packet size in g_output_samples_wide units.. eg this is 8192 with defaults.
+      g_out_buff_size               : integer := 256; -- should be >=2x the g_output_packet_size
+      g_output_packet_size          : integer range 5 to 8:= 7;  -- Packet sizes are always a 2^g_output_packet_size multiple of input_samples_wide 5= 32, 6=64, etc and can't exceed 1/2 the size of the buffer.
+      g_sample_cnt_width            : integer range 16 to 64 := 64;
       g_1pps_error_threshold        : integer := 4; -- if there is more than 4 cycles of error, assume the 1pps is broken and assert an error output;
-      g_channel_num                 : integer := 0;
-      g_sample_cnt_width            : integer := 48;
+      g_transceiver_id              : integer := 0;
       g_input_samples_wide          : integer := 40;
       g_sample_width                : integer := 12;
       g_output_samples_wide         : integer := 16
@@ -88,38 +88,54 @@ signal second_delay_j204_clk          : std_logic_vector(31 downto 0);
 signal pps_error_aximm_clk            : std_logic_vector(31 downto 0);
 signal pps_error_j204_clk             : signed(31 downto 0);
 signal pps_error_cc_ready             : std_logic;
-signal pps_jesd_error_j204_clk        : std_logic_vector(2 downto 0);
-signal pps_jesd_error_aximm_clk       : std_logic_vector(2 downto 0);
+signal pps_jesd_error_j204_clk        : std_logic_vector(3 downto 0);
+signal pps_jesd_error_aximm_clk       : std_logic_vector(3 downto 0);
 
 signal frame_1pps_error_aximm         : std_logic_vector(31 downto 0);
 
 signal pps_arrival_frame_j204_clk     : unsigned(5 downto 0);
-signal pps_arrival_frame_cc_ready     : std_logic;
+signal new_pps_arrival_frame_j204_clk : std_logic;
 signal pps_arrival_frame_aximm_clk    : std_logic_vector(5 downto 0);
+
+signal stream_number_reg_j204_clk     : std_logic_vector(31 downto 0);
+signal stream_number_reg_aximm_clk    : std_logic_vector(31 downto 0);
+signal new_stream_number_reg_aximm_clk: std_logic;
+
 
 signal sync_sample_count_aximm        : std_logic_vector(63 downto 0);
 signal new_sync_sample_count_aximm    : std_logic_vector(1 downto 0);
 signal sync_sample_count_oclk         : std_logic_vector(g_sample_cnt_width-1 downto 0);
-signal force_sync_oclk                : std_logic;
-signal force_sync_aximm               : std_logic;
-signal frame_length_init_aximm        : std_logic_vector(15 downto 0);
-signal frame_length_aximm             : std_logic_vector(15 downto 0);
-signal frame_length_init_oclk         : std_logic_vector(15 downto 0);
-signal frame_length_oclk              : std_logic_vector(15 downto 0);
-signal new_frame_length_aximm         : std_logic;
-signal axi_buffer_error_oclk          : std_logic_vector(11 downto 0) := (others => '0');
+
+signal axi_buffer_error_oclk          : std_logic_vector(6 downto 0) := (others => '0');
 signal axi_buffer_error_aximm         : std_logic_vector(31 downto 0) := (others => '0');
+
+signal fpga_chan_num_j204_clk         : unsigned(8 downto 0);
+signal fpga_channel_num_aximm         : std_logic_vector(8 downto 0);
+signal start_channel_wr               : std_logic;
+
+signal frame_error_cnt_aximm_clk      : std_logic_vector(31 downto 0);
+signal frame_error_cnt_j204_clk       : unsigned(31 downto 0);
+signal frame_error_cc_ready           : std_logic;
+signal multi_frames_counter_aximm_clk : std_logic_vector(31 downto 0);
+signal multi_frames_counter_j204_clk  : unsigned(31 downto 0);
+signal multi_frames_cc_ready          : std_logic;
+signal pps_sync_request_reg_j204_clk  : std_logic;
+signal pps_sync_request_reg_aximm_clk : std_logic;
+signal raw_pps_sync_request_aximm_clk : std_logic;
+signal epoch_sec_reg_aximm_clk        : std_logic_vector(31 downto 0);
+signal epoch_sec_wr_aximm_clk         : std_logic;
+signal epoch_sec_reg_oclk             : std_logic_vector(31 downto 0);
 begin
 
 jesd_input_inst : entity work.jesd_input_processor_1_0
   generic map(
-    g_out_buff_size        => g_out_buff_size,
-    g_max_packet_size      => g_max_packet_size,
+    g_transceiver_id       => g_transceiver_id,
     g_1pps_error_threshold => g_1pps_error_threshold,
-    g_channel_num          => g_channel_num,
+    g_output_packet_size   => g_output_packet_size,
     g_sample_cnt_width     => g_sample_cnt_width,
     g_input_samples_wide   => g_input_samples_wide,
     g_sample_width         => g_sample_width,
+    g_out_buff_size        => g_out_buff_size, -- buffer size = g_out_buff_size * g_input_samples_wide;
     g_output_samples_wide  => g_output_samples_wide
   )
   port map(
@@ -134,32 +150,38 @@ jesd_input_inst : entity work.jesd_input_processor_1_0
     o_j204c_rx_cmd_ready    => o_j204c_rx_cmd_ready,
     i_length_of_second_reg  => unsigned(length_of_second_j204_clk),
     i_second_delay_time_reg => unsigned(second_delay_j204_clk),
-    o_pps_error_flag        => pps_jesd_error_j204_clk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_FRAME_1PPS_ERROR_PPS_ERROR_FLAG_OFFSET-c_JESD_INPUT_PROCESSOR_WITH_AXIMM_FRAME_1PPS_ERROR_PPS_ERROR_FLAG_OFFSET),
-    o_pps_error             => pps_error_j204_clk,
-    o_validated_pps         => o_validated_pps,
+    i_fpga_channel_num      => fpga_chan_num_j204_clk(7 downto 0),
+    i_stream_number_reg     => stream_number_reg_j204_clk,
     o_pps_arrival_frame     => pps_arrival_frame_j204_clk,
-    o_frame_error           => pps_jesd_error_j204_clk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_FRAME_1PPS_ERROR_JESD_FRAME_ERROR_OFFSET-c_JESD_INPUT_PROCESSOR_WITH_AXIMM_FRAME_1PPS_ERROR_PPS_ERROR_FLAG_OFFSET),
-    o_predata_fifo_ovf      => pps_jesd_error_j204_clk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_FRAME_1PPS_ERROR_PREDATA_FIFO_OVERFLOW_OFFSET-c_JESD_INPUT_PROCESSOR_WITH_AXIMM_FRAME_1PPS_ERROR_PPS_ERROR_FLAG_OFFSET),
+    o_new_pps_arrival_frame => new_pps_arrival_frame_j204_clk,
+    i_pps_sync_request_reg  => pps_sync_request_reg_j204_clk,
+    i_channel_change_in_progress_reg => fpga_chan_num_j204_clk(8),
+    o_frame_error_cnt       => frame_error_cnt_j204_clk,
+    o_multiframes_processed_cnt => multi_frames_counter_j204_clk,
+    o_pps_error             => pps_error_j204_clk,
+
+    o_pps_error_flag        => pps_jesd_error_j204_clk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET-c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET),
+   
+    o_frame_to_long_error   => pps_jesd_error_j204_clk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_FRAME_TO_LONG_ERROR_OFFSET-c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET),
+
+    o_channel_to_channel_frame_error => pps_jesd_error_j204_clk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_CHANNE_TO_CHANNEL_FRAME_ERROR_OFFSET-c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET),
+    o_meta_fifo_ovf         => pps_jesd_error_j204_clk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_META_FIFO_OVF_OFFSET-c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET),
+    o_validated_pps         => o_validated_pps,
     i_pps_no_clock          => i_pps_no_clock,
     i_output_clk            => i_output_clk,
     i_out_reset             => i_out_reset,
-    i_force_sync            => force_sync_oclk,
-    i_sample_at_sync        => unsigned(sync_sample_count_oclk),
-    i_frame_length_init     => unsigned(frame_length_init_oclk),
-    i_frame_length          => unsigned(frame_length_oclk),
-    o_width_adapt_error     => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_WIDTH_ADAPT_ERROR_OFFSET), 
-    o_preout_fifo_ovf       => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_PREOUT_FIFO_OVERFLOW_OFFSET),
-    o_predata_fifo_uf       => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_PREDATA_FIFO_UNDERFLOW_OFFSET),
-    o_width_out_fifo_ovf    => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_WIDTH_ADAPT_OUTFIFO_OVERFLOW_OFFSET),
+    i_epoch_second_reg      => unsigned(epoch_sec_reg_oclk),
+    i_starting_sample_cnt_reg => unsigned(sync_sample_count_oclk),
+    
+    o_preout_fifo_ovf       => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_PREOUT_FIFO_OVF_OFFSET), 
+    o_predata_fifo_ovf      => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_PREDATA_FIFO_OVF_OFFSET),
+    o_predata_fifo_uf       => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_PREDATA_FIFO_UF_OFFSET),
+    o_width_adapt_error     => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_WIDTH_ADAPT_ERROR_OFFSET),
+    o_width_out_fifo_ovf    => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_WIDTH_OUT_FIFO_OVF_OFFSET),
     o_width_data_fifo_uf    => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_WIDTH_ADAPT_DATAFIFO_UNDERFLOW_OFFSET),
     o_width_data_fifo_ovf   => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_WIDTH_ADAPT_DATAFIFO_OVERFLOW_OFFSET),
-    o_outmeta_fifo_ov       => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_OUT_META_FIFO_OVERFLOW_OFFSET),
-    o_outdata_fifo_ovf      => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_OUT_DATA_FIFO_OVERFLOW_OFFSET),
     o_jesd_axis             => o_jesd_axis,
-    i_jesd_axis             => i_jesd_axis,
-    o_outdata_fifo_uf       => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_OUT_DATA_FIFO_UNDERFLOW_OFFSET),
-    o_outdataout_fifo_ovf   => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_OUT_DATA_FINAL_FIFO_OVERFLOW_OFFSET),
-    o_outmeta_fifo_uf       => axi_buffer_error_oclk(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_OUT_DATA_META_FIFO_UNDERFLOW_OFFSET)
+    i_jesd_axis             => i_jesd_axis
   );
 pps_jesd_error_gen : for idx in 0 to pps_jesd_error_j204_clk'length-1 generate
   pps_jesd_error_flag_inst : entity work.cc_pulse_sync_1_0
@@ -184,8 +206,8 @@ pps_arrival_frame_cc : entity work.cc_bus_ack_sync_1_0
     i_clkA                    => i_j204_rx_clk,
     i_reset_clkA              => i_j204_rx_rst,
     i_data_clkA               => std_logic_vector(pps_arrival_frame_j204_clk),
-    i_data_valid_clkA         => pps_arrival_frame_cc_ready,
-    o_data_ready_clkA         => pps_arrival_frame_cc_ready,
+    i_data_valid_clkA         => new_pps_arrival_frame_j204_clk,
+    o_data_ready_clkA         => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => pps_arrival_frame_aximm_clk,
@@ -198,14 +220,46 @@ pps_error_cc_inst : entity work.cc_bus_ack_sync_1_0
     g_data_width              => pps_error_j204_clk'length
   )
   port map(
-    i_clkA                    => i_aximm_clk,
-    i_reset_clkA              => i_aximm_reset,
+    i_clkA                    => i_j204_rx_clk,
+    i_reset_clkA              => i_j204_rx_rst,
     i_data_clkA               => std_logic_vector(pps_error_j204_clk),
     i_data_valid_clkA         => pps_error_cc_ready,
     o_data_ready_clkA         => pps_error_cc_ready,
-    i_clkB                    => i_j204_rx_clk,
-    i_reset_clkB              => i_j204_rx_rst,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
     o_data                    => pps_error_aximm_clk,
+    o_data_valid              => open
+  );
+frame_errcnt_cc_inst : entity work.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => pps_error_j204_clk'length
+  )
+  port map(
+    i_clkA                    => i_j204_rx_clk,
+    i_reset_clkA              => i_j204_rx_rst,
+    i_data_clkA               => std_logic_vector(frame_error_cnt_j204_clk),
+    i_data_valid_clkA         => frame_error_cc_ready,
+    o_data_ready_clkA         => frame_error_cc_ready,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
+    o_data                    => frame_error_cnt_aximm_clk,
+    o_data_valid              => open
+  );
+mult_frame_cnt_cc_inst : entity work.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => pps_error_j204_clk'length
+  )
+  port map(
+    i_clkA                    => i_j204_rx_clk,
+    i_reset_clkA              => i_j204_rx_rst,
+    i_data_clkA               => std_logic_vector(multi_frames_counter_j204_clk),
+    i_data_valid_clkA         => multi_frames_cc_ready,
+    o_data_ready_clkA         => multi_frames_cc_ready,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
+    o_data                    => multi_frames_counter_aximm_clk,
     o_data_valid              => open
   );
 
@@ -241,71 +295,85 @@ second_delay_cc_inst : entity work.cc_bus_ack_sync_1_0
     o_data                    => second_delay_j204_clk,
     o_data_valid              => open
   );
-frame_1pps_error_aximm(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_FRAME_1PPS_ERROR_PPS_ERROR_FLAG_OFFSET) <= pps_jesd_error_aximm_clk(0);
-frame_1pps_error_aximm(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_FRAME_1PPS_ERROR_PPS_ARRIVAL_FRAME_OFFSET+7 downto c_JESD_INPUT_PROCESSOR_WITH_AXIMM_FRAME_1PPS_ERROR_PPS_ARRIVAL_FRAME_OFFSET) <= std_logic_vector(resize(unsigned(pps_arrival_frame_aximm_clk),8));
-frame_1pps_error_aximm(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_FRAME_1PPS_ERROR_JESD_FRAME_ERROR_OFFSET) <= pps_jesd_error_aximm_clk(1);
-frame_1pps_error_aximm(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_FRAME_1PPS_ERROR_PREDATA_FIFO_OVERFLOW_OFFSET) <= pps_jesd_error_aximm_clk(2);
+frame_1pps_error_aximm(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ARRIVAL_FRAME_OFFSET+7 downto c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ARRIVAL_FRAME_OFFSET) <= std_logic_vector(resize(unsigned(pps_arrival_frame_aximm_clk),8));
+frame_1pps_error_aximm(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_META_FIFO_OVF_OFFSET downto c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET) <= pps_jesd_error_aximm_clk(3 downto 0);
 
-force_sync_cc_inst : entity work.cc_pulse_sync_1_0
-  port map(
-    i_clkA                 => i_aximm_clk,
-    i_clkA_reset           => i_aximm_reset,
-    i_input_pulse_clkA     => force_sync_aximm,
-    o_ready_for_pulse_clkA => open,
-    o_pulse_ack_clkA       => open,
-    i_clkB                 => i_output_clk,
-    i_clkB_reset           => i_out_reset,
-    o_output_pulse_clkB    => force_sync_oclk
-  );
-
-sync_sample_count_cc_inst : entity work.cc_bus_ack_sync_1_0
+sync_sample_cc_inst : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
-    g_data_width              => g_sample_cnt_width
+    g_data_width              => sync_sample_count_oclk'length
   )
   port map(
     i_clkA                    => i_aximm_clk,
     i_reset_clkA              => i_aximm_reset,
     i_data_clkA               => sync_sample_count_aximm(g_sample_cnt_width-1 downto 0),
-    i_data_valid_clkA         => new_sync_sample_count_aximm(0) or new_sync_sample_count_aximm(1),
+    i_data_valid_clkA         => or(new_sync_sample_count_aximm),
     o_data_ready_clkA         => open,
     i_clkB                    => i_output_clk,
     i_reset_clkB              => i_out_reset,
     o_data                    => sync_sample_count_oclk,
     o_data_valid              => open
   );
-
-
-frame_length_init_cc_inst : entity work.cc_bus_ack_sync_1_0
+epoch_cc_inst : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
-    g_data_width              => frame_length_init_aximm'length
+    g_data_width              => epoch_sec_reg_aximm_clk'length
   )
   port map(
     i_clkA                    => i_aximm_clk,
     i_reset_clkA              => i_aximm_reset,
-    i_data_clkA               => frame_length_init_aximm,
-    i_data_valid_clkA         => new_frame_length_aximm,
+    i_data_clkA               => epoch_sec_reg_aximm_clk,
+    i_data_valid_clkA         => epoch_sec_wr_aximm_clk,
     o_data_ready_clkA         => open,
     i_clkB                    => i_output_clk,
     i_reset_clkB              => i_out_reset,
-    o_data                    => frame_length_init_oclk,
+    o_data                    => epoch_sec_reg_oclk,
     o_data_valid              => open
   );
-frame_length_cc_inst : entity work.cc_bus_ack_sync_1_0
+stream_num_cc_inst : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
-    g_data_width              => frame_length_init_aximm'length
+    g_data_width              => stream_number_reg_aximm_clk'length
   )
   port map(
     i_clkA                    => i_aximm_clk,
     i_reset_clkA              => i_aximm_reset,
-    i_data_clkA               => frame_length_aximm,
-    i_data_valid_clkA         => new_frame_length_aximm,
+    i_data_clkA               => stream_number_reg_aximm_clk,
+    i_data_valid_clkA         => new_stream_number_reg_aximm_clk,
     o_data_ready_clkA         => open,
-    i_clkB                    => i_output_clk,
-    i_reset_clkB              => i_out_reset,
-    o_data                    => frame_length_oclk,
+    i_clkB                    => i_j204_rx_clk,
+    i_reset_clkB              => i_j204_rx_rst,
+    o_data                    => stream_number_reg_j204_clk,
+    o_data_valid              => open
+  );
+
+  sync_request_pulse_cc : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_aximm_clk,
+      i_clkA_reset           => i_aximm_reset,
+      i_input_pulse_clkA     => pps_sync_request_reg_aximm_clk,
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_j204_rx_clk,
+      i_clkB_reset           => i_j204_rx_rst,
+      o_output_pulse_clkB    => pps_sync_request_reg_j204_clk
+    );
+pps_sync_request_reg_aximm_clk <= raw_pps_sync_request_aximm_clk and start_channel_wr;
+
+fpga_chan_cc_inst : entity work.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => fpga_chan_num_j204_clk'length
+  )
+  port map(
+    i_clkA                    => i_aximm_clk,
+    i_reset_clkA              => i_aximm_reset,
+    i_data_clkA               => fpga_channel_num_aximm,
+    i_data_valid_clkA         => start_channel_wr,
+    o_data_ready_clkA         => open,
+    i_clkB                    => i_j204_rx_clk,
+    i_reset_clkB              => i_j204_rx_rst,
+    unsigned(o_data)          => fpga_chan_num_j204_clk,
     o_data_valid              => open
   );
 axi_bufcc_error_gen : for idx in 0 to axi_buffer_error_oclk'length-1 generate
@@ -351,18 +419,25 @@ jesd_input_aximm_inst : entity work.jesd_input_processor_with_aximm_cheby_1_0
     length_of_second_wr_o               => new_length_of_second_aximm_clk,
     second_delay_time_o                 => second_delay_aximm_clk,
     second_delay_time_wr_o              => new_second_delay_aximm_clk,
-    pps_error_i                         => pps_error_aximm_clk,
-    pps_error_wr_o                      => open,
-    Frame_1pps_Error_o                  => open,
-    Frame_1pps_Error_i                  => frame_1pps_error_aximm,
-    Frame_1pps_Error_wr_o               => open,
+    stream_number_o                     => stream_number_reg_aximm_clk,
+    stream_number_wr_o                  => new_stream_number_reg_aximm_clk,
+    epoch_sec_o                         => epoch_sec_reg_aximm_clk,
+    epoch_sec_wr_o                      => epoch_sec_wr_aximm_clk,
     sync_sample_count_o                 => sync_sample_count_aximm,
     sync_sample_count_wr_o              => new_sync_sample_count_aximm,
-    Frame_Length_Initial_frame_length_o => frame_length_init_aximm,
-    Frame_Length_Frame_Length_o         => frame_length_aximm,
-    Frame_Length_wr_o                   => new_frame_length_aximm,
-    ForceSync_o                         => open,
-    ForceSync_wr_o                      => force_sync_aximm,
+    startchannel_reg_fpga_channel_num_o => fpga_channel_num_aximm(7 downto 0),
+    startchannel_reg_channel_changing_flag_o => fpga_channel_num_aximm(8),
+    startchannel_reg_pps_sync_req_o     => raw_pps_sync_request_aximm_clk,
+    startchannel_reg_wr_o               => start_channel_wr,
+    pps_error_i                         => pps_error_aximm_clk,
+    pps_error_wr_o                      => open,
+    frame_error_cnt_i                   => frame_error_cnt_aximm_clk,
+    frame_error_cnt_wr_o                => open,
+    multi_frames_counter_i              => multi_frames_counter_aximm_clk,
+    multi_frames_counter_wr_o           => open,
+    j204_Errors_o                       => open,
+    j204_Errors_i                       => frame_1pps_error_aximm,
+    j204_Errors_wr_o                    => open,
     axi_buffer_errors_i                 => axi_buffer_error_aximm,
     axi_buffer_errors_wr_o              => open
   );
