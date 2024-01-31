@@ -3,20 +3,20 @@ memory-map:
   name: dbe_input_processor
   x-hdl:
     name-suffix: _cheby_1_0
-  children:
-  - reg:
-      name: Epoch_Time
-      description: Time at the forced sync
-      width: 64
-      access: rw
-      x-hdl:
-        write-strobe: True
-      type: unsigned
+  children:        
   - repeat:
       name: jesd_input_channels
       count: 10
       align: False
       children:
+      - reg:
+          name: MuxControl
+          description: Selects which electronically programmable input channel to use, from up to 16.
+          width: 8
+          access: rw
+          x-hdl:
+            write-strobe: True
+          type: unsigned
       - submap:
           name: jesd_input_processor
           description: Jesd Input Processor for each input ADC
