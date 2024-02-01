@@ -25,6 +25,7 @@ library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 
+
 entity dsp_input_processor_1_0 is
   generic (
       g_jesd_input_mux_cnt          : integer range 1 to 16 := 2;  -- number of electronically switched inputs/input processor.
@@ -82,7 +83,7 @@ constant c_jesd_out_dlen          : integer := g_output_samples_wide*(g_sample_w
 constant c_jesd_out_tstrb_len     : integer := integer(ceil(real(c_jesd_out_dlen)/8.0));
 
 
-signal jesd_axis                    : t_array_axi_s_c_to_w(g_input_processor_cnt-1 downto 0)(tdata((c_jesd_out_dlen)-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(7 downto 0),tuser(g_sample_cnt_width downto 0),tdest(0 downto 0));
+signal jesd_axis                    : t_array_axi_s_c_to_w(g_input_processor_cnt-1 downto 0)(tdata((c_jesd_out_dlen)-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal jesd_axis_tready             : t_array_axi_s_w_to_c(g_input_processor_cnt-1 downto 0);
 
 signal jesd_aximm_c_to_w            : t_array_axi_mm_lite32_c_to_w(9 downto 0) := (others => c_t_axi_mm_lite32_c_to_w_init);

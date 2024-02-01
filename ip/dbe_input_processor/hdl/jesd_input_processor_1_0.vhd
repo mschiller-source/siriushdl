@@ -577,10 +577,12 @@ begin
       when finish_packet2 =>
         axis_to_prebuf.tdata                  <= cb_read_data;
         axis_to_prebuf.tvalid                 <= '1';
+        axis_to_prebuf.tlast                  <= '1';
         packet_sm                             <= idle; 
     end case;
     if i_out_reset='1' then
-      packet_sm                               <= idle;                  
+      packet_sm                               <= idle;
+      cb_read_address                         <= (others => '0');               
     end if;
   end if;
 end process packet_sm_proc;
@@ -602,8 +604,8 @@ pre_buffer : entity siriushdl.axis_buffer_1_0
     g_async_fifo              => false
   )
   port map(
-    i_axis_wclk               => i_j204_rx_clk,
-    i_axis_wreset             => i_j204_rx_rst,
+    i_axis_wclk               => i_output_clk,
+    i_axis_wreset             => i_out_reset,
     i_w00_axis                => axis_to_prebuf,
     o_w00_axis                => axis_to_prebuf_tready, 
     o_meta_fifo_ovf           => open, -- we don't use Meta Fifos
