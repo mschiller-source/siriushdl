@@ -91,7 +91,7 @@ signal pps_error_cc_ready             : std_logic;
 signal pps_jesd_error_j204_clk        : std_logic_vector(3 downto 0);
 signal pps_jesd_error_aximm_clk       : std_logic_vector(3 downto 0);
 
-signal frame_1pps_error_aximm         : std_logic_vector(31 downto 0);
+signal frame_1pps_error_aximm         : std_logic_vector(31 downto 0) := (others => '0');
 
 signal pps_arrival_frame_j204_clk     : unsigned(5 downto 0);
 signal new_pps_arrival_frame_j204_clk : std_logic;

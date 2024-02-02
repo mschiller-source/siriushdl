@@ -41,7 +41,7 @@ constant c_sample_Width       : integer := 12;
 constant c_output_samples_wide: integer := 16;
 constant c_jesd_input_mux_cnt : integer := 2;
 constant c_input_processor_cnt: integer := 2;
-constant c_mult_frame_phase    : integer_array((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0) := (0 => 13,1=>14, 2=>15, 3=>17, others => 16);
+constant c_mult_frame_phase    : integer_array((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0) := (others => 16);
 
 signal jdata                  : slv_array((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0)((c_input_samples_wide*c_sample_Width)-1 downto 0);
 signal jdata_valid            : std_logic_vector((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0);
@@ -186,6 +186,54 @@ uut : entity work.dsp_input_processor_1_0
     i_dsp_axis_tready     => jesd_axis_tready
   );
 
+axi_read_generate : for input_proc_idx in 0 to c_input_processor_cnt-1 generate
+  read_axi_status : process
+  variable d_read           : std_logic_vector(31 downto 0);
+  variable check_var        : std_logic_vector(31 downto 0);
+  variable a_to_write_aximm : natural;
+  variable first_pps_rxed   : std_logic_vector(c_input_processor_cnt-1 downto 0) := (others => '0');
+  variable second_pps_rxed  : std_logic_vector(c_input_processor_cnt-1 downto 0) := (others => '0');
+
+  begin
+      wait until falling_edge(jclk) and validated_pps(input_proc_idx)='1';
+      --for input_proc_idx in 0 to c_input_processor_cnt-1 loop
+      if running_test_case = "Basic_Streaming_Test" then
+        a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
+        read_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_PPS_ERROR_ADDR,d_read);
+        report "Input Processor #" & integer'image(input_proc_idx) & " PPS Error =" & integer'image(to_integer(signed(d_read))) severity note;
+        read_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_MULTI_FRAMES_COUNTER_ADDR,d_read);
+        report "Input Processor #" & integer'image(input_proc_idx) & " Multi Frames Received =" & integer'image(to_integer(unsigned(d_read))) severity note;
+        read_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_ADDR,d_read);
+        -- ack errors
+        report "Input Processor #" & integer'image(input_proc_idx) & " Arrival Frame =" & integer'image(to_integer(unsigned(d_read(7 downto 0)))) severity note;
+        report "Input Processor #" & integer'image(input_proc_idx) & " J204 Error Reg = 0x" & to_hstring(d_read) severity note;
+        d_read := d_read and x"FFFF0000"; -- only reset error flags in this register.
+        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_ADDR,d_read);
+        check_var := (others => '0');
+        if first_pps_rxed(input_proc_idx)='0' then
+          -- we expect error on the first 1pps
+          first_pps_rxed(input_proc_idx) := '1';
+          -- errors can occur on the first pps
+          --check(unsigned(d_read(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_META_FIFO_OVF_OFFSET downto c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET))=1,"Input Processor #" & integer'image(input_proc_idx) & " no 1pps error initially!");
+        elsif second_pps_rxed(input_proc_idx)='0' then
+          second_pps_rxed(input_proc_idx) := '1';
+        else
+          if data_gen_complete_n(input_proc_idx)='1' then -- data is running
+            check(unsigned(d_read(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_META_FIFO_OVF_OFFSET downto c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET))=0,"Input Processor #" & integer'image(input_proc_idx) & " J204 Error Occurred");
+          else
+            -- if data is stopped we expect long frame errors!!
+            check(unsigned(d_read(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_META_FIFO_OVF_OFFSET downto c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET))=2,"Input Processor #" & integer'image(input_proc_idx) & " J204 Error Occurred");
+          end if;
+        end if;
+        -- no errors are expected, so verify error registers are zero
+        check_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_FRAME_ERROR_CNT_ADDR,check_var,"Input Processor #" & integer'image(input_proc_idx) & " Frame error occurred!");
+        check_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_ADDR,check_var,"Input Processor #" & integer'image(input_proc_idx) & " AXI Buffer Error Occurred");
+      end if;
+      --end loop;
+  end process read_axi_status;
+end generate axi_read_generate;
+
+
   axi_lite_master_inst: entity vunit_lib.axi_lite_master
     generic map (
       bus_handle => axil_bus)
@@ -240,7 +288,7 @@ begin
         a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
         d_to_write_aximm := std_logic_vector(to_unsigned(200000,32));
         write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_LENGTH_OF_SECOND_ADDR,d_to_write_aximm,"1111");
-        d_to_write_aximm := std_logic_vector(to_unsigned(199944,32));
+        d_to_write_aximm := std_logic_vector(to_unsigned(199960,32));
         write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_SECOND_DELAY_TIME_ADDR,d_to_write_aximm,"1111");
         d_to_write_aximm := x"DEADBEEF";
         write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STREAM_NUMBER_ADDR,d_to_write_aximm,"1111");      
@@ -274,14 +322,16 @@ gen_channel_data_gen : for jesd_channel in 0 to (c_jesd_input_mux_cnt*c_input_pr
   data_gen : process
   variable fidx       : integer := 0;
   variable jdata_temp : std_logic_vector((c_input_samples_wide*c_sample_Width)-1 downto 0);
-  variable sample     : std_logic_vector(c_sample_width-1 downto 0);
+  variable sample     : unsigned(c_sample_width-1 downto 0) := (others => '0');
   variable temp_slv   : std_logic_vector(31 downto 0);
   begin
     jdata_link_ready(jesd_channel)            <= '0';
     data_gen_complete_n(jesd_channel)         <= '1';
     wait until jclk'event and jclk='1' and gen_data='1';
     if running_test_case = "Basic_Streaming_Test" then
-      wait for jesd_channel*50 ns; -- throw in some channel delays between channels
+      wait for jesd_channel*25 ns; -- throw in some channel delays between channels
+      sample := (others => '0');
+      wait until rising_edge(jclk);
       for multiframes in 0 to g_num_mult_frames_to_send-1 loop
         if (multiframes mod 10000)=0 then
           report "Ch#" & integer'image(jesd_channel) & " multiframes = " & integer'image(multiframes) & " processed of " & integer'image(g_num_mult_frames_to_send) severity note;
@@ -297,10 +347,25 @@ gen_channel_data_gen : for jesd_channel in 0 to (c_jesd_input_mux_cnt*c_input_pr
           end if;
           jdata_temp                          := (others => '0');
           temp_slv                            := std_logic_vector(to_unsigned(fidx,32));
-          for sidx in c_input_samples_wide-1 downto 0 loop
-            sample(5 downto 0)                := std_logic_vector(to_unsigned(sidx,6));
-            sample(c_sample_width-1 downto 6) := temp_slv(c_sample_width-7 downto 0); -- grab the lower 6 bits of the frame count. [or whatever number fills up the sample width).
-            jdata_temp                        := jdata_temp(jdata_temp'length-c_sample_width-1 downto 0)  & sample;
+          for sidx in 0 to c_input_samples_wide-1 loop
+            --sample(5 downto 0)                := std_logic_vector(to_unsigned(sidx,6));
+            --sample(c_sample_width-1 downto 6) := temp_slv(c_sample_width-7 downto 0); -- grab the lower 6 bits of the frame count. [or whatever number fills up the sample width).
+            if ((sidx mod c_output_samples_wide)=4 and (fidx mod 2)=0) or ((sidx mod c_output_samples_wide)=12 and (fidx mod 2)=1) then
+              -- the 4th sample is replaced with the channel number
+              temp_slv                        := std_logic_vector(to_unsigned(jesd_channel,32));
+              jdata_temp                      := temp_slv(c_sample_width-1 downto 0) & jdata_temp(jdata_temp'length-1 downto c_sample_width);
+            elsif  ((sidx mod c_output_samples_wide)=5 and (fidx mod 2)=0) or ((sidx mod c_output_samples_wide)=13 and (fidx mod 2)=1) then
+              -- the 5th sample is replaced with the framenumber as 12-bit number.
+              -- using a 12-bit frame number should exceed the depth of any
+              -- fifo in the block, so we should be able to tell if data is correct.
+              temp_slv                        := std_logic_vector(to_unsigned(fidx,32));
+              jdata_temp                      := temp_slv(c_sample_width-1 downto 0) & jdata_temp(jdata_temp'length-1 downto c_sample_width);
+            else
+              -- all other samples are just flat the sample number, as a 12-bit number, which should be unique enough
+              -- to allow verification on the output.
+              jdata_temp                      := std_logic_vector(sample) & jdata_temp(jdata_temp'length-1 downto c_sample_width);
+            end if;
+            sample                            := sample + 1;
           end loop;
           jdata(jesd_channel)                 <= jdata_temp;
           jdata_valid(jesd_channel)           <= '1';
@@ -317,6 +382,8 @@ end generate gen_channel_data_gen;
 out_check_gen : for out_channel in 0 to (c_input_processor_cnt-1) generate
 begin
 jesd_axis_tready(out_channel).tready <= '1';
+
+
 end generate out_check_gen;
 
 time_check_proc : process
@@ -329,8 +396,6 @@ end process time_check_proc;
 
 
 
-
-    
 
 
 

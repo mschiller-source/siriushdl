@@ -110,7 +110,7 @@ memory-map:
             range: 7-0
             type: unsigned
             x-hdl:
-              type: reg
+              type: wire
         - field:
             name: pps_error_flag
             description: Indicates an Error has occured on 1pps

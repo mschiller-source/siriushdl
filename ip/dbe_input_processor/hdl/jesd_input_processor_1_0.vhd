@@ -316,13 +316,25 @@ end process pps_delay_proc;
 -- as well as a count of errors while channel is not changing.
 frame_sync_cbuffer_write_proc : process (i_j204_rx_clk)
 variable valid_data_arrived         : std_logic;
+variable channel_change_v           : std_logic;
 begin
   if rising_edge(i_j204_rx_clk) then
     j204c_link_ready                          <= i_j204c_link_ready;
-    channel_change_in_progress                <= i_channel_change_in_progress_reg ;
+    if i_j204c_rx_avst_valid='1' and i_j204c_rx_cmd_valid='1' and i_channel_change_in_progress_reg='0' then
+      channel_change_in_progress              <= '0' ;
+      channel_change_v                        := '0';
+    end if;
+    if i_channel_change_in_progress_reg='1' then
+      channel_change_in_progress              <= '1';
+      channel_change_v                        := '1';
+      frame_error_cnt                         <= (others => '0');
+      multiframes_processed_cnt               <= (others => '0');
+    end if;
     o_frame_error_cnt                         <= frame_error_cnt;
     o_multiframes_processed_cnt               <= multiframes_processed_cnt;
-    if i_j204c_link_ready='1' and channel_change_in_progress='0' then
+    o_channel_to_channel_frame_error          <= '0';
+    o_frame_to_long_error                     <= '0';
+    if i_j204c_link_ready='1' and channel_change_v='0' then
       -- when the link isn't ready force zeros through the data path
       avst_data                               <= i_j204c_rx_avst_data;
       if i_j204c_rx_avst_valid='1' then
@@ -424,6 +436,9 @@ begin
       frame_cnt_addr                          <= (others => '0');
       cmd_valid                               <= '0';
       j204c_link_ready                        <= '0';
+      channel_change_in_progress              <= '1';
+      channel_change_v                        := '1';
+
     end if;
   end if;
 end process frame_sync_cbuffer_write_proc;
