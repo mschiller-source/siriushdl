@@ -28,6 +28,7 @@ use work.jesd_input_processor_with_aximm_cheby_1_0_consts_pkg.all;
 entity tb_dbe_input_processor_1_0 is
 	generic (
     g_num_mult_frames_to_send : integer := 50000;
+    g_outpacket_to_check : integer := 10783; -- don't check all the packets as we eventually have a partial packet
     g_pps_length_sel : integer := 0;
     runner_cfg : string);
 end entity tb_dbe_input_processor_1_0;
@@ -37,11 +38,15 @@ signal end_sim                : std_logic                             := '0';
 signal reset_jclk             : std_logic;
 signal jclk                   : std_logic;
 constant c_input_samples_wide : integer := 40;
+constant c_out_packet_size    : integer := 7;  --actual packet size is (2**c_out_packet_size)*c_input_samples_wide
 constant c_sample_Width       : integer := 12;
 constant c_output_samples_wide: integer := 16;
 constant c_jesd_input_mux_cnt : integer := 2;
 constant c_input_processor_cnt: integer := 2;
 constant c_mult_frame_phase    : integer_array((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0) := (others => 16);
+constant c_datasamples_in_packet  : integer := (2**c_out_packet_size)*c_input_samples_wide;
+constant c_header_words           : integer := (2*c_input_samples_wide)/c_output_samples_wide;
+constant c_packet_words           : integer := (c_datasamples_in_packet/c_output_samples_wide);
 
 signal jdata                  : slv_array((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0)((c_input_samples_wide*c_sample_Width)-1 downto 0);
 signal jdata_valid            : std_logic_vector((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0);
@@ -63,6 +68,7 @@ signal jesd_axis              : t_array_axi_s_c_to_w(c_input_processor_cnt-1 dow
 signal jesd_axis_tready       : t_array_axi_s_w_to_c(c_input_processor_cnt-1 downto 0);
 signal gen_data               : std_logic := '0';
 signal data_gen_complete_n    : unsigned((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0);
+signal packet_processed       : integer_array(c_input_processor_cnt-1 downto 0) := (others => 0);
 
 begin
 
@@ -157,7 +163,7 @@ uut : entity work.dsp_input_processor_1_0
     g_jesd_input_mux_cnt   => c_jesd_input_mux_cnt,
     g_input_processor_cnt  => c_input_processor_cnt,
     g_out_buff_size        => 1024,
-    g_output_packet_size   => 7,
+    g_output_packet_size   => c_out_packet_size, -- programs an output packet size of 128*c_input_samples_wide
     g_1pps_error_threshold => 4,
     g_sample_cnt_width     => 48,
     g_input_samples_wide   => c_input_samples_wide,
@@ -312,6 +318,10 @@ begin
       wait until jclk'event and jclk='1' and data_gen_complete_n=0;
       wait for 200 us;
     end if;
+    for input_proc_idx in 0 to c_input_processor_cnt-1 loop
+      report "Packets processed on ch" & integer'image(input_proc_idx) & "=" & integer'image(packet_processed(input_proc_idx));
+      check(packet_processed(input_proc_idx)>=(g_outpacket_to_check-1),"Less than expected packets processed");
+    end loop;
     end_sim <= '1';
     test_runner_cleanup(runner); -- Simulation ends here
     wait;
@@ -382,6 +392,99 @@ end generate gen_channel_data_gen;
 out_check_gen : for out_channel in 0 to (c_input_processor_cnt-1) generate
 begin
 jesd_axis_tready(out_channel).tready <= '1';
+
+packet_checker : process
+--variable packet_idx               : integer := 0; 
+variable d_check                  : std_logic_vector(c_jesd_out_dlen-1 downto 0);
+variable sample_counter           : unsigned(63 downto 0);
+variable sample_cnt_in_packet     : unsigned(63 downto 0);
+variable frame_idx                : unsigned(63 downto 0);
+begin
+  for packet_idx in 0 to g_outpacket_to_check-1 loop
+    wait until falling_edge(oclk) and jesd_axis(out_channel).tvalid='1' and jesd_axis(out_channel).tstart='1' and jesd_axis_tready(out_channel).tready='1';
+    -- verify the header
+    if running_test_case = "Basic_Streaming_Test" then
+      if packet_idx mod 100 = 0 then
+        report "Processing Packet " & integer'image(packet_idx) & " on channel " & integer'image(out_channel) severity note;
+      end if;
+      if packet_idx=0 then
+        sample_cnt_in_packet          := to_unsigned(896,64); -- it's expected that sample 0 (packet header) will map to a specific sample in packetized data.
+        frame_idx                     := to_unsigned(2480,64);
+        sample_counter              := to_unsigned(0,64);
+      end if;
+      -- verify the header
+      d_check                       := (others => '0');
+      if packet_idx<1 then
+        d_check(145)                  := '0'; --channel changeing should be '1' by the time data starts
+        d_check(144)                  := '0'; --jesd link should be valid when streaming starts
+      else
+        d_check(145)                  := '1'; --channel changeing should be '1' by the time data starts
+        d_check(144)                  := '1'; --jesd link should be valid when streaming starts
+      end if;    
+      d_check(143 downto 136)       := std_logic_vector(to_unsigned(out_channel,8));
+      d_check(135 downto 128)       := std_logic_vector(to_unsigned(out_channel,8));
+      d_check(127 downto 64)        := std_logic_vector(sample_counter);
+      d_check(63 downto 32)         := x"12345678";
+      d_check(31 downto 00)         := x"DEADBEEF";
+      check(jesd_axis(out_channel).tdata=d_check, "Channel #" & integer'image(out_channel) & " packet number #" & integer'image(packet_idx) & " : Header expected 0x" & to_hstring(d_check) & " Received 0x" & to_hstring(jesd_axis(out_channel).tdata));
+      for word_in_header in 1 to c_header_words-1 loop
+        wait until falling_edge(oclk) and jesd_axis(out_channel).tvalid='1' and jesd_axis_tready(out_channel).tready='1';
+        -- the rest of the header words should be zero.
+        d_check                     := (others => '0');
+        check(jesd_axis(out_channel).tdata=d_check, "Channel #" & integer'image(out_channel) & " packet number #" & integer'image(packet_idx) & " : Header word " & integer'image(word_in_header) & " expected 0x" & to_hstring(d_check) & " Received 0x" & to_hstring(jesd_axis(out_channel).tdata));
+      end loop;
+      for word_in_packet in 0 to c_packet_words-1 loop
+        wait until falling_edge(oclk) and jesd_axis(out_channel).tvalid='1' and jesd_axis_tready(out_channel).tready='1';
+        d_check                     := (others => '0');
+        for sample_in_packet in 0 to c_output_samples_wide-1 loop
+          if sample_in_packet=4 then
+            if out_channel=0 then
+              d_check                 := std_logic_vector(to_unsigned(0,c_sample_Width)) & d_check(d_check'length-1 downto c_sample_Width);
+            else
+              d_check                 := std_logic_vector(to_unsigned(3,c_sample_Width)) & d_check(d_check'length-1 downto c_sample_Width);
+            end if;
+          elsif sample_in_packet=5 then
+            d_check                 := std_logic_vector(frame_idx(c_sample_Width-1 downto 0)) & d_check(d_check'length-1 downto c_sample_Width);
+          else
+            d_check                 := std_logic_vector(sample_cnt_in_packet(c_sample_Width-1 downto 0)) & d_check(d_check'length-1 downto c_sample_Width);
+          end if;
+          sample_cnt_in_packet      := sample_cnt_in_packet + 1;
+          sample_counter            := sample_counter + 1;
+          if (sample_cnt_in_packet mod c_input_samples_wide)=16 then
+            frame_idx               := frame_idx + 1;
+          end if;
+        end loop;
+        check(jesd_axis(out_channel).tdata=d_check, "Channel #" & integer'image(out_channel) & " packet number #" & integer'image(packet_idx) & " : Word in packet#" & integer'image(word_in_packet) &" expected 0x" & to_hstring(d_check) & " Received 0x" & to_hstring(jesd_axis(out_channel).tdata));
+        if word_in_packet=c_packet_Words-1 then
+          check(jesd_axis(out_channel).tlast='1', "Channel #" & integer'image(out_channel) & " packet number #" & integer'image(packet_idx) & " : Tlast expected, but not found");
+          --packet_idx := packet_idx + 1;
+        else
+          check(jesd_axis(out_channel).tlast='0', "Channel #" & integer'image(out_channel) & " packet number #" & integer'image(packet_idx) & " : Tlast not expected, but found");
+        end if;
+      end loop;
+    end if;
+    packet_processed(out_channel) <= packet_idx;
+  end loop;
+  wait;
+end process packet_checker;
+
+    
+
+
+    
+  -- check the header
+  -- W0 =>
+  -- 145     - channel change_flag '0' when channel is changing '1' when channel is stable inpacket.
+  -- 144     - jesd_link_valid  ('1' when jesd link is valid for all cells in packet)
+  -- 143:136 - Transciver ID
+  -- 135:128 - FPGA channel number of starting cell in packet
+  -- 127:64  - Sample Count of starting cell
+  -- 63:32   - SW Provided Epoch Second
+  -- 31:00   - StreamNumber of the first data sample in packet (could be changing mid packet bit channel_change_n is '0')
+  
+
+
+
 
 
 end generate out_check_gen;
