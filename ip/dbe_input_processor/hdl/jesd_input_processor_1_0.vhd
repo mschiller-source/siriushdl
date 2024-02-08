@@ -557,7 +557,7 @@ begin
         sample_counter                        <= sample_counter + g_input_samples_wide;
         cb_read_address                       <= cb_read_address + 1;
         axis_to_prebuf.tdata                  <= (others => '0');
-        axis_to_prebuf.tdata(145 downto 00)   <= meta_fifo_rd_data(41) & not(meta_fifo_rd_data(40)) & std_logic_vector(to_unsigned(g_transceiver_id,8)) & meta_fifo_rd_data(39 downto 32) & std_logic_vector(resize(sample_counter,64)) & std_logic_vector(epoch_second_latched) & meta_fifo_rd_data(31 downto 0);
+        axis_to_prebuf.tdata(145 downto 00)   <= not(meta_fifo_rd_data(40)) & meta_fifo_rd_data(41) & std_logic_vector(to_unsigned(g_transceiver_id,8)) & meta_fifo_rd_data(39 downto 32) & std_logic_vector(resize(sample_counter,64)) & std_logic_vector(epoch_second_latched) & meta_fifo_rd_data(31 downto 0);
         axis_to_prebuf.tvalid                 <= '1';
         axis_to_prebuf.tstart                 <= '1';
         packet_sm                             <= read_data1;

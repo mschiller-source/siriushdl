@@ -69,7 +69,8 @@ signal jesd_axis_tready       : t_array_axi_s_w_to_c(c_input_processor_cnt-1 dow
 signal gen_data               : std_logic := '0';
 signal data_gen_complete_n    : unsigned((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0);
 signal packet_processed       : integer_array(c_input_processor_cnt-1 downto 0) := (others => 0);
-
+signal packets_valid          : integer_array(c_input_processor_cnt-1 downto 0) := (others => 0);
+signal second_phasesig        : std_logic_vector(c_input_processor_cnt-1 downto 0);
 begin
 
 jclk_proc : process
@@ -203,7 +204,7 @@ axi_read_generate : for input_proc_idx in 0 to c_input_processor_cnt-1 generate
   begin
       wait until falling_edge(jclk) and validated_pps(input_proc_idx)='1';
       --for input_proc_idx in 0 to c_input_processor_cnt-1 loop
-      if running_test_case = "Basic_Streaming_Test" then
+      if running_test_case = "Basic_Streaming_Test" or running_test_case = "Channel_Change_Test"  then
         a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
         read_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_PPS_ERROR_ADDR,d_read);
         report "Input Processor #" & integer'image(input_proc_idx) & " PPS Error =" & integer'image(to_integer(signed(d_read))) severity note;
@@ -302,7 +303,12 @@ begin
         write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_EPOCH_SEC_ADDR,d_to_write_aximm,"1111"); 
         d_to_write_aximm := x"00000000";
         write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_SYNC_SAMPLE_COUNT_ADDR,d_to_write_aximm,"1111");
-        d_to_write_aximm := x"000001" & std_logic_vector(to_unsigned(input_proc_idx,8));
+        case input_proc_idx is
+          when 0 =>
+            d_to_write_aximm := x"000001" & std_logic_vector(to_unsigned(0,8));
+          when others =>
+            d_to_write_aximm := x"000001" & std_logic_vector(to_unsigned(3,8));
+        end case;
         write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ADDR,d_to_write_aximm,"1111");
       end loop;
       gen_data <= '1';
@@ -311,16 +317,102 @@ begin
       -- set the pps sync flag
       for input_proc_idx in 0 to c_input_processor_cnt-1 loop
         a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
-        d_to_write_aximm := x"000002" & std_logic_vector(to_unsigned(input_proc_idx,8));
+        case input_proc_idx is
+          when 0 =>
+            d_to_write_aximm := x"000002" & std_logic_vector(to_unsigned(0,8));
+          when others =>
+            d_to_write_aximm := x"000002" & std_logic_vector(to_unsigned(3,8));
+        end case;
         write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ADDR,d_to_write_aximm,"1111");
       end loop;
       
       wait until jclk'event and jclk='1' and data_gen_complete_n=0;
       wait for 200 us;
+    elsif run("Channel_Change_Test") then
+      wait until aximm_clk'event and aximm_clk='1';
+      
+      -- In the basic test the first step is to program all the AXI Registers to default values
+      d_to_write_aximm := x"00000000";
+      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_MUXCONTROL_ADDR,d_to_write_aximm,"1111");
+      d_to_write_aximm := x"00000001";
+      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_MUXCONTROL_ADDR,d_to_write_aximm,"1111");
+      for input_proc_idx in 0 to c_input_processor_cnt-1 loop
+        a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
+        d_to_write_aximm := std_logic_vector(to_unsigned(200000,32));
+        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_LENGTH_OF_SECOND_ADDR,d_to_write_aximm,"1111");
+        d_to_write_aximm := std_logic_vector(to_unsigned(199960,32));
+        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_SECOND_DELAY_TIME_ADDR,d_to_write_aximm,"1111");
+        d_to_write_aximm := x"DEADBEEF";
+        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STREAM_NUMBER_ADDR,d_to_write_aximm,"1111");      
+        d_to_write_aximm := x"12345678";
+        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_EPOCH_SEC_ADDR,d_to_write_aximm,"1111"); 
+        d_to_write_aximm := x"00000000";
+        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_SYNC_SAMPLE_COUNT_ADDR,d_to_write_aximm,"1111");
+        case input_proc_idx is
+          when 0 =>
+            d_to_write_aximm := x"000001" & std_logic_vector(to_unsigned(0,8));
+          when others =>
+            d_to_write_aximm := x"000001" & std_logic_vector(to_unsigned(3,8));
+        end case;
+        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ADDR,d_to_write_aximm,"1111");
+      end loop;
+      gen_data <= '1';
+      wait for 400 us;
+      wait until aximm_clk'event and aximm_clk='1';
+        -- Here we run data normally for 2mS before switching to another channel
+      -- set the pps sync flag
+      for input_proc_idx in 0 to c_input_processor_cnt-1 loop
+        a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
+        case input_proc_idx is
+          when 0 =>
+            d_to_write_aximm := x"000002" & std_logic_vector(to_unsigned(0,8));
+          when others =>
+            d_to_write_aximm := x"000002" & std_logic_vector(to_unsigned(3,8));
+        end case;
+        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ADDR,d_to_write_aximm,"1111");
+      end loop;
+      wait for 2 ms; -- run data for awhile
+      wait until aximm_clk'event and aximm_clk='1';
+      report "Changing input channels!" severity note;
+      for input_proc_idx in 0 to c_input_processor_cnt-1 loop
+        a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
+        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_SYNC_SAMPLE_COUNT_ADDR,d_to_write_aximm,"1111");
+        case input_proc_idx is
+          when 0 =>
+            d_to_write_aximm := x"000001" & std_logic_vector(to_unsigned(1,8));
+          when others =>
+            d_to_write_aximm := x"000001" & std_logic_vector(to_unsigned(2,8));
+        end case;
+        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ADDR,d_to_write_aximm,"1111");
+      end loop;
+      d_to_write_aximm := x"00000001";
+      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_MUXCONTROL_ADDR,d_to_write_aximm,"1111");
+      d_to_write_aximm := x"00000000";
+      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_MUXCONTROL_ADDR,d_to_write_aximm,"1111");      
+      wait for 100 us;
+      wait until aximm_clk'event and aximm_clk='1';
+      -- clear the channel changing flag.
+      for input_proc_idx in 0 to c_input_processor_cnt-1 loop
+        a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
+        case input_proc_idx is
+          when 0 =>
+            d_to_write_aximm := x"000000" & std_logic_vector(to_unsigned(1,8));
+          when others =>
+            d_to_write_aximm := x"000000" & std_logic_vector(to_unsigned(2,8));
+        end case;
+        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ADDR,d_to_write_aximm,"1111");
+      end loop;
+      report "Channel Change Complete!" severity note;
+      wait until jclk'event and jclk='1' and data_gen_complete_n=0;
+      wait for 200 us;
+      for input_proc_idx in 0 to c_input_processor_cnt-1 loop
+        check(second_phasesig(input_proc_idx)='1',"Channel change not detected on channel " & integer'image(input_proc_idx));
+      end loop;
     end if;
     for input_proc_idx in 0 to c_input_processor_cnt-1 loop
-      report "Packets processed on ch" & integer'image(input_proc_idx) & "=" & integer'image(packet_processed(input_proc_idx));
+      report "Packets processed on ch" & integer'image(input_proc_idx) & "=" & integer'image(packet_processed(input_proc_idx)) & " with valid_packets=" & integer'image(packets_valid(input_proc_idx));
       check(packet_processed(input_proc_idx)>=(g_outpacket_to_check-1),"Less than expected packets processed");
+      check(packets_valid(input_proc_idx)>0,"Must process more than 0 packets");
     end loop;
     end_sim <= '1';
     test_runner_cleanup(runner); -- Simulation ends here
@@ -338,7 +430,7 @@ gen_channel_data_gen : for jesd_channel in 0 to (c_jesd_input_mux_cnt*c_input_pr
     jdata_link_ready(jesd_channel)            <= '0';
     data_gen_complete_n(jesd_channel)         <= '1';
     wait until jclk'event and jclk='1' and gen_data='1';
-    if running_test_case = "Basic_Streaming_Test" then
+    if running_test_case = "Basic_Streaming_Test" or running_test_case = "Channel_Change_Test" then
       wait for jesd_channel*25 ns; -- throw in some channel delays between channels
       sample := (others => '0');
       wait until rising_edge(jclk);
@@ -399,6 +491,10 @@ variable d_check                  : std_logic_vector(c_jesd_out_dlen-1 downto 0)
 variable sample_counter           : unsigned(63 downto 0);
 variable sample_cnt_in_packet     : unsigned(63 downto 0);
 variable frame_idx                : unsigned(63 downto 0);
+variable channel_changing_flag    : std_logic;
+variable second_phase             : std_logic := '0';
+variable link_valid_flag          : std_logic;
+variable valid_packet_cnt         : integer;
 begin
   for packet_idx in 0 to g_outpacket_to_check-1 loop
     wait until falling_edge(oclk) and jesd_axis(out_channel).tvalid='1' and jesd_axis(out_channel).tstart='1' and jesd_axis_tready(out_channel).tready='1';
@@ -410,7 +506,9 @@ begin
       if packet_idx=0 then
         sample_cnt_in_packet          := to_unsigned(896,64); -- it's expected that sample 0 (packet header) will map to a specific sample in packetized data.
         frame_idx                     := to_unsigned(2480,64);
-        sample_counter              := to_unsigned(0,64);
+        sample_counter                := to_unsigned(0,64);
+        second_phase                  := '0';
+        valid_packet_cnt              := 0;
       end if;
       -- verify the header
       d_check                       := (others => '0');
@@ -422,7 +520,12 @@ begin
         d_check(144)                  := '1'; --jesd link should be valid when streaming starts
       end if;    
       d_check(143 downto 136)       := std_logic_vector(to_unsigned(out_channel,8));
-      d_check(135 downto 128)       := std_logic_vector(to_unsigned(out_channel,8));
+      case out_channel is
+        when 0 =>
+          d_check(135 downto 128)       := std_logic_vector(to_unsigned(0,8));
+        when others =>
+          d_check(135 downto 128)       := std_logic_vector(to_unsigned(3,8));
+      end case;
       d_check(127 downto 64)        := std_logic_vector(sample_counter);
       d_check(63 downto 32)         := x"12345678";
       d_check(31 downto 00)         := x"DEADBEEF";
@@ -457,13 +560,121 @@ begin
         check(jesd_axis(out_channel).tdata=d_check, "Channel #" & integer'image(out_channel) & " packet number #" & integer'image(packet_idx) & " : Word in packet#" & integer'image(word_in_packet) &" expected 0x" & to_hstring(d_check) & " Received 0x" & to_hstring(jesd_axis(out_channel).tdata));
         if word_in_packet=c_packet_Words-1 then
           check(jesd_axis(out_channel).tlast='1', "Channel #" & integer'image(out_channel) & " packet number #" & integer'image(packet_idx) & " : Tlast expected, but not found");
+          valid_packet_cnt := valid_packet_cnt +1;
           --packet_idx := packet_idx + 1;
         else
           check(jesd_axis(out_channel).tlast='0', "Channel #" & integer'image(out_channel) & " packet number #" & integer'image(packet_idx) & " : Tlast not expected, but found");
         end if;
       end loop;
+    elsif running_test_case = "Channel_Change_Test" then
+      if packet_idx mod 100 = 0 then
+        report "Processing Packet " & integer'image(packet_idx) & " on channel " & integer'image(out_channel) severity note;
+      end if;
+      if packet_idx=0 then
+        sample_cnt_in_packet          := to_unsigned(896,64); -- it's expected that sample 0 (packet header) will map to a specific sample in packetized data.
+        frame_idx                     := to_unsigned(2480,64);
+        sample_counter                := to_unsigned(0,64);
+        second_phase                  := '0';
+        valid_packet_cnt              := 0;
+      end if;
+      -- verify the header
+      d_check                       := (others => '0');
+      if packet_idx<1 then
+        d_check(145)                  := '0'; --channel changeing should be '1' by the time data starts
+        d_check(144)                  := '0'; --jesd link should be valid when streaming starts
+      else
+        d_check(145)                  := '1'; --channel changeing should be '1' by the time data starts
+        d_check(144)                  := '1'; --jesd link should be valid when streaming starts
+      end if;
+      if channel_changing_flag='0' and jesd_axis(out_channel).tdata(145)='1' then
+        report "Channel Change complete on outputchannel #" & integer'image(out_channel);
+      end if;
+
+      channel_changing_flag           := jesd_axis(out_channel).tdata(145);
+      link_valid_flag                 := jesd_axis(out_channel).tdata(144);
+      --report "Flags = 0x" & to_hstring(jesd_axis(out_channel).tdata(145 downto 144)); 
+      if packet_idx>10 and channel_changing_flag='0' then
+        -- we are getting ready to change to the 2nd test case
+        if second_phase='0' then
+          second_phase                  := '1';
+          report "Channel Change in progress on outputchannel #" & integer'image(out_channel);
+        end if;
+      end if;    
+      d_check(143 downto 136)         := std_logic_vector(to_unsigned(out_channel,8));
+      if second_phase ='0' then
+        case out_channel is
+          when 0 =>
+            d_check(135 downto 128)     := std_logic_vector(to_unsigned(0,8));
+          when others =>
+            d_check(135 downto 128)     := std_logic_vector(to_unsigned(3,8));
+        end case;
+      else
+        case out_channel is
+          when 0 =>
+            d_check(135 downto 128)     := std_logic_vector(to_unsigned(1,8));
+          when others =>
+            d_check(135 downto 128)     := std_logic_vector(to_unsigned(2,8));
+        end case;
+      end if;
+      d_check(127 downto 64)          := std_logic_vector(sample_counter);
+      d_check(63 downto 32)           := x"12345678";
+      d_check(31 downto 00)           := x"DEADBEEF";
+
+      if channel_changing_flag='1' and link_valid_flag='1' then
+        check(jesd_axis(out_channel).tdata=d_check, "Channel #" & integer'image(out_channel) & " packet number #" & integer'image(packet_idx) & " : Header expected 0x" & to_hstring(d_check) & " Received 0x" & to_hstring(jesd_axis(out_channel).tdata));
+      end if;
+      for word_in_header in 1 to c_header_words-1 loop
+        wait until falling_edge(oclk) and jesd_axis(out_channel).tvalid='1' and jesd_axis_tready(out_channel).tready='1';
+        -- the rest of the header words should be zero.
+        d_check                     := (others => '0');
+        if channel_changing_flag='1' and link_valid_flag='1' then
+          check(jesd_axis(out_channel).tdata=d_check, "Channel #" & integer'image(out_channel) & " packet number #" & integer'image(packet_idx) & " : Header word " & integer'image(word_in_header) & " expected 0x" & to_hstring(d_check) & " Received 0x" & to_hstring(jesd_axis(out_channel).tdata));
+        end if;
+      end loop;
+      for word_in_packet in 0 to c_packet_words-1 loop
+        wait until falling_edge(oclk) and jesd_axis(out_channel).tvalid='1' and jesd_axis_tready(out_channel).tready='1';
+        d_check                     := (others => '0');
+        for sample_in_packet in 0 to c_output_samples_wide-1 loop
+          if sample_in_packet=4 then
+            if second_phase='0' then
+              if out_channel=0 then
+                d_check                 := std_logic_vector(to_unsigned(0,c_sample_Width)) & d_check(d_check'length-1 downto c_sample_Width);
+              else
+                d_check                 := std_logic_vector(to_unsigned(3,c_sample_Width)) & d_check(d_check'length-1 downto c_sample_Width);
+              end if;
+            else
+              if out_channel=0 then
+                d_check                 := std_logic_vector(to_unsigned(1,c_sample_Width)) & d_check(d_check'length-1 downto c_sample_Width);
+              else
+                d_check                 := std_logic_vector(to_unsigned(2,c_sample_Width)) & d_check(d_check'length-1 downto c_sample_Width);
+              end if;
+            end if;            
+          elsif sample_in_packet=5 then
+            d_check                 := std_logic_vector(frame_idx(c_sample_Width-1 downto 0)) & d_check(d_check'length-1 downto c_sample_Width);
+          else
+            d_check                 := std_logic_vector(sample_cnt_in_packet(c_sample_Width-1 downto 0)) & d_check(d_check'length-1 downto c_sample_Width);
+          end if;
+          sample_cnt_in_packet      := sample_cnt_in_packet + 1;
+          sample_counter            := sample_counter + 1;
+          if (sample_cnt_in_packet mod c_input_samples_wide)=16 then
+            frame_idx               := frame_idx + 1;
+          end if;
+        end loop;
+        if channel_changing_flag='1' and link_valid_flag='1' then
+          check(jesd_axis(out_channel).tdata=d_check, "Channel #" & integer'image(out_channel) & " packet number #" & integer'image(packet_idx) & " : Word in packet#" & integer'image(word_in_packet) &" expected 0x" & to_hstring(d_check) & " Received 0x" & to_hstring(jesd_axis(out_channel).tdata));
+          if word_in_packet=c_packet_Words-1 then
+            check(jesd_axis(out_channel).tlast='1', "Channel #" & integer'image(out_channel) & " packet number #" & integer'image(packet_idx) & " : Tlast expected, but not found");
+            valid_packet_cnt := valid_packet_cnt +1;
+            --packet_idx := packet_idx + 1;
+          else
+            check(jesd_axis(out_channel).tlast='0', "Channel #" & integer'image(out_channel) & " packet number #" & integer'image(packet_idx) & " : Tlast not expected, but found");
+          end if;
+        end if;
+      end loop;
     end if;
     packet_processed(out_channel) <= packet_idx;
+    packets_valid(out_channel)    <= valid_packet_cnt;
+    second_phasesig(out_channel)  <= second_phase and channel_changing_flag;
   end loop;
   wait;
 end process packet_checker;
