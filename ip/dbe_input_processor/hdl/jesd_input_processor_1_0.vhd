@@ -150,8 +150,15 @@ signal avst_data_en               : std_logic;
 signal avst_data                  : std_logic_vector((g_input_samples_wide*g_sample_width)-1 downto 0);
 signal cmd_valid                  : std_logic;
 signal j204c_link_ready           : std_logic;
+
+signal avst_data_en_pd            : std_logic;
+signal avst_data_pd               : std_logic_vector((g_input_samples_wide*g_sample_width)-1 downto 0);
+signal cmd_valid_pd               : std_logic;
+signal j204c_link_ready_pd        : std_logic;
+
 signal pps_pending                : std_logic;
 signal channel_change_in_progress : std_logic;
+signal channel_change_in_progress_pd : std_logic;
 signal first_mb_after_channel_chg : std_logic;
 
 signal frame_cnt_addr             : unsigned(8 downto 0);
@@ -356,13 +363,13 @@ begin
       init_sync                               <= '0'; -- if software requets a pps sync, we stop processing immediately.
     end if;
 
-    if cmd_valid='1' and avst_data_en='1' and j204c_link_ready='1' then -- top of a multi-block!
+    if cmd_valid_pd='1' and avst_data_en_pd='1' and j204c_link_ready_pd='1' then -- top of a multi-block!
       if first_mb_after_channel_chg='0' then
         first_mb_after_channel_chg            <= '1';
       end if;
       pps_pending                             <= '0';
       frame_cnt                               <= to_unsigned(0,frame_cnt'length);
-      if channel_change_in_progress='0' then
+      if channel_change_in_progress_pd='0' then
         multiframes_processed_cnt             <= multiframes_processed_cnt + 1;
       end if;
       if frame_cnt/="011111" and first_mb_after_channel_chg='1' then
@@ -371,7 +378,7 @@ begin
     elsif frame_cnt(frame_cnt'length-1)='0' then -- frame count should go from 0 to 31 and then a new cmd should arrive.  if we flip over to 32, we'll stop counting and that's an error condition.
       frame_cnt                               <= frame_cnt + 1;
     else
-      o_frame_to_long_error                   <= not channel_change_in_progress;
+      o_frame_to_long_error                   <= not channel_change_in_progress_pd;
     end if;
 
     if init_sync='1' then
@@ -379,33 +386,33 @@ begin
       frame_cnt_addr                            <= frame_cnt_addr+1;
     end if;
 
-    cb_write_enable                             <= avst_data_en;
-    cb_write_data                               <= avst_data;
+    cb_write_enable                             <= avst_data_en_pd;
+    cb_write_data                               <= avst_data_pd;
     -- frame_cnt_addr IS the cb_write_address
     frame_cnt_addr_d1                           <= frame_cnt_addr;
-    j204c_link_ready_d1                         <= j204c_link_ready;
+    j204c_link_ready_d1                         <= j204c_link_ready_pd;
     accumulated_link_valid                      <= cb_write_enable and j204c_link_ready_d1 and accumulated_link_valid;
-    accumulated_channel_change                  <= channel_change_in_progress or accumulated_channel_change;
+    accumulated_channel_change                  <= channel_change_in_progress_pd or accumulated_channel_change;
     meta_fifo_write_enable                      <= '0';
     if frame_cnt_addr(g_output_packet_size-1 downto 0)=0 and frame_cnt_addr/=frame_cnt_addr_d1 and init_sync='1' then
       -- we just rolled over tell the reader to generate a packet by writing to the meta_fifo
       meta_fifo_write_data                      <= pps_sync_flag & accumulated_link_valid & accumulated_channel_change & std_logic_vector(channel_for_packet) & stream_number_for_packet;
       meta_fifo_write_enable                    <= '1';
       pps_sync_flag                             <= '0';
-      accumulated_link_valid                    <= j204c_link_ready_d1 and avst_data_en;
-      accumulated_channel_change                <= channel_change_in_progress;
+      accumulated_link_valid                    <= j204c_link_ready_d1 and avst_data_en_pd;
+      accumulated_channel_change                <= channel_change_in_progress_pd;
       
     end if;
-    channel_change_in_progress_d1               <= channel_change_in_progress;
-    if channel_change_in_progress='0' and channel_change_in_progress_d1='1' then
+    channel_change_in_progress_d1               <= channel_change_in_progress_pd;
+    if channel_change_in_progress_pd='0' and channel_change_in_progress_d1='1' then
       channel_for_packet                        <= i_fpga_channel_num;
       stream_number_for_packet                  <= i_stream_number_reg;
     end if;
 
-    if avst_data_en='1' then
+    if avst_data_en_pd='1' then
 
       if init_sync='1' then     
-        if cmd_valid='1' and j204c_link_ready='1' then
+        if cmd_valid_pd='1' and j204c_link_ready_pd='1' then
           -- force set the frame cnt_addr if this is the top of a multi-block.
           frame_cnt_addr(4 downto 0)          <= "00000";
           if frame_cnt_addr(4 downto 0)<8 then
@@ -415,7 +422,7 @@ begin
             frame_cnt_addr(4 downto 0)          <= "00000";
             frame_cnt_addr(frame_cnt_addr'length-1 downto 5) <= frame_cnt_addr(frame_cnt_addr'length-1 downto 5) + 1;
           else
-            o_channel_to_channel_frame_error    <= not channel_change_in_progress;
+            o_channel_to_channel_frame_error    <= not channel_change_in_progress_pd;
           end if;
         end if;
       else
@@ -423,7 +430,7 @@ begin
         -- this will mean data will stop being packetized on the read side as well.
         -- 1pps syncs are therefore disruptive to telescope operations.
         frame_cnt_addr                        <= (others => '0');
-        if pps_pending='1' and cmd_valid='1' and j204c_link_ready='1' then
+        if pps_pending='1' and cmd_valid_pd='1' and j204c_link_ready_pd='1' then
           init_sync                           <= '1'; -- we achieve sync when pps arrives and a cmd_valid arrives!
         end if;
         pps_sync_flag                         <= '1'; -- a flag that will go in the next meta fifo write to indicate that the read side should "set the clock"
@@ -442,6 +449,16 @@ begin
     end if;
   end if;
 end process frame_sync_cbuffer_write_proc;
+
+
+-- delay block for avst goes here
+-- The delay block will allow sample shifting within the avst_data
+-- and allow cmd_valid slipping to a later sample (eg delaying by 40 whole samples);
+avst_data_en_pd               <= avst_data_en;     -- Pipelined
+cmd_valid_pd                  <= cmd_valid;        -- variable delay through block
+j204c_link_ready_pd           <= j204c_link_ready; -- Pipelined
+avst_data_pd                  <= avst_data;        -- shifted by arbitray samples
+channel_change_in_progress_pd <= channel_change_in_progress;  -- Pipelined
 
 cb_buffer_ram : entity siriushdl.dual_port_memory_1_0
   generic map(
