@@ -1,7 +1,7 @@
 from vunit import VUnit, VUnitCLI
 from vunit.sim_if.factory import SIMULATOR_FACTORY
 
-def tb_dbe_input_processor_setup_1_0(ui):
+def tb_dbe_input_processor_1_0_setup(ui):
     testbench=ui.test_bench("tb_dbe_input_processor_1_0")
     testbench.set_attribute(".noghdl","true")  # these tests for somereason take for freaking ever in GHDL don't do it!
     testbench.set_attribute(".noquestafree","true")  # these tests for have issues in free questa, so only run them in other tools
