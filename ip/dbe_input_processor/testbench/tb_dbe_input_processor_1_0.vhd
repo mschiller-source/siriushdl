@@ -511,7 +511,8 @@ begin
         valid_packet_cnt              := 0;
       end if;
       -- verify the header
-      d_check                       := (others => '0');
+      d_check                         := (others => '0');
+      d_check(191 downto 160)         := std_logic_vector(to_unsigned(c_datasamples_in_packet,32));
       if packet_idx<1 then
         d_check(145)                  := '0'; --channel changeing should be '1' by the time data starts
         d_check(144)                  := '0'; --jesd link should be valid when streaming starts
@@ -579,6 +580,7 @@ begin
       end if;
       -- verify the header
       d_check                       := (others => '0');
+      d_check(191 downto 160)         := std_logic_vector(to_unsigned(c_datasamples_in_packet,32));
       if packet_idx<1 then
         d_check(145)                  := '0'; --channel changeing should be '1' by the time data starts
         d_check(144)                  := '0'; --jesd link should be valid when streaming starts
@@ -685,6 +687,7 @@ end process packet_checker;
     
   -- check the header
   -- W0 =>
+  -- 191:160 - Samples in Packet
   -- 145     - channel change_flag '0' when channel is changing '1' when channel is stable inpacket.
   -- 144     - jesd_link_valid  ('1' when jesd link is valid for all cells in packet)
   -- 143:136 - Transciver ID

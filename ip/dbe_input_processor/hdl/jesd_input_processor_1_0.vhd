@@ -191,7 +191,7 @@ signal axis_to_prebuf_tready      : t_axi_s_w_to_c;
 
 signal axis_to_width_adapt        : t_axi_s_c_to_w(tdata((g_input_samples_wide*(g_sample_width))-1 downto 0),tstrb(c_wide_tstrb_length-1 downto 0),tkeep(c_wide_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal axis_to_width_adapt_tready : t_axi_s_w_to_c;
-
+constant c_samples_per_packet     : integer := g_input_samples_wide*(2**g_output_packet_size);
 begin
 
 assert g_input_samples_wide=40 report "JESD_INPUT_PROCESS: samples must be 40 in this version" severity failure;
@@ -512,6 +512,7 @@ meta_fifo_cc_inst : entity siriushdl.fifo_async_1_0
 -- Since the output is a smaller bitwidth, the header becomes 5 words wide after the size change with default generics.
 -- This internal header is partially based on the VITA49 header, which should make downstream processing easier
 -- W0 =>
+-- 191:160 - Samples / Packet
 -- 145     - channel change_flag '0' when channel is changing '1' when channel is stable inpacket.
 -- 144     - jesd_link_valid  ('1' when jesd link is valid for all cells in packet)
 -- 143:136 - Transciver ID
@@ -557,6 +558,7 @@ begin
         sample_counter                        <= sample_counter + g_input_samples_wide;
         cb_read_address                       <= cb_read_address + 1;
         axis_to_prebuf.tdata                  <= (others => '0');
+        axis_to_prebuf.tdata(191 downto 160)  <= std_logic_vector(to_unsigned(c_samples_per_packet,32));
         axis_to_prebuf.tdata(145 downto 00)   <= not(meta_fifo_rd_data(40)) & meta_fifo_rd_data(41) & std_logic_vector(to_unsigned(g_transceiver_id,8)) & meta_fifo_rd_data(39 downto 32) & std_logic_vector(resize(sample_counter,64)) & std_logic_vector(epoch_second_latched) & meta_fifo_rd_data(31 downto 0);
         axis_to_prebuf.tvalid                 <= '1';
         axis_to_prebuf.tstart                 <= '1';
