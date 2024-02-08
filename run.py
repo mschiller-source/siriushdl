@@ -134,8 +134,8 @@ if args.use_quartus_ip:
   shdl.add_source_files("./ip/dbe_input_processor/testbench/tb_test_jesd_loopback.vhd",allow_empty=True)
 # we don't use as many wild cards in this block, so we can exclude some testbenches if we don't have quartus IP compiled
 shdl.add_source_files("./ip/dbe_input_processor/hdl/*.vhd",allow_empty=True);
-
 shdl.add_source_files("./ip/dbe_input_processor/testbench/tb_dbe_input_processor_1_0.vhd",allow_empty=True);
+sp.tb_dbe_input_processor_setup_1_0(shdl)
 #sp.tb_jesd_input_processor_1_0_setup(shdl)
 
 # Compile Casper Libs
