@@ -71,6 +71,12 @@ memory-map:
             range: 9
             x-hdl:
               type: reg
+        - field:
+            name: delay_mux_reg
+            description: Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
+            range: 31-24
+            x-hdl:
+              type: reg
   - reg:
       name: pps_error
       description: Captured typically 1pps to indicate the error on the 1pps signal

@@ -1079,14 +1079,7 @@ Fields necessary to start or end a channel and control sync
 | 25
 | 24
 
-| -
-| -
-| -
-| -
-| -
-| -
-| -
-| -
+8+s| delay_mux_reg[7:0]
 
 | 23
 | 22
@@ -1142,6 +1135,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+delay_mux_reg::
+Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
 === jesd_input_channels.0.jesd_input_processor.pps_error
 [horizontal]
@@ -1868,14 +1863,7 @@ Fields necessary to start or end a channel and control sync
 | 25
 | 24
 
-| -
-| -
-| -
-| -
-| -
-| -
-| -
-| -
+8+s| delay_mux_reg[7:0]
 
 | 23
 | 22
@@ -1931,6 +1919,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+delay_mux_reg::
+Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
 === jesd_input_channels.1.jesd_input_processor.pps_error
 [horizontal]
@@ -2657,14 +2647,7 @@ Fields necessary to start or end a channel and control sync
 | 25
 | 24
 
-| -
-| -
-| -
-| -
-| -
-| -
-| -
-| -
+8+s| delay_mux_reg[7:0]
 
 | 23
 | 22
@@ -2720,6 +2703,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+delay_mux_reg::
+Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
 === jesd_input_channels.2.jesd_input_processor.pps_error
 [horizontal]
@@ -3446,14 +3431,7 @@ Fields necessary to start or end a channel and control sync
 | 25
 | 24
 
-| -
-| -
-| -
-| -
-| -
-| -
-| -
-| -
+8+s| delay_mux_reg[7:0]
 
 | 23
 | 22
@@ -3509,6 +3487,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+delay_mux_reg::
+Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
 === jesd_input_channels.3.jesd_input_processor.pps_error
 [horizontal]
@@ -4235,14 +4215,7 @@ Fields necessary to start or end a channel and control sync
 | 25
 | 24
 
-| -
-| -
-| -
-| -
-| -
-| -
-| -
-| -
+8+s| delay_mux_reg[7:0]
 
 | 23
 | 22
@@ -4298,6 +4271,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+delay_mux_reg::
+Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
 === jesd_input_channels.4.jesd_input_processor.pps_error
 [horizontal]
@@ -5024,14 +4999,7 @@ Fields necessary to start or end a channel and control sync
 | 25
 | 24
 
-| -
-| -
-| -
-| -
-| -
-| -
-| -
-| -
+8+s| delay_mux_reg[7:0]
 
 | 23
 | 22
@@ -5087,6 +5055,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+delay_mux_reg::
+Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
 === jesd_input_channels.5.jesd_input_processor.pps_error
 [horizontal]
@@ -5813,14 +5783,7 @@ Fields necessary to start or end a channel and control sync
 | 25
 | 24
 
-| -
-| -
-| -
-| -
-| -
-| -
-| -
-| -
+8+s| delay_mux_reg[7:0]
 
 | 23
 | 22
@@ -5876,6 +5839,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+delay_mux_reg::
+Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
 === jesd_input_channels.6.jesd_input_processor.pps_error
 [horizontal]
@@ -6602,14 +6567,7 @@ Fields necessary to start or end a channel and control sync
 | 25
 | 24
 
-| -
-| -
-| -
-| -
-| -
-| -
-| -
-| -
+8+s| delay_mux_reg[7:0]
 
 | 23
 | 22
@@ -6665,6 +6623,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+delay_mux_reg::
+Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
 === jesd_input_channels.7.jesd_input_processor.pps_error
 [horizontal]
@@ -7391,14 +7351,7 @@ Fields necessary to start or end a channel and control sync
 | 25
 | 24
 
-| -
-| -
-| -
-| -
-| -
-| -
-| -
-| -
+8+s| delay_mux_reg[7:0]
 
 | 23
 | 22
@@ -7454,6 +7407,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+delay_mux_reg::
+Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
 === jesd_input_channels.8.jesd_input_processor.pps_error
 [horizontal]
@@ -8180,14 +8135,7 @@ Fields necessary to start or end a channel and control sync
 | 25
 | 24
 
-| -
-| -
-| -
-| -
-| -
-| -
-| -
-| -
+8+s| delay_mux_reg[7:0]
 
 | 23
 | 22
@@ -8243,6 +8191,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+delay_mux_reg::
+Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
 === jesd_input_channels.9.jesd_input_processor.pps_error
 [horizontal]

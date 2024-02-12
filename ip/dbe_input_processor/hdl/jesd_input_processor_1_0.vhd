@@ -86,6 +86,7 @@ entity jesd_input_processor_1_0 is
 			o_j204c_rx_cmd_ready              : out std_logic                       := 'X';             -- ready
 
       -- Software Registers on j204 Clock
+      i_delay_mux_reg                   : in unsigned(f_log2_ceil(g_input_samples_wide)-1 downto 0);             
       i_length_of_second_reg            : in  unsigned(31 downto 0)           := x"0BEBC200";     -- The nominal clock rate is 200MHz @8GSPS, however if the external PLLs are changing the sample rate from the nominal sample then this might change.   This will also be lower if operating at 7GSPS
       i_second_delay_time_reg           : in  unsigned(31 downto 0)           := x"0BEBC1C0";     -- Typically 160ns (@8GSPS) less than a second.
       i_fpga_channel_num                : in unsigned(7 downto 0);
@@ -153,6 +154,8 @@ signal j204c_link_ready           : std_logic;
 
 signal avst_data_en_pd            : std_logic;
 signal avst_data_pd               : std_logic_vector((g_input_samples_wide*g_sample_width)-1 downto 0);
+signal avst_store                 : std_logic_vector((g_input_samples_wide*g_sample_width)-1 downto 0);
+signal dmux_integer               : integer range 0 to g_input_samples_wide-1;
 signal cmd_valid_pd               : std_logic;
 signal j204c_link_ready_pd        : std_logic;
 
@@ -454,11 +457,29 @@ end process frame_sync_cbuffer_write_proc;
 -- delay block for avst goes here
 -- The delay block will allow sample shifting within the avst_data
 -- and allow cmd_valid slipping to a later sample (eg delaying by 40 whole samples);
-avst_data_en_pd               <= avst_data_en;     -- Pipelined
-cmd_valid_pd                  <= cmd_valid;        -- variable delay through block
-j204c_link_ready_pd           <= j204c_link_ready; -- Pipelined
-avst_data_pd                  <= avst_data;        -- shifted by arbitray samples
-channel_change_in_progress_pd <= channel_change_in_progress;  -- Pipelined
+
+delay_avst_proc : process (i_j204_rx_clk)
+
+begin
+  if rising_edge(i_j204_rx_clk) then
+    dmux_integer                  <= to_integer(i_delay_mux_reg);
+    channel_change_in_progress_pd <= channel_change_in_progress;  -- Pipelined
+    avst_data_en_pd               <= avst_data_en;     -- Pipelined
+    cmd_valid_pd                  <= cmd_valid;        -- variable delay through block
+    j204c_link_ready_pd           <= j204c_link_ready; -- Pipelined
+    if avst_data_en='1' then
+      avst_store                  <= avst_data;
+    end if;
+    -- implement a g_input_samples_wide mux
+    if dmux_integer=0 then
+      avst_data_pd  <= avst_data;
+    else
+      avst_data_pd <= avst_data((avst_store'length - dmux_integer*g_sample_width)-1 downto 0) & avst_store(avst_store'length-1 downto (avst_store'length - dmux_integer*g_sample_width));
+    end if;
+  end if;
+end process delay_avst_proc;
+
+
 
 cb_buffer_ram : entity siriushdl.dual_port_memory_1_0
   generic map(

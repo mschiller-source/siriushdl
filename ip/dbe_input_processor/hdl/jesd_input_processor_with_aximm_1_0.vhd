@@ -111,6 +111,8 @@ signal axi_buffer_error_aximm         : std_logic_vector(31 downto 0) := (others
 
 signal fpga_chan_num_j204_clk         : unsigned(8 downto 0);
 signal fpga_channel_num_aximm         : std_logic_vector(8 downto 0);
+signal delay_mux_reg_aximm_clk        : std_logic_vector(7 downto 0);
+signal delay_mux_reg_j204_clk         : unsigned(7 downto 0);
 signal start_channel_wr               : std_logic;
 
 signal frame_error_cnt_aximm_clk      : std_logic_vector(31 downto 0);
@@ -148,6 +150,7 @@ jesd_input_inst : entity work.jesd_input_processor_1_0
     i_j204c_rx_cmd_data     => i_j204c_rx_cmd_data,
     i_j204c_rx_cmd_valid    => i_j204c_rx_cmd_valid,
     o_j204c_rx_cmd_ready    => o_j204c_rx_cmd_ready,
+    i_delay_mux_reg         => delay_mux_reg_j204_clk(f_log2_ceil(g_input_samples_wide)-1 downto 0),
     i_length_of_second_reg  => unsigned(length_of_second_j204_clk),
     i_second_delay_time_reg => unsigned(second_delay_j204_clk),
     i_fpga_channel_num      => fpga_chan_num_j204_clk(7 downto 0),
@@ -376,6 +379,24 @@ fpga_chan_cc_inst : entity work.cc_bus_ack_sync_1_0
     unsigned(o_data)          => fpga_chan_num_j204_clk,
     o_data_valid              => open
   );
+delay_mux_cc_inst : entity work.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => delay_mux_reg_aximm_clk'length
+  )
+  port map(
+    i_clkA                    => i_aximm_clk,
+    i_reset_clkA              => i_aximm_reset,
+    i_data_clkA               => delay_mux_reg_aximm_clk,
+    i_data_valid_clkA         => start_channel_wr,
+    o_data_ready_clkA         => open,
+    i_clkB                    => i_j204_rx_clk,
+    i_reset_clkB              => i_j204_rx_rst,
+    unsigned(o_data)          => delay_mux_reg_j204_clk,
+    o_data_valid              => open
+  );
+
+
 axi_bufcc_error_gen : for idx in 0 to axi_buffer_error_oclk'length-1 generate
   axi_buf_error_cc : entity work.cc_pulse_sync_1_0
     port map(
@@ -428,6 +449,7 @@ jesd_input_aximm_inst : entity work.jesd_input_processor_with_aximm_cheby_1_0
     startchannel_reg_fpga_channel_num_o => fpga_channel_num_aximm(7 downto 0),
     startchannel_reg_channel_changing_flag_o => fpga_channel_num_aximm(8),
     startchannel_reg_pps_sync_req_o     => raw_pps_sync_request_aximm_clk,
+    startchannel_reg_delay_mux_reg_o    => delay_mux_reg_aximm_clk,
     startchannel_reg_wr_o               => start_channel_wr,
     pps_error_i                         => pps_error_aximm_clk,
     pps_error_wr_o                      => open,
