@@ -550,11 +550,14 @@ meta_fifo_cc_inst : entity siriushdl.fifo_async_1_0
 -- Since the output is a smaller bitwidth, the header becomes 5 words wide after the size change with default generics.
 -- This internal header is partially based on the VITA49 header, which should make downstream processing easier
 -- W0 =>
--- 191:160 - Samples / Packet
--- 145     - channel change_flag '0' when channel is changing '1' when channel is stable inpacket.
--- 144     - jesd_link_valid  ('1' when jesd link is valid for all cells in packet)
--- 143:136 - Transciver ID
--- 135:128 - FPGA channel number of starting cell in packet
+
+-- 191    - channel change_flag '0' when channel is changing '1' when channel is stable inpacket.
+-- 190     - jesd_link_valid  ('1' when jesd link is valid for all cells in packet)
+-- 189:160 - Samples / Packet
+-- 159:152 - Transciver ID1
+-- 151:144 - FPGA channel number of starting cell in packet1 (unused here, will be filled by DBE message resizer/combiner)
+-- 143:136 - Transciver ID0
+-- 135:128 - FPGA channel number of starting cell in packet0
 -- 127:64  - Sample Count of starting cell
 -- 63:32   - SW Provided Epoch Second
 -- 31:00   - StreamNumber of the first data sample in packet (could be changing mid packet bit channel_change_n is '0')
@@ -596,8 +599,9 @@ begin
         sample_counter                        <= sample_counter + g_input_samples_wide;
         cb_read_address                       <= cb_read_address + 1;
         axis_to_prebuf.tdata                  <= (others => '0');
-        axis_to_prebuf.tdata(191 downto 160)  <= std_logic_vector(to_unsigned(c_samples_per_packet,32));
-        axis_to_prebuf.tdata(145 downto 00)   <= not(meta_fifo_rd_data(40)) & meta_fifo_rd_data(41) & std_logic_vector(to_unsigned(g_transceiver_id,8)) & meta_fifo_rd_data(39 downto 32) & std_logic_vector(resize(sample_counter,64)) & std_logic_vector(epoch_second_latched) & meta_fifo_rd_data(31 downto 0);
+        axis_to_prebuf.tdata(191 downto 190)  <= not(meta_fifo_rd_data(40)) & meta_fifo_rd_data(41);
+        axis_to_prebuf.tdata(189 downto 160)  <= std_logic_vector(to_unsigned(c_samples_per_packet,30));
+        axis_to_prebuf.tdata(159 downto 00)   <= x"0000" & std_logic_vector(to_unsigned(g_transceiver_id,8)) & meta_fifo_rd_data(39 downto 32) & std_logic_vector(resize(sample_counter,64)) & std_logic_vector(epoch_second_latched) & meta_fifo_rd_data(31 downto 0);
         axis_to_prebuf.tvalid                 <= '1';
         axis_to_prebuf.tstart                 <= '1';
         packet_sm                             <= read_data1;

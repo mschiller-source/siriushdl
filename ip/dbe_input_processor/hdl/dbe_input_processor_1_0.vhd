@@ -28,10 +28,10 @@ use siriushdl.pkg_sirius_axi_def.all;
 
 entity dsp_input_processor_1_0 is
   generic (
-      g_jesd_input_mux_cnt          : integer range 1 to 16 := 2;  -- number of electronically switched inputs/input processor.
-      g_input_processor_cnt         : integer range 1 to 10 := 2 ;  -- in the ngVLA application we may need 2x of these to cover dual polarizations.
+      g_jesd_input_mux_cnt          : integer range 1 to 16 := 2;  -- number of electronically switched inputs/input processor, 
+      g_input_processor_cnt         : integer range 2 to 10 := 2 ;  -- in the ngVLA application how many input processors, must be even.
       g_out_buff_size               : integer := 1024; -- should be >=2x the g_max_packet_size, but the units are g_output_Samples_wide, so this programs 16,384 samples of storage with default genertics.
-      g_output_packet_size           : integer range 5 to 8:= 7;  -- Packet sizes are always a 2^g_output_packet_size multiple of input_samples_wide 5= 32, 6=64, etc and can't exceed 1/2 the size of the buffer.
+      g_output_packet_size          : integer range 5 to 8:= 7;  -- Packet sizes are always a 2^g_output_packet_size multiple of input_samples_wide 5= 32, 6=64, etc and can't exceed 1/2 the size of the buffer.
       g_1pps_error_threshold        : integer := 4; -- if there is more than 4 cycles of error, assume the 1pps is broken and assert an error output;
       g_sample_cnt_width            : integer := 48;
       g_input_samples_wide          : integer := 40;
@@ -71,8 +71,8 @@ entity dsp_input_processor_1_0 is
 
       i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
       i_dsp_reset                   : in std_logic;
-      o_dsp_axis                    : out t_array_axi_s_c_to_w(g_input_processor_cnt-1 downto 0); 
-      i_dsp_axis_tready             : in t_array_axi_s_w_to_c(g_input_processor_cnt-1 downto 0)
+      o_dsp_axis                    : out t_array_axi_s_c_to_w((g_input_processor_cnt/2)-1 downto 0); 
+      i_dsp_axis_tready             : in t_array_axi_s_w_to_c((g_input_processor_cnt/2)-1 downto 0)
 
 
   );
@@ -99,7 +99,13 @@ signal muxed_cmd_valid              : std_logic_vector((g_input_processor_cnt)-1
 signal muxed_link_valid             : std_logic_vector((g_input_processor_cnt)-1 downto 0);
 
 
+signal new_message_length           : std_logic_vector(4 downto 0);
+signal message_length               : slv_array(4 downto 0)(31 downto 0);
+signal input_mapping                : slv_array(4 downto 0)(31 downto 0);
+signal new_input_mapping            : std_logic_vector(4 downto 0); 
+signal resize_errors                : slv_array(4 downto 0)(31 downto 0) := (others => (others => '0'));
 begin
+  assert (g_input_processor_cnt mod 2)=0 report "jesd inputs must be even!" severity failure;
   o_j204c_rx_avst_ready <= (others => '1'); -- no ready support!
   o_j204c_rx_cmd_ready  <= (others => '1'); -- no ready support!
 
@@ -180,8 +186,34 @@ begin
     
 
   end generate jesd_input_gen;
-o_dsp_axis <= jesd_axis;
-jesd_axis_tready <= i_dsp_axis_tready;
+dbe_message_resize_gen : for channelidx in 0 to (g_input_processor_cnt/2)-1 generate
+  iq_resize_inst : entity work.dbe_message_resize_1_0
+    generic map(
+      g_samples_wide              => g_output_samples_wide,
+      g_input_data_fifo_depth     => 1024,
+      g_inputheader_length        => 2*g_input_samples_wide/g_output_samples_wide,
+      g_sample_width              => g_sample_width
+    )
+    port map(
+      i_aximm_clk                 => i_aximm_clk,
+      i_aximm_reset               => i_aximm_reset,
+      i_input_mapping             => input_mapping(channelidx)(1 downto 0),
+      i_new_input_mapping         => new_input_mapping(channelidx),
+      i_message_length            => unsigned(message_length(channelidx)),
+      i_new_message_length        => new_message_length(channelidx),
+      o_error                     => resize_errors(channelidx)(15 downto 0),
+      i_dsp_clk                   => i_dsp_clk,
+      i_dsp_reset                 => i_dsp_reset,
+
+      
+      i_inputmessage_axis         => jesd_axis(2*channelidx+1 downto 2*channelidx),
+      o_inputmessage_axis_tready  => jesd_axis_tready(2*channelidx+1 downto 2*channelidx),
+      o_outputmessage_axis        => o_dsp_axis(channelidx),
+      i_outputmessage_axis_tready => i_dsp_axis_tready(channelidx)
+    );
+  
+end generate dbe_message_resize_gen;
+
 
 
 jesd_axi_mm_inst : entity work.dbe_input_processor_cheby_1_0
@@ -207,7 +239,31 @@ jesd_axi_mm_inst : entity work.dbe_input_processor_cheby_1_0
     rready                                                        => i_aximm_c_to_w.rready,
     rdata                                                         => o_aximm_w_to_c.rdata,
     rresp                                                         => o_aximm_w_to_c.rresp,
-
+    iq_message_resizer_0_MessageSize_o                            => message_length(0),
+    iq_message_resizer_0_MessageSize_wr_o                         => new_message_length(0),
+    iq_message_resizer_0_InputMapping_o                           => input_mapping(0),
+    iq_message_resizer_0_InputMapping_wr_o                        => new_input_mapping(0),
+    iq_message_resizer_0_ResizeErrors_i                           => resize_errors(0),
+    iq_message_resizer_1_MessageSize_o                            => message_length(1),
+    iq_message_resizer_1_MessageSize_wr_o                         => new_message_length(1),
+    iq_message_resizer_1_InputMapping_o                           => input_mapping(1),
+    iq_message_resizer_1_InputMapping_wr_o                        => new_input_mapping(1),
+    iq_message_resizer_1_ResizeErrors_i                           => resize_errors(1),
+    iq_message_resizer_2_MessageSize_o                            => message_length(2),
+    iq_message_resizer_2_MessageSize_wr_o                         => new_message_length(2),
+    iq_message_resizer_2_InputMapping_o                           => input_mapping(2),
+    iq_message_resizer_2_InputMapping_wr_o                        => new_input_mapping(2),
+    iq_message_resizer_2_ResizeErrors_i                           => resize_errors(2),
+    iq_message_resizer_3_MessageSize_o                            => message_length(3),
+    iq_message_resizer_3_MessageSize_wr_o                         => new_message_length(3),
+    iq_message_resizer_3_InputMapping_o                           => input_mapping(3),
+    iq_message_resizer_3_InputMapping_wr_o                        => new_input_mapping(3),
+    iq_message_resizer_3_ResizeErrors_i                           => resize_errors(3),
+    iq_message_resizer_4_MessageSize_o                            => message_length(4),
+    iq_message_resizer_4_MessageSize_wr_o                         => new_message_length(4),
+    iq_message_resizer_4_InputMapping_o                           => input_mapping(4),
+    iq_message_resizer_4_InputMapping_wr_o                        => new_input_mapping(4),
+    iq_message_resizer_4_ResizeErrors_i                           => resize_errors(4),
     jesd_input_channels_0_MuxControl_o                            => jesd_mux_control_aximm(0),
     jesd_input_channels_0_MuxControl_wr_o                         => jesd_mux_control_wr_aximm(0),
 
@@ -430,11 +486,4 @@ jesd_axi_mm_inst : entity work.dbe_input_processor_cheby_1_0
     jesd_input_channels_9_jesd_input_processor_rresp_i            => jesd_aximm_w_to_c(9).rresp
 
   );
-
-
-
-
-
-
-
 end architecture dsp_input_processor_1_0_arch;
