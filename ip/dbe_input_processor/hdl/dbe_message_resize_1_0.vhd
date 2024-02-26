@@ -94,8 +94,6 @@ o_inputmessage_axis_tready(1).tready <= tready_int;
 reg_inputs_proc : process (i_dsp_clk)
 begin
   if rising_edge(i_dsp_clk) then
-    --input_mapping   <= i_input_mapping;
-    message_length  <= i_message_length;
     tready_int      <= not(or(data_fifo_almost_full)) and not(meta_fifo_almost_full);
   end if;
 end process;
@@ -401,24 +399,30 @@ begin
     data_fifo_rden                            <= '0';
     case packet_sm is
       when idle =>
+        
         if header_sample_cnt = 0 then
           -- we aren't in the middle of an output message we need to read the meta fifo enough to form and output message header
           if meta_fifo_empty='0' then -- meta fifo are ready
             meta_fifo_rden                    <= '1';
+            --report "In Idle State, going to init header_sample_cnt=0x" & to_hstring(header_sample_cnt) severity note; 
             packet_sm                         <= init_message_header;
           end if;
         else
-          temp_out_header                     := last_header;
+          --report "In Idle State header_sample_cnt=0x" & to_hstring(header_sample_cnt) severity note; 
+          --temp_out_header                     := last_header;
+          --temp_out_header(189 downto 160)     := std_logic_vector(message_length(29 downto 0));
           -- update the sample count to correspond with this message.
           temp_out_header(127 downto 64)      := std_logic_vector(unsigned(temp_out_header(127 downto 64)) + message_length);
-          temp_out_header(127 downto 64)      := temp_out_header(127 downto 64);
+          --temp_out_header(127 downto 64)      := temp_out_header(127 downto 64);
           packet_sm                           <= cont_message_headerA;
         end if;
       when init_message_header =>
         if meta_read_data_valid='1' then
-          last_header                         := meta_read_data;
+          --last_header                         := meta_read_data;
           temp_out_header                     := meta_read_data;
+          temp_out_header(189 downto 160)     := std_logic_vector(message_length(29 downto 0));
           header_sample_cnt                   := header_sample_cnt + unsigned(meta_read_data(189 downto 160));
+          --report "In init_message_header State header_sample_cnt=0x" & to_hstring(header_sample_cnt) severity note; 
           packet_sm                           <= cont_message_headerA;
         end if;
       when cont_message_headerA =>
@@ -432,20 +436,22 @@ begin
         else
           -- we have enough headers prep header_sample_cnt for the next message.
           header_sample_cnt                   := header_sample_cnt-message_length;
+          --report "In cont_message_headerA State header_sample_cnt=0x" & to_hstring(header_sample_cnt) severity note; 
           packet_sm                           <= idle_messageA;
           sample_counter                      <= to_unsigned(g_samples_wide,sample_counter'length);
           -- send the header!
-          for outidx in 0 to 1 loop
+          --for outidx in 0 to 1 loop
             axis_to_prebuf.tdata      <= (others => '0');
             axis_to_prebuf.tdata(191 downto 00) <= temp_out_header;
             axis_to_prebuf.tvalid     <= '1';
             axis_to_prebuf.tstart     <= '1';
-          end loop;
+          --end loop;
         end if;
       when cont_message_headerB =>
         if meta_read_data_valid='1' then
-          last_header                         := meta_read_data;  -- always capture message
+          --last_header                         := meta_read_data;  -- always capture message
           header_sample_cnt                   := header_sample_cnt + unsigned(meta_read_data(189 downto 160));
+          --report "In cont_message_headerB State header_sample_cnt=0x" & to_hstring(header_sample_cnt) severity note; 
           -- capture flags from the next message, but mostly trust the initial value of temp_out_header
           temp_out_header(191)                := temp_out_header(191) and meta_read_data(191);
           temp_out_header(190)                := temp_out_header(190) and meta_read_data(190);
