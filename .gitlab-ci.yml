@@ -19,7 +19,7 @@ ghdl_simulation:
     - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/tools/ghdl/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run.py --without-attribute .noghdl --xunit-xml ./ghdl_sim_results.xml  --num-threads 28
@@ -87,7 +87,7 @@ nvc_sim:   # This job runs in the test stage.
   tags:
     - fpga_vol
   script:
-    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/tools/nvc/bin
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
