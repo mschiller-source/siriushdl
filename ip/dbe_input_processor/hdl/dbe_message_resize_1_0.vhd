@@ -342,7 +342,7 @@ end generate input_fifo_gen;
 
 read_sm_proc : process (i_dsp_clk)
 variable temp_out_header    : std_logic_vector(191 downto 0);
-variable last_header        : std_logic_vector(191 downto 0);
+--variable last_header        : std_logic_vector(191 downto 0);
 variable header_sample_cnt  : unsigned(31 downto 0);
 variable temp_word          : std_logic_vector(2*g_sample_width-1 downto 0);
 begin

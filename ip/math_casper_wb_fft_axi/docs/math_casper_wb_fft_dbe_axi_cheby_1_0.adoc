@@ -1,0 +1,247 @@
+== Memory map summary
+(no description)
+
+|===
+|HW address | Type | Name | HDL name
+
+|0x0
+|REG
+|ScaleSched
+|ScaleSched
+
+|0x4
+|REG
+|fft_overflow
+|fft_overflow
+
+|0x8
+|REG
+|fft_errors
+|fft_errors
+|===
+
+== Registers description
+=== ScaleSched
+[horizontal]
+HDL name:: ScaleSched
+address:: 0x0
+block offset:: 0x0
+access mode:: rw
+
+Defines the Scale Schedule for the FFT
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ScaleSched[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ScaleSched[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ScaleSched[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ScaleSched[7:0]
+|===
+=== fft_overflow
+[horizontal]
+HDL name:: fft_overflow
+address:: 0x4
+block offset:: 0x4
+access mode:: rw
+
+Overflow flags from FFT.
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| fft_overflow[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| fft_overflow[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| fft_overflow[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| fft_overflow[7:0]
+|===
+=== fft_errors
+[horizontal]
+HDL name:: fft_errors
+address:: 0x8
+block offset:: 0x8
+access mode:: rw
+
+Error Flags for the FFT Wrapper
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+s| fft_meta_fifo_ufB
+s| fft_data_fifo_ufB
+s| fft_out_fifo_ovfB
+s| fft_data_fifo_ovfB
+s| fft_meta_fifo_ovfB
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| fft_unexpected_size
+s| fft_meta_fifo_ufA
+s| fft_meta_fifo_ovfA
+s| prebuf_meta_fifo_uf
+s| prebuf_data_fifo_uf
+s| prebuf_out_fifo_ovf
+s| prebuf_data_fifo_ovf
+s| prebuf_meta_fifo_ovf
+|===
+
+prebuf_meta_fifo_ovf::
+Overflow in prebuf meta fifo
+prebuf_data_fifo_ovf::
+Overflow in prebuf data fifo
+prebuf_out_fifo_ovf::
+Overflow in prebuf output fifo
+prebuf_data_fifo_uf::
+Underflow in prebuf data fifo
+prebuf_meta_fifo_uf::
+Underflow in prebuf meta fifo
+fft_meta_fifo_ovfA::
+Indicates the metafifoA overflow inside FFT block
+fft_meta_fifo_ufA::
+Indicates the metafifoA underflow inside FFT block
+fft_unexpected_size::
+Indicates the input data was not the pre-programmed FFT size
+fft_meta_fifo_ovfB::
+Indicates the metafifoB overflow inside FFT block
+fft_data_fifo_ovfB::
+Indicates the datafifoB overflow inside FFT block
+fft_out_fifo_ovfB::
+Indicates the outfifo overflow inside FFT block
+fft_data_fifo_ufB::
+Indicates the datafifoB underflow inside FFT block
+fft_meta_fifo_ufB::
+Indicates the metafifoB underflow inside FFT block
+

@@ -1,0 +1,108 @@
+memory-map:
+  bus: axi4-lite-32
+  name: math_casper_wb_fft_dbe_axi
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - reg:
+      name: ScaleSched
+      description: Defines the Scale Schedule for the FFT
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+  - reg:
+      name: fft_overflow
+      description: Overflow flags from FFT.
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: fft_errors
+      description: Error Flags for the FFT Wrapper
+      width: 32
+      access: rw
+      x-hdl:
+        port: reg
+      children:
+      - field:
+          name: prebuf_meta_fifo_ovf
+          description: Overflow in prebuf meta fifo
+          range: 0
+          type: unsigned
+          x-hdl:
+            type: or-clr
+      - field:
+          name: prebuf_data_fifo_ovf
+          description: Overflow in prebuf data fifo
+          range: 1
+          x-hdl:
+            type: or-clr
+      - field:
+          name: prebuf_out_fifo_ovf
+          description: Overflow in prebuf output fifo
+          range: 2
+          x-hdl:
+            type: or-clr
+      - field:
+          name: prebuf_data_fifo_uf
+          description: Underflow in prebuf data fifo
+          range: 3
+          x-hdl:
+            type: or-clr
+      - field:
+          name: prebuf_meta_fifo_uf
+          description: Underflow in prebuf meta fifo
+          range: 4
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_meta_fifo_ovfA
+          description: Indicates the metafifoA overflow inside FFT block
+          range: 5
+          x-hdl:
+            type: or-clr  
+      - field:
+          name: fft_meta_fifo_ufA
+          description: Indicates the metafifoA underflow inside FFT block
+          range: 6
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_unexpected_size
+          description: Indicates the input data was not the pre-programmed FFT size
+          range: 7
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_meta_fifo_ovfB
+          description: Indicates the metafifoB overflow inside FFT block
+          range: 8
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_data_fifo_ovfB
+          description: Indicates the datafifoB overflow inside FFT block
+          range: 9
+          x-hdl:
+            type: or-clr 
+      - field:
+          name: fft_out_fifo_ovfB
+          description: Indicates the outfifo overflow inside FFT block
+          range: 10
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_data_fifo_ufB
+          description: Indicates the datafifoB underflow inside FFT block
+          range: 11
+          x-hdl:
+            type: or-clr  
+      - field:
+          name: fft_meta_fifo_ufB
+          description: Indicates the metafifoB underflow inside FFT block
+          range: 12
+          x-hdl:
+            type: or-clr

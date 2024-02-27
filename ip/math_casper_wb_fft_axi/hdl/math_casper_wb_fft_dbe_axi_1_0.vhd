@@ -30,6 +30,7 @@ use common_pkg_lib.common_pkg.all;
 use wb_fft_lib.fft_gnrcs_intrfcs_pkg.all;
 use r2sdf_fft_lib.rTwoSDFPkg.all;
 use ieee.math_real.all;
+use work.math_casper_wb_fft_dbe_axi_cheby_1_0_consts_pkg.all;
 
 entity math_casper_wb_fft_dbe_axi_1_0 is
   Generic
@@ -72,11 +73,18 @@ entity math_casper_wb_fft_dbe_axi_1_0 is
   );
   Port
   (
+    i_aximm_clk                   : in    std_logic;
+    i_aximm_reset                 : in    std_logic; -- positive asserted reset!
+    i_aximm_c_to_w                : in    t_axi_mm_lite32_c_to_w; -- addresses are assumed to be decoded already, ie only the least significant bits will be used.
+    o_aximm_w_to_c                : out   t_axi_mm_lite32_w_to_c;
+
+    
+    
+    
     i_in_clk                    : in std_logic;
     i_in_reset                  : in std_logic;
     
     -- This will generally come from a register upstream
-    i_scale_sched               : in std_logic_vector(31 downto 0);
 
     i_fft_axis_in               : in t_axi_s_c_to_w;  -- axis worker in from the DBE input processor
     o_fft_axis_in               : out t_axi_s_w_to_c; -- Tready out to DBE input processor
@@ -84,9 +92,6 @@ entity math_casper_wb_fft_dbe_axi_1_0 is
 
 
     -- Errors on i_in_clk
-    o_prebuf_error              : out std_logic_vector(7 downto 0)  := (others => '0');
-    o_fft_error_in_clk          : out std_logic_vector(7 downto 0)  := (others => '0');
-    o_fft_ovflw                 : out std_logic_vector(31 downto 0) := (others => '0');
 
 
     i_out_clk                   : in std_logic;
@@ -97,11 +102,7 @@ entity math_casper_wb_fft_dbe_axi_1_0 is
     -- Tuser 95:64 = FFT Cell Count
     -- Tuser >=96 = User generated (will be captured at the start of the packet) 
     o_fft_axis_out              : out t_axi_s_c_to_w;
-    i_fft_axis_out              : in t_axi_s_w_to_c;
-
-
-    -- Errors on i_out_clk
-    o_fft_error_out_clk         : out std_logic_vector(7 downto 0)  := (others => '0')
+    i_fft_axis_out              : in t_axi_s_w_to_c
 
 
 
@@ -120,6 +121,14 @@ signal tstart_pending             : std_logic;
 signal tready_int                 : std_logic;
 signal data_to_fft_axis           : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(i_fft_axis_in.tid'length-1 downto 0),tuser(c_tuser_width-1 downto 0),tdest(i_fft_axis_in.tdest'length-1 downto 0));
 signal data_to_fft_axis_tready    : t_axi_s_w_to_c;
+signal scale_sched_aximm          : std_logic_vector(31 downto 0);
+signal scale_sched_inclk          : std_logic_vector(31 downto 0);
+signal new_scale_sched_aximm      : std_logic;
+signal inclk_error                : std_logic_vector(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_DATA_FIFO_OVFB_OFFSET downto c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_PREBUF_META_FIFO_OVF_OFFSET);
+signal oclk_error                 : std_logic_vector(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_UFB_OFFSET downto c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_OUT_FIFO_OVFB_OFFSET);
+signal fft_errors                 : std_logic_vector(31 downto 0) := (others => '0');
+signal fft_overflow_in_clk        : std_logic_vector(31 downto 0) := (others => '0');
+signal fft_overflow_aximm         : std_logic_vector(31 downto 0) := (others => '0');
 begin
 
 -- Input data starts with a header word, of this format:
@@ -162,7 +171,7 @@ begin
         axis_to_prebuf.tvalid <= '0'; -- don't ever pass this word
         tstart_pending        <= '1';
       else
-        axis_to_prebuf.tuser  <= header_capture & i_scale_sched & std_logic_vector(timestamp_count);
+        axis_to_prebuf.tuser  <= header_capture & scale_sched_inclk & std_logic_vector(timestamp_count);
         timestamp_count       <= timestamp_count + g_wb_factor; -- update this for the next word.
         axis_to_prebuf.tdata  <= i_fft_axis_in.tdata;
         axis_to_prebuf.tstart <= tstart_pending;
@@ -196,15 +205,15 @@ pre_buffer : entity siriushdl.axis_buffer_1_0
     i_axis_wreset             => i_in_reset,
     i_w00_axis                => axis_to_prebuf,
     o_w00_axis                => axis_to_prebuf_tready, 
-    o_meta_fifo_ovf           => o_prebuf_error(0), 
-    o_data_fifo_ovf           => o_prebuf_error(1), 
+    o_meta_fifo_ovf           => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_PREBUF_META_FIFO_OVF_OFFSET), 
+    o_data_fifo_ovf           => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_PREBUF_DATA_FIFO_OVF_OFFSET), 
     i_axis_cclk               => i_in_clk,
     i_axis_creset             => i_in_reset,
     o_c00_axis                => data_to_fft_axis,
     i_c00_axis                => data_to_fft_axis_tready,
-    o_out_fifo_ovf            => o_prebuf_error(2), 
-    o_data_fifo_uf            => o_prebuf_error(3), 
-    o_meta_fifo_uf            => o_prebuf_error(4),
+    o_out_fifo_ovf            => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_PREBUF_OUT_FIFO_OVF_OFFSET), 
+    o_data_fifo_uf            => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_PREBUF_DATA_FIFO_UF_OFFSET), 
+    o_meta_fifo_uf            => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_PREBUF_META_FIFO_UF_OFFSET),
     i_read_packet             => '1'
   );
 
@@ -242,21 +251,108 @@ fft_inst : entity work.math_casper_wb_fft_axi_1_0
     i_in_reset                  => i_in_reset,
     i_fft_axis_in               => data_to_fft_axis,
     o_fft_axis_in               => data_to_fft_axis_tready,
-    o_meta_fifo_overflow        => o_fft_error_in_clk(0),
-    o_meta_fifo_underflow       => o_fft_error_in_clk(1),
-    o_fft_input_size_unexpected => o_fft_error_in_clk(2),
-    o_ovflw                     => o_fft_ovflw,
-    o_meta_fifo_ovf             => o_fft_error_in_clk(3),
-    o_data_fifo_ovf             => o_fft_error_in_clk(4),
+    o_meta_fifo_overflow        => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_OVFA_OFFSET),
+    o_meta_fifo_underflow       => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_UFA_OFFSET),
+    o_fft_input_size_unexpected => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_UNEXPECTED_SIZE_OFFSET),
+    o_ovflw                     => fft_overflow_in_clk,
+    o_meta_fifo_ovf             => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_OVFB_OFFSET),
+    o_data_fifo_ovf             => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_DATA_FIFO_OVFB_OFFSET),
     i_out_clk                   => i_out_clk,
     i_out_reset                 => i_out_reset,
     o_fft_axis_out              => o_fft_axis_out,
     i_fft_axis_out              => i_fft_axis_out,
-    o_out_fifo_ovf              => o_fft_error_out_clk(0),
-    o_data_fifo_uf              => o_fft_error_out_clk(1),
-    o_meta_fifo_uf              => o_fft_error_out_clk(2)
+    o_out_fifo_ovf              => oclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_OUT_FIFO_OVFB_OFFSET),
+    o_data_fifo_uf              => oclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_DATA_FIFO_UFB_OFFSET),
+    o_meta_fifo_uf              => oclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_UFB_OFFSET)
   );
 
+axi_mm_interface_inst : entity work.math_casper_wb_fft_dbe_axi_cheby_1_0
+  port map(
+    aclk                                => i_aximm_clk,
+    areset_n                            => not(i_aximm_reset),
+    awvalid                             => i_aximm_c_to_w.awvalid,
+    awready                             => o_aximm_w_to_c.awready,
+    awaddr                              => std_logic_vector(i_aximm_c_to_w.awaddr(3 downto 2)),
+    awprot                              => i_aximm_c_to_w.awprot,
+    wvalid                              => i_aximm_c_to_w.wvalid,
+    wready                              => o_aximm_w_to_c.wready,
+    wdata                               => i_aximm_c_to_w.wdata,
+    wstrb                               => i_aximm_c_to_w.wstrb,
+    bvalid                              => o_aximm_w_to_c.bvalid,
+    bready                              => i_aximm_c_to_w.bready,
+    bresp                               => o_aximm_w_to_c.bresp,
+    arvalid                             => i_aximm_c_to_w.arvalid,
+    arready                             => o_aximm_w_to_c.arready,
+    araddr                              => std_logic_vector(i_aximm_c_to_w.araddr(3 downto 2)),
+    arprot                              => i_aximm_c_to_w.arprot,
+    rvalid                              => o_aximm_w_to_c.rvalid,
+    rready                              => i_aximm_c_to_w.rready,
+    rdata                               => o_aximm_w_to_c.rdata,
+    rresp                               => o_aximm_w_to_c.rresp,
+    ScaleSched_o                        => scale_sched_aximm,
+    ScaleSched_wr_o                     => new_scale_sched_aximm,
+    fft_overflow_i                      => fft_overflow_aximm,
+    fft_errors_i                        => fft_errors
+  );
 
+fft_error_inclk_cc_gen : for idx in 0 to inclk_error'length-1 generate
+  inclk_buf_error_cc : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_in_clk,
+      i_clkA_reset           => i_in_reset,
+      i_input_pulse_clkA     => inclk_error(idx),
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_aximm_clk,
+      i_clkB_reset           => i_aximm_reset,
+      o_output_pulse_clkB    => fft_errors(idx)
+    );
+end generate;
+
+fft_error_oclk_cc_gen : for idx in c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_UFB_OFFSET downto c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_OUT_FIFO_OVFB_OFFSET generate
+  oclk_buf_error_cc : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_out_clk,
+      i_clkA_reset           => i_out_reset,
+      i_input_pulse_clkA     => oclk_error(idx),
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_aximm_clk,
+      i_clkB_reset           => i_aximm_reset,
+      o_output_pulse_clkB    => fft_errors(idx)
+    );
+end generate;
+
+fft_ov_cc_gen : for idx in 0 to fft_overflow_in_clk'length-1 generate
+  fft_ov_cc : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_in_clk,
+      i_clkA_reset           => i_in_reset,
+      i_input_pulse_clkA     => fft_overflow_in_clk(idx),
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_aximm_clk,
+      i_clkB_reset           => i_aximm_reset,
+      o_output_pulse_clkB    => fft_overflow_aximm(idx)
+    );
+end generate;
+
+
+scale_sched_cc_inst : entity work.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => scale_sched_aximm'length
+  )
+  port map(
+    i_clkA                    => i_aximm_clk,
+    i_reset_clkA              => i_aximm_reset,
+    i_data_clkA               => scale_sched_aximm,
+    i_data_valid_clkA         => new_scale_sched_aximm,
+    o_data_ready_clkA         => open,
+    i_clkB                    => i_in_clk,
+    i_reset_clkB              => i_in_reset,
+    o_data                    => scale_sched_inclk,
+    o_data_valid              => open
+  );
 
 end architecture math_casper_wb_fft_dbe_axi_1_0_arch;
