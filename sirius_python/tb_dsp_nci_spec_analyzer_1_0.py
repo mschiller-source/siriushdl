@@ -162,6 +162,8 @@ def make_nci_postcheck(fft_size,data_bit_width,func_to_test,frames_per_output,of
 
 def tb_dsp_nci_spec_analyzer_1_0_setup(ui,do_quick_test):
   testbench=ui.test_bench("tb_dsp_nci_spec_analyzer_1_0")
+  testbench.set_attribute(".noquestafree","true")  # these tests for have issues in free questa, so only run them in other tools
+  testbench.set_attribute(".licquestaonly","true")
   fftsize=1024
   data_bit_width=18
   frames_per_output=8
