@@ -1,0 +1,18 @@
+memory-map:
+  bus: axi4-lite-32
+  name: dbe_proto_top
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - submap:
+      name: dbe_input_processor
+      description: DBE input processor JESD and timestamping
+      filename: ../../dbe_input_processor/cheby/dbe_input_processor_1_0.cheby
+  - submap:
+      name: fft_processor
+      description: FFT processor control
+      filename: ../../math_casper_wb_fft_axi/cheby/math_casper_wb_fft_dbe_axi_1_0.cheby   
+  - submap:
+      name: nci_processor
+      description: NCI Spec Analzyer control
+      filename: ../../dsp_nci_spec_analyzer/cheby/dsp_nci_spec_analyzer_1_0.cheby   

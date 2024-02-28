@@ -140,4 +140,4 @@ memory-map:
       - submap:
           name: jesd_input_processor
           description: Jesd Input Processor for each input ADC
-          filename: ./jesd_input_processor_with_aximm_cheby_1_0.cheby
+          filename: ./jesd_input_processor_with_aximm_1_0.cheby

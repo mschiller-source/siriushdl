@@ -30,8 +30,8 @@ signal reconfig_xcvr_address         : std_logic_vector(19 downto 0)  := (others
 signal reconfig_xcvr_read            : std_logic                      := 'X';             
 signal reconfig_xcvr_write           : std_logic                      := 'X';             
 signal reconfig_xcvr_writedata       : std_logic_vector(31 downto 0)  := (others => 'X'); 
-signal reconfig_xcvr_readdata        : std_logic_vector(31 downto 0);                     
-signal reconfig_xcvr_waitrequest     : std_logic;                                         
+signal reconfig_xcvr_readdata        : std_logic_vector(31 downto 0);                      -- @suppress "signal reconfig_xcvr_readdata is never read"
+signal reconfig_xcvr_waitrequest     : std_logic;                                          -- @suppress "signal reconfig_xcvr_waitrequest is never read"
 signal reconfig_xcvr_byteenable      : std_logic_vector(3 downto 0)   := (others => 'X'); 
 signal j204c_tx_rst_n                : std_logic                      := 'X';             
 signal j204c_tx_rst_ack_n            : std_logic;                                         
@@ -52,17 +52,17 @@ signal j204c_tx_cmd_data             : std_logic_vector(23 downto 0)  := (others
 signal j204c_tx_cmd_valid            : std_logic                      := 'X';             
 signal j204c_tx_cmd_ready            : std_logic;                                         
 signal j204c_tx_sysref               : std_logic                      := 'X';             
-signal j204c_tx_csr_l                : std_logic_vector(3 downto 0);                      
-signal j204c_tx_csr_f                : std_logic_vector(7 downto 0);                      
-signal j204c_tx_csr_m                : std_logic_vector(7 downto 0);                      
-signal j204c_tx_csr_cs               : std_logic_vector(1 downto 0);                      
-signal j204c_tx_csr_n                : std_logic_vector(4 downto 0);                      
-signal j204c_tx_csr_np               : std_logic_vector(4 downto 0);                      
-signal j204c_tx_csr_s                : std_logic_vector(4 downto 0);                      
-signal j204c_tx_csr_hd               : std_logic;                                         
-signal j204c_tx_csr_cf               : std_logic_vector(4 downto 0);                      
-signal j204c_tx_csr_e                : std_logic_vector(7 downto 0);                      
-signal j204c_tx_int                  : std_logic;                                         
+signal j204c_tx_csr_l                : std_logic_vector(3 downto 0);                       -- @suppress "signal j204c_tx_csr_l is never read"
+signal j204c_tx_csr_f                : std_logic_vector(7 downto 0);                       -- @suppress "signal j204c_tx_csr_f is never read"
+signal j204c_tx_csr_m                : std_logic_vector(7 downto 0);                       -- @suppress "signal j204c_tx_csr_m is never read"
+signal j204c_tx_csr_cs               : std_logic_vector(1 downto 0);                       -- @suppress "signal j204c_tx_csr_cs is never read"
+signal j204c_tx_csr_n                : std_logic_vector(4 downto 0);                       -- @suppress "signal j204c_tx_csr_n is never read"
+signal j204c_tx_csr_np               : std_logic_vector(4 downto 0);                       -- @suppress "signal j204c_tx_csr_np is never read"
+signal j204c_tx_csr_s                : std_logic_vector(4 downto 0);                       -- @suppress "signal j204c_tx_csr_s is never read"
+signal j204c_tx_csr_hd               : std_logic;                                          -- @suppress "signal j204c_tx_csr_hd is never read"
+signal j204c_tx_csr_cf               : std_logic_vector(4 downto 0);                       -- @suppress "signal j204c_tx_csr_cf is never read"
+signal j204c_tx_csr_e                : std_logic_vector(7 downto 0);                       -- @suppress "signal j204c_tx_csr_e is never read"
+signal j204c_tx_int                  : std_logic;                                          -- @suppress "signal j204c_tx_int is never read"
 --signal j204c_rx_avs_clk              : std_logic                      := 'X';             
 signal j204c_rx_avs_rst_n            : std_logic                      := 'X';             
 signal j204c_rx_avs_chipselect       : std_logic                      := 'X';             
@@ -72,18 +72,18 @@ signal j204c_rx_avs_readdata         : std_logic_vector(31 downto 0);
 signal j204c_rx_avs_waitrequest      : std_logic;                                         
 signal j204c_rx_avs_write            : std_logic                      := 'X';             
 signal j204c_rx_avs_writedata        : std_logic_vector(31 downto 0)  := (others => 'X'); 
-signal j204c_rx_int                  : std_logic;                                         
-signal j204c_rx_csr_l                : std_logic_vector(3 downto 0);                      
-signal j204c_rx_csr_f                : std_logic_vector(7 downto 0);                      
-signal j204c_rx_csr_m                : std_logic_vector(7 downto 0);                      
-signal j204c_rx_csr_cs               : std_logic_vector(1 downto 0);                      
-signal j204c_rx_csr_n                : std_logic_vector(4 downto 0);                      
-signal j204c_rx_csr_np               : std_logic_vector(4 downto 0);                      
-signal j204c_rx_csr_s                : std_logic_vector(4 downto 0);                      
-signal j204c_rx_csr_hd               : std_logic;                                         
-signal j204c_rx_csr_cf               : std_logic_vector(4 downto 0);                      
-signal j204c_rx_csr_e                : std_logic_vector(7 downto 0);                      
-signal j204c_rx_csr_testmode         : std_logic_vector(1 downto 0);                      
+signal j204c_rx_int                  : std_logic;                                          -- @suppress "signal j204c_rx_int is never read"
+signal j204c_rx_csr_l                : std_logic_vector(3 downto 0);                       -- @suppress "signal j204c_rx_csr_l is never read"
+signal j204c_rx_csr_f                : std_logic_vector(7 downto 0);                       -- @suppress "signal j204c_rx_csr_f is never read"
+signal j204c_rx_csr_m                : std_logic_vector(7 downto 0);                       -- @suppress "signal j204c_rx_csr_m is never read"
+signal j204c_rx_csr_cs               : std_logic_vector(1 downto 0);                       -- @suppress "signal j204c_rx_csr_cs is never read"
+signal j204c_rx_csr_n                : std_logic_vector(4 downto 0);                       -- @suppress "signal j204c_rx_csr_n is never read"
+signal j204c_rx_csr_np               : std_logic_vector(4 downto 0);                       -- @suppress "signal j204c_rx_csr_np is never read"
+signal j204c_rx_csr_s                : std_logic_vector(4 downto 0);                       -- @suppress "signal j204c_rx_csr_s is never read"
+signal j204c_rx_csr_hd               : std_logic;                                          -- @suppress "signal j204c_rx_csr_hd is never read"
+signal j204c_rx_csr_cf               : std_logic_vector(4 downto 0);                       -- @suppress "signal j204c_rx_csr_cf is never read"
+signal j204c_rx_csr_e                : std_logic_vector(7 downto 0);                       -- @suppress "signal j204c_rx_csr_e is never read"
+signal j204c_rx_csr_testmode         : std_logic_vector(1 downto 0);                       -- @suppress "signal j204c_rx_csr_testmode is never read"
 signal j204c_rx_sysref               : std_logic                      := 'X';             
 signal j204c_rx_rst_n                : std_logic                      := 'X';             
 signal j204c_rx_rst_ack_n            : std_logic;                                         
@@ -91,18 +91,18 @@ signal j204c_rx_alldev_lane_align    : std_logic                      := 'X';
 signal j204c_rx_dev_lane_align       : std_logic;                                         
 signal j204c_rx_alldev_emblock_align : std_logic                      := 'X';             
 signal j204c_rx_dev_emblock_align    : std_logic;                                         
-signal j204c_rx_avst_data            : std_logic_vector(239 downto 0);                    
-signal j204c_rx_avst_valid           : std_logic;                                         
+signal j204c_rx_avst_data            : std_logic_vector(239 downto 0);                     -- @suppress "signal j204c_rx_avst_data is never read"
+signal j204c_rx_avst_valid           : std_logic;                                          -- @suppress "signal j204c_rx_avst_valid is never read"
 signal j204c_rx_avst_ready           : std_logic                      := 'X';             
-signal j204c_rx_avst_control         : std_logic;                                         
-signal j204c_rx_cmd_data             : std_logic_vector(23 downto 0);                     
-signal j204c_rx_cmd_valid            : std_logic;                                         
+signal j204c_rx_avst_control         : std_logic;                                          -- @suppress "signal j204c_rx_avst_control is never read"
+signal j204c_rx_cmd_data             : std_logic_vector(23 downto 0);                      -- @suppress "signal j204c_rx_cmd_data is never read"
+signal j204c_rx_cmd_valid            : std_logic;                                          -- @suppress "signal j204c_rx_cmd_valid is never read"
 signal j204c_rx_cmd_ready            : std_logic                      := 'X';             
-signal j204c_rx_cmd_par_err          : std_logic_vector(3 downto 0);                      
-signal j204c_rx_sh_lock              : std_logic;                                         
-signal j204c_rx_emb_lock             : std_logic;                                         
-signal j204c_rx_crc_err              : std_logic_vector(3 downto 0);                      
-signal j204c_syspll_div2_clk         : std_logic_vector(0 downto 0);                      
+signal j204c_rx_cmd_par_err          : std_logic_vector(3 downto 0);                       -- @suppress "signal j204c_rx_cmd_par_err is never read"
+signal j204c_rx_sh_lock              : std_logic;                                          -- @suppress "signal j204c_rx_sh_lock is never read"
+signal j204c_rx_emb_lock             : std_logic;                                          -- @suppress "signal j204c_rx_emb_lock is never read"
+signal j204c_rx_crc_err              : std_logic_vector(3 downto 0);                       -- @suppress "signal j204c_rx_crc_err is never read"
+signal j204c_syspll_div2_clk         : std_logic_vector(0 downto 0);                       -- @suppress "signal j204c_syspll_div2_clk is never read"
 signal j204c_pll_refclkA             : std_logic                      := 'X';             
 signal tx_serial_data                : std_logic_vector(3 downto 0);                      
 signal tx_serial_data_n              : std_logic_vector(3 downto 0);                      
@@ -112,12 +112,12 @@ signal tx_serial_data_n              : std_logic_vector(3 downto 0);
 
 
 --signal j204c_pll_refclk : std_logic;
-signal sysclk : std_logic;
+--signal sysclk : std_logic;
 --signal io_pll_ref_clk : std_logic;
 signal linkclk : std_logic;
 signal frameclk : std_logic;
 signal endsim : std_logic := '0';
-signal pll_reset : std_logic := '1';
+signal pll_reset : std_logic := '1'; -- @suppress "signal pll_reset is never read"
 signal syspll_lock : std_logic;
 signal iopll_lock  : std_logic;
 signal start_data  : std_logic;
@@ -127,11 +127,11 @@ end component test_jesd_auto_tiles;
 constant axil_bus_rxc           : bus_master_t := new_bus(data_length => 32, address_length => 10);
 constant axil_bus_txc           : bus_master_t := new_bus(data_length => 32, address_length => 10);
 
-signal byte_enable_rx : std_logic_vector(3 downto 0);
-signal burst_count_rx : std_logic_vector(7 downto 0);
+signal byte_enable_rx : std_logic_vector(3 downto 0); -- @suppress "signal byte_enable_rx is never read"
+signal burst_count_rx : std_logic_vector(7 downto 0); -- @suppress "signal burst_count_rx is never read"
 
-signal byte_enable_tx : std_logic_vector(3 downto 0);
-signal burst_count_tx : std_logic_vector(7 downto 0);
+signal byte_enable_tx : std_logic_vector(3 downto 0); -- @suppress "signal byte_enable_tx is never read"
+signal burst_count_tx : std_logic_vector(7 downto 0); -- @suppress "signal burst_count_tx is never read"
 
 begin
   auto_tiles : component test_jesd_auto_tiles;

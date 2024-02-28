@@ -1,0 +1,288 @@
+--------------------------------------------------------------------------------
+-- NRAO ngVLA
+-- SiriusHDL Library
+-- 
+--------------------------------------------------------------------------------
+--
+-- Unit name:  dbe_proto_top_1_0
+-- Created by: Matthew Schiller
+-- Created on: Feb 28, 2024
+-- Description: Implements a simple spectrum analzer
+-- 1) dbe_input_processor (which in the quartus project will connect to JESD204 IP)
+-- 2) math_casper_wb_fft_dbe_axi (implementing an FFT
+-- 3) dsp_nci_spec_analyzer to create a software accessible Spectrum to read
+-- 4) AXI address generation to present a single Memory space
+--------------------------------------------------------------------------------
+-- Copyright NRAO 2/28/2024
+--------------------------------------------------------------------------------
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use IEEE.math_real.all;
+library cern_general_cores;
+
+library siriushdl;
+use siriushdl.pkg_sirius_def.all;
+use siriushdl.pkg_sirius_axi_def.all;
+
+entity dbe_proto_top_1_0 is
+  generic (
+      g_jesd_input_mux_cnt          : integer range 1 to 16 := 1;  -- number of electronically switched inputs/input processor, 
+      g_input_processor_cnt         : integer range 2 to 10 := 2 ;  -- in the ngVLA application how many input processors, must be even.
+      g_is_xilinx                   : boolean := false;
+      g_fft_size                    : integer := 8192;
+      g_input_samples_wide          : integer := 40;
+      g_sample_width                : integer := 12;
+      g_output_samples_wide         : integer := 16
+
+  );
+  port(
+      -- no defined clock
+      i_pps_no_clock                : in std_logic;
+      -- i_j204_rx_clk clock domain!
+			i_j204_rx_clk                 : in  std_logic;             -- 200MHz "Frame" Clock (8GSPS) or 175MHz (7GSPS)
+      i_j204_rx_rst                 : in  std_logic;             -- 
+      -- note this block will work best if the RxLink and RxFrame clk are the same we don't support seperate clocks for avst and cmd
+      -- That should be possible if the JESD core is operating in the mode that has those the same frequency
+			
+
+
+			i_j204c_rx_avst_data          : in  slv_array((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0)((g_input_samples_wide*g_sample_width)-1 downto 0);                     
+      -- ADC12SJ5200RF JMODE 30 uses a 240/256 format with "tail bits"
+      -- Therefore this is a full 64/66 frame across eight lanes.
+      -- 12.375Gbps data x 8 lanes = 99Gbit/sec *64/66 = 96gbit/sec
+      -- Note it's assumed that this has the oldest sample in the lowest bits.  eg 11:0 = the oldest sample.
+			i_j204c_rx_avst_valid         : in  std_logic_vector((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0);                                          -- valid
+			o_j204c_rx_avst_ready         : out std_logic_vector((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0);             -- ready
+      i_j204c_link_ready            : in  std_logic_vector((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0);
+			i_j204c_rx_cmd_data           : in  slv_array((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0)(23 downto 0);                      -- CMD data comes in once every MultiBlock -- @suppress "Unused port: i_j204c_rx_cmd_data is not used in siriushdl.jesd_input_processor_1_0(jesd_input_processor_1_0_arch)"
+			i_j204c_rx_cmd_valid          : in  std_logic_vector((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0);                                          -- valid
+			o_j204c_rx_cmd_ready          : out std_logic_vector((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0);             -- ready
+
+      i_aximm_clk                   : in    std_logic;
+      i_aximm_reset                 : in    std_logic; -- positive asserted reset!
+      i_aximm_c_to_w                : in    t_axi_mm_lite32_c_to_w; -- addresses are assumed to be decoded already, ie only the least significant bits will be used.
+      o_aximm_w_to_c                : out   t_axi_mm_lite32_w_to_c;
+    
+
+      i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
+      i_dsp_reset                   : in std_logic
+
+  );
+end entity dbe_proto_top_1_0;
+
+architecture dbe_proto_top_1_0_arch of dbe_proto_top_1_0 is
+
+constant c_jesd_count                   : integer := g_input_processor_cnt/2;
+constant c_jesd_out_dlen                : integer := g_output_samples_wide*(2*g_sample_width);
+constant c_jesd_out_tstrb_len           : integer := integer(ceil(real(c_jesd_out_dlen)/8.0));
+signal jesd_axis                        : t_array_axi_s_c_to_w(c_jesd_count-1 downto 0)(tdata((c_jesd_out_dlen)-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal jesd_axis_tready                 : t_array_axi_s_w_to_c(c_jesd_count-1 downto 0);
+
+
+constant c_fftout_sample_width          : integer := 18;
+constant c_fftout_data_width            : integer := c_fftout_sample_width*2*g_output_samples_wide;
+constant c_fftout_tstrb_tkeep_length    : integer := integer(ceil(real(c_fftout_data_width)/8.0)); -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
+constant c_fftout_tuser_width           : integer := 192+32;
+
+signal fft_out_axis                     : t_axi_s_c_to_w(tdata(c_fftout_data_width-1 downto 0),tstrb(c_fftout_tstrb_tkeep_length-1 downto 0),tkeep(c_fftout_tstrb_tkeep_length-1 downto 0),tid(0 downto 0),tuser(c_fftout_tuser_width-1 downto 0),tdest(0 downto 0));
+signal fft_out_axis_tr                  : t_axi_s_w_to_c;
+
+signal dbe_input_processor_aximm_c_to_w : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal dbe_input_processor_aximm_w_to_c : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
+
+signal fft_processor_aximm_c_to_w       : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal fft_processor_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
+
+signal nci_processor_aximm_c_to_w       : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal nci_processor_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
+
+begin
+assert c_jesd_count=1 report "Only 2 JESD channels are supported in this version of dbe_proto_top!" severity failure;
+
+dbe_input_inst : entity siriushdl.dsp_input_processor_1_0
+  generic map(
+    g_jesd_input_mux_cnt      => g_jesd_input_mux_cnt,
+    g_input_processor_cnt     => g_input_processor_cnt,
+    g_out_buff_size           => 1024,
+    g_output_packet_size      => 7,
+    g_1pps_error_threshold    => 4,
+    g_sample_cnt_width        => 48,
+    g_input_samples_wide      => g_input_samples_wide,
+    g_sample_width            => g_sample_width,
+    g_output_samples_wide     => g_output_samples_wide
+  )
+  port map(
+    i_pps_no_clock            => i_pps_no_clock,
+    i_j204_rx_clk             => i_j204_rx_clk,
+    i_j204_rx_rst             => i_j204_rx_rst,
+    i_j204c_rx_avst_data      => i_j204c_rx_avst_data,
+    i_j204c_rx_avst_valid     => i_j204c_rx_avst_valid,
+    o_j204c_rx_avst_ready     => o_j204c_rx_avst_ready,
+    i_j204c_link_ready        => i_j204c_link_ready,
+    i_j204c_rx_cmd_data       => i_j204c_rx_cmd_data,
+    i_j204c_rx_cmd_valid      => i_j204c_rx_cmd_valid,
+    o_j204c_rx_cmd_ready      => o_j204c_rx_cmd_ready,
+    o_validated_pps           => open,
+    i_aximm_clk               => i_aximm_clk,
+    i_aximm_reset             => i_aximm_reset,
+    i_aximm_c_to_w            => dbe_input_processor_aximm_c_to_w,
+    o_aximm_w_to_c            => dbe_input_processor_aximm_w_to_c,
+    i_dsp_clk                 => i_dsp_clk,
+    i_dsp_reset               => i_dsp_reset,
+    o_dsp_axis                => jesd_axis,
+    i_dsp_axis_tready         => jesd_axis_tready
+  );
+
+fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
+  generic map(
+    g_do_fft                  => true,
+    g_do_dif                  => true,
+    g_input_has_tstart        => true,
+    g_bitrevoutput            => true,
+    g_use_fftshift            => true,
+    g_use_seperate            => false,
+    g_output_msb_order        => false,
+    g_wb_factor               => g_output_samples_wide,
+    g_fft_size                => g_fft_size,
+    g_input_width             => g_sample_width,
+    g_output_width            => c_fftout_sample_width,
+    g_guard_w                 => 2,
+    g_twiddle_width           => 18,
+    g_stage_dat_w             => 18,
+    g_ovflw_behav             => "SATURATE",
+    g_use_round               => "ROUND",
+    g_use_mult_round          => "ROUND",
+    g_meta_fifo_depth         => 16,
+    g_data_buffsize           => 1024,
+    g_data_almost_full_thresh => 768,
+    g_async_fifo              => false,
+    g_use_tid                 => false,
+    g_use_tdest               => false,
+    g_use_tuser               => true,
+    g_fft_cell_to_capture_ts  => 0
+  )
+  port map(
+    i_aximm_clk               => i_aximm_clk,
+    i_aximm_reset             => i_aximm_reset,
+    i_aximm_c_to_w            => fft_processor_aximm_c_to_w,
+    o_aximm_w_to_c            => fft_processor_aximm_w_to_c,
+    i_in_clk                  => i_dsp_clk,
+    i_in_reset                => i_dsp_reset,
+    i_fft_axis_in             => jesd_axis(0),
+    o_fft_axis_in             => jesd_axis_tready(0),
+    i_out_clk                 => i_dsp_clk,
+    i_out_reset               => i_dsp_reset,
+    o_fft_axis_out            => fft_out_axis,
+    i_fft_axis_out            => fft_out_axis_tr
+  );
+
+nci_proc_inst : entity siriushdl.dsp_nci_spec_analyzer_1_0
+  generic map(
+    g_is_xilinx               => g_is_xilinx,
+    g_wb_factor               => g_output_samples_wide,
+    g_accum_width             => 52,
+    g_max_cells               => g_fft_size,
+    g_engine_buffer_depth     => 2*g_fft_size/g_output_samples_wide,
+    g_use_tid                 => false,
+    g_use_tuser               => true,
+    g_use_tdest               => false
+  )
+  port map(
+    i_clk                     => i_dsp_clk,
+    i_datain_axis             => fft_out_axis,
+    o_datain_tready           => fft_out_axis_tr,
+    o_speca_out               => open, -- this output is intended to go to the non-existent data recording block
+    i_speca_tready.tready     => '1',
+    i_aximm_clk               => i_aximm_clk,
+    i_aximm_reset             => i_aximm_reset,
+    i_aximm_c_to_w            => nci_processor_aximm_c_to_w,
+    o_aximm_w_to_c            => nci_processor_aximm_w_to_c
+  );
+
+dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
+  port map(
+    aclk                                   => i_aximm_clk,
+    areset_n                               => not(i_aximm_reset),
+    awvalid                                => i_aximm_c_to_w.awvalid,
+    awready                                => o_aximm_w_to_c.awready,
+    awaddr                                 => std_logic_vector(i_aximm_c_to_w.awaddr(11 downto 2)),
+    awprot                                 => i_aximm_c_to_w.awprot,
+    wvalid                                 => i_aximm_c_to_w.wvalid,
+    wready                                 => o_aximm_w_to_c.wready,
+    wdata                                  => i_aximm_c_to_w.wdata,
+    wstrb                                  => i_aximm_c_to_w.wstrb,
+    bvalid                                 => o_aximm_w_to_c.bvalid,
+    bready                                 => i_aximm_c_to_w.bready,
+    bresp                                  => o_aximm_w_to_c.bresp,
+    arvalid                                => i_aximm_c_to_w.arvalid,
+    arready                                => o_aximm_w_to_c.arready,
+    araddr                                 => std_logic_vector(i_aximm_c_to_w.araddr(11 downto 2)),
+    arprot                                 => i_aximm_c_to_w.arprot,
+    rvalid                                 => o_aximm_w_to_c.rvalid,
+    rready                                 => i_aximm_c_to_w.rready,
+    rdata                                  => o_aximm_w_to_c.rdata,
+    rresp                                  => o_aximm_w_to_c.rresp,
+    dbe_input_processor_awvalid_o          => dbe_input_processor_aximm_c_to_w.awvalid,
+    dbe_input_processor_awready_i          => dbe_input_processor_aximm_w_to_c.awready,
+    unsigned(dbe_input_processor_awaddr_o) => dbe_input_processor_aximm_c_to_w.awaddr(10 downto 2),
+    dbe_input_processor_awprot_o           => dbe_input_processor_aximm_c_to_w.awprot,
+    dbe_input_processor_wvalid_o           => dbe_input_processor_aximm_c_to_w.wvalid,
+    dbe_input_processor_wready_i           => dbe_input_processor_aximm_w_to_c.wready,
+    dbe_input_processor_wdata_o            => dbe_input_processor_aximm_c_to_w.wdata,
+    dbe_input_processor_wstrb_o            => dbe_input_processor_aximm_c_to_w.wstrb,
+    dbe_input_processor_bvalid_i           => dbe_input_processor_aximm_w_to_c.bvalid,
+    dbe_input_processor_bready_o           => dbe_input_processor_aximm_c_to_w.bready,
+    dbe_input_processor_bresp_i            => dbe_input_processor_aximm_w_to_c.bresp,
+    dbe_input_processor_arvalid_o          => dbe_input_processor_aximm_c_to_w.arvalid,
+    dbe_input_processor_arready_i          => dbe_input_processor_aximm_w_to_c.arready,
+    unsigned(dbe_input_processor_araddr_o) => dbe_input_processor_aximm_c_to_w.araddr(10 downto 2),
+    dbe_input_processor_arprot_o           => dbe_input_processor_aximm_c_to_w.arprot,
+    dbe_input_processor_rvalid_i           => dbe_input_processor_aximm_w_to_c.rvalid,
+    dbe_input_processor_rready_o           => dbe_input_processor_aximm_c_to_w.rready,
+    dbe_input_processor_rdata_i            => dbe_input_processor_aximm_w_to_c.rdata,
+    dbe_input_processor_rresp_i            => dbe_input_processor_aximm_w_to_c.rresp,
+
+    fft_processor_awvalid_o                => fft_processor_aximm_c_to_w.awvalid,
+    fft_processor_awready_i                => fft_processor_aximm_w_to_c.awready,
+    unsigned(fft_processor_awaddr_o)       => fft_processor_aximm_c_to_w.awaddr(3 downto 2),
+    fft_processor_awprot_o                 => fft_processor_aximm_c_to_w.awprot,
+    fft_processor_wvalid_o                 => fft_processor_aximm_c_to_w.wvalid,
+    fft_processor_wready_i                 => fft_processor_aximm_w_to_c.wready,
+    fft_processor_wdata_o                  => fft_processor_aximm_c_to_w.wdata,
+    fft_processor_wstrb_o                  => fft_processor_aximm_c_to_w.wstrb,
+    fft_processor_bvalid_i                 => fft_processor_aximm_w_to_c.bvalid,
+    fft_processor_bready_o                 => fft_processor_aximm_c_to_w.bready,
+    fft_processor_bresp_i                  => fft_processor_aximm_w_to_c.bresp,
+    fft_processor_arvalid_o                => fft_processor_aximm_c_to_w.arvalid,
+    fft_processor_arready_i                => fft_processor_aximm_w_to_c.arready,
+    unsigned(fft_processor_araddr_o)       => fft_processor_aximm_c_to_w.araddr(3 downto 2),
+    fft_processor_arprot_o                 => fft_processor_aximm_c_to_w.arprot,
+    fft_processor_rvalid_i                 => fft_processor_aximm_w_to_c.rvalid,
+    fft_processor_rready_o                 => fft_processor_aximm_c_to_w.rready,
+    fft_processor_rdata_i                  => fft_processor_aximm_w_to_c.rdata,
+    fft_processor_rresp_i                  => fft_processor_aximm_w_to_c.rresp,
+      
+    nci_processor_awvalid_o                => nci_processor_aximm_c_to_w.awvalid,
+    nci_processor_awready_i                => nci_processor_aximm_w_to_c.awready,
+    unsigned(nci_processor_awaddr_o)       => nci_processor_aximm_c_to_w.awaddr(5 downto 2),
+    nci_processor_awprot_o                 => nci_processor_aximm_c_to_w.awprot,
+    nci_processor_wvalid_o                 => nci_processor_aximm_c_to_w.wvalid,
+    nci_processor_wready_i                 => nci_processor_aximm_w_to_c.wready,
+    nci_processor_wdata_o                  => nci_processor_aximm_c_to_w.wdata,
+    nci_processor_wstrb_o                  => nci_processor_aximm_c_to_w.wstrb,
+    nci_processor_bvalid_i                 => nci_processor_aximm_w_to_c.bvalid,
+    nci_processor_bready_o                 => nci_processor_aximm_c_to_w.bready,
+    nci_processor_bresp_i                  => nci_processor_aximm_w_to_c.bresp,
+    nci_processor_arvalid_o                => nci_processor_aximm_c_to_w.arvalid,
+    nci_processor_arready_i                => nci_processor_aximm_w_to_c.arready,
+    unsigned(nci_processor_araddr_o)       => nci_processor_aximm_c_to_w.araddr(5 downto 2),
+    nci_processor_arprot_o                 => nci_processor_aximm_c_to_w.arprot,
+    nci_processor_rvalid_i                 => nci_processor_aximm_w_to_c.rvalid,
+    nci_processor_rready_o                 => nci_processor_aximm_c_to_w.rready,
+    nci_processor_rdata_i                  => nci_processor_aximm_w_to_c.rdata,
+    nci_processor_rresp_i                  => nci_processor_aximm_w_to_c.rresp
+  );
+
+
+end architecture dbe_proto_top_1_0_arch;
