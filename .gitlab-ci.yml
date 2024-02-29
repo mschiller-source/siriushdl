@@ -47,7 +47,7 @@ questa_fe:   # This job runs in the test stage.
     - cat /tools/quartus/quartus_docker.dat
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py --without-attribute .noquestafree --xunit-xml ./questa_fe.xml  --num-threads 28
+    - /usr/bin/python3 run.py --without-attribute .noquestafree --xunit-xml ./questa_fe.xml  --num-threads 10
   #when: manual
   artifacts:
     when: always
@@ -91,7 +91,7 @@ nvc_sim:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py --without-attribute .nonvc --xunit-xml ./nvc_sim.xml  --num-threads 10
+    - /usr/bin/python3 run.py --without-attribute .nonvc --xunit-xml ./nvc_sim.xml  --num-threads 28
   artifacts:
     when: always
     paths:
