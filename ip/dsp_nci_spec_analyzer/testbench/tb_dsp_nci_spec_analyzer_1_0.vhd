@@ -343,9 +343,9 @@ begin
       exit when (data_cnt>=expected_words_axis) and (data_cnt_aximm>=expected_words_aximm);
     end loop;
     report "Data_cnt=" & integer'image(data_cnt) & " words_expected=" & integer'image(expected_words_axis) severity note;
-    check(data_cnt>=expected_words_axis,"tb_vu_rtwosdf_vfmodel: Data output count less than input data/frames_per_output");
+    check(data_cnt>=expected_words_axis,"tb_dsp_nci_spec_analyzer_1_0: Data output count less than input data/frames_per_output");
     report "data_cnt_aximm=" & integer'image(data_cnt_aximm) & " words_expected=" & integer'image(expected_words_aximm) severity note;
-    check(data_cnt_aximm>=expected_words_aximm,"tb_vu_rtwosdf_vfmodel: Data aximm output count less than input data/frames_per_output");
+    check(data_cnt_aximm>=expected_words_aximm,"tb_dsp_nci_spec_analyzer_1_0: Data aximm output count less than input data/frames_per_output");
     endsim  <= '1';
 		test_runner_cleanup(runner);
 		wait;

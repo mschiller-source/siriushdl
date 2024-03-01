@@ -114,8 +114,8 @@ signal swdata_axis                        : t_axi_s_c_to_w(tdata(c_log10_data_ou
 signal swdata_axis_tready                 : t_axi_s_w_to_c;
 
 --signal aximm_reset                        : std_logic;
-signal buf_aximm_c_to_w                   : t_axi_mm_lite32_c_to_w;
-signal buf_aximm_w_to_c                   : t_axi_mm_lite32_w_to_c;
+signal buf_aximm_c_to_w                   : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal buf_aximm_w_to_c                   : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 
 signal nci_mode_axi_clk                   : std_logic_vector(31 downto 0);
 signal nci_mode_fpga_clk                  : std_logic_vector(31 downto 0);
@@ -378,10 +378,10 @@ sw_buffer_inst : entity siriushdl.aximm_fifo_fpga_to_sw_1_0
     o_aximm_reset  => open
   );
 
-buf_aximm_c_to_w.awaddr(1 downto 0)   <= (others => '0');
-buf_aximm_c_to_w.awaddr(31 downto 4)  <= (others => '0');
-buf_aximm_c_to_w.araddr(1 downto 0)   <= (others => '0');
-buf_aximm_c_to_w.araddr(31 downto 4)  <= (others => '0');
+--buf_aximm_c_to_w.awaddr(1 downto 0)   <= (others => '0');
+--buf_aximm_c_to_w.awaddr(31 downto 4)  <= (others => '0');
+--buf_aximm_c_to_w.araddr(1 downto 0)   <= (others => '0');
+--buf_aximm_c_to_w.araddr(31 downto 4)  <= (others => '0');
 
 aximm_interface_inst : entity siriushdl.dsp_nci_spec_analyzer_cheby_1_0
   port map(
@@ -417,7 +417,7 @@ aximm_interface_inst : entity siriushdl.dsp_nci_spec_analyzer_cheby_1_0
     outbuffererrors_i                => outbuffererrors_axi_clk(31 downto 0),
     nci_data_fifo_awvalid_o          => buf_aximm_c_to_w.awvalid,
     nci_data_fifo_awready_i          => buf_aximm_w_to_c.awready,
-    unsigned(nci_data_fifo_awaddr_o) => buf_aximm_c_to_w.awaddr(3 downto 2),
+    unsigned(nci_data_fifo_awaddr_o) => buf_aximm_c_to_w.awaddr(4 downto 2),
     nci_data_fifo_awprot_o           => buf_aximm_c_to_w.awprot,
     nci_data_fifo_wvalid_o           => buf_aximm_c_to_w.wvalid,
     nci_data_fifo_wready_i           => buf_aximm_w_to_c.wready,
@@ -428,7 +428,7 @@ aximm_interface_inst : entity siriushdl.dsp_nci_spec_analyzer_cheby_1_0
     nci_data_fifo_bresp_i            => buf_aximm_w_to_c.bresp,
     nci_data_fifo_arvalid_o          => buf_aximm_c_to_w.arvalid,
     nci_data_fifo_arready_i          => buf_aximm_w_to_c.arready,
-    unsigned(nci_data_fifo_araddr_o) => buf_aximm_c_to_w.araddr(3 downto 2),
+    unsigned(nci_data_fifo_araddr_o) => buf_aximm_c_to_w.araddr(4 downto 2),
     nci_data_fifo_arprot_o           => buf_aximm_c_to_w.arprot,
     nci_data_fifo_rvalid_i           => buf_aximm_w_to_c.rvalid,
     nci_data_fifo_rready_o           => buf_aximm_c_to_w.rready,

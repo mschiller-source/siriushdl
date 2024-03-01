@@ -1,5 +1,5 @@
 package dsp_nci_spec_analyzer_cheby_1_0_consts_pkg is
-  constant c_DSP_NCI_SPEC_ANALYZER_SIZE : Natural := 48;
+  constant c_DSP_NCI_SPEC_ANALYZER_SIZE : Natural := 64;
   constant c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_ADDR : Natural := 16#0#;
   constant c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_AXIS_ENABLE_OFFSET : Natural := 15;
   constant c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_AXIMM_ENABLE_OFFSET : Natural := 14;
@@ -112,6 +112,6 @@ package dsp_nci_spec_analyzer_cheby_1_0_consts_pkg is
   constant c_DSP_NCI_SPEC_ANALYZER_OUTBUFFERERRORS_DATA_FIFO_UNDERFLOW_SWOUT_OFFSET : Natural := 8;
   constant c_DSP_NCI_SPEC_ANALYZER_OUTBUFFERERRORS_OUT_FIFO_OVERFLOW_SWOUT_OFFSET : Natural := 9;
   constant c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR : Natural := 16#20#;
-  constant c_ADDR_MASK_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO : Natural := 16#30#;
-  constant c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_SIZE : Natural := 16;
+  constant c_ADDR_MASK_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO : Natural := 16#20#;
+  constant c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_SIZE : Natural := 32;
 end package dsp_nci_spec_analyzer_cheby_1_0_consts_pkg;
