@@ -82,7 +82,7 @@ entity math_casper_wb_fft_dbe_axi_1_0 is
     
     
     i_in_clk                    : in std_logic;
-    i_in_reset                  : in std_logic;
+    --i_in_reset                  : in std_logic;
     
     -- This will generally come from a register upstream
 
@@ -95,7 +95,7 @@ entity math_casper_wb_fft_dbe_axi_1_0 is
 
 
     i_out_clk                   : in std_logic;
-    i_out_reset                 : in std_logic;
+    --i_out_reset                 : in std_logic;
 
     -- Output TUSER definition
     -- TUser 63:00 = Timestamp
@@ -129,6 +129,10 @@ signal oclk_error                 : std_logic_vector(c_MATH_CASPER_WB_FFT_DBE_AX
 signal fft_errors                 : std_logic_vector(31 downto 0) := (others => '0');
 signal fft_overflow_in_clk        : std_logic_vector(31 downto 0) := (others => '0');
 signal fft_overflow_aximm         : std_logic_vector(31 downto 0) := (others => '0');
+signal in_reset                   : std_logic;
+signal out_reset                  : std_logic;
+signal reset_aximm_c_to_w         : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal reset_aximm_w_to_c         : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 begin
 
 -- Input data starts with a header word, of this format:
@@ -202,13 +206,13 @@ pre_buffer : entity siriushdl.axis_buffer_1_0
   )
   port map(
     i_axis_wclk               => i_in_clk,
-    i_axis_wreset             => i_in_reset,
+    i_axis_wreset             => in_reset,
     i_w00_axis                => axis_to_prebuf,
     o_w00_axis                => axis_to_prebuf_tready, 
     o_meta_fifo_ovf           => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_PREBUF_META_FIFO_OVF_OFFSET), 
     o_data_fifo_ovf           => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_PREBUF_DATA_FIFO_OVF_OFFSET), 
     i_axis_cclk               => i_in_clk,
-    i_axis_creset             => i_in_reset,
+    i_axis_creset             => in_reset,
     o_c00_axis                => data_to_fft_axis,
     i_c00_axis                => data_to_fft_axis_tready,
     o_out_fifo_ovf            => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_PREBUF_OUT_FIFO_OVF_OFFSET), 
@@ -248,7 +252,7 @@ fft_inst : entity work.math_casper_wb_fft_axi_1_0
   )
   port map(
     i_in_clk                    => i_in_clk,
-    i_in_reset                  => i_in_reset,
+    i_in_reset                  => in_reset,
     i_fft_axis_in               => data_to_fft_axis,
     o_fft_axis_in               => data_to_fft_axis_tready,
     o_meta_fifo_overflow        => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_OVFA_OFFSET),
@@ -258,7 +262,7 @@ fft_inst : entity work.math_casper_wb_fft_axi_1_0
     o_meta_fifo_ovf             => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_OVFB_OFFSET),
     o_data_fifo_ovf             => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_DATA_FIFO_OVFB_OFFSET),
     i_out_clk                   => i_out_clk,
-    i_out_reset                 => i_out_reset,
+    i_out_reset                 => out_reset,
     o_fft_axis_out              => o_fft_axis_out,
     i_fft_axis_out              => i_fft_axis_out,
     o_out_fifo_ovf              => oclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_OUT_FIFO_OVFB_OFFSET),
@@ -266,13 +270,27 @@ fft_inst : entity work.math_casper_wb_fft_axi_1_0
     o_meta_fifo_uf              => oclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_UFB_OFFSET)
   );
 
+reset_gen : entity siriushdl.aximm_reset_1_0
+  generic map(
+    g_num_reset_outputs => 2
+  )
+  port map(
+    i_aximm_clk    => i_aximm_clk,
+    i_aximm_reset  => i_aximm_reset,
+    i_aximm_c_to_w => reset_aximm_c_to_w,
+    o_aximm_w_to_c => reset_aximm_w_to_c,
+    i_reset_clk(0) => i_in_clk,
+    i_reset_clk(1) => i_out_clk,
+    o_reset(0)     => in_reset,
+    o_reset(1)     => out_reset
+  );
 axi_mm_interface_inst : entity work.math_casper_wb_fft_dbe_axi_cheby_1_0
   port map(
     aclk                                => i_aximm_clk,
     areset_n                            => not(i_aximm_reset),
     awvalid                             => i_aximm_c_to_w.awvalid,
     awready                             => o_aximm_w_to_c.awready,
-    awaddr                              => std_logic_vector(i_aximm_c_to_w.awaddr(3 downto 2)),
+    awaddr                              => std_logic_vector(i_aximm_c_to_w.awaddr(4 downto 2)),
     awprot                              => i_aximm_c_to_w.awprot,
     wvalid                              => i_aximm_c_to_w.wvalid,
     wready                              => o_aximm_w_to_c.wready,
@@ -283,12 +301,31 @@ axi_mm_interface_inst : entity work.math_casper_wb_fft_dbe_axi_cheby_1_0
     bresp                               => o_aximm_w_to_c.bresp,
     arvalid                             => i_aximm_c_to_w.arvalid,
     arready                             => o_aximm_w_to_c.arready,
-    araddr                              => std_logic_vector(i_aximm_c_to_w.araddr(3 downto 2)),
+    araddr                              => std_logic_vector(i_aximm_c_to_w.araddr(4 downto 2)),
     arprot                              => i_aximm_c_to_w.arprot,
     rvalid                              => o_aximm_w_to_c.rvalid,
     rready                              => i_aximm_c_to_w.rready,
     rdata                               => o_aximm_w_to_c.rdata,
     rresp                               => o_aximm_w_to_c.rresp,
+    FFTReset_awvalid_o                  => reset_aximm_c_to_w.awvalid,
+    FFTReset_awready_i                  => reset_aximm_w_to_c.awready,
+    unsigned(FFTReset_awaddr_o)         => reset_aximm_c_to_w.awaddr(2 downto 2),
+    FFTReset_awprot_o                   => reset_aximm_c_to_w.awprot,
+    FFTReset_wvalid_o                   => reset_aximm_c_to_w.wvalid,
+    FFTReset_wready_i                   => reset_aximm_w_to_c.wready,
+    FFTReset_wdata_o                    => reset_aximm_c_to_w.wdata,
+    FFTReset_wstrb_o                    => reset_aximm_c_to_w.wstrb,
+    FFTReset_bvalid_i                   => reset_aximm_w_to_c.bvalid,
+    FFTReset_bready_o                   => reset_aximm_c_to_w.bready,
+    FFTReset_bresp_i                    => reset_aximm_w_to_c.bresp,
+    FFTReset_arvalid_o                  => reset_aximm_c_to_w.arvalid,
+    FFTReset_arready_i                  => reset_aximm_w_to_c.arready,
+    unsigned(FFTReset_araddr_o)         => reset_aximm_c_to_w.araddr(2 downto 2),
+    FFTReset_arprot_o                   => reset_aximm_c_to_w.arprot,
+    FFTReset_rvalid_i                   => reset_aximm_w_to_c.rvalid,
+    FFTReset_rready_o                   => reset_aximm_c_to_w.rready,
+    FFTReset_rdata_i                    => reset_aximm_w_to_c.rdata,
+    FFTReset_rresp_i                    => reset_aximm_w_to_c.rresp,
     ScaleSched_o                        => scale_sched_aximm,
     ScaleSched_wr_o                     => new_scale_sched_aximm,
     fft_overflow_i                      => fft_overflow_aximm,
@@ -299,7 +336,7 @@ fft_error_inclk_cc_gen : for idx in 0 to inclk_error'length-1 generate
   inclk_buf_error_cc : entity work.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_in_clk,
-      i_clkA_reset           => i_in_reset,
+      i_clkA_reset           => in_reset,
       i_input_pulse_clkA     => inclk_error(idx),
       o_ready_for_pulse_clkA => open,
       o_pulse_ack_clkA       => open,
@@ -313,7 +350,7 @@ fft_error_oclk_cc_gen : for idx in c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_M
   oclk_buf_error_cc : entity work.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_out_clk,
-      i_clkA_reset           => i_out_reset,
+      i_clkA_reset           => out_reset,
       i_input_pulse_clkA     => oclk_error(idx),
       o_ready_for_pulse_clkA => open,
       o_pulse_ack_clkA       => open,
@@ -327,7 +364,7 @@ fft_ov_cc_gen : for idx in 0 to fft_overflow_in_clk'length-1 generate
   fft_ov_cc : entity work.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_in_clk,
-      i_clkA_reset           => i_in_reset,
+      i_clkA_reset           => in_reset,
       i_input_pulse_clkA     => fft_overflow_in_clk(idx),
       o_ready_for_pulse_clkA => open,
       o_pulse_ack_clkA       => open,
@@ -350,7 +387,7 @@ scale_sched_cc_inst : entity work.cc_bus_ack_sync_1_0
     i_data_valid_clkA         => new_scale_sched_aximm,
     o_data_ready_clkA         => open,
     i_clkB                    => i_in_clk,
-    i_reset_clkB              => i_in_reset,
+    i_reset_clkB              => in_reset,
     o_data                    => scale_sched_inclk,
     o_data_valid              => open
   );

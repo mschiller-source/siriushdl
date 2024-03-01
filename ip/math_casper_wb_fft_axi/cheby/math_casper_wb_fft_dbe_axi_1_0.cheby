@@ -4,6 +4,10 @@ memory-map:
   x-hdl:
     name-suffix: _cheby_1_0
   children:
+  - submap:
+      name: FFTReset
+      description: Bit0 is In Clk Domain, Bit1 is Out Clock Domain
+      filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby
   - reg:
       name: ScaleSched
       description: Defines the Scale Schedule for the FFT

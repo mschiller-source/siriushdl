@@ -26,7 +26,7 @@ use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 
 
-entity dsp_input_processor_1_0 is
+entity dbe_input_processor_1_0 is
   generic (
       g_jesd_input_mux_cnt          : integer range 1 to 16 := 2;  -- number of electronically switched inputs/input processor, 
       g_input_processor_cnt         : integer range 2 to 10 := 2 ;  -- in the ngVLA application how many input processors, must be even.
@@ -44,7 +44,7 @@ entity dsp_input_processor_1_0 is
       i_pps_no_clock                : in std_logic;
       -- i_j204_rx_clk clock domain!
 			i_j204_rx_clk                 : in  std_logic;             -- 200MHz "Frame" Clock (8GSPS) or 175MHz (7GSPS)
-      i_j204_rx_rst                 : in  std_logic;             -- 
+      --i_j204_rx_rst                 : in  std_logic;             -- 
       -- note this block will work best if the RxLink and RxFrame clk are the same we don't support seperate clocks for avst and cmd
       -- That should be possible if the JESD core is operating in the mode that has those the same frequency
 			
@@ -70,15 +70,15 @@ entity dsp_input_processor_1_0 is
     
 
       i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
-      i_dsp_reset                   : in std_logic;
+      --i_dsp_reset                   : in std_logic;
       o_dsp_axis                    : out t_array_axi_s_c_to_w((g_input_processor_cnt/2)-1 downto 0); 
       i_dsp_axis_tready             : in t_array_axi_s_w_to_c((g_input_processor_cnt/2)-1 downto 0)
 
 
   );
-end entity dsp_input_processor_1_0;
+end entity dbe_input_processor_1_0;
 
-architecture dsp_input_processor_1_0_arch of dsp_input_processor_1_0 is
+architecture dbe_input_processor_1_0_arch of dbe_input_processor_1_0 is
 constant c_jesd_out_dlen          : integer := g_output_samples_wide*(g_sample_width);
 constant c_jesd_out_tstrb_len     : integer := integer(ceil(real(c_jesd_out_dlen)/8.0));
 
@@ -104,6 +104,11 @@ signal message_length               : slv_array(4 downto 0)(31 downto 0);
 signal input_mapping                : slv_array(4 downto 0)(31 downto 0);
 signal new_input_mapping            : std_logic_vector(4 downto 0); 
 signal resize_errors                : slv_array(4 downto 0)(31 downto 0) := (others => (others => '0'));
+
+signal j204_rx_rst                  : std_logic;
+signal dsp_reset                    : std_logic;
+signal reset_aximm_c_to_w           : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal reset_aximm_w_to_c           : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 begin
   assert (g_input_processor_cnt mod 2)=0 report "jesd inputs must be even!" severity failure;
   o_j204c_rx_avst_ready <= (others => '1'); -- no ready support!
@@ -126,7 +131,7 @@ begin
         i_data_valid_clkA => jesd_mux_control_wr_aximm(channelidx),
         o_data_ready_clkA => open,
         i_clkB            => i_j204_rx_clk,
-        i_reset_clkB      => i_j204_rx_rst,
+        i_reset_clkB      => j204_rx_rst,
         o_data            => jesd_mux_control_j204_clk(channelidx),
         o_data_valid      => open
       );
@@ -167,7 +172,7 @@ begin
         i_aximm_reset         => i_aximm_reset,
         i_aximm_c_to_w        => jesd_aximm_c_to_w(channelidx),
         o_aximm_w_to_c        => jesd_aximm_w_to_c(channelidx),
-        i_j204_rx_rst         => i_j204_rx_rst,
+        i_j204_rx_rst         => j204_rx_rst,
         i_j204_rx_clk         => i_j204_rx_clk,
         i_j204c_rx_avst_data  => muxed_rx_avst_data(channelidx),
         i_j204c_rx_avst_valid => muxed_rx_avst_valid(channelidx),
@@ -179,7 +184,7 @@ begin
         o_validated_pps       => o_validated_pps(channelidx),
         i_pps_no_clock        => i_pps_no_clock,
         i_output_clk          => i_dsp_clk,
-        i_out_reset           => i_dsp_reset,
+        i_out_reset           => dsp_reset,
         o_jesd_axis           => jesd_axis(channelidx),
         i_jesd_axis           => jesd_axis_tready(channelidx)
       );
@@ -203,7 +208,7 @@ dbe_message_resize_gen : for channelidx in 0 to (g_input_processor_cnt/2)-1 gene
       i_new_message_length        => new_message_length(channelidx),
       o_error                     => resize_errors(channelidx)(15 downto 0),
       i_dsp_clk                   => i_dsp_clk,
-      i_dsp_reset                 => i_dsp_reset,
+      i_dsp_reset                 => dsp_reset,
 
       
       i_inputmessage_axis         => jesd_axis(2*channelidx+1 downto 2*channelidx),
@@ -214,6 +219,20 @@ dbe_message_resize_gen : for channelidx in 0 to (g_input_processor_cnt/2)-1 gene
   
 end generate dbe_message_resize_gen;
 
+reset_gen : entity siriushdl.aximm_reset_1_0
+  generic map(
+    g_num_reset_outputs => 2
+  )
+  port map(
+    i_aximm_clk    => i_aximm_clk,
+    i_aximm_reset  => i_aximm_reset,
+    i_aximm_c_to_w => reset_aximm_c_to_w,
+    o_aximm_w_to_c => reset_aximm_w_to_c,
+    i_reset_clk(0) => i_j204_rx_clk,
+    i_reset_clk(1) => i_dsp_clk,
+    o_reset(0)     => j204_rx_rst,
+    o_reset(1)     => dsp_reset
+  );
 
 
 jesd_axi_mm_inst : entity work.dbe_input_processor_cheby_1_0
@@ -239,6 +258,26 @@ jesd_axi_mm_inst : entity work.dbe_input_processor_cheby_1_0
     rready                                                        => i_aximm_c_to_w.rready,
     rdata                                                         => o_aximm_w_to_c.rdata,
     rresp                                                         => o_aximm_w_to_c.rresp,
+    DBEInputResetGen_awvalid_o                                    => reset_aximm_c_to_w.awvalid,
+    DBEInputResetGen_awready_i                                    => reset_aximm_w_to_c.awready,
+    unsigned(DBEInputResetGen_awaddr_o)                           => reset_aximm_c_to_w.awaddr(2 downto 2),
+    DBEInputResetGen_awprot_o                                     => reset_aximm_c_to_w.awprot,
+    DBEInputResetGen_wvalid_o                                     => reset_aximm_c_to_w.wvalid,
+    DBEInputResetGen_wready_i                                     => reset_aximm_w_to_c.wready,
+    DBEInputResetGen_wdata_o                                      => reset_aximm_c_to_w.wdata,
+    DBEInputResetGen_wstrb_o                                      => reset_aximm_c_to_w.wstrb,
+    DBEInputResetGen_bvalid_i                                     => reset_aximm_w_to_c.bvalid,
+    DBEInputResetGen_bready_o                                     => reset_aximm_c_to_w.bready,
+    DBEInputResetGen_bresp_i                                      => reset_aximm_w_to_c.bresp,
+    DBEInputResetGen_arvalid_o                                    => reset_aximm_c_to_w.arvalid,
+    DBEInputResetGen_arready_i                                    => reset_aximm_w_to_c.arready,
+    unsigned(DBEInputResetGen_araddr_o)                           => reset_aximm_c_to_w.araddr(2 downto 2),
+    DBEInputResetGen_arprot_o                                     => reset_aximm_c_to_w.arprot,
+    DBEInputResetGen_rvalid_i                                     => reset_aximm_w_to_c.rvalid,
+    DBEInputResetGen_rready_o                                     => reset_aximm_c_to_w.rready,
+    DBEInputResetGen_rdata_i                                      => reset_aximm_w_to_c.rdata,
+    DBEInputResetGen_rresp_i                                      => reset_aximm_w_to_c.rresp,
+
     iq_message_resizer_0_MessageSize_o                            => message_length(0),
     iq_message_resizer_0_MessageSize_wr_o                         => new_message_length(0),
     iq_message_resizer_0_InputMapping_o                           => input_mapping(0),
@@ -486,4 +525,4 @@ jesd_axi_mm_inst : entity work.dbe_input_processor_cheby_1_0
     jesd_input_channels_9_jesd_input_processor_rresp_i            => jesd_aximm_w_to_c(9).rresp
 
   );
-end architecture dsp_input_processor_1_0_arch;
+end architecture dbe_input_processor_1_0_arch;

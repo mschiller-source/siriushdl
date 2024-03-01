@@ -4,6 +4,10 @@ memory-map:
   x-hdl:
     name-suffix: _cheby_1_0
   children:
+  - submap:
+      name: DBEInputResetGen
+      description: Bit0 is Jesd204 Reset, Bit1 is DSP Clock Domain
+      filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby
   - repeat:
       name: iq_message_resizer
       count: 5

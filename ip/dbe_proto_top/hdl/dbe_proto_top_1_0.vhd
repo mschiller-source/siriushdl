@@ -41,7 +41,7 @@ entity dbe_proto_top_1_0 is
       i_pps_no_clock                : in std_logic;
       -- i_j204_rx_clk clock domain!
 			i_j204_rx_clk                 : in  std_logic;             -- 200MHz "Frame" Clock (8GSPS) or 175MHz (7GSPS)
-      i_j204_rx_rst                 : in  std_logic;             -- 
+      --i_j204_rx_rst                 : in  std_logic;             -- 
       -- note this block will work best if the RxLink and RxFrame clk are the same we don't support seperate clocks for avst and cmd
       -- That should be possible if the JESD core is operating in the mode that has those the same frequency
 			
@@ -65,8 +65,8 @@ entity dbe_proto_top_1_0 is
       o_aximm_w_to_c                : out   t_axi_mm_lite32_w_to_c;
     
 
-      i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
-      i_dsp_reset                   : in std_logic
+      i_dsp_clk                     : in std_logic -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
+      --i_dsp_reset                   : in std_logic
 
   );
 end entity dbe_proto_top_1_0;
@@ -100,7 +100,7 @@ signal nci_processor_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_l
 begin
 assert c_jesd_count=1 report "Only 2 JESD channels are supported in this version of dbe_proto_top!" severity failure;
 
-dbe_input_inst : entity siriushdl.dsp_input_processor_1_0
+dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
   generic map(
     g_jesd_input_mux_cnt      => g_jesd_input_mux_cnt,
     g_input_processor_cnt     => g_input_processor_cnt,
@@ -115,7 +115,7 @@ dbe_input_inst : entity siriushdl.dsp_input_processor_1_0
   port map(
     i_pps_no_clock            => i_pps_no_clock,
     i_j204_rx_clk             => i_j204_rx_clk,
-    i_j204_rx_rst             => i_j204_rx_rst,
+    --i_j204_rx_rst             => i_j204_rx_rst,
     i_j204c_rx_avst_data      => i_j204c_rx_avst_data,
     i_j204c_rx_avst_valid     => i_j204c_rx_avst_valid,
     o_j204c_rx_avst_ready     => o_j204c_rx_avst_ready,
@@ -129,7 +129,7 @@ dbe_input_inst : entity siriushdl.dsp_input_processor_1_0
     i_aximm_c_to_w            => dbe_input_processor_aximm_c_to_w,
     o_aximm_w_to_c            => dbe_input_processor_aximm_w_to_c,
     i_dsp_clk                 => i_dsp_clk,
-    i_dsp_reset               => i_dsp_reset,
+    --i_dsp_reset               => i_dsp_reset,
     o_dsp_axis                => jesd_axis,
     i_dsp_axis_tready         => jesd_axis_tready
   );
@@ -168,11 +168,11 @@ fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
     i_aximm_c_to_w            => fft_processor_aximm_c_to_w,
     o_aximm_w_to_c            => fft_processor_aximm_w_to_c,
     i_in_clk                  => i_dsp_clk,
-    i_in_reset                => i_dsp_reset,
+    --i_in_reset                => i_dsp_reset,
     i_fft_axis_in             => jesd_axis(0),
     o_fft_axis_in             => jesd_axis_tready(0),
     i_out_clk                 => i_dsp_clk,
-    i_out_reset               => i_dsp_reset,
+    --i_out_reset               => i_dsp_reset,
     o_fft_axis_out            => fft_out_axis,
     i_fft_axis_out            => fft_out_axis_tr
   );
@@ -245,7 +245,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
 
     fft_processor_awvalid_o                => fft_processor_aximm_c_to_w.awvalid,
     fft_processor_awready_i                => fft_processor_aximm_w_to_c.awready,
-    unsigned(fft_processor_awaddr_o)       => fft_processor_aximm_c_to_w.awaddr(3 downto 2),
+    unsigned(fft_processor_awaddr_o)       => fft_processor_aximm_c_to_w.awaddr(4 downto 2),
     fft_processor_awprot_o                 => fft_processor_aximm_c_to_w.awprot,
     fft_processor_wvalid_o                 => fft_processor_aximm_c_to_w.wvalid,
     fft_processor_wready_i                 => fft_processor_aximm_w_to_c.wready,
@@ -256,7 +256,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     fft_processor_bresp_i                  => fft_processor_aximm_w_to_c.bresp,
     fft_processor_arvalid_o                => fft_processor_aximm_c_to_w.arvalid,
     fft_processor_arready_i                => fft_processor_aximm_w_to_c.arready,
-    unsigned(fft_processor_araddr_o)       => fft_processor_aximm_c_to_w.araddr(3 downto 2),
+    unsigned(fft_processor_araddr_o)       => fft_processor_aximm_c_to_w.araddr(4 downto 2),
     fft_processor_arprot_o                 => fft_processor_aximm_c_to_w.arprot,
     fft_processor_rvalid_i                 => fft_processor_aximm_w_to_c.rvalid,
     fft_processor_rready_o                 => fft_processor_aximm_c_to_w.rready,

@@ -4,28 +4,207 @@
 |===
 |HW address | Type | Name | HDL name
 
-|0x0
+|0x00-0x07
+|SUBMAP
+|FFTReset
+|FFTReset
+
+|0x00
+|REG
+|FFTReset.ResetControl
+|FFTReset_ResetControl
+
+|0x04
+|REG
+|FFTReset.ResetStatus
+|FFTReset_ResetStatus
+
+|0x08
 |REG
 |ScaleSched
 |ScaleSched
 
-|0x4
+|0x0c
 |REG
 |fft_overflow
 |fft_overflow
 
-|0x8
+|0x10
 |REG
 |fft_errors
 |fft_errors
 |===
 
 == Registers description
+=== FFTReset.ResetControl
+[horizontal]
+HDL name:: FFTReset_ResetControl
+address:: 0x0
+block offset:: 0x0
+access mode:: rw
+
+Controls Reset for a Reset Domain.  Each bit indicates a different staged reset domain
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R1::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R2::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R3::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R4::
+RNegative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R5::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R6::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R7::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R8::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R9::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R10::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R11::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R12::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R13::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R14::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R15::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+
+=== FFTReset.ResetStatus
+[horizontal]
+HDL name:: FFTReset_ResetStatus
+address:: 0x4
+block offset:: 0x4
+access mode:: ro
+
+Indicates the current Status of Reset
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R1::
+Postive Asserted Reset Status'1' indicates reset is asserted, '0' indicates reset is not asserted
+R2::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R3::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R4::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R5::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R6::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R7::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R8::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R9::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R10::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R11::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R12::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R13::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R14::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R15::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+
 === ScaleSched
 [horizontal]
 HDL name:: ScaleSched
-address:: 0x0
-block offset:: 0x0
+address:: 0x8
+block offset:: 0x8
 access mode:: rw
 
 Defines the Scale Schedule for the FFT
@@ -80,8 +259,8 @@ Defines the Scale Schedule for the FFT
 === fft_overflow
 [horizontal]
 HDL name:: fft_overflow
-address:: 0x4
-block offset:: 0x4
+address:: 0xc
+block offset:: 0xc
 access mode:: rw
 
 Overflow flags from FFT.
@@ -136,8 +315,8 @@ Overflow flags from FFT.
 === fft_errors
 [horizontal]
 HDL name:: fft_errors
-address:: 0x8
-block offset:: 0x8
+address:: 0x10
+block offset:: 0x10
 access mode:: rw
 
 Error Flags for the FFT Wrapper

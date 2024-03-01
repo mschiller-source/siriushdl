@@ -4,822 +4,1001 @@
 |===
 |HW address | Type | Name | HDL name
 
-|0x000-0x03b
+|0x000-0x007
+|SUBMAP
+|DBEInputResetGen
+|DBEInputResetGen
+
+|0x000
+|REG
+|DBEInputResetGen.ResetControl
+|DBEInputResetGen_ResetControl
+
+|0x004
+|REG
+|DBEInputResetGen.ResetStatus
+|DBEInputResetGen_ResetStatus
+
+|0x008-0x043
 |BLOCK
 |iq_message_resizer
 |iq_message_resizer
 
-|0x000-0x00b
+|0x008-0x013
 |BLOCK
 |iq_message_resizer.0
 |iq_message_resizer_0
 
-|0x000
+|0x008
 |REG
 |iq_message_resizer.0.MessageSize
 |iq_message_resizer_0_MessageSize
 
-|0x004
+|0x00c
 |REG
 |iq_message_resizer.0.InputMapping
 |iq_message_resizer_0_InputMapping
 
-|0x008
+|0x010
 |REG
 |iq_message_resizer.0.ResizeErrors
 |iq_message_resizer_0_ResizeErrors
 
-|0x00c-0x017
+|0x014-0x01f
 |BLOCK
 |iq_message_resizer.1
 |iq_message_resizer_1
 
-|0x00c
+|0x014
 |REG
 |iq_message_resizer.1.MessageSize
 |iq_message_resizer_1_MessageSize
 
-|0x010
+|0x018
 |REG
 |iq_message_resizer.1.InputMapping
 |iq_message_resizer_1_InputMapping
 
-|0x014
+|0x01c
 |REG
 |iq_message_resizer.1.ResizeErrors
 |iq_message_resizer_1_ResizeErrors
 
-|0x018-0x023
+|0x020-0x02b
 |BLOCK
 |iq_message_resizer.2
 |iq_message_resizer_2
 
-|0x018
+|0x020
 |REG
 |iq_message_resizer.2.MessageSize
 |iq_message_resizer_2_MessageSize
 
-|0x01c
+|0x024
 |REG
 |iq_message_resizer.2.InputMapping
 |iq_message_resizer_2_InputMapping
 
-|0x020
+|0x028
 |REG
 |iq_message_resizer.2.ResizeErrors
 |iq_message_resizer_2_ResizeErrors
 
-|0x024-0x02f
+|0x02c-0x037
 |BLOCK
 |iq_message_resizer.3
 |iq_message_resizer_3
 
-|0x024
+|0x02c
 |REG
 |iq_message_resizer.3.MessageSize
 |iq_message_resizer_3_MessageSize
 
-|0x028
+|0x030
 |REG
 |iq_message_resizer.3.InputMapping
 |iq_message_resizer_3_InputMapping
 
-|0x02c
+|0x034
 |REG
 |iq_message_resizer.3.ResizeErrors
 |iq_message_resizer_3_ResizeErrors
 
-|0x030-0x03b
+|0x038-0x043
 |BLOCK
 |iq_message_resizer.4
 |iq_message_resizer_4
 
-|0x030
+|0x038
 |REG
 |iq_message_resizer.4.MessageSize
 |iq_message_resizer_4_MessageSize
 
-|0x034
+|0x03c
 |REG
 |iq_message_resizer.4.InputMapping
 |iq_message_resizer_4_InputMapping
 
-|0x038
+|0x040
 |REG
 |iq_message_resizer.4.ResizeErrors
 |iq_message_resizer_4_ResizeErrors
 
-|0x040-0x53f
+|0x080-0x57f
 |BLOCK
 |jesd_input_channels
 |jesd_input_channels
 
-|0x040-0x0bf
+|0x080-0x0ff
 |BLOCK
 |jesd_input_channels.0
 |jesd_input_channels_0
 
-|0x040
+|0x080
 |REG
 |jesd_input_channels.0.MuxControl
 |jesd_input_channels_0_MuxControl
 
-|0x080-0x0bf
+|0x0c0-0x0ff
 |SUBMAP
 |jesd_input_channels.0.jesd_input_processor
 |jesd_input_channels_0_jesd_input_processor
 
-|0x080
+|0x0c0
 |REG
 |jesd_input_channels.0.jesd_input_processor.length_of_second
 |jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x084
+|0x0c4
 |REG
 |jesd_input_channels.0.jesd_input_processor.second_delay_time
 |jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x088
+|0x0c8
 |REG
 |jesd_input_channels.0.jesd_input_processor.stream_number
 |jesd_input_channels_jesd_input_processor_stream_number
 
-|0x08c
+|0x0cc
 |REG
 |jesd_input_channels.0.jesd_input_processor.epoch_sec
 |jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x090
+|0x0d0
 |REG
 |jesd_input_channels.0.jesd_input_processor.sync_sample_count
 |jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x098
+|0x0d8
 |REG
 |jesd_input_channels.0.jesd_input_processor.startchannel_reg
 |jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x09c
+|0x0dc
 |REG
 |jesd_input_channels.0.jesd_input_processor.pps_error
 |jesd_input_channels_jesd_input_processor_pps_error
 
-|0x0a0
+|0x0e0
 |REG
 |jesd_input_channels.0.jesd_input_processor.frame_error_cnt
 |jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x0a4
+|0x0e4
 |REG
 |jesd_input_channels.0.jesd_input_processor.multi_frames_counter
 |jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x0a8
+|0x0e8
 |REG
 |jesd_input_channels.0.jesd_input_processor.j204_Errors
 |jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x0ac
+|0x0ec
 |REG
 |jesd_input_channels.0.jesd_input_processor.axi_buffer_errors
 |jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x0c0-0x13f
+|0x100-0x17f
 |BLOCK
 |jesd_input_channels.1
 |jesd_input_channels_1
 
-|0x0c0
+|0x100
 |REG
 |jesd_input_channels.1.MuxControl
 |jesd_input_channels_1_MuxControl
 
-|0x100-0x13f
+|0x140-0x17f
 |SUBMAP
 |jesd_input_channels.1.jesd_input_processor
 |jesd_input_channels_1_jesd_input_processor
 
-|0x100
+|0x140
 |REG
 |jesd_input_channels.1.jesd_input_processor.length_of_second
 |jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x104
+|0x144
 |REG
 |jesd_input_channels.1.jesd_input_processor.second_delay_time
 |jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x108
+|0x148
 |REG
 |jesd_input_channels.1.jesd_input_processor.stream_number
 |jesd_input_channels_jesd_input_processor_stream_number
 
-|0x10c
+|0x14c
 |REG
 |jesd_input_channels.1.jesd_input_processor.epoch_sec
 |jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x110
+|0x150
 |REG
 |jesd_input_channels.1.jesd_input_processor.sync_sample_count
 |jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x118
+|0x158
 |REG
 |jesd_input_channels.1.jesd_input_processor.startchannel_reg
 |jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x11c
+|0x15c
 |REG
 |jesd_input_channels.1.jesd_input_processor.pps_error
 |jesd_input_channels_jesd_input_processor_pps_error
 
-|0x120
+|0x160
 |REG
 |jesd_input_channels.1.jesd_input_processor.frame_error_cnt
 |jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x124
+|0x164
 |REG
 |jesd_input_channels.1.jesd_input_processor.multi_frames_counter
 |jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x128
+|0x168
 |REG
 |jesd_input_channels.1.jesd_input_processor.j204_Errors
 |jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x12c
+|0x16c
 |REG
 |jesd_input_channels.1.jesd_input_processor.axi_buffer_errors
 |jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x140-0x1bf
+|0x180-0x1ff
 |BLOCK
 |jesd_input_channels.2
 |jesd_input_channels_2
 
-|0x140
+|0x180
 |REG
 |jesd_input_channels.2.MuxControl
 |jesd_input_channels_2_MuxControl
 
-|0x180-0x1bf
+|0x1c0-0x1ff
 |SUBMAP
 |jesd_input_channels.2.jesd_input_processor
 |jesd_input_channels_2_jesd_input_processor
 
-|0x180
+|0x1c0
 |REG
 |jesd_input_channels.2.jesd_input_processor.length_of_second
 |jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x184
+|0x1c4
 |REG
 |jesd_input_channels.2.jesd_input_processor.second_delay_time
 |jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x188
+|0x1c8
 |REG
 |jesd_input_channels.2.jesd_input_processor.stream_number
 |jesd_input_channels_jesd_input_processor_stream_number
 
-|0x18c
+|0x1cc
 |REG
 |jesd_input_channels.2.jesd_input_processor.epoch_sec
 |jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x190
+|0x1d0
 |REG
 |jesd_input_channels.2.jesd_input_processor.sync_sample_count
 |jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x198
+|0x1d8
 |REG
 |jesd_input_channels.2.jesd_input_processor.startchannel_reg
 |jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x19c
+|0x1dc
 |REG
 |jesd_input_channels.2.jesd_input_processor.pps_error
 |jesd_input_channels_jesd_input_processor_pps_error
 
-|0x1a0
+|0x1e0
 |REG
 |jesd_input_channels.2.jesd_input_processor.frame_error_cnt
 |jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x1a4
+|0x1e4
 |REG
 |jesd_input_channels.2.jesd_input_processor.multi_frames_counter
 |jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x1a8
+|0x1e8
 |REG
 |jesd_input_channels.2.jesd_input_processor.j204_Errors
 |jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x1ac
+|0x1ec
 |REG
 |jesd_input_channels.2.jesd_input_processor.axi_buffer_errors
 |jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x1c0-0x23f
+|0x200-0x27f
 |BLOCK
 |jesd_input_channels.3
 |jesd_input_channels_3
 
-|0x1c0
+|0x200
 |REG
 |jesd_input_channels.3.MuxControl
 |jesd_input_channels_3_MuxControl
 
-|0x200-0x23f
+|0x240-0x27f
 |SUBMAP
 |jesd_input_channels.3.jesd_input_processor
 |jesd_input_channels_3_jesd_input_processor
 
-|0x200
+|0x240
 |REG
 |jesd_input_channels.3.jesd_input_processor.length_of_second
 |jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x204
+|0x244
 |REG
 |jesd_input_channels.3.jesd_input_processor.second_delay_time
 |jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x208
+|0x248
 |REG
 |jesd_input_channels.3.jesd_input_processor.stream_number
 |jesd_input_channels_jesd_input_processor_stream_number
 
-|0x20c
+|0x24c
 |REG
 |jesd_input_channels.3.jesd_input_processor.epoch_sec
 |jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x210
+|0x250
 |REG
 |jesd_input_channels.3.jesd_input_processor.sync_sample_count
 |jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x218
+|0x258
 |REG
 |jesd_input_channels.3.jesd_input_processor.startchannel_reg
 |jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x21c
+|0x25c
 |REG
 |jesd_input_channels.3.jesd_input_processor.pps_error
 |jesd_input_channels_jesd_input_processor_pps_error
 
-|0x220
+|0x260
 |REG
 |jesd_input_channels.3.jesd_input_processor.frame_error_cnt
 |jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x224
+|0x264
 |REG
 |jesd_input_channels.3.jesd_input_processor.multi_frames_counter
 |jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x228
+|0x268
 |REG
 |jesd_input_channels.3.jesd_input_processor.j204_Errors
 |jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x22c
+|0x26c
 |REG
 |jesd_input_channels.3.jesd_input_processor.axi_buffer_errors
 |jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x240-0x2bf
+|0x280-0x2ff
 |BLOCK
 |jesd_input_channels.4
 |jesd_input_channels_4
 
-|0x240
+|0x280
 |REG
 |jesd_input_channels.4.MuxControl
 |jesd_input_channels_4_MuxControl
 
-|0x280-0x2bf
+|0x2c0-0x2ff
 |SUBMAP
 |jesd_input_channels.4.jesd_input_processor
 |jesd_input_channels_4_jesd_input_processor
 
-|0x280
+|0x2c0
 |REG
 |jesd_input_channels.4.jesd_input_processor.length_of_second
 |jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x284
+|0x2c4
 |REG
 |jesd_input_channels.4.jesd_input_processor.second_delay_time
 |jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x288
+|0x2c8
 |REG
 |jesd_input_channels.4.jesd_input_processor.stream_number
 |jesd_input_channels_jesd_input_processor_stream_number
 
-|0x28c
+|0x2cc
 |REG
 |jesd_input_channels.4.jesd_input_processor.epoch_sec
 |jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x290
+|0x2d0
 |REG
 |jesd_input_channels.4.jesd_input_processor.sync_sample_count
 |jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x298
+|0x2d8
 |REG
 |jesd_input_channels.4.jesd_input_processor.startchannel_reg
 |jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x29c
+|0x2dc
 |REG
 |jesd_input_channels.4.jesd_input_processor.pps_error
 |jesd_input_channels_jesd_input_processor_pps_error
 
-|0x2a0
+|0x2e0
 |REG
 |jesd_input_channels.4.jesd_input_processor.frame_error_cnt
 |jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x2a4
+|0x2e4
 |REG
 |jesd_input_channels.4.jesd_input_processor.multi_frames_counter
 |jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x2a8
+|0x2e8
 |REG
 |jesd_input_channels.4.jesd_input_processor.j204_Errors
 |jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x2ac
+|0x2ec
 |REG
 |jesd_input_channels.4.jesd_input_processor.axi_buffer_errors
 |jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x2c0-0x33f
+|0x300-0x37f
 |BLOCK
 |jesd_input_channels.5
 |jesd_input_channels_5
 
-|0x2c0
+|0x300
 |REG
 |jesd_input_channels.5.MuxControl
 |jesd_input_channels_5_MuxControl
 
-|0x300-0x33f
+|0x340-0x37f
 |SUBMAP
 |jesd_input_channels.5.jesd_input_processor
 |jesd_input_channels_5_jesd_input_processor
 
-|0x300
+|0x340
 |REG
 |jesd_input_channels.5.jesd_input_processor.length_of_second
 |jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x304
+|0x344
 |REG
 |jesd_input_channels.5.jesd_input_processor.second_delay_time
 |jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x308
+|0x348
 |REG
 |jesd_input_channels.5.jesd_input_processor.stream_number
 |jesd_input_channels_jesd_input_processor_stream_number
 
-|0x30c
+|0x34c
 |REG
 |jesd_input_channels.5.jesd_input_processor.epoch_sec
 |jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x310
+|0x350
 |REG
 |jesd_input_channels.5.jesd_input_processor.sync_sample_count
 |jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x318
+|0x358
 |REG
 |jesd_input_channels.5.jesd_input_processor.startchannel_reg
 |jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x31c
+|0x35c
 |REG
 |jesd_input_channels.5.jesd_input_processor.pps_error
 |jesd_input_channels_jesd_input_processor_pps_error
 
-|0x320
+|0x360
 |REG
 |jesd_input_channels.5.jesd_input_processor.frame_error_cnt
 |jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x324
+|0x364
 |REG
 |jesd_input_channels.5.jesd_input_processor.multi_frames_counter
 |jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x328
+|0x368
 |REG
 |jesd_input_channels.5.jesd_input_processor.j204_Errors
 |jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x32c
+|0x36c
 |REG
 |jesd_input_channels.5.jesd_input_processor.axi_buffer_errors
 |jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x340-0x3bf
+|0x380-0x3ff
 |BLOCK
 |jesd_input_channels.6
 |jesd_input_channels_6
 
-|0x340
+|0x380
 |REG
 |jesd_input_channels.6.MuxControl
 |jesd_input_channels_6_MuxControl
 
-|0x380-0x3bf
+|0x3c0-0x3ff
 |SUBMAP
 |jesd_input_channels.6.jesd_input_processor
 |jesd_input_channels_6_jesd_input_processor
 
-|0x380
+|0x3c0
 |REG
 |jesd_input_channels.6.jesd_input_processor.length_of_second
 |jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x384
+|0x3c4
 |REG
 |jesd_input_channels.6.jesd_input_processor.second_delay_time
 |jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x388
+|0x3c8
 |REG
 |jesd_input_channels.6.jesd_input_processor.stream_number
 |jesd_input_channels_jesd_input_processor_stream_number
 
-|0x38c
+|0x3cc
 |REG
 |jesd_input_channels.6.jesd_input_processor.epoch_sec
 |jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x390
+|0x3d0
 |REG
 |jesd_input_channels.6.jesd_input_processor.sync_sample_count
 |jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x398
+|0x3d8
 |REG
 |jesd_input_channels.6.jesd_input_processor.startchannel_reg
 |jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x39c
+|0x3dc
 |REG
 |jesd_input_channels.6.jesd_input_processor.pps_error
 |jesd_input_channels_jesd_input_processor_pps_error
 
-|0x3a0
+|0x3e0
 |REG
 |jesd_input_channels.6.jesd_input_processor.frame_error_cnt
 |jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x3a4
+|0x3e4
 |REG
 |jesd_input_channels.6.jesd_input_processor.multi_frames_counter
 |jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x3a8
+|0x3e8
 |REG
 |jesd_input_channels.6.jesd_input_processor.j204_Errors
 |jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x3ac
+|0x3ec
 |REG
 |jesd_input_channels.6.jesd_input_processor.axi_buffer_errors
 |jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x3c0-0x43f
+|0x400-0x47f
 |BLOCK
 |jesd_input_channels.7
 |jesd_input_channels_7
 
-|0x3c0
+|0x400
 |REG
 |jesd_input_channels.7.MuxControl
 |jesd_input_channels_7_MuxControl
 
-|0x400-0x43f
+|0x440-0x47f
 |SUBMAP
 |jesd_input_channels.7.jesd_input_processor
 |jesd_input_channels_7_jesd_input_processor
 
-|0x400
+|0x440
 |REG
 |jesd_input_channels.7.jesd_input_processor.length_of_second
 |jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x404
+|0x444
 |REG
 |jesd_input_channels.7.jesd_input_processor.second_delay_time
 |jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x408
+|0x448
 |REG
 |jesd_input_channels.7.jesd_input_processor.stream_number
 |jesd_input_channels_jesd_input_processor_stream_number
 
-|0x40c
+|0x44c
 |REG
 |jesd_input_channels.7.jesd_input_processor.epoch_sec
 |jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x410
+|0x450
 |REG
 |jesd_input_channels.7.jesd_input_processor.sync_sample_count
 |jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x418
+|0x458
 |REG
 |jesd_input_channels.7.jesd_input_processor.startchannel_reg
 |jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x41c
+|0x45c
 |REG
 |jesd_input_channels.7.jesd_input_processor.pps_error
 |jesd_input_channels_jesd_input_processor_pps_error
 
-|0x420
+|0x460
 |REG
 |jesd_input_channels.7.jesd_input_processor.frame_error_cnt
 |jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x424
+|0x464
 |REG
 |jesd_input_channels.7.jesd_input_processor.multi_frames_counter
 |jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x428
+|0x468
 |REG
 |jesd_input_channels.7.jesd_input_processor.j204_Errors
 |jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x42c
+|0x46c
 |REG
 |jesd_input_channels.7.jesd_input_processor.axi_buffer_errors
 |jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x440-0x4bf
+|0x480-0x4ff
 |BLOCK
 |jesd_input_channels.8
 |jesd_input_channels_8
 
-|0x440
+|0x480
 |REG
 |jesd_input_channels.8.MuxControl
 |jesd_input_channels_8_MuxControl
 
-|0x480-0x4bf
+|0x4c0-0x4ff
 |SUBMAP
 |jesd_input_channels.8.jesd_input_processor
 |jesd_input_channels_8_jesd_input_processor
 
-|0x480
+|0x4c0
 |REG
 |jesd_input_channels.8.jesd_input_processor.length_of_second
 |jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x484
+|0x4c4
 |REG
 |jesd_input_channels.8.jesd_input_processor.second_delay_time
 |jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x488
+|0x4c8
 |REG
 |jesd_input_channels.8.jesd_input_processor.stream_number
 |jesd_input_channels_jesd_input_processor_stream_number
 
-|0x48c
+|0x4cc
 |REG
 |jesd_input_channels.8.jesd_input_processor.epoch_sec
 |jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x490
+|0x4d0
 |REG
 |jesd_input_channels.8.jesd_input_processor.sync_sample_count
 |jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x498
+|0x4d8
 |REG
 |jesd_input_channels.8.jesd_input_processor.startchannel_reg
 |jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x49c
+|0x4dc
 |REG
 |jesd_input_channels.8.jesd_input_processor.pps_error
 |jesd_input_channels_jesd_input_processor_pps_error
 
-|0x4a0
+|0x4e0
 |REG
 |jesd_input_channels.8.jesd_input_processor.frame_error_cnt
 |jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x4a4
+|0x4e4
 |REG
 |jesd_input_channels.8.jesd_input_processor.multi_frames_counter
 |jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x4a8
+|0x4e8
 |REG
 |jesd_input_channels.8.jesd_input_processor.j204_Errors
 |jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x4ac
+|0x4ec
 |REG
 |jesd_input_channels.8.jesd_input_processor.axi_buffer_errors
 |jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x4c0-0x53f
+|0x500-0x57f
 |BLOCK
 |jesd_input_channels.9
 |jesd_input_channels_9
 
-|0x4c0
+|0x500
 |REG
 |jesd_input_channels.9.MuxControl
 |jesd_input_channels_9_MuxControl
 
-|0x500-0x53f
+|0x540-0x57f
 |SUBMAP
 |jesd_input_channels.9.jesd_input_processor
 |jesd_input_channels_9_jesd_input_processor
 
-|0x500
+|0x540
 |REG
 |jesd_input_channels.9.jesd_input_processor.length_of_second
 |jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x504
+|0x544
 |REG
 |jesd_input_channels.9.jesd_input_processor.second_delay_time
 |jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x508
+|0x548
 |REG
 |jesd_input_channels.9.jesd_input_processor.stream_number
 |jesd_input_channels_jesd_input_processor_stream_number
 
-|0x50c
+|0x54c
 |REG
 |jesd_input_channels.9.jesd_input_processor.epoch_sec
 |jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x510
+|0x550
 |REG
 |jesd_input_channels.9.jesd_input_processor.sync_sample_count
 |jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x518
+|0x558
 |REG
 |jesd_input_channels.9.jesd_input_processor.startchannel_reg
 |jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x51c
+|0x55c
 |REG
 |jesd_input_channels.9.jesd_input_processor.pps_error
 |jesd_input_channels_jesd_input_processor_pps_error
 
-|0x520
+|0x560
 |REG
 |jesd_input_channels.9.jesd_input_processor.frame_error_cnt
 |jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x524
+|0x564
 |REG
 |jesd_input_channels.9.jesd_input_processor.multi_frames_counter
 |jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x528
+|0x568
 |REG
 |jesd_input_channels.9.jesd_input_processor.j204_Errors
 |jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x52c
+|0x56c
 |REG
 |jesd_input_channels.9.jesd_input_processor.axi_buffer_errors
 |jesd_input_channels_jesd_input_processor_axi_buffer_errors
 |===
 
 == Registers description
+=== DBEInputResetGen.ResetControl
+[horizontal]
+HDL name:: DBEInputResetGen_ResetControl
+address:: 0x0
+block offset:: 0x0
+access mode:: rw
+
+Controls Reset for a Reset Domain.  Each bit indicates a different staged reset domain
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R1::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R2::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R3::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R4::
+RNegative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R5::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R6::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R7::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R8::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R9::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R10::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R11::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R12::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R13::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R14::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R15::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+
+=== DBEInputResetGen.ResetStatus
+[horizontal]
+HDL name:: DBEInputResetGen_ResetStatus
+address:: 0x4
+block offset:: 0x4
+access mode:: ro
+
+Indicates the current Status of Reset
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R1::
+Postive Asserted Reset Status'1' indicates reset is asserted, '0' indicates reset is not asserted
+R2::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R3::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R4::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R5::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R6::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R7::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R8::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R9::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R10::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R11::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R12::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R13::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R14::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R15::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+
 === iq_message_resizer.0.MessageSize
 [horizontal]
 HDL name:: iq_message_resizer_0_MessageSize
-address:: 0x0
+address:: 0x8
 block offset:: 0x0
 access mode:: rw
 
@@ -875,7 +1054,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === iq_message_resizer.0.InputMapping
 [horizontal]
 HDL name:: iq_message_resizer_0_InputMapping
-address:: 0x4
+address:: 0xc
 block offset:: 0x4
 access mode:: rw
 
@@ -931,7 +1110,7 @@ access mode:: rw
 === iq_message_resizer.0.ResizeErrors
 [horizontal]
 HDL name:: iq_message_resizer_0_ResizeErrors
-address:: 0x8
+address:: 0x10
 block offset:: 0x8
 access mode:: rw
 
@@ -1047,7 +1226,7 @@ Indicates the AXIS meta FIFO has underflown
 === iq_message_resizer.1.MessageSize
 [horizontal]
 HDL name:: iq_message_resizer_1_MessageSize
-address:: 0xc
+address:: 0x14
 block offset:: 0x0
 access mode:: rw
 
@@ -1103,7 +1282,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === iq_message_resizer.1.InputMapping
 [horizontal]
 HDL name:: iq_message_resizer_1_InputMapping
-address:: 0x10
+address:: 0x18
 block offset:: 0x4
 access mode:: rw
 
@@ -1159,7 +1338,7 @@ access mode:: rw
 === iq_message_resizer.1.ResizeErrors
 [horizontal]
 HDL name:: iq_message_resizer_1_ResizeErrors
-address:: 0x14
+address:: 0x1c
 block offset:: 0x8
 access mode:: rw
 
@@ -1275,7 +1454,7 @@ Indicates the AXIS meta FIFO has underflown
 === iq_message_resizer.2.MessageSize
 [horizontal]
 HDL name:: iq_message_resizer_2_MessageSize
-address:: 0x18
+address:: 0x20
 block offset:: 0x0
 access mode:: rw
 
@@ -1331,7 +1510,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === iq_message_resizer.2.InputMapping
 [horizontal]
 HDL name:: iq_message_resizer_2_InputMapping
-address:: 0x1c
+address:: 0x24
 block offset:: 0x4
 access mode:: rw
 
@@ -1387,7 +1566,7 @@ access mode:: rw
 === iq_message_resizer.2.ResizeErrors
 [horizontal]
 HDL name:: iq_message_resizer_2_ResizeErrors
-address:: 0x20
+address:: 0x28
 block offset:: 0x8
 access mode:: rw
 
@@ -1503,7 +1682,7 @@ Indicates the AXIS meta FIFO has underflown
 === iq_message_resizer.3.MessageSize
 [horizontal]
 HDL name:: iq_message_resizer_3_MessageSize
-address:: 0x24
+address:: 0x2c
 block offset:: 0x0
 access mode:: rw
 
@@ -1559,7 +1738,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === iq_message_resizer.3.InputMapping
 [horizontal]
 HDL name:: iq_message_resizer_3_InputMapping
-address:: 0x28
+address:: 0x30
 block offset:: 0x4
 access mode:: rw
 
@@ -1615,7 +1794,7 @@ access mode:: rw
 === iq_message_resizer.3.ResizeErrors
 [horizontal]
 HDL name:: iq_message_resizer_3_ResizeErrors
-address:: 0x2c
+address:: 0x34
 block offset:: 0x8
 access mode:: rw
 
@@ -1731,7 +1910,7 @@ Indicates the AXIS meta FIFO has underflown
 === iq_message_resizer.4.MessageSize
 [horizontal]
 HDL name:: iq_message_resizer_4_MessageSize
-address:: 0x30
+address:: 0x38
 block offset:: 0x0
 access mode:: rw
 
@@ -1787,7 +1966,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === iq_message_resizer.4.InputMapping
 [horizontal]
 HDL name:: iq_message_resizer_4_InputMapping
-address:: 0x34
+address:: 0x3c
 block offset:: 0x4
 access mode:: rw
 
@@ -1843,7 +2022,7 @@ access mode:: rw
 === iq_message_resizer.4.ResizeErrors
 [horizontal]
 HDL name:: iq_message_resizer_4_ResizeErrors
-address:: 0x38
+address:: 0x40
 block offset:: 0x8
 access mode:: rw
 
@@ -1959,7 +2138,7 @@ Indicates the AXIS meta FIFO has underflown
 === jesd_input_channels.0.MuxControl
 [horizontal]
 HDL name:: jesd_input_channels_0_MuxControl
-address:: 0x40
+address:: 0x80
 block offset:: 0x0
 access mode:: rw
 
@@ -1982,7 +2161,7 @@ Selects which electronically programmable input channel to use, from up to 16.
 === jesd_input_channels.0.jesd_input_processor.length_of_second
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
-address:: 0x80
+address:: 0xc0
 block offset:: 0x0
 access mode:: rw
 
@@ -2038,7 +2217,7 @@ Length of A Second for this channel
 === jesd_input_channels.0.jesd_input_processor.second_delay_time
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
-address:: 0x84
+address:: 0xc4
 block offset:: 0x4
 access mode:: rw
 
@@ -2094,7 +2273,7 @@ Amount to delay a 1pps to align properly with frame structure
 === jesd_input_channels.0.jesd_input_processor.stream_number
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_stream_number
-address:: 0x88
+address:: 0xc8
 block offset:: 0x8
 access mode:: rw
 
@@ -2150,7 +2329,7 @@ The VITA49 Stream Number for this channel
 === jesd_input_channels.0.jesd_input_processor.epoch_sec
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_epoch_sec
-address:: 0x8c
+address:: 0xcc
 block offset:: 0xc
 access mode:: rw
 
@@ -2206,7 +2385,7 @@ The VITA49 Second reference set to +1 from the current time, and then use start 
 === jesd_input_channels.0.jesd_input_processor.sync_sample_count
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
-address:: 0x90
+address:: 0xd0
 block offset:: 0x10
 access mode:: rw
 
@@ -2306,7 +2485,7 @@ Initial Sample Count value on initial synchronization.
 === jesd_input_channels.0.jesd_input_processor.startchannel_reg
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_startchannel_reg
-address:: 0x98
+address:: 0xd8
 block offset:: 0x18
 access mode:: rw
 
@@ -2386,7 +2565,7 @@ Single cycle delays to data within framing, use to realign miss-synced ADCs, sho
 === jesd_input_channels.0.jesd_input_processor.pps_error
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_pps_error
-address:: 0x9c
+address:: 0xdc
 block offset:: 0x1c
 access mode:: ro
 
@@ -2442,7 +2621,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 === jesd_input_channels.0.jesd_input_processor.frame_error_cnt
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_frame_error_cnt
-address:: 0xa0
+address:: 0xe0
 block offset:: 0x20
 access mode:: ro
 
@@ -2498,7 +2677,7 @@ Indicates the number of Frame Errors that have occured
 === jesd_input_channels.0.jesd_input_processor.multi_frames_counter
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_multi_frames_counter
-address:: 0xa4
+address:: 0xe4
 block offset:: 0x24
 access mode:: ro
 
@@ -2554,7 +2733,7 @@ Indicates the number of multiframes processed
 === jesd_input_channels.0.jesd_input_processor.j204_Errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_j204_Errors
-address:: 0xa8
+address:: 0xe8
 block offset:: 0x28
 access mode:: rw
 
@@ -2643,7 +2822,7 @@ Indicates the Packet Meta fifo has overflown
 === jesd_input_channels.0.jesd_input_processor.axi_buffer_errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
-address:: 0xac
+address:: 0xec
 block offset:: 0x2c
 access mode:: rw
 
@@ -2743,7 +2922,7 @@ AXIS output meta fifo overflow
 === jesd_input_channels.1.MuxControl
 [horizontal]
 HDL name:: jesd_input_channels_1_MuxControl
-address:: 0xc0
+address:: 0x100
 block offset:: 0x0
 access mode:: rw
 
@@ -2766,7 +2945,7 @@ Selects which electronically programmable input channel to use, from up to 16.
 === jesd_input_channels.1.jesd_input_processor.length_of_second
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
-address:: 0x100
+address:: 0x140
 block offset:: 0x0
 access mode:: rw
 
@@ -2822,7 +3001,7 @@ Length of A Second for this channel
 === jesd_input_channels.1.jesd_input_processor.second_delay_time
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
-address:: 0x104
+address:: 0x144
 block offset:: 0x4
 access mode:: rw
 
@@ -2878,7 +3057,7 @@ Amount to delay a 1pps to align properly with frame structure
 === jesd_input_channels.1.jesd_input_processor.stream_number
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_stream_number
-address:: 0x108
+address:: 0x148
 block offset:: 0x8
 access mode:: rw
 
@@ -2934,7 +3113,7 @@ The VITA49 Stream Number for this channel
 === jesd_input_channels.1.jesd_input_processor.epoch_sec
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_epoch_sec
-address:: 0x10c
+address:: 0x14c
 block offset:: 0xc
 access mode:: rw
 
@@ -2990,7 +3169,7 @@ The VITA49 Second reference set to +1 from the current time, and then use start 
 === jesd_input_channels.1.jesd_input_processor.sync_sample_count
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
-address:: 0x110
+address:: 0x150
 block offset:: 0x10
 access mode:: rw
 
@@ -3090,7 +3269,7 @@ Initial Sample Count value on initial synchronization.
 === jesd_input_channels.1.jesd_input_processor.startchannel_reg
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_startchannel_reg
-address:: 0x118
+address:: 0x158
 block offset:: 0x18
 access mode:: rw
 
@@ -3170,7 +3349,7 @@ Single cycle delays to data within framing, use to realign miss-synced ADCs, sho
 === jesd_input_channels.1.jesd_input_processor.pps_error
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_pps_error
-address:: 0x11c
+address:: 0x15c
 block offset:: 0x1c
 access mode:: ro
 
@@ -3226,7 +3405,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 === jesd_input_channels.1.jesd_input_processor.frame_error_cnt
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_frame_error_cnt
-address:: 0x120
+address:: 0x160
 block offset:: 0x20
 access mode:: ro
 
@@ -3282,7 +3461,7 @@ Indicates the number of Frame Errors that have occured
 === jesd_input_channels.1.jesd_input_processor.multi_frames_counter
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_multi_frames_counter
-address:: 0x124
+address:: 0x164
 block offset:: 0x24
 access mode:: ro
 
@@ -3338,7 +3517,7 @@ Indicates the number of multiframes processed
 === jesd_input_channels.1.jesd_input_processor.j204_Errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_j204_Errors
-address:: 0x128
+address:: 0x168
 block offset:: 0x28
 access mode:: rw
 
@@ -3427,7 +3606,7 @@ Indicates the Packet Meta fifo has overflown
 === jesd_input_channels.1.jesd_input_processor.axi_buffer_errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
-address:: 0x12c
+address:: 0x16c
 block offset:: 0x2c
 access mode:: rw
 
@@ -3527,7 +3706,7 @@ AXIS output meta fifo overflow
 === jesd_input_channels.2.MuxControl
 [horizontal]
 HDL name:: jesd_input_channels_2_MuxControl
-address:: 0x140
+address:: 0x180
 block offset:: 0x0
 access mode:: rw
 
@@ -3550,7 +3729,7 @@ Selects which electronically programmable input channel to use, from up to 16.
 === jesd_input_channels.2.jesd_input_processor.length_of_second
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
-address:: 0x180
+address:: 0x1c0
 block offset:: 0x0
 access mode:: rw
 
@@ -3606,7 +3785,7 @@ Length of A Second for this channel
 === jesd_input_channels.2.jesd_input_processor.second_delay_time
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
-address:: 0x184
+address:: 0x1c4
 block offset:: 0x4
 access mode:: rw
 
@@ -3662,7 +3841,7 @@ Amount to delay a 1pps to align properly with frame structure
 === jesd_input_channels.2.jesd_input_processor.stream_number
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_stream_number
-address:: 0x188
+address:: 0x1c8
 block offset:: 0x8
 access mode:: rw
 
@@ -3718,7 +3897,7 @@ The VITA49 Stream Number for this channel
 === jesd_input_channels.2.jesd_input_processor.epoch_sec
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_epoch_sec
-address:: 0x18c
+address:: 0x1cc
 block offset:: 0xc
 access mode:: rw
 
@@ -3774,7 +3953,7 @@ The VITA49 Second reference set to +1 from the current time, and then use start 
 === jesd_input_channels.2.jesd_input_processor.sync_sample_count
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
-address:: 0x190
+address:: 0x1d0
 block offset:: 0x10
 access mode:: rw
 
@@ -3874,7 +4053,7 @@ Initial Sample Count value on initial synchronization.
 === jesd_input_channels.2.jesd_input_processor.startchannel_reg
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_startchannel_reg
-address:: 0x198
+address:: 0x1d8
 block offset:: 0x18
 access mode:: rw
 
@@ -3954,7 +4133,7 @@ Single cycle delays to data within framing, use to realign miss-synced ADCs, sho
 === jesd_input_channels.2.jesd_input_processor.pps_error
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_pps_error
-address:: 0x19c
+address:: 0x1dc
 block offset:: 0x1c
 access mode:: ro
 
@@ -4010,7 +4189,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 === jesd_input_channels.2.jesd_input_processor.frame_error_cnt
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_frame_error_cnt
-address:: 0x1a0
+address:: 0x1e0
 block offset:: 0x20
 access mode:: ro
 
@@ -4066,7 +4245,7 @@ Indicates the number of Frame Errors that have occured
 === jesd_input_channels.2.jesd_input_processor.multi_frames_counter
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_multi_frames_counter
-address:: 0x1a4
+address:: 0x1e4
 block offset:: 0x24
 access mode:: ro
 
@@ -4122,7 +4301,7 @@ Indicates the number of multiframes processed
 === jesd_input_channels.2.jesd_input_processor.j204_Errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_j204_Errors
-address:: 0x1a8
+address:: 0x1e8
 block offset:: 0x28
 access mode:: rw
 
@@ -4211,7 +4390,7 @@ Indicates the Packet Meta fifo has overflown
 === jesd_input_channels.2.jesd_input_processor.axi_buffer_errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
-address:: 0x1ac
+address:: 0x1ec
 block offset:: 0x2c
 access mode:: rw
 
@@ -4311,7 +4490,7 @@ AXIS output meta fifo overflow
 === jesd_input_channels.3.MuxControl
 [horizontal]
 HDL name:: jesd_input_channels_3_MuxControl
-address:: 0x1c0
+address:: 0x200
 block offset:: 0x0
 access mode:: rw
 
@@ -4334,7 +4513,7 @@ Selects which electronically programmable input channel to use, from up to 16.
 === jesd_input_channels.3.jesd_input_processor.length_of_second
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
-address:: 0x200
+address:: 0x240
 block offset:: 0x0
 access mode:: rw
 
@@ -4390,7 +4569,7 @@ Length of A Second for this channel
 === jesd_input_channels.3.jesd_input_processor.second_delay_time
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
-address:: 0x204
+address:: 0x244
 block offset:: 0x4
 access mode:: rw
 
@@ -4446,7 +4625,7 @@ Amount to delay a 1pps to align properly with frame structure
 === jesd_input_channels.3.jesd_input_processor.stream_number
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_stream_number
-address:: 0x208
+address:: 0x248
 block offset:: 0x8
 access mode:: rw
 
@@ -4502,7 +4681,7 @@ The VITA49 Stream Number for this channel
 === jesd_input_channels.3.jesd_input_processor.epoch_sec
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_epoch_sec
-address:: 0x20c
+address:: 0x24c
 block offset:: 0xc
 access mode:: rw
 
@@ -4558,7 +4737,7 @@ The VITA49 Second reference set to +1 from the current time, and then use start 
 === jesd_input_channels.3.jesd_input_processor.sync_sample_count
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
-address:: 0x210
+address:: 0x250
 block offset:: 0x10
 access mode:: rw
 
@@ -4658,7 +4837,7 @@ Initial Sample Count value on initial synchronization.
 === jesd_input_channels.3.jesd_input_processor.startchannel_reg
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_startchannel_reg
-address:: 0x218
+address:: 0x258
 block offset:: 0x18
 access mode:: rw
 
@@ -4738,7 +4917,7 @@ Single cycle delays to data within framing, use to realign miss-synced ADCs, sho
 === jesd_input_channels.3.jesd_input_processor.pps_error
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_pps_error
-address:: 0x21c
+address:: 0x25c
 block offset:: 0x1c
 access mode:: ro
 
@@ -4794,7 +4973,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 === jesd_input_channels.3.jesd_input_processor.frame_error_cnt
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_frame_error_cnt
-address:: 0x220
+address:: 0x260
 block offset:: 0x20
 access mode:: ro
 
@@ -4850,7 +5029,7 @@ Indicates the number of Frame Errors that have occured
 === jesd_input_channels.3.jesd_input_processor.multi_frames_counter
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_multi_frames_counter
-address:: 0x224
+address:: 0x264
 block offset:: 0x24
 access mode:: ro
 
@@ -4906,7 +5085,7 @@ Indicates the number of multiframes processed
 === jesd_input_channels.3.jesd_input_processor.j204_Errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_j204_Errors
-address:: 0x228
+address:: 0x268
 block offset:: 0x28
 access mode:: rw
 
@@ -4995,7 +5174,7 @@ Indicates the Packet Meta fifo has overflown
 === jesd_input_channels.3.jesd_input_processor.axi_buffer_errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
-address:: 0x22c
+address:: 0x26c
 block offset:: 0x2c
 access mode:: rw
 
@@ -5095,7 +5274,7 @@ AXIS output meta fifo overflow
 === jesd_input_channels.4.MuxControl
 [horizontal]
 HDL name:: jesd_input_channels_4_MuxControl
-address:: 0x240
+address:: 0x280
 block offset:: 0x0
 access mode:: rw
 
@@ -5118,7 +5297,7 @@ Selects which electronically programmable input channel to use, from up to 16.
 === jesd_input_channels.4.jesd_input_processor.length_of_second
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
-address:: 0x280
+address:: 0x2c0
 block offset:: 0x0
 access mode:: rw
 
@@ -5174,7 +5353,7 @@ Length of A Second for this channel
 === jesd_input_channels.4.jesd_input_processor.second_delay_time
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
-address:: 0x284
+address:: 0x2c4
 block offset:: 0x4
 access mode:: rw
 
@@ -5230,7 +5409,7 @@ Amount to delay a 1pps to align properly with frame structure
 === jesd_input_channels.4.jesd_input_processor.stream_number
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_stream_number
-address:: 0x288
+address:: 0x2c8
 block offset:: 0x8
 access mode:: rw
 
@@ -5286,7 +5465,7 @@ The VITA49 Stream Number for this channel
 === jesd_input_channels.4.jesd_input_processor.epoch_sec
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_epoch_sec
-address:: 0x28c
+address:: 0x2cc
 block offset:: 0xc
 access mode:: rw
 
@@ -5342,7 +5521,7 @@ The VITA49 Second reference set to +1 from the current time, and then use start 
 === jesd_input_channels.4.jesd_input_processor.sync_sample_count
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
-address:: 0x290
+address:: 0x2d0
 block offset:: 0x10
 access mode:: rw
 
@@ -5442,7 +5621,7 @@ Initial Sample Count value on initial synchronization.
 === jesd_input_channels.4.jesd_input_processor.startchannel_reg
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_startchannel_reg
-address:: 0x298
+address:: 0x2d8
 block offset:: 0x18
 access mode:: rw
 
@@ -5522,7 +5701,7 @@ Single cycle delays to data within framing, use to realign miss-synced ADCs, sho
 === jesd_input_channels.4.jesd_input_processor.pps_error
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_pps_error
-address:: 0x29c
+address:: 0x2dc
 block offset:: 0x1c
 access mode:: ro
 
@@ -5578,7 +5757,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 === jesd_input_channels.4.jesd_input_processor.frame_error_cnt
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_frame_error_cnt
-address:: 0x2a0
+address:: 0x2e0
 block offset:: 0x20
 access mode:: ro
 
@@ -5634,7 +5813,7 @@ Indicates the number of Frame Errors that have occured
 === jesd_input_channels.4.jesd_input_processor.multi_frames_counter
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_multi_frames_counter
-address:: 0x2a4
+address:: 0x2e4
 block offset:: 0x24
 access mode:: ro
 
@@ -5690,7 +5869,7 @@ Indicates the number of multiframes processed
 === jesd_input_channels.4.jesd_input_processor.j204_Errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_j204_Errors
-address:: 0x2a8
+address:: 0x2e8
 block offset:: 0x28
 access mode:: rw
 
@@ -5779,7 +5958,7 @@ Indicates the Packet Meta fifo has overflown
 === jesd_input_channels.4.jesd_input_processor.axi_buffer_errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
-address:: 0x2ac
+address:: 0x2ec
 block offset:: 0x2c
 access mode:: rw
 
@@ -5879,7 +6058,7 @@ AXIS output meta fifo overflow
 === jesd_input_channels.5.MuxControl
 [horizontal]
 HDL name:: jesd_input_channels_5_MuxControl
-address:: 0x2c0
+address:: 0x300
 block offset:: 0x0
 access mode:: rw
 
@@ -5902,7 +6081,7 @@ Selects which electronically programmable input channel to use, from up to 16.
 === jesd_input_channels.5.jesd_input_processor.length_of_second
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
-address:: 0x300
+address:: 0x340
 block offset:: 0x0
 access mode:: rw
 
@@ -5958,7 +6137,7 @@ Length of A Second for this channel
 === jesd_input_channels.5.jesd_input_processor.second_delay_time
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
-address:: 0x304
+address:: 0x344
 block offset:: 0x4
 access mode:: rw
 
@@ -6014,7 +6193,7 @@ Amount to delay a 1pps to align properly with frame structure
 === jesd_input_channels.5.jesd_input_processor.stream_number
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_stream_number
-address:: 0x308
+address:: 0x348
 block offset:: 0x8
 access mode:: rw
 
@@ -6070,7 +6249,7 @@ The VITA49 Stream Number for this channel
 === jesd_input_channels.5.jesd_input_processor.epoch_sec
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_epoch_sec
-address:: 0x30c
+address:: 0x34c
 block offset:: 0xc
 access mode:: rw
 
@@ -6126,7 +6305,7 @@ The VITA49 Second reference set to +1 from the current time, and then use start 
 === jesd_input_channels.5.jesd_input_processor.sync_sample_count
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
-address:: 0x310
+address:: 0x350
 block offset:: 0x10
 access mode:: rw
 
@@ -6226,7 +6405,7 @@ Initial Sample Count value on initial synchronization.
 === jesd_input_channels.5.jesd_input_processor.startchannel_reg
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_startchannel_reg
-address:: 0x318
+address:: 0x358
 block offset:: 0x18
 access mode:: rw
 
@@ -6306,7 +6485,7 @@ Single cycle delays to data within framing, use to realign miss-synced ADCs, sho
 === jesd_input_channels.5.jesd_input_processor.pps_error
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_pps_error
-address:: 0x31c
+address:: 0x35c
 block offset:: 0x1c
 access mode:: ro
 
@@ -6362,7 +6541,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 === jesd_input_channels.5.jesd_input_processor.frame_error_cnt
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_frame_error_cnt
-address:: 0x320
+address:: 0x360
 block offset:: 0x20
 access mode:: ro
 
@@ -6418,7 +6597,7 @@ Indicates the number of Frame Errors that have occured
 === jesd_input_channels.5.jesd_input_processor.multi_frames_counter
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_multi_frames_counter
-address:: 0x324
+address:: 0x364
 block offset:: 0x24
 access mode:: ro
 
@@ -6474,7 +6653,7 @@ Indicates the number of multiframes processed
 === jesd_input_channels.5.jesd_input_processor.j204_Errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_j204_Errors
-address:: 0x328
+address:: 0x368
 block offset:: 0x28
 access mode:: rw
 
@@ -6563,7 +6742,7 @@ Indicates the Packet Meta fifo has overflown
 === jesd_input_channels.5.jesd_input_processor.axi_buffer_errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
-address:: 0x32c
+address:: 0x36c
 block offset:: 0x2c
 access mode:: rw
 
@@ -6663,7 +6842,7 @@ AXIS output meta fifo overflow
 === jesd_input_channels.6.MuxControl
 [horizontal]
 HDL name:: jesd_input_channels_6_MuxControl
-address:: 0x340
+address:: 0x380
 block offset:: 0x0
 access mode:: rw
 
@@ -6686,7 +6865,7 @@ Selects which electronically programmable input channel to use, from up to 16.
 === jesd_input_channels.6.jesd_input_processor.length_of_second
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
-address:: 0x380
+address:: 0x3c0
 block offset:: 0x0
 access mode:: rw
 
@@ -6742,7 +6921,7 @@ Length of A Second for this channel
 === jesd_input_channels.6.jesd_input_processor.second_delay_time
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
-address:: 0x384
+address:: 0x3c4
 block offset:: 0x4
 access mode:: rw
 
@@ -6798,7 +6977,7 @@ Amount to delay a 1pps to align properly with frame structure
 === jesd_input_channels.6.jesd_input_processor.stream_number
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_stream_number
-address:: 0x388
+address:: 0x3c8
 block offset:: 0x8
 access mode:: rw
 
@@ -6854,7 +7033,7 @@ The VITA49 Stream Number for this channel
 === jesd_input_channels.6.jesd_input_processor.epoch_sec
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_epoch_sec
-address:: 0x38c
+address:: 0x3cc
 block offset:: 0xc
 access mode:: rw
 
@@ -6910,7 +7089,7 @@ The VITA49 Second reference set to +1 from the current time, and then use start 
 === jesd_input_channels.6.jesd_input_processor.sync_sample_count
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
-address:: 0x390
+address:: 0x3d0
 block offset:: 0x10
 access mode:: rw
 
@@ -7010,7 +7189,7 @@ Initial Sample Count value on initial synchronization.
 === jesd_input_channels.6.jesd_input_processor.startchannel_reg
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_startchannel_reg
-address:: 0x398
+address:: 0x3d8
 block offset:: 0x18
 access mode:: rw
 
@@ -7090,7 +7269,7 @@ Single cycle delays to data within framing, use to realign miss-synced ADCs, sho
 === jesd_input_channels.6.jesd_input_processor.pps_error
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_pps_error
-address:: 0x39c
+address:: 0x3dc
 block offset:: 0x1c
 access mode:: ro
 
@@ -7146,7 +7325,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 === jesd_input_channels.6.jesd_input_processor.frame_error_cnt
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_frame_error_cnt
-address:: 0x3a0
+address:: 0x3e0
 block offset:: 0x20
 access mode:: ro
 
@@ -7202,7 +7381,7 @@ Indicates the number of Frame Errors that have occured
 === jesd_input_channels.6.jesd_input_processor.multi_frames_counter
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_multi_frames_counter
-address:: 0x3a4
+address:: 0x3e4
 block offset:: 0x24
 access mode:: ro
 
@@ -7258,7 +7437,7 @@ Indicates the number of multiframes processed
 === jesd_input_channels.6.jesd_input_processor.j204_Errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_j204_Errors
-address:: 0x3a8
+address:: 0x3e8
 block offset:: 0x28
 access mode:: rw
 
@@ -7347,7 +7526,7 @@ Indicates the Packet Meta fifo has overflown
 === jesd_input_channels.6.jesd_input_processor.axi_buffer_errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
-address:: 0x3ac
+address:: 0x3ec
 block offset:: 0x2c
 access mode:: rw
 
@@ -7447,7 +7626,7 @@ AXIS output meta fifo overflow
 === jesd_input_channels.7.MuxControl
 [horizontal]
 HDL name:: jesd_input_channels_7_MuxControl
-address:: 0x3c0
+address:: 0x400
 block offset:: 0x0
 access mode:: rw
 
@@ -7470,7 +7649,7 @@ Selects which electronically programmable input channel to use, from up to 16.
 === jesd_input_channels.7.jesd_input_processor.length_of_second
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
-address:: 0x400
+address:: 0x440
 block offset:: 0x0
 access mode:: rw
 
@@ -7526,7 +7705,7 @@ Length of A Second for this channel
 === jesd_input_channels.7.jesd_input_processor.second_delay_time
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
-address:: 0x404
+address:: 0x444
 block offset:: 0x4
 access mode:: rw
 
@@ -7582,7 +7761,7 @@ Amount to delay a 1pps to align properly with frame structure
 === jesd_input_channels.7.jesd_input_processor.stream_number
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_stream_number
-address:: 0x408
+address:: 0x448
 block offset:: 0x8
 access mode:: rw
 
@@ -7638,7 +7817,7 @@ The VITA49 Stream Number for this channel
 === jesd_input_channels.7.jesd_input_processor.epoch_sec
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_epoch_sec
-address:: 0x40c
+address:: 0x44c
 block offset:: 0xc
 access mode:: rw
 
@@ -7694,7 +7873,7 @@ The VITA49 Second reference set to +1 from the current time, and then use start 
 === jesd_input_channels.7.jesd_input_processor.sync_sample_count
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
-address:: 0x410
+address:: 0x450
 block offset:: 0x10
 access mode:: rw
 
@@ -7794,7 +7973,7 @@ Initial Sample Count value on initial synchronization.
 === jesd_input_channels.7.jesd_input_processor.startchannel_reg
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_startchannel_reg
-address:: 0x418
+address:: 0x458
 block offset:: 0x18
 access mode:: rw
 
@@ -7874,7 +8053,7 @@ Single cycle delays to data within framing, use to realign miss-synced ADCs, sho
 === jesd_input_channels.7.jesd_input_processor.pps_error
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_pps_error
-address:: 0x41c
+address:: 0x45c
 block offset:: 0x1c
 access mode:: ro
 
@@ -7930,7 +8109,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 === jesd_input_channels.7.jesd_input_processor.frame_error_cnt
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_frame_error_cnt
-address:: 0x420
+address:: 0x460
 block offset:: 0x20
 access mode:: ro
 
@@ -7986,7 +8165,7 @@ Indicates the number of Frame Errors that have occured
 === jesd_input_channels.7.jesd_input_processor.multi_frames_counter
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_multi_frames_counter
-address:: 0x424
+address:: 0x464
 block offset:: 0x24
 access mode:: ro
 
@@ -8042,7 +8221,7 @@ Indicates the number of multiframes processed
 === jesd_input_channels.7.jesd_input_processor.j204_Errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_j204_Errors
-address:: 0x428
+address:: 0x468
 block offset:: 0x28
 access mode:: rw
 
@@ -8131,7 +8310,7 @@ Indicates the Packet Meta fifo has overflown
 === jesd_input_channels.7.jesd_input_processor.axi_buffer_errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
-address:: 0x42c
+address:: 0x46c
 block offset:: 0x2c
 access mode:: rw
 
@@ -8231,7 +8410,7 @@ AXIS output meta fifo overflow
 === jesd_input_channels.8.MuxControl
 [horizontal]
 HDL name:: jesd_input_channels_8_MuxControl
-address:: 0x440
+address:: 0x480
 block offset:: 0x0
 access mode:: rw
 
@@ -8254,7 +8433,7 @@ Selects which electronically programmable input channel to use, from up to 16.
 === jesd_input_channels.8.jesd_input_processor.length_of_second
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
-address:: 0x480
+address:: 0x4c0
 block offset:: 0x0
 access mode:: rw
 
@@ -8310,7 +8489,7 @@ Length of A Second for this channel
 === jesd_input_channels.8.jesd_input_processor.second_delay_time
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
-address:: 0x484
+address:: 0x4c4
 block offset:: 0x4
 access mode:: rw
 
@@ -8366,7 +8545,7 @@ Amount to delay a 1pps to align properly with frame structure
 === jesd_input_channels.8.jesd_input_processor.stream_number
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_stream_number
-address:: 0x488
+address:: 0x4c8
 block offset:: 0x8
 access mode:: rw
 
@@ -8422,7 +8601,7 @@ The VITA49 Stream Number for this channel
 === jesd_input_channels.8.jesd_input_processor.epoch_sec
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_epoch_sec
-address:: 0x48c
+address:: 0x4cc
 block offset:: 0xc
 access mode:: rw
 
@@ -8478,7 +8657,7 @@ The VITA49 Second reference set to +1 from the current time, and then use start 
 === jesd_input_channels.8.jesd_input_processor.sync_sample_count
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
-address:: 0x490
+address:: 0x4d0
 block offset:: 0x10
 access mode:: rw
 
@@ -8578,7 +8757,7 @@ Initial Sample Count value on initial synchronization.
 === jesd_input_channels.8.jesd_input_processor.startchannel_reg
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_startchannel_reg
-address:: 0x498
+address:: 0x4d8
 block offset:: 0x18
 access mode:: rw
 
@@ -8658,7 +8837,7 @@ Single cycle delays to data within framing, use to realign miss-synced ADCs, sho
 === jesd_input_channels.8.jesd_input_processor.pps_error
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_pps_error
-address:: 0x49c
+address:: 0x4dc
 block offset:: 0x1c
 access mode:: ro
 
@@ -8714,7 +8893,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 === jesd_input_channels.8.jesd_input_processor.frame_error_cnt
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_frame_error_cnt
-address:: 0x4a0
+address:: 0x4e0
 block offset:: 0x20
 access mode:: ro
 
@@ -8770,7 +8949,7 @@ Indicates the number of Frame Errors that have occured
 === jesd_input_channels.8.jesd_input_processor.multi_frames_counter
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_multi_frames_counter
-address:: 0x4a4
+address:: 0x4e4
 block offset:: 0x24
 access mode:: ro
 
@@ -8826,7 +9005,7 @@ Indicates the number of multiframes processed
 === jesd_input_channels.8.jesd_input_processor.j204_Errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_j204_Errors
-address:: 0x4a8
+address:: 0x4e8
 block offset:: 0x28
 access mode:: rw
 
@@ -8915,7 +9094,7 @@ Indicates the Packet Meta fifo has overflown
 === jesd_input_channels.8.jesd_input_processor.axi_buffer_errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
-address:: 0x4ac
+address:: 0x4ec
 block offset:: 0x2c
 access mode:: rw
 
@@ -9015,7 +9194,7 @@ AXIS output meta fifo overflow
 === jesd_input_channels.9.MuxControl
 [horizontal]
 HDL name:: jesd_input_channels_9_MuxControl
-address:: 0x4c0
+address:: 0x500
 block offset:: 0x0
 access mode:: rw
 
@@ -9038,7 +9217,7 @@ Selects which electronically programmable input channel to use, from up to 16.
 === jesd_input_channels.9.jesd_input_processor.length_of_second
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_length_of_second
-address:: 0x500
+address:: 0x540
 block offset:: 0x0
 access mode:: rw
 
@@ -9094,7 +9273,7 @@ Length of A Second for this channel
 === jesd_input_channels.9.jesd_input_processor.second_delay_time
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_second_delay_time
-address:: 0x504
+address:: 0x544
 block offset:: 0x4
 access mode:: rw
 
@@ -9150,7 +9329,7 @@ Amount to delay a 1pps to align properly with frame structure
 === jesd_input_channels.9.jesd_input_processor.stream_number
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_stream_number
-address:: 0x508
+address:: 0x548
 block offset:: 0x8
 access mode:: rw
 
@@ -9206,7 +9385,7 @@ The VITA49 Stream Number for this channel
 === jesd_input_channels.9.jesd_input_processor.epoch_sec
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_epoch_sec
-address:: 0x50c
+address:: 0x54c
 block offset:: 0xc
 access mode:: rw
 
@@ -9262,7 +9441,7 @@ The VITA49 Second reference set to +1 from the current time, and then use start 
 === jesd_input_channels.9.jesd_input_processor.sync_sample_count
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_sync_sample_count
-address:: 0x510
+address:: 0x550
 block offset:: 0x10
 access mode:: rw
 
@@ -9362,7 +9541,7 @@ Initial Sample Count value on initial synchronization.
 === jesd_input_channels.9.jesd_input_processor.startchannel_reg
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_startchannel_reg
-address:: 0x518
+address:: 0x558
 block offset:: 0x18
 access mode:: rw
 
@@ -9442,7 +9621,7 @@ Single cycle delays to data within framing, use to realign miss-synced ADCs, sho
 === jesd_input_channels.9.jesd_input_processor.pps_error
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_pps_error
-address:: 0x51c
+address:: 0x55c
 block offset:: 0x1c
 access mode:: ro
 
@@ -9498,7 +9677,7 @@ Captured typically 1pps to indicate the error on the 1pps signal
 === jesd_input_channels.9.jesd_input_processor.frame_error_cnt
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_frame_error_cnt
-address:: 0x520
+address:: 0x560
 block offset:: 0x20
 access mode:: ro
 
@@ -9554,7 +9733,7 @@ Indicates the number of Frame Errors that have occured
 === jesd_input_channels.9.jesd_input_processor.multi_frames_counter
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_multi_frames_counter
-address:: 0x524
+address:: 0x564
 block offset:: 0x24
 access mode:: ro
 
@@ -9610,7 +9789,7 @@ Indicates the number of multiframes processed
 === jesd_input_channels.9.jesd_input_processor.j204_Errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_j204_Errors
-address:: 0x528
+address:: 0x568
 block offset:: 0x28
 access mode:: rw
 
@@ -9699,7 +9878,7 @@ Indicates the Packet Meta fifo has overflown
 === jesd_input_channels.9.jesd_input_processor.axi_buffer_errors
 [horizontal]
 HDL name:: jesd_input_channels_jesd_input_processor_axi_buffer_errors
-address:: 0x52c
+address:: 0x56c
 block offset:: 0x2c
 access mode:: rw
 

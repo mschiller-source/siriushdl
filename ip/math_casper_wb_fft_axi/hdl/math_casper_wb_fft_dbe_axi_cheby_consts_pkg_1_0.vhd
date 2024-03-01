@@ -1,8 +1,11 @@
 package math_casper_wb_fft_dbe_axi_cheby_1_0_consts_pkg is
-  constant c_MATH_CASPER_WB_FFT_DBE_AXI_SIZE : Natural := 12;
-  constant c_MATH_CASPER_WB_FFT_DBE_AXI_SCALESCHED_ADDR : Natural := 16#0#;
-  constant c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_OVERFLOW_ADDR : Natural := 16#4#;
-  constant c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_ADDR : Natural := 16#8#;
+  constant c_MATH_CASPER_WB_FFT_DBE_AXI_SIZE : Natural := 20;
+  constant c_MATH_CASPER_WB_FFT_DBE_AXI_FFTRESET_ADDR : Natural := 16#0#;
+  constant c_ADDR_MASK_MATH_CASPER_WB_FFT_DBE_AXI_FFTRESET : Natural := 16#18#;
+  constant c_MATH_CASPER_WB_FFT_DBE_AXI_FFTRESET_SIZE : Natural := 8;
+  constant c_MATH_CASPER_WB_FFT_DBE_AXI_SCALESCHED_ADDR : Natural := 16#8#;
+  constant c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_OVERFLOW_ADDR : Natural := 16#c#;
+  constant c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_ADDR : Natural := 16#10#;
   constant c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_PREBUF_META_FIFO_OVF_OFFSET : Natural := 0;
   constant c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_PREBUF_DATA_FIFO_OVF_OFFSET : Natural := 1;
   constant c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_PREBUF_OUT_FIFO_OVF_OFFSET : Natural := 2;

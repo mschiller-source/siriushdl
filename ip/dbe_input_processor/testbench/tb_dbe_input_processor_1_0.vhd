@@ -24,6 +24,8 @@ use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 use work.dbe_input_processor_cheby_1_0_consts_pkg.all;
 use work.jesd_input_processor_with_aximm_cheby_1_0_consts_pkg.all;
+use siriushdl.aximm_reset_cheby_1_0_consts_pkg.all;
+
 
 entity tb_dbe_input_processor_1_0 is
 	generic (
@@ -38,7 +40,7 @@ end entity tb_dbe_input_processor_1_0;
 
 architecture tb_dbe_input_processor_1_0_arch of tb_dbe_input_processor_1_0 is
 signal end_sim                : std_logic                             := '0';
-signal reset_jclk             : std_logic;
+--signal reset_jclk             : std_logic;
 signal jclk                   : std_logic;
 constant c_input_samples_wide : integer := 40;
 constant c_out_packet_size    : integer := 7;  --actual packet size is (2**c_out_packet_size)*c_input_samples_wide
@@ -56,7 +58,7 @@ signal jdata_link_ready       : std_logic_vector((c_jesd_input_mux_cnt*c_input_p
 signal cmd_valid              : std_logic_vector((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0) := (others => '0');
 signal pps                    : std_logic;
 signal oclk                   : std_logic;
-signal reset_oclk             : std_logic;
+--signal reset_oclk             : std_logic;
 signal validated_pps          : std_logic_vector(c_input_processor_cnt-1 downto 0);
 signal aximm_clk              : std_logic;
 signal aximm_reset            : std_logic;
@@ -164,7 +166,7 @@ begin
   end if;
 end process pps_gen;
 
-uut : entity work.dsp_input_processor_1_0
+uut : entity work.dbe_input_processor_1_0
   generic map(
     g_jesd_input_mux_cnt   => c_jesd_input_mux_cnt,
     g_input_processor_cnt  => c_input_processor_cnt,
@@ -178,7 +180,7 @@ uut : entity work.dsp_input_processor_1_0
   )
   port map(
     i_pps_no_clock        => pps,
-    i_j204_rx_rst         => reset_jclk,
+    --i_j204_rx_rst         => reset_jclk,
     i_j204_rx_clk         => jclk,
     i_j204c_rx_avst_data  => jdata,
     i_j204c_rx_avst_valid => jdata_valid,
@@ -193,7 +195,7 @@ uut : entity work.dsp_input_processor_1_0
     i_aximm_c_to_w        => aximm_c_to_w,
     o_aximm_w_to_c        => aximm_w_to_c,
     i_dsp_clk             => oclk,
-    i_dsp_reset           => reset_oclk,
+    --i_dsp_reset           => reset_oclk,
     o_dsp_axis            => jesd_axis,
     i_dsp_axis_tready     => jesd_axis_tready
   );
@@ -272,22 +274,29 @@ end generate axi_read_generate;
 tb_main_proc : process
 variable d_to_write_aximm : std_logic_vector(31 downto 0);
 variable a_to_write_aximm : natural;
+variable d_read : std_logic_vector(31 downto 0);
 begin
   test_runner_setup(runner, runner_cfg);
   while test_suite loop
     end_sim             <= '0';
     gen_data            <= '0';
-    reset_oclk          <= '1';
+    --reset_oclk          <= '1';
     aximm_reset         <= '1';
-    reset_jclk          <= '1';
+    --reset_jclk          <= '1';
     wait for 1 us;
     wait until oclk'event and oclk='1';
-    reset_oclk          <= '0';
+    --reset_oclk          <= '0';
     wait until jclk'event and jclk='1';
-    reset_jclk          <= '0';
+    --reset_jclk          <= '0';
     wait until aximm_clk'event and aximm_clk='1';
     aximm_reset         <= '0';
     wait for 1 us;
+    -- use aximm to release reset in all testcases
+    d_to_write_aximm := x"0000FFFF";
+    write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_DBEINPUTRESETGEN_ADDR+c_AXIMM_RESET_RESETCONTROL_ADDR,d_to_write_aximm,"1111");
+    wait for 1 us;
+    read_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_DBEINPUTRESETGEN_ADDR+c_AXIMM_RESET_RESETSTATUS_ADDR,d_read);
+    report "Reset Release Status = 0x" & to_hstring(d_read) severity note;
     if run("Basic_Streaming_Test") then
       wait until aximm_clk'event and aximm_clk='1';
       
