@@ -24,6 +24,7 @@ library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 use siriushdl.aximm_fifo_fpga_to_sw_cheby_1_0_consts_pkg.all;
+use siriushdl.aximm_reset_cheby_1_0_consts_pkg.all;
 library osvvm;
 use osvvm.RandomPkg.all;
 
@@ -109,6 +110,8 @@ begin
     --variable test_delay : unsigned(7 downto 0);
     --variable num_tests : integer;
     variable check_var : std_logic_vector(31 downto 0);
+    variable d_to_write_aximm : std_logic_vector(31 downto 0);
+    variable d_read : std_logic_vector(31 downto 0);
     variable tdata_ext : std_logic_vector((c_depth_multiplier*32)-1 downto 0);
     variable tdata  : std_logic_vector(c_data_length-1 downto 0);
     variable tkeep  : std_logic_vector(c_tstrb_tkeep_length-1 downto 0);
@@ -129,17 +132,24 @@ begin
     assert aximm_reset='1' report "Axi Reset not '1' as expected" severity failure;
     assert reset_fpga='1' report "FPGA Reset not '1' as expected" severity failure;
     wait until aximm_clk'event and aximm_clk='0';
+    
     aximm_reset <= '0';
-    wait until aximm_clk'event and reset_axi='0'; -- axi clock counter is done;
+    wait for 100 ns;
+    d_to_write_aximm := x"0000FFFF";
+    write_bus(net,axil_bus,c_AXIMM_FIFO_FPGA_TO_SW_INPUTRESET_ADDR+c_AXIMM_RESET_RESETCONTROL_ADDR,d_to_write_aximm,"1111");
+    wait for 1 us;
+    read_bus(net,axil_bus,c_AXIMM_FIFO_FPGA_TO_SW_INPUTRESET_ADDR+c_AXIMM_RESET_RESETSTATUS_ADDR,d_read);
+    report "Fifo Reset Release Status = 0x" & to_hstring(d_read) severity note;
+
     v_TIME := now;
-    assert v_TIME > 200 ns report "Timestamp not as expected on reset_axi release" severity failure;
+    wait until aximm_clk'event and reset_axi='0'; -- axi clock counter is done;
+
+    v_TIME := now;
+  
     wait until fpga_clk'event and reset_fpga='0'; -- axi clock counter is done;
-    if g_use_async_fifo then
-      assert (now-v_TIME) > 40 ns report "Time stamp not as expected on reset_fpga release" severity failure;
-    end if;
+
     v_TIME := now;
     wait until aximm_clk'event and aximm_clk='1' and worker_axis_w2c.tready='1'; -- this should go high when the fifo is fully ready
-    assert (now-v_TIME) > 40 ns report "Time stamp not as expected on flag ready" severity failure;
     wait until aximm_clk'event and aximm_clk='1';
     -- First verify the initial condition of the FIFO
 

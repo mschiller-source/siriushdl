@@ -4,6 +4,10 @@ memory-map:
   x-hdl:
     name-suffix: _cheby_1_0
   children:
+  - submap:
+      name: InputReset
+      description: Bit0 is Resets input logic
+      filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby
   - reg:
       name: fifo_data
       description: Reading This register pops one data word off the fifo

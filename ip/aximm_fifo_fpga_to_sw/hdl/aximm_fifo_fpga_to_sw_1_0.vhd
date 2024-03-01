@@ -99,7 +99,9 @@ signal reg_rden_axi_clk         : std_logic;
 signal reg_read_data_axi_clk    : std_logic_Vector(31 downto 0);
 signal reg_read_valid_axi_clk   : std_logic;
 signal read_num_sig             : unsigned(7 downto 0);
-
+signal reset_aximm_c_to_w       : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal reset_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
+signal sw_fpga_reset            : std_logic;
 begin
 tready                <= not fifo_almost_full;
 o_worker_axis.tready  <= tready when fpga_clk_reset='0' and flag_ready_fpga_clk='1' else '0';
@@ -128,6 +130,19 @@ begin
     end if;
   end if;
 end process input_helper_proc;
+
+reset_gen : entity siriushdl.aximm_reset_1_0
+  generic map(
+    g_num_reset_outputs => 1
+  )
+  port map(
+    i_aximm_clk    => i_aximm_clk,
+    i_aximm_reset  => i_aximm_reset,
+    i_aximm_c_to_w => reset_aximm_c_to_w,
+    o_aximm_w_to_c => reset_aximm_w_to_c,
+    i_reset_clk(0) => i_aximm_clk,
+    o_reset(0)     => sw_fpga_reset
+  );
 
 use_async_fifo : if g_use_async_fifo generate
 begin
@@ -306,13 +321,13 @@ begin
     elsif fifo_reset_counter < c_min_reject_error_count then
       fifo_reset_counter        <= fifo_reset_counter + 1;
       fifo_underflow_latched    <= '0'; -- we reject errors for a bit after a reset because of the time it might take to get the write side fully out of reset.
-      fifo_overflow_latched     <= '0';
+      fifo_overflow_latched     <= '0'; 
       aximm_reset               <= '0';
     else     
       aximm_reset               <= '0';
       flag_ready                <= '1';
     end if;
-    if i_aximm_reset='1' or aximm_fifo_reset_req='1' then
+    if i_aximm_reset='1' or aximm_fifo_reset_req='1' or sw_fpga_reset='1' then
       fifo_reset_counter        <= to_unsigned(0,fifo_reset_counter'length);
       aximm_reset               <= '1';
       flag_ready                <= '0';
@@ -330,7 +345,7 @@ aximm_interface : entity siriushdl.aximm_fifo_fpga_to_sw_cheby_1_0
     areset_n                            => not(i_aximm_reset),
     awvalid                             => i_aximm_c_to_w.awvalid,
     awready                             => o_aximm_w_to_c.awready,
-    awaddr                              => std_logic_vector(i_aximm_c_to_w.awaddr(3 downto 2)),
+    awaddr                              => std_logic_vector(i_aximm_c_to_w.awaddr(4 downto 2)),
     awprot                              => i_aximm_c_to_w.awprot,
     wvalid                              => i_aximm_c_to_w.wvalid,
     wready                              => o_aximm_w_to_c.wready,
@@ -341,12 +356,31 @@ aximm_interface : entity siriushdl.aximm_fifo_fpga_to_sw_cheby_1_0
     bresp                               => o_aximm_w_to_c.bresp,
     arvalid                             => i_aximm_c_to_w.arvalid,
     arready                             => o_aximm_w_to_c.arready,
-    araddr                              => std_logic_vector(i_aximm_c_to_w.araddr(3 downto 2)),
+    araddr                              => std_logic_vector(i_aximm_c_to_w.araddr(4 downto 2)),
     arprot                              => i_aximm_c_to_w.arprot,
     rvalid                              => o_aximm_w_to_c.rvalid,
     rready                              => i_aximm_c_to_w.rready,
     rdata                               => o_aximm_w_to_c.rdata,
     rresp                               => o_aximm_w_to_c.rresp,
+    InputReset_awvalid_o                => reset_aximm_c_to_w.awvalid,
+    InputReset_awready_i                => reset_aximm_w_to_c.awready,
+    unsigned(InputReset_awaddr_o)       => reset_aximm_c_to_w.awaddr(2 downto 2),
+    InputReset_awprot_o                 => reset_aximm_c_to_w.awprot,
+    InputReset_wvalid_o                 => reset_aximm_c_to_w.wvalid,
+    InputReset_wready_i                 => reset_aximm_w_to_c.wready,
+    InputReset_wdata_o                  => reset_aximm_c_to_w.wdata,
+    InputReset_wstrb_o                  => reset_aximm_c_to_w.wstrb,
+    InputReset_bvalid_i                 => reset_aximm_w_to_c.bvalid,
+    InputReset_bready_o                 => reset_aximm_c_to_w.bready,
+    InputReset_bresp_i                  => reset_aximm_w_to_c.bresp,
+    InputReset_arvalid_o                => reset_aximm_c_to_w.arvalid,
+    InputReset_arready_i                => reset_aximm_w_to_c.arready,
+    unsigned(InputReset_araddr_o)       => reset_aximm_c_to_w.araddr(2 downto 2),
+    InputReset_arprot_o                 => reset_aximm_c_to_w.arprot,
+    InputReset_rvalid_i                 => reset_aximm_w_to_c.rvalid,
+    InputReset_rready_o                 => reset_aximm_c_to_w.rready,
+    InputReset_rdata_i                  => reset_aximm_w_to_c.rdata,
+    InputReset_rresp_i                  => reset_aximm_w_to_c.rresp,
     fifo_data_i                         => reg_read_data_axi_clk,
     fifo_data_rd_o                      => reg_rden_axi_clk,
     fifo_data_rack_i                    => reg_read_valid_axi_clk,

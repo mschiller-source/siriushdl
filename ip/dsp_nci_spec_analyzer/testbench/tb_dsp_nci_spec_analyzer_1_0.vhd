@@ -28,6 +28,8 @@ use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 use siriushdl.dsp_nci_spec_analyzer_cheby_1_0_consts_pkg.all;
 use siriushdl.aximm_fifo_fpga_to_sw_cheby_1_0_consts_pkg.all;
+use siriushdl.aximm_reset_cheby_1_0_consts_pkg.all;
+
 
 use std.textio.all;
 library osvvm;
@@ -150,6 +152,13 @@ begin
     rst <= '0';
     wait until rising_edge(clk);
     wait for 2000 nS;
+
+    temp_slv := x"0000FFFF";
+    write_bus(net,axil_bus,c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR+c_AXIMM_FIFO_FPGA_TO_SW_INPUTRESET_ADDR+c_AXIMM_RESET_RESETCONTROL_ADDR,temp_slv,"1111");
+    wait for 1 us;
+    read_bus(net,axil_bus,c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR+c_AXIMM_FIFO_FPGA_TO_SW_INPUTRESET_ADDR+c_AXIMM_RESET_RESETSTATUS_ADDR,temp_slv);
+    report "Fifo Reset Release Status = 0x" & to_hstring(temp_slv) severity note;
+
     wait until rising_edge(clk);
     wait until rising_edge(clk);
     wait until rising_edge(clk);
