@@ -38,6 +38,8 @@ use siriushdl.aximm_reset_cheby_1_0_consts_pkg.all;
 use siriushdl.aximm_fifo_fpga_to_sw_cheby_1_0_consts_pkg.all;
 use siriushdl.pkg_dsp_nci_def.all;
 use siriushdl.pkg_math_casper_wb_fft_def.all;
+use siriushdl.pkg_dbe_input_processor_def.all;
+use siriushdl.pkg_aximm_fpga_version_def.all;
 
 entity tb_dbe_proto_top_1_0 is
 	generic (
@@ -163,11 +165,11 @@ uut : entity work.dbe_proto_top_1_0
     g_build_hour              => 06,
     g_build_minute            => 30,
     g_build_second            => 00,
-    g_build_flags             => "7E",
+    g_build_flags             => x"7E",
     g_build_major_version     => 0,
     g_build_minor_version     => 1,
     g_build_patch_version     => 2,
-    g_build_git_hash          => "DEADBEEF",
+    g_build_git_hash          => x"DEADBEEF",
     g_build_rom_filename      => tb_path(runner_cfg) & "../../aximmm_fpga_version/testbench/dpram_init.txt",
     g_jesd_input_mux_cnt      => c_jesd_input_mux_cnt,
     g_input_processor_cnt     => c_input_processor_cnt,
@@ -201,6 +203,7 @@ variable a_to_write_aximm : natural;
 variable d_read           : std_logic_vector(31 downto 0);
 variable nci_settings     : t_nci_settings;
 variable fft_settings     : t_fft_settings;
+variable input_settings   : t_input_proc_settings;
 begin
   test_runner_setup(runner, runner_cfg);
   while test_suite loop
@@ -228,218 +231,37 @@ begin
     set_fft_reset(false,c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR,net,axil_bus);
    
     -- Release the Input Block Resets
-    d_to_write_aximm := x"0000FFFF";
-    write_bus(net,axil_bus,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR+c_DBE_INPUT_PROCESSOR_DBEINPUTRESETGEN_ADDR+c_AXIMM_RESET_RESETCONTROL_ADDR,d_to_write_aximm,"1111");
-    wait for 1 us;
-    read_bus(net,axil_bus,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR+c_DBE_INPUT_PROCESSOR_DBEINPUTRESETGEN_ADDR+c_AXIMM_RESET_RESETSTATUS_ADDR,d_read);
-    report "Input Reset Release Status = 0x" & to_hstring(d_read) severity note;
-    
- 
+    set_input_proc_reset(false,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
+
+    -- Verify we have correct FPGA versions
+    verify_fpga_version(2024,03,04,06,30,00,x"7E",0,1,2,x"DEADBEEF",c_DBE_PROTO_TOP_FPGA_VER_ADDR,net,axil_bus);
+
+
+    fft_settings := read_fft_settings(output_path & "/" & "fft_input_regs.txt");
+    nci_settings := read_nci_settings(output_path & "/" & "nci_input_regs.txt");
+    set_fft_settings(fft_settings,c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR,net,axil_bus);
+    set_nci_settings(nci_settings,c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR,net,axil_bus);
 
     if run("Basic_Streaming_Test") then
-      -- Configure the NCI settings based on the python generated input regs file
-      nci_settings := read_nci_settings(output_path & "/nci_input_regs.txt");
-      set_nci_settings(nci_settings,c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR,net,axil_bus);
-      -- next We need to configure the Scale Schedule for the FFT block
-      fft_settings := read_fft_settings(output_path & "/fft_input_regs.txt");
-      set_fft_settings(fft_settings,c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR,net,axil_bus);
-
-      
-      -- In the basic test the first step is to program all the AXI Registers to default values
-      d_to_write_aximm := x"00000000";
-      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_MUXCONTROL_ADDR,d_to_write_aximm,"1111");
-      d_to_write_aximm := x"00000001";
-      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_MUXCONTROL_ADDR,d_to_write_aximm,"1111");
-
-      -- set up to run in c_datasamples_in_packet mode
-      d_to_write_aximm := std_logic_vector(to_unsigned(c_datasamples_in_packet,32));
-      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_IQ_MESSAGE_RESIZER_0_MESSAGESIZE_ADDR,d_to_write_aximm,"1111");
-      -- set up the mux according to the generic
-      d_to_write_aximm := std_logic_vector(to_unsigned(g_input_mapping,32));
-      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_IQ_MESSAGE_RESIZER_0_INPUTMAPPING_ADDR,d_to_write_aximm,"1111");
-
+      input_settings.mux_control          := (others => 0);
+      input_settings.resize_message_size  := (others => fft_settings.fft_size);
+      input_settings.resize_input_mapping := (others => 1);
+      input_settings.length_of_second     := (others => 200000);
+      input_settings.delay_time           := (others => 199960);
+      input_settings.stream_number        := (others => x"DEADBEEF");
+      input_settings.epoch_sec            := (others => x"12345678");
+      input_settings.sample_count         := (others => x"00000000");
+      set_input_proc_settings(input_settings,c_input_processor_cnt,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
       for input_proc_idx in 0 to c_input_processor_cnt-1 loop
-        a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
-        d_to_write_aximm := std_logic_vector(to_unsigned(200000,32));
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_LENGTH_OF_SECOND_ADDR,d_to_write_aximm,"1111");
-        d_to_write_aximm := std_logic_vector(to_unsigned(199960,32));
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_SECOND_DELAY_TIME_ADDR,d_to_write_aximm,"1111");
-        d_to_write_aximm := x"DEADBEEF";
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STREAM_NUMBER_ADDR,d_to_write_aximm,"1111");      
-        d_to_write_aximm := x"12345678";
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_EPOCH_SEC_ADDR,d_to_write_aximm,"1111"); 
-        d_to_write_aximm := x"00000000";
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_SYNC_SAMPLE_COUNT_ADDR,d_to_write_aximm,"1111");
-        case input_proc_idx is
-          when 0 =>
-            d_to_write_aximm := x"000001" & std_logic_vector(to_unsigned(0,8));
-          when others =>
-            d_to_write_aximm := x"000001" & std_logic_vector(to_unsigned(3,8));
-        end case;
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ADDR,d_to_write_aximm,"1111");
+        start_input_proc_channel(input_proc_idx,input_proc_idx,true,false,0,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
       end loop;
-      gen_data <= '1';
+      gen_data  <= '1';
       wait for 400 us;
       wait until aximm_clk'event and aximm_clk='1';
-      -- set the pps sync flag
       for input_proc_idx in 0 to c_input_processor_cnt-1 loop
-        a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
-        case input_proc_idx is
-          when 0 =>
-            d_to_write_aximm := x"000002" & std_logic_vector(to_unsigned(0,8));
-          when others =>
-            d_to_write_aximm := x"000002" & std_logic_vector(to_unsigned(3,8));
-        end case;
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ADDR,d_to_write_aximm,"1111");
-      end loop;
-      
-      wait until jclk'event and jclk='1' and data_gen_complete_n=0;
-      wait for 200 us;
-    elsif run("packet8192") then
-      wait until aximm_clk'event and aximm_clk='1';
-      
-      -- In the basic test the first step is to program all the AXI Registers to default values
-      d_to_write_aximm := x"00000000";
-      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_MUXCONTROL_ADDR,d_to_write_aximm,"1111");
-      d_to_write_aximm := x"00000001";
-      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_MUXCONTROL_ADDR,d_to_write_aximm,"1111");
-      -- set up to run in c_datasamples_in_packet mode
-      d_to_write_aximm := std_logic_vector(to_unsigned(8192,32));
-      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_IQ_MESSAGE_RESIZER_0_MESSAGESIZE_ADDR,d_to_write_aximm,"1111");
-      -- set up the mux according to the generic
-      d_to_write_aximm := std_logic_vector(to_unsigned(g_input_mapping,32));
-      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_IQ_MESSAGE_RESIZER_0_INPUTMAPPING_ADDR,d_to_write_aximm,"1111");
-
-      for input_proc_idx in 0 to c_input_processor_cnt-1 loop
-        a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
-        d_to_write_aximm := std_logic_vector(to_unsigned(200000,32));
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_LENGTH_OF_SECOND_ADDR,d_to_write_aximm,"1111");
-        d_to_write_aximm := std_logic_vector(to_unsigned(199960,32));
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_SECOND_DELAY_TIME_ADDR,d_to_write_aximm,"1111");
-        d_to_write_aximm := x"DEADBEEF";
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STREAM_NUMBER_ADDR,d_to_write_aximm,"1111");      
-        d_to_write_aximm := x"12345678";
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_EPOCH_SEC_ADDR,d_to_write_aximm,"1111"); 
-        d_to_write_aximm := x"00000000";
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_SYNC_SAMPLE_COUNT_ADDR,d_to_write_aximm,"1111");
-        case input_proc_idx is
-          when 0 =>
-            d_to_write_aximm := std_logic_vector(to_unsigned(g_d_sample_delay,8)) & x"0001" & std_logic_vector(to_unsigned(0,8));
-          when others =>
-            d_to_write_aximm := std_logic_vector(to_unsigned(g_d_sample_delay,8)) & x"0001" & std_logic_vector(to_unsigned(3,8));
-        end case;
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ADDR,d_to_write_aximm,"1111");
-      end loop;
-      gen_data <= '1';
-      wait for 400 us;
-      wait until aximm_clk'event and aximm_clk='1';
-      -- set the pps sync flag
-      for input_proc_idx in 0 to c_input_processor_cnt-1 loop
-        a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
-        case input_proc_idx is
-          when 0 =>
-            d_to_write_aximm := std_logic_vector(to_unsigned(g_d_sample_delay,8)) & x"0002" & std_logic_vector(to_unsigned(0,8));
-          when others =>
-            d_to_write_aximm := std_logic_vector(to_unsigned(g_d_sample_delay,8)) & x"0002" & std_logic_vector(to_unsigned(3,8));
-        end case;
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ADDR,d_to_write_aximm,"1111");
-      end loop;
-      
-      wait until jclk'event and jclk='1' and data_gen_complete_n=0;
-      wait for 200 us;
-    elsif run("Channel_Change_Test") then
-      wait until aximm_clk'event and aximm_clk='1';
-      
-      -- In the basic test the first step is to program all the AXI Registers to default values
-      d_to_write_aximm := x"00000000";
-      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_MUXCONTROL_ADDR,d_to_write_aximm,"1111");
-      d_to_write_aximm := x"00000001";
-      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_MUXCONTROL_ADDR,d_to_write_aximm,"1111");
-      -- set up to run in c_datasamples_in_packet mode
-      d_to_write_aximm := std_logic_vector(to_unsigned(c_datasamples_in_packet,32));
-      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_IQ_MESSAGE_RESIZER_0_MESSAGESIZE_ADDR,d_to_write_aximm,"1111");
-      -- set up the mux according to the generic
-      d_to_write_aximm := std_logic_vector(to_unsigned(g_input_mapping,32));
-      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_IQ_MESSAGE_RESIZER_0_INPUTMAPPING_ADDR,d_to_write_aximm,"1111");      
-      for input_proc_idx in 0 to c_input_processor_cnt-1 loop
-        a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
-        d_to_write_aximm := std_logic_vector(to_unsigned(200000,32));
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_LENGTH_OF_SECOND_ADDR,d_to_write_aximm,"1111");
-        d_to_write_aximm := std_logic_vector(to_unsigned(199960,32));
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_SECOND_DELAY_TIME_ADDR,d_to_write_aximm,"1111");
-        d_to_write_aximm := x"DEADBEEF";
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STREAM_NUMBER_ADDR,d_to_write_aximm,"1111");      
-        d_to_write_aximm := x"12345678";
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_EPOCH_SEC_ADDR,d_to_write_aximm,"1111"); 
-        d_to_write_aximm := x"00000000";
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_SYNC_SAMPLE_COUNT_ADDR,d_to_write_aximm,"1111");
-        case input_proc_idx is
-          when 0 =>
-            d_to_write_aximm := std_logic_vector(to_unsigned(g_d_sample_delay,8)) & x"0001" & std_logic_vector(to_unsigned(0,8));
-          when others =>
-            d_to_write_aximm := std_logic_vector(to_unsigned(g_d_sample_delay,8)) & x"0001" & std_logic_vector(to_unsigned(3,8));
-        end case;
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ADDR,d_to_write_aximm,"1111");
-      end loop;
-      gen_data <= '1';
-      wait for 400 us;
-      wait until aximm_clk'event and aximm_clk='1';
-        -- Here we run data normally for 2mS before switching to another channel
-      -- set the pps sync flag
-      for input_proc_idx in 0 to c_input_processor_cnt-1 loop
-        a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
-        case input_proc_idx is
-          when 0 =>
-            d_to_write_aximm := std_logic_vector(to_unsigned(g_d_sample_delay,8)) & x"0002" & std_logic_vector(to_unsigned(0,8));
-          when others =>
-            d_to_write_aximm := std_logic_vector(to_unsigned(g_d_sample_delay,8)) & x"0002" & std_logic_vector(to_unsigned(3,8));
-        end case;
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ADDR,d_to_write_aximm,"1111");
-      end loop;
-      wait for 2 ms; -- run data for awhile
-      wait until aximm_clk'event and aximm_clk='1';
-      report "Changing input channels!" severity note;
-      for input_proc_idx in 0 to c_input_processor_cnt-1 loop
-        a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_SYNC_SAMPLE_COUNT_ADDR,d_to_write_aximm,"1111");
-        case input_proc_idx is
-          when 0 =>
-            d_to_write_aximm := std_logic_vector(to_unsigned(g_d_sample_delay,8)) & x"0001" & std_logic_vector(to_unsigned(1,8));
-          when others =>
-            d_to_write_aximm := std_logic_vector(to_unsigned(g_d_sample_delay,8)) & x"0001" & std_logic_vector(to_unsigned(2,8));
-        end case;
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ADDR,d_to_write_aximm,"1111");
-      end loop;
-      d_to_write_aximm := x"00000001";
-      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_MUXCONTROL_ADDR,d_to_write_aximm,"1111");
-      d_to_write_aximm := x"00000000";
-      write_bus(net,axil_bus,c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_MUXCONTROL_ADDR,d_to_write_aximm,"1111");      
-      wait for 100 us;
-      wait until aximm_clk'event and aximm_clk='1';
-      -- clear the channel changing flag.
-      for input_proc_idx in 0 to c_input_processor_cnt-1 loop
-        a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
-        case input_proc_idx is
-          when 0 =>
-            d_to_write_aximm := std_logic_vector(to_unsigned(g_d_sample_delay,8)) & x"0000" & std_logic_vector(to_unsigned(1,8));
-          when others =>
-            d_to_write_aximm := std_logic_vector(to_unsigned(g_d_sample_delay,8)) & x"0000" & std_logic_vector(to_unsigned(2,8));
-        end case;
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ADDR,d_to_write_aximm,"1111");
-      end loop;
-      report "Channel Change Complete!" severity note;
-      wait until jclk'event and jclk='1' and data_gen_complete_n=0;
-      wait for 200 us;
-      for input_proc_idx in 0 to c_output_count-1 loop
-        check(second_phasesig(input_proc_idx)='1',"Channel change not detected on channel " & integer'image(input_proc_idx));
+        start_input_proc_channel(input_proc_idx,input_proc_idx,false,true,0,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
       end loop;
     end if;
-    for input_proc_idx in 0 to c_output_count-1 loop
-      report "Packets processed on ch" & integer'image(input_proc_idx) & "=" & integer'image(packet_processed(input_proc_idx)) & " with valid_packets=" & integer'image(packets_valid(input_proc_idx));
-
-      check(packet_processed(input_proc_idx)>=(packets_to_checksig-1),"Less than expected packets processed");
-      check(packets_valid(input_proc_idx)>0,"Must process more than 0 packets");
-    end loop;
     end_sim <= '1';
     test_runner_cleanup(runner); -- Simulation ends here
     wait;

@@ -107,7 +107,7 @@ begin
     file text_file              : text;
     --file textR_file             : text;
     variable temp_number        : integer;
-    variable temp_slv           : std_logic_Vector(31 downto 0);
+    --variable temp_slv           : std_logic_Vector(31 downto 0);
     variable fftsize            : integer;
 
     variable num_words_to_read  : integer;

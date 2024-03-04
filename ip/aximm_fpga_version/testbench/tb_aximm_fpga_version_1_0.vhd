@@ -10,6 +10,7 @@ library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 use siriushdl.aximm_fpga_version_cheby_1_0_consts_pkg.all;
+use work.pkg_aximm_fpga_version_def.all;
 
 entity tb_aximm_fpga_version_1_0 is
   generic (
@@ -41,10 +42,7 @@ begin
   main : process
     --variable test_delay : unsigned(7 downto 0);
     --variable num_tests : integer;
-    variable check_var : std_logic_vector(31 downto 0);
-    variable uppercnt  : unsigned(7 downto 0);
-    variable lowercnt  : unsigned(7 downto 0);
-    variable romaddr   : natural;
+
   begin
     test_done   <= '0';
     aximm_reset <= '1';
@@ -53,37 +51,7 @@ begin
     wait until aximm_clk'event and aximm_clk='0';
     aximm_reset <= '0';
 
-    check_var := x"00000000";
-    check_var(15+c_AXIMM_FPGA_VERSION_BUILD_DAY_MONTH_YEAR_BUILD_YEAR_OFFSET downto c_AXIMM_FPGA_VERSION_BUILD_DAY_MONTH_YEAR_BUILD_YEAR_OFFSET)    := std_logic_vector(to_unsigned(2023,16));
-    check_var(7+c_AXIMM_FPGA_VERSION_BUILD_DAY_MONTH_YEAR_BUILD_MONTH_OFFSET downto c_AXIMM_FPGA_VERSION_BUILD_DAY_MONTH_YEAR_BUILD_MONTH_OFFSET)   := std_logic_vector(to_unsigned(08,8));
-    check_var(7+c_AXIMM_FPGA_VERSION_BUILD_DAY_MONTH_YEAR_BUILD_DAY_OFFSET downto c_AXIMM_FPGA_VERSION_BUILD_DAY_MONTH_YEAR_BUILD_DAY_OFFSET)       := std_logic_vector(to_unsigned(09,8));
-    check_bus(net,axil_bus,c_AXIMM_FPGA_VERSION_BUILD_DAY_MONTH_YEAR_ADDR,check_var,"YEAR_MONTH_DAY Not as Expected");
-    
-    check_var := x"00000000";
-    check_var(7+c_AXIMM_FPGA_VERSION_BUILD_HH_MM_SS_BUILD_HOUR_OFFSET downto c_AXIMM_FPGA_VERSION_BUILD_HH_MM_SS_BUILD_HOUR_OFFSET)                 := std_logic_vector(to_unsigned(10,8));
-    check_var(7+c_AXIMM_FPGA_VERSION_BUILD_HH_MM_SS_BUILD_MINUTE_OFFSET downto c_AXIMM_FPGA_VERSION_BUILD_HH_MM_SS_BUILD_MINUTE_OFFSET)             := std_logic_vector(to_unsigned(11,8));
-    check_var(7+c_AXIMM_FPGA_VERSION_BUILD_HH_MM_SS_BUILD_SECOND_OFFSET downto c_AXIMM_FPGA_VERSION_BUILD_HH_MM_SS_BUILD_SECOND_OFFSET)             := std_logic_vector(to_unsigned(12,8));
-    check_var(c_AXIMM_FPGA_VERSION_BUILD_HH_MM_SS_AUTOBUILD_OFFSET)         := '0';
-    check_var(c_AXIMM_FPGA_VERSION_BUILD_HH_MM_SS_RELEASE_BUILD_OFFSET)     := '0';
-    check_var(c_AXIMM_FPGA_VERSION_BUILD_HH_MM_SS_DEV_BRANCH_OFFSET)        := '1';
-    check_var(c_AXIMM_FPGA_VERSION_BUILD_HH_MM_SS_MAIN_BRANCH_OFFSET)       := '1';
-
-    check_bus(net,axil_bus,c_AXIMM_FPGA_VERSION_BUILD_HH_MM_SS_ADDR,check_var,"HH_MM_SS_FLAGS Not as expected"); 
-
-
-    check_var := x"a899959b";
-    check_bus(net,axil_bus,c_AXIMM_FPGA_VERSION_GIT_HASH_ADDR,check_var,"Git Hash not as expected"); 
-
-    uppercnt := to_unsigned(0,8);
-    lowercnt := to_unsigned(192,8);
-    for idx in 0 to 255 loop
-        romaddr := c_AXIMM_FPGA_VERSION_GITDESCRIBESTRING_ADDR+idx*4;
-        report "Checking address 0x" & to_hstring(to_unsigned(romaddr,3)) severity note;
-        check_var := std_logic_vector(uppercnt) & std_logic_vector(lowercnt) & std_logic_vector(uppercnt) & std_logic_vector(lowercnt);
-        check_bus(net,axil_bus,romaddr,check_var,"ROM not as expected");
-        uppercnt := uppercnt + 1;
-        lowercnt := lowercnt + 1;
-    end loop;
+    verify_fpga_version(2023,08,09,10,11,12,"00001100",1,2,3,x"a899959b",0,net,axil_bus);
 
 
 

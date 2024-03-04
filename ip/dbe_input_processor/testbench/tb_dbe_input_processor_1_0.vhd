@@ -272,9 +272,9 @@ end generate axi_read_generate;
       bresp   => aximm_w_to_c.bresp);
 
 tb_main_proc : process
-variable d_to_write_aximm : std_logic_vector(31 downto 0);
-variable a_to_write_aximm : natural;
-variable d_read : std_logic_vector(31 downto 0);
+--variable d_to_write_aximm : std_logic_vector(31 downto 0);
+--variable a_to_write_aximm : natural;
+--variable d_read : std_logic_vector(31 downto 0);
 variable input_settings : t_input_proc_settings;
 begin
   test_runner_setup(runner, runner_cfg);
