@@ -10,7 +10,7 @@ def tb_axis_buffer_1_0_setup(ui,vu,shorttest):
         num_random_pckts = 12
       elif simname=="nvc": # really likes to run out of memory so do a short test there.
         max_packet_size = 128
-        num_random_pckts = 12
+        num_random_pckts = 10
       else:  # it's probably GHDL?
         max_packet_size = 256 #use 512 packets on ghdl
         num_random_pckts = 25
@@ -19,8 +19,8 @@ def tb_axis_buffer_1_0_setup(ui,vu,shorttest):
       max_packet_size = 256
       num_random_pckts = 25
     elif simname=="nvc": # really likes to run out of memory so do a short test there.
-      max_packet_size = 256
-      num_random_pckts = 25
+      max_packet_size = 128
+      num_random_pckts = 10
     else:  # it's probably GHDL?
       max_packet_size = 512 #use 512 packets on ghdl
       num_random_pckts = 50
