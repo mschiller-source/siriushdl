@@ -11,6 +11,7 @@ def tb_math_casper_wb_fft_axi_setup_1_0(ui):
     testbench=ui.test_bench("tb_math_casper_wb_fft_axi_1_0")
     testbench.set_attribute(".noquestafree","true")  # these tests for have issues in free questa, so only run them in other tools
     testbench.set_attribute(".licquestaonly","true")
+    testbench.set_attribute(".nonvc","true") # this test breaks the memory limit on nvc
     use_reorder = False
     in_dat_w = 18
     out_dat_w = 18
