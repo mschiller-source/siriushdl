@@ -16,3 +16,7 @@ memory-map:
       name: nci_processor
       description: NCI Spec Analzyer control
       filename: ../../dsp_nci_spec_analyzer/cheby/dsp_nci_spec_analyzer_1_0.cheby   
+  - submap:
+      name: fpga_ver
+      description: FPGA Version Register
+      filename: ../../aximm_fpga_version/cheby/aximm_fpga_version_1_0.cheby   

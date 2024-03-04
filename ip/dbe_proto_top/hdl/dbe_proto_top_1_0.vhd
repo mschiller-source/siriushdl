@@ -26,7 +26,20 @@ use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 
 entity dbe_proto_top_1_0 is
-  generic (
+  generic (     
+      g_build_year                  : positive;
+      g_build_month                 : positive;
+      g_build_day                   : positive;
+      g_build_hour                  : positive;
+      g_build_minute                : positive;
+      g_build_second                : positive;
+      g_build_flags                 : std_logic_vector(7 downto 0);
+      g_build_major_version         : positive;
+      g_build_minor_version         : positive;
+      g_build_patch_version         : positive;
+      g_build_git_hash              : std_logic_vector(31 downto 0);  
+      g_build_rom_filename          : string;
+      
       g_jesd_input_mux_cnt          : integer range 1 to 16 := 1;  -- number of electronically switched inputs/input processor, 
       g_input_processor_cnt         : integer range 2 to 10 := 2 ;  -- in the ngVLA application how many input processors, must be even.
       g_is_xilinx                   : boolean := false;
@@ -96,6 +109,10 @@ signal fft_processor_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_l
 
 signal nci_processor_aximm_c_to_w       : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal nci_processor_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
+
+signal fpga_ver_aximm_c_to_w            : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal fpga_ver_aximm_w_to_c            : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
+
 
 begin
 assert c_jesd_count=1 report "Only 2 JESD channels are supported in this version of dbe_proto_top!" severity failure;
@@ -200,88 +217,132 @@ nci_proc_inst : entity siriushdl.dsp_nci_spec_analyzer_1_0
     o_aximm_w_to_c            => nci_processor_aximm_w_to_c
   );
 
+fpga_ver_inst : entity siriushdl.aximm_fpga_version_1_0
+  generic map(
+    g_build_year              => g_build_year,
+    g_build_month             => g_build_month,
+    g_build_day               => g_build_day,
+    g_build_hour              => g_build_hour,
+    g_build_minute            => g_build_minute,
+    g_build_second            => g_build_second,
+    g_build_flags             => g_build_flags,
+    g_build_major_version     => g_build_major_version,
+    g_build_minor_version     => g_build_minor_version,
+    g_build_patch_version     => g_build_patch_version,
+    g_git_hash                => g_build_git_hash,
+    g_rom_filename            => g_build_rom_filename
+  )
+  port map(
+    i_aximm_clk               => i_aximm_clk,
+    i_aximm_reset             => i_aximm_reset,
+    i_aximm_c_to_w            => fpga_ver_aximm_c_to_w,
+    o_aximm_w_to_c            => fpga_ver_aximm_w_to_c
+  );
+
+
 dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
   port map(
-    aclk                                   => i_aximm_clk,
-    areset_n                               => not(i_aximm_reset),
-    awvalid                                => i_aximm_c_to_w.awvalid,
-    awready                                => o_aximm_w_to_c.awready,
-    awaddr                                 => std_logic_vector(i_aximm_c_to_w.awaddr(11 downto 2)),
-    awprot                                 => i_aximm_c_to_w.awprot,
-    wvalid                                 => i_aximm_c_to_w.wvalid,
-    wready                                 => o_aximm_w_to_c.wready,
-    wdata                                  => i_aximm_c_to_w.wdata,
-    wstrb                                  => i_aximm_c_to_w.wstrb,
-    bvalid                                 => o_aximm_w_to_c.bvalid,
-    bready                                 => i_aximm_c_to_w.bready,
-    bresp                                  => o_aximm_w_to_c.bresp,
-    arvalid                                => i_aximm_c_to_w.arvalid,
-    arready                                => o_aximm_w_to_c.arready,
-    araddr                                 => std_logic_vector(i_aximm_c_to_w.araddr(11 downto 2)),
-    arprot                                 => i_aximm_c_to_w.arprot,
-    rvalid                                 => o_aximm_w_to_c.rvalid,
-    rready                                 => i_aximm_c_to_w.rready,
-    rdata                                  => o_aximm_w_to_c.rdata,
-    rresp                                  => o_aximm_w_to_c.rresp,
-    dbe_input_processor_awvalid_o          => dbe_input_processor_aximm_c_to_w.awvalid,
-    dbe_input_processor_awready_i          => dbe_input_processor_aximm_w_to_c.awready,
-    unsigned(dbe_input_processor_awaddr_o) => dbe_input_processor_aximm_c_to_w.awaddr(10 downto 2),
-    dbe_input_processor_awprot_o           => dbe_input_processor_aximm_c_to_w.awprot,
-    dbe_input_processor_wvalid_o           => dbe_input_processor_aximm_c_to_w.wvalid,
-    dbe_input_processor_wready_i           => dbe_input_processor_aximm_w_to_c.wready,
-    dbe_input_processor_wdata_o            => dbe_input_processor_aximm_c_to_w.wdata,
-    dbe_input_processor_wstrb_o            => dbe_input_processor_aximm_c_to_w.wstrb,
-    dbe_input_processor_bvalid_i           => dbe_input_processor_aximm_w_to_c.bvalid,
-    dbe_input_processor_bready_o           => dbe_input_processor_aximm_c_to_w.bready,
-    dbe_input_processor_bresp_i            => dbe_input_processor_aximm_w_to_c.bresp,
-    dbe_input_processor_arvalid_o          => dbe_input_processor_aximm_c_to_w.arvalid,
-    dbe_input_processor_arready_i          => dbe_input_processor_aximm_w_to_c.arready,
-    unsigned(dbe_input_processor_araddr_o) => dbe_input_processor_aximm_c_to_w.araddr(10 downto 2),
-    dbe_input_processor_arprot_o           => dbe_input_processor_aximm_c_to_w.arprot,
-    dbe_input_processor_rvalid_i           => dbe_input_processor_aximm_w_to_c.rvalid,
-    dbe_input_processor_rready_o           => dbe_input_processor_aximm_c_to_w.rready,
-    dbe_input_processor_rdata_i            => dbe_input_processor_aximm_w_to_c.rdata,
-    dbe_input_processor_rresp_i            => dbe_input_processor_aximm_w_to_c.rresp,
+    aclk                                    => i_aximm_clk,
+    areset_n                                => not(i_aximm_reset),
+    awvalid                                 => i_aximm_c_to_w.awvalid,
+    awready                                 => o_aximm_w_to_c.awready,
+    awaddr                                  => std_logic_vector(i_aximm_c_to_w.awaddr(12 downto 2)),
+    awprot                                  => i_aximm_c_to_w.awprot,
+    wvalid                                  => i_aximm_c_to_w.wvalid,
+    wready                                  => o_aximm_w_to_c.wready,
+    wdata                                   => i_aximm_c_to_w.wdata,
+    wstrb                                   => i_aximm_c_to_w.wstrb,
+    bvalid                                  => o_aximm_w_to_c.bvalid,
+    bready                                  => i_aximm_c_to_w.bready,
+    bresp                                   => o_aximm_w_to_c.bresp,
+    arvalid                                 => i_aximm_c_to_w.arvalid,
+    arready                                 => o_aximm_w_to_c.arready,
+    araddr                                  => std_logic_vector(i_aximm_c_to_w.araddr(12 downto 2)),
+    arprot                                  => i_aximm_c_to_w.arprot,
+    rvalid                                  => o_aximm_w_to_c.rvalid,
+    rready                                  => i_aximm_c_to_w.rready,
+    rdata                                   => o_aximm_w_to_c.rdata,
+    rresp                                   => o_aximm_w_to_c.rresp,
+    dbe_input_processor_awvalid_o           => dbe_input_processor_aximm_c_to_w.awvalid,
+    dbe_input_processor_awready_i           => dbe_input_processor_aximm_w_to_c.awready,
+    unsigned(dbe_input_processor_awaddr_o)  => dbe_input_processor_aximm_c_to_w.awaddr(10 downto 2),
+    dbe_input_processor_awprot_o            => dbe_input_processor_aximm_c_to_w.awprot,
+    dbe_input_processor_wvalid_o            => dbe_input_processor_aximm_c_to_w.wvalid,
+    dbe_input_processor_wready_i            => dbe_input_processor_aximm_w_to_c.wready,
+    dbe_input_processor_wdata_o             => dbe_input_processor_aximm_c_to_w.wdata,
+    dbe_input_processor_wstrb_o             => dbe_input_processor_aximm_c_to_w.wstrb,
+    dbe_input_processor_bvalid_i            => dbe_input_processor_aximm_w_to_c.bvalid,
+    dbe_input_processor_bready_o            => dbe_input_processor_aximm_c_to_w.bready,
+    dbe_input_processor_bresp_i             => dbe_input_processor_aximm_w_to_c.bresp,
+    dbe_input_processor_arvalid_o           => dbe_input_processor_aximm_c_to_w.arvalid,
+    dbe_input_processor_arready_i           => dbe_input_processor_aximm_w_to_c.arready,
+    unsigned(dbe_input_processor_araddr_o)  => dbe_input_processor_aximm_c_to_w.araddr(10 downto 2),
+    dbe_input_processor_arprot_o            => dbe_input_processor_aximm_c_to_w.arprot,
+    dbe_input_processor_rvalid_i            => dbe_input_processor_aximm_w_to_c.rvalid,
+    dbe_input_processor_rready_o            => dbe_input_processor_aximm_c_to_w.rready,
+    dbe_input_processor_rdata_i             => dbe_input_processor_aximm_w_to_c.rdata,
+    dbe_input_processor_rresp_i             => dbe_input_processor_aximm_w_to_c.rresp,
 
-    fft_processor_awvalid_o                => fft_processor_aximm_c_to_w.awvalid,
-    fft_processor_awready_i                => fft_processor_aximm_w_to_c.awready,
-    unsigned(fft_processor_awaddr_o)       => fft_processor_aximm_c_to_w.awaddr(4 downto 2),
-    fft_processor_awprot_o                 => fft_processor_aximm_c_to_w.awprot,
-    fft_processor_wvalid_o                 => fft_processor_aximm_c_to_w.wvalid,
-    fft_processor_wready_i                 => fft_processor_aximm_w_to_c.wready,
-    fft_processor_wdata_o                  => fft_processor_aximm_c_to_w.wdata,
-    fft_processor_wstrb_o                  => fft_processor_aximm_c_to_w.wstrb,
-    fft_processor_bvalid_i                 => fft_processor_aximm_w_to_c.bvalid,
-    fft_processor_bready_o                 => fft_processor_aximm_c_to_w.bready,
-    fft_processor_bresp_i                  => fft_processor_aximm_w_to_c.bresp,
-    fft_processor_arvalid_o                => fft_processor_aximm_c_to_w.arvalid,
-    fft_processor_arready_i                => fft_processor_aximm_w_to_c.arready,
-    unsigned(fft_processor_araddr_o)       => fft_processor_aximm_c_to_w.araddr(4 downto 2),
-    fft_processor_arprot_o                 => fft_processor_aximm_c_to_w.arprot,
-    fft_processor_rvalid_i                 => fft_processor_aximm_w_to_c.rvalid,
-    fft_processor_rready_o                 => fft_processor_aximm_c_to_w.rready,
-    fft_processor_rdata_i                  => fft_processor_aximm_w_to_c.rdata,
-    fft_processor_rresp_i                  => fft_processor_aximm_w_to_c.rresp,
+    fft_processor_awvalid_o                 => fft_processor_aximm_c_to_w.awvalid,
+    fft_processor_awready_i                 => fft_processor_aximm_w_to_c.awready,
+    unsigned(fft_processor_awaddr_o)        => fft_processor_aximm_c_to_w.awaddr(4 downto 2),
+    fft_processor_awprot_o                  => fft_processor_aximm_c_to_w.awprot,
+    fft_processor_wvalid_o                  => fft_processor_aximm_c_to_w.wvalid,
+    fft_processor_wready_i                  => fft_processor_aximm_w_to_c.wready,
+    fft_processor_wdata_o                   => fft_processor_aximm_c_to_w.wdata,
+    fft_processor_wstrb_o                   => fft_processor_aximm_c_to_w.wstrb,
+    fft_processor_bvalid_i                  => fft_processor_aximm_w_to_c.bvalid,
+    fft_processor_bready_o                  => fft_processor_aximm_c_to_w.bready,
+    fft_processor_bresp_i                   => fft_processor_aximm_w_to_c.bresp,
+    fft_processor_arvalid_o                 => fft_processor_aximm_c_to_w.arvalid,
+    fft_processor_arready_i                 => fft_processor_aximm_w_to_c.arready,
+    unsigned(fft_processor_araddr_o)        => fft_processor_aximm_c_to_w.araddr(4 downto 2),
+    fft_processor_arprot_o                  => fft_processor_aximm_c_to_w.arprot,
+    fft_processor_rvalid_i                  => fft_processor_aximm_w_to_c.rvalid,
+    fft_processor_rready_o                  => fft_processor_aximm_c_to_w.rready,
+    fft_processor_rdata_i                   => fft_processor_aximm_w_to_c.rdata,
+    fft_processor_rresp_i                   => fft_processor_aximm_w_to_c.rresp,
       
-    nci_processor_awvalid_o                => nci_processor_aximm_c_to_w.awvalid,
-    nci_processor_awready_i                => nci_processor_aximm_w_to_c.awready,
-    unsigned(nci_processor_awaddr_o)       => nci_processor_aximm_c_to_w.awaddr(5 downto 2),
-    nci_processor_awprot_o                 => nci_processor_aximm_c_to_w.awprot,
-    nci_processor_wvalid_o                 => nci_processor_aximm_c_to_w.wvalid,
-    nci_processor_wready_i                 => nci_processor_aximm_w_to_c.wready,
-    nci_processor_wdata_o                  => nci_processor_aximm_c_to_w.wdata,
-    nci_processor_wstrb_o                  => nci_processor_aximm_c_to_w.wstrb,
-    nci_processor_bvalid_i                 => nci_processor_aximm_w_to_c.bvalid,
-    nci_processor_bready_o                 => nci_processor_aximm_c_to_w.bready,
-    nci_processor_bresp_i                  => nci_processor_aximm_w_to_c.bresp,
-    nci_processor_arvalid_o                => nci_processor_aximm_c_to_w.arvalid,
-    nci_processor_arready_i                => nci_processor_aximm_w_to_c.arready,
-    unsigned(nci_processor_araddr_o)       => nci_processor_aximm_c_to_w.araddr(5 downto 2),
-    nci_processor_arprot_o                 => nci_processor_aximm_c_to_w.arprot,
-    nci_processor_rvalid_i                 => nci_processor_aximm_w_to_c.rvalid,
-    nci_processor_rready_o                 => nci_processor_aximm_c_to_w.rready,
-    nci_processor_rdata_i                  => nci_processor_aximm_w_to_c.rdata,
-    nci_processor_rresp_i                  => nci_processor_aximm_w_to_c.rresp
+    nci_processor_awvalid_o                 => nci_processor_aximm_c_to_w.awvalid,
+    nci_processor_awready_i                 => nci_processor_aximm_w_to_c.awready,
+    unsigned(nci_processor_awaddr_o)        => nci_processor_aximm_c_to_w.awaddr(5 downto 2),
+    nci_processor_awprot_o                  => nci_processor_aximm_c_to_w.awprot,
+    nci_processor_wvalid_o                  => nci_processor_aximm_c_to_w.wvalid,
+    nci_processor_wready_i                  => nci_processor_aximm_w_to_c.wready,
+    nci_processor_wdata_o                   => nci_processor_aximm_c_to_w.wdata,
+    nci_processor_wstrb_o                   => nci_processor_aximm_c_to_w.wstrb,
+    nci_processor_bvalid_i                  => nci_processor_aximm_w_to_c.bvalid,
+    nci_processor_bready_o                  => nci_processor_aximm_c_to_w.bready,
+    nci_processor_bresp_i                   => nci_processor_aximm_w_to_c.bresp,
+    nci_processor_arvalid_o                 => nci_processor_aximm_c_to_w.arvalid,
+    nci_processor_arready_i                 => nci_processor_aximm_w_to_c.arready,
+    unsigned(nci_processor_araddr_o)        => nci_processor_aximm_c_to_w.araddr(5 downto 2),
+    nci_processor_arprot_o                  => nci_processor_aximm_c_to_w.arprot,
+    nci_processor_rvalid_i                  => nci_processor_aximm_w_to_c.rvalid,
+    nci_processor_rready_o                  => nci_processor_aximm_c_to_w.rready,
+    nci_processor_rdata_i                   => nci_processor_aximm_w_to_c.rdata,
+    nci_processor_rresp_i                   => nci_processor_aximm_w_to_c.rresp,
+
+    fpga_ver_awvalid_o                      => fpga_ver_aximm_c_to_w.awvalid,
+    fpga_ver_awready_i                      => fpga_ver_aximm_w_to_c.awready,
+    unsigned(fpga_ver_awaddr_o)             => fpga_ver_aximm_c_to_w.awaddr(10 downto 2),
+    fpga_ver_awprot_o                       => fpga_ver_aximm_c_to_w.awprot,
+    fpga_ver_wvalid_o                       => fpga_ver_aximm_c_to_w.wvalid,
+    fpga_ver_wready_i                       => fpga_ver_aximm_w_to_c.wready,
+    fpga_ver_wdata_o                        => fpga_ver_aximm_c_to_w.wdata,
+    fpga_ver_wstrb_o                        => fpga_ver_aximm_c_to_w.wstrb,
+    fpga_ver_bvalid_i                       => fpga_ver_aximm_w_to_c.bvalid,
+    fpga_ver_bready_o                       => fpga_ver_aximm_c_to_w.bready,
+    fpga_ver_bresp_i                        => fpga_ver_aximm_w_to_c.bresp,
+    fpga_ver_arvalid_o                      => fpga_ver_aximm_c_to_w.arvalid,
+    fpga_ver_arready_i                      => fpga_ver_aximm_w_to_c.arready,
+    unsigned(fpga_ver_araddr_o)             => fpga_ver_aximm_c_to_w.araddr(10 downto 2),
+    fpga_ver_arprot_o                       => fpga_ver_aximm_c_to_w.arprot,
+    fpga_ver_rvalid_i                       => fpga_ver_aximm_w_to_c.rvalid,
+    fpga_ver_rready_o                       => fpga_ver_aximm_c_to_w.rready,
+    fpga_ver_rdata_i                        => fpga_ver_aximm_w_to_c.rdata,
+    fpga_ver_rresp_i                        => fpga_ver_aximm_w_to_c.rresp
+
   );
 
 

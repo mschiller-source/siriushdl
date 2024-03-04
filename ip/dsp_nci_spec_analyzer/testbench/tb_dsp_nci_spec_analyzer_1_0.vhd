@@ -29,7 +29,7 @@ use siriushdl.pkg_sirius_axi_def.all;
 use siriushdl.dsp_nci_spec_analyzer_cheby_1_0_consts_pkg.all;
 use siriushdl.aximm_fifo_fpga_to_sw_cheby_1_0_consts_pkg.all;
 use siriushdl.aximm_reset_cheby_1_0_consts_pkg.all;
-
+use work.pkg_dsp_nci_def.all;
 
 use std.textio.all;
 library osvvm;
@@ -109,18 +109,17 @@ begin
     variable temp_number        : integer;
     variable temp_slv           : std_logic_Vector(31 downto 0);
     variable fftsize            : integer;
-    variable nci_func           : integer;
-    variable offset             : integer;
+
     variable num_words_to_read  : integer;
-    variable frames_per_output  : integer;
+
     variable words_expected     : integer;
     variable dataI              : signed (g_in_dat_w-1 downto 0);
     variable dataQ              : signed (g_in_dat_w-1 downto 0);
     variable expected_words_aximm : integer;
     variable expected_words_axis  : integer;
-    variable use_aximm            : boolean;
-    variable use_axis             : boolean;
+
     variable packet_idx           : integer := 0;
+    variable nci_settings       : t_nci_settings;
     procedure enable_pattern is
     begin
       case g_enable_pattern is
@@ -153,81 +152,16 @@ begin
     wait until rising_edge(clk);
     wait for 2000 nS;
 
-    temp_slv := x"0000FFFF";
-    write_bus(net,axil_bus,c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR+c_AXIMM_FIFO_FPGA_TO_SW_INPUTRESET_ADDR+c_AXIMM_RESET_RESETCONTROL_ADDR,temp_slv,"1111");
-    wait for 1 us;
-    read_bus(net,axil_bus,c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR+c_AXIMM_FIFO_FPGA_TO_SW_INPUTRESET_ADDR+c_AXIMM_RESET_RESETSTATUS_ADDR,temp_slv);
-    report "Fifo Reset Release Status = 0x" & to_hstring(temp_slv) severity note;
+    set_nci_reset(false,0,net,axil_bus);
+    set_nci_fifo_reset(false,0,net,axil_bus);
 
     wait until rising_edge(clk);
     wait until rising_edge(clk);
     wait until rising_edge(clk);
     wait until rising_edge(clk);
+    nci_settings := read_nci_settings(output_path & "/" & "input_regs.txt");
+    set_nci_settings(nci_settings,0,net,axil_bus);
 
-    -- First we need to read the register file in from python
-    file_open(text_file,output_path & "/" & "input_regs.txt",READ_MODE);
-    -- The Reg file has the following fields
-    -- W0 Function To Test
-    -- W1 Frames per output
-    -- W2 Offset
-    -- W3 use_Aximm 0=false,1=true
-    -- W4 use_axis 0=false,1=true
-    -- w5-W6 unused spare
-    -- W7 0xFEEDBEEF (2129510127) magic word
-    readline(text_file,line_var);
-    read(line_var,temp_number);
-    nci_func := temp_number;
-    
-    readline(text_file,line_var);
-    read(line_var,temp_number);
-    frames_per_output := temp_number;
-
-    readline(text_file,line_var);
-    read(line_var,temp_number);
-    offset := temp_number;
-
-    readline(text_file,line_var);
-    read(line_var,temp_number);
-    if temp_number=0 then
-      use_aximm := false;
-    else
-      use_aximm := true;
-    end if;
-
-    readline(text_file,line_var);
-    read(line_var,temp_number);
-    if temp_number=0 then
-      use_axis := false;
-    else
-      use_axis := true;
-    end if;
-    for n in 5 to 6 loop
-        -- Read in the spare fields and verify = 0
-        readline(text_file,line_var);
-        read(line_var,temp_number);
-        check(temp_number=0,"tb_dsp_nci_spec_analyzer_1_0: Spare header fields must be 0");
-    end loop;
-    -- Word=7 Read in the magic word
-    readline(text_file,line_var);
-    read(line_var,temp_number);
-    check(temp_number=2129510127,"tb_dsp_nci_spec_analyzer_1_0: Magic word must be 0x7EEDBEEF");
-    -- write the offset into the hardware
-    temp_slv := std_logic_vector(to_signed(offset,32));
-    write_bus(net,axil_bus,c_DSP_NCI_SPEC_ANALYZER_OFFSET_ADDR,temp_slv,"1111");
-    -- write the mode/frames_per_output into the hardware
-    temp_slv(c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_FUNCTION_SELECT_OFFSET+3 downto c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_FUNCTION_SELECT_OFFSET) := std_logic_vector(to_unsigned(nci_func,4));
-    if use_axis then
-      temp_slv(c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_AXIS_ENABLE_OFFSET) := '1';
-    else
-      temp_slv(c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_AXIS_ENABLE_OFFSET) := '1';
-    end if;
-    if use_aximm then
-      temp_slv(c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_AXIMM_ENABLE_OFFSET) := '1';
-    else
-      temp_slv(c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_AXIMM_ENABLE_OFFSET) := '1';
-    end if;    
-    temp_slv(c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_FFT_FRAMES_PER_OUTPUT_OFFSET+15 downto c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_FFT_FRAMES_PER_OUTPUT_OFFSET) := std_logic_vector(to_unsigned(frames_per_output,16));
-    write_bus(net,axil_bus,c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_ADDR,temp_slv,"1111");
     wait for 1000 ns;
     wait until clk'event and clk='1';
     -- the act of doing that should "prime the pump" of the NCI block
@@ -263,8 +197,8 @@ begin
     read(line_var,words_expected);
     check(words_expected>0,"tb_dsp_nci_spec_analyzer_1_0: Data Length must be greater than 0");
     check((words_expected mod fftsize)=0,"tb_dsp_nci_spec_analyzer_1_0: Length of data must be a multiple of FFTsize");
-    check(((words_expected/fftsize) mod frames_per_output)=0,"tb_dsp_nci_spec_analyzer_1_0: Length of data must be a multiple of FFTsize AND frames_per_output");
-    words_expected_sig <= (words_expected/frames_per_output); --Tell the read size how many words are expected on the output.
+    check(((words_expected/fftsize) mod nci_settings.frames_per_output)=0,"tb_dsp_nci_spec_analyzer_1_0: Length of data must be a multiple of FFTsize AND frames_per_output");
+    words_expected_sig <= (words_expected/nci_settings.frames_per_output); --Tell the read size how many words are expected on the output.
     
     for n in 3 to 6 loop
         -- Read in the spare fields and verify = 0
@@ -321,13 +255,13 @@ begin
       exit when num_words_to_read=0;
     end loop;
     file_close(text_file);
-    if use_aximm then
-      expected_words_aximm := words_expected/frames_per_output;
+    if nci_settings.use_aximm then
+      expected_words_aximm := words_expected/nci_settings.frames_per_output;
     else
       expected_words_aximm := 0;
     end if;
-    if use_axis then
-      expected_words_axis := words_expected/frames_per_output;
+    if nci_settings.use_axis then
+      expected_words_axis := words_expected/nci_settings.frames_per_output;
     else
       expected_words_axis := 0;
     end if; 

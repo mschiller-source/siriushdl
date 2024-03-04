@@ -14,7 +14,7 @@ entity dsp_nci_spec_analyzer_cheby_1_0 is
     awvalid              : in    std_logic;
     awready              : out   std_logic;
     awaddr               : in    std_logic_vector(5 downto 2);
-    awprot               : in    std_logic_vector(2 downto 0);
+    awprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: awprot is not used in siriushdl.dsp_nci_spec_analyzer_cheby_1_0(syn)"
     wvalid               : in    std_logic;
     wready               : out   std_logic;
     wdata                : in    std_logic_vector(31 downto 0);
@@ -25,7 +25,7 @@ entity dsp_nci_spec_analyzer_cheby_1_0 is
     arvalid              : in    std_logic;
     arready              : out   std_logic;
     araddr               : in    std_logic_vector(5 downto 2);
-    arprot               : in    std_logic_vector(2 downto 0);
+    arprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: arprot is not used in siriushdl.dsp_nci_spec_analyzer_cheby_1_0(syn)"
     rvalid               : out   std_logic;
     rready               : in    std_logic;
     rdata                : out   std_logic_vector(31 downto 0);
@@ -65,7 +65,7 @@ entity dsp_nci_spec_analyzer_cheby_1_0 is
     nci_data_fifo_wstrb_o : out   std_logic_vector(3 downto 0);
     nci_data_fifo_bvalid_i : in    std_logic;
     nci_data_fifo_bready_o : out   std_logic;
-    nci_data_fifo_bresp_i : in    std_logic_vector(1 downto 0);
+    nci_data_fifo_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: nci_data_fifo_bresp_i is not used in siriushdl.dsp_nci_spec_analyzer_cheby_1_0(syn)"
     nci_data_fifo_arvalid_o : out   std_logic;
     nci_data_fifo_arready_i : in    std_logic;
     nci_data_fifo_araddr_o : out   std_logic_vector(4 downto 2);
@@ -73,7 +73,7 @@ entity dsp_nci_spec_analyzer_cheby_1_0 is
     nci_data_fifo_rvalid_i : in    std_logic;
     nci_data_fifo_rready_o : out   std_logic;
     nci_data_fifo_rdata_i : in    std_logic_vector(31 downto 0);
-    nci_data_fifo_rresp_i : in    std_logic_vector(1 downto 0)
+    nci_data_fifo_rresp_i : in    std_logic_vector(1 downto 0) -- @suppress "Unused port: nci_data_fifo_rresp_i is not used in siriushdl.dsp_nci_spec_analyzer_cheby_1_0(syn)"
   );
 end dsp_nci_spec_analyzer_cheby_1_0;
 
@@ -220,7 +220,7 @@ begin
   bvalid <= axi_wdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for registers 'wr_addr', 'wr_data', 'wr_strb'"
         wr_req <= '0';
         axi_awset <= '0';
         axi_wset <= '0';
@@ -256,7 +256,7 @@ begin
   rvalid <= axi_rdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for register 'rd_addr'"
         rd_req <= '0';
         axi_arset <= '0';
         axi_rdone <= '0';
@@ -284,7 +284,7 @@ begin
   -- pipelining for wr-in+rd-out
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for registers 'rd_data', 'wr_adr_d0', and 2 more"
         rd_ack <= '0';
         wr_req_d0 <= '0';
       else

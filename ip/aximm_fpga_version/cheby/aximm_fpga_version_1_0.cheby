@@ -2,7 +2,6 @@ memory-map:
   bus: axi4-lite-32
   name: aximm_fpga_version
   x-hdl:
-    busgroup: True
     name-suffix: _cheby_1_0
   children:
   - reg:

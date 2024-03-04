@@ -4,960 +4,1010 @@
 |===
 |HW address | Type | Name | HDL name
 
-|0x000-0x7ff
+|0x0000-0x07ff
 |SUBMAP
 |dbe_input_processor
 |dbe_input_processor
 
-|0x000-0x007
+|0x0000-0x0007
 |SUBMAP
 |dbe_input_processor.DBEInputResetGen
 |dbe_input_processor_DBEInputResetGen
 
-|0x000
+|0x0000
 |REG
 |dbe_input_processor.DBEInputResetGen.ResetControl
 |dbe_input_processor_DBEInputResetGen_ResetControl
 
-|0x004
+|0x0004
 |REG
 |dbe_input_processor.DBEInputResetGen.ResetStatus
 |dbe_input_processor_DBEInputResetGen_ResetStatus
 
-|0x008-0x043
+|0x0008-0x0043
 |BLOCK
 |dbe_input_processor.iq_message_resizer
 |dbe_input_processor_iq_message_resizer
 
-|0x008-0x013
+|0x0008-0x0013
 |BLOCK
 |dbe_input_processor.iq_message_resizer.0
 |dbe_input_processor_iq_message_resizer_0
 
-|0x008
+|0x0008
 |REG
 |dbe_input_processor.iq_message_resizer.0.MessageSize
 |dbe_input_processor_iq_message_resizer_0_MessageSize
 
-|0x00c
+|0x000c
 |REG
 |dbe_input_processor.iq_message_resizer.0.InputMapping
 |dbe_input_processor_iq_message_resizer_0_InputMapping
 
-|0x010
+|0x0010
 |REG
 |dbe_input_processor.iq_message_resizer.0.ResizeErrors
 |dbe_input_processor_iq_message_resizer_0_ResizeErrors
 
-|0x014-0x01f
+|0x0014-0x001f
 |BLOCK
 |dbe_input_processor.iq_message_resizer.1
 |dbe_input_processor_iq_message_resizer_1
 
-|0x014
+|0x0014
 |REG
 |dbe_input_processor.iq_message_resizer.1.MessageSize
 |dbe_input_processor_iq_message_resizer_1_MessageSize
 
-|0x018
+|0x0018
 |REG
 |dbe_input_processor.iq_message_resizer.1.InputMapping
 |dbe_input_processor_iq_message_resizer_1_InputMapping
 
-|0x01c
+|0x001c
 |REG
 |dbe_input_processor.iq_message_resizer.1.ResizeErrors
 |dbe_input_processor_iq_message_resizer_1_ResizeErrors
 
-|0x020-0x02b
+|0x0020-0x002b
 |BLOCK
 |dbe_input_processor.iq_message_resizer.2
 |dbe_input_processor_iq_message_resizer_2
 
-|0x020
+|0x0020
 |REG
 |dbe_input_processor.iq_message_resizer.2.MessageSize
 |dbe_input_processor_iq_message_resizer_2_MessageSize
 
-|0x024
+|0x0024
 |REG
 |dbe_input_processor.iq_message_resizer.2.InputMapping
 |dbe_input_processor_iq_message_resizer_2_InputMapping
 
-|0x028
+|0x0028
 |REG
 |dbe_input_processor.iq_message_resizer.2.ResizeErrors
 |dbe_input_processor_iq_message_resizer_2_ResizeErrors
 
-|0x02c-0x037
+|0x002c-0x0037
 |BLOCK
 |dbe_input_processor.iq_message_resizer.3
 |dbe_input_processor_iq_message_resizer_3
 
-|0x02c
+|0x002c
 |REG
 |dbe_input_processor.iq_message_resizer.3.MessageSize
 |dbe_input_processor_iq_message_resizer_3_MessageSize
 
-|0x030
+|0x0030
 |REG
 |dbe_input_processor.iq_message_resizer.3.InputMapping
 |dbe_input_processor_iq_message_resizer_3_InputMapping
 
-|0x034
+|0x0034
 |REG
 |dbe_input_processor.iq_message_resizer.3.ResizeErrors
 |dbe_input_processor_iq_message_resizer_3_ResizeErrors
 
-|0x038-0x043
+|0x0038-0x0043
 |BLOCK
 |dbe_input_processor.iq_message_resizer.4
 |dbe_input_processor_iq_message_resizer_4
 
-|0x038
+|0x0038
 |REG
 |dbe_input_processor.iq_message_resizer.4.MessageSize
 |dbe_input_processor_iq_message_resizer_4_MessageSize
 
-|0x03c
+|0x003c
 |REG
 |dbe_input_processor.iq_message_resizer.4.InputMapping
 |dbe_input_processor_iq_message_resizer_4_InputMapping
 
-|0x040
+|0x0040
 |REG
 |dbe_input_processor.iq_message_resizer.4.ResizeErrors
 |dbe_input_processor_iq_message_resizer_4_ResizeErrors
 
-|0x080-0x57f
+|0x0080-0x057f
 |BLOCK
 |dbe_input_processor.jesd_input_channels
 |dbe_input_processor_jesd_input_channels
 
-|0x080-0x0ff
+|0x0080-0x00ff
 |BLOCK
 |dbe_input_processor.jesd_input_channels.0
 |dbe_input_processor_jesd_input_channels_0
 
-|0x080
+|0x0080
 |REG
 |dbe_input_processor.jesd_input_channels.0.MuxControl
 |dbe_input_processor_jesd_input_channels_0_MuxControl
 
-|0x0c0-0x0ff
+|0x00c0-0x00ff
 |SUBMAP
 |dbe_input_processor.jesd_input_channels.0.jesd_input_processor
 |dbe_input_processor_jesd_input_channels_0_jesd_input_processor
 
-|0x0c0
+|0x00c0
 |REG
 |dbe_input_processor.jesd_input_channels.0.jesd_input_processor.length_of_second
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x0c4
+|0x00c4
 |REG
 |dbe_input_processor.jesd_input_channels.0.jesd_input_processor.second_delay_time
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x0c8
+|0x00c8
 |REG
 |dbe_input_processor.jesd_input_channels.0.jesd_input_processor.stream_number
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_stream_number
 
-|0x0cc
+|0x00cc
 |REG
 |dbe_input_processor.jesd_input_channels.0.jesd_input_processor.epoch_sec
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x0d0
+|0x00d0
 |REG
 |dbe_input_processor.jesd_input_channels.0.jesd_input_processor.sync_sample_count
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x0d8
+|0x00d8
 |REG
 |dbe_input_processor.jesd_input_channels.0.jesd_input_processor.startchannel_reg
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x0dc
+|0x00dc
 |REG
 |dbe_input_processor.jesd_input_channels.0.jesd_input_processor.pps_error
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_pps_error
 
-|0x0e0
+|0x00e0
 |REG
 |dbe_input_processor.jesd_input_channels.0.jesd_input_processor.frame_error_cnt
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x0e4
+|0x00e4
 |REG
 |dbe_input_processor.jesd_input_channels.0.jesd_input_processor.multi_frames_counter
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x0e8
+|0x00e8
 |REG
 |dbe_input_processor.jesd_input_channels.0.jesd_input_processor.j204_Errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x0ec
+|0x00ec
 |REG
 |dbe_input_processor.jesd_input_channels.0.jesd_input_processor.axi_buffer_errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x100-0x17f
+|0x0100-0x017f
 |BLOCK
 |dbe_input_processor.jesd_input_channels.1
 |dbe_input_processor_jesd_input_channels_1
 
-|0x100
+|0x0100
 |REG
 |dbe_input_processor.jesd_input_channels.1.MuxControl
 |dbe_input_processor_jesd_input_channels_1_MuxControl
 
-|0x140-0x17f
+|0x0140-0x017f
 |SUBMAP
 |dbe_input_processor.jesd_input_channels.1.jesd_input_processor
 |dbe_input_processor_jesd_input_channels_1_jesd_input_processor
 
-|0x140
+|0x0140
 |REG
 |dbe_input_processor.jesd_input_channels.1.jesd_input_processor.length_of_second
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x144
+|0x0144
 |REG
 |dbe_input_processor.jesd_input_channels.1.jesd_input_processor.second_delay_time
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x148
+|0x0148
 |REG
 |dbe_input_processor.jesd_input_channels.1.jesd_input_processor.stream_number
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_stream_number
 
-|0x14c
+|0x014c
 |REG
 |dbe_input_processor.jesd_input_channels.1.jesd_input_processor.epoch_sec
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x150
+|0x0150
 |REG
 |dbe_input_processor.jesd_input_channels.1.jesd_input_processor.sync_sample_count
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x158
+|0x0158
 |REG
 |dbe_input_processor.jesd_input_channels.1.jesd_input_processor.startchannel_reg
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x15c
+|0x015c
 |REG
 |dbe_input_processor.jesd_input_channels.1.jesd_input_processor.pps_error
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_pps_error
 
-|0x160
+|0x0160
 |REG
 |dbe_input_processor.jesd_input_channels.1.jesd_input_processor.frame_error_cnt
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x164
+|0x0164
 |REG
 |dbe_input_processor.jesd_input_channels.1.jesd_input_processor.multi_frames_counter
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x168
+|0x0168
 |REG
 |dbe_input_processor.jesd_input_channels.1.jesd_input_processor.j204_Errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x16c
+|0x016c
 |REG
 |dbe_input_processor.jesd_input_channels.1.jesd_input_processor.axi_buffer_errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x180-0x1ff
+|0x0180-0x01ff
 |BLOCK
 |dbe_input_processor.jesd_input_channels.2
 |dbe_input_processor_jesd_input_channels_2
 
-|0x180
+|0x0180
 |REG
 |dbe_input_processor.jesd_input_channels.2.MuxControl
 |dbe_input_processor_jesd_input_channels_2_MuxControl
 
-|0x1c0-0x1ff
+|0x01c0-0x01ff
 |SUBMAP
 |dbe_input_processor.jesd_input_channels.2.jesd_input_processor
 |dbe_input_processor_jesd_input_channels_2_jesd_input_processor
 
-|0x1c0
+|0x01c0
 |REG
 |dbe_input_processor.jesd_input_channels.2.jesd_input_processor.length_of_second
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x1c4
+|0x01c4
 |REG
 |dbe_input_processor.jesd_input_channels.2.jesd_input_processor.second_delay_time
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x1c8
+|0x01c8
 |REG
 |dbe_input_processor.jesd_input_channels.2.jesd_input_processor.stream_number
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_stream_number
 
-|0x1cc
+|0x01cc
 |REG
 |dbe_input_processor.jesd_input_channels.2.jesd_input_processor.epoch_sec
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x1d0
+|0x01d0
 |REG
 |dbe_input_processor.jesd_input_channels.2.jesd_input_processor.sync_sample_count
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x1d8
+|0x01d8
 |REG
 |dbe_input_processor.jesd_input_channels.2.jesd_input_processor.startchannel_reg
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x1dc
+|0x01dc
 |REG
 |dbe_input_processor.jesd_input_channels.2.jesd_input_processor.pps_error
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_pps_error
 
-|0x1e0
+|0x01e0
 |REG
 |dbe_input_processor.jesd_input_channels.2.jesd_input_processor.frame_error_cnt
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x1e4
+|0x01e4
 |REG
 |dbe_input_processor.jesd_input_channels.2.jesd_input_processor.multi_frames_counter
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x1e8
+|0x01e8
 |REG
 |dbe_input_processor.jesd_input_channels.2.jesd_input_processor.j204_Errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x1ec
+|0x01ec
 |REG
 |dbe_input_processor.jesd_input_channels.2.jesd_input_processor.axi_buffer_errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x200-0x27f
+|0x0200-0x027f
 |BLOCK
 |dbe_input_processor.jesd_input_channels.3
 |dbe_input_processor_jesd_input_channels_3
 
-|0x200
+|0x0200
 |REG
 |dbe_input_processor.jesd_input_channels.3.MuxControl
 |dbe_input_processor_jesd_input_channels_3_MuxControl
 
-|0x240-0x27f
+|0x0240-0x027f
 |SUBMAP
 |dbe_input_processor.jesd_input_channels.3.jesd_input_processor
 |dbe_input_processor_jesd_input_channels_3_jesd_input_processor
 
-|0x240
+|0x0240
 |REG
 |dbe_input_processor.jesd_input_channels.3.jesd_input_processor.length_of_second
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x244
+|0x0244
 |REG
 |dbe_input_processor.jesd_input_channels.3.jesd_input_processor.second_delay_time
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x248
+|0x0248
 |REG
 |dbe_input_processor.jesd_input_channels.3.jesd_input_processor.stream_number
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_stream_number
 
-|0x24c
+|0x024c
 |REG
 |dbe_input_processor.jesd_input_channels.3.jesd_input_processor.epoch_sec
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x250
+|0x0250
 |REG
 |dbe_input_processor.jesd_input_channels.3.jesd_input_processor.sync_sample_count
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x258
+|0x0258
 |REG
 |dbe_input_processor.jesd_input_channels.3.jesd_input_processor.startchannel_reg
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x25c
+|0x025c
 |REG
 |dbe_input_processor.jesd_input_channels.3.jesd_input_processor.pps_error
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_pps_error
 
-|0x260
+|0x0260
 |REG
 |dbe_input_processor.jesd_input_channels.3.jesd_input_processor.frame_error_cnt
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x264
+|0x0264
 |REG
 |dbe_input_processor.jesd_input_channels.3.jesd_input_processor.multi_frames_counter
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x268
+|0x0268
 |REG
 |dbe_input_processor.jesd_input_channels.3.jesd_input_processor.j204_Errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x26c
+|0x026c
 |REG
 |dbe_input_processor.jesd_input_channels.3.jesd_input_processor.axi_buffer_errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x280-0x2ff
+|0x0280-0x02ff
 |BLOCK
 |dbe_input_processor.jesd_input_channels.4
 |dbe_input_processor_jesd_input_channels_4
 
-|0x280
+|0x0280
 |REG
 |dbe_input_processor.jesd_input_channels.4.MuxControl
 |dbe_input_processor_jesd_input_channels_4_MuxControl
 
-|0x2c0-0x2ff
+|0x02c0-0x02ff
 |SUBMAP
 |dbe_input_processor.jesd_input_channels.4.jesd_input_processor
 |dbe_input_processor_jesd_input_channels_4_jesd_input_processor
 
-|0x2c0
+|0x02c0
 |REG
 |dbe_input_processor.jesd_input_channels.4.jesd_input_processor.length_of_second
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x2c4
+|0x02c4
 |REG
 |dbe_input_processor.jesd_input_channels.4.jesd_input_processor.second_delay_time
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x2c8
+|0x02c8
 |REG
 |dbe_input_processor.jesd_input_channels.4.jesd_input_processor.stream_number
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_stream_number
 
-|0x2cc
+|0x02cc
 |REG
 |dbe_input_processor.jesd_input_channels.4.jesd_input_processor.epoch_sec
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x2d0
+|0x02d0
 |REG
 |dbe_input_processor.jesd_input_channels.4.jesd_input_processor.sync_sample_count
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x2d8
+|0x02d8
 |REG
 |dbe_input_processor.jesd_input_channels.4.jesd_input_processor.startchannel_reg
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x2dc
+|0x02dc
 |REG
 |dbe_input_processor.jesd_input_channels.4.jesd_input_processor.pps_error
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_pps_error
 
-|0x2e0
+|0x02e0
 |REG
 |dbe_input_processor.jesd_input_channels.4.jesd_input_processor.frame_error_cnt
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x2e4
+|0x02e4
 |REG
 |dbe_input_processor.jesd_input_channels.4.jesd_input_processor.multi_frames_counter
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x2e8
+|0x02e8
 |REG
 |dbe_input_processor.jesd_input_channels.4.jesd_input_processor.j204_Errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x2ec
+|0x02ec
 |REG
 |dbe_input_processor.jesd_input_channels.4.jesd_input_processor.axi_buffer_errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x300-0x37f
+|0x0300-0x037f
 |BLOCK
 |dbe_input_processor.jesd_input_channels.5
 |dbe_input_processor_jesd_input_channels_5
 
-|0x300
+|0x0300
 |REG
 |dbe_input_processor.jesd_input_channels.5.MuxControl
 |dbe_input_processor_jesd_input_channels_5_MuxControl
 
-|0x340-0x37f
+|0x0340-0x037f
 |SUBMAP
 |dbe_input_processor.jesd_input_channels.5.jesd_input_processor
 |dbe_input_processor_jesd_input_channels_5_jesd_input_processor
 
-|0x340
+|0x0340
 |REG
 |dbe_input_processor.jesd_input_channels.5.jesd_input_processor.length_of_second
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x344
+|0x0344
 |REG
 |dbe_input_processor.jesd_input_channels.5.jesd_input_processor.second_delay_time
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x348
+|0x0348
 |REG
 |dbe_input_processor.jesd_input_channels.5.jesd_input_processor.stream_number
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_stream_number
 
-|0x34c
+|0x034c
 |REG
 |dbe_input_processor.jesd_input_channels.5.jesd_input_processor.epoch_sec
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x350
+|0x0350
 |REG
 |dbe_input_processor.jesd_input_channels.5.jesd_input_processor.sync_sample_count
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x358
+|0x0358
 |REG
 |dbe_input_processor.jesd_input_channels.5.jesd_input_processor.startchannel_reg
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x35c
+|0x035c
 |REG
 |dbe_input_processor.jesd_input_channels.5.jesd_input_processor.pps_error
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_pps_error
 
-|0x360
+|0x0360
 |REG
 |dbe_input_processor.jesd_input_channels.5.jesd_input_processor.frame_error_cnt
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x364
+|0x0364
 |REG
 |dbe_input_processor.jesd_input_channels.5.jesd_input_processor.multi_frames_counter
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x368
+|0x0368
 |REG
 |dbe_input_processor.jesd_input_channels.5.jesd_input_processor.j204_Errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x36c
+|0x036c
 |REG
 |dbe_input_processor.jesd_input_channels.5.jesd_input_processor.axi_buffer_errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x380-0x3ff
+|0x0380-0x03ff
 |BLOCK
 |dbe_input_processor.jesd_input_channels.6
 |dbe_input_processor_jesd_input_channels_6
 
-|0x380
+|0x0380
 |REG
 |dbe_input_processor.jesd_input_channels.6.MuxControl
 |dbe_input_processor_jesd_input_channels_6_MuxControl
 
-|0x3c0-0x3ff
+|0x03c0-0x03ff
 |SUBMAP
 |dbe_input_processor.jesd_input_channels.6.jesd_input_processor
 |dbe_input_processor_jesd_input_channels_6_jesd_input_processor
 
-|0x3c0
+|0x03c0
 |REG
 |dbe_input_processor.jesd_input_channels.6.jesd_input_processor.length_of_second
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x3c4
+|0x03c4
 |REG
 |dbe_input_processor.jesd_input_channels.6.jesd_input_processor.second_delay_time
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x3c8
+|0x03c8
 |REG
 |dbe_input_processor.jesd_input_channels.6.jesd_input_processor.stream_number
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_stream_number
 
-|0x3cc
+|0x03cc
 |REG
 |dbe_input_processor.jesd_input_channels.6.jesd_input_processor.epoch_sec
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x3d0
+|0x03d0
 |REG
 |dbe_input_processor.jesd_input_channels.6.jesd_input_processor.sync_sample_count
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x3d8
+|0x03d8
 |REG
 |dbe_input_processor.jesd_input_channels.6.jesd_input_processor.startchannel_reg
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x3dc
+|0x03dc
 |REG
 |dbe_input_processor.jesd_input_channels.6.jesd_input_processor.pps_error
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_pps_error
 
-|0x3e0
+|0x03e0
 |REG
 |dbe_input_processor.jesd_input_channels.6.jesd_input_processor.frame_error_cnt
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x3e4
+|0x03e4
 |REG
 |dbe_input_processor.jesd_input_channels.6.jesd_input_processor.multi_frames_counter
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x3e8
+|0x03e8
 |REG
 |dbe_input_processor.jesd_input_channels.6.jesd_input_processor.j204_Errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x3ec
+|0x03ec
 |REG
 |dbe_input_processor.jesd_input_channels.6.jesd_input_processor.axi_buffer_errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x400-0x47f
+|0x0400-0x047f
 |BLOCK
 |dbe_input_processor.jesd_input_channels.7
 |dbe_input_processor_jesd_input_channels_7
 
-|0x400
+|0x0400
 |REG
 |dbe_input_processor.jesd_input_channels.7.MuxControl
 |dbe_input_processor_jesd_input_channels_7_MuxControl
 
-|0x440-0x47f
+|0x0440-0x047f
 |SUBMAP
 |dbe_input_processor.jesd_input_channels.7.jesd_input_processor
 |dbe_input_processor_jesd_input_channels_7_jesd_input_processor
 
-|0x440
+|0x0440
 |REG
 |dbe_input_processor.jesd_input_channels.7.jesd_input_processor.length_of_second
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x444
+|0x0444
 |REG
 |dbe_input_processor.jesd_input_channels.7.jesd_input_processor.second_delay_time
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x448
+|0x0448
 |REG
 |dbe_input_processor.jesd_input_channels.7.jesd_input_processor.stream_number
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_stream_number
 
-|0x44c
+|0x044c
 |REG
 |dbe_input_processor.jesd_input_channels.7.jesd_input_processor.epoch_sec
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x450
+|0x0450
 |REG
 |dbe_input_processor.jesd_input_channels.7.jesd_input_processor.sync_sample_count
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x458
+|0x0458
 |REG
 |dbe_input_processor.jesd_input_channels.7.jesd_input_processor.startchannel_reg
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x45c
+|0x045c
 |REG
 |dbe_input_processor.jesd_input_channels.7.jesd_input_processor.pps_error
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_pps_error
 
-|0x460
+|0x0460
 |REG
 |dbe_input_processor.jesd_input_channels.7.jesd_input_processor.frame_error_cnt
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x464
+|0x0464
 |REG
 |dbe_input_processor.jesd_input_channels.7.jesd_input_processor.multi_frames_counter
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x468
+|0x0468
 |REG
 |dbe_input_processor.jesd_input_channels.7.jesd_input_processor.j204_Errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x46c
+|0x046c
 |REG
 |dbe_input_processor.jesd_input_channels.7.jesd_input_processor.axi_buffer_errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x480-0x4ff
+|0x0480-0x04ff
 |BLOCK
 |dbe_input_processor.jesd_input_channels.8
 |dbe_input_processor_jesd_input_channels_8
 
-|0x480
+|0x0480
 |REG
 |dbe_input_processor.jesd_input_channels.8.MuxControl
 |dbe_input_processor_jesd_input_channels_8_MuxControl
 
-|0x4c0-0x4ff
+|0x04c0-0x04ff
 |SUBMAP
 |dbe_input_processor.jesd_input_channels.8.jesd_input_processor
 |dbe_input_processor_jesd_input_channels_8_jesd_input_processor
 
-|0x4c0
+|0x04c0
 |REG
 |dbe_input_processor.jesd_input_channels.8.jesd_input_processor.length_of_second
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x4c4
+|0x04c4
 |REG
 |dbe_input_processor.jesd_input_channels.8.jesd_input_processor.second_delay_time
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x4c8
+|0x04c8
 |REG
 |dbe_input_processor.jesd_input_channels.8.jesd_input_processor.stream_number
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_stream_number
 
-|0x4cc
+|0x04cc
 |REG
 |dbe_input_processor.jesd_input_channels.8.jesd_input_processor.epoch_sec
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x4d0
+|0x04d0
 |REG
 |dbe_input_processor.jesd_input_channels.8.jesd_input_processor.sync_sample_count
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x4d8
+|0x04d8
 |REG
 |dbe_input_processor.jesd_input_channels.8.jesd_input_processor.startchannel_reg
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x4dc
+|0x04dc
 |REG
 |dbe_input_processor.jesd_input_channels.8.jesd_input_processor.pps_error
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_pps_error
 
-|0x4e0
+|0x04e0
 |REG
 |dbe_input_processor.jesd_input_channels.8.jesd_input_processor.frame_error_cnt
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x4e4
+|0x04e4
 |REG
 |dbe_input_processor.jesd_input_channels.8.jesd_input_processor.multi_frames_counter
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x4e8
+|0x04e8
 |REG
 |dbe_input_processor.jesd_input_channels.8.jesd_input_processor.j204_Errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x4ec
+|0x04ec
 |REG
 |dbe_input_processor.jesd_input_channels.8.jesd_input_processor.axi_buffer_errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x500-0x57f
+|0x0500-0x057f
 |BLOCK
 |dbe_input_processor.jesd_input_channels.9
 |dbe_input_processor_jesd_input_channels_9
 
-|0x500
+|0x0500
 |REG
 |dbe_input_processor.jesd_input_channels.9.MuxControl
 |dbe_input_processor_jesd_input_channels_9_MuxControl
 
-|0x540-0x57f
+|0x0540-0x057f
 |SUBMAP
 |dbe_input_processor.jesd_input_channels.9.jesd_input_processor
 |dbe_input_processor_jesd_input_channels_9_jesd_input_processor
 
-|0x540
+|0x0540
 |REG
 |dbe_input_processor.jesd_input_channels.9.jesd_input_processor.length_of_second
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_length_of_second
 
-|0x544
+|0x0544
 |REG
 |dbe_input_processor.jesd_input_channels.9.jesd_input_processor.second_delay_time
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_second_delay_time
 
-|0x548
+|0x0548
 |REG
 |dbe_input_processor.jesd_input_channels.9.jesd_input_processor.stream_number
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_stream_number
 
-|0x54c
+|0x054c
 |REG
 |dbe_input_processor.jesd_input_channels.9.jesd_input_processor.epoch_sec
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_epoch_sec
 
-|0x550
+|0x0550
 |REG
 |dbe_input_processor.jesd_input_channels.9.jesd_input_processor.sync_sample_count
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_sync_sample_count
 
-|0x558
+|0x0558
 |REG
 |dbe_input_processor.jesd_input_channels.9.jesd_input_processor.startchannel_reg
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_startchannel_reg
 
-|0x55c
+|0x055c
 |REG
 |dbe_input_processor.jesd_input_channels.9.jesd_input_processor.pps_error
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_pps_error
 
-|0x560
+|0x0560
 |REG
 |dbe_input_processor.jesd_input_channels.9.jesd_input_processor.frame_error_cnt
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_frame_error_cnt
 
-|0x564
+|0x0564
 |REG
 |dbe_input_processor.jesd_input_channels.9.jesd_input_processor.multi_frames_counter
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_multi_frames_counter
 
-|0x568
+|0x0568
 |REG
 |dbe_input_processor.jesd_input_channels.9.jesd_input_processor.j204_Errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_j204_Errors
 
-|0x56c
+|0x056c
 |REG
 |dbe_input_processor.jesd_input_channels.9.jesd_input_processor.axi_buffer_errors
 |dbe_input_processor_jesd_input_channels_jesd_input_processor_axi_buffer_errors
 
-|0x800-0x81f
+|0x0800-0x081f
 |SUBMAP
 |fft_processor
 |fft_processor
 
-|0x800-0x807
+|0x0800-0x0807
 |SUBMAP
 |fft_processor.FFTReset
 |fft_processor_FFTReset
 
-|0x800
+|0x0800
 |REG
 |fft_processor.FFTReset.ResetControl
 |fft_processor_FFTReset_ResetControl
 
-|0x804
+|0x0804
 |REG
 |fft_processor.FFTReset.ResetStatus
 |fft_processor_FFTReset_ResetStatus
 
-|0x808
+|0x0808
 |REG
 |fft_processor.ScaleSched
 |fft_processor_ScaleSched
 
-|0x80c
+|0x080c
 |REG
 |fft_processor.fft_overflow
 |fft_processor_fft_overflow
 
-|0x810
+|0x0810
 |REG
 |fft_processor.fft_errors
 |fft_processor_fft_errors
 
-|0x840-0x87f
+|0x0840-0x087f
 |SUBMAP
 |nci_processor
 |nci_processor
 
-|0x840
+|0x0840
 |REG
 |nci_processor.nci_mode
 |nci_processor_nci_mode
 
-|0x844
+|0x0844
 |REG
 |nci_processor.offset
 |nci_processor_offset
 
-|0x848-0x857
+|0x0848-0x0857
 |BLOCK
 |nci_processor.engine_errors
 |nci_processor_engine_errors
 
-|0x848-0x84b
+|0x0848-0x084b
 |BLOCK
 |nci_processor.engine_errors.0
 |nci_processor_engine_errors_0
 
-|0x848
+|0x0848
 |REG
 |nci_processor.engine_errors.0.engine_errorN
 |nci_processor_engine_errors_0_engine_errorN
 
-|0x84c-0x84f
+|0x084c-0x084f
 |BLOCK
 |nci_processor.engine_errors.1
 |nci_processor_engine_errors_1
 
-|0x84c
+|0x084c
 |REG
 |nci_processor.engine_errors.1.engine_errorN
 |nci_processor_engine_errors_1_engine_errorN
 
-|0x850-0x853
+|0x0850-0x0853
 |BLOCK
 |nci_processor.engine_errors.2
 |nci_processor_engine_errors_2
 
-|0x850
+|0x0850
 |REG
 |nci_processor.engine_errors.2.engine_errorN
 |nci_processor_engine_errors_2_engine_errorN
 
-|0x854-0x857
+|0x0854-0x0857
 |BLOCK
 |nci_processor.engine_errors.3
 |nci_processor_engine_errors_3
 
-|0x854
+|0x0854
 |REG
 |nci_processor.engine_errors.3.engine_errorN
 |nci_processor_engine_errors_3_engine_errorN
 
-|0x858
+|0x0858
 |REG
 |nci_processor.outbuffererrors
 |nci_processor_outbuffererrors
 
-|0x860-0x86f
+|0x0860-0x087f
 |SUBMAP
 |nci_processor.nci_data_fifo
 |nci_processor_nci_data_fifo
 
-|0x860
+|0x0860-0x0867
+|SUBMAP
+|nci_processor.nci_data_fifo.InputReset
+|nci_processor_nci_data_fifo_InputReset
+
+|0x0860
+|REG
+|nci_processor.nci_data_fifo.InputReset.ResetControl
+|nci_processor_nci_data_fifo_InputReset_ResetControl
+
+|0x0864
+|REG
+|nci_processor.nci_data_fifo.InputReset.ResetStatus
+|nci_processor_nci_data_fifo_InputReset_ResetStatus
+
+|0x0868
 |REG
 |nci_processor.nci_data_fifo.fifo_data
 |nci_processor_nci_data_fifo_fifo_data
 
-|0x864
+|0x086c
 |REG
 |nci_processor.nci_data_fifo.fifo_flags
 |nci_processor_nci_data_fifo_fifo_flags
 
-|0x868
+|0x0870
 |REG
 |nci_processor.nci_data_fifo.fifo_size
 |nci_processor_nci_data_fifo_fifo_size
 
-|0x86c
+|0x0874
 |REG
 |nci_processor.nci_data_fifo.fifo_count
 |nci_processor_nci_data_fifo_fifo_count
+
+|0x1000-0x17ff
+|SUBMAP
+|fpga_ver
+|fpga_ver
+
+|0x1000
+|REG
+|fpga_ver.build_day_month_year
+|fpga_ver_build_day_month_year
+
+|0x1004
+|REG
+|fpga_ver.build_hh_mm_ss
+|fpga_ver_build_hh_mm_ss
+
+|0x1008
+|REG
+|fpga_ver.semantic_version
+|fpga_ver_semantic_version
+
+|0x100c
+|REG
+|fpga_ver.Git_Hash
+|fpga_ver_Git_Hash
+
+|0x1400-0x17ff
+|MEMORY
+|fpga_ver.GitDescribeString
+|fpga_ver_GitDescribeString
+
+| +0x1400
+|REG
+|fpga_ver.GitDescribeString.GitDescribeStringContents
+|fpga_ver_GitDescribeString_GitDescribeStringContents
 |===
 
 == Registers description
@@ -11228,11 +11278,175 @@ when '1' the data fifo  has underflown
 out_fifo_overflow_swout::
 when '1' the out fifo  has overflown
 
+=== nci_processor.nci_data_fifo.InputReset.ResetControl
+[horizontal]
+HDL name:: nci_processor_nci_data_fifo_InputReset_ResetControl
+address:: 0x860
+block offset:: 0x0
+access mode:: rw
+
+Controls Reset for a Reset Domain.  Each bit indicates a different staged reset domain
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R1::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R2::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R3::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R4::
+RNegative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R5::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R6::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R7::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R8::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R9::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R10::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R11::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R12::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R13::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R14::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R15::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+
+=== nci_processor.nci_data_fifo.InputReset.ResetStatus
+[horizontal]
+HDL name:: nci_processor_nci_data_fifo_InputReset_ResetStatus
+address:: 0x864
+block offset:: 0x4
+access mode:: ro
+
+Indicates the current Status of Reset
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R1::
+Postive Asserted Reset Status'1' indicates reset is asserted, '0' indicates reset is not asserted
+R2::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R3::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R4::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R5::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R6::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R7::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R8::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R9::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R10::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R11::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R12::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R13::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R14::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R15::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+
 === nci_processor.nci_data_fifo.fifo_data
 [horizontal]
 HDL name:: nci_processor_nci_data_fifo_fifo_data
-address:: 0x860
-block offset:: 0x0
+address:: 0x868
+block offset:: 0x8
 access mode:: ro
 
 Reading This register pops one data word off the fifo
@@ -11287,8 +11501,8 @@ Reading This register pops one data word off the fifo
 === nci_processor.nci_data_fifo.fifo_flags
 [horizontal]
 HDL name:: nci_processor_nci_data_fifo_fifo_flags
-address:: 0x864
-block offset:: 0x4
+address:: 0x86c
+block offset:: 0xc
 access mode:: rw
 
 Contains flags from Register
@@ -11383,8 +11597,8 @@ When Written as a '1', will reset the fifo.
 === nci_processor.nci_data_fifo.fifo_size
 [horizontal]
 HDL name:: nci_processor_nci_data_fifo_fifo_size
-address:: 0x868
-block offset:: 0x8
+address:: 0x870
+block offset:: 0x10
 access mode:: ro
 
 Informs software of the total depth of the fifo in 32-bit words
@@ -11439,8 +11653,8 @@ Informs software of the total depth of the fifo in 32-bit words
 === nci_processor.nci_data_fifo.fifo_count
 [horizontal]
 HDL name:: nci_processor_nci_data_fifo_fifo_count
-address:: 0x86c
-block offset:: 0xc
+address:: 0x874
+block offset:: 0x14
 access mode:: ro
 
 Contains the number of 32-bit words currently available
@@ -11491,4 +11705,342 @@ Contains the number of 32-bit words currently available
 | 0
 
 8+s| fifo_count[7:0]
+|===
+=== fpga_ver.build_day_month_year
+[horizontal]
+HDL name:: fpga_ver_build_day_month_year
+address:: 0x1000
+block offset:: 0x0
+access mode:: ro
+
+Contains the Build Date of the current build
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| build_year[15:8]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| build_year[7:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+5+s| build_day[4:0]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+4+s| build_month[3:0]
+|===
+
+build_month::
+The Build Month 1=Jan, 12=Dec.
+build_day::
+The Build day of month
+build_year::
+The Build year
+
+=== fpga_ver.build_hh_mm_ss
+[horizontal]
+HDL name:: fpga_ver_build_hh_mm_ss
+address:: 0x1004
+block offset:: 0x4
+access mode:: ro
+
+Contains the Build Date of the current build
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+s| Main_Branch
+s| Dev_Branch
+s| Release_Build
+s| AutoBuild
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+5+s| build_hour[4:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+6+s| build_minute[5:0]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+6+s| build_second[5:0]
+|===
+
+build_second::
+The Build Second (on the day indicated by build_day_month_year)
+build_minute::
+The Build minute (on the day indicated by build_day_month_year)
+build_hour::
+The Build Hour (on the day indicated by build_day_month_year)
+AutoBuild::
+1 = Indicates was built by Gitlab Build System; 0 = Manual Build
+Release_Build::
+1 = Indicates was built by Gitlab from a Release build Branch
+Dev_Branch::
+1 = Indicates was built by Gitlab from Dev Branch (not a release branch, not Main)
+Main_Branch::
+1 = Indicates was built by Gitlab from the Main Branch
+
+=== fpga_ver.semantic_version
+[horizontal]
+HDL name:: fpga_ver_semantic_version
+address:: 0x1008
+block offset:: 0x8
+access mode:: ro
+
+Contains the Semantic Version of the FPGA
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| major_version[7:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| minor_version[7:0]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| patch_version[7:0]
+|===
+
+major_version::
+The Major Version Number of the FPGA
+minor_version::
+The Minor Version Number of the FPGA
+patch_version::
+The Patch Version Number of the FPGA
+
+=== fpga_ver.Git_Hash
+[horizontal]
+HDL name:: fpga_ver_Git_Hash
+address:: 0x100c
+block offset:: 0xc
+access mode:: ro
+
+Contains the git hash has would be displayed in GitLab Web
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Git_Hash[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Git_Hash[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Git_Hash[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Git_Hash[7:0]
+|===
+=== fpga_ver.GitDescribeString.GitDescribeStringContents
+[horizontal]
+HDL name:: fpga_ver_GitDescribeString_GitDescribeStringContents
+address:: 0x1400
+block offset:: 0x0
+access mode:: ro
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| GitDescribeStringContents[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| GitDescribeStringContents[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| GitDescribeStringContents[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| GitDescribeStringContents[7:0]
 |===

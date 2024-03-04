@@ -41,6 +41,7 @@ package pkg_testbench_def is
     signal cmd_data_valid   : out std_logic;
     signal cmd_data_ready   : in std_logic);
 
+
 end package pkg_testbench_def;
 
 package body pkg_testbench_def is

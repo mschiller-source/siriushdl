@@ -29,6 +29,7 @@ use r2sdf_fft_lib.twiddlesPkg.all;
 library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
+use work.pkg_math_casper_wb_fft_def.all;
 
 library osvvm;
 use osvvm.RandomPkg.all;
@@ -262,6 +263,7 @@ uut : entity work.math_casper_wb_fft_axi_1_0
     variable in_re              : signed_array(g_wb_factor - 1 downto 0)(g_in_dat_w-1 downto 0); 
     variable in_im              : signed_array(g_wb_factor - 1 downto 0)(g_in_dat_w-1 downto 0); 
     variable dcnt               : unsigned(63 downto 0);
+    variable fft_settings       : t_fft_settings;
     procedure enable_pattern is
     begin
       case g_enable_pattern is
@@ -335,51 +337,21 @@ uut : entity work.math_casper_wb_fft_axi_1_0
     wait until rising_edge(clk);
     wait until rising_edge(clk);
     wait until rising_edge(clk);
-    file_open(text_file,output_path & "/" & "input_data.txt",READ_MODE);
-    -- The input data, input_data.txt, has the following format
-    -- header (first 8 integers):
-    -- <fftsize>
-    -- <g_in_dat_w>
-    -- <num_words_to_read>
-    -- <scale_schedule>
-    -- 0 (spare)
-    -- 0 (spare)
-    -- 0 (spare)
-    -- 2122219905 (Magic Header End field 0x7E7E8181)
-    -- folllowed 2*num_words_to_read integers.
-    -- Data is in I first, then Q
-    
-    -- Read the Header into VHDL
-    -- Word 0= FFTsize
-    readline(text_file,line_var);
-    read(line_var,temp_number);
-    check(temp_number=c_fftsize,"tb_vu_rtwosdf_vfmodel: Unexpected FFTsize in input data");
-    -- Word 1= g_in_dat_w (bits of data for each I and Q)
-    readline(text_file,line_var);
-    read(line_var,temp_number);
-    check(temp_number=g_in_dat_w,"tb_vu_rtwosdf_vfmodel: Unexpected Input Data width");
-    check(temp_number<=32,"tb_vu_rtwosdf_vfmodel: Testbench only supports 32 bit or less inputs!");
-    -- Word 2= num_words_to_read (number of I/Q pairs
-    readline(text_file,line_var);
-    read(line_var,words_expected);
+    fft_settings := read_fft_settings(output_path & "/" & "input_data.txt");
+    check(fft_settings.fft_size=c_fftsize,"tb_vu_rtwosdf_vfmodel: Unexpected FFTsize in input data");
+    check(fft_settings.in_data_width=g_in_dat_w,"tb_vu_rtwosdf_vfmodel: Unexpected Input Data width");
+    check(fft_settings.in_data_width<=32,"tb_vu_rtwosdf_vfmodel: Testbench only supports 32 bit or less inputs!");
+    words_expected := fft_settings.data_length;
     check(words_expected>0,"tb_vu_rtwosdf_vfmodel: Data Length must be greater than 0");
     check((words_expected mod c_fftsize)=0,"tb_vu_rtwosdf_vfmodel: Length of data must be a multiple of FFTsize");
     words_expected_sig <= words_expected;
-    -- word 3 = Scale Schedule
-    readline(text_file,line_var);
-    read(line_var,temp_number);
-    --shiftreg  <= std_logic_vector(to_unsigned(temp_number,g_fftsize_log2));
-    in_data_axis.tuser(95 downto 64) <= std_logic_vector(to_unsigned(temp_number,32)); -- shiftreg (scale schedule)
-    for n in 4 to 6 loop
-        -- Read in the spare fields and verify = 0
-        readline(text_file,line_var);
-        read(line_var,temp_number);
-        check(temp_number=0,"tb_vu_rtwosdf_vfmodel: Spare header fields must be 0");
+
+    in_data_axis.tuser(95 downto 64) <= fft_settings.scale_sched; -- shiftreg (scale schedule)
+    file_open(text_file,output_path & "/" & "input_data.txt",READ_MODE);
+    -- since this test bench uses a combined header/data file skip the header that read_fft_settings already consumed.
+    for idx in 0 to 7 loop
+      readline(text_file,line_var);
     end loop;
-    -- Word=7 Read in the magic word
-    readline(text_file,line_var);
-    read(line_var,temp_number);
-    check(temp_number=2122219905,"tb_vu_rtwosdf_vfmodel: Magic word must be 0x7E7E8181");
 
     -- Read The Data
     num_words_to_read := words_expected;

@@ -36,10 +36,13 @@ use siriushdl.dbe_input_processor_cheby_1_0_consts_pkg.all;
 use siriushdl.jesd_input_processor_with_aximm_cheby_1_0_consts_pkg.all;
 use siriushdl.aximm_reset_cheby_1_0_consts_pkg.all;
 use siriushdl.aximm_fifo_fpga_to_sw_cheby_1_0_consts_pkg.all;
+use siriushdl.pkg_dsp_nci_def.all;
+use siriushdl.pkg_math_casper_wb_fft_def.all;
 
 entity tb_dbe_proto_top_1_0 is
 	generic (
-    runner_cfg : string);
+    runner_cfg : string;
+    output_path : string);
 end entity tb_dbe_proto_top_1_0;
 
 architecture tb_dbe_proto_top_1_0_arch of tb_dbe_proto_top_1_0 is
@@ -65,11 +68,12 @@ signal cmd_tready               : std_logic_vector((c_jesd_input_mux_cnt*c_input
 
 
 
-signal aximm_clk              : std_logic;
-signal aximm_reset            : std_logic;
-signal aximm_c_to_w           : t_axi_mm_lite32_c_to_w;
-signal aximm_w_to_c           : t_axi_mm_lite32_w_to_c;
-constant axil_bus             : bus_master_t := new_bus(data_length => 32, address_length => 32);
+signal aximm_clk                : std_logic;
+signal aximm_reset              : std_logic;
+signal aximm_c_to_w             : t_axi_mm_lite32_c_to_w;
+signal aximm_w_to_c             : t_axi_mm_lite32_w_to_c;
+constant axil_bus               : bus_master_t := new_bus(data_length => 32, address_length => 32);
+
 
 begin
 
@@ -153,36 +157,50 @@ end process pps_gen;
 
 uut : entity work.dbe_proto_top_1_0
   generic map(
-    g_jesd_input_mux_cnt  => c_jesd_input_mux_cnt,
-    g_input_processor_cnt => c_input_processor_cnt,
-    g_is_xilinx           => false,
-    g_fft_size            => 8192,
-    g_input_samples_wide  => c_input_samples_wide,
-    g_sample_width        => c_sample_Width,
-    g_output_samples_wide => c_output_samples_wide
+    g_build_year              => 2024,
+    g_build_month             => 03,
+    g_build_day               => 04,
+    g_build_hour              => 06,
+    g_build_minute            => 30,
+    g_build_second            => 00,
+    g_build_flags             => "7E",
+    g_build_major_version     => 0,
+    g_build_minor_version     => 1,
+    g_build_patch_version     => 2,
+    g_build_git_hash          => "DEADBEEF",
+    g_build_rom_filename      => tb_path(runner_cfg) & "../../aximmm_fpga_version/testbench/dpram_init.txt",
+    g_jesd_input_mux_cnt      => c_jesd_input_mux_cnt,
+    g_input_processor_cnt     => c_input_processor_cnt,
+    g_is_xilinx               => false,
+    g_fft_size                => 8192,
+    g_input_samples_wide      => c_input_samples_wide,
+    g_sample_width            => c_sample_Width,
+    g_output_samples_wide     => c_output_samples_wide
   )
   port map(
-    i_pps_no_clock        => pps,
-    i_j204_rx_clk         => jclk,
-    --i_j204_rx_rst         => i_j204_rx_rst,
-    i_j204c_rx_avst_data  => jdata,
-    i_j204c_rx_avst_valid => jdata_valid,
-    o_j204c_rx_avst_ready => jdata_tready,
-    i_j204c_link_ready    => jdata_link_ready,
-    i_j204c_rx_cmd_data   => cmd_data,
-    i_j204c_rx_cmd_valid  => cmd_valid,
-    o_j204c_rx_cmd_ready  => cmd_tready,
-    i_aximm_clk           => aximm_clk,
-    i_aximm_reset         => aximm_reset,
-    i_aximm_c_to_w        => aximm_c_to_w,
-    o_aximm_w_to_c        => aximm_w_to_c,
-    i_dsp_clk             => oclk
+    i_pps_no_clock            => pps,
+    i_j204_rx_clk             => jclk,
+    --i_j204_rx_rst             => i_j204_rx_rst,
+    i_j204c_rx_avst_data      => jdata,
+    i_j204c_rx_avst_valid     => jdata_valid,
+    o_j204c_rx_avst_ready     => jdata_tready,
+    i_j204c_link_ready        => jdata_link_ready,
+    i_j204c_rx_cmd_data       => cmd_data,
+    i_j204c_rx_cmd_valid      => cmd_valid,
+    o_j204c_rx_cmd_ready      => cmd_tready,
+    i_aximm_clk               => aximm_clk,
+    i_aximm_reset             => aximm_reset,
+    i_aximm_c_to_w            => aximm_c_to_w,
+    o_aximm_w_to_c            => aximm_w_to_c,
+    i_dsp_clk                 => oclk
   );
 
 tb_main_proc : process
 variable d_to_write_aximm : std_logic_vector(31 downto 0);
 variable a_to_write_aximm : natural;
 variable d_read           : std_logic_vector(31 downto 0);
+variable nci_settings     : t_nci_settings;
+variable fft_settings     : t_fft_settings;
 begin
   test_runner_setup(runner, runner_cfg);
   while test_suite loop
@@ -201,21 +219,31 @@ begin
     wait for 1 us;
     -- use aximm to release reset in all Modules!
 
+    -- Release the resets in the AXIMM FIFO to sw block inside the nci block.
+    -- starting from the end of the pipeline and working backwards
+    set_nci_reset(false,c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR,net,axil_bus);
+    set_nci_fifo_reset(false,c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR,net,axil_bus);
     
-    d_to_write_aximm := x"0000FFFF";
-    write_bus(net,axil_bus,c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR+c_MATH_CASPER_WB_FFT_DBE_AXI_FFTRESET_ADDR+c_AXIMM_RESET_RESETCONTROL_ADDR,d_to_write_aximm,"1111");
-    wait for 1 us;
-    read_bus(net,axil_bus,c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR+c_MATH_CASPER_WB_FFT_DBE_AXI_FFTRESET_ADDR+c_AXIMM_RESET_RESETSTATUS_ADDR,d_read);
-    report "FFT Reset Release Status = 0x" & to_hstring(d_read) severity note;
-
+    -- Release the resets in the FFT
+    set_fft_reset(false,c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR,net,axil_bus);
+   
+    -- Release the Input Block Resets
     d_to_write_aximm := x"0000FFFF";
     write_bus(net,axil_bus,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR+c_DBE_INPUT_PROCESSOR_DBEINPUTRESETGEN_ADDR+c_AXIMM_RESET_RESETCONTROL_ADDR,d_to_write_aximm,"1111");
     wait for 1 us;
     read_bus(net,axil_bus,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR+c_DBE_INPUT_PROCESSOR_DBEINPUTRESETGEN_ADDR+c_AXIMM_RESET_RESETSTATUS_ADDR,d_read);
     report "Input Reset Release Status = 0x" & to_hstring(d_read) severity note;
     
+ 
+
     if run("Basic_Streaming_Test") then
-      wait until aximm_clk'event and aximm_clk='1';
+      -- Configure the NCI settings based on the python generated input regs file
+      nci_settings := read_nci_settings(output_path & "/nci_input_regs.txt");
+      set_nci_settings(nci_settings,c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR,net,axil_bus);
+      -- next We need to configure the Scale Schedule for the FFT block
+      fft_settings := read_fft_settings(output_path & "/fft_input_regs.txt");
+      set_fft_settings(fft_settings,c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR,net,axil_bus);
+
       
       -- In the basic test the first step is to program all the AXI Registers to default values
       d_to_write_aximm := x"00000000";
