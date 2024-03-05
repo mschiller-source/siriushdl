@@ -58,7 +58,7 @@ entity dbe_proto_top_1_0 is
       -- note this block will work best if the RxLink and RxFrame clk are the same we don't support seperate clocks for avst and cmd
       -- That should be possible if the JESD core is operating in the mode that has those the same frequency
 			
-
+      o_validated_pps               : out std_logic_vector(g_input_processor_cnt-1 downto 0);
 
 			i_j204c_rx_avst_data          : in  slv_array((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0)((g_input_samples_wide*g_sample_width)-1 downto 0);                     
       -- ADC12SJ5200RF JMODE 30 uses a 240/256 format with "tail bits"
@@ -140,7 +140,7 @@ dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
     i_j204c_rx_cmd_data       => i_j204c_rx_cmd_data,
     i_j204c_rx_cmd_valid      => i_j204c_rx_cmd_valid,
     o_j204c_rx_cmd_ready      => o_j204c_rx_cmd_ready,
-    o_validated_pps           => open,
+    o_validated_pps           => o_validated_pps,
     i_aximm_clk               => i_aximm_clk,
     i_aximm_reset             => i_aximm_reset,
     i_aximm_c_to_w            => dbe_input_processor_aximm_c_to_w,

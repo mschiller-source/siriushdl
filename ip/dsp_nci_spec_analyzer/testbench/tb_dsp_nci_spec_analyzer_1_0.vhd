@@ -280,6 +280,7 @@ begin
     check(data_cnt>=expected_words_axis,"tb_dsp_nci_spec_analyzer_1_0: Data output count less than input data/frames_per_output");
     report "data_cnt_aximm=" & integer'image(data_cnt_aximm) & " words_expected=" & integer'image(expected_words_aximm) severity note;
     check(data_cnt_aximm>=expected_words_aximm,"tb_dsp_nci_spec_analyzer_1_0: Data aximm output count less than input data/frames_per_output");
+    check_nci_status(0,net,axil_bus);
     endsim  <= '1';
 		test_runner_cleanup(runner);
 		wait;
@@ -388,48 +389,14 @@ begin
   end process axis_data_save_proc;
 
   aximm_data_save_proc : process
-  variable line_var           : line;
-  file output_file            : text;
-  variable temp_number        : integer;
-  variable temp_slv           : std_logic_vector(31 downto 0);
-  variable fifo_count_temp    : integer;
-  variable datacnt_var        : integer := 0;
   begin
-    --data_cnt_aximm          <= 0; -- Reset our Data counter
-    datacnt_var               := 0;
-    wait until rising_edge(clk) and rst='0';
-    wait for 5000 ns;
-    file_open(output_file,output_path & "/" & "output_data_aximm.txt",WRITE_MODE);
-    loop
-      exit when endsim='1';
-      --first poll the fifo count register
-      read_bus(net,axil_bus,c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR+c_AXIMM_FIFO_FPGA_TO_SW_FIFO_COUNT_ADDR,temp_slv);
-      fifo_count_temp := to_integer(unsigned(temp_slv));
-      if fifo_count_temp>0 then
-        report "Reading " & integer'image(fifo_count_temp) & " from AXIMM Fifo" severity note;
-      end if;
-      while fifo_count_temp>0 loop
-        -- there's data to read let's get that
-        read_bus(net,axil_bus,c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR+c_AXIMM_FIFO_FPGA_TO_SW_FIFO_DATA_ADDR,temp_slv);
-        temp_number := to_integer(signed(temp_slv));
-        write(line_var,temp_number);
-        writeline(output_file,line_var);
-        fifo_count_temp := fifo_count_temp -1;
-        datacnt_var        := datacnt_var + 1;
-        data_cnt_aximm     <= datacnt_var;
-      end loop;
-      -- now loop for some number of clocks to rate limit
-      for clkidx in 1 to g_aximm_poll_rate loop
-        data_cnt_aximm     <= datacnt_var;
-        wait until rising_edge(aximm_clk);
-      end loop;     
-      exit when datacnt_var>=words_expected_sig;
-    end loop;
-    data_cnt_aximm     <= datacnt_var;
-    file_close(output_file);
+    nci_aximm_data_save(aximm_clk,rst,data_cnt_aximm,words_expected_sig,endsim,g_aximm_poll_rate,output_path & "/" & "output_data_aximm.txt",0,net,axil_bus);
     wait;
   end process aximm_data_save_proc;
-            
+
+
+
+
   axi_lite_master_inst: entity vunit_lib.axi_lite_master
     generic map (
       bus_handle => axil_bus)

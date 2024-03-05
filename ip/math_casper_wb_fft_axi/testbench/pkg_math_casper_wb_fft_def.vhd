@@ -54,6 +54,11 @@ package pkg_math_casper_wb_fft_def is
     signal net              : inout network_t;
     constant axil_bus       : bus_master_t);
 
+procedure check_fft_status(
+  constant baseaddr       : natural;
+  signal net              : inout network_t;
+  constant axil_bus       : bus_master_t);
+
 end package pkg_math_casper_wb_fft_def;
 package body pkg_math_casper_wb_fft_def Is
   impure function read_fft_settings(
@@ -136,5 +141,20 @@ package body pkg_math_casper_wb_fft_def Is
     read_bus(net,axil_bus,baseaddr+c_MATH_CASPER_WB_FFT_DBE_AXI_FFTRESET_ADDR+c_AXIMM_RESET_RESETSTATUS_ADDR,dtemp);
     report "FFT Reset Release Status = 0x" & to_hstring(dtemp) severity note;
   end procedure set_fft_reset;
+
+procedure check_fft_status(
+  constant baseaddr       : natural;
+  signal net              : inout network_t;
+  constant axil_bus       : bus_master_t) is
+--variable d_read           : std_logic_vector(31 downto 0);
+variable check_var        : std_logic_vector(31 downto 0);
+begin
+
+  check_var := (others => '0');
+  check_bus(net,axil_bus,baseaddr+c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_OVERFLOW_ADDR,check_var,"FFT Overflow error occurred!");
+  check_bus(net,axil_bus,baseaddr+c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_ADDR,check_var,"FFT error occurred!");
+
+end procedure check_fft_status;
+
 
 end package body pkg_math_casper_wb_fft_def;

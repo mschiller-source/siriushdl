@@ -122,7 +122,7 @@ signal nci_mode_fpga_clk                  : std_logic_vector(31 downto 0);
 signal nci_mode_update_axi_clk            : std_logic;
 signal offset_axi_clk                     : std_logic_vector(31 downto 0);
 signal offset_update_axi_clk              : std_logic;
-signal engine_errors_axi_clk              : std_logic_vector(127 downto 0);
+signal engine_errors_axi_clk              : std_logic_vector(127 downto 0) := (others => '0');
 signal outbuffererrors_axi_clk            : std_logic_vector(31 downto 0) := (others => '0');
 signal aximm_enable                       : std_logic;
 signal axis_enable                        : std_logic;

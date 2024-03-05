@@ -61,6 +61,23 @@ package pkg_dsp_nci_def is
     constant baseaddr       : natural;
     signal net              : inout network_t;
     constant axil_bus       : bus_master_t);
+  
+  procedure nci_aximm_data_save(
+    signal clk                : in std_logic;
+    signal rst                : in std_logic;
+    signal data_cnt_aximm     : out integer;
+    signal words_expected_sig : in integer;
+    signal endsim             : in std_logic;
+    constant aximm_poll_rate  : integer;
+    constant c_filename       : string;
+    constant baseaddr         : natural;
+    signal net                : inout network_t;
+    constant axil_bus         : bus_master_t);
+
+procedure check_nci_status(
+  constant baseaddr       : natural;
+  signal net              : inout network_t;
+  constant axil_bus       : bus_master_t);
 
 end package pkg_dsp_nci_def;
 package body pkg_dsp_nci_def Is
@@ -185,5 +202,81 @@ package body pkg_dsp_nci_def Is
     write_bus(net,axil_bus,baseaddr+c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR+c_AXIMM_FIFO_FPGA_TO_SW_FIFO_FLAGS_ADDR,dtemp,"1111");
 
   end procedure set_nci_fifo_reset;
+
+  procedure nci_aximm_data_save(
+    signal clk                : in std_logic;
+    signal rst                : in std_logic;
+    signal data_cnt_aximm     : out integer;
+    signal words_expected_sig : in integer;
+    signal endsim             : in std_logic;
+    constant aximm_poll_rate  : integer;
+    constant c_filename       : string;
+    constant baseaddr         : natural;
+    signal net                : inout network_t;
+    constant axil_bus         : bus_master_t    
+
+
+  ) is
+
+  variable line_var           : line;
+  file output_file            : text;
+  variable temp_number        : integer;
+  variable temp_slv           : std_logic_vector(31 downto 0);
+  variable fifo_count_temp    : integer;
+  variable datacnt_var        : integer := 0;
+  begin
+    --data_cnt_aximm          <= 0; -- Reset our Data counter
+    datacnt_var               := 0;
+    wait until rising_edge(clk) and rst='0';
+    wait for 5000 ns;
+    file_open(output_file,c_filename,WRITE_MODE);
+    loop
+      exit when endsim='1';
+      --first poll the fifo count register
+      read_bus(net,axil_bus,baseaddr+c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR+c_AXIMM_FIFO_FPGA_TO_SW_FIFO_COUNT_ADDR,temp_slv);
+      fifo_count_temp := to_integer(unsigned(temp_slv));
+      if fifo_count_temp>0 then
+        report "Reading " & integer'image(fifo_count_temp) & " from AXIMM Fifo" severity note;
+      end if;
+      while fifo_count_temp>0 loop
+        -- there's data to read let's get that
+        read_bus(net,axil_bus,baseaddr+c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR+c_AXIMM_FIFO_FPGA_TO_SW_FIFO_DATA_ADDR,temp_slv);
+        temp_number := to_integer(signed(temp_slv));
+        write(line_var,temp_number);
+        writeline(output_file,line_var);
+        fifo_count_temp := fifo_count_temp -1;
+        datacnt_var        := datacnt_var + 1;
+        data_cnt_aximm     <= datacnt_var;
+      end loop;
+      -- now loop for some number of clocks to rate limit
+      for clkidx in 1 to aximm_poll_rate loop
+        data_cnt_aximm     <= datacnt_var;
+        wait until rising_edge(clk);
+      end loop;     
+      exit when datacnt_var>=words_expected_sig;
+    end loop;
+    data_cnt_aximm     <= datacnt_var;
+    file_close(output_file);
+  end procedure nci_aximm_data_save;
+
+
+procedure check_nci_status(
+  constant baseaddr       : natural;
+  signal net              : inout network_t;
+  constant axil_bus       : bus_master_t) is
+--variable d_read           : std_logic_vector(31 downto 0);
+variable check_var        : std_logic_vector(31 downto 0);
+begin
+
+  check_var := (others => '0');
+  check_bus(net,axil_bus,baseaddr+c_DSP_NCI_SPEC_ANALYZER_ENGINE_ERRORS_0_ADDR,check_var,"NCI Engine Error Reg0 errors!");
+  check_bus(net,axil_bus,baseaddr+c_DSP_NCI_SPEC_ANALYZER_ENGINE_ERRORS_1_ADDR,check_var,"NCI Engine Error Reg1 errors!");
+  check_bus(net,axil_bus,baseaddr+c_DSP_NCI_SPEC_ANALYZER_ENGINE_ERRORS_2_ADDR,check_var,"NCI Engine Error Reg2 errors!");
+  check_bus(net,axil_bus,baseaddr+c_DSP_NCI_SPEC_ANALYZER_ENGINE_ERRORS_3_ADDR,check_var,"NCI Engine Error Reg3 errors!");
+  check_bus(net,axil_bus,baseaddr+c_DSP_NCI_SPEC_ANALYZER_OUTBUFFERERRORS_ADDR,check_var,"NCI OutBuff errors!");
+  read_bus(net,axil_bus,baseaddr+c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR+c_AXIMM_FIFO_FPGA_TO_SW_FIFO_FLAGS_ADDR,check_var);
+  check(check_var(c_AXIMM_FIFO_FPGA_TO_SW_FIFO_FLAGS_FIFO_OVERFLOW_OFFSET)='0',"AXIMM Fifo Overflow");
+  check(check_var(c_AXIMM_FIFO_FPGA_TO_SW_FIFO_FLAGS_FIFO_UNDERFLOW_OFFSET)='0',"AXIMM Fifo Underflow");
+end procedure check_nci_status;
 
 end package body pkg_dsp_nci_def;

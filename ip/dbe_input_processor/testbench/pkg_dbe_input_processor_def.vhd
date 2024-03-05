@@ -74,6 +74,20 @@ package pkg_dbe_input_processor_def is
     signal net              : inout network_t;
     constant axil_bus       : bus_master_t);
 
+  procedure check_input_processor(
+    variable first_pps_rxed : inout std_logic;
+    variable second_pps_rxed: inout std_logic;
+    constant input_proc_idx : integer;
+    signal data_gen_complete_n : std_logic;
+    constant baseaddr       : natural;
+    signal net              : inout network_t;
+    constant axil_bus       : bus_master_t);
+
+  procedure check_resize_processor(
+    constant c_num_resize_proc : natural;
+    constant baseaddr       : natural;
+    signal net              : inout network_t;
+    constant axil_bus       : bus_master_t);
 
 end package pkg_dbe_input_processor_def;
 package body pkg_dbe_input_processor_def Is
@@ -184,5 +198,67 @@ package body pkg_dbe_input_processor_def Is
     read_bus(net,axil_bus,baseaddr+c_DBE_INPUT_PROCESSOR_DBEINPUTRESETGEN_ADDR+c_AXIMM_RESET_RESETSTATUS_ADDR,dtemp);
     report "InputProc Reset Release Status = 0x" & to_hstring(dtemp) severity note;
   end procedure set_input_proc_reset;
+
+  procedure check_input_processor(
+    variable first_pps_rxed : inout std_logic;
+    variable second_pps_rxed: inout std_logic;
+    constant input_proc_idx : integer;
+    signal data_gen_complete_n : std_logic;
+    constant baseaddr       : natural;
+    signal net              : inout network_t;
+    constant axil_bus       : bus_master_t) is
+  variable d_read           : std_logic_vector(31 downto 0);
+  variable check_var        : std_logic_vector(31 downto 0);
+  variable a_to_write_aximm : natural;
+
+  begin
+    a_to_write_aximm := baseaddr+c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
+    read_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_PPS_ERROR_ADDR,d_read);
+    report "Input Processor #" & integer'image(input_proc_idx) & " PPS Error =" & integer'image(to_integer(signed(d_read))) severity note;
+    read_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_MULTI_FRAMES_COUNTER_ADDR,d_read);
+    report "Input Processor #" & integer'image(input_proc_idx) & " Multi Frames Received =" & integer'image(to_integer(unsigned(d_read))) severity note;
+    read_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_ADDR,d_read);
+    -- ack errors
+    report "Input Processor #" & integer'image(input_proc_idx) & " Arrival Frame =" & integer'image(to_integer(unsigned(d_read(7 downto 0)))) severity note;
+    report "Input Processor #" & integer'image(input_proc_idx) & " J204 Error Reg = 0x" & to_hstring(d_read) severity note;
+    d_read := d_read and x"FFFF0000"; -- only reset error flags in this register.
+    write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_ADDR,d_read);
+    check_var := (others => '0');
+    if first_pps_rxed='0' then
+      -- we expect error on the first 1pps
+      first_pps_rxed := '1';
+      -- errors can occur on the first pps
+      --check(unsigned(d_read(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_META_FIFO_OVF_OFFSET downto c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET))=1,"Input Processor #" & integer'image(input_proc_idx) & " no 1pps error initially!");
+    elsif second_pps_rxed='0' then
+      second_pps_rxed := '1';
+    else
+      if data_gen_complete_n='1' then -- data is running
+        check(unsigned(d_read(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_META_FIFO_OVF_OFFSET downto c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET))=0,"Input Processor #" & integer'image(input_proc_idx) & " J204 Error Occurred");
+      else
+        -- if data is stopped we expect long frame errors!!
+        check(unsigned(d_read(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_META_FIFO_OVF_OFFSET downto c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET))=2,"Input Processor #" & integer'image(input_proc_idx) & " J204 Error Occurred");
+      end if;
+    end if;
+    -- no errors are expected, so verify error registers are zero
+    check_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_FRAME_ERROR_CNT_ADDR,check_var,"Input Processor #" & integer'image(input_proc_idx) & " Frame error occurred!");
+    check_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_ADDR,check_var,"Input Processor #" & integer'image(input_proc_idx) & " AXI Buffer Error Occurred");
+
+end procedure check_input_processor;
+
+procedure check_resize_processor(
+  constant c_num_resize_proc : natural;
+  constant baseaddr       : natural;
+  signal net              : inout network_t;
+  constant axil_bus       : bus_master_t) is
+--variable d_read           : std_logic_vector(31 downto 0);
+variable check_var        : std_logic_vector(31 downto 0);
+variable a_to_write_aximm : natural;
+begin
+  for resizeidx in 0 to (c_num_resize_proc-1) loop
+    a_to_write_aximm := baseaddr+c_DBE_INPUT_PROCESSOR_IQ_MESSAGE_RESIZER_0_RESIZEERRORS_ADDR+(c_DBE_INPUT_PROCESSOR_IQ_MESSAGE_RESIZER_1_RESIZEERRORS_ADDR-c_DBE_INPUT_PROCESSOR_IQ_MESSAGE_RESIZER_0_RESIZEERRORS_ADDR)*resizeidx;
+    check_var := (others => '0');
+    check_bus(net,axil_bus,a_to_write_aximm,check_var,"Resize Processor #" & integer'image(resizeidx) & " error occurred!");
+  end loop;
+end procedure check_resize_processor;
 
 end package body pkg_dbe_input_processor_def;

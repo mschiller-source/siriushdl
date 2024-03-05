@@ -43,6 +43,8 @@ use siriushdl.pkg_aximm_fpga_version_def.all;
 
 entity tb_dbe_proto_top_1_0 is
 	generic (
+    g_expected_output_data : integer;
+    g_max_simulation_length_us : integer;
     runner_cfg : string;
     output_path : string);
 end entity tb_dbe_proto_top_1_0;
@@ -76,8 +78,14 @@ signal aximm_c_to_w             : t_axi_mm_lite32_c_to_w;
 signal aximm_w_to_c             : t_axi_mm_lite32_w_to_c;
 constant axil_bus               : bus_master_t := new_bus(data_length => 32, address_length => 32);
 
+signal data_cnt_aximm           : integer;
+signal words_expected_sig       : integer := g_expected_output_data;
+signal data_gen_complete_n      : unsigned((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0);
+signal validated_pps            : std_logic_vector(c_input_processor_cnt-1 downto 0);
 
 begin
+
+words_expected_sig <= g_expected_output_data;
 
 jclk_proc : process
 -- Generate a 200MHz clock
@@ -182,6 +190,8 @@ uut : entity work.dbe_proto_top_1_0
   port map(
     i_pps_no_clock            => pps,
     i_j204_rx_clk             => jclk,
+    o_validated_pps           => validated_pps,
+
     --i_j204_rx_rst             => i_j204_rx_rst,
     i_j204c_rx_avst_data      => jdata,
     i_j204c_rx_avst_valid     => jdata_valid,
@@ -259,12 +269,62 @@ begin
         start_input_proc_channel(input_proc_idx,input_proc_idx,false,true,0,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
       end loop;
     end if;
+    for idx in 1 to g_max_simulation_length_us loop
+      exit when data_cnt_aximm>=words_expected_sig;
+      wait for 1 us;
+    end loop;
+    check(data_cnt_aximm>=words_expected_sig,"Not enough output data from AXIMM found");
     end_sim <= '1';
+
+    -- do a final error bit check
+    check_resize_processor(c_input_processor_cnt/2,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
+    check_fft_status(c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR,net,axil_bus);
+    check_nci_status(c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR,net,axil_bus);
+    check_input_processor('1','1',0,data_gen_complete_n(0),c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
+    check_input_processor('1','1',1,data_gen_complete_n(1),c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
     test_runner_cleanup(runner); -- Simulation ends here
     wait;
   end loop;
 end process tb_main_proc;
 
+aximm_data_save_proc : process
+begin
+  nci_aximm_data_save(aximm_clk,aximm_reset,data_cnt_aximm,words_expected_sig,end_sim,10,output_path & "/" & "nci_aximm_output_data.txt",c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR,net,axil_bus);
+  wait;
+end process aximm_data_save_proc;
 
+
+
+
+-- Check status registers at each 1pps boundary
+ip_axi_read_generate : for input_proc_idx in 0 to c_input_processor_cnt-1 generate
+  read_axi_status : process
+
+  variable first_pps_rxed   : std_logic_vector(c_input_processor_cnt-1 downto 0) := (others => '0');
+  variable second_pps_rxed  : std_logic_vector(c_input_processor_cnt-1 downto 0) := (others => '0');
+
+  begin
+      wait until falling_edge(jclk) and validated_pps(input_proc_idx)='1';
+      check_input_processor(first_pps_rxed(input_proc_idx),second_pps_rxed(input_proc_idx),input_proc_idx,data_gen_complete_n(input_proc_idx),c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
+  end process read_axi_status;
+end generate ip_axi_read_generate;
+
+read_resize_axi_status : process
+begin
+  wait until falling_edge(jclk) and validated_pps(0)='1';
+  check_resize_processor(c_input_processor_cnt/2,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
+end process;
+
+read_fft_axi_status : process
+begin
+  wait until falling_edge(jclk) and validated_pps(0)='1';
+  check_fft_status(c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR,net,axil_bus);
+end process;
+
+read_nci_axi_status : process
+begin
+  wait until falling_edge(jclk) and validated_pps(0)='1';
+  check_nci_status(c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR,net,axil_bus);
+end process;
 
 end architecture tb_dbe_proto_top_1_0_arch;

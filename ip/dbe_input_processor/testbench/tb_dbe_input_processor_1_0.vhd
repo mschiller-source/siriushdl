@@ -200,53 +200,22 @@ uut : entity work.dbe_input_processor_1_0
     i_dsp_axis_tready     => jesd_axis_tready
   );
 
-axi_read_generate : for input_proc_idx in 0 to c_input_processor_cnt-1 generate
+ip_axi_read_generate : for input_proc_idx in 0 to c_input_processor_cnt-1 generate
   read_axi_status : process
-  variable d_read           : std_logic_vector(31 downto 0);
-  variable check_var        : std_logic_vector(31 downto 0);
-  variable a_to_write_aximm : natural;
+
   variable first_pps_rxed   : std_logic_vector(c_input_processor_cnt-1 downto 0) := (others => '0');
   variable second_pps_rxed  : std_logic_vector(c_input_processor_cnt-1 downto 0) := (others => '0');
 
   begin
       wait until falling_edge(jclk) and validated_pps(input_proc_idx)='1';
-      --for input_proc_idx in 0 to c_input_processor_cnt-1 loop
-      if running_test_case = "Basic_Streaming_Test" or running_test_case = "packet8192" or running_test_case = "Channel_Change_Test"  then
-        a_to_write_aximm := c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_JESD_INPUT_PROCESSOR_ADDR+(c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_1_ADDR-c_DBE_INPUT_PROCESSOR_JESD_INPUT_CHANNELS_0_ADDR)*input_proc_idx;
-        read_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_PPS_ERROR_ADDR,d_read);
-        report "Input Processor #" & integer'image(input_proc_idx) & " PPS Error =" & integer'image(to_integer(signed(d_read))) severity note;
-        read_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_MULTI_FRAMES_COUNTER_ADDR,d_read);
-        report "Input Processor #" & integer'image(input_proc_idx) & " Multi Frames Received =" & integer'image(to_integer(unsigned(d_read))) severity note;
-        read_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_ADDR,d_read);
-        -- ack errors
-        report "Input Processor #" & integer'image(input_proc_idx) & " Arrival Frame =" & integer'image(to_integer(unsigned(d_read(7 downto 0)))) severity note;
-        report "Input Processor #" & integer'image(input_proc_idx) & " J204 Error Reg = 0x" & to_hstring(d_read) severity note;
-        d_read := d_read and x"FFFF0000"; -- only reset error flags in this register.
-        write_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_ADDR,d_read);
-        check_var := (others => '0');
-        if first_pps_rxed(input_proc_idx)='0' then
-          -- we expect error on the first 1pps
-          first_pps_rxed(input_proc_idx) := '1';
-          -- errors can occur on the first pps
-          --check(unsigned(d_read(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_META_FIFO_OVF_OFFSET downto c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET))=1,"Input Processor #" & integer'image(input_proc_idx) & " no 1pps error initially!");
-        elsif second_pps_rxed(input_proc_idx)='0' then
-          second_pps_rxed(input_proc_idx) := '1';
-        else
-          if data_gen_complete_n(input_proc_idx)='1' then -- data is running
-            check(unsigned(d_read(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_META_FIFO_OVF_OFFSET downto c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET))=0,"Input Processor #" & integer'image(input_proc_idx) & " J204 Error Occurred");
-          else
-            -- if data is stopped we expect long frame errors!!
-            check(unsigned(d_read(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_META_FIFO_OVF_OFFSET downto c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_PPS_ERROR_FLAG_OFFSET))=2,"Input Processor #" & integer'image(input_proc_idx) & " J204 Error Occurred");
-          end if;
-        end if;
-        -- no errors are expected, so verify error registers are zero
-        check_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_FRAME_ERROR_CNT_ADDR,check_var,"Input Processor #" & integer'image(input_proc_idx) & " Frame error occurred!");
-        check_bus(net,axil_bus,a_to_write_aximm+c_JESD_INPUT_PROCESSOR_WITH_AXIMM_AXI_BUFFER_ERRORS_ADDR,check_var,"Input Processor #" & integer'image(input_proc_idx) & " AXI Buffer Error Occurred");
-      end if;
-      --end loop;
+      check_input_processor(first_pps_rxed(input_proc_idx),second_pps_rxed(input_proc_idx),input_proc_idx,data_gen_complete_n(input_proc_idx),0,net,axil_bus);
   end process read_axi_status;
-end generate axi_read_generate;
-
+end generate ip_axi_read_generate;
+read_resize_axi_status : process
+begin
+  wait until falling_edge(jclk) and validated_pps(0)='1';
+  check_resize_processor(c_input_processor_cnt/2,0,net,axil_bus);
+end process;
 
   axi_lite_master_inst: entity vunit_lib.axi_lite_master
     generic map (
