@@ -198,9 +198,6 @@ uut : entity work.dbe_proto_top_1_0
   );
 
 tb_main_proc : process
-variable d_to_write_aximm : std_logic_vector(31 downto 0);
-variable a_to_write_aximm : natural;
-variable d_read           : std_logic_vector(31 downto 0);
 variable nci_settings     : t_nci_settings;
 variable fft_settings     : t_fft_settings;
 variable input_settings   : t_input_proc_settings;
