@@ -89,6 +89,7 @@ cheby_mm_inst : entity siriushdl.aximm_fpga_version_cheby_1_0
         build_hh_mm_ss_Release_Build_i     => g_build_flags(1),
         build_hh_mm_ss_Dev_Branch_i        => g_build_flags(2),
         build_hh_mm_ss_Main_Branch_i       => g_build_flags(3),
+        build_hh_mm_ss_Flag_Spare_i        => g_build_flags(7 downto 4),
         semantic_version_major_version_i   => std_logic_vector(to_unsigned(g_build_major_version,8)),
         semantic_version_minor_version_i   => std_logic_vector(to_unsigned(g_build_minor_version,8)),
         semantic_version_patch_version_i   => std_logic_vector(to_unsigned(g_build_patch_version,8)),

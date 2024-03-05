@@ -62,6 +62,10 @@ memory-map:
             name: Main_Branch
             description: 1 = Indicates was built by Gitlab from the Main Branch
             range: 27
+        - field:
+            name: Flag_Spare
+            description: Spare Flags for future Use
+            range: 31-28
   - reg:
       name: semantic_version
       description: Contains the Semantic Version of the FPGA

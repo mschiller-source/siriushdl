@@ -128,10 +128,7 @@ Contains the Build Date of the current build
 | 25
 | 24
 
-| -
-| -
-| -
-| -
+4+s| Flag_Spare[3:0]
 s| Main_Branch
 s| Dev_Branch
 s| Release_Build
@@ -192,6 +189,8 @@ Dev_Branch::
 1 = Indicates was built by Gitlab from Dev Branch (not a release branch, not Main)
 Main_Branch::
 1 = Indicates was built by Gitlab from the Main Branch
+Flag_Spare::
+Spare Flags for future Use
 
 === semantic_version
 [horizontal]

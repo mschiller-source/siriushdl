@@ -179,7 +179,7 @@ uut : entity work.dbe_proto_top_1_0
     g_build_minor_version     => 1,
     g_build_patch_version     => 2,
     g_build_git_hash          => x"DEADBEEF",
-    g_build_rom_filename      => tb_path(runner_cfg) & "../../aximmm_fpga_version/testbench/dpram_init.txt",
+    g_build_rom_filename      => tb_path(runner_cfg) & "../../aximm_fpga_version/testbench/dpram_init.txt",
     g_jesd_input_mux_cnt      => c_jesd_input_mux_cnt,
     g_input_processor_cnt     => c_input_processor_cnt,
     g_is_xilinx               => false,

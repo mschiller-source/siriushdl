@@ -114,7 +114,7 @@ signal fpga_ver_aximm_c_to_w            : t_axi_mm_lite32_c_to_w := c_t_axi_mm_l
 signal fpga_ver_aximm_w_to_c            : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 
 constant c_nci_accum_width              : integer := 52;
-signal speca_out                        : t_axi_s_c_to_w(tdata(31 downto 0),tstrb(3 downto 0),tkeep(3 downto 0),tid(0 downto 0),tuser(c_fftout_tuser_width-1 downto 0),tdest(0 downto 0));
+signal speca_out                        : t_axi_s_c_to_w(tdata(31 downto 0),tstrb(3 downto 0),tkeep(3 downto 0),tid(0 downto 0),tuser(c_fftout_tuser_width-1 downto 0),tdest(0 downto 0)); -- @suppress "signal speca_out is never read"
 
 begin
 assert c_jesd_count=1 report "Only 2 JESD channels are supported in this version of dbe_proto_top!" severity failure;

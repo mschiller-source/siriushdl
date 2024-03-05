@@ -49,6 +49,7 @@ def make_dbeproto_preconfig(fftsize,nci_func,nci_frames_per_output,nci_offset_db
         header[3] = fft_scale_sched
         header[7] = 2122219905
         np.savetxt(f,header,fmt='%u')
+        f.close() 
 
         print("Creating DBE Proto Top data files")
         d_indices = np.arange(0,fft_frames_to_generate*(fftsize))
@@ -117,7 +118,7 @@ def tb_dbe_proto_top_setup_1_0(ui):
       fft_scale_sched = fft_scale_sched + 2**stage
 
 
-  expected_output=(fftsize*(fft_frames_to_generate/nci_frames_per_output-1))
+  expected_output=(fftsize*((fft_frames_to_generate//nci_frames_per_output)-1))
   sim_length = 80000 #80 millisecond simulation time.
 
   testbench.add_config(
