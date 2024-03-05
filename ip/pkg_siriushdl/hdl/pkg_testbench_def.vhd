@@ -28,8 +28,9 @@ use siriushdl.pkg_sirius_axi_def.all;
 use std.textio.all;
 
 package pkg_testbench_def is
-  generic(g_jesdsamples_word   : integer := 40; g_jesdsample_width   : integer := 12);
-
+  --generic(g_jesdsamples_word   : integer := 40; g_jesdsample_width   : integer := 12);
+  constant g_jesdsamples_word : integer := 40;
+  constant g_jesdsample_width : integer := 12;
   procedure GenJESDData(
     constant dfilename      : string;
     signal jesd_clock       : in std_logic;
@@ -37,6 +38,7 @@ package pkg_testbench_def is
     signal jesd_data        : out std_logic_vector((g_jesdsamples_word*g_jesdsample_width)-1 downto 0);
     signal jesd_data_valid  : out std_logic;
     signal jesd_data_ready  : in std_logic;
+    signal jesd_link_ready  : out std_logic;
     signal cmd_data         : out std_logic_vector(23 downto 0);
     signal cmd_data_valid   : out std_logic;
     signal cmd_data_ready   : in std_logic);
@@ -53,6 +55,7 @@ package body pkg_testbench_def is
     signal jesd_data        : out std_logic_vector((g_jesdsamples_word*g_jesdsample_width)-1 downto 0); 
     signal jesd_data_valid  : out std_logic; 
     signal jesd_data_ready  : in std_logic;
+    signal jesd_link_ready  : out std_logic;
     signal cmd_data         : out std_logic_vector(23 downto 0);
     signal cmd_data_valid   : out std_logic;
     signal cmd_data_ready   : in std_logic) is
@@ -66,6 +69,7 @@ package body pkg_testbench_def is
   begin
     fidx                    := 0;
     sample_idx              := 0;
+    jesd_link_ready         <= '0';
     while pps='0' loop
       assert (cmd_data_ready='1' and jesd_data_ready='1') report "We don't support ready processing on JESD here!" severity failure;
       if (fidx mod 32)= 0 then
@@ -105,6 +109,7 @@ package body pkg_testbench_def is
         sample_idx    := sample_idx + 1;
       end loop;
       jesd_data             <= temp_data_slv;
+      jesd_link_ready       <= '0';
       jesd_data_valid       <= '1';
       wait until rising_edge(jesd_clock);
       jesd_data_valid       <= '0';

@@ -40,6 +40,7 @@ use siriushdl.pkg_dsp_nci_def.all;
 use siriushdl.pkg_math_casper_wb_fft_def.all;
 use siriushdl.pkg_dbe_input_processor_def.all;
 use siriushdl.pkg_aximm_fpga_version_def.all;
+use siriushdl.pkg_testbench_def.all;
 
 entity tb_dbe_proto_top_1_0 is
 	generic (
@@ -207,11 +208,28 @@ uut : entity work.dbe_proto_top_1_0
     i_dsp_clk                 => oclk
   );
 
+
+data_generator_gen : for idx in 0 to (c_jesd_input_mux_cnt*c_input_processor_cnt)-1 generate
+begin
+  dgen_proc : Process
+  begin
+    data_gen_complete_n(idx)  <= '1';
+    wait until aximm_clk'event and gen_data='1';
+    GenJESDData(output_path & "/" & "DataInput" & integer'image(idx) & ".txt",jclk,pps,jdata(idx),jdata_valid(idx),jdata_tready(idx),jdata_link_ready(idx),cmd_data(idx),cmd_valid(idx),cmd_tready(idx));
+    data_gen_complete_n(idx)  <= '0';
+    wait;
+  end process dgen_proc;
+end generate data_generator_gen;
+
+
+
 tb_main_proc : process
 variable nci_settings     : t_nci_settings;
 variable fft_settings     : t_fft_settings;
 variable input_settings   : t_input_proc_settings;
+variable onesl            : std_logic := '1';
 begin
+  onesl := '1';
   test_runner_setup(runner, runner_cfg);
   while test_suite loop
     end_sim             <= '0';
@@ -228,7 +246,7 @@ begin
     aximm_reset         <= '0';
     wait for 1 us;
     -- use aximm to release reset in all Modules!
-
+    report "Releasing resets" severity note;
     -- Release the resets in the AXIMM FIFO to sw block inside the nci block.
     -- starting from the end of the pipeline and working backwards
     set_nci_reset(false,c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR,net,axil_bus);
@@ -239,25 +257,30 @@ begin
    
     -- Release the Input Block Resets
     set_input_proc_reset(false,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
-
+    report "Verifying FPGA version" severity note;
     -- Verify we have correct FPGA versions
     verify_fpga_version(2024,03,04,06,30,00,x"7E",0,1,2,x"DEADBEEF",c_DBE_PROTO_TOP_FPGA_VER_ADDR,net,axil_bus);
 
-
+    report "Configuring FFT" severity note;
     fft_settings := read_fft_settings(output_path & "/" & "fft_input_regs.txt");
-    nci_settings := read_nci_settings(output_path & "/" & "nci_input_regs.txt");
     set_fft_settings(fft_settings,c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR,net,axil_bus);
+    
+    
+    report "Configuring NCI" severity note;
+    nci_settings := read_nci_settings(output_path & "/" & "nci_input_regs.txt");
     set_nci_settings(nci_settings,c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR,net,axil_bus);
 
     if run("Basic_Streaming_Test") then
+      report "Exeucting Basic Streaming" severity note;
       input_settings.mux_control          := (others => 0);
-      input_settings.resize_message_size  := (others => fft_settings.fft_size);
+      input_settings.resize_message_size  := (others => (fft_settings.fft_size/c_output_samples_wide));
       input_settings.resize_input_mapping := (others => 1);
       input_settings.length_of_second     := (others => 200000);
       input_settings.delay_time           := (others => 199960);
       input_settings.stream_number        := (others => x"DEADBEEF");
       input_settings.epoch_sec            := (others => x"12345678");
       input_settings.sample_count         := (others => x"00000000");
+      report "Configuring Input Proc" severity note;
       set_input_proc_settings(input_settings,c_input_processor_cnt,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
       for input_proc_idx in 0 to c_input_processor_cnt-1 loop
         start_input_proc_channel(input_proc_idx,input_proc_idx,true,false,0,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
@@ -266,6 +289,7 @@ begin
       wait for 400 us;
       wait until aximm_clk'event and aximm_clk='1';
       for input_proc_idx in 0 to c_input_processor_cnt-1 loop
+        report "Starting Input processing Channel" severity note;
         start_input_proc_channel(input_proc_idx,input_proc_idx,false,true,0,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
       end loop;
     end if;
@@ -280,8 +304,8 @@ begin
     check_resize_processor(c_input_processor_cnt/2,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
     check_fft_status(c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR,net,axil_bus);
     check_nci_status(c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR,net,axil_bus);
-    check_input_processor('1','1',0,data_gen_complete_n(0),c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
-    check_input_processor('1','1',1,data_gen_complete_n(1),c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
+    check_input_processor(onesl,onesl,0,data_gen_complete_n(0),c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
+    check_input_processor(onesl,onesl,1,data_gen_complete_n(1),c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
     test_runner_cleanup(runner); -- Simulation ends here
     wait;
   end loop;

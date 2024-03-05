@@ -30,13 +30,13 @@ entity dbe_proto_top_1_0 is
       g_build_year                  : positive;
       g_build_month                 : positive;
       g_build_day                   : positive;
-      g_build_hour                  : positive;
-      g_build_minute                : positive;
-      g_build_second                : positive;
+      g_build_hour                  : natural;
+      g_build_minute                : natural;
+      g_build_second                : natural;
       g_build_flags                 : std_logic_vector(7 downto 0);
-      g_build_major_version         : positive;
-      g_build_minor_version         : positive;
-      g_build_patch_version         : positive;
+      g_build_major_version         : natural;
+      g_build_minor_version         : natural;
+      g_build_patch_version         : natural;
       g_build_git_hash              : std_logic_vector(31 downto 0);  
       g_build_rom_filename          : string;
       
@@ -113,6 +113,8 @@ signal nci_processor_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_l
 signal fpga_ver_aximm_c_to_w            : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal fpga_ver_aximm_w_to_c            : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 
+constant c_nci_accum_width              : integer := 52;
+signal speca_out                        : t_axi_s_c_to_w(tdata(31 downto 0),tstrb(3 downto 0),tkeep(3 downto 0),tid(0 downto 0),tuser(c_fftout_tuser_width-1 downto 0),tdest(0 downto 0));
 
 begin
 assert c_jesd_count=1 report "Only 2 JESD channels are supported in this version of dbe_proto_top!" severity failure;
@@ -198,7 +200,7 @@ nci_proc_inst : entity siriushdl.dsp_nci_spec_analyzer_1_0
   generic map(
     g_is_xilinx               => g_is_xilinx,
     g_wb_factor               => g_output_samples_wide,
-    g_accum_width             => 52,
+    g_accum_width             => c_nci_accum_width,
     g_max_cells               => g_fft_size,
     g_engine_buffer_depth     => 2*g_fft_size/g_output_samples_wide,
     g_use_tid                 => false,
@@ -209,7 +211,7 @@ nci_proc_inst : entity siriushdl.dsp_nci_spec_analyzer_1_0
     i_clk                     => i_dsp_clk,
     i_datain_axis             => fft_out_axis,
     o_datain_tready           => fft_out_axis_tr,
-    o_speca_out               => open, -- this output is intended to go to the non-existent data recording block
+    o_speca_out               => speca_out, -- this output is intended to go to the non-existent data recording block
     i_speca_tready.tready     => '1',
     i_aximm_clk               => i_aximm_clk,
     i_aximm_reset             => i_aximm_reset,

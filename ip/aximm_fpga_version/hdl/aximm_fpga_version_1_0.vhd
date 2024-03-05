@@ -27,13 +27,13 @@ entity aximm_fpga_version_1_0 is
     g_build_year            : positive;
     g_build_month           : positive;
     g_build_day             : positive;
-    g_build_hour            : positive;
-    g_build_minute          : positive;
-    g_build_second          : positive;
+    g_build_hour            : natural;
+    g_build_minute          : natural;
+    g_build_second          : natural;
     g_build_flags           : std_logic_vector(7 downto 0);
-    g_build_major_version   : positive;
-    g_build_minor_version   : positive;
-    g_build_patch_version   : positive;
+    g_build_major_version   : natural;
+    g_build_minor_version   : natural;
+    g_build_patch_version   : natural;
     g_git_hash              : std_logic_vector(31 downto 0);  
     g_rom_filename          : string
 

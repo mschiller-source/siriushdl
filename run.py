@@ -294,9 +294,16 @@ wb_fft_lib.add_source_file(join(script_dir,"external_ip/casper_dspdevel/casper_w
 
 # compile math_casper_wb_fft_axi
 # compile the dsp_nci_block
-shdl.add_source_files("./ip/math_casper_wb_fft_axi/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/math_casper_wb_fft_axi/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/math_casper_wb_fft_axi/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/math_casper_wb_fft_axi/testbench/*.vhd",allow_empty=True)
 sp.tb_math_casper_wb_fft_axi_setup_1_0(shdl)
+
+
+# compile the dsp_nci_block
+shdl.add_source_files("./ip/dbe_proto_top/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/dbe_proto_top/testbench/*.vhd",allow_empty=True)
+sp.tb_dbe_proto_top_setup_1_0(shdl)
+
 
 # Run vunit function
 shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
