@@ -107,6 +107,9 @@ package body pkg_testbench_def is
         read(line_var,temp_number);
         temp_data_slv := std_logic_vector(to_signed(temp_number,g_jesdsample_width))  & temp_data_slv(temp_data_slv'length-1 downto g_jesdsample_width);
         sample_idx    := sample_idx + 1;
+        if sample_idx=16777216 then
+          sample_idx  := 0; -- roll over at 2^24
+        end if;
       end loop;
       jesd_data             <= temp_data_slv;
       jesd_link_ready       <= '1';

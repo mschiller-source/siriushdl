@@ -99,10 +99,10 @@ constant c_ram_byte_enable    : std_logic_vector((g_accum_width+7)/8-1 downto 0)
 constant c_ram_data_zeros     : std_logic_vector(g_accum_width-1 downto 0)        := (others => '0');
 
 
-signal ram_rd_address         : unsigned(f_log2_ceil(g_max_cells)-1 downto 0);
-signal ram_wr_address         : unsigned(f_log2_ceil(g_max_cells)-1 downto 0);
+signal ram_rd_address         : unsigned(f_log2_ceil(g_max_cells)-1 downto 0) := (others => '0');
+signal ram_wr_address         : unsigned(f_log2_ceil(g_max_cells)-1 downto 0) := (others => '0');
 signal ram_write_enable       : std_logic;
-signal ram_wr_address_d1      : unsigned(f_log2_ceil(g_max_cells)-1 downto 0);
+signal ram_wr_address_d1      : unsigned(f_log2_ceil(g_max_cells)-1 downto 0) := (others => '0');
 signal ram_write_enable_d1    : std_logic;
 signal ram_read_data          : unsigned(g_accum_width-1 downto 0);
 signal cur_target_frame_cnt   : integer range 0 to 65535;

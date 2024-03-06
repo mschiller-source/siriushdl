@@ -107,7 +107,7 @@ package body pkg_aximm_fpga_version_def Is
     for idx in 0 to 255 loop
         -- this assumes the rom is programmed with a specific rom file
         romaddr := baseaddr+c_AXIMM_FPGA_VERSION_GITDESCRIBESTRING_ADDR+idx*4;
-        report "Checking address 0x" & to_hstring(to_unsigned(romaddr,3)) severity note;
+        report "Checking address 0x" & to_hstring(to_unsigned(romaddr,32)) severity note;
         check_var := std_logic_vector(uppercnt) & std_logic_vector(lowercnt) & std_logic_vector(uppercnt) & std_logic_vector(lowercnt);
         check_bus(net,axil_bus,romaddr,check_var,"ROM not as expected");
         uppercnt := uppercnt + 1;

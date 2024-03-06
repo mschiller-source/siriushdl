@@ -55,7 +55,9 @@ def make_dbeproto_preconfig(fftsize,nci_func,nci_frames_per_output,nci_offset_db
         d_indices = np.arange(0,fft_frames_to_generate*(fftsize))
         # Generate a near cw with 12-bits
         data = 64*np.exp(1.0j * 2*np.pi * d_indices*(-2e9/8e9))
-        noise = np.random.normal(0, 256, size=(data.shape[0]))
+        noise = data;
+        noise.real = np.random.normal(0, 32, size=(data.shape[0]))
+        noise.imag = np.random.normal(0, 32, size=(data.shape[0]))
         data = data + noise
         data = math_rs.roundsat(data,1,fft_in_data_bit_width,0,1,1,1)
         output_file = Path(output_path) / f"DataInput0.txt"
