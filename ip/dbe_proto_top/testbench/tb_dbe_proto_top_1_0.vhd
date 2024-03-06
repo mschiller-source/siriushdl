@@ -84,6 +84,8 @@ signal words_expected_sig       : integer := g_expected_output_data;
 signal data_gen_complete_n      : unsigned((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0);
 signal validated_pps            : std_logic_vector(c_input_processor_cnt-1 downto 0);
 
+constant c_build_rom_filename   : string := tb_path(runner_cfg) & "../../aximm_fpga_version/testbench/dpram_init.txt";
+
 begin
 
 words_expected_sig <= g_expected_output_data;
@@ -179,7 +181,7 @@ uut : entity work.dbe_proto_top_1_0
     g_build_minor_version     => 1,
     g_build_patch_version     => 2,
     g_build_git_hash          => x"DEADBEEF",
-    g_build_rom_filename      => tb_path(runner_cfg) & "../../aximm_fpga_version/testbench/dpram_init.txt",
+    g_build_rom_filename      => c_build_rom_filename,
     g_jesd_input_mux_cnt      => c_jesd_input_mux_cnt,
     g_input_processor_cnt     => c_input_processor_cnt,
     g_is_xilinx               => false,
