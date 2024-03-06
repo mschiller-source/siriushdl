@@ -275,7 +275,7 @@ begin
     if run("Basic_Streaming_Test") then
       report "Exeucting Basic Streaming" severity note;
       input_settings.mux_control          := (others => 0);
-      input_settings.resize_message_size  := (others => (fft_settings.fft_size/c_output_samples_wide));
+      input_settings.resize_message_size  := (others => (fft_settings.fft_size));
       input_settings.resize_input_mapping := (others => 1);
       input_settings.length_of_second     := (others => 200000);
       input_settings.delay_time           := (others => 199960);

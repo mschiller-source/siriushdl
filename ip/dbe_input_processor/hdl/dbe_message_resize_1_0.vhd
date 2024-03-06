@@ -82,7 +82,7 @@ signal meta_fifo_empty            : std_logic;
 --signal meta_fifo_almost_empty     : std_logic_vector(1 downto 0);
 signal axis_to_prebuf             : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal axis_to_prebuf_tready      : t_axi_s_w_to_c;
-type t_packet_sm is (idle,init_message_header,cont_message_headerA,cont_message_headerB,idle_messageA,idle_messageB,choose_mode,read_data_fast,read_data_slow);
+type t_packet_sm is (idle,init_message_header,cont_message_headerA,cont_message_headerB,idle_messageA,idle_messageB,choose_mode,read_data_fast,read_data_slow,delay_to_idleA,delay_to_idleB,delay_to_idleC);
 signal packet_sm                  : t_packet_sm;
 signal tlast_from_fifo            : std_logic_vector(1 downto 0);
 signal tlast_to_fifo              : std_logic;
@@ -477,7 +477,7 @@ begin
           packet_sm                           <= read_data_slow;
         else
           if sample_counter>=message_length then
-            packet_sm                         <= idle;
+            packet_sm                         <= delay_to_idleA;
             tlast_to_fifo                     <= '1';
           end if;  
           sample_counter                      <= sample_counter + g_samples_wide;
@@ -487,12 +487,19 @@ begin
         if data_fifo_empty="00" and axis_to_prebuf_tready.tready='1' then
           packet_sm                             <= idle_messageA;
           if sample_counter>=message_length then
-            packet_sm                           <= idle;
+            packet_sm                           <= delay_to_idleA;
             tlast_to_fifo                       <= '1';
           end if;  
           sample_counter                        <= sample_counter + g_samples_wide;
           data_fifo_rden                        <= '1';
-        end if;    
+        end if; 
+      when delay_to_idleA =>
+        packet_sm                               <= delay_to_idleB;
+      when delay_to_idleB =>
+        packet_sm                               <= delay_to_idleC;
+      when delay_to_idleC =>
+        packet_sm                               <= idle;
+          
     end case;
 
     if i_dsp_reset='1' then

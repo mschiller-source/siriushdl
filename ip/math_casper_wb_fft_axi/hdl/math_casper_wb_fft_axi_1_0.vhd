@@ -365,7 +365,7 @@ begin
     end if;
     if wb_fft_out_sync='0' and wb_fft_out_val='1' then
       -- it's valid data and not syncing
-      if fft_out_cnt=(g_fft_size-1) then
+      if fft_out_cnt=((g_fft_size/g_wb_factor)-1) then
         packet_end      <= '1';
         fft_out_cnt     <= to_unsigned(0, fft_out_cnt'length);
       else

@@ -212,7 +212,7 @@ uut : entity work.math_casper_wb_fft_axi_1_0
     file_open(output_file,output_path & "/" & "output_data_tuser.txt",WRITE_MODE);
     loop
       exit when endsim='1';
-      wait until falling_edge(clk) and out_data_axis.tvalid='1' and out_data_axis.tstart='1'; -- read data on falling clocks to avoid delta issues.
+      wait until falling_edge(clk) and out_data_axis.tvalid='1' and out_data_axis.tstart='1' and out_data_axis_tr.tready='1'; -- read data on falling clocks to avoid delta issues.
       for widx in 0 to (g_wb_factor-1) loop
         temp_number     := to_integer(signed(out_data_axis.tuser(31 downto 0)));
         write(line_var,temp_number);
@@ -225,6 +225,14 @@ uut : entity work.math_casper_wb_fft_axi_1_0
         writeline(output_file,line_var);
         --data_cntV        := data_cntV + 1;
       end loop;
+      for idx in 3 to (c_fftsize/g_wb_factor) loop
+        wait until falling_edge(clk) and out_data_axis.tvalid='1' and out_data_axis_tr.tready='1';
+        check(out_data_axis.tstart='0',"Tstart asserted unexpectedly");
+        check(out_data_axis.tlast='0',"Tlast asserted unexpectedly");
+      end loop;
+      wait until falling_edge(clk) and out_data_axis.tvalid='1' and out_data_axis_tr.tready='1';
+      check(out_data_axis.tstart='0',"Tstart asserted unexpectedly");
+      check(out_data_axis.tlast='1',"Tlast not asserted as expected");
       --data_cnt           <= data_cntV;
       --exit when data_cntV>=words_expected_sig;
     end loop;

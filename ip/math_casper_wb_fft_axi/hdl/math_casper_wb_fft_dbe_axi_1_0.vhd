@@ -361,12 +361,16 @@ fft_error_oclk_cc_gen : for idx in c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_M
 end generate;
 
 fft_ov_cc_gen : for idx in 0 to fft_overflow_in_clk'length-1 generate
+  signal overflow_temp  : std_logic;
+  signal cc_ready       : std_logic; 
+begin
+  overflow_temp <= fft_overflow_in_clk(idx) when cc_ready='1' else '0'; -- we might miss some overflows, but we won't error and should catch the first overflow.
   fft_ov_cc : entity work.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_in_clk,
       i_clkA_reset           => in_reset,
-      i_input_pulse_clkA     => fft_overflow_in_clk(idx),
-      o_ready_for_pulse_clkA => open,
+      i_input_pulse_clkA     => overflow_temp,
+      o_ready_for_pulse_clkA => cc_ready,
       o_pulse_ack_clkA       => open,
       i_clkB                 => i_aximm_clk,
       i_clkB_reset           => i_aximm_reset,

@@ -82,8 +82,8 @@ package body pkg_testbench_def is
       jesd_data             <= (others => '0');
       jesd_data_valid       <= '1';  
       wait until falling_edge(jesd_clock);
-      jesd_data_valid       <= '0';
-      cmd_data_valid        <= '0';
+      --jesd_data_valid       <= '0';
+      --cmd_data_valid        <= '0';
     end loop;
     fidx                    := 0;
     wait until rising_edge(jesd_clock) and pps='1'; -- synchronize to the provided 1pps   
@@ -109,7 +109,7 @@ package body pkg_testbench_def is
         sample_idx    := sample_idx + 1;
       end loop;
       jesd_data             <= temp_data_slv;
-      jesd_link_ready       <= '0';
+      jesd_link_ready       <= '1';
       jesd_data_valid       <= '1';
       wait until rising_edge(jesd_clock);
       jesd_data_valid       <= '0';
