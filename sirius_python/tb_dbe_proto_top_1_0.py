@@ -89,8 +89,10 @@ def make_dbeproto_postcheck(fftsize,nci_func,nci_frames_per_output,nci_offset_db
 def tb_dbe_proto_top_setup_1_0(ui):
   testbench=ui.test_bench("tb_dbe_proto_top_1_0")
   testbench.set_attribute(".noquestafree","true")  # these tests for have issues in free questa, so only run them in other tools
-  testbench.set_attribute(".licquestaonly","true")
+  #testbench.set_attribute(".licquestaonly","true")
   testbench.set_attribute(".nonvc","true") # this test breaks the memory limit on nvc
+  testbench.set_attribute(".noghdl","true")
+  testbench.set_attribute(".dbetop","true") # runs as it's own job in licensed questa
   # General settings for testcase
 
   fftsize=8192

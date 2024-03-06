@@ -79,6 +79,28 @@ licensed_questa:   # This job runs in the test stage.
     expire_in: 1 week
     reports:
       junit: $GIT_CLONE_PATH/licensed_questa.xml
+      
+licensed_questa_dbe_top:   # This job runs in the test stage.
+  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
+  image: $QUESTA_IMAGE
+  tags:
+    - questa
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=modelsim
+    - export VUNIT_MODELSIM_PATH=/tools/questa/2023.3/questasim/bin  
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run.py --with-attribute .dbetop  --xunit-xml ./licensed_questa_dbe_top.xml  --num-threads 1 # we only used licensed questa for a small subset of tests
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/licensed_questa_dbe_top.xml
+      - $GIT_CLONE_PATH/vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: $GIT_CLONE_PATH/licensed_questa_dbe_top.xml
 
 nvc_sim:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
