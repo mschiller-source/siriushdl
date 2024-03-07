@@ -16,7 +16,7 @@ ghdl_simulation:
   stage: GHDLSim    
   image: $GHDL_IMAGE
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - fpga_vol
   script:
@@ -39,7 +39,7 @@ questa_fe:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_STARTER_IMAGE
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - fpga_vol
   script:
@@ -67,7 +67,7 @@ licensed_questa:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_IMAGE
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 2h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - questa
   script:
@@ -91,7 +91,7 @@ licensed_questa_dbe_top:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_IMAGE
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1d
+    RUNNER_SCRIPT_TIMEOUT: 2d
   tags:
     - questa
   script:
@@ -116,6 +116,8 @@ nvc_sim:   # This job runs in the test stage.
   image: $NVC_IMAGE
   tags:
     - fpga_vol
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 4h
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
