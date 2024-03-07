@@ -15,6 +15,8 @@ stages:          # List of stages for jobs, and their order of execution
 ghdl_simulation:   
   stage: GHDLSim    
   image: $GHDL_IMAGE
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
   tags:
     - fpga_vol
   script:
@@ -36,6 +38,8 @@ questa_fe:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
   image: $QUESTA_STARTER_IMAGE
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
   tags:
     - fpga_vol
   script:
@@ -62,6 +66,8 @@ licensed_questa:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
   image: $QUESTA_IMAGE
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 2h
   tags:
     - questa
   script:
@@ -84,6 +90,8 @@ licensed_questa_dbe_top:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []
   image: $QUESTA_IMAGE
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1d
   tags:
     - questa
   script:
