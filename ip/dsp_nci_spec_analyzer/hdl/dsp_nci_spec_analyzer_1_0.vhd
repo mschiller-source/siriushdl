@@ -327,9 +327,9 @@ axis_out_buffer : entity siriushdl.axis_buffer_1_0
 o_speca_out <= speca_out;
 sw_out_buffer : entity siriushdl.axis_buffer_1_0  -- this buffer is only to convert back to real axi..  The AXI SW buffer is expected to be the primary buffer
   generic map(
-    g_data_buffsize           => 32,
+    g_data_buffsize           => 128,
     g_meta_buffsize           => 16,
-    g_data_almost_full_thresh => 10,
+    g_data_almost_full_thresh => 96,
     g_meta_almost_full_thresh => 8,
     g_axi_mode_input          => false,
     g_tstart_exists           => true,
