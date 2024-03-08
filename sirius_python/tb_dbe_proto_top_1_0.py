@@ -109,7 +109,7 @@ def tb_dbe_proto_top_setup_1_0(ui):
 
   fft_in_data_bit_width=12
   fft_out_data_bit_width=18
-  fft_frames_to_generate=32*nci_frames_per_output;
+  fft_frames_to_generate=8*nci_frames_per_output;
 
   fft_scale_sched = 0
   for stage in range(0,13):

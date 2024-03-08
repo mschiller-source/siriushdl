@@ -24,107 +24,112 @@
 |dbe_input_processor.DBEInputResetGen.ResetStatus
 |dbe_input_processor_DBEInputResetGen_ResetStatus
 
-|0x0008-0x0043
+|0x0008
+|REG
+|dbe_input_processor.JESDStatus
+|dbe_input_processor_JESDStatus
+
+|0x000c-0x0047
 |BLOCK
 |dbe_input_processor.iq_message_resizer
 |dbe_input_processor_iq_message_resizer
 
-|0x0008-0x0013
+|0x000c-0x0017
 |BLOCK
 |dbe_input_processor.iq_message_resizer.0
 |dbe_input_processor_iq_message_resizer_0
 
-|0x0008
+|0x000c
 |REG
 |dbe_input_processor.iq_message_resizer.0.MessageSize
 |dbe_input_processor_iq_message_resizer_0_MessageSize
 
-|0x000c
+|0x0010
 |REG
 |dbe_input_processor.iq_message_resizer.0.InputMapping
 |dbe_input_processor_iq_message_resizer_0_InputMapping
 
-|0x0010
+|0x0014
 |REG
 |dbe_input_processor.iq_message_resizer.0.ResizeErrors
 |dbe_input_processor_iq_message_resizer_0_ResizeErrors
 
-|0x0014-0x001f
+|0x0018-0x0023
 |BLOCK
 |dbe_input_processor.iq_message_resizer.1
 |dbe_input_processor_iq_message_resizer_1
 
-|0x0014
+|0x0018
 |REG
 |dbe_input_processor.iq_message_resizer.1.MessageSize
 |dbe_input_processor_iq_message_resizer_1_MessageSize
 
-|0x0018
+|0x001c
 |REG
 |dbe_input_processor.iq_message_resizer.1.InputMapping
 |dbe_input_processor_iq_message_resizer_1_InputMapping
 
-|0x001c
+|0x0020
 |REG
 |dbe_input_processor.iq_message_resizer.1.ResizeErrors
 |dbe_input_processor_iq_message_resizer_1_ResizeErrors
 
-|0x0020-0x002b
+|0x0024-0x002f
 |BLOCK
 |dbe_input_processor.iq_message_resizer.2
 |dbe_input_processor_iq_message_resizer_2
 
-|0x0020
+|0x0024
 |REG
 |dbe_input_processor.iq_message_resizer.2.MessageSize
 |dbe_input_processor_iq_message_resizer_2_MessageSize
 
-|0x0024
+|0x0028
 |REG
 |dbe_input_processor.iq_message_resizer.2.InputMapping
 |dbe_input_processor_iq_message_resizer_2_InputMapping
 
-|0x0028
+|0x002c
 |REG
 |dbe_input_processor.iq_message_resizer.2.ResizeErrors
 |dbe_input_processor_iq_message_resizer_2_ResizeErrors
 
-|0x002c-0x0037
+|0x0030-0x003b
 |BLOCK
 |dbe_input_processor.iq_message_resizer.3
 |dbe_input_processor_iq_message_resizer_3
 
-|0x002c
+|0x0030
 |REG
 |dbe_input_processor.iq_message_resizer.3.MessageSize
 |dbe_input_processor_iq_message_resizer_3_MessageSize
 
-|0x0030
+|0x0034
 |REG
 |dbe_input_processor.iq_message_resizer.3.InputMapping
 |dbe_input_processor_iq_message_resizer_3_InputMapping
 
-|0x0034
+|0x0038
 |REG
 |dbe_input_processor.iq_message_resizer.3.ResizeErrors
 |dbe_input_processor_iq_message_resizer_3_ResizeErrors
 
-|0x0038-0x0043
+|0x003c-0x0047
 |BLOCK
 |dbe_input_processor.iq_message_resizer.4
 |dbe_input_processor_iq_message_resizer_4
 
-|0x0038
+|0x003c
 |REG
 |dbe_input_processor.iq_message_resizer.4.MessageSize
 |dbe_input_processor_iq_message_resizer_4_MessageSize
 
-|0x003c
+|0x0040
 |REG
 |dbe_input_processor.iq_message_resizer.4.InputMapping
 |dbe_input_processor_iq_message_resizer_4_InputMapping
 
-|0x0040
+|0x0044
 |REG
 |dbe_input_processor.iq_message_resizer.4.ResizeErrors
 |dbe_input_processor_iq_message_resizer_4_ResizeErrors
@@ -1175,10 +1180,66 @@ Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates res
 R15::
 Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
 
+=== dbe_input_processor.JESDStatus
+[horizontal]
+HDL name:: dbe_input_processor_JESDStatus
+address:: 0x8
+block offset:: 0x8
+access mode:: ro
+
+Status Registers from JESDCore
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| JESDStatus[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| JESDStatus[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| JESDStatus[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| JESDStatus[7:0]
+|===
 === dbe_input_processor.iq_message_resizer.0.MessageSize
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_0_MessageSize
-address:: 0x8
+address:: 0xc
 block offset:: 0x0
 access mode:: rw
 
@@ -1234,7 +1295,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === dbe_input_processor.iq_message_resizer.0.InputMapping
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_0_InputMapping
-address:: 0xc
+address:: 0x10
 block offset:: 0x4
 access mode:: rw
 
@@ -1290,7 +1351,7 @@ access mode:: rw
 === dbe_input_processor.iq_message_resizer.0.ResizeErrors
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_0_ResizeErrors
-address:: 0x10
+address:: 0x14
 block offset:: 0x8
 access mode:: rw
 
@@ -1406,7 +1467,7 @@ Indicates the AXIS meta FIFO has underflown
 === dbe_input_processor.iq_message_resizer.1.MessageSize
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_1_MessageSize
-address:: 0x14
+address:: 0x18
 block offset:: 0x0
 access mode:: rw
 
@@ -1462,7 +1523,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === dbe_input_processor.iq_message_resizer.1.InputMapping
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_1_InputMapping
-address:: 0x18
+address:: 0x1c
 block offset:: 0x4
 access mode:: rw
 
@@ -1518,7 +1579,7 @@ access mode:: rw
 === dbe_input_processor.iq_message_resizer.1.ResizeErrors
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_1_ResizeErrors
-address:: 0x1c
+address:: 0x20
 block offset:: 0x8
 access mode:: rw
 
@@ -1634,7 +1695,7 @@ Indicates the AXIS meta FIFO has underflown
 === dbe_input_processor.iq_message_resizer.2.MessageSize
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_2_MessageSize
-address:: 0x20
+address:: 0x24
 block offset:: 0x0
 access mode:: rw
 
@@ -1690,7 +1751,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === dbe_input_processor.iq_message_resizer.2.InputMapping
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_2_InputMapping
-address:: 0x24
+address:: 0x28
 block offset:: 0x4
 access mode:: rw
 
@@ -1746,7 +1807,7 @@ access mode:: rw
 === dbe_input_processor.iq_message_resizer.2.ResizeErrors
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_2_ResizeErrors
-address:: 0x28
+address:: 0x2c
 block offset:: 0x8
 access mode:: rw
 
@@ -1862,7 +1923,7 @@ Indicates the AXIS meta FIFO has underflown
 === dbe_input_processor.iq_message_resizer.3.MessageSize
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_3_MessageSize
-address:: 0x2c
+address:: 0x30
 block offset:: 0x0
 access mode:: rw
 
@@ -1918,7 +1979,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === dbe_input_processor.iq_message_resizer.3.InputMapping
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_3_InputMapping
-address:: 0x30
+address:: 0x34
 block offset:: 0x4
 access mode:: rw
 
@@ -1974,7 +2035,7 @@ access mode:: rw
 === dbe_input_processor.iq_message_resizer.3.ResizeErrors
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_3_ResizeErrors
-address:: 0x34
+address:: 0x38
 block offset:: 0x8
 access mode:: rw
 
@@ -2090,7 +2151,7 @@ Indicates the AXIS meta FIFO has underflown
 === dbe_input_processor.iq_message_resizer.4.MessageSize
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_4_MessageSize
-address:: 0x38
+address:: 0x3c
 block offset:: 0x0
 access mode:: rw
 
@@ -2146,7 +2207,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === dbe_input_processor.iq_message_resizer.4.InputMapping
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_4_InputMapping
-address:: 0x3c
+address:: 0x40
 block offset:: 0x4
 access mode:: rw
 
@@ -2202,7 +2263,7 @@ access mode:: rw
 === dbe_input_processor.iq_message_resizer.4.ResizeErrors
 [horizontal]
 HDL name:: dbe_input_processor_iq_message_resizer_4_ResizeErrors
-address:: 0x40
+address:: 0x44
 block offset:: 0x8
 access mode:: rw
 
@@ -11798,10 +11859,7 @@ Contains the Build Date of the current build
 | 25
 | 24
 
-| -
-| -
-| -
-| -
+4+s| Flag_Spare[3:0]
 s| Main_Branch
 s| Dev_Branch
 s| Release_Build
@@ -11862,6 +11920,8 @@ Dev_Branch::
 1 = Indicates was built by Gitlab from Dev Branch (not a release branch, not Main)
 Main_Branch::
 1 = Indicates was built by Gitlab from the Main Branch
+Flag_Spare::
+Spare Flags for future Use
 
 === fpga_ver.semantic_version
 [horizontal]

@@ -59,7 +59,9 @@ entity dbe_proto_top_1_0 is
       -- That should be possible if the JESD core is operating in the mode that has those the same frequency
 			
       o_validated_pps               : out std_logic_vector(g_input_processor_cnt-1 downto 0);
-
+      i_jesd_status                 : in std_logic_vector(31 downto 0);
+      o_jesd_reset                  : out std_logic;
+      o_jesd_pllreset               : out std_logic;
 			i_j204c_rx_avst_data          : in  slv_array((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0)((g_input_samples_wide*g_sample_width)-1 downto 0);                     
       -- ADC12SJ5200RF JMODE 30 uses a 240/256 format with "tail bits"
       -- Therefore this is a full 64/66 frame across eight lanes.
@@ -135,6 +137,9 @@ dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
     i_pps_no_clock            => i_pps_no_clock,
     i_j204_rx_clk             => i_j204_rx_clk,
     --i_j204_rx_rst             => i_j204_rx_rst,
+    i_jesd_status             => i_jesd_status,
+    o_jesd_reset              => o_jesd_reset,
+    o_jesd_pllreset           => o_jesd_pllreset,
     i_j204c_rx_avst_data      => i_j204c_rx_avst_data,
     i_j204c_rx_avst_valid     => i_j204c_rx_avst_valid,
     o_j204c_rx_avst_ready     => o_j204c_rx_avst_ready,

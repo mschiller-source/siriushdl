@@ -49,7 +49,9 @@ entity dbe_input_processor_1_0 is
       -- That should be possible if the JESD core is operating in the mode that has those the same frequency
 			
 
-
+      i_jesd_status                 : in std_logic_vector(31 downto 0);
+      o_jesd_reset                  : out std_logic;
+      o_jesd_pllreset               : out std_logic;
 			i_j204c_rx_avst_data          : in  slv_array((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0)((g_input_samples_wide*g_sample_width)-1 downto 0);                     
       -- ADC12SJ5200RF JMODE 30 uses a 240/256 format with "tail bits"
       -- Therefore this is a full 64/66 frame across eight lanes.
@@ -109,6 +111,9 @@ signal j204_rx_rst                  : std_logic;
 signal dsp_reset                    : std_logic;
 signal reset_aximm_c_to_w           : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal reset_aximm_w_to_c           : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
+signal jesd_status_aximm            : std_logic_vector(31 downto 0);
+signal jesd_status_cc_ready         : std_logic;
+
 begin
   assert (g_input_processor_cnt mod 2)=0 report "jesd inputs must be even!" severity failure;
   o_j204c_rx_avst_ready <= (others => '1'); -- no ready support!
@@ -221,7 +226,7 @@ end generate dbe_message_resize_gen;
 
 reset_gen : entity siriushdl.aximm_reset_1_0
   generic map(
-    g_num_reset_outputs => 2
+    g_num_reset_outputs => 4
   )
   port map(
     i_aximm_clk    => i_aximm_clk,
@@ -230,10 +235,30 @@ reset_gen : entity siriushdl.aximm_reset_1_0
     o_aximm_w_to_c => reset_aximm_w_to_c,
     i_reset_clk(0) => i_j204_rx_clk,
     i_reset_clk(1) => i_dsp_clk,
+    i_reset_clk(2) => i_aximm_clk,
+    i_reset_clk(3) => i_aximm_clk,
     o_reset(0)     => j204_rx_rst,
-    o_reset(1)     => dsp_reset
+    o_reset(1)     => dsp_reset,
+    o_reset(2)     => o_jesd_pllreset,
+    o_reset(3)     => o_jesd_reset
   );
 
+jesd_status_cc : entity work.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => i_jesd_status'length
+  )
+  port map(
+    i_clkA                    => i_j204_rx_clk,
+    i_reset_clkA              => j204_rx_rst,
+    i_data_clkA               => std_logic_vector(i_jesd_status),
+    i_data_valid_clkA         => jesd_status_cc_ready,
+    o_data_ready_clkA         => jesd_status_cc_ready,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
+    o_data                    => jesd_status_aximm,
+    o_data_valid              => open
+  );
 
 jesd_axi_mm_inst : entity work.dbe_input_processor_cheby_1_0
   port map(
@@ -277,7 +302,7 @@ jesd_axi_mm_inst : entity work.dbe_input_processor_cheby_1_0
     DBEInputResetGen_rready_o                                     => reset_aximm_c_to_w.rready,
     DBEInputResetGen_rdata_i                                      => reset_aximm_w_to_c.rdata,
     DBEInputResetGen_rresp_i                                      => reset_aximm_w_to_c.rresp,
-
+    JESDStatus_i                                                  => jesd_status_aximm,
     iq_message_resizer_0_MessageSize_o                            => message_length(0),
     iq_message_resizer_0_MessageSize_wr_o                         => new_message_length(0),
     iq_message_resizer_0_InputMapping_o                           => input_mapping(0),

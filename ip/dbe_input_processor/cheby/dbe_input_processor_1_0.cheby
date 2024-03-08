@@ -6,8 +6,16 @@ memory-map:
   children:
   - submap:
       name: DBEInputResetGen
-      description: Bit0 is Jesd204 Reset, Bit1 is DSP Clock Domain
+      description: Bit0 is Jesd204 Reset, Bit1 is DSP Clock Domain, Bit2 is JESDPLL Reset, Bit3 is JESD Reset
       filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby
+  - reg:
+      name: JESDStatus
+      description: Status Registers from JESDCore
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
+      type: unsigned
   - repeat:
       name: iq_message_resizer
       count: 5

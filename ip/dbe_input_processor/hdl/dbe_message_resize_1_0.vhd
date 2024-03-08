@@ -174,6 +174,7 @@ assert c_jesd_in_dlen>=192 report "Data width too small for the dbe_message_resi
 
 packet_header_strip_proc : process (i_dsp_clk)
 variable captured_header        : slv_array(1 downto 0)(191 downto 0);
+variable test_slv               : std_logic_vector(c_jesd_in_dlen-1 downto 0);
 variable header_cnt             : unsigned_array(1 downto 0)(f_log2_ceil(g_inputheader_length) downto 0);
 variable captured_header_valid  : std_logic_vector(1 downto 0);
 begin
@@ -255,7 +256,8 @@ begin
             if captured_header_valid(inputidx)='1' then
               error_dspclk(0)                          <= '1';
             end if;
-            captured_header(inputidx)             := i_inputmessage_axis(inputidx).tdata(191 downto 0);
+            test_slv                              := i_inputmessage_axis(inputidx).tdata;
+            captured_header(inputidx)             := test_slv(191 downto 0);
             header_cnt(inputidx)                  := to_unsigned(1,header_cnt(inputidx)'length);
             captured_header_valid(inputidx)       := '1';
             data_fifo_wren(inputidx)              <= '0';

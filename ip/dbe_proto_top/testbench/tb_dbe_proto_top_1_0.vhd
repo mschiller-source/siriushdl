@@ -194,7 +194,7 @@ uut : entity work.dbe_proto_top_1_0
     i_pps_no_clock            => pps,
     i_j204_rx_clk             => jclk,
     o_validated_pps           => validated_pps,
-
+    i_jesd_status             => (others => '0'),
     --i_j204_rx_rst             => i_j204_rx_rst,
     i_j204c_rx_avst_data      => jdata,
     i_j204c_rx_avst_valid     => jdata_valid,

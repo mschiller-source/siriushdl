@@ -19,107 +19,112 @@
 |DBEInputResetGen.ResetStatus
 |DBEInputResetGen_ResetStatus
 
-|0x008-0x043
+|0x008
+|REG
+|JESDStatus
+|JESDStatus
+
+|0x00c-0x047
 |BLOCK
 |iq_message_resizer
 |iq_message_resizer
 
-|0x008-0x013
+|0x00c-0x017
 |BLOCK
 |iq_message_resizer.0
 |iq_message_resizer_0
 
-|0x008
+|0x00c
 |REG
 |iq_message_resizer.0.MessageSize
 |iq_message_resizer_0_MessageSize
 
-|0x00c
+|0x010
 |REG
 |iq_message_resizer.0.InputMapping
 |iq_message_resizer_0_InputMapping
 
-|0x010
+|0x014
 |REG
 |iq_message_resizer.0.ResizeErrors
 |iq_message_resizer_0_ResizeErrors
 
-|0x014-0x01f
+|0x018-0x023
 |BLOCK
 |iq_message_resizer.1
 |iq_message_resizer_1
 
-|0x014
+|0x018
 |REG
 |iq_message_resizer.1.MessageSize
 |iq_message_resizer_1_MessageSize
 
-|0x018
+|0x01c
 |REG
 |iq_message_resizer.1.InputMapping
 |iq_message_resizer_1_InputMapping
 
-|0x01c
+|0x020
 |REG
 |iq_message_resizer.1.ResizeErrors
 |iq_message_resizer_1_ResizeErrors
 
-|0x020-0x02b
+|0x024-0x02f
 |BLOCK
 |iq_message_resizer.2
 |iq_message_resizer_2
 
-|0x020
+|0x024
 |REG
 |iq_message_resizer.2.MessageSize
 |iq_message_resizer_2_MessageSize
 
-|0x024
+|0x028
 |REG
 |iq_message_resizer.2.InputMapping
 |iq_message_resizer_2_InputMapping
 
-|0x028
+|0x02c
 |REG
 |iq_message_resizer.2.ResizeErrors
 |iq_message_resizer_2_ResizeErrors
 
-|0x02c-0x037
+|0x030-0x03b
 |BLOCK
 |iq_message_resizer.3
 |iq_message_resizer_3
 
-|0x02c
+|0x030
 |REG
 |iq_message_resizer.3.MessageSize
 |iq_message_resizer_3_MessageSize
 
-|0x030
+|0x034
 |REG
 |iq_message_resizer.3.InputMapping
 |iq_message_resizer_3_InputMapping
 
-|0x034
+|0x038
 |REG
 |iq_message_resizer.3.ResizeErrors
 |iq_message_resizer_3_ResizeErrors
 
-|0x038-0x043
+|0x03c-0x047
 |BLOCK
 |iq_message_resizer.4
 |iq_message_resizer_4
 
-|0x038
+|0x03c
 |REG
 |iq_message_resizer.4.MessageSize
 |iq_message_resizer_4_MessageSize
 
-|0x03c
+|0x040
 |REG
 |iq_message_resizer.4.InputMapping
 |iq_message_resizer_4_InputMapping
 
-|0x040
+|0x044
 |REG
 |iq_message_resizer.4.ResizeErrors
 |iq_message_resizer_4_ResizeErrors
@@ -995,10 +1000,66 @@ Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates res
 R15::
 Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
 
+=== JESDStatus
+[horizontal]
+HDL name:: JESDStatus
+address:: 0x8
+block offset:: 0x8
+access mode:: ro
+
+Status Registers from JESDCore
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| JESDStatus[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| JESDStatus[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| JESDStatus[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| JESDStatus[7:0]
+|===
 === iq_message_resizer.0.MessageSize
 [horizontal]
 HDL name:: iq_message_resizer_0_MessageSize
-address:: 0x8
+address:: 0xc
 block offset:: 0x0
 access mode:: rw
 
@@ -1054,7 +1115,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === iq_message_resizer.0.InputMapping
 [horizontal]
 HDL name:: iq_message_resizer_0_InputMapping
-address:: 0xc
+address:: 0x10
 block offset:: 0x4
 access mode:: rw
 
@@ -1110,7 +1171,7 @@ access mode:: rw
 === iq_message_resizer.0.ResizeErrors
 [horizontal]
 HDL name:: iq_message_resizer_0_ResizeErrors
-address:: 0x10
+address:: 0x14
 block offset:: 0x8
 access mode:: rw
 
@@ -1226,7 +1287,7 @@ Indicates the AXIS meta FIFO has underflown
 === iq_message_resizer.1.MessageSize
 [horizontal]
 HDL name:: iq_message_resizer_1_MessageSize
-address:: 0x14
+address:: 0x18
 block offset:: 0x0
 access mode:: rw
 
@@ -1282,7 +1343,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === iq_message_resizer.1.InputMapping
 [horizontal]
 HDL name:: iq_message_resizer_1_InputMapping
-address:: 0x18
+address:: 0x1c
 block offset:: 0x4
 access mode:: rw
 
@@ -1338,7 +1399,7 @@ access mode:: rw
 === iq_message_resizer.1.ResizeErrors
 [horizontal]
 HDL name:: iq_message_resizer_1_ResizeErrors
-address:: 0x1c
+address:: 0x20
 block offset:: 0x8
 access mode:: rw
 
@@ -1454,7 +1515,7 @@ Indicates the AXIS meta FIFO has underflown
 === iq_message_resizer.2.MessageSize
 [horizontal]
 HDL name:: iq_message_resizer_2_MessageSize
-address:: 0x20
+address:: 0x24
 block offset:: 0x0
 access mode:: rw
 
@@ -1510,7 +1571,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === iq_message_resizer.2.InputMapping
 [horizontal]
 HDL name:: iq_message_resizer_2_InputMapping
-address:: 0x24
+address:: 0x28
 block offset:: 0x4
 access mode:: rw
 
@@ -1566,7 +1627,7 @@ access mode:: rw
 === iq_message_resizer.2.ResizeErrors
 [horizontal]
 HDL name:: iq_message_resizer_2_ResizeErrors
-address:: 0x28
+address:: 0x2c
 block offset:: 0x8
 access mode:: rw
 
@@ -1682,7 +1743,7 @@ Indicates the AXIS meta FIFO has underflown
 === iq_message_resizer.3.MessageSize
 [horizontal]
 HDL name:: iq_message_resizer_3_MessageSize
-address:: 0x2c
+address:: 0x30
 block offset:: 0x0
 access mode:: rw
 
@@ -1738,7 +1799,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === iq_message_resizer.3.InputMapping
 [horizontal]
 HDL name:: iq_message_resizer_3_InputMapping
-address:: 0x30
+address:: 0x34
 block offset:: 0x4
 access mode:: rw
 
@@ -1794,7 +1855,7 @@ access mode:: rw
 === iq_message_resizer.3.ResizeErrors
 [horizontal]
 HDL name:: iq_message_resizer_3_ResizeErrors
-address:: 0x34
+address:: 0x38
 block offset:: 0x8
 access mode:: rw
 
@@ -1910,7 +1971,7 @@ Indicates the AXIS meta FIFO has underflown
 === iq_message_resizer.4.MessageSize
 [horizontal]
 HDL name:: iq_message_resizer_4_MessageSize
-address:: 0x38
+address:: 0x3c
 block offset:: 0x0
 access mode:: rw
 
@@ -1966,7 +2027,7 @@ Defines the number of samples in an output message, should be a multiple of 16
 === iq_message_resizer.4.InputMapping
 [horizontal]
 HDL name:: iq_message_resizer_4_InputMapping
-address:: 0x3c
+address:: 0x40
 block offset:: 0x4
 access mode:: rw
 
@@ -2022,7 +2083,7 @@ access mode:: rw
 === iq_message_resizer.4.ResizeErrors
 [horizontal]
 HDL name:: iq_message_resizer_4_ResizeErrors
-address:: 0x40
+address:: 0x44
 block offset:: 0x8
 access mode:: rw
 
