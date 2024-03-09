@@ -106,6 +106,8 @@ licensed_questa_dbe_top:   # This job runs in the test stage.
     paths:
       - $GIT_CLONE_PATH/licensed_questa_dbe_top.xml
       - $GIT_CLONE_PATH/vunit_out/**/output.txt
+      - $GIT_CLONE_PATH/vunit_out/**/output_with_color.txt
+      - $GIT_CLONE_PATH/vunit_out/**/nci_aximm_output_data.txt
     expire_in: 1 week
     reports:
       junit: $GIT_CLONE_PATH/licensed_questa_dbe_top.xml

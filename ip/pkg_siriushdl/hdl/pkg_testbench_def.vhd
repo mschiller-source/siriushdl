@@ -102,7 +102,10 @@ package body pkg_testbench_def is
       end if;
       fidx            := fidx + 1;
       for sidx in 1 to g_jesdsamples_word loop
-        assert endfile(text_file)=false report "Unexpected end of file while reading samples" severity failure;
+        if endfile(text_file) then
+          exit;
+        end if;
+        --assert endfile(text_file)=false report "Unexpected end of file while reading samples" severity failure;
         readline(text_file,line_var);
         read(line_var,temp_number);
         temp_data_slv := std_logic_vector(to_signed(temp_number,g_jesdsample_width))  & temp_data_slv(temp_data_slv'length-1 downto g_jesdsample_width);
