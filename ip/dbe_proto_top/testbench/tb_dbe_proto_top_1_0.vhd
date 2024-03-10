@@ -301,7 +301,6 @@ begin
       wait for 1 us;
     end loop;
     check(data_cnt_aximm>=words_expected_sig,"Not enough output data from AXIMM found");
-    end_sim <= '1';
 
     -- do a final error bit check
     report "Checking Resize Processor" severity note;
@@ -315,6 +314,8 @@ begin
     report "Checking Input Processor 1" severity note;
     check_input_processor(onesl,onesl,1,data_gen_complete_n(1),c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
     report "Ending Simulation" severity note;
+    end_sim <= '1';
+
     test_runner_cleanup(runner); -- Simulation ends here
     wait;
   end loop;
