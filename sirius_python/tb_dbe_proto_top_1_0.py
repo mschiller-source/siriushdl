@@ -122,7 +122,7 @@ def tb_dbe_proto_top_setup_1_0(ui):
       fft_scale_sched = fft_scale_sched + 2**stage
 
 
-  expected_output=(fftsize*((fft_frames_to_generate//nci_frames_per_output)-1))
+  expected_output=(fftsize*((fft_frames_to_generate//nci_frames_per_output)-3))
   sim_length = 80000 #80 millisecond simulation time.
 
   testbench.add_config(

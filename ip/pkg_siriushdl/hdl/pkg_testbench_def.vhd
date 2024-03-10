@@ -66,9 +66,11 @@ package body pkg_testbench_def is
   variable temp_data_slv    : std_logic_vector((g_jesdsamples_word*g_jesdsample_width)-1 downto 0); 
   variable fidx             : integer;
   variable sample_idx       : integer;
+  variable rolloveridx      : integer;
   begin
     fidx                    := 0;
     sample_idx              := 0;
+    rolloveridx             := 0;
     jesd_link_ready         <= '0';
     while pps='0' loop
       assert (cmd_data_ready='1' and jesd_data_ready='1') report "We don't support ready processing on JESD here!" severity failure;
@@ -112,6 +114,7 @@ package body pkg_testbench_def is
         sample_idx    := sample_idx + 1;
         if sample_idx=16777216 then
           sample_idx  := 0; -- roll over at 2^24
+          rolloveridx := rolloveridx + 1;
         end if;
       end loop;
       jesd_data             <= temp_data_slv;
@@ -121,7 +124,7 @@ package body pkg_testbench_def is
       jesd_data_valid       <= '0';
       cmd_data_valid        <= '0';
     end loop;
-    report "GenJESDData: Finished on Sample # " & integer'image(sample_idx) severity note;
+    report "GenJESDData: Finished on Sample # " & integer'image(sample_idx + rolloveridx*16777216) severity note;
     --- there is no wait here, so the procedure will return when data generation completes and the higher level should implement any needed multi-process flow control
     --- data generation will also stop at that point.
    end procedure GenJESDData;

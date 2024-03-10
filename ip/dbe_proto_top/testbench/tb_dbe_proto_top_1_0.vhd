@@ -296,6 +296,7 @@ begin
       end loop;
     end if;
     for idx in 1 to g_max_simulation_length_us loop
+      report "DataCnt_aximm = " & integer'image(data_cnt_aximm) & " expected >= " & integer'image(words_expected_sig) severity note;
       exit when data_cnt_aximm>=words_expected_sig;
       wait for 1 us;
     end loop;
