@@ -304,11 +304,17 @@ begin
     end_sim <= '1';
 
     -- do a final error bit check
+    report "Checking Resize Processor" severity note;
     check_resize_processor(c_input_processor_cnt/2,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
+    report "Checking FFT Processor" severity note;
     check_fft_status(c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR,net,axil_bus);
+    report "Checking NCI Processor" severity note;
     check_nci_status(c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR,net,axil_bus);
+    report "Checking Input Processor 0" severity note;
     check_input_processor(onesl,onesl,0,data_gen_complete_n(0),c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
+    report "Checking Input Processor 1" severity note;
     check_input_processor(onesl,onesl,1,data_gen_complete_n(1),c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
+    report "Ending Simulation" severity note;
     test_runner_cleanup(runner); -- Simulation ends here
     wait;
   end loop;
@@ -332,26 +338,42 @@ ip_axi_read_generate : for input_proc_idx in 0 to c_input_processor_cnt-1 genera
 
   begin
       wait until falling_edge(jclk) and validated_pps(input_proc_idx)='1';
-      check_input_processor(first_pps_rxed(input_proc_idx),second_pps_rxed(input_proc_idx),input_proc_idx,data_gen_complete_n(input_proc_idx),c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
+      if end_sim='0' then
+        check_input_processor(first_pps_rxed(input_proc_idx),second_pps_rxed(input_proc_idx),input_proc_idx,data_gen_complete_n(input_proc_idx),c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
+      else
+        wait;
+      end if;
   end process read_axi_status;
 end generate ip_axi_read_generate;
 
 read_resize_axi_status : process
 begin
   wait until falling_edge(jclk) and validated_pps(0)='1';
-  check_resize_processor(c_input_processor_cnt/2,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
+  if end_sim='0' then
+    check_resize_processor(c_input_processor_cnt/2,c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR,net,axil_bus);
+  else
+    wait;
+  end if;
 end process;
 
 read_fft_axi_status : process
 begin
   wait until falling_edge(jclk) and validated_pps(0)='1';
-  check_fft_status(c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR,net,axil_bus);
+  if end_sim='0' then
+    check_fft_status(c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR,net,axil_bus);
+  else
+    wait;
+  end if;
 end process;
 
 read_nci_axi_status : process
 begin
   wait until falling_edge(jclk) and validated_pps(0)='1';
-  check_nci_status(c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR,net,axil_bus);
+  if end_sim='0' then
+    check_nci_status(c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR,net,axil_bus);
+  else
+    wait;
+  end if;
 end process;
 
 end architecture tb_dbe_proto_top_1_0_arch;
