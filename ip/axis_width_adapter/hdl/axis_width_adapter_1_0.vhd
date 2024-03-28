@@ -388,7 +388,137 @@ elsif (g_output_width_tdata=16) and (g_input_width_tdata=36) generate
 
 
   end block in36out16_notkeep;
+elsif (g_output_width_tdata=192) and (g_input_width_tdata=480) and g_input_uses_tkeep=false generate
+  in480out192_notkeep : block
+  signal start_flag           : std_logic;
+  signal cache_data           : std_logic_vector(g_input_width_tdata-1 downto 0);
+  signal tready_int           : std_logic;
+  signal schedule_tlast       : std_logic;
+  signal packer_mux_stateS    : integer range 0 to 4; -- @suppress "signal packer_mux_stateS is never read"
+  begin
+    tready <= buffer_axis_to_logic.tready and tready_int;
+    o_width_adapt_error <= '0';
+    width_adpt_proc : process (i_clk)
+    variable packer_mux_state     : integer range 0 to 4;
+    begin
+      if rising_edge(i_clk) then
+        if worker_tvalid_qual='1' and start_flag='1' then
+          packer_mux_state := 0;
+        end if;
+        d_to_buffer.tvalid            <= '0';
+        d_to_buffer.tlast             <= '0';
+        d_to_buffer.tkeep             <= (others => '1');
+        d_to_buffer.tstrb             <= (others => '1');
+        d_to_buffer.tstart            <= '0';
+        case packer_mux_state is
+          when 0 =>
+            tready_int                <= '1';
+            if worker_tvalid_qual='1' then
+              tready_int              <= '0';
+              d_to_buffer.tdata       <= i_worker_axis.tdata(g_output_width_tdata-1 downto 0); 
+              cache_data              <= i_worker_axis.tdata;
+              d_to_buffer.tstart      <= '0';
+              start_flag              <= '0';
+              schedule_tlast          <= i_worker_axis.tlast;
+              if start_flag='1' then
+                d_to_buffer.tstart    <= '1';
+                d_to_buffer.tdest     <= i_worker_axis.tdest;
+                d_to_buffer.tid       <= i_worker_axis.tid;
+                d_to_buffer.tuser     <= i_worker_axis.tuser;
+              end if;
+              packer_mux_state        := packer_mux_state + 1;
+              d_to_buffer.tvalid      <= '1';
+            end if;
+          when 1 =>
+            -- consume the extra word
+            d_to_buffer.tdata         <= cache_data(383 downto 384-g_output_width_tdata);
+            d_to_buffer.tvalid        <= '1';
+            d_to_buffer.tstart        <= '0';
+            d_to_buffer.tlast         <= schedule_tlast;
+            if schedule_tlast='1' then
+              -- we are aborting on the partial word, due to the last flag!
+              report "Odd packet length in 480 in 192 axi width adapt! data may be lost" severity warning;
+              packer_mux_state        := 0;
+              start_flag              <= '1';
+            end if;
+            -- we need more data next cycle so release tready!
+            tready_int                <= '1';
+            packer_mux_state          := packer_mux_state + 1;
+          when 2 =>
+            if worker_tvalid_qual='1' then
+              tready_int              <= '0';
+              d_to_buffer.tdata       <= i_worker_axis.tdata(95 downto 0) & cache_data(479 downto 384);    -- @suppress "Incorrect array size in assignment: expected (<g_output_width_tdata>) but was (<192>)"
+              d_to_buffer.tvalid      <= '1';
+              cache_data              <= i_worker_axis.tdata;
+              schedule_tlast          <= i_worker_axis.tlast;
+              packer_mux_state        := packer_mux_state + 1;
+            end if;
+          when 3 =>
+            tready_int                <= '0';
+            d_to_buffer.tdata         <= cache_data(287 downto 288-g_output_width_tdata);
+            d_to_buffer.tvalid        <= '1';
+            d_to_buffer.tstart        <= '0'; 
+            packer_mux_state          := packer_mux_state + 1;
+          when 4 =>
+            tready_int                <= '1';
+            d_to_buffer.tdata         <= cache_data(479 downto 480-g_output_width_tdata);
+            d_to_buffer.tvalid        <= '1';
+            d_to_buffer.tstart        <= '0';
+            d_to_buffer.tlast         <= schedule_tlast;
+            packer_mux_state          := 0;
+            if schedule_tlast='1' then
+              start_flag              <= '1';
+            end if;
+            -- here we consume the last input word of the group and prepare for the next word
+          end case;
+        packer_mux_stateS             <= packer_mux_state;
+        if i_reset='1' then
+          packer_mux_state            := 0;
+          packer_mux_stateS           <= 0;
+          start_flag                  <= '1';
+          d_to_buffer.tvalid          <= '0';
+          tready_int                  <= '1';
+        end if;
+      end if;
+    end process;
 
+    out_buffer : entity siriushdl.axis_buffer_1_0
+      generic map(
+        g_data_buffsize           => c_outdatabuff_datasize,
+        g_meta_buffsize           => 16,
+        g_data_almost_full_thresh => c_outdatabuff_afullt,
+        g_meta_almost_full_thresh => 8,
+        g_axi_mode_input          => false,
+        g_tstart_exists           => true,
+        g_packet_mode             => false,
+        g_max_packet_size         => 8192,
+        g_use_meta_fifo           => true,
+        g_use_tid                 => g_use_tid,
+        g_use_tuser               => g_use_tuser,
+        g_use_tdest               => g_use_tdest,
+        g_async_fifo              => false
+      )
+      port map(
+        i_axis_wclk     => i_clk,
+        i_axis_wreset   => i_reset,
+        i_w00_axis      => d_to_buffer,
+        o_w00_axis      => buffer_axis_to_logic,
+        o_meta_fifo_ovf => open,
+        o_data_fifo_ovf => o_data_fifo_ovf,
+        i_axis_cclk     => i_clk,
+        i_axis_creset   => i_reset,
+        o_c00_axis      => o_controller_axis,
+        i_c00_axis      => i_controller_axis,
+        o_out_fifo_ovf  => o_out_fifo_ovf,
+        o_data_fifo_uf  => o_data_fifo_uf,
+        o_meta_fifo_uf  => open,
+        i_read_packet   => '1'
+      );
+
+
+
+
+  end block in480out192_notkeep;
 elsif (g_output_width_tdata mod 8)=0 and (g_input_width_tdata mod 8)=0 generate
 mod8 : block
   signal start_flag           : std_logic;

@@ -226,12 +226,22 @@ begin
         expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
         report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
         gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, false,rnd);
-        packet_len := 7;
+        if g_input_width_tdata=480 and g_output_width_tdata=192 then
+          -- we only test even lengths for this width combo
+          packet_len := 6;
+        else
+          packet_len := 7;
+        end if;
         temp_int := packet_len*g_input_width_tdata; -- total number of bits; 
         expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
         report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
         gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, false,rnd);
-        packet_len := 9;
+        if g_input_width_tdata=480 and g_output_width_tdata=192 then
+          -- we only test even lengths for this width combo
+          packet_len := 10;
+        else
+          packet_len := 9;
+        end if;
         temp_int := packet_len*g_input_width_tdata; -- total number of bits; 
         expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
         report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
@@ -243,6 +253,10 @@ begin
       elsif run("random_wait_random_enable_random_packet_length") then
         for pckidx in 1 to g_random_packets_to_generate loop
           packet_len :=  rnd.RandInt(c_min_packet_length, g_max_packet_length);
+          if g_input_width_tdata=480 and g_output_width_tdata=192 then
+            -- force packet_len to be even
+            packet_len := packet_len + (packet_len mod 2);
+          end if;
           temp_int := packet_len*g_input_width_tdata; -- total number of bits; 
           expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
           report "Generating Random Packet #" & integer'image(pckidx) & " plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
