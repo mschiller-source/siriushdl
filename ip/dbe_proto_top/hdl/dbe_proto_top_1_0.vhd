@@ -214,6 +214,7 @@ nci_proc_inst : entity siriushdl.dsp_nci_spec_analyzer_1_0
   )
   port map(
     i_clk                     => i_dsp_clk,
+    i_clk_div3                => i_j204_rx_clk,
     i_datain_axis             => fft_out_axis,
     o_datain_tready           => fft_out_axis_tr,
     o_speca_out               => speca_out, -- this output is intended to go to the non-existent data recording block

@@ -48,6 +48,8 @@ entity dsp_nci_spec_analyzer_1_0 is
     i_datain_axis               : in t_axi_s_c_to_w;    -- Tstart must exist!  Tdata Input width is assumed to be even, and that I is Upper half and Q is Lower half.  Eg Typical is I=31:16 and Q=15:00.
     o_datain_tready             : out t_axi_s_w_to_c;   
     
+    i_clk_div3                  : in std_logic;
+
     o_speca_out                 : out t_axi_s_c_to_w;
     i_speca_tready              : in t_axi_s_w_to_c;
 
@@ -177,6 +179,7 @@ begin
     )
     port map(
       i_clk                   => i_clk,
+      i_clk_div3              => i_clk_div3,
       i_reset                 => nci_reset,
       i_worker_axis           => nci_engine_in_axis(idx),
       i_tvalid_validated      => tvalid_validated,
@@ -196,13 +199,13 @@ begin
 
 end generate engine_generate;
 
-par_to_ser_proc : process (i_clk)
+par_to_ser_proc : process (i_clk_div3)
 -- this is a strict round robin mux,  we must get data from channel N to move to channel N+1
 -- data is muxed intra packet so the packets get longer.
 variable cur_channel : integer range 0 to g_wb_factor-1 := 0;
 variable process_error : boolean := false;
 begin
-  if rising_edge(i_clk) then
+  if rising_edge(i_clk_div3) then
     for idx in 0 to g_wb_factor-1 loop
       tready_to_engine(idx).tready        <= '0'; -- we aren't ready for data on most channels
     end loop;
@@ -265,7 +268,7 @@ log10_inst : entity siriushdl.math_log10_axis_1_0
     g_output_multiply     => 10 -- always 10log10 because we are using x^2 data.
   )
   port map(
-    i_clk                 => i_clk,
+    i_clk                 => i_clk_div3,
     i_reset               => nci_reset,
     i_worker_axis         => axis_to_log10,
     o_worker_axis         => tready_from_log10,
@@ -278,9 +281,9 @@ log10_inst : entity siriushdl.math_log10_axis_1_0
 
 tready_to_log10.tready <= axis_out_tready.tready and sw_out_tready.tready;  -- we are using these as waits!
 
-offset_addr_proc : process(i_clk)
+offset_addr_proc : process(i_clk_div3)
 begin
-  if rising_edge(i_clk) then
+  if rising_edge(i_clk_div3) then
     log10_offset_axis       <= log10_axis_out;
     log10_offset_axismm     <= log10_axis_out;
     log10_offset_axis.tvalid <= log10_axis_out.tvalid and axis_enable;
@@ -309,13 +312,13 @@ axis_out_buffer : entity siriushdl.axis_buffer_1_0
     g_async_fifo              => false
   )
   port map(
-    i_axis_wclk               => i_clk,
+    i_axis_wclk               => i_clk_div3,
     i_axis_wreset             => nci_reset,
     i_w00_axis                => log10_offset_axis,
     o_w00_axis                => axis_out_tready,
     o_meta_fifo_ovf           => axis_buff_error(0),
     o_data_fifo_ovf           => axis_buff_error(1),
-    i_axis_cclk               => i_clk,
+    i_axis_cclk               => i_clk_div3,
     i_axis_creset             => nci_reset,
     o_c00_axis                => speca_out,
     i_c00_axis                => i_speca_tready,
@@ -342,13 +345,13 @@ sw_out_buffer : entity siriushdl.axis_buffer_1_0  -- this buffer is only to conv
     g_async_fifo              => false
   )
   port map(
-    i_axis_wclk               => i_clk,
+    i_axis_wclk               => i_clk_div3,
     i_axis_wreset             => nci_reset,
     i_w00_axis                => log10_offset_axismm,
     o_w00_axis                => sw_out_tready,
     o_meta_fifo_ovf           => axis_buff_error(5),
     o_data_fifo_ovf           => axis_buff_error(6),
-    i_axis_cclk               => i_clk,
+    i_axis_cclk               => i_clk_div3,
     i_axis_creset             => nci_reset,
     o_c00_axis                => swdata_axis,
     i_c00_axis                => swdata_axis_tready,
@@ -367,7 +370,7 @@ sw_buffer_inst : entity siriushdl.aximm_fifo_fpga_to_sw_1_0
     g_use_async_fifo                  => true
   )
   port map(
-    i_fpga_clk     => i_clk,
+    i_fpga_clk     => i_clk_div3,
     i_worker_axis  => swdata_axis,
     o_worker_axis  => swdata_axis_tready,
     i_aximm_clk    => i_aximm_clk,
@@ -448,7 +451,7 @@ cc_offset_inst : entity siriushdl.cc_bus_ack_sync_1_0
     i_data_clkA               => offset_axi_clk,
     i_data_valid_clkA         => offset_update_axi_clk,
     o_data_ready_clkA         => open,
-    i_clkB                    => i_clk,
+    i_clkB                    => i_clk_div3,
     i_reset_clkB              => nci_reset,
     signed(o_data)            => offset,
     o_data_valid              => open
@@ -465,7 +468,7 @@ cc_ncifunction_inst : entity siriushdl.cc_bus_ack_sync_1_0
     i_data_clkA               => nci_mode_axi_clk,
     i_data_valid_clkA         => nci_mode_update_axi_clk,
     o_data_ready_clkA         => open,
-    i_clkB                    => i_clk,
+    i_clkB                    => i_clk_div3,
     i_reset_clkB              => nci_reset,
     o_data                    => nci_mode_fpga_clk,
     o_data_valid              => settings_updated

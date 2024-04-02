@@ -44,6 +44,7 @@ entity dsp_nci_spec_analyzer_engine_1_0 is
   
   port(
     i_clk                       : in std_logic;
+    i_clk_div3                  : in std_logic;
     i_reset                     : in std_logic;
 
     i_worker_axis               : in t_axi_s_c_to_w;    -- Tstart must exist!  Tdata Input width is assumed to be even, and that I is Upper half and Q is Lower half.  Eg Typical is I=31:16 and Q=15:00.
@@ -220,7 +221,7 @@ specfunction_proc : process (i_clk)
 
 begin
   if rising_edge(i_clk) then
-    if i_updated_config='1' then
+    if i_updated_config='1'  and latched_update_config='0' then
       latched_update_config   <= '1';
     end if;
 
@@ -340,7 +341,7 @@ axis_buffer_gen : if g_out_buffer_depth>0 generate
       g_use_tid                 => g_use_tid,
       g_use_tuser               => g_use_tuser,
       g_use_tdest               => g_use_tdest,
-      g_async_fifo              => false
+      g_async_fifo              => true
     )
     port map(
       i_axis_wclk     => i_clk,
@@ -349,7 +350,7 @@ axis_buffer_gen : if g_out_buffer_depth>0 generate
       o_w00_axis      => buff_axis_to_logic,
       o_meta_fifo_ovf => o_meta_fifo_ovf,
       o_data_fifo_ovf => o_data_fifo_ovf,
-      i_axis_cclk     => i_clk,
+      i_axis_cclk     => i_clk_div3,
       i_axis_creset   => i_reset,
       o_c00_axis      => o_controller_axis,
       i_c00_axis      => i_controller_axis,
@@ -359,6 +360,7 @@ axis_buffer_gen : if g_out_buffer_depth>0 generate
       i_read_packet   => '1'
     );
 else generate
+  assert false report "Must have non zero buffer" severity failure;
   o_meta_fifo_ovf <= '0';
   o_data_fifo_ovf <= '0';
   o_out_fifo_ovf  <= '0';

@@ -40,6 +40,10 @@ entity dbe_message_resize_1_0 is
       i_message_length              : in unsigned(31 downto 0);             -- units are samples can not exceed g_input_data_fifo_depth*g_samples_wide
       i_new_message_length          : in std_logic;
 
+
+      i_dsp_clk_div3                : in std_logic;
+      i_dsp_reset_div3              : in std_logic;
+
       o_error                       : out std_logic_vector(15 downto 0) := (others => '0');
 
       i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
@@ -56,18 +60,30 @@ entity dbe_message_resize_1_0 is
   );
 end entity dbe_message_resize_1_0;
 architecture dbe_message_resize_1_0_arch of dbe_message_resize_1_0 is
+signal validated_tvalid           : std_logic_vector(1 downto 0);
 constant c_jesd_in_dlen           : integer := g_samples_wide*(g_sample_width);
+constant c_jesd_in_tstrb_len     : integer := integer(ceil(real(c_jesd_in_dlen)/8.0));
+signal inputmessage_axis          : t_array_axi_s_c_to_w(1 downto 0)(tdata((c_jesd_in_dlen)-1 downto 0),tstrb(c_jesd_in_tstrb_len-1 downto 0),tkeep(c_jesd_in_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 --constant c_jesd_in_tstrb_len      : integer := integer(ceil(real(c_jesd_in_dlen)/8.0));
 constant c_jesd_out_dlen          : integer := 2*g_samples_wide*(g_sample_width);
 constant c_jesd_out_tstrb_len     : integer := integer(ceil(real(c_jesd_out_dlen)/8.0));
 signal error_dspclk               : std_logic_vector(15 downto 0) := (others => '0');
 signal input_mapping              : std_logic_vector(1 downto 0);
+signal input_mapping_div3         : std_logic_vector(1 downto 0);
+signal input_mapping_p1           : std_logic_vector(1 downto 0);
+signal input_mapping_p2           : std_logic_vector(1 downto 0);
 signal message_length             : unsigned(31 downto 0);
+signal message_length_div3        : unsigned(31 downto 0);
+signal message_length_p1          : unsigned(31 downto 0);
+signal message_length_p2          : unsigned(31 downto 0);
 signal tready_int                 : std_logic;
 signal data_fifo_wren             : std_logic_vector(1 downto 0);
 signal data_to_fifo               : slv_array(1 downto 0)(c_jesd_in_dlen-1 downto 0);
 signal meta_write_data            : std_logic_vector(191 downto 0);
+signal meta_write_data_d1         : std_logic_vector(191 downto 0);
 signal meta_fifo_wren             : std_logic;
+signal meta_fifo_wren_d1          : std_logic;
+
 signal data_fifo_almost_full      : std_logic_vector(1 downto 0);
 signal meta_fifo_almost_full      : std_logic;
 signal data_fifo_rden             : std_logic;
@@ -89,12 +105,15 @@ signal tlast_to_fifo              : std_logic;
 signal sample_counter             : unsigned(31 downto 0);
 begin
 o_inputmessage_axis_tready(0).tready <= tready_int;
-o_inputmessage_axis_tready(1).tready <= tready_int;
+
 
 reg_inputs_proc : process (i_dsp_clk)
 begin
   if rising_edge(i_dsp_clk) then
     tready_int      <= not(or(data_fifo_almost_full)) and not(meta_fifo_almost_full);
+    validated_tvalid(0) <= i_inputmessage_axis(0).tvalid and tready_int;
+    validated_tvalid(1) <= i_inputmessage_axis(1).tvalid and tready_int;
+    inputmessage_axis   <= i_inputmessage_axis;
   end if;
 end process;
 
@@ -112,9 +131,13 @@ error_cc_gen : for idx in 0 to error_dspclk'length-1 generate
       o_output_pulse_clkB    => o_error(idx)
     );
 end generate;
+
+
+
 inp_map_cc : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 2,
     g_data_width              => i_input_mapping'length
   )
   port map(
@@ -123,14 +146,15 @@ inp_map_cc : entity siriushdl.cc_bus_ack_sync_1_0
     i_data_clkA       => i_input_mapping,
     i_data_valid_clkA => i_new_input_mapping,
     o_data_ready_clkA => open,
-    i_clkB            => i_dsp_clk,
-    i_reset_clkB      => i_dsp_reset,
-    o_data            => input_mapping,
+    i_clkB            => i_dsp_clk_div3,
+    i_reset_clkB      => i_dsp_reset_div3,
+    o_data            => input_mapping_div3,
     o_data_valid      => open
   );
 msize_cc : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 2,
     g_data_width              => i_message_length'length
   )
   port map(
@@ -139,11 +163,24 @@ msize_cc : entity siriushdl.cc_bus_ack_sync_1_0
     i_data_clkA       => std_logic_vector(i_message_length),
     i_data_valid_clkA => i_new_message_length,
     o_data_ready_clkA => open,
-    i_clkB            => i_dsp_clk,
-    i_reset_clkB      => i_dsp_reset,
-    unsigned(o_data)  => message_length,
+    i_clkB            => i_dsp_clk_div3,
+    i_reset_clkB      => i_dsp_reset_div3,
+    unsigned(o_data)  => message_length_div3,
     o_data_valid      => open
   );
+
+reg_to_dsp_clk : process (i_dsp_clk)
+begin
+  if rising_edge(i_dsp_clk) then
+    input_mapping_p2  <= input_mapping_div3;
+    input_mapping_p1  <= input_mapping_p2;
+    input_mapping     <= input_mapping_p1;
+    message_length_p2 <= message_length_div3;
+    message_length_p1 <= message_length_p2;
+    message_length    <= message_length_p1;
+  end if;
+end process reg_to_dsp_clk; 
+
 
 -- The two input streams might not be synchronized with each other, but a huge assumption this block
 -- makes is that while they might be offset in time by a few cycles, the packets aren't fundamentally 
@@ -182,9 +219,9 @@ begin
     data_fifo_wren                                <= (others => '0');
     meta_fifo_wren                                <= '0';
     for inputidx in 0 to 1 loop
-      data_to_fifo(inputidx)                      <= i_inputmessage_axis(inputidx).tdata;
+      data_to_fifo(inputidx)                      <= inputmessage_axis(inputidx).tdata;
     end loop;
-    if i_inputmessage_axis(0).tstart='0' and i_inputmessage_axis(1).tstart='0' and captured_header_valid="11" then
+    if inputmessage_axis(0).tstart='0' and inputmessage_axis(1).tstart='0' and captured_header_valid="11" then
       -- we'll consume the header as soon as we aren't at the start of a message and both have a captured header
       if captured_header(0)(189 downto 160) /= captured_header(1)(189 downto 160) then
         -- samples in packet must match!
@@ -242,21 +279,22 @@ begin
           --meta_write_data(1)(159 downto 128)      <= (others => '1'); -- we aren't using Any fields in this message, so both I and Q values to invalid.
       end case;
     end if;
-
-    if tready_int then
+    meta_write_data_d1 <= meta_write_data;
+    meta_fifo_wren_d1 <= meta_fifo_wren;
+    --if tready_int then
       for inputidx in 0 to 1 loop
-        if i_inputmessage_axis(inputidx).tvalid='1' then
+        if validated_tvalid(inputidx)='1' then
           if header_cnt(inputidx)>=g_inputheader_length then
             data_fifo_wren(inputidx)              <= '1';
           else
             header_cnt(inputidx)                  := header_cnt(inputidx) + 1;
           end if;
           
-          if i_inputmessage_axis(inputidx).tstart='1' then
+          if inputmessage_axis(inputidx).tstart='1' then
             if captured_header_valid(inputidx)='1' then
               error_dspclk(0)                          <= '1';
             end if;
-            test_slv                              := i_inputmessage_axis(inputidx).tdata;
+            test_slv                              := inputmessage_axis(inputidx).tdata;
             captured_header(inputidx)             := test_slv(191 downto 0);
             header_cnt(inputidx)                  := to_unsigned(1,header_cnt(inputidx)'length);
             captured_header_valid(inputidx)       := '1';
@@ -265,7 +303,7 @@ begin
         end if;
 
       end loop;
-    end if;
+    --end if;
     if i_dsp_reset='1' then
       error_dspclk(3 downto 0)                         <= (others => '0');
       captured_header_valid                       := "00";
@@ -321,8 +359,8 @@ end generate input_fifo_gen;
     port map(
       i_clk                     => i_dsp_clk,
       i_reset                   => i_dsp_reset,
-      i_wr_data                 => meta_write_data,
-      i_wren                    => meta_fifo_wren,
+      i_wr_data                 => meta_write_data_d1,
+      i_wren                    => meta_fifo_wren_d1,
       i_rden                    => meta_fifo_rden,
       i_rd_pipe                 => "0",
       o_rd_data                 => meta_read_data,

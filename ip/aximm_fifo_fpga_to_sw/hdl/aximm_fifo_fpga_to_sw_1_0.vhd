@@ -133,6 +133,7 @@ end process input_helper_proc;
 
 reset_gen : entity siriushdl.aximm_reset_1_0
   generic map(
+    g_pipereset => (0=> 1, others => 0),
     g_num_reset_outputs => 1
   )
   port map(

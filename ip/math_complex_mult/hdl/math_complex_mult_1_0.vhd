@@ -227,7 +227,7 @@ end generate versal_generate_notm_gen;
 
 agilex_generate_notm_gen : if g_is_xilinx=false generate
   constant c_agilex_max_width : integer := 18;
-  constant c_agilex_pipe_delay: integer := 4;
+  constant c_agilex_pipe_delay: integer := 6;
   signal pipe_d               : slv_array(c_agilex_pipe_delay-1 downto 0)(g_pipe_width downto 0);
   signal ar_d_dsp0            : signed_array(2 downto 0)(c_agilex_max_width downto 0); -- The A input on AgileX can be 19 bits,
   signal ai_d_dsp0            : signed_array(2 downto 0)(c_agilex_max_width downto 0); 
@@ -243,10 +243,16 @@ agilex_generate_notm_gen : if g_is_xilinx=false generate
   signal multQ2               : signed(c_agilex_max_width+c_agilex_max_width downto 0);
   signal out_real             : signed(c_agilex_max_width+c_agilex_max_width+1 downto 0);
   signal out_imag             : signed(c_agilex_max_width+c_agilex_max_width+1 downto 0);
+  signal out_real_d1          : signed(c_agilex_max_width+c_agilex_max_width+1 downto 0);
+  signal out_imag_d1          : signed(c_agilex_max_width+c_agilex_max_width+1 downto 0);
   signal  ar                  : signed(c_agilex_max_width downto 0); 
   signal  ai                  : signed(c_agilex_max_width downto 0); 
   signal  br                  : signed(c_agilex_max_width-1 downto 0); 
   signal  bi                  : signed(c_agilex_max_width-1 downto 0); 
+  signal  ar_d1               : signed(c_agilex_max_width downto 0); 
+  signal  ai_d1               : signed(c_agilex_max_width downto 0); 
+  signal  br_d1               : signed(c_agilex_max_width-1 downto 0); 
+  signal  bi_d1               : signed(c_agilex_max_width-1 downto 0);   
   attribute keep              : string;
   attribute keep of ar        : signal is "true";
   attribute keep of br        : signal is "true";
@@ -264,16 +270,20 @@ agilex_generate_notm_gen : if g_is_xilinx=false generate
     cmplmult_input_regs_agilex : process (i_clk)
     begin
       if rising_edge(i_clk) then
+        ar_d1                             <= ar;
+        ai_d1                             <= ai;
+        bi_d1                             <= bi;
+        br_d1                             <= br;
         -- dsp0 AND dsp1 BOTH get the same data, but the inputs are "mixed" up into the multiplier
         -- we probably don't need to declare both here, but just incase we do.
-        ar_d_dsp0                         <= ar_d_dsp0(1 downto 0) & ar;
-        ai_d_dsp0                         <= ai_d_dsp0(1 downto 0) & ai;
-        br_d_dsp0                         <= br_d_dsp0(1 downto 0) & br;
-        bi_d_dsp0                         <= bi_d_dsp0(1 downto 0) & bi;
-        ar_d_dsp1                         <= ar_d_dsp1(1 downto 0) & ar;
-        ai_d_dsp1                         <= ai_d_dsp1(1 downto 0) & ai;
-        br_d_dsp1                         <= br_d_dsp1(1 downto 0) & br;
-        bi_d_dsp1                         <= bi_d_dsp1(1 downto 0) & bi;
+        ar_d_dsp0                         <= ar_d_dsp0(1 downto 0) & ar_d1;
+        ai_d_dsp0                         <= ai_d_dsp0(1 downto 0) & ai_d1;
+        br_d_dsp0                         <= br_d_dsp0(1 downto 0) & br_d1;
+        bi_d_dsp0                         <= bi_d_dsp0(1 downto 0) & bi_d1;
+        ar_d_dsp1                         <= ar_d_dsp1(1 downto 0) & ar_d1;
+        ai_d_dsp1                         <= ai_d_dsp1(1 downto 0) & ai_d1;
+        br_d_dsp1                         <= br_d_dsp1(1 downto 0) & br_d1;
+        bi_d_dsp1                         <= bi_d_dsp1(1 downto 0) & bi_d1;
         pipe_d(0)                         <= i_pipe & i_data_valid;
         pipe_d(pipe_d'length-1 downto 1)  <= pipe_d(pipe_d'length-2 downto 0);
       end if;
@@ -293,10 +303,12 @@ agilex_generate_notm_gen : if g_is_xilinx=false generate
           out_real                        <= resize(multI1,out_real'length) - multI2;
           out_imag                        <= resize(multQ1,out_imag'length) + multQ2;
         end if;
+        out_real_d1                       <= out_real;
+        out_imag_d1                       <= out_imag;
       end if;
     end process cmplmult_outpur_reg_agilex;
-    o_data_real                           <= out_real(o_data_real'length-1 downto 0);
-    o_data_imag                           <= out_imag(o_data_imag'length-1 downto 0);
+    o_data_real                           <= out_real_d1(o_data_real'length-1 downto 0);
+    o_data_imag                           <= out_imag_d1(o_data_imag'length-1 downto 0);
     o_pipe                                <= pipe_d(c_agilex_pipe_delay-1)(g_pipe_width downto 1);
     o_data_valid                          <= pipe_d(c_agilex_pipe_delay-1)(0);
 end generate agilex_generate_notm_gen;

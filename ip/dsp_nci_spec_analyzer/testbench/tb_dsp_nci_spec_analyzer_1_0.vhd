@@ -79,7 +79,20 @@ signal speca_tready         : t_axi_s_w_to_c;
 signal speca_out            : t_axi_s_c_to_w(tdata(31 downto 0),tstrb(3 downto 0),tkeep(3 downto 0),tid(c_tid_length-1 downto 0),tuser(c_tuser_length-1 downto 0),tdest(c_tdest_length-1 downto 0));
 signal num_words_to_read_sig  : integer; -- @suppress "signal num_words_to_read_sig is never read"
 signal word_in_packet : integer;
+signal clk_div3       : std_logic;
 begin
+  clkd3_gen : process
+  begin
+    clk_div3 <= '0';
+    wait for 15 ns;
+    clk_div3 <= '1';
+    wait for 15 ns;
+    if endsim='1' then
+      wait;
+    end if;
+  end process clkd3_gen;
+
+
   clk_gen : process
   begin
     clk <= '0';
@@ -299,6 +312,7 @@ begin
     )
     port map(
       i_clk           => clk,
+      i_clk_div3      => clk_div3,
       i_datain_axis   => data_to_nci,
       o_datain_tready => ready_from_nci,
       o_speca_out     => speca_out,

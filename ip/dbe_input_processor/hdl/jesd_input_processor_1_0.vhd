@@ -497,14 +497,14 @@ cb_buffer_ram : entity siriushdl.dual_port_memory_1_0
   )
   port map(
     i_clkA                   => i_j204_rx_clk,
-    i_resetA                 => i_j204_rx_rst,
+    i_resetA                 => '0',
     i_byte_write_enable_clkA => (others => '1'),
     i_write_enable_clkA      => cb_write_enable,
     i_address_clkA           => frame_cnt_addr,
     i_wr_data_clkA           => cb_write_data,
     o_rd_data_clkA           => open,
     i_clkB                   => i_output_clk,
-    i_resetB                 => i_out_reset,
+    i_resetB                 => '0',
     i_byte_write_enable_clkB => (others => '0'),
     i_write_enable_clkB      => '0',
     i_address_clkB           => cb_read_address,

@@ -105,6 +105,8 @@ signal new_stream_number_reg_aximm_clk: std_logic;
 signal sync_sample_count_aximm        : std_logic_vector(63 downto 0);
 signal new_sync_sample_count_aximm    : std_logic_vector(1 downto 0);
 signal sync_sample_count_oclk         : std_logic_vector(g_sample_cnt_width-1 downto 0);
+signal sync_sample_count_oclk_p1      : std_logic_vector(g_sample_cnt_width-1 downto 0);
+signal sync_sample_count_j204_clk     : std_logic_vector(g_sample_cnt_width-1 downto 0);
 
 signal axi_buffer_error_oclk          : std_logic_vector(6 downto 0) := (others => '0');
 signal axi_buffer_error_aximm         : std_logic_vector(31 downto 0) := (others => '0');
@@ -126,7 +128,10 @@ signal pps_sync_request_reg_aximm_clk : std_logic;
 signal raw_pps_sync_request_aximm_clk : std_logic;
 signal epoch_sec_reg_aximm_clk        : std_logic_vector(31 downto 0);
 signal epoch_sec_wr_aximm_clk         : std_logic;
+signal epoch_sec_reg_j204_clk         : std_logic_vector(31 downto 0);
 signal epoch_sec_reg_oclk             : std_logic_vector(31 downto 0);
+signal epoch_sec_reg_oclk_p1          : std_logic_vector(31 downto 0);
+
 begin
 
 jesd_input_inst : entity work.jesd_input_processor_1_0
@@ -304,7 +309,8 @@ frame_1pps_error_aximm(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_J204_ERRORS_META_FIFO_O
 sync_sample_cc_inst : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
-    g_data_width              => sync_sample_count_oclk'length
+    g_extra_pipe_regs         => 2,
+    g_data_width              => sync_sample_count_j204_clk'length
   )
   port map(
     i_clkA                    => i_aximm_clk,
@@ -312,14 +318,27 @@ sync_sample_cc_inst : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => sync_sample_count_aximm(g_sample_cnt_width-1 downto 0),
     i_data_valid_clkA         => or(new_sync_sample_count_aximm),
     o_data_ready_clkA         => open,
-    i_clkB                    => i_output_clk,
-    i_reset_clkB              => i_out_reset,
-    o_data                    => sync_sample_count_oclk,
+    i_clkB                    => i_j204_rx_clk,
+    i_reset_clkB              => i_j204_rx_rst,
+    o_data                    => sync_sample_count_j204_clk,
     o_data_valid              => open
   );
+
+out_clock_reg_proc : process (i_output_clk)
+begin
+  if rising_edge(i_output_clk) then
+    sync_sample_count_oclk_p1  <= sync_sample_count_j204_clk; -- assumes related clock domain
+    sync_sample_count_oclk     <= sync_sample_count_oclk_p1;
+    epoch_sec_reg_oclk_p1      <= epoch_sec_reg_j204_clk;
+    epoch_sec_reg_oclk         <= epoch_sec_reg_oclk_p1;
+  end if;
+end process;
+
+
 epoch_cc_inst : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 2,
     g_data_width              => epoch_sec_reg_aximm_clk'length
   )
   port map(
@@ -328,9 +347,9 @@ epoch_cc_inst : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => epoch_sec_reg_aximm_clk,
     i_data_valid_clkA         => epoch_sec_wr_aximm_clk,
     o_data_ready_clkA         => open,
-    i_clkB                    => i_output_clk,
-    i_reset_clkB              => i_out_reset,
-    o_data                    => epoch_sec_reg_oclk,
+    i_clkB                    => i_j204_rx_clk,
+    i_reset_clkB              => i_j204_rx_rst,
+    o_data                    => epoch_sec_reg_j204_clk,
     o_data_valid              => open
   );
 stream_num_cc_inst : entity work.cc_bus_ack_sync_1_0

@@ -123,6 +123,9 @@ signal data_to_fft_axis           : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downt
 signal data_to_fft_axis_tready    : t_axi_s_w_to_c;
 signal scale_sched_aximm          : std_logic_vector(31 downto 0);
 signal scale_sched_inclk          : std_logic_vector(31 downto 0);
+signal scale_sched_inclk_d1       : std_logic_vector(31 downto 0);
+signal scale_sched_inclk_d2       : std_logic_vector(31 downto 0);
+
 signal new_scale_sched_aximm      : std_logic;
 signal inclk_error                : std_logic_vector(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_DATA_FIFO_OVFB_OFFSET downto c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_PREBUF_META_FIFO_OVF_OFFSET);
 signal oclk_error                 : std_logic_vector(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_UFB_OFFSET downto c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_OUT_FIFO_OVFB_OFFSET);
@@ -175,7 +178,7 @@ begin
         axis_to_prebuf.tvalid <= '0'; -- don't ever pass this word
         tstart_pending        <= '1';
       else
-        axis_to_prebuf.tuser  <= header_capture & scale_sched_inclk & std_logic_vector(timestamp_count);
+        axis_to_prebuf.tuser  <= header_capture & scale_sched_inclk_d2 & std_logic_vector(timestamp_count);
         timestamp_count       <= timestamp_count + g_wb_factor; -- update this for the next word.
         axis_to_prebuf.tdata  <= i_fft_axis_in.tdata;
         axis_to_prebuf.tstart <= tstart_pending;
@@ -272,6 +275,7 @@ fft_inst : entity work.math_casper_wb_fft_axi_1_0
 
 reset_gen : entity siriushdl.aximm_reset_1_0
   generic map(
+    g_pipereset => (0=> 4, 1=>4, others => 0),
     g_num_reset_outputs => 2
   )
   port map(
@@ -333,11 +337,22 @@ axi_mm_interface_inst : entity work.math_casper_wb_fft_dbe_axi_cheby_1_0
   );
 
 fft_error_inclk_cc_gen : for idx in 0 to inclk_error'length-1 generate
+  signal err_reg    : std_logic;
+  signal err_reg_d1 : std_logic;
+begin
+  buf_inclk_error : process (i_in_clk)
+  begin
+    if rising_edge(i_in_clk) then
+      err_reg     <= inclk_error(idx);
+      err_reg_d1  <= err_reg;
+    end if;
+  end process buf_inclk_error;
+
   inclk_buf_error_cc : entity work.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_in_clk,
       i_clkA_reset           => in_reset,
-      i_input_pulse_clkA     => inclk_error(idx),
+      i_input_pulse_clkA     => err_reg_d1,
       o_ready_for_pulse_clkA => open,
       o_pulse_ack_clkA       => open,
       i_clkB                 => i_aximm_clk,
@@ -347,11 +362,21 @@ fft_error_inclk_cc_gen : for idx in 0 to inclk_error'length-1 generate
 end generate;
 
 fft_error_oclk_cc_gen : for idx in c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_UFB_OFFSET downto c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_OUT_FIFO_OVFB_OFFSET generate
+  signal err_reg    : std_logic;
+  signal err_reg_d1 : std_logic;
+begin
+  buf_oclk_error : process (i_in_clk)
+  begin
+    if rising_edge(i_in_clk) then
+      err_reg     <= oclk_error(idx);
+      err_reg_d1  <= err_reg;
+    end if;
+  end process buf_oclk_error;
   oclk_buf_error_cc : entity work.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_out_clk,
       i_clkA_reset           => out_reset,
-      i_input_pulse_clkA     => oclk_error(idx),
+      i_input_pulse_clkA     => err_reg_d1,
       o_ready_for_pulse_clkA => open,
       o_pulse_ack_clkA       => open,
       i_clkB                 => i_aximm_clk,
@@ -362,14 +387,32 @@ end generate;
 
 fft_ov_cc_gen : for idx in 0 to fft_overflow_in_clk'length-1 generate
   signal overflow_temp  : std_logic;
+  signal overflow_temp_d1 : std_logic;
+  signal overflow_in_temp_d1 : std_logic;
+  signal overflow_in_temp_d2 : std_logic;
   signal cc_ready       : std_logic; 
 begin
-  overflow_temp <= fft_overflow_in_clk(idx) when cc_ready='1' else '0'; -- we might miss some overflows, but we won't error and should catch the first overflow.
+  prep_error_proc : process (i_in_clk)
+  begin
+    if rising_edge(i_in_clk) then
+      overflow_in_temp_d1         <= fft_overflow_in_clk(idx);
+      overflow_in_temp_d2         <= overflow_in_temp_d1;
+      if cc_ready='1' then 
+        overflow_temp             <= overflow_in_temp_d2;
+      else
+        overflow_temp             <= '0';
+      end if;
+      overflow_temp_d1            <= overflow_temp;
+    end if;
+  end process prep_error_proc;
+
+
+  --overflow_temp <= fft_overflow_in_clk(idx) when cc_ready='1' else '0'; -- we might miss some overflows, but we won't error and should catch the first overflow.
   fft_ov_cc : entity work.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_in_clk,
       i_clkA_reset           => in_reset,
-      i_input_pulse_clkA     => overflow_temp,
+      i_input_pulse_clkA     => overflow_temp_d1,
       o_ready_for_pulse_clkA => cc_ready,
       o_pulse_ack_clkA       => open,
       i_clkB                 => i_aximm_clk,
@@ -395,5 +438,13 @@ scale_sched_cc_inst : entity work.cc_bus_ack_sync_1_0
     o_data                    => scale_sched_inclk,
     o_data_valid              => open
   );
+
+ pipeline_inclk_proc : process (i_in_clk)
+ begin
+  if rising_edge(i_in_clk) then
+    scale_sched_inclk_d1 <= scale_sched_inclk;
+    scale_sched_inclk_d2 <= scale_sched_inclk_d1;
+  end if;
+end process pipeline_inclk_proc;
 
 end architecture math_casper_wb_fft_dbe_axi_1_0_arch;

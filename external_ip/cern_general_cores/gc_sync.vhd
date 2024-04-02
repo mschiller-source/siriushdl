@@ -31,76 +31,102 @@ entity gc_sync is
     g_SYNC_EDGE : string := "positive");
   port (
     clk_i     : in  std_logic;
-    rst_n_a_i : in  std_logic;
+    rst_n_a_i : in  std_logic; -- @suppress "Unused port: rst_n_a_i is not used in cern_general_cores.gc_sync(rtl)"
     d_i       : in  std_logic;
     q_o       : out std_logic);
 end gc_sync;
 
 -- make Altera Quartus quiet regarding unknown attributes:
 -- altera message_off 10335
+architecture rtl of gc_sync is
 
-architecture arch of gc_sync is
-
-  --  Use an intermediate signal with a particular name and a keep attribute
-  --  so that it can be referenced in the constraints in order to ignore
-  --  timing (TIG) on that signal.
-  signal gc_sync_ffs_in : std_logic;
-
-  signal sync0, sync1 : std_logic;
-
-  attribute rloc          : string;
-  attribute rloc of sync0 : signal is "X0Y0";
-  attribute rloc of sync1 : signal is "X0Y0";
-
-  attribute shreg_extract          : string;
-  attribute shreg_extract of sync0 : signal is "no";
-  attribute shreg_extract of sync1 : signal is "no";
-
-  attribute keep                   : string;
-  attribute keep of clk_i          : signal is "true"; -- @suppress "Clock signal 'clk_i' not used as clock"
-  attribute keep of gc_sync_ffs_in : signal is "true";
-  attribute keep of sync0          : signal is "true";
-  attribute keep of sync1          : signal is "true";
-
-  attribute keep_hierarchy         : string;
-  attribute keep_hierarchy of arch : architecture is "true";
-
-  attribute async_reg          : string;
-  attribute async_reg of sync0 : signal is "true";
-  attribute async_reg of sync1 : signal is "true";
-
+  attribute keep                        : string;
+  attribute keep of clk_i               : signal is "true"; -- @suppress "Clock signal 'clk_i' not used as clock"
+  attribute keep_hierarchy        : string;
+  attribute keep_hierarchy of rtl : architecture is "true";
+  
+  attribute async_reg                        : string;
+  attribute shreg_extract                        : string;
+  attribute preserve: boolean;   
 begin
+pos_generate_sync: if g_SYNC_EDGE="positive" generate
+  gc_sync_block : block
+    signal gc_sync_register_in : std_logic;
+    signal sync0, sync1,sync2  : std_logic;
 
-  assert g_SYNC_EDGE = "positive" or g_SYNC_EDGE = "negative" severity failure;
+    
+    attribute shreg_extract of gc_sync_register_in : signal is "no";
+    attribute shreg_extract of sync0               : signal is "no";
+    attribute shreg_extract of sync1               : signal is "no";
 
-  gc_sync_ffs_in <= d_i;
 
-  sync_posedge : if (g_SYNC_EDGE = "positive") generate
-    process(clk_i, rst_n_a_i)
+    attribute keep of gc_sync_register_in : signal is "true";
+    attribute keep of sync0               : signal is "true";
+    attribute keep of sync1               : signal is "true";
+    attribute keep of sync2              : signal is "true";
+
+
+    attribute preserve of sync0: signal is true;
+    attribute preserve of sync1: signal is true;
+    attribute preserve of sync2: signal is true;
+
+    attribute async_reg of gc_sync_register_in : signal is "true";
+    attribute async_reg of sync0               : signal is "true";
+    attribute async_reg of sync1               : signal is "true";
+    attribute async_reg of sync2               : signal is "true";
+  begin
+    process(clk_i)
     begin
-      if rst_n_a_i = '0' then
-        sync1 <= '0';
-        sync0 <= '0';
-      elsif rising_edge(clk_i) then
-        sync0 <= gc_sync_ffs_in;
+      if rising_edge(clk_i) then
+        sync0 <= gc_sync_register_in;
         sync1 <= sync0;
+        sync2 <= sync1;
       end if;
     end process;
-  end generate sync_posedge;
+    
+    gc_sync_register_in <= d_i;
+    q_o                 <= sync2;
 
-  sync_negedge : if(g_SYNC_EDGE = "negative") generate
-    process(clk_i, rst_n_a_i)
+  end block;
+else generate
+
+  gc_sync_block : block
+    signal gc_sync_register_in : std_logic;
+    signal sync0, sync1,sync2  : std_logic;
+
+    
+    attribute shreg_extract of gc_sync_register_in : signal is "no";
+    attribute shreg_extract of sync0               : signal is "no";
+    attribute shreg_extract of sync1               : signal is "no";
+
+
+    attribute keep of gc_sync_register_in : signal is "true";
+    attribute keep of sync0               : signal is "true";
+    attribute keep of sync1               : signal is "true";
+    attribute keep of sync2              : signal is "true";
+
+    attribute preserve of sync0: signal is true;
+    attribute preserve of sync1: signal is true;
+    attribute preserve of sync2: signal is true;
+
+    attribute async_reg of gc_sync_register_in : signal is "true";
+    attribute async_reg of sync0               : signal is "true";
+    attribute async_reg of sync1               : signal is "true";
+    attribute async_reg of sync2               : signal is "true";
+  begin
+    process(clk_i)
     begin
-      if rst_n_a_i = '0' then
-        sync1 <= '0';
-        sync0 <= '0';
-      elsif falling_edge(clk_i) then
-        sync0 <= gc_sync_ffs_in;
+      if falling_edge(clk_i) then
+        sync0 <= gc_sync_register_in;
         sync1 <= sync0;
+        sync2 <= sync1;
       end if;
     end process;
-  end generate sync_negedge;
+    
+    gc_sync_register_in <= d_i;
+    q_o                 <= sync2;
 
-  q_o <= sync1;
-
-end arch;
+  end block;
+end generate;
+  
+end rtl;

@@ -109,6 +109,9 @@ signal resize_errors                : slv_array(4 downto 0)(31 downto 0) := (oth
 
 signal j204_rx_rst                  : std_logic;
 signal dsp_reset                    : std_logic;
+signal dsp_reset_p3                 : std_logic;
+signal dsp_reset_p2                 : std_logic;
+signal dsp_reset_p1                 : std_logic;
 signal reset_aximm_c_to_w           : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal reset_aximm_w_to_c           : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 signal jesd_status_aximm            : std_logic_vector(31 downto 0);
@@ -212,6 +215,8 @@ dbe_message_resize_gen : for channelidx in 0 to (g_input_processor_cnt/2)-1 gene
       i_message_length            => unsigned(message_length(channelidx)),
       i_new_message_length        => new_message_length(channelidx),
       o_error                     => resize_errors(channelidx)(15 downto 0),
+      i_dsp_clk_div3              => i_j204_rx_clk,
+      i_dsp_reset_div3            => j204_rx_rst,
       i_dsp_clk                   => i_dsp_clk,
       i_dsp_reset                 => dsp_reset,
 
@@ -238,10 +243,18 @@ reset_gen : entity siriushdl.aximm_reset_1_0
     i_reset_clk(2) => i_aximm_clk,
     i_reset_clk(3) => i_aximm_clk,
     o_reset(0)     => j204_rx_rst,
-    o_reset(1)     => dsp_reset,
+    o_reset(1)     => dsp_reset_p3,
     o_reset(2)     => o_jesd_pllreset,
     o_reset(3)     => o_jesd_reset
   );
+reg_reset_delay : process (i_dsp_clk)
+begin
+  if rising_edge(i_dsp_clk) then
+    dsp_reset_p2 <= dsp_reset_p3;
+    dsp_reset_p1 <= dsp_reset_p2;
+    dsp_reset    <= dsp_reset_p1;
+  end if;
+end process reg_reset_delay;
 
 jesd_status_cc : entity work.cc_bus_ack_sync_1_0
   generic map(

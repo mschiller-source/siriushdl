@@ -3,10 +3,12 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 library cern_general_cores;
 library siriushdl;
+use siriushdl.pkg_sirius_def.all;
 
 entity cc_bus_ack_sync_1_0 is
   generic(
     g_delay_valid_clkb_cycles     : integer range 2 to 255 := 2;
+    g_extra_pipe_regs             : natural := 0;
     g_data_width                  : positive := 32
   );
   port(
@@ -36,7 +38,8 @@ signal data_valid_delay           : std_logic_vector(g_delay_valid_clkb_cycles-1
 signal return_ack                 : std_logic;
 signal pulse_sync_ready_clkB      : std_logic;
 
-
+signal data_reg                   : slv_array(g_extra_pipe_regs+1 downto 0)(g_data_width-1 downto 0);
+signal data_valid_reg             : std_logic_vector(g_extra_pipe_regs+1 downto 0);
 
 begin
 
@@ -115,12 +118,16 @@ begin
         delay_ack := '1';
     end if;
     if data_valid_delay(data_valid_delay'length-1)='1' then
-      o_data      <= latched_data_clkB;
+      data_reg(0)      <= latched_data_clkB;
     end if;
-    o_data_valid <= data_valid_delay(data_valid_delay'length-1);
+    data_valid_reg(0) <= data_valid_delay(data_valid_delay'length-1);
+    data_reg(data_reg'length-1 downto 1) <= data_reg(data_reg'length-2 downto 0);
+    data_valid_reg(data_valid_reg'length-1 downto 1) <= data_valid_reg(data_valid_reg'length-2 downto 0);
   end if;
 end process data_output_proc;
 
+o_data <= data_reg(g_extra_pipe_regs);
+o_data_valid <= data_valid_reg(g_extra_pipe_regs);
     
 
 end architecture cc_bus_ack_sync_1_0_arch;

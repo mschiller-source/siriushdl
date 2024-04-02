@@ -24,6 +24,7 @@ library cern_general_cores;
 
 entity aximm_reset_1_0 is
   generic (
+    g_pipereset             : integer_array(15 downto 0) := (others => 0); -- max 15
     g_num_reset_outputs     : integer range 1 to 16
   );
   port (
@@ -40,7 +41,7 @@ end aximm_reset_1_0;
 architecture aximm_reset_1_0_arch of aximm_reset_1_0 is
 signal reset_control_aximm      : std_logic_vector(15 downto 0);
 signal reset_n_rclk             : std_logic_vector(15 downto 0) := (others => '0');
-signal reset_rclk               : std_logic_vector(15 downto 0);
+signal reset_rclk               : slv_array(15 downto 0)(15 downto 0);
 signal reset_status_aximm       : std_logic_vector(15 downto 0) := (others => '0'); -- default unused domains to not reset
 
 begin
@@ -85,8 +86,15 @@ cc_gen : for idx in 0 to g_num_reset_outputs-1 generate
       d_i(0)    => reset_control_aximm(idx),
       q_o(0)    => reset_n_rclk(idx)
     ) ;
-  reset_rclk(idx)       <= not (reset_n_rclk(idx));
-  o_reset(idx)          <= reset_rclk(idx);
+  reset_rclk(idx)(0)       <= not (reset_n_rclk(idx));
+  reg_reset_proc : process (i_reset_clk(idx))
+  begin
+    if rising_edge(i_reset_clk(idx)) then
+      reset_rclk(idx)(15 downto 1) <= reset_rclk(idx)(14 downto 0);
+    end if;
+  end process reg_reset_proc;
+
+  o_reset(idx)          <= reset_rclk(idx)(g_pipereset(idx)); 
   reset_double_regB : entity cern_general_cores.gc_sync_register
     generic map(
       g_width   => 1
@@ -94,7 +102,7 @@ cc_gen : for idx in 0 to g_num_reset_outputs-1 generate
     port map(
       clk_i     => i_aximm_clk,
       rst_n_a_i => '1', -- don't reset these
-      d_i(0)    => reset_rclk(idx),
+      d_i(0)    => reset_rclk(idx)(g_pipereset(idx)),
       q_o(0)    => reset_status_aximm(idx)
     ) ;
 
