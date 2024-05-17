@@ -72,7 +72,8 @@ signal fpga_clk_reset_pre       : std_logic;
 signal flag_ready_fpga_clk      : std_logic;
 
 -- signals on i_aximm_clk   
-signal aximm_reset              : std_logic;    
+signal aximm_reset              : std_logic;
+signal aximm_reset_p1           : std_logic;    
 signal fifo_empty_axi_clk       : std_logic;
 signal fifo_count_axi_clk       : unsigned(f_log2_ceil(g_fifo_depth) downto 0);
 signal fifo_underflow_axi_clk   : std_logic;
@@ -279,6 +280,7 @@ fifo_error_read_helper_proc : process (i_aximm_clk)
 variable read_num             : integer range 0 to c_data_width_mult := 0;
 begin
   if rising_edge(i_aximm_clk) then
+    aximm_reset                   <= aximm_reset_p1;
     if c_data_width_mult=1 then
       fifo_rden_axi_clk       <= reg_rden_axi_clk;
       reg_read_data_axi_clk   <= fifo_read_data_axi_clk_ext(31 downto 0);
@@ -315,7 +317,7 @@ begin
       fifo_underflow_latched    <= '1';
     end if;
     if fifo_reset_counter < c_min_axi_reset_length then
-      aximm_reset               <= '1';
+      aximm_reset_p1            <= '1';
       fifo_reset_counter        <= fifo_reset_counter + 1;
       fifo_underflow_latched    <= '0';
       fifo_overflow_latched     <= '0';
@@ -323,14 +325,14 @@ begin
       fifo_reset_counter        <= fifo_reset_counter + 1;
       fifo_underflow_latched    <= '0'; -- we reject errors for a bit after a reset because of the time it might take to get the write side fully out of reset.
       fifo_overflow_latched     <= '0'; 
-      aximm_reset               <= '0';
+      aximm_reset_p1            <= '0';
     else     
-      aximm_reset               <= '0';
+      aximm_reset_p1            <= '0';
       flag_ready                <= '1';
     end if;
     if i_aximm_reset='1' or aximm_fifo_reset_req='1' or sw_fpga_reset='1' then
       fifo_reset_counter        <= to_unsigned(0,fifo_reset_counter'length);
-      aximm_reset               <= '1';
+      aximm_reset_p1            <= '1';
       flag_ready                <= '0';
       read_num                  := 0;
       read_num_sig              <= to_unsigned(0,8);

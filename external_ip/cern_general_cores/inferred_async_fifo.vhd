@@ -58,11 +58,12 @@ entity inferred_async_fifo is
     g_memory_implementation_hint      : string  := "auto");
 
   port (
-    rst_n_i : in std_logic := '1';
+    --rst_n_i : in std_logic := '1';
 
 
     -- write port
     clk_wr_i : in std_logic;
+    wr_rst_i : in std_logic;
     d_i      : in std_logic_vector(g_data_width-1 downto 0);
     we_i     : in std_logic;
 
@@ -74,6 +75,7 @@ entity inferred_async_fifo is
 
     -- read port
     clk_rd_i : in  std_logic;
+    rd_rst_i : in std_logic;
     q_o      : out std_logic_vector(g_data_width-1 downto 0);
     rd_i     : in  std_logic;
 
@@ -134,6 +136,8 @@ architecture syn of inferred_async_fifo is
   attribute ram_type of mem : signal is g_memory_implementation_hint;
   
   signal rcb, wcb : t_counter_block := c_counters_reset_value;
+  signal rcb_d1, wcb_d1 : t_counter;
+  signal rcb_d2, wcb_d2 : t_counter;
   
   signal full_int, empty_int               : std_logic;
   signal almost_full_int, almost_empty_int : std_logic;
@@ -180,15 +184,16 @@ begin  -- syn
   wcb.bin_next  <= std_logic_vector(unsigned(wcb.bin) + 1);
   wcb.gray_next <= f_gray_encode(wcb.bin_next);
 
-  p_write_ptr : process(clk_wr_i, rst_n_i)
+  p_write_ptr : process(clk_wr_i)
   begin
-    if rst_n_i = '0' then
-      wcb.bin  <= (others => '0');
-      wcb.gray <= (others => '0');
-    elsif rising_edge(clk_wr_i) then
+    if rising_edge(clk_wr_i) then
       if(we_int = '1') then
         wcb.bin  <= wcb.bin_next;
         wcb.gray <= wcb.gray_next;
+      end if;
+      if wr_rst_i = '1' then
+        wcb.bin  <= (others => '0');
+        wcb.gray <= (others => '0');
       end if;
     end if;
   end process p_write_ptr;
@@ -196,49 +201,70 @@ begin  -- syn
   rcb.bin_next  <= std_logic_vector(unsigned(rcb.bin) + 1);
   rcb.gray_next <= f_gray_encode(rcb.bin_next);
 
-  p_read_ptr : process(clk_rd_i, rst_n_i)
+  p_read_ptr : process(clk_rd_i)
   begin
-    if rst_n_i = '0' then
-      rcb.bin  <= (others => '0');
-      rcb.gray <= (others => '0');
-    elsif rising_edge(clk_rd_i) then
+    if rising_edge(clk_rd_i) then
       if(rd_int = '1') then
         rcb.bin  <= rcb.bin_next;
         rcb.gray <= rcb.gray_next;
       end if;
+      if rd_rst_i='1' then
+        rcb.bin  <= (others => '0');
+        rcb.gray <= (others => '0');
+      end if;
     end if;
   end process p_read_ptr;
 
-  U_Sync1 : gc_sync_register
-    generic map (
-      g_width => c_counter_bits)
-    port map (
-      clk_i     => clk_wr_i,
-      rst_n_a_i => rst_n_i,
-      d_i       => rcb.gray,
-      q_o       => rcb.gray_x);
+dd_cc_wreg : process (clk_wr_i)
+begin
+  if rising_edge(clk_wr_i) then
+    rcb_d1 <= rcb.gray;
+    rcb_d2 <= rcb_d1;
+    rcb.gray_x <= rcb_d2;
+  end if;
+end process dd_cc_wreg;
 
-  U_Sync2 : gc_sync_register
-    generic map (
-      g_width => c_counter_bits)
-    port map (
-      clk_i     => clk_rd_i,
-      rst_n_a_i => rst_n_i,
-      d_i       => wcb.gray,
-      q_o       => wcb.gray_x);
+dd_cc_rreg : process (clk_rd_i)
+begin
+  if rising_edge(clk_rd_i) then
+    wcb_d1 <= wcb.gray;
+    wcb_d2 <= wcb_d1;
+    wcb.gray_x <= wcb_d2;
+  end if;
+end process dd_cc_rreg;
+
+
+--  U_Sync1 : gc_sync_register
+--    generic map (
+--      g_width => c_counter_bits)
+--    port map (
+--     clk_i     => clk_wr_i,
+--      rst_n_a_i => '1',
+--     d_i       => rcb.gray,
+--      q_o       => rcb.gray_x);
+
+--  U_Sync2 : gc_sync_register
+--    generic map (
+--      g_width => c_counter_bits)
+--    port map (
+--      clk_i     => clk_rd_i,
+--      rst_n_a_i => '1',
+--      d_i       => wcb.gray,
+--      q_o       => wcb.gray_x);
 
   wcb.bin_x <= f_gray_decode(wcb.gray_x, 1);
   rcb.bin_x <= f_gray_decode(rcb.gray_x, 1);
 
-  p_gen_empty : process(clk_rd_i, rst_n_i)
+  p_gen_empty : process(clk_rd_i)
   begin
-    if rst_n_i = '0' then
-      empty_int <= '1';
-    elsif rising_edge (clk_rd_i) then
+    if rising_edge (clk_rd_i) then
       if(rcb.gray = wcb.gray_x or (rd_int = '1' and (wcb.gray_x = rcb.gray_next))) then
         empty_int <= '1';
       else
         empty_int <= '0';
+      end if;
+      if rd_rst_i='1' then
+        empty_int <= '1';
       end if;
     end if;
   end process p_gen_empty;
@@ -249,7 +275,7 @@ begin  -- syn
         g_SYNC_EDGE => "positive") 
       port map ( -- @suppress "Port map uses default values. Missing optional actuals: npulse_o, ppulse_o"
         clk_i    => clk_wr_i,
-        rst_n_i  => rst_n_i,
+        rst_n_i  => '1',
         data_i   => empty_int,
         synced_o => wr_empty_x);
   end generate gen_with_wr_empty;
@@ -260,7 +286,7 @@ begin  -- syn
         g_SYNC_EDGE => "positive")
       port map ( -- @suppress "Port map uses default values. Missing optional actuals: npulse_o, ppulse_o"
         clk_i    => clk_rd_i,
-        rst_n_i  => rst_n_i,
+        rst_n_i  => '1',
         data_i   => full_int,
         synced_o => rd_full_x);
   end generate gen_with_rd_full;
@@ -282,29 +308,31 @@ begin  -- syn
     end if;
   end process p_gen_going_full;
 
-  p_register_full : process(clk_wr_i, rst_n_i)
+  p_register_full : process(clk_wr_i)
   begin
-    if rst_n_i = '0' then
-      full_int <= '0';
-    elsif rising_edge (clk_wr_i) then
+    if rising_edge (clk_wr_i) then
       full_int <= going_full;
+      if wr_rst_i='1' then
+        full_int <= '0';
+      end if;
     end if;
   end process p_register_full;
 
   wr_full_o <= full_int;
   rd_full_o <= rd_full_x;
 
-  p_reg_almost_full : process(clk_wr_i, rst_n_i)
+  p_reg_almost_full : process(clk_wr_i)
   begin
-    if rst_n_i = '0' then
-      almost_full_int <= '0';
-      wr_count        <= (others => '0');
-    elsif rising_edge(clk_wr_i) then
+    if rising_edge(clk_wr_i) then
       wr_count <= std_logic_vector(unsigned(wcb.bin) - unsigned(rcb.bin_x));
       if (unsigned(wr_count) >= g_almost_full_threshold) then
         almost_full_int <= '1';
       else
         almost_full_int <= '0';
+      end if;
+      if wr_rst_i='1' then
+        almost_full_int <= '0';
+        wr_count        <= (others => '0');
       end if;
     end if;
   end process p_reg_almost_full;
@@ -315,7 +343,7 @@ begin  -- syn
         g_SYNC_EDGE => "positive")
       port map ( -- @suppress "Port map uses default values. Missing optional actuals: npulse_o, ppulse_o"
         clk_i    => clk_rd_i,
-        rst_n_i  => rst_n_i,
+        rst_n_i  => '1',
         data_i   => almost_full_int,
         synced_o => almost_full_x);
   end generate gen_with_rd_almost_full;
@@ -323,17 +351,18 @@ begin  -- syn
   wr_almost_full_o <= almost_full_int;
   rd_almost_full_o <= almost_full_x;
 
-  p_reg_almost_empty : process(clk_rd_i, rst_n_i)
+  p_reg_almost_empty : process(clk_rd_i)
   begin
-    if rst_n_i = '0' then
-      almost_empty_int <= '1';
-      rd_count         <= (others => '0');
-    elsif rising_edge(clk_rd_i) then
+    if rising_edge(clk_rd_i) then
       rd_count               <= std_logic_vector(unsigned(wcb.bin_x) - unsigned(rcb.bin));
       if (unsigned(rd_count) <= g_almost_empty_threshold) then
         almost_empty_int <= '1';
       else
         almost_empty_int <= '0';
+      end if;
+      if rd_rst_i='1' then
+        almost_empty_int <= '1';
+        rd_count         <= (others => '0');
       end if;
     end if;
   end process p_reg_almost_empty;
@@ -344,7 +373,7 @@ begin  -- syn
         g_SYNC_EDGE => "positive")
       port map ( -- @suppress "Port map uses default values. Missing optional actuals: npulse_o, ppulse_o"
         clk_i    => clk_wr_i,
-        rst_n_i  => rst_n_i,
+        rst_n_i  => '1',
         data_i   => almost_empty_int,
         synced_o => almost_empty_x);
   end generate gen_with_wr_almost_empty;

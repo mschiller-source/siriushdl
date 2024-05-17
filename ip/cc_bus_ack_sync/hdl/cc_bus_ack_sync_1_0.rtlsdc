@@ -1,0 +1,10 @@
+# because the enable and the data flow in the same bus, we don't care about delay on the latched_data
+set_false_path -from [get_entity_current_instance]|latched_data_clkA[*] -to [get_entity_current_instance]|latched_data_clkB_p1[*]
+# But we do care about skew, we only have two destinations clocks of margin that we enforce on the data capture
+set_max_skew -from [get_entity_current_instance]|latched_data_clkA[*] -to [get_entity_current_instance]|latched_data_clkB_p1[*] -get_skew_value_from_clock_period dst_clock_period -skew_value_multiplier 0.8
+
+set_data_delay -from [get_entity_current_instance]|latched_data_clkA[*] -to [get_entity_current_instance]|latched_data_clkB_p1[*] -get_value_from_clock_period dst_clock_period -value_multiplier 0.8
+
+# we don't really care about the delay on the return "Ack" signal at all
+set_false_path -from [get_entity_current_instance]|return_ack -to [get_entity_current_instance]|return_ack_clkA_p1
+set_data_delay -from [get_entity_current_instance]|return_ack -to [get_entity_current_instance]|return_ack_clkA_p1 -get_value_from_clock_period dst_clock_period -value_multiplier 0.8

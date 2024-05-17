@@ -116,7 +116,7 @@ uut : entity work.cc_bus_ack_sync_1_0
       
       wait until clkB'event and clkB='0' and dataout_valid='1';
       data_to_check := dataout;
-      --report "Data = 0x" & to_hstring(data_to_check) & " Expecting 0x" & to_hstring(check_data) severity note;
+      report "Data = 0x" & to_hstring(data_to_check) & " Expecting 0x" & to_hstring(check_data) severity note;
       check_equal(data_to_check,check_data,result("Data"));
       num_tests_passed := num_tests_passed + 1;
       tests_complete <= num_tests_passed;

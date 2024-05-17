@@ -70,16 +70,17 @@ constant c_iq_tstrb_tkeep_length          : integer := integer(ceil(real(c_iq_da
 constant c_engoutA_tstrb_tkeep_length     : integer := integer(ceil(real(g_accum_width)/8.0)); 
 
 
-type t_axi_s_c_to_w_arrayengin  is array(natural range <>)    of t_axi_s_c_to_w(tdata(c_iq_data_input_length-1 downto 0),tstrb(c_iq_tstrb_tkeep_length-1 downto 0),tkeep(c_iq_tstrb_tkeep_length-1 downto 0),tid(i_datain_axis.tid'length-1 downto 0),tuser(i_datain_axis.tuser'length-1 downto 0),tdest(i_datain_axis.tdest'length-1 downto 0));
-type t_axi_s_c_to_w_arrayengout is array(natural range <>)    of t_axi_s_c_to_w(tdata(g_accum_width-1 downto 0),tstrb(c_engoutA_tstrb_tkeep_length-1 downto 0),tkeep(c_engoutA_tstrb_tkeep_length-1 downto 0),tid(i_datain_axis.tid'length-1 downto 0),tuser(i_datain_axis.tuser'length-1 downto 0),tdest(i_datain_axis.tdest'length-1 downto 0));
-type t_axi_s_w_to_c_array       is array (natural range <>)   of t_axi_s_w_to_c;
-signal nci_engine_in_axis       : t_axi_s_c_to_w_arrayengin(g_wb_factor-1 downto 0);
-signal nci_engine_out_axisArr   : t_axi_s_c_to_w_arrayengout(g_wb_factor-1 downto 0);
+--type t_axi_s_c_to_w_arrayengin  is array(natural range <>)    of t_axi_s_c_to_w(tdata(c_iq_data_input_length-1 downto 0),tstrb(c_iq_tstrb_tkeep_length-1 downto 0),tkeep(c_iq_tstrb_tkeep_length-1 downto 0),tid(i_datain_axis.tid'length-1 downto 0),tuser(i_datain_axis.tuser'length-1 downto 0),tdest(i_datain_axis.tdest'length-1 downto 0));
+--type t_axi_s_c_to_w_arrayengout is array(natural range <>)    of t_axi_s_c_to_w(tdata(g_accum_width-1 downto 0),tstrb(c_engoutA_tstrb_tkeep_length-1 downto 0),tkeep(c_engoutA_tstrb_tkeep_length-1 downto 0),tid(i_datain_axis.tid'length-1 downto 0),tuser(i_datain_axis.tuser'length-1 downto 0),tdest(i_datain_axis.tdest'length-1 downto 0));
+--type t_axi_s_w_to_c_array       is array (natural range <>)   of t_axi_s_w_to_c;
+signal nci_engine_in_axis       : t_array_axi_s_c_to_w(g_wb_factor-1 downto 0)(tdata(c_iq_data_input_length-1 downto 0),tstrb(c_iq_tstrb_tkeep_length-1 downto 0),tkeep(c_iq_tstrb_tkeep_length-1 downto 0),tid(i_datain_axis.tid'length-1 downto 0),tuser(i_datain_axis.tuser'length-1 downto 0),tdest(i_datain_axis.tdest'length-1 downto 0));
+signal nci_engine_out_axisArr   : t_array_axi_s_c_to_w(g_wb_factor-1 downto 0)(tdata(g_accum_width-1 downto 0),tstrb(c_engoutA_tstrb_tkeep_length-1 downto 0),tkeep(c_engoutA_tstrb_tkeep_length-1 downto 0),tid(i_datain_axis.tid'length-1 downto 0),tuser(i_datain_axis.tuser'length-1 downto 0),tdest(i_datain_axis.tdest'length-1 downto 0));
+
 
 
 signal worker_axis              : t_axi_s_c_to_w(tdata(i_datain_axis.tdata'length-1 downto 0),tstrb(i_datain_axis.tstrb'length-1 downto 0),tkeep(i_datain_axis.tkeep'length-1 downto 0),tid(i_datain_axis.tid'length-1 downto 0),tuser(i_datain_axis.tuser'length-1 downto 0),tdest(i_datain_axis.tdest'length-1 downto 0));
 signal tready_out               : t_axi_s_w_to_c;
-signal tready_to_engine         : t_axi_s_w_to_c_array(g_wb_factor-1 downto 0);
+signal tready_to_engine         : t_array_axi_s_w_to_c(g_wb_factor-1 downto 0);
 signal tready_slv               : std_logic_vector(g_wb_factor-1 downto 0);
 signal tvalid_validated         : std_logic;
 signal engine_error             : std_logic_vector(g_wb_factor*8-1 downto 0);

@@ -241,7 +241,7 @@ reset_gen : entity siriushdl.aximm_reset_1_0
     i_reset_clk(0) => i_j204_rx_clk,
     i_reset_clk(1) => i_dsp_clk,
     i_reset_clk(2) => i_aximm_clk,
-    i_reset_clk(3) => i_aximm_clk,
+    i_reset_clk(3) => i_j204_rx_clk,
     o_reset(0)     => j204_rx_rst,
     o_reset(1)     => dsp_reset_p3,
     o_reset(2)     => o_jesd_pllreset,

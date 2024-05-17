@@ -78,6 +78,7 @@ axi_cheby_inst : entity work.aximm_reset_cheby_1_0
 cc_gen : for idx in 0 to g_num_reset_outputs-1 generate
   reset_double_regA : entity cern_general_cores.gc_sync_register
     generic map(
+      g_no_timing => true,
       g_width   => 1
     ) 
     port map(
@@ -97,6 +98,7 @@ cc_gen : for idx in 0 to g_num_reset_outputs-1 generate
   o_reset(idx)          <= reset_rclk(idx)(g_pipereset(idx)); 
   reset_double_regB : entity cern_general_cores.gc_sync_register
     generic map(
+      g_no_timing => true,
       g_width   => 1
     ) 
     port map(

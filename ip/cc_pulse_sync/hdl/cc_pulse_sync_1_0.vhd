@@ -35,19 +35,42 @@ entity cc_pulse_sync_1_0 is
 end entity cc_pulse_sync_1_0;
 
 architecture cc_pulse_sync_1_0_arch of cc_pulse_sync_1_0 is
-  
+signal reset_n_clka     : std_logic;
+signal d_p_i_clka       : std_logic;
+signal pulse_ack_clka   : std_logic;
+signal pulse_ready_clka : std_logic;
+signal reset_n_clkb     : std_logic;
+signal q_p_o_clkb       : std_logic;
+
 begin
+reg_input : process (i_clkA)
+begin
+  if rising_edge(i_clkA) then
+    reset_n_clka            <= not(i_clkA_reset);
+    d_p_i_clka              <= i_input_pulse_clkA;
+    o_pulse_ack_clkA        <= pulse_ack_clka;
+    o_ready_for_pulse_clkA  <= pulse_ready_clka;
+  end if;
+end process reg_input;
+
+reg_output : process (i_clkB)
+begin
+  if rising_edge(i_clkB) then
+    reset_n_clkb            <= not(i_clkB_reset);
+    o_output_pulse_clkB     <= q_p_o_clkb;
+  end if;
+end process reg_output;
 
 cc_pulse_inst : entity cern_general_cores.gc_pulse_synchronizer2
   port map(
     clk_in_i    => i_clkA,
-    rst_in_n_i  => not(i_clkA_reset),
+    rst_in_n_i  => reset_n_clka,
     clk_out_i   => i_clkB,
-    rst_out_n_i => not(i_clkB_reset),
-    d_ready_o   => o_ready_for_pulse_clkA,
-    d_ack_p_o   => o_pulse_ack_clkA,
-    d_p_i       => i_input_pulse_clkA,
-    q_p_o       => o_output_pulse_clkB
+    rst_out_n_i => reset_n_clkb,
+    d_ready_o   => pulse_ready_clka,
+    d_ack_p_o   => pulse_ack_clka,
+    d_p_i       => d_p_i_clka,
+    q_p_o       => q_p_o_clkb
   ) ;
 
 end architecture cc_pulse_sync_1_0_arch;

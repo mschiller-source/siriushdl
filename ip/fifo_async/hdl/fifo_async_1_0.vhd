@@ -127,8 +127,8 @@ gc_async_fifo : entity cern_general_cores.inferred_async_fifo
     g_memory_implementation_hint => "auto"
   ) 
   port map(
-    rst_n_i           => not(i_wrreset),
     clk_wr_i          => i_wrclk,
+    wr_rst_i          => i_wrreset,
     d_i               => wr_data,
     we_i              => wren,
     wr_empty_o        => open,
@@ -137,6 +137,7 @@ gc_async_fifo : entity cern_general_cores.inferred_async_fifo
     wr_almost_full_o  => almost_full_wrclk,
     wr_count_o        => count_wrclk,
     clk_rd_i          => i_rdclk,
+    rd_rst_i          => i_rdreset,
     q_o               => rd_data,
     rd_i              => rden_to_fifo,
     rd_empty_o        => fifo_empty,
