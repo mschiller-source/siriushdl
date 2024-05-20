@@ -142,6 +142,13 @@ shdl.add_source_files("./ip/dbe_input_processor/testbench/tb_dbe_input_processor
 sp.tb_dbe_input_processor_1_0_setup(shdl)
 #sp.tb_jesd_input_processor_1_0_setup(shdl)
 
+
+# Add the Jesd Blocks
+shdl.add_source_files("./ip/jesd_ti_jmode30/hdl/jesd204c_descrambler64_1_0.vhd",allow_empty=True);
+shdl.add_source_files("./ip/jesd_ti_jmode30/hdl/jesd204c_crc12_1_0.vhd",allow_empty=True);
+shdl.add_source_files("./ip/jesd_ti_jmode30/testbench/tb_jesd204c_descrambler64_1_0.vhd",allow_empty=True);
+shdl.add_source_files("./ip/jesd_ti_jmode30/testbench/tb_jesd204c_crc12_1_0.vhd",allow_empty=True);
+
 # Compile Casper Libs
 lib_xpm = vu.add_library("xpm")
 lib_xpm.add_source_files(join(script_dir, "external_ip/casper_dspdevel/xilinx/xpm_vhdl/src/xpm/xpm_VCOMP.vhd"))
