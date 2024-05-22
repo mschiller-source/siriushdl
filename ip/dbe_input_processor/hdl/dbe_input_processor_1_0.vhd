@@ -40,6 +40,10 @@ entity dbe_input_processor_1_0 is
 
   );
   port(
+      -- This block doesn't use the phy clock directly, but we do provide a phy reset signal output synced to the other
+      i_phy_clk                     : in std_logic;
+      o_phy_reset                   : out std_logic;
+
       -- no defined clock
       i_pps_no_clock                : in std_logic;
       -- i_j204_rx_clk clock domain!
@@ -231,7 +235,7 @@ end generate dbe_message_resize_gen;
 
 reset_gen : entity siriushdl.aximm_reset_1_0
   generic map(
-    g_num_reset_outputs => 4
+    g_num_reset_outputs => 5
   )
   port map(
     i_aximm_clk    => i_aximm_clk,
@@ -242,10 +246,12 @@ reset_gen : entity siriushdl.aximm_reset_1_0
     i_reset_clk(1) => i_dsp_clk,
     i_reset_clk(2) => i_aximm_clk,
     i_reset_clk(3) => i_j204_rx_clk,
+    i_reset_clk(4) => i_phy_clk,
     o_reset(0)     => j204_rx_rst,
     o_reset(1)     => dsp_reset_p3,
     o_reset(2)     => o_jesd_pllreset,
-    o_reset(3)     => o_jesd_reset
+    o_reset(3)     => o_jesd_reset,
+    o_reset(4)     => o_phy_reset
   );
 reg_reset_delay : process (i_dsp_clk)
 begin

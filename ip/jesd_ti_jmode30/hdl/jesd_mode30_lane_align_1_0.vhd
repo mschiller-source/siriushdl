@@ -31,6 +31,7 @@ use siriushdl.pkg_sirius_def.all;
 entity jesd_mode30_lane_align_1_0 is
   generic (
     g_lanes                   : integer := 8;
+    g_lane_fifo_size          : integer := 1024;
     g_sh_lock_threshold       : integer := 64;
     g_sh_unlock_threshold     : integer := 16
     );
@@ -42,17 +43,42 @@ entity jesd_mode30_lane_align_1_0 is
     i_data_from_phy           : in  std_logic_vector((32*g_lanes)-1 downto 0); -- This assumes that the higher level parses the 80 bit inteferace to the actual Intel PHY into the 32 bit interface we plan to require
     i_data_from_phy_valid     : in  std_logic;
 
-    i_enable_jesd             : in  std_logic;
-    i_sys_ref                 : in  std_logic;
 
 
+    
+
+    
 
     o_lane_lock_status        : out std_logic_vector(g_lanes-1 downto 0);  -- '1' = lane locked, '0' lane not locked
     o_multiframe_lock         : out std_logic_vector(g_lanes-1 downto 0);
     o_frame_bit_error         : out std_logic_vector(g_lanes-1 downto 0); -- '1' = error finding multiblock sync, '0' = no error
-    o_frame_crc_error         : out std_logic_vector(g_lanes-1 downto 0)
+    o_frame_crc_error         : out std_logic_vector(g_lanes-1 downto 0);
+
+    o_lane_fifo_count         : out unsigned_array(g_lanes-1 downto 0)(f_log2_ceil(g_lane_fifo_size) downto 0);
+    o_lane_fifo_overflow      : out std_logic_vector(g_lanes-1 downto 0);
+    
+   
+    
 
 
+
+    -- JESD Frame Clock Signals
+    i_j204_rx_clk             : in  std_logic;             -- 200MHz "Frame" Clock (8GSPS) or 175MHz (7GSPS)
+    i_j204_rx_clk_reset       : in  std_logic;
+    o_frame_data              : out slv_array(g_lanes-1 downto 0)(63 downto 0);
+    o_frame_start             : out std_logic;
+    o_frame_end               : out std_logic;
+    o_frame_data_valid        : out std_logic;
+    o_link_ready              : out std_logic; -- single signal to indicate link is operating normally.
+
+    i_enable_jesd             : in  std_logic;
+    i_sys_ref                 : in  std_logic;
+
+    i_sys_ref_delay           : in unsigned(15 downto 0);
+
+    o_lane_alignment_error    : out std_logic;
+    o_jesd_fifo_error         : out std_logic;
+    o_lane_fifo_underflow     : out std_logic_vector(g_lanes-1 downto 0)
     
   );
 end entity jesd_mode30_lane_align_1_0;
@@ -60,11 +86,29 @@ end entity jesd_mode30_lane_align_1_0;
 
 architecture jesd_mode30_lane_align_1_0_arch of jesd_mode30_lane_align_1_0 is
 type t_sh_sync_state is (sh_init, sh_hunt, sh_lock);
-signal sh_lock_status     : std_logic_vector(g_lanes-1 downto 0);
-signal force_sh_resync    : unsigned(g_lanes-1 downto 0);
-signal frame_bit_error    : std_logic_vector(g_lanes-1 downto 0);
-signal multi_block_lock   : std_logic_vector(g_lanes-1 downto 0);
-signal frame_crc_error    : std_logic_vector(g_lanes-1 downto 0);
+signal sh_lock_status             : std_logic_vector(g_lanes-1 downto 0);
+signal force_sh_resync            : unsigned(g_lanes-1 downto 0);
+signal frame_bit_error            : std_logic_vector(g_lanes-1 downto 0);
+signal multi_block_lock           : std_logic_vector(g_lanes-1 downto 0);
+signal frame_crc_error            : std_logic_vector(g_lanes-1 downto 0);
+
+
+signal lane_fifo_empty            : std_logic_vector(g_lanes-1 downto 0); -- @suppress "signal lane_fifo_empty is never read"
+signal lane_fifo_rden             : std_logic;
+signal lane_fifo_rd_data          : slv_array(g_lanes-1 downto 0)(66 downto 0);
+signal lane_fifo_rd_data_valid    : std_logic_vector(g_lanes-1 downto 0);
+signal fifo_reset                 : std_logic;
+signal jesd_enable                : std_logic_vector(7 downto 0);
+signal sys_ref_delay              : unsigned(15 downto 0);
+signal sys_ref                    : std_logic;
+signal sys_ref_d1                 : std_logic;
+signal sys_ref_cnt                : unsigned(15 downto 0);
+signal lane_fifo_almost_empty     : std_logic_vector(g_lanes-1 downto 0);
+type t_jesd_lane_read_state  is (idle,wait_for_sysref,lanerun, jesd_lane_error);
+signal jesd_lane_read_state       : t_jesd_lane_read_state;
+signal lane_alignment_error       : std_logic;
+signal fifo_reset_xcvr_clk        : std_logic;
+signal jesd_enable_xcvr_clk       : std_logic;
 begin
 
 o_frame_bit_error   <= frame_bit_error;
@@ -91,9 +135,14 @@ signal unscrambled_data           : std_logic_vector(63 downto 0);
 signal unscrambled_data_valid     : std_logic;
 signal unscrambled_data_start     : std_logic;
 signal unscrambled_data_end       : std_logic;
+signal unscrambled_lane_ready     : std_logic;
 
 signal frame_crc_to_check         : std_logic_vector(11 downto 0);
 signal frame_crc_calc_valid       : std_logic;
+
+signal lane_fifo_data             : std_logic_vector(66 downto 0);
+signal lane_fifo_wren             : std_logic;
+
 
 begin
   -- Because the input is 32-bit wide / lane, but the frame structure bits are on 66 bit boundaries for simplicity we're going to first convert to a 66 bit word size with a custom word packer
@@ -122,7 +171,7 @@ begin
           next_bit_to_write                                                   := 65;
         end if;
       end if;
-      if i_reset='1' and i_enable_jesd='1' then
+      if i_reset='1' and jesd_enable_xcvr_clk='0' then
         --lane_data_from_phy                                                    <= (others => '0');
         lane_data_from_phy_valid                                              <= '0';
         next_bit_to_write                                                     := 65;
@@ -318,10 +367,12 @@ begin
     if rising_edge(i_clk) then
       framed_lane_data_en                 <= lane_data_sh_shifted_valid;
       framed_lane_data                    <= lane_data_sh_shifted(63 downto 0);
-      frame_lane_data_end                 <= '0';
-      frame_lane_data_start               <= frame_lane_data_end;   
+      
+       
       multi_block_lock(laneidx)           <= and(lock_shift_reg); 
       if lane_data_sh_shifted_valid='1' then
+        frame_lane_data_end               <= '0';
+        frame_lane_data_start             <= frame_lane_data_end;  
         frame_bit_error32                 <= frame_bit_error32(30 downto 0) & '0';
         if lane_data_sh_shifted(65 downto 64)= "01" then
           temp_bit                        := '1';
@@ -340,7 +391,7 @@ begin
           frame_counter                   := 0; -- force this to zero!
           lock_shift_reg                  := lock_shift_reg(6 downto 0) & sh_lock_status(laneidx);
         else -- we aren't sync'ed 
-          if frame_counter=31 then -- if we get here we're having an error but generate a frame start anyway!
+          if frame_counter=31 then -- if we get here we're having an error but generate a frame end/start anyway!
             frame_counter                 := 0;
             frame_lane_data_end           <= '1';
             framed_lane_data_crc          <= frame_bits(31 downto 29) & frame_bits(27 downto 25) & frame_bits(23 downto 21) & frame_bits(19 downto 17);
@@ -394,24 +445,206 @@ begin
 
   jesd204_unscramble : entity work.jesd204c_descrambler64_1_0
     generic map(
-      g_meta_bits  => 2
+      g_meta_bits  => 3
     )
     port map(
-      i_clk         => i_clk,
-      i_reset       => i_reset,
-      i_data        => framed_lane_data,
-      i_meta_data(0)=> frame_lane_data_start,
-      i_meta_data(1)=> frame_lane_data_end,
-      i_data_valid  => framed_lane_data_en,
-      o_data        => unscrambled_data,
-      o_data_valid  => unscrambled_data_valid,
-      o_meta_data(0)=> unscrambled_data_start,
-      o_meta_data(1)=> unscrambled_data_end
+      i_clk             => i_clk,
+      i_reset           => i_reset,
+      i_data            => framed_lane_data,
+      i_meta_data(0)    => frame_lane_data_start,
+      i_meta_data(1)    => frame_lane_data_end,
+      i_meta_data(2)    => multi_block_lock(laneidx),
+      i_data_valid      => framed_lane_data_en,
+      o_data            => unscrambled_data,
+      o_data_valid      => unscrambled_data_valid,
+      o_meta_data(0)    => unscrambled_data_start,
+      o_meta_data(1)    => unscrambled_data_end,
+      o_meta_data(2)    => unscrambled_lane_ready
     );
 
+-- The final Step in this module is to place data into fifos.  Writing into the fifos should not start until all lanes are locked and processing
+-- once locked we should start writing on the next data start (unscrambled data)
+-- on the far side of the fifos, we should read all lanes in lock step starting on a delayed sys_ref edge.
 
+  fifo_write_proc : process (i_clk)
+  variable write_enable   : std_logic := '0';
+  begin
+    if rising_edge(i_clk) then
+      lane_fifo_wren      <= write_enable and unscrambled_data_valid;
+      lane_fifo_data      <= unscrambled_lane_ready & unscrambled_data_start & unscrambled_data_end & unscrambled_data;
+      if and(sh_lock_status) and and(multi_block_lock) then
+        if unscrambled_data_valid='1' and frame_lane_data_end='1' then
+          write_enable    := '1';
+        end if;
+      end if;
+      if fifo_reset_xcvr_clk='1' then
+        lane_fifo_wren    <= '0';
+        write_enable      := '0';
+      end if;
+    end if;
+  end process fifo_write_proc;
+
+  lane_fifo : entity siriushdl.fifo_async_1_0
+    generic map(
+      g_data_width             => lane_fifo_data'length,
+      g_pipe_width             => 1,
+      g_size                   => g_lane_fifo_size,
+      g_show_ahead             => false,
+      g_almost_empty_threshold => 8,
+      g_almost_full_threshold  => 8
+    )
+    port map(
+      i_wrclk               => i_clk,
+      i_wrreset             => fifo_reset_xcvr_clk,
+      i_wr_data             => lane_fifo_data,
+      i_wren                => lane_fifo_wren,
+      o_full_wrclk          => open,
+      o_almost_full_wrclk   => open,
+      o_count_wrclk         => o_lane_fifo_count(laneidx),
+      o_fifo_overflow_wrclk => o_lane_fifo_overflow(laneidx),
+      i_rdclk               => i_j204_rx_clk,
+      i_rdreset             => fifo_reset,
+      i_rden                => lane_fifo_rden,
+      i_rd_pipe             => "0",
+      o_rd_data             => lane_fifo_rd_data(laneidx),
+      o_rddata_valid        => lane_fifo_rd_data_valid(laneidx),
+      o_rd_pipe             => open,
+      o_empty_rdclk         => lane_fifo_empty(laneidx),
+      o_almost_empty_rdclk  => lane_fifo_almost_empty(laneidx),
+      o_count_rdclk         => open,
+      o_fifo_underflow      => o_lane_fifo_underflow(laneidx)
+    );
+  
+    o_frame_data(laneidx)     <= lane_fifo_rd_data(laneidx)(63 downto 0);
 
 end generate sh_sync_gen;
+
+
+  reset_double_regA : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width   => 1
+    ) 
+    port map(
+      clk_i     => i_j204_rx_clk,
+      rst_n_a_i => '1', -- don't reset these
+      d_i(0)    => fifo_reset,
+      q_o(0)    => fifo_reset_xcvr_clk
+    ) ;
+
+  endable_double_regA : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width   => 1
+    ) 
+    port map(
+      clk_i     => i_j204_rx_clk,
+      rst_n_a_i => '1', -- don't reset these
+      d_i(0)    => i_enable_jesd,
+      q_o(0)    => jesd_enable_xcvr_clk
+    ) ;
+
+
+
+
+read_state_machine : process (i_j204_rx_clk)
+variable sys_ref_received : std_logic := '0';
+begin
+  if rising_edge(i_j204_rx_clk) then
+    o_frame_start                 <= lane_fifo_rd_data(0)(65);
+    o_frame_end                   <= lane_fifo_rd_data(0)(64);
+    o_frame_data_valid            <= lane_fifo_rd_data_valid(0);
+    
+
+
+    jesd_enable           <= jesd_enable(6 downto 0) & i_enable_jesd;
+    sys_ref_delay         <= i_sys_ref_delay;
+    sys_ref               <= i_sys_ref;
+    sys_ref_d1            <= sys_ref;
+    if sys_ref = '1' and sys_ref_d1='0' then
+      sys_ref_cnt         <= (others => '0');
+      sys_ref_received    := '1';
+    end if;
+
+
+    o_lane_alignment_error  <= lane_alignment_error;
+    lane_alignment_error  <= '0';
+    o_link_ready                 <= '1';
+    -- create error bit if lanes don't align as expected after the fifo
+    for laneidx in 0 to (g_lanes-1) loop
+      
+      if lane_fifo_rd_data_valid(laneidx)/=lane_fifo_rd_data_valid(0) then
+        lane_alignment_error <= '1';
+        o_link_ready                 <= '0';
+      end if;
+      if lane_fifo_rd_data_valid(laneidx)='1' and lane_fifo_rd_data(laneidx)(66)='0' then
+        o_link_ready                 <= '0';
+      end if;
+      if lane_fifo_rd_data_valid(laneidx)='1' and lane_fifo_rd_data(0)(65)/=lane_fifo_rd_data(laneidx)(65) then
+        lane_alignment_error <= '1';
+        o_link_ready                 <= '0';
+      end if;      
+      if lane_fifo_rd_data_valid(laneidx)='1' and lane_fifo_rd_data(0)(64)/=lane_fifo_rd_data(laneidx)(64) then
+        lane_alignment_error <= '1';
+        o_link_ready                 <= '0';
+      end if;
+    end loop; 
+
+    lane_fifo_rden        <= '0';
+    case jesd_lane_read_state is
+      when idle =>
+        if and(jesd_enable) ='1' and or(lane_fifo_almost_empty)='0' then
+          -- ready to run!
+          jesd_lane_read_state  <= wait_for_sysref;
+          sys_ref_received      := '0';
+        end if;
+      when wait_for_sysref =>
+        if sys_ref_received='1' then
+          sys_ref_cnt           <= sys_ref_cnt + 1;
+        end if;
+        if sys_ref_cnt>=sys_ref_delay then
+          sys_ref_received      := '0';
+          lane_fifo_rden        <= '1';
+          jesd_lane_read_state  <= lanerun;
+        end if;
+        if or(lane_fifo_almost_empty)='1' then
+          -- we shouldn't get an empty lane but if we do go to the error state
+          lane_fifo_rden        <= '0';
+          jesd_lane_read_state  <= jesd_lane_error;
+        end if;
+      when lanerun =>
+        -- there is no way out of here basically until jesd_enable is released.
+        if or(lane_fifo_almost_empty)='1' then
+          -- we shouldn't get an empty lane but if we do go to the error state
+          lane_fifo_rden        <= '0';
+          jesd_lane_read_state  <= jesd_lane_error;
+        end if;
+      when jesd_lane_error=> -- @suppress "Dead state 'jesd_lane_error': state does not have outgoing transitions"
+        -- when this occurs we just wait for software to disable and reneable us
+        o_jesd_fifo_error       <= '1';
+        null;
+    end case;
+    if jesd_enable(0)='0' then
+      jesd_lane_read_state      <= idle;
+      lane_fifo_rden            <= '0';
+      fifo_reset                <= '1';
+      sys_ref_received          := '0';
+      o_jesd_fifo_error         <= '0';
+    end if;
+    if jesd_enable(1)='0' and jesd_enable(0)='1' then
+      fifo_reset                <= '0'; -- release the reset a few cycles before the state machine is allowed to run.
+    end if;
+    if i_j204_rx_clk_reset='1' then
+      jesd_lane_read_state      <= idle;
+      lane_fifo_rden            <= '0';
+      fifo_reset                <= '1';
+      jesd_enable               <= (others => '0');
+      sys_ref_received          := '0';
+      o_jesd_fifo_error         <= '0';
+    end if;
+  end if;
+end process read_state_machine;
+
 
 
 
