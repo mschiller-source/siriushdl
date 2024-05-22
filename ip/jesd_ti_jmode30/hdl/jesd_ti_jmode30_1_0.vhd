@@ -23,6 +23,7 @@ library cern_general_cores;
 library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
+use siriushdl.jesd_ti_jmode30_cheby_1_0_consts_pkg.all;
 
 entity jesd_ti_jmode30_1_0 is
   generic (
@@ -60,7 +61,7 @@ entity jesd_ti_jmode30_1_0 is
 
     i_aximm_clk                   : in    std_logic;
     i_aximm_reset                 : in    std_logic; -- positive asserted reset!
-    i_jesd_pllreset               : in    std_logic; -- aximm clock reset, from DBE Input Processor
+    --i_jesd_pllreset               : in    std_logic; -- aximm clock reset, from DBE Input Processor
     i_aximm_c_to_w                : in    t_axi_mm_lite32_c_to_w; -- addresses are assumed to be decoded already, ie only the least significant bits will be used.
     o_aximm_w_to_c                : out   t_axi_mm_lite32_w_to_c
 
@@ -84,6 +85,7 @@ signal sys_ref_noclk_d3           : std_logic;
 -- register control sigs
 signal enable_jesd_j204clk        : std_logic;
 signal sys_ref_delay_j204clk      : unsigned(15 downto 0);
+signal jesd_control_j204clk       : std_logic_vector(31 downto 0);
 -- register status sigs
 signal lane_lock_phyclk           : std_logic_vector(c_lane_count-1 downto 0);
 signal frame_lock_phyclk          : std_logic_vector(c_lane_count-1 downto 0);
@@ -91,9 +93,23 @@ signal frame_bit_error_phyclk     : std_logic_vector(c_lane_count-1 downto 0);
 signal frame_crc_error_phyclk     : std_logic_vector(c_lane_count-1 downto 0);
 signal lane_fifo_count_phyclk     : unsigned_array(c_lane_count-1 downto 0)(f_log2_ceil(g_lane_fifo_size) downto 0);
 signal lane_fifo_overflow_phyclk  : std_logic_vector(c_lane_count-1 downto 0);
+signal lane_fifo_underflow_j204clk: std_logic_vector(c_lane_count-1 downto 0);
+signal error_j204clk              : std_logic_vector(1 downto 0);
+signal lane_cc_ready              : std_logic;
+signal frame_cc_ready             : std_logic;
 
-signal error_j204clk              : std_logic_vector(31 downto 0);
 
+signal lane_lock_axiclk           : std_logic_vector(31 downto 0) := (others => '0');
+signal frame_lock_axiclk          : std_logic_vector(31 downto 0) := (others => '0');
+signal frame_bit_error_axiclk     : std_logic_vector(31 downto 0);
+signal frame_crc_error_axiclk     : std_logic_vector(31 downto 0);
+signal lane_fifo_count_axiclk     : slv_array(7 downto 0)(31 downto 0) := (others => (others => '0'));
+signal lane_fifo_overflow_axiclk  : std_logic_vector(31 downto 0);
+signal lane_fifo_underflow_axi4clk: std_logic_vector(31 downto 0);
+signal error_axiclk               : std_logic_vector(31 downto 0);
+
+signal jesd_control_axiclk        : std_logic_Vector(31 downto 0);
+signal new_jesd_control_axiclk    : std_logic;
 
 begin
 
@@ -142,9 +158,9 @@ lane_align_inst : entity work.jesd_mode30_lane_align_1_0
     i_enable_jesd          => enable_jesd_j204clk,
     i_sys_ref              => sys_ref_noclk_d3,
     i_sys_ref_delay        => sys_ref_delay_j204clk,
-    o_lane_alignment_error => error_j204clk(16),
-    o_jesd_fifo_error      => error_j204clk(17),
-    o_lane_fifo_underflow  => error_j204clk(c_lane_count-1 downto 0)
+    o_lane_alignment_error => error_j204clk(0),
+    o_jesd_fifo_error      => error_j204clk(1),
+    o_lane_fifo_underflow  => lane_fifo_underflow_j204clk
   );
 
   -- Assumptions:
@@ -192,6 +208,190 @@ lane_align_inst : entity work.jesd_mode30_lane_align_1_0
 
 
 
+axi_reg_inst : entity work.jesd_ti_jmode30_cheby_1_0
+  port map(
+    aclk                                => i_aximm_clk,
+    areset_n                            => not(i_aximm_reset),
+    awvalid                             => i_aximm_c_to_w.awvalid,
+    awready                             => o_aximm_w_to_c.awready,
+    awaddr                              => std_logic_vector(i_aximm_c_to_w.awaddr(5 downto 2)),
+    awprot                              => i_aximm_c_to_w.awprot,
+    wvalid                              => i_aximm_c_to_w.wvalid,
+    wready                              => o_aximm_w_to_c.wready,
+    wdata                               => i_aximm_c_to_w.wdata,
+    wstrb                               => i_aximm_c_to_w.wstrb,
+    bvalid                              => o_aximm_w_to_c.bvalid,
+    bready                              => i_aximm_c_to_w.bready,
+    bresp                               => o_aximm_w_to_c.bresp,
+    arvalid                             => i_aximm_c_to_w.arvalid,
+    arready                             => o_aximm_w_to_c.arready,
+    araddr                              => std_logic_vector(i_aximm_c_to_w.araddr(5 downto 2)),
+    arprot                              => i_aximm_c_to_w.arprot,
+    rvalid                              => o_aximm_w_to_c.rvalid,
+    rready                              => i_aximm_c_to_w.rready,
+    rdata                               => o_aximm_w_to_c.rdata,
+    rresp                               => o_aximm_w_to_c.rresp,
+    JesdControl_o                       => jesd_control_axiclk,
+    JesdControl_wr_o                    => new_jesd_control_axiclk,
+    LaneLock_i                          => lane_lock_axiclk,
+    FrameLock_i                         => frame_lock_axiclk,
+    FrameCRCError_i                     => frame_crc_error_axiclk,
+    FrameBitError_i                     => frame_bit_error_axiclk,
+    LaneFifoOVF_i                       => lane_fifo_overflow_axiclk,
+    LaneFifoUF_i                        => lane_fifo_underflow_axi4clk,
+    JESDParseErrors_i                   => error_axiclk,
+    LaneFifo_0_FifoCount_i              => lane_fifo_count_axiclk(0),
+    LaneFifo_1_FifoCount_i              => lane_fifo_count_axiclk(1),
+    LaneFifo_2_FifoCount_i              => lane_fifo_count_axiclk(2),
+    LaneFifo_3_FifoCount_i              => lane_fifo_count_axiclk(3),
+    LaneFifo_4_FifoCount_i              => lane_fifo_count_axiclk(4),
+    LaneFifo_5_FifoCount_i              => lane_fifo_count_axiclk(5),
+    LaneFifo_6_FifoCount_i              => lane_fifo_count_axiclk(6),
+    LaneFifo_7_FifoCount_i              => lane_fifo_count_axiclk(7)
+  );
+
+
+  lanelock_cc_inst : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => lane_lock_phyclk'length
+  )
+  port map(
+    i_clkA                    => i_phy_clk,
+    i_reset_clkA              => i_phy_clk_reset,
+    i_data_clkA               => lane_lock_phyclk,
+    i_data_valid_clkA         => lane_cc_ready,
+    o_data_ready_clkA         => lane_cc_ready,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
+    o_data                    => lane_lock_axiclk(lane_lock_phyclk'length-1 downto 0),
+    o_data_valid              => open
+  );
+  framelock_cc_inst : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => frame_lock_phyclk'length
+  )
+  port map(
+    i_clkA                    => i_phy_clk,
+    i_reset_clkA              => i_phy_clk_reset,
+    i_data_clkA               => frame_lock_phyclk,
+    i_data_valid_clkA         => frame_cc_ready,
+    o_data_ready_clkA         => frame_cc_ready,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
+    o_data                    => frame_lock_axiclk(frame_lock_phyclk'length-1 downto 0),
+    o_data_valid              => open
+  );
+
+lanegen : for lanenum in 0 to c_lane_count-1 generate
+signal cc_ready : std_logic;
+begin
+  fifocount_cc_inst : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => (f_log2_ceil(g_lane_fifo_size)+1)
+  )
+  port map(
+    i_clkA                    => i_phy_clk,
+    i_reset_clkA              => i_phy_clk_reset,
+    i_data_clkA               => std_logic_vector(lane_fifo_count_phyclk(lanenum)),
+    i_data_valid_clkA         => cc_ready,
+    o_data_ready_clkA         => cc_ready,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
+    o_data                    => lane_fifo_count_axiclk(lanenum)(f_log2_ceil(g_lane_fifo_size) downto 0),
+    o_data_valid              => open
+  );
+end generate lanegen;
+
+framebit_error_gen : for idx in 0 to frame_bit_error_phyclk'length-1 generate
+  framebit_error_cc : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_phy_clk,
+      i_clkA_reset           => i_phy_clk_reset,
+      i_input_pulse_clkA     => frame_bit_error_phyclk(idx),
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_aximm_clk,
+      i_clkB_reset           => i_aximm_reset,
+      o_output_pulse_clkB    => frame_bit_error_axiclk(idx)
+    );
+end generate framebit_error_gen;
+
+crcbit_error_gen : for idx in 0 to frame_crc_error_phyclk'length-1 generate
+  crc_error_cc : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_phy_clk,
+      i_clkA_reset           => i_phy_clk_reset,
+      i_input_pulse_clkA     => frame_crc_error_phyclk(idx),
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_aximm_clk,
+      i_clkB_reset           => i_aximm_reset,
+      o_output_pulse_clkB    => frame_crc_error_axiclk(idx)
+    );
+end generate crcbit_error_gen;
+
+ovf_error_gen : for idx in 0 to lane_fifo_overflow_phyclk'length-1 generate
+  ovf_error_cc : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_phy_clk,
+      i_clkA_reset           => i_phy_clk_reset,
+      i_input_pulse_clkA     => lane_fifo_overflow_phyclk(idx),
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_aximm_clk,
+      i_clkB_reset           => i_aximm_reset,
+      o_output_pulse_clkB    => lane_fifo_overflow_axiclk(idx)
+    );
+end generate ovf_error_gen;
+
+uf_error_gen : for idx in 0 to lane_fifo_overflow_phyclk'length-1 generate
+  uf_error_cc : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_j204_rx_clk,
+      i_clkA_reset           => i_jesd_reset,
+      i_input_pulse_clkA     => lane_fifo_underflow_j204clk(idx),
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_aximm_clk,
+      i_clkB_reset           => i_aximm_reset,
+      o_output_pulse_clkB    => lane_fifo_underflow_axi4clk(idx)
+    );
+end generate uf_error_gen;
+jesd_error_gen : for idx in 0 to error_j204clk'length-1 generate
+  jesd_error_cc : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_j204_rx_clk,
+      i_clkA_reset           => i_jesd_reset,
+      i_input_pulse_clkA     => error_j204clk(idx),
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_aximm_clk,
+      i_clkB_reset           => i_aximm_reset,
+      o_output_pulse_clkB    => error_axiclk(idx)
+    );
+end generate jesd_error_gen;
+
+jesdcontrol_cc_inst : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => jesd_control_axiclk'length
+  )
+  port map(
+    i_clkA                    => i_aximm_clk,
+    i_reset_clkA              => i_aximm_reset,
+    i_data_clkA               => jesd_control_axiclk,
+    i_data_valid_clkA         => new_jesd_control_axiclk,
+    o_data_ready_clkA         => open,
+    i_clkB                    => i_j204_rx_clk,
+    i_reset_clkB              => i_jesd_reset,
+    o_data                    => jesd_control_j204clk,
+    o_data_valid              => open
+  );
+enable_jesd_j204clk   <= jesd_control_j204clk(c_JESD_TI_JMODE30_JESDCONTROL_JESDENABLE_OFFSET);
+sys_ref_delay_j204clk <= unsigned(jesd_control_j204clk(c_JESD_TI_JMODE30_JESDCONTROL_SYSREFDELAY_OFFSET+15 downto c_JESD_TI_JMODE30_JESDCONTROL_SYSREFDELAY_OFFSET));
 
 
 

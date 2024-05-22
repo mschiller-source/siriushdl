@@ -1,0 +1,106 @@
+memory-map:
+  bus: axi4-lite-32
+  name: jesd_ti_jmode30
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - reg:
+      name: JesdControl
+      description: Selects which electronically programmable input channel to use, from up to 16.
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+        port: reg
+      children:
+      - field:
+          name: SysRefDelay
+          description: Cycles to Delay SysRef Activation
+          range: 15-0
+          type: unsigned
+          x-hdl:
+            type: reg
+      - field:
+          name: JESDEnable
+          description: EnableFlag for JESD
+          range: 31
+          x-hdl:
+            type: reg
+  - reg:
+      name: LaneLock
+      description: Status Registers from Lane Lock
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
+      type: unsigned
+  - reg:
+      name: FrameLock
+      description: Status Registers from Frame Lock
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
+      type: unsigned
+  - reg:
+      name: FrameCRCError
+      description: Error Flags CRC Bits
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: FrameBitError
+      description: Error Flags framing Bits
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: LaneFifoOVF
+      description: Lane Fifo Overflow
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: LaneFifoUF
+      description: Lane Fifo Underflow
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: JESDParseErrors
+      description: Error Flags for the Jesd Parsing
+      width: 32
+      access: rw
+      x-hdl:
+        port: reg
+      children:
+      - field:
+          name: LaneAlignment
+          description: Lanes were not aligned properly
+          range: 0
+          type: unsigned
+          x-hdl:
+            type: or-clr
+      - field:
+          name: LaneFIFOErr
+          description: The Lane Fifo encountered an error (eg one fifo underflows while others did not)
+          range: 1
+          x-hdl:
+            type: or-clr
+  - repeat:
+      name: LaneFifo
+      count: 8
+      align: False
+      children:
+      - reg:
+          name: FifoCount
+          description: Fifo Word Count
+          width: 32
+          access: ro
+          x-hdl:
+            type: wire
+          type: unsigned
