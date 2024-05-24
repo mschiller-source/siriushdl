@@ -134,6 +134,9 @@ dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
     g_output_samples_wide     => g_output_samples_wide
   )
   port map(
+    i_phy_clk                 => i_j204_rx_clk,
+    o_phy_reset               => open,
+
     i_pps_no_clock            => i_pps_no_clock,
     i_j204_rx_clk             => i_j204_rx_clk,
     --i_j204_rx_rst             => i_j204_rx_rst,

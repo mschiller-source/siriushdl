@@ -130,7 +130,7 @@ o_jesd_status <= (others => '0');
 -- Implement the lane align block first to convert to the frame clock and achieve JESD sync
 
 
-lane_align_inst : entity work.jesd_mode30_lane_align_1_0
+lane_align_inst : entity siriushdl.jesd_mode30_lane_align_1_0
   generic map(
     g_lanes               => c_lane_count,
     g_lane_fifo_size      => g_lane_fifo_size,
@@ -208,7 +208,7 @@ lane_align_inst : entity work.jesd_mode30_lane_align_1_0
 
 
 
-axi_reg_inst : entity work.jesd_ti_jmode30_cheby_1_0
+axi_reg_inst : entity siriushdl.jesd_ti_jmode30_cheby_1_0
   port map(
     aclk                                => i_aximm_clk,
     areset_n                            => not(i_aximm_reset),
@@ -306,7 +306,7 @@ begin
 end generate lanegen;
 
 framebit_error_gen : for idx in 0 to frame_bit_error_phyclk'length-1 generate
-  framebit_error_cc : entity work.cc_pulse_sync_1_0
+  framebit_error_cc : entity siriushdl.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_phy_clk,
       i_clkA_reset           => i_phy_clk_reset,
@@ -320,7 +320,7 @@ framebit_error_gen : for idx in 0 to frame_bit_error_phyclk'length-1 generate
 end generate framebit_error_gen;
 
 crcbit_error_gen : for idx in 0 to frame_crc_error_phyclk'length-1 generate
-  crc_error_cc : entity work.cc_pulse_sync_1_0
+  crc_error_cc : entity siriushdl.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_phy_clk,
       i_clkA_reset           => i_phy_clk_reset,
@@ -334,7 +334,7 @@ crcbit_error_gen : for idx in 0 to frame_crc_error_phyclk'length-1 generate
 end generate crcbit_error_gen;
 
 ovf_error_gen : for idx in 0 to lane_fifo_overflow_phyclk'length-1 generate
-  ovf_error_cc : entity work.cc_pulse_sync_1_0
+  ovf_error_cc : entity siriushdl.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_phy_clk,
       i_clkA_reset           => i_phy_clk_reset,
@@ -348,7 +348,7 @@ ovf_error_gen : for idx in 0 to lane_fifo_overflow_phyclk'length-1 generate
 end generate ovf_error_gen;
 
 uf_error_gen : for idx in 0 to lane_fifo_overflow_phyclk'length-1 generate
-  uf_error_cc : entity work.cc_pulse_sync_1_0
+  uf_error_cc : entity siriushdl.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_j204_rx_clk,
       i_clkA_reset           => i_jesd_reset,
@@ -361,7 +361,7 @@ uf_error_gen : for idx in 0 to lane_fifo_overflow_phyclk'length-1 generate
     );
 end generate uf_error_gen;
 jesd_error_gen : for idx in 0 to error_j204clk'length-1 generate
-  jesd_error_cc : entity work.cc_pulse_sync_1_0
+  jesd_error_cc : entity siriushdl.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_j204_rx_clk,
       i_clkA_reset           => i_jesd_reset,
