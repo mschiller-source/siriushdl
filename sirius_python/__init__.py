@@ -11,3 +11,4 @@ from sirius_python.tb_dsp_nci_spec_analyzer_1_0 import tb_dsp_nci_spec_analyzer_
 from sirius_python.tb_math_casper_wb_fft_axi_1_0 import tb_math_casper_wb_fft_axi_setup_1_0
 from sirius_python.tb_dbe_proto_top_1_0 import tb_dbe_proto_top_setup_1_0
 from sirius_python.quartus import add_quartus_ips
+from sirius_python.tb_jesd_ti_jmode30_1_0 import tb_jesd_ti_jmode30_1_0

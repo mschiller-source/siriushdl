@@ -145,10 +145,10 @@ sp.tb_dbe_input_processor_1_0_setup(shdl)
 
 
 # Add the Jesd Blocks
-shdl.add_source_files("./ip/jesd_ti_jmode30/hdl/jesd204c_descrambler64_1_0.vhd",allow_empty=True);
-shdl.add_source_files("./ip/jesd_ti_jmode30/hdl/jesd204c_crc12_1_0.vhd",allow_empty=True);
-shdl.add_source_files("./ip/jesd_ti_jmode30/testbench/tb_jesd204c_descrambler64_1_0.vhd",allow_empty=True);
-shdl.add_source_files("./ip/jesd_ti_jmode30/testbench/tb_jesd204c_crc12_1_0.vhd",allow_empty=True);
+shdl.add_source_files("./ip/jesd_ti_jmode30/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/jesd_ti_jmode30/testbench/*.vhd",allow_empty=True);
+# this has a cocotb testbench, but we add that manually from the sirirpus python script
+sp.tb_jesd_ti_jmode30_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
 # Compile Casper Libs
 lib_xpm = vu.add_library("xpm")
@@ -314,6 +314,7 @@ sp.tb_dbe_proto_top_setup_1_0(shdl)
 
 
 # Run vunit function
+shdl.add_compile_option("modelsim.vcom_flags",["+acc"])
 shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
 #shdl.add_compile_option("nvc.a_flags",["--relaxed"])
 shdl.set_sim_option("ghdl.elab_flags",["-frelaxed","-Wshared"])
