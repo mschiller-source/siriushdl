@@ -2,11 +2,12 @@
 import cocotb
 from vcst.utils import set_top_level
 from cocotb.result import TestSuccess, TestFailure
-import cocotb
 from cocotb.triggers import FallingEdge, RisingEdge,Timer
 from cocotb.clock import Clock
 from cocotbext.axi import AxiLiteBus, AxiLiteMaster
 import os
+import numpy as np
+import math
 
 async def reset_dut(resetsig,clksig,duration_ns):
     resetsig._log.debug("Reset Asserted")
@@ -15,6 +16,17 @@ async def reset_dut(resetsig,clksig,duration_ns):
     await RisingEdge(clksig)
     resetsig.value = 0;
     resetsig._log.debug("Reset complete")
+
+        
+async def gen_jesd_data(adc_data_to_transmit,sig_data_from_phy,sig_data_from_phy_valid,dut_phy_clk,dut_phy_reset,lane_delta):
+    sig_data_from_phy.value = 0
+    sig_data_from_phy_valid.value = 0
+    await RisingEdge(dut_phy_reset)
+    await RisingEdge(dut_phy_clk)
+
+
+    
+    #for n in range(0,adc_data_to_transmit.shape[0]):
 
 @cocotb.test()
 async def jesd_test(dut):

@@ -82,6 +82,7 @@ begin
         scrambled_data_to_transmit(bitidx)  := scrambler_state(0) xor data_to_transmit(bitidx);
         scrambler_nstate                    := scrambled_data_to_transmit(bitidx) & scrambler_state(57 downto 1);
         scrambler_nstate(38)                := scrambled_data_to_transmit(bitidx) xor scrambler_state(39);
+        --report "bitidx = " & integer'image(bitidx) & " Dtransmit = " & std_logic'image(scrambled_data_to_transmit(bitidx)) & " Scrambler_nstate = " & to_string(std_logic_vector(scrambler_nstate)) & " Scrambler_state = " & to_string(std_logic_vector(scrambler_state));
         scrambler_state                     := scrambler_nstate;
       end loop;
 

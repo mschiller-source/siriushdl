@@ -28,9 +28,9 @@ use siriushdl.jesd_ti_jmode30_cheby_1_0_consts_pkg.all;
 entity jesd_ti_jmode30_1_0 is
   generic (
     --g_lanes                   : integer := 8;
-    g_lane_fifo_size          : integer := 1024;
-    g_sh_lock_threshold       : integer := 64;
-    g_sh_unlock_threshold     : integer := 16
+    g_lane_fifo_size              : integer := 1024;
+    g_sh_lock_threshold           : integer := 64;
+    g_sh_unlock_threshold         : integer := 16
     );
   
   port(
@@ -50,7 +50,7 @@ entity jesd_ti_jmode30_1_0 is
     o_jesd_status                 : out std_logic_vector(31 downto 0); -- status signals to send to DBE on j204rx_clock
     i_jesd_reset                  : in std_logic; -- j204_rx_clock domain reset from DBE Input Processor
     
-    o_j204c_rx_avst_data          : out  std_logic_vector(479 downto 0);   -- g_lanes really should be 8 for mode30, but the block may be able to do other modes                  
+    o_j204c_rx_avst_data          : out std_logic_vector(479 downto 0);   -- g_lanes really should be 8 for mode30, but the block may be able to do other modes                  
     -- ADC12SJ5200RF JMODE 30 uses a 240/256 format with "tail bits"
     -- Therefore this is a full 64/66 frame across eight lanes.
     -- 12.375Gbps data x 8 lanes = 99Gbit/sec *64/66 = 96gbit/sec
