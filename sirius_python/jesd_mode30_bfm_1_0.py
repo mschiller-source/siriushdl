@@ -73,7 +73,7 @@ class jesd_mode30_lane_class:
         crc_state = crc_nstate.copy()   
     return crc_state.astype(np.uint64)
 
-  def jesd_adcdata_to_66(self,adc_data_to_transmit):
+  def jesd_adcdata_to_66(self,adc_data_to_transmit,ldelta):
     # This assumes JESD204C with TI Jmode 30, and 12-bit ADC words
     # it's the responsbility of the higher level function to do lane mapping, as this function operates on a single lane
     # 
@@ -102,8 +102,9 @@ class jesd_mode30_lane_class:
     jesd_scrambled = self.jesd_scrambler(jesd_unscrambled)
     #the next step is to add in the JESD204 Header bits
     # these bits repeat every 32 words in JMODE30
-    jesd_scrambled = jesd_scrambled.astype(np.float128)
-    header=np.zeros(32,dtype=np.float128)
+    jesd_scrambled = jesd_scrambled.astype(np.uint64)
+    header=np.zeros(32,dtype=np.uint8)
+    header_out = np.zeros(adc_data_to_transmit.shape[0],dtype=np.uint8)
     # We don't drive the CMD bits because TI Jmode30 doesn't use them, so the header being initialized to 0 will do that for us.    
     for widx in range(0,jesd_scrambled.shape[0],32):
       header[0] = self.crc12_to_transmit[11]
@@ -132,8 +133,69 @@ class jesd_mode30_lane_class:
       # next we need to create the CRC for the next word before we add in the current header and corrupt the 32 words that are needed to create the bit
       self.crc12_to_transmit = self.jesd_crc12(jesd_scrambled[widx:widx+32])
       self.crc12_to_transmit = self.crc12_to_transmit.astype(np.float128)     
-      jesd_scrambled[widx:widx+32] = jesd_scrambled[widx:widx+32] + np.left_shift(header,64)
-    return jesd_scrambled
+      header_out[widx:widx+32]      = header
+      #jesd_scrambled[widx:widx+32] = jesd_scrambled[widx:widx+32] + np.left_shift(header,64)
+    jesd_python_list = jesd_scrambled.tolist()
+    header_python_list = header_out.tolist()
+    jesd_d_out = jesd_python_list.copy()
+    for idx in range(len(jesd_python_list)):
+      jesd_d_out[idx] = jesd_python_list[idx] + (header_python_list[idx]*(2**64))
+    self.data_to_transmit = jesd_d_out
+    if ldelta>0 & ldelta>=66:
+      # if ldelta is more than 1 full data word, we skip full words
+      self.dwordidx = ldelta//66
+      self.lanepos = ldelta%66
+    else:
+      #ldelta could still be negative, in which case we'll generate "fill" bits in the get32_int.
+      self.lanepos = ldelta
+      self.dwordidx = 0
+  def get32_int(self):
+    # self.data_to_transmit is 66 bit integers
+    # self.dwordidx is the index of the current data_to_transmit word
+    # self.lanepos is the bits used of the current data_to_transmit(dwordidx)
+    #  if lanepos<0 we need to insert zeros into the 32-bit output word
+    #  when lanepos=66 we have used all the current data_to_transmit and should incremebe dwordidx
+    data32_to_transmit = 0
+    if self.lanepos<=-32: # we need NOTHING from the data_to_transmit
+      self.lanepos = self.lanepos + 32
+      return data32_to_transmit
+    elif self.lanepos<0: # we need a partial word, right shifted of data to transmit.
+      bits_to_get_from_word = 32+(self.lanepos)
+      data32_to_transmit = self.data_to_transmit[self.dwordidx]//(2**(66-bits_to_get_from_word))
+      self.lanepos = bits_to_get_from_word
+      
+    elif self.lanepos<(66-32):
+      # we'll get ALL of the data we need from data_to_transmit
+      lowbit = (66-self.lanepos)-32
+      highbit = lowbit+32  # as used high bit is +1 from the highest bit used, eg if lanepos=0, highbit 66 but that's handy for using modulo.
+      data32_to_transmit = self.data_to_transmit[self.dwordidx]
+      data32_to_transmit = data32_to_transmit % (2**highbit)
+      data32_to_transmit = data32_to_transmit//(2**lowbit)
+      self.lanepos = self.lanepos+32
+      if self.lanepos==66:
+        self.lanepos = 0
+        self.dwordidx = self.dwordidx + 1
+    else:
+      # In this scenario we have to deal with the 32-bit word crossing between two data_to_transmit words
+      # First let's get the bits we can from the first word, which will be in the least significant bits.
+      lowbit = 0
+      highbit = (66-self.lanepos)
+      
+      # if self.lanepos =62, we need to get 4 bits from the current word
+      # but those need to end up in 31:28, so we'll need to shift them up by 28 (32 -highbit)
+      data32_to_transmit = ((self.data_to_transmit[self.dwordidx]) % (2**highbit)) * (2**(32-highbit))
+      bits_to_get = 32-highbit
+      lowbit = 66-bits_to_get
+      highbit = 66 
+      self.dwordidx = self.dwordidx + 1
+      data32_to_transmit = data32_to_transmit + ((self.data_to_transmit[self.dwordidx])//(2**lowbit))
+      self.lanepos = bits_to_get
+      
+
+    return data32_to_transmit
+
+
+
   
   def gen_test_data(self):
     # generates a byte wide counting pattern packed into 64 bit words
@@ -156,14 +218,28 @@ class jesd_mode30_lane_class:
 def main():
   vhex = np.vectorize(hex)
   test_lane=jesd.jesd_mode30_lane_class()
-  testdata=test_lane.gen_test_data()
-  jesd_scrambled=test_lane.jesd_scrambler(testdata)
-  crc=test_lane.jesd_crc12(jesd_scrambled)
-  #crc_int = np.uint64(0)
-  #for idx in range(0,12):
-  #  crc_int = crc_int + np.left_shift(crc[idx],np.uint64(idx))
   
-  #print(f"CRC={vhex(crc_int)}")
+#  ###This code was for CRC and Scrambler verification vs the JESD204C specification
+#  ###testdata=test_lane.gen_test_data()
+#  ###jesd_scrambled=test_lane.jesd_scrambler(testdata)
+#  ###crc=test_lane.jesd_crc12(jesd_scrambled)
+#
+#  ###crc_int = np.uint64(0)
+#  ###for idx in range(0,12):
+#  ###  crc_int = crc_int + np.left_shift(crc[idx],np.uint64(idx))
+  
+#  ###print(f"CRC={vhex(crc_int)}")
+
+  adc_data = np.mod(np.arange(0,160*1000),4096)
+  adc_data = np.where(adc_data>2047,adc_data-4096,adc_data) # Convert to signed data between -2048 to 2047
+  test_lane.jesd_adcdata_to_66(adc_data,-4)
+  print(vhex(test_lane.data_to_transmit[0:18]))
+  for idx in range(0,40):
+    print(hex(test_lane.get32_int()))
+
+#  print(vhex(jesd_d_out[0:64]))
+#  print(vhex(header_to_transmit[0:64]))
+
 
  
     
