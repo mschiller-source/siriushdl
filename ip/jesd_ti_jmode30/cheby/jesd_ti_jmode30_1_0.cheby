@@ -11,6 +11,7 @@ memory-map:
       access: rw
       x-hdl:
         write-strobe: True
+        write-ack: True
         port: reg
       children:
       - field:

@@ -110,6 +110,7 @@ signal error_axiclk               : std_logic_vector(31 downto 0);
 
 signal jesd_control_axiclk        : std_logic_Vector(31 downto 0);
 signal new_jesd_control_axiclk    : std_logic;
+signal jesd_control_cc_complete   : std_logic;
 
 begin
 
@@ -233,6 +234,7 @@ axi_reg_inst : entity siriushdl.jesd_ti_jmode30_cheby_1_0
     rresp                               => o_aximm_w_to_c.rresp,
     JesdControl_o                       => jesd_control_axiclk,
     JesdControl_wr_o                    => new_jesd_control_axiclk,
+    JesdControl_wack_i                  => jesd_control_cc_complete,
     LaneLock_i                          => lane_lock_axiclk,
     FrameLock_i                         => frame_lock_axiclk,
     FrameCRCError_i                     => frame_crc_error_axiclk,
@@ -385,6 +387,7 @@ jesdcontrol_cc_inst : entity siriushdl.cc_bus_ack_sync_1_0
     i_data_clkA               => jesd_control_axiclk,
     i_data_valid_clkA         => new_jesd_control_axiclk,
     o_data_ready_clkA         => open,
+    o_data_ack_clkA           => jesd_control_cc_complete,
     i_clkB                    => i_j204_rx_clk,
     i_reset_clkB              => i_jesd_reset,
     o_data                    => jesd_control_j204clk,

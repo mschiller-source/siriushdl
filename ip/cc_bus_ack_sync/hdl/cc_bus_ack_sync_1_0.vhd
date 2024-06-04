@@ -17,6 +17,7 @@ entity cc_bus_ack_sync_1_0 is
     i_data_clkA                   : in std_logic_vector(g_data_width-1 downto 0);
     i_data_valid_clkA             : in std_logic;
     o_data_ready_clkA             : out std_logic; -- operates like AXI Tready, When '0' we can not accept data (even if i_Data_valid='1') when '1' data will be accepted
+    o_data_ack_clkA               : out std_logic; -- pulses high when ready for another data sample
     
     i_clkB                        : in std_logic;
     i_reset_clkB                  : in std_logic;
@@ -81,12 +82,14 @@ end process ackr_sync_dd_reg;
 --  ) ;
 
 o_data_ready_clkA <= d_ready;
-
+ 
 data_input_proc : process(i_clkA)
 begin
   if rising_edge(i_clkA) then
+    o_data_ack_clkA                                 <= '0';
     if latched_data_clkA(g_data_width)='0' and return_ack_clkA='0' then
       d_ready                                       <= '1';
+      
     else
       d_ready                                       <= '0';
     end if;
@@ -99,6 +102,9 @@ begin
       end if;    
     end if;
     if return_ack_clkA='1' then
+      if latched_data_clkA(g_data_width)='1' then
+        o_data_ack_clkA                             <= '1';
+      end if;
       latched_data_clkA(g_data_width)               <= '0';
     end if;
 

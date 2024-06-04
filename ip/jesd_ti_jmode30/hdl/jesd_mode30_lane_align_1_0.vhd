@@ -120,10 +120,14 @@ sh_sync_gen : for laneidx in 0 to (g_lanes-1) generate
 signal sh_sync_state              : t_sh_sync_state := sh_init;
 signal lane_data_from_phy         : std_logic_vector(65 downto 0);
 signal lane_data_from_phy_valid   : std_logic;
+signal lane_data_from_phy_valid_d1: std_logic;
+signal lane_data_from_phy_valid_d2: std_logic;
+signal lane_data_from_phy_valid_d3: std_logic;
+
 
 signal lane_data_sh_shifted       : std_logic_vector(65 downto 0);
 signal lane_data_sh_shifted_valid : std_logic;
-signal frame_bits                 : std_logic_vector(31 downto 0);
+--signal frame_bits                 : std_logic_vector(31 downto 0);
 signal frame_bit_error32          : unsigned(31 downto 0);
 signal framed_lane_data           : std_logic_vector(63 downto 0);
 signal framed_lane_data_en        : std_logic;
@@ -150,28 +154,39 @@ begin
   variable next_bit_to_write  : integer range 0 to 65;
   variable residual_bits      : integer range 0 to 32;
   variable residual_data      : std_logic_vector(31 downto 0);
+  variable lane_parsed_data   : std_logic_vector(31 downto 0);
   begin
     if rising_edge(i_clk) then
+      lane_parsed_data                                                        := i_data_from_phy((laneidx*32)+31 downto laneidx*32);
       lane_data_from_phy_valid                                                <= '0';
       if i_data_from_phy_valid='1' then
         if residual_bits>0 then -- first deal with residual bits which should always need to go in the top of word, because this should only happen right after a valid output word
           lane_data_from_phy(65 downto (66-residual_bits))                    <= residual_data(residual_bits-1 downto 0);
-          residual_bits                                                       := 0;
           next_bit_to_write                                                   := next_bit_to_write-residual_bits;
-        end if;                          
-        if next_bit_to_write>=31 then 
-          -- there's enough room for the entire input word in the lane data vector
-          lane_data_from_phy(next_bit_to_write downto next_bit_to_write-31)   <= i_data_from_phy((laneidx*32)+31 downto laneidx*32);
-          next_bit_to_write                                                   := next_bit_to_write - 32;  
+          residual_bits                                                       := 0;
+        end if;
+        if next_bit_to_write<32 then -- we definitely got to fill out the word this clock
           lane_data_from_phy_valid                                            <= '1';
+        end if;                          
+        if next_bit_to_write>31 then 
+          -- there's enough room for the entire input word in the lane data vector
+          lane_data_from_phy(next_bit_to_write downto next_bit_to_write-31)   <= lane_parsed_data(31 downto 0);
+          next_bit_to_write                                                   := next_bit_to_write - 32;  
+        elsif next_bit_to_write=31 then
+          -- we have just enough new data
+          lane_data_from_phy(next_bit_to_write downto next_bit_to_write-31)   <= lane_parsed_data(31 downto 0);
+          next_bit_to_write := 65;
+          residual_bits     := 0;
         else
-          lane_data_from_phy(next_bit_to_write downto 0)                      <= i_data_from_phy(31 downto 31-next_bit_to_write);
+          -- we will have residual bits.
+          lane_data_from_phy(next_bit_to_write downto 0)                      <= lane_parsed_data(31 downto 31-next_bit_to_write);
           residual_bits                                                       := 31-next_bit_to_write;
-          residual_data(residual_bits-1 downto 0)                             := i_data_from_phy(residual_bits-1 downto 0);
+          residual_data(residual_bits-1 downto 0)                             := lane_parsed_data(residual_bits-1 downto 0);
           next_bit_to_write                                                   := 65;
         end if;
+
       end if;
-      if i_reset='1' and jesd_enable_xcvr_clk='0' then
+      if i_reset='1' or jesd_enable_xcvr_clk/='1' then
         --lane_data_from_phy                                                    <= (others => '0');
         lane_data_from_phy_valid                                              <= '0';
         next_bit_to_write                                                     := 65;
@@ -197,111 +212,112 @@ begin
 
   begin
     if rising_edge(i_clk) then
-      force_sh_resync(laneidx)              <= '0';
+      force_sh_resync(laneidx)                <= '0';
       
       -- this mux is currently 66 bits wide.  That might be too much for one cycle and need to be optimised.
       if sh_hunt_curbit=65 then
-        lane_data_sh_shifted                <= bitshift_residual;
+        lane_data_sh_shifted                  <= bitshift_residual;
       else
-        lane_data_sh_shifted                <= bitshift_residual(sh_hunt_curbit downto 0) & lane_data_from_phy(65 downto sh_hunt_curbit+1);
+        lane_data_sh_shifted                  <= bitshift_residual(sh_hunt_curbit downto 0) & lane_data_from_phy(65 downto sh_hunt_curbit+1);
       end if;
-      bitshift_residual                     := lane_data_from_phy;
-      lane_data_sh_shifted_valid            <= lane_data_from_phy_valid and sh_lock_status(laneidx);
-
-      case sh_sync_state is
-        when sh_init =>
-          error_count                       := 0;
-          if sh_hunt_curbit=0 then
-            if first_capture='0' then
-              if (captured_bit /= lane_data_from_phy(65)) and lane_data_from_phy_valid='1' then -- captured_bit is bit 0 from the PREVIOUS word.
-                sh_sync_state               <= sh_hunt;
-                sync_count                  := 1;
-              else
-                -- this bit compare was not as expected, keep searching bits from the top of the 66bit word.
-                first_capture               := '1';
-                sh_hunt_curbit              := 65;
-                
-              end if;
-            end if;
-            captured_bit                    := lane_data_from_phy(0);
-            if lane_data_from_phy_valid='1' then
-              first_capture                 := '0';
-            end if;
-          else
-            -- we don't need to do anything "weird" just compare the two bits
-            if lane_data_from_phy(sh_hunt_curbit) /= lane_data_from_phy(sh_hunt_curbit) and lane_data_from_phy_valid='1' then
-              sh_sync_state                 <= sh_hunt;
-              sync_count                    := 1;
-            else
-              -- if a possible sync word isn't found here, than look at the next bit pair.
-              sh_hunt_curbit                := sh_hunt_curbit-1;
-            end if;
-          end if;
-        when sh_hunt =>
-          -- in the hunt state we look to verify that we can get 64 correct sync headers in a row
-          -- if we acheieve this then we have sync and can move on
-          -- we still have to do weird stuff if sh_hunt_curbit=0, but captured_bit should already be up2date.
-
-          if sh_hunt_curbit=0 then
-            if (captured_bit /= lane_data_from_phy(65)) and lane_data_from_phy_valid='1' then
-              if sync_count=g_sh_lock_threshold then
-                sh_sync_state               <= sh_lock;
-              else
-                sync_count                  := sync_count + 1;
-              end if;
-            else
-              --invalid sync => go back to init and start searching again.
-              sh_hunt_curbit                := 65;
-              sh_sync_state                 <= sh_init;
-            end if;
-            captured_bit                    := lane_data_from_phy(0);
-          else
-            if (lane_data_from_phy(sh_hunt_curbit) /= lane_data_from_phy(sh_hunt_curbit)) and lane_data_from_phy_valid='1' then
-              if sync_count=g_sh_lock_threshold then
-                sh_sync_state               <= sh_lock;
-                sh_lock_status(laneidx)     <= '1';
-              else
-                sync_count                  := sync_count + 1;
-              end if;
-            else
-              sh_hunt_curbit                := sh_hunt_curbit-1;
-              sh_sync_state                 <= sh_init;
-            end if;
-          end if;
-        when sh_lock =>
-          if sh_hunt_curbit=0 then
-            if (captured_bit = lane_data_from_phy(65)) then
-              error_count                   := error_count + 1;
-            end if;
-            captured_bit                    := lane_data_from_phy(0);
-          else
-            if lane_data_from_phy(sh_hunt_curbit) = lane_data_from_phy(sh_hunt_curbit) then
-              if error_count=g_sh_unlock_threshold then
-                force_sh_resync(laneidx)    <= '1';
-                sh_lock_status(laneidx)     <= '0';
-              else
-                 error_count                := error_count + 1;
-              end if;
-            end if;
-          end if;
-          if lane_data_from_phy_valid='0' then
-            force_sh_resync(laneidx)        <= '1';
-            sh_lock_status(laneidx)         <= '0';
-          end if;
-          
-          if force_sh_resync>0 then
-            -- sync has been lost on a lane we're done!
+      
+      lane_data_sh_shifted_valid              <= lane_data_from_phy_valid and sh_lock_status(laneidx);
+      if lane_data_from_phy_valid='1' then
+        bitshift_residual                     := lane_data_from_phy;
+        case sh_sync_state is
+          when sh_init =>
+            error_count                       := 0;
             if sh_hunt_curbit=0 then
-              sh_hunt_curbit                := 65;
+              if first_capture='0' then
+                if (captured_bit /= lane_data_from_phy(65)) then -- captured_bit is bit 0 from the PREVIOUS word.
+                  sh_sync_state               <= sh_hunt;
+                  sync_count                  := 1;
+                else
+                  -- this bit compare was not as expected, keep searching bits from the top of the 66bit word.
+                  first_capture               := '1';
+                  sh_hunt_curbit              := 65;                 
+                end if;
+              end if;
+              captured_bit                    := lane_data_from_phy(0);
+              first_capture                 := '0';
             else
-              sh_hunt_curbit                := sh_hunt_curbit-1;
+              -- we don't need to do anything "weird" just compare the two bits
+              if lane_data_from_phy(sh_hunt_curbit) /= lane_data_from_phy(sh_hunt_curbit-1) then
+                sh_sync_state                 <= sh_hunt;
+                sync_count                    := 1;
+              else
+                -- if a possible sync word isn't found here, than look at the next bit pair.
+                sh_hunt_curbit                := sh_hunt_curbit-1;
+              end if;
             end if;
-            sh_sync_state                   <= sh_init;
-            sh_lock_status(laneidx)         <= '0';
-          end if;
-      end case;
+          when sh_hunt =>
+            -- in the hunt state we look to verify that we can get 64 correct sync headers in a row
+            -- if we acheieve this then we have sync and can move on
+            -- we still have to do weird stuff if sh_hunt_curbit=0, but captured_bit should already be up2date.
 
-
+            if sh_hunt_curbit=0 then
+              if (captured_bit /= lane_data_from_phy(65)) then
+                if sync_count=g_sh_lock_threshold then
+                  sh_sync_state               <= sh_lock;
+                else
+                  sync_count                  := sync_count + 1;
+                end if;
+              else
+                --invalid sync => go back to init and start searching again.
+                sh_hunt_curbit                := 65;
+                sh_sync_state                 <= sh_init;
+              end if;
+              captured_bit                    := lane_data_from_phy(0);
+            else
+              if (lane_data_from_phy(sh_hunt_curbit) /= lane_data_from_phy(sh_hunt_curbit-1)) then
+                if sync_count=g_sh_lock_threshold then
+                  sh_sync_state               <= sh_lock;
+                  sh_lock_status(laneidx)     <= '1';
+                else
+                  sync_count                  := sync_count + 1;
+                end if;
+              else
+                sh_hunt_curbit                := sh_hunt_curbit-1;
+                sh_sync_state                 <= sh_init;
+              end if;
+            end if;
+          when sh_lock =>
+            if sh_hunt_curbit=0 then
+              if (captured_bit = lane_data_from_phy(65)) then
+                error_count                   := error_count + 1;
+              end if;
+              captured_bit                    := lane_data_from_phy(0);
+            else
+              if lane_data_from_phy(sh_hunt_curbit) = lane_data_from_phy(sh_hunt_curbit-1) then
+                if error_count=g_sh_unlock_threshold then
+                  force_sh_resync(laneidx)    <= '1';
+                  sh_lock_status(laneidx)     <= '0';
+                else
+                  error_count                := error_count + 1;
+                end if;
+              end if;
+            end if;
+            
+            if force_sh_resync>0 then
+              -- sync has been lost on a lane we're done!
+              if sh_hunt_curbit=0 then
+                sh_hunt_curbit                := 65;
+              else
+                sh_hunt_curbit                := sh_hunt_curbit-1;
+              end if;
+              sh_sync_state                   <= sh_init;
+              sh_lock_status(laneidx)         <= '0';
+            end if;
+        end case;
+      end if;
+      lane_data_from_phy_valid_d1       <= lane_data_from_phy_valid;
+      lane_data_from_phy_valid_d2       <= lane_data_from_phy_valid_d1;
+      lane_data_from_phy_valid_d3       <= lane_data_from_phy_valid_d2;
+      -- something is VERY wrong if we haven't gotten data for 4 clocks!
+      if lane_data_from_phy_valid='0' and lane_data_from_phy_valid_d1='0' and lane_data_from_phy_valid_d2='0' and lane_data_from_phy_valid_d3='0' then
+        force_sh_resync(laneidx)        <= '1';
+        sh_lock_status(laneidx)         <= '0';
+      end if;
 
       if i_reset='1' then
         sh_lock_status(laneidx)             <= '0';
@@ -363,6 +379,7 @@ begin
   variable frame_counter  : integer range 0 to 32;
   variable lock_shift_reg : std_logic_vector(7 downto 0);
   variable latched_crc    : std_logic_vector(11 downto 0);
+  variable frame_bits     : std_logic_vector(31 downto 0);
   begin
     if rising_edge(i_clk) then
       framed_lane_data_en                 <= lane_data_sh_shifted_valid;
@@ -382,19 +399,21 @@ begin
           frame_bit_error(laneidx)        <= sh_lock_status(laneidx); -- trigger an error if we are locked and this happens!
           frame_bit_error32(0)            <= '1';
         end if;
-        frame_bits                        <= frame_bits(30 downto 0) & temp_bit;
+  
+        frame_bits                        := temp_bit & frame_bits(31 downto 1);
 
         -- trust the bits in the frame_bits to initialize the frame counter
-        if frame_bits(28)='1' and frame_bits(24)='1' and frame_bits(20)='1' and frame_bits(16)='1' and frame_bits(15 downto 0)=x"1701" then
+        if frame_bits(31 downto 16) = x"80E8" and frame_bits(3)='1' and frame_bits(7)='1' and frame_bits(11)='1' and frame_bits(15)='1' then
+          --if frame_bits(28)='1' and frame_bits(24)='1' and frame_bits(20)='1' and frame_bits(16)='1' and frame_bits(15 downto 0)=x"1701" then
           frame_lane_data_end             <= '1';
-          framed_lane_data_crc            <= frame_bits(31 downto 29) & frame_bits(27 downto 25) & frame_bits(23 downto 21) & frame_bits(19 downto 17);
+          framed_lane_data_crc            <= frame_bits(0) & frame_bits(1) & frame_bits(2) & frame_bits(4) & frame_bits(5) & frame_bits(6) & frame_bits(8) & frame_bits(9) & frame_bits(10) & frame_bits(12) & frame_bits(13) & frame_bits(14);
           frame_counter                   := 0; -- force this to zero!
           lock_shift_reg                  := lock_shift_reg(6 downto 0) & sh_lock_status(laneidx);
         else -- we aren't sync'ed 
           if frame_counter=31 then -- if we get here we're having an error but generate a frame end/start anyway!
             frame_counter                 := 0;
             frame_lane_data_end           <= '1';
-            framed_lane_data_crc          <= frame_bits(31 downto 29) & frame_bits(27 downto 25) & frame_bits(23 downto 21) & frame_bits(19 downto 17);
+            framed_lane_data_crc          <= frame_bits(0) & frame_bits(1) & frame_bits(2) & frame_bits(4) & frame_bits(5) & frame_bits(6) & frame_bits(8) & frame_bits(9) & frame_bits(10) & frame_bits(12) & frame_bits(13) & frame_bits(14);
             frame_bit_error(laneidx)      <= sh_lock_status(laneidx);
             lock_shift_reg                := lock_shift_reg(6 downto 0) & '0';
             multi_block_lock(laneidx)     <= '0';
@@ -406,7 +425,7 @@ begin
       end if;
 
       frame_crc_error(laneidx)            <= '0';
-      if frame_lane_data_end='1' then
+      if frame_lane_data_end='1' and framed_lane_data_en='1' then
         -- we should be able to check the crc!
         if framed_lane_data_crc/=latched_crc then
           frame_crc_error(laneidx)        <= '1';
@@ -473,7 +492,7 @@ begin
       lane_fifo_wren      <= write_enable and unscrambled_data_valid;
       lane_fifo_data      <= unscrambled_lane_ready & unscrambled_data_start & unscrambled_data_end & unscrambled_data;
       if and(sh_lock_status) and and(multi_block_lock) then
-        if unscrambled_data_valid='1' and frame_lane_data_end='1' then
+        if unscrambled_data_valid='1' and unscrambled_data_end='1' then
           write_enable    := '1';
         end if;
       end if;
@@ -590,7 +609,7 @@ begin
       end if;
     end loop; 
 
-    lane_fifo_rden        <= '0';
+    --lane_fifo_rden        <= '0';
     case jesd_lane_read_state is
       when idle =>
         if and(jesd_enable) ='1' and or(lane_fifo_almost_empty)='0' then

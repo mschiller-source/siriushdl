@@ -5,6 +5,8 @@ sys.path.append("/home/mschiller/git/siriushdl")
 import jesd_mode30_bfm_1_0 as jesd
 import math_round_sat_1_0 as math_rs
 
+
+
 class jesd_mode30_lane_class:
   def get_normalized_bit(self, value, bit_index):
     return (np.uint64(value) >> np.uint64(bit_index)) & np.uint64(1)
@@ -73,7 +75,7 @@ class jesd_mode30_lane_class:
         crc_state = crc_nstate.copy()   
     return crc_state.astype(np.uint64)
 
-  def jesd_adcdata_to_66(self,adc_data_to_transmit,ldelta):
+  def jesd_adcdata_to_66(self,adc_data_to_transmit):
     # This assumes JESD204C with TI Jmode 30, and 12-bit ADC words
     # it's the responsbility of the higher level function to do lane mapping, as this function operates on a single lane
     # 
@@ -103,10 +105,15 @@ class jesd_mode30_lane_class:
     #the next step is to add in the JESD204 Header bits
     # these bits repeat every 32 words in JMODE30
     jesd_scrambled = jesd_scrambled.astype(np.uint64)
-    header=np.zeros(32,dtype=np.uint8)
     header_out = np.zeros(adc_data_to_transmit.shape[0],dtype=np.uint8)
     # We don't drive the CMD bits because TI Jmode30 doesn't use them, so the header being initialized to 0 will do that for us.    
     for widx in range(0,jesd_scrambled.shape[0],32):
+      header=np.zeros(32,dtype=np.uint8)
+      crcint = np.uint64(0)
+      for idx in range(0,12):
+        #print(f"Header {idx} = {header[idx]}")
+        crcint = crcint + np.left_shift( self.crc12_to_transmit.astype(np.uint64)[idx],np.uint64(idx))
+      print(f"CRC={hex(crcint)}")     
       header[0] = self.crc12_to_transmit[11]
       header[1] = self.crc12_to_transmit[10]
       header[2] = self.crc12_to_transmit[9]
@@ -128,6 +135,12 @@ class jesd_mode30_lane_class:
       header[22] = 1 #eoEMB always '1' on JMODE30
       header[23] = 1
       header[31] = 1
+
+      headerint = np.uint64(0)
+      for idx in range(0,32):
+        #print(f"Header {idx} = {header[idx]}")
+        headerint = headerint + np.left_shift(header.astype(np.uint64)[idx],np.uint64(idx))
+      print(f"Header={hex(headerint)}")
       # convert 0 to 2, and 1 to 1, because bits are encoded as two bits.
       header = np.where(header==0,2,1)
       # next we need to create the CRC for the next word before we add in the current header and corrupt the 32 words that are needed to create the bit
@@ -140,21 +153,20 @@ class jesd_mode30_lane_class:
     jesd_d_out = jesd_python_list.copy()
     for idx in range(len(jesd_python_list)):
       jesd_d_out[idx] = jesd_python_list[idx] + (header_python_list[idx]*(2**64))
-    self.data_to_transmit = jesd_d_out
-    if ldelta>0 & ldelta>=66:
-      # if ldelta is more than 1 full data word, we skip full words
-      self.dwordidx = ldelta//66
-      self.lanepos = ldelta%66
+    self.data_to_transmit = self.data_to_transmit + jesd_d_out
+  def lane_data_available(self):
+    if (self.dwordidx+2)<=len(self.data_to_transmit):
+      return True
     else:
-      #ldelta could still be negative, in which case we'll generate "fill" bits in the get32_int.
-      self.lanepos = ldelta
-      self.dwordidx = 0
+      return False
   def get32_int(self):
     # self.data_to_transmit is 66 bit integers
     # self.dwordidx is the index of the current data_to_transmit word
     # self.lanepos is the bits used of the current data_to_transmit(dwordidx)
     #  if lanepos<0 we need to insert zeros into the 32-bit output word
     #  when lanepos=66 we have used all the current data_to_transmit and should incremebe dwordidx
+    if (self.dwordidx+2)>=len(self.data_to_transmit):
+      raise Exception("Insufficient data left in ADC queue")
     data32_to_transmit = 0
     if self.lanepos<=-32: # we need NOTHING from the data_to_transmit
       self.lanepos = self.lanepos + 32
@@ -209,10 +221,19 @@ class jesd_mode30_lane_class:
     return data
 
 
-  def __init__(self):
+  def __init__(self,ldelta):
     self.scrambler_state = np.zeros(58,dtype=np.uint64)
     self.scrambler_state[0]=1
     self.crc12_to_transmit = np.zeros(12,dtype=np.float128)
+    self.data_to_transmit = []
+    if ldelta>0 & ldelta>=66:
+      # if ldelta is more than 1 full data word, we skip full words
+      self.dwordidx = ldelta//66
+      self.lanepos = ldelta%66
+    else:
+      #ldelta could still be negative, in which case we'll generate "fill" bits in the get32_int.
+      self.lanepos = ldelta
+      self.dwordidx = 0
 
 
 def main():
@@ -230,11 +251,10 @@ def main():
   
 #  ###print(f"CRC={vhex(crc_int)}")
 
-  adc_data = np.mod(np.arange(0,160*1000),4096)
-  adc_data = np.where(adc_data>2047,adc_data-4096,adc_data) # Convert to signed data between -2048 to 2047
+
   test_lane.jesd_adcdata_to_66(adc_data,-4)
   print(vhex(test_lane.data_to_transmit[0:18]))
-  for idx in range(0,40):
+  for idx in range(0,128):
     print(hex(test_lane.get32_int()))
 
 #  print(vhex(jesd_d_out[0:64]))

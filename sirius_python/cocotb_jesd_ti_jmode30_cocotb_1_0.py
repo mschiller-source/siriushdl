@@ -19,8 +19,13 @@ async def reset_dut(resetsig,clksig,duration_ns):
     resetsig.value = 0;
     resetsig._log.debug("Reset complete")
 
-        
-async def gen_jesd_data(lane0,lane1,lane2,lane3,lane4,lane5,lane6,lane7,adc_data_to_transmit,sig_data_from_phy,sig_data_from_phy_valid,dut_phy_clk,dut_phy_reset,lane_delta):
+def data_available_multi_lane(multilane_obj):
+    dataavailable = True
+    for lane in multilane_obj:
+        dataavailable = dataavailable and lane.lane_data_available()
+    return dataavailable
+
+async def gen_jesd_data(multilane_obj,sig_data_from_phy,sig_data_from_phy_valid,sig_sys_ref,dut_phy_clk,dut_phy_reset):
     # LaneN = Object of JESD lane using "jesd_mode30_bfm" jesd_mode30_lane_class
     # adc_data_to_transmit = 12-bit samples to transmit
     # Lane Delta should be length 8 list of python ints
@@ -32,15 +37,23 @@ async def gen_jesd_data(lane0,lane1,lane2,lane3,lane4,lane5,lane6,lane7,adc_data
     # This function divides data into lanes as it's first action
     # as per Table 7-26 in the ADC12DJ5200RF datasheet which should correpond with JMODE30
     # (There appeares to be a typo in the datasheet as Table 7-27 is 16 lanes when JMODE30 is supposed to be 8)
-    adc_data_to_transmit_lane0 = lane0.jesd_adcdata_to_66(adc_data_to_transmit[0::8],lane_delta[0])
-    adc_data_to_transmit_lane1 = lane1.jesd_adcdata_to_66(adc_data_to_transmit[2::8],lane_delta[1])
-    adc_data_to_transmit_lane2 = lane2.jesd_adcdata_to_66(adc_data_to_transmit[4::8],lane_delta[2])
-    adc_data_to_transmit_lane3 = lane3.jesd_adcdata_to_66(adc_data_to_transmit[6::8],lane_delta[3])
-    adc_data_to_transmit_lane4 = lane4.jesd_adcdata_to_66(adc_data_to_transmit[1::8],lane_delta[4])
-    adc_data_to_transmit_lane5 = lane5.jesd_adcdata_to_66(adc_data_to_transmit[3::8],lane_delta[5])
-    adc_data_to_transmit_lane6 = lane6.jesd_adcdata_to_66(adc_data_to_transmit[5::8],lane_delta[6])
-    adc_data_to_transmit_lane7 = lane7.jesd_adcdata_to_66(adc_data_to_transmit[7::8],lane_delta[7])
 
+
+
+    sig_data_from_phy.value = 0
+    sig_data_from_phy_valid.value = 0
+    sig_sys_ref.value = 0
+    print("Gen_jesd_data: Waiting for reset")
+    sig_data_from_phy._log.debug("gen_jesd_data: Waiting for Reset!")
+    #await RisingEdge(dut_phy_reset)
+    await RisingEdge(dut_phy_clk)
+    await FallingEdge(dut_phy_reset)
+    await Timer(15000, units="ns")
+    await RisingEdge(dut_phy_clk)
+    await RisingEdge(dut_phy_clk)
+    await RisingEdge(dut_phy_clk)
+
+    # Now we should be able to use a while loop to pop 32 bit values off the data
     # When we form data:
 
     # Lane 0 is bits 31:0
@@ -49,17 +62,33 @@ async def gen_jesd_data(lane0,lane1,lane2,lane3,lane4,lane5,lane6,lane7,adc_data
     # etc
     # Within the 32bits, the first bit transmitted will be bit 31,63,95 etc.
     # to accomplish this a helper function from the class will be used.
-
-
-    # The hard thing to do is we need to convert 66 bit lane data into 32-bit samples
-
-    
-    
-
+    sig_data_from_phy._log.debug("gen_jesd_data: Sending Data on all lanes!")
+    print("Gen_jesd_data: Sending Data")
+    sysref_cnt = 0
+    while data_available_multi_lane(multilane_obj):
+        temp = 0
+        if sysref_cnt<32:
+            sig_sys_ref.value = 1
+        else:
+            sig_sys_ref.value = 0
+        if sysref_cnt==65:  # normally sysref is every 32*66 bits, but because we are operating with a 32-bit word, this occurs every 66 words, While it's okay for sysref to be continous it need not be in real hardware
+            sysref_cnt = 0
+        else:
+            sysref_cnt = sysref_cnt + 1
+        for lidx in range(len(multilane_obj)):
+            temp = temp + (multilane_obj[lidx].get32_int()) * (2**(32*lidx))
+        sig_data_from_phy.value = temp
+        sig_data_from_phy_valid.value = 1
+        await RisingEdge(dut_phy_clk)
     sig_data_from_phy.value = 0
     sig_data_from_phy_valid.value = 0
-    await RisingEdge(dut_phy_reset)
-    await RisingEdge(dut_phy_clk)
+    print("Gen_jesd_data: Clean Up")
+    sig_data_from_phy._log.debug("gen_jesd_data: Data Send Complete")
+    
+
+    
+
+
 
 
     
@@ -67,15 +96,47 @@ async def gen_jesd_data(lane0,lane1,lane2,lane3,lane4,lane5,lane6,lane7,adc_data
 
 @cocotb.test()
 async def jesd_test(dut):
-    lane0 = jesd_bfm.jesd_mode30_lane_class()
-    lane1 = jesd_bfm.jesd_mode30_lane_class()
-    lane2 = jesd_bfm.jesd_mode30_lane_class()
-    lane3 = jesd_bfm.jesd_mode30_lane_class()
-    lane4 = jesd_bfm.jesd_mode30_lane_class()
-    lane5 = jesd_bfm.jesd_mode30_lane_class()
-    lane6 = jesd_bfm.jesd_mode30_lane_class()
-    lane7 = jesd_bfm.jesd_mode30_lane_class()
+    multilane_obj = []
+    lanedelta = [0,0,0,0,0,0,0,0]
+    for lidx in range(8):
+        multilane_obj.append(jesd_bfm.jesd_mode30_lane_class(lanedelta[lidx]))
+    adc_data = np.mod(np.arange(0,160*1000),4096)
+    adc_data = np.where(adc_data>2047,adc_data-4096,adc_data) # Convert to signed data between -2048 to 2047
+    # Add some data to the queues
+    print("Lane0")
+    multilane_obj[0].jesd_adcdata_to_66(adc_data[0::8])
+    for widx in range(128):
+        print(hex(multilane_obj[0].data_to_transmit[widx]))
+    multilane_obj[1].jesd_adcdata_to_66(adc_data[2::8])
+    print("Lane1")
+    for widx in range(128):
+        print(hex(multilane_obj[1].data_to_transmit[widx]))
+    multilane_obj[2].jesd_adcdata_to_66(adc_data[4::8])
+    print("Lane2")
+    for widx in range(128):
+        print(hex(multilane_obj[2].data_to_transmit[widx]))
+    multilane_obj[3].jesd_adcdata_to_66(adc_data[6::8])
+    print("Lane3")
+    for widx in range(128):
+        print(hex(multilane_obj[3].data_to_transmit[widx]))
+    multilane_obj[4].jesd_adcdata_to_66(adc_data[1::8])
+    print("Lane4")
+    for widx in range(128):
+        print(hex(multilane_obj[4].data_to_transmit[widx]))
+    multilane_obj[5].jesd_adcdata_to_66(adc_data[3::8])
+    print("Lane5")
+    for widx in range(128):
+        print(hex(multilane_obj[5].data_to_transmit[widx]))
+    multilane_obj[6].jesd_adcdata_to_66(adc_data[5::8])
+    print("Lane6")
+    for widx in range(128):
+        print(hex(multilane_obj[6].data_to_transmit[widx]))
+    multilane_obj[7].jesd_adcdata_to_66(adc_data[7::8])
+    print("Lane7")
+    for widx in range(128):
+        print(hex(multilane_obj[7].data_to_transmit[widx]))
 
+    cocotb.start_soon(gen_jesd_data(multilane_obj,dut.i_data_from_phy,dut.i_data_from_phy_valid,dut.i_sys_ref,dut.phy_clk,dut.i_phy_clk_reset))
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(dut, "aximm"), dut.aximm_clk, dut.i_aximm_reset)
     cocotb.start_soon(reset_dut(dut.i_aximm_reset,dut.aximm_clk, 500))
     cocotb.start_soon(reset_dut(dut.i_phy_clk_reset,dut.phy_clk, 1000))
@@ -86,13 +147,20 @@ async def jesd_test(dut):
     print(f"JESD Reset = {dut.i_jesd_reset.value}")
     await FallingEdge(dut.i_jesd_reset)
     await Timer(1500, units="ns")
+
+    
     print(f"AXIMM Reset = {dut.i_aximm_reset.value}")
     print(f"Phy Reset = {dut.i_phy_clk_reset.value}")
     print(f"JESD Reset = {dut.i_jesd_reset.value}")
     print(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}")
     axi_temp_data = await axil_master.read(dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, 4)
+    data_to_write = 0 
+    await axil_master.write(dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data_to_write.to_bytes(4,'little'))
     print(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {axi_temp_data}")
-    await Timer(500, units="ns")
+    data_to_write = 2**31
+    await axil_master.write(dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data_to_write.to_bytes(4,'little'))
+    print(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {axi_temp_data}")
+    await Timer(250000, units="ns")
     #raise TestFailure(f"Counter value did not reset to 0.")
     raise TestSuccess("Test passed.")
 
