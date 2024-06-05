@@ -133,6 +133,85 @@ async def check_jesd_data(j204_rx_clk,j204c_rx_avst_data,j204c_rx_avst_valid,j20
     assert Samples_processed>((8*adc_samples_expected)//10)
     return Samples_processed
 
+async def read_axi_int(axil_master,addr,size=4):
+    axi_temp_data = await axil_master.read(addr, size)
+    return int.from_bytes(axi_temp_data.data, "little")
+
+async def write_axi_int(axil_master,addr,data,size=4):
+    await axil_master.write(addr, data.to_bytes(size,'little'))
+
+
+async def jesd_axi_status_check(axil_master,dut,checks_to_exec,expect_lane_lock=1,expect_framelock=1,expect_crcerr=0,expect_biterr=0,expect_jesderr=0):
+    # we need to read all the registers every 100us or so.
+
+    # When this is called we will first wait for the lane locks to be valid
+    # we'll just spam read the lane lock and then framelock registers
+    LaneLock = await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_LANELOCK_ADDR.value)
+    if expect_lane_lock==2:
+        # when we expect lane lock, we just delay until lane lock actually occurs
+        while LaneLock!=255:
+            LaneLock = await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_LANELOCK_ADDR.value)
+            dut._log.info(f"LOOP LaneLock = {LaneLock}")
+    elif expect_lane_lock==1:
+        assert LaneLock==255,"Lanes Not Locked, when we expected Lane Lock"
+    else:
+        assert LaneLock!=255,"Lanes Locked, when we didn't expect Lane Lock"
+
+    FrameLock=await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_FRAMELOCK_ADDR.value)
+    if expect_framelock==2:
+        # when we expect Frame lock, we just delay until Frame lock actually occurs
+        while FrameLock!=255:
+            FrameLock=await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_FRAMELOCK_ADDR.value)
+            dut._log.info(f"LOOP FrameLock = {FrameLock}")
+    elif expect_framelock==1:
+        assert FrameLock==255,"Frames Not Locked, when we expected Frame Lock"
+    else:
+        assert FrameLock!=255,"Frames Locked, when we didn't expect Frame Lock"
+    # For all tests we will wait until the lane locks before starting axi status checks
+    dut._log.info(f"AXI Status Check Starting")
+
+    while checks_to_exec>0 or checks_to_exec<0: # negative checks to exec = infinite.
+        if checks_to_exec>0:
+            checks_to_exec = checks_to_exec-1
+        LaneLock = await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_LANELOCK_ADDR.value)
+        FrameLock = await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_FRAMELOCK_ADDR.value)
+        dut._log.info(f"JESD Status Check: Lane Lock = {hex(LaneLock)} Frame Lock = {hex(FrameLock)}")
+        FrameCRCErr = await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_FRAMECRCERROR_ADDR.value)     
+        assert FrameCRCErr==expect_crcerr,f"FrameCRCErr = {hex(FrameCRCErr)} expect_CRC = {hex(expect_crcerr)} Unexpected FrameCRCErr State"
+        # Ack those Errors as Processed
+        await write_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_FRAMECRCERROR_ADDR.value, FrameCRCErr)
+
+        FrameBITErr = await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_FRAMEBITERROR_ADDR.value)
+        assert FrameBITErr==expect_biterr,f"FrameBITErr = {hex(FrameBITErr)} expect_bit = {hex(expect_biterr)} Unexpected FrameBITErr State"
+        # Ack those Errors as Processed
+        await write_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_FRAMEBITERROR_ADDR.value, FrameBITErr)
+
+
+
+        # we never expect Fifo overflow/underflow
+        LfifoOVFErr = await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_LANEFIFOOVF_ADDR.value)
+        assert LfifoOVFErr==0,"Unexpected Lane FIFO overflow"
+        LfifoUFErr = await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_LANEFIFOUF_ADDR.value)
+        assert LfifoUFErr==0,"Unexpected Lane FIFO overflow"
+        JESDParseErr = await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_JESDPARSEERRORS_ADDR.value)
+        assert JESDParseErr==expect_jesderr,f"JESDParseErr = {hex(JESDParseErr)} expect_jesd = {hex(expect_jesderr)} Unexpected JESDParseErr State"
+        # Ack those Errors as Processed
+        await write_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_JESDPARSEERRORS_ADDR.value, JESDParseErr)
+
+        fifocount =[0,0,0,0,0,0,0,0]
+        for lane in range(0,8):
+            fifoaddress = dut.ctb_JESD_TI_JMODE30_LANEFIFO_ADDR.value + 4*lane
+            fifocount[lane] = await read_axi_int(axil_master,fifoaddress)
+            dut._log.info(f"Lane {lane} Fifo Count = {fifocount[lane]}")
+    dut._log.info(f"AXI Status Check Ending")
+        
+        
+
+        
+
+
+
+
 @cocotb.coroutine
 async def jesd_test(dut,lanedelta):
     multilane_obj = []
@@ -195,14 +274,21 @@ async def jesd_test(dut,lanedelta):
     dut._log.info(f"Phy Reset = {dut.i_phy_clk_reset.value}")
     dut._log.info(f"JESD Reset = {dut.i_jesd_reset.value}")
     dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}")
-    axi_temp_data = await axil_master.read(dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, 4)
+    
     data_to_write = 0 
     await axil_master.write(dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data_to_write.to_bytes(4,'little'))
-    dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {axi_temp_data}")
+    axi_temp_data = await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value)
+    dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {hex(axi_temp_data)}")
     data_to_write = 2**31
     await axil_master.write(dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data_to_write.to_bytes(4,'little'))
-    dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {axi_temp_data}")
+    axi_temp_data = await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value)
+    dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {hex(axi_temp_data)}")
     
+    dut._log.info(f"Checking initial status, with expected CRC errors")
+    await(jesd_axi_status_check(axil_master,dut,1,2,2,255))
+    dut._log.info(f"Checking initial status, with no expected CRC errors")
+    cocotb.start_soon(jesd_axi_status_check(axil_master,dut,-1))
+
     #done_datagen_datacheck = Combine(gendata_ss,checkdata_ss)
     #max_time=Timer(5, units="ms")
     Samples_processed=await with_timeout(checkdata_ss,100,'ms')
