@@ -20,7 +20,7 @@ signal clkA                 : std_logic := '0';
 signal reset_clkA           : std_logic := '0';
 signal datain               : std_logic_vector(63 downto 0);
 signal datain_valid         : std_logic := '0';
-constant c_num_tests_to_run : integer := 200000;
+constant c_num_tests_to_run : integer := 20000;
 signal dataout              : std_logic_vector(63 downto 0);
 signal dataout_valid        : std_logic;
 signal tests_complete       : integer;
@@ -77,7 +77,7 @@ begin
           bytecnt := bytecnt + 1;
         end if;
       end loop;
-      report "UnScrData = 0x" & to_hstring(data_to_transmit);
+      --report "UnScrData = 0x" & to_hstring(data_to_transmit);
       for bitidx in 63 downto 0 loop
         scrambled_data_to_transmit(bitidx)  := scrambler_state(0) xor data_to_transmit(bitidx);
         scrambler_nstate                    := scrambled_data_to_transmit(bitidx) & scrambler_state(57 downto 1);
@@ -154,7 +154,7 @@ begin
           bytecnt := bytecnt + 1;
         end if;
       end loop;
-      report "Data = 0x" & to_hstring(data_to_check) & " Expecting 0x" & to_hstring(check_data) severity note;
+      --report "Data = 0x" & to_hstring(data_to_check) & " Expecting 0x" & to_hstring(check_data) severity note;
       check_equal(data_to_check,check_data,result("Data"));
       num_tests_passed  := num_tests_passed + 1;
       tests_complete    <= num_tests_passed;

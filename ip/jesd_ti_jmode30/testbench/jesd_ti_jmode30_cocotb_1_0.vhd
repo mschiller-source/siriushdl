@@ -22,7 +22,7 @@ use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 use siriushdl.jesd_ti_jmode30_cheby_1_0_consts_pkg.all;
 
-entity tb_jesd_ti_jmode30_cocotb_1_0 is
+entity jesd_ti_jmode30_cocotb_1_0 is
   generic (
     --g_lanes                   : integer := 8;
     g_lane_fifo_size          : integer := 1024;
@@ -79,9 +79,9 @@ entity tb_jesd_ti_jmode30_cocotb_1_0 is
 
     
   );
-end entity tb_jesd_ti_jmode30_cocotb_1_0;
+end entity jesd_ti_jmode30_cocotb_1_0;
 
-architecture tb_jesd_ti_jmode30_cocotb_1_0_arch of tb_jesd_ti_jmode30_cocotb_1_0 is
+architecture jesd_ti_jmode30_cocotb_1_0_arch of jesd_ti_jmode30_cocotb_1_0 is
 signal phy_clk        : std_logic;
 signal j204_rx_clk    : std_logic;
 signal aximm_clk      : std_logic;
@@ -209,4 +209,4 @@ uut : entity siriushdl.jesd_ti_jmode30_1_0
 
 
 
-end architecture tb_jesd_ti_jmode30_cocotb_1_0_arch;
+end architecture jesd_ti_jmode30_cocotb_1_0_arch;
