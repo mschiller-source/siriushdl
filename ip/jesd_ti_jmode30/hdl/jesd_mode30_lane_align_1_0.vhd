@@ -259,6 +259,7 @@ begin
               if (captured_bit /= lane_data_from_phy(65)) then
                 if sync_count=g_sh_lock_threshold then
                   sh_sync_state               <= sh_lock;
+                  sh_lock_status(laneidx)     <= '1';
                 else
                   sync_count                  := sync_count + 1;
                 end if;

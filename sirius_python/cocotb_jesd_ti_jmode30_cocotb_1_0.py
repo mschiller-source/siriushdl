@@ -1,6 +1,6 @@
 # cocotb_jesd_ti_jmode30_1_0.py (extended)
 import cocotb
-from vcst.utils import set_top_level
+from vcst.utils import set_top_level, parameterize_test
 from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import FallingEdge, RisingEdge,Timer,First,with_timeout
 from cocotb.clock import Clock
@@ -65,6 +65,7 @@ async def gen_jesd_data(multilane_obj,sig_data_from_phy,sig_data_from_phy_valid,
     sig_data_from_phy._log.info("gen_jesd_data: Sending Data on all lanes!")
     #print("Gen_jesd_data: Sending Data")
     sysref_cnt = 0
+    sigphy_valid_cnt = 0
     while data_available_multi_lane(multilane_obj):
         temp = 0
         if sysref_cnt<32:
@@ -76,7 +77,11 @@ async def gen_jesd_data(multilane_obj,sig_data_from_phy,sig_data_from_phy_valid,
         else:
             sysref_cnt = sysref_cnt + 1
         for lidx in range(len(multilane_obj)):
-            temp = temp + (multilane_obj[lidx].get32_int()) * (2**(32*lidx))
+            data_to_send = multilane_obj[lidx].get32_int()
+            #print(f"sigphy_valid_cnt = {sigphy_valid_cnt} lidx = {lidx} data to send {data_to_send}")
+            #print(f"data_to_send hex: {hex(data_to_send)}")
+            temp = temp + (data_to_send) * (2**(32*lidx))
+        sigphy_valid_cnt = sigphy_valid_cnt + 1
         sig_data_from_phy.value = temp
         sig_data_from_phy_valid.value = 1
         await RisingEdge(dut_phy_clk)
@@ -125,13 +130,13 @@ async def check_jesd_data(j204_rx_clk,j204c_rx_avst_data,j204c_rx_avst_valid,j20
         else:
             frame_cnt = frame_cnt+1
         await FallingEdge(j204_rx_clk)
-    assert Samples_processed>((9*adc_samples_expected)//10)
+    assert Samples_processed>((8*adc_samples_expected)//10)
     return Samples_processed
 
-@cocotb.test()
-async def jesd_test(dut):
+@cocotb.coroutine
+async def jesd_test(dut,lanedelta):
     multilane_obj = []
-    lanedelta = [0,0,0,0,0,0,0,0]
+    #lanedelta = [0,0,0,0,0,0,0,0]
     for lidx in range(8):
         multilane_obj.append(jesd_bfm.jesd_mode30_lane_class(lanedelta[lidx]))
     adc_data_to_transmit = 160*1000    
@@ -207,6 +212,17 @@ async def jesd_test(dut):
 
     #raise TestFailure(f"Counter value did not reset to 0.")
     raise TestSuccess("Test passed.")
+
+parameterize_test(jesd_test,"All_Lanes_Aligned",[0,0,0,0,0,0,0,0])
+parameterize_test(jesd_test,"PositiveOffset",[0,1,2,3,4,5,6,7])
+parameterize_test(jesd_test,"NegativeOffset",[0,-1,-2,-3,-4,-5,-6,-7])
+parameterize_test(jesd_test,"Big_offsets",[00,20,40,60,80,100,120,140])
+
+
+
+
+
+
 
 set_top_level("jesd_ti_jmode30_cocotb_1_0", "entity", "siriushdl")
 

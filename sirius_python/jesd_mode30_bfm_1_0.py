@@ -163,6 +163,7 @@ class jesd_mode30_lane_class:
     # self.lanepos is the bits used of the current data_to_transmit(dwordidx)
     #  if lanepos<0 we need to insert zeros into the 32-bit output word
     #  when lanepos=66 we have used all the current data_to_transmit and should incremebe dwordidx
+    #print(f"get32_call: lanepos = {self.lanepos} dwordidx = {self.dwordidx}")
     if (self.dwordidx+2)>=len(self.data_to_transmit):
       raise Exception("Insufficient data left in ADC queue")
     data32_to_transmit = 0
@@ -179,8 +180,10 @@ class jesd_mode30_lane_class:
       lowbit = (66-self.lanepos)-32
       highbit = lowbit+32  # as used high bit is +1 from the highest bit used, eg if lanepos=0, highbit 66 but that's handy for using modulo.
       data32_to_transmit = self.data_to_transmit[self.dwordidx]
+      #print(f"pre   lowbit = {lowbit} highbit = {highbit} data32_to_transmit = {data32_to_transmit}")
       data32_to_transmit = data32_to_transmit % (2**highbit)
       data32_to_transmit = data32_to_transmit//(2**lowbit)
+      #print(f"post   lowbit = {lowbit} highbit = {highbit} data32_to_transmit = {data32_to_transmit}")
       self.lanepos = self.lanepos+32
       if self.lanepos==66:
         self.lanepos = 0
@@ -190,15 +193,21 @@ class jesd_mode30_lane_class:
       # First let's get the bits we can from the first word, which will be in the least significant bits.
       lowbit = 0
       highbit = (66-self.lanepos)
-      
+      #print(f"lowbit = {lowbit} highbit = {highbit} lanepos = {self.lanepos} dwordidx = {self.dwordidx}")
       # if self.lanepos =62, we need to get 4 bits from the current word
       # but those need to end up in 31:28, so we'll need to shift them up by 28 (32 -highbit)
       data32_to_transmit = ((self.data_to_transmit[self.dwordidx]) % (2**highbit)) * (2**(32-highbit))
+      #print(f"lowbit = {lowbit} highbit = {highbit} data32_to_transmit = {data32_to_transmit}")
       bits_to_get = 32-highbit
       lowbit = 66-bits_to_get
       highbit = 66 
+     
+      
       self.dwordidx = self.dwordidx + 1
-      data32_to_transmit = data32_to_transmit + ((self.data_to_transmit[self.dwordidx])//(2**lowbit))
+      newdata = ((self.data_to_transmit[self.dwordidx])//(2**lowbit))
+      #print(f"lowbit = {lowbit} highbit = {highbit} newdata = {newdata}")
+      data32_to_transmit = data32_to_transmit + newdata
+      #print(f"outdata = {data32_to_transmit}")
       self.lanepos = bits_to_get
       
 
@@ -224,7 +233,7 @@ class jesd_mode30_lane_class:
     self.scrambler_state[0]=1
     self.crc12_to_transmit = np.zeros(12,dtype=np.float128)
     self.data_to_transmit = []
-    if ldelta>0 & ldelta>=66:
+    if ldelta>=66:
       # if ldelta is more than 1 full data word, we skip full words
       self.dwordidx = ldelta//66
       self.lanepos = ldelta%66

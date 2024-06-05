@@ -308,12 +308,17 @@ begin
 end generate lanegen;
 
 framebit_error_gen : for idx in 0 to frame_bit_error_phyclk'length-1 generate
+signal fbit_err : std_logic;
+signal fbit_rdy : std_logic;
+
+begin
+  fbit_err                   <= frame_bit_error_phyclk(idx) and fbit_rdy;
   framebit_error_cc : entity siriushdl.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_phy_clk,
       i_clkA_reset           => i_phy_clk_reset,
-      i_input_pulse_clkA     => frame_bit_error_phyclk(idx),
-      o_ready_for_pulse_clkA => open,
+      i_input_pulse_clkA     => fbit_err,
+      o_ready_for_pulse_clkA => fbit_err,
       o_pulse_ack_clkA       => open,
       i_clkB                 => i_aximm_clk,
       i_clkB_reset           => i_aximm_reset,
@@ -322,12 +327,16 @@ framebit_error_gen : for idx in 0 to frame_bit_error_phyclk'length-1 generate
 end generate framebit_error_gen;
 
 crcbit_error_gen : for idx in 0 to frame_crc_error_phyclk'length-1 generate
+  signal cc_frame_error_in : std_logic;
+  signal cc_frame_err_rdy  : std_logic;
+begin
+  cc_frame_error_in <= frame_crc_error_phyclk(idx) and cc_frame_err_rdy;
   crc_error_cc : entity siriushdl.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_phy_clk,
       i_clkA_reset           => i_phy_clk_reset,
-      i_input_pulse_clkA     => frame_crc_error_phyclk(idx),
-      o_ready_for_pulse_clkA => open,
+      i_input_pulse_clkA     => cc_frame_error_in,
+      o_ready_for_pulse_clkA => cc_frame_err_rdy,
       o_pulse_ack_clkA       => open,
       i_clkB                 => i_aximm_clk,
       i_clkB_reset           => i_aximm_reset,
@@ -336,12 +345,17 @@ crcbit_error_gen : for idx in 0 to frame_crc_error_phyclk'length-1 generate
 end generate crcbit_error_gen;
 
 ovf_error_gen : for idx in 0 to lane_fifo_overflow_phyclk'length-1 generate
+signal lf_ovf_rdy : std_logic;
+signal lf_ovf_in  : std_logic;
+begin
+  lf_ovf_in <= lane_fifo_overflow_phyclk(idx) and lf_ovf_rdy;
+  
   ovf_error_cc : entity siriushdl.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_phy_clk,
       i_clkA_reset           => i_phy_clk_reset,
-      i_input_pulse_clkA     => lane_fifo_overflow_phyclk(idx),
-      o_ready_for_pulse_clkA => open,
+      i_input_pulse_clkA     => lf_ovf_in,
+      o_ready_for_pulse_clkA => lf_ovf_rdy,
       o_pulse_ack_clkA       => open,
       i_clkB                 => i_aximm_clk,
       i_clkB_reset           => i_aximm_reset,
@@ -350,12 +364,16 @@ ovf_error_gen : for idx in 0 to lane_fifo_overflow_phyclk'length-1 generate
 end generate ovf_error_gen;
 
 uf_error_gen : for idx in 0 to lane_fifo_overflow_phyclk'length-1 generate
+signal uf_err : std_logic;
+signal uf_rdy : std_logic;
+begin
+  uf_err  <= lane_fifo_underflow_j204clk(idx) and uf_rdy;
   uf_error_cc : entity siriushdl.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_j204_rx_clk,
       i_clkA_reset           => i_jesd_reset,
-      i_input_pulse_clkA     => lane_fifo_underflow_j204clk(idx),
-      o_ready_for_pulse_clkA => open,
+      i_input_pulse_clkA     => uf_err,
+      o_ready_for_pulse_clkA => uf_rdy,
       o_pulse_ack_clkA       => open,
       i_clkB                 => i_aximm_clk,
       i_clkB_reset           => i_aximm_reset,
@@ -363,12 +381,16 @@ uf_error_gen : for idx in 0 to lane_fifo_overflow_phyclk'length-1 generate
     );
 end generate uf_error_gen;
 jesd_error_gen : for idx in 0 to error_j204clk'length-1 generate
+  signal err_j204 : std_logic;
+  signal err_rdy  : std_logic;
+begin
+  err_j204  <= error_j204clk(idx) and err_rdy; 
   jesd_error_cc : entity siriushdl.cc_pulse_sync_1_0
     port map(
       i_clkA                 => i_j204_rx_clk,
       i_clkA_reset           => i_jesd_reset,
-      i_input_pulse_clkA     => error_j204clk(idx),
-      o_ready_for_pulse_clkA => open,
+      i_input_pulse_clkA     => err_j204,
+      o_ready_for_pulse_clkA => err_rdy,
       o_pulse_ack_clkA       => open,
       i_clkB                 => i_aximm_clk,
       i_clkB_reset           => i_aximm_reset,
