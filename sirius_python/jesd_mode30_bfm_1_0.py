@@ -1,7 +1,5 @@
 import numpy as np
 import sys
-sys.path.append("/home/mschiller/git/siriushdl/sirius_python")
-sys.path.append("/home/mschiller/git/siriushdl")
 import jesd_mode30_bfm_1_0 as jesd
 import math_round_sat_1_0 as math_rs
 
@@ -113,7 +111,7 @@ class jesd_mode30_lane_class:
       for idx in range(0,12):
         #print(f"Header {idx} = {header[idx]}")
         crcint = crcint + np.left_shift( self.crc12_to_transmit.astype(np.uint64)[idx],np.uint64(idx))
-      print(f"CRC={hex(crcint)}")     
+      #print(f"CRC={hex(crcint)}")     
       header[0] = self.crc12_to_transmit[11]
       header[1] = self.crc12_to_transmit[10]
       header[2] = self.crc12_to_transmit[9]
@@ -136,11 +134,11 @@ class jesd_mode30_lane_class:
       header[23] = 1
       header[31] = 1
 
-      headerint = np.uint64(0)
-      for idx in range(0,32):
+     # headerint = np.uint64(0)
+      #for idx in range(0,32):
         #print(f"Header {idx} = {header[idx]}")
-        headerint = headerint + np.left_shift(header.astype(np.uint64)[idx],np.uint64(idx))
-      print(f"Header={hex(headerint)}")
+        #headerint = headerint + np.left_shift(header.astype(np.uint64)[idx],np.uint64(idx))
+      #print(f"Header={hex(headerint)}")
       # convert 0 to 2, and 1 to 1, because bits are encoded as two bits.
       header = np.where(header==0,2,1)
       # next we need to create the CRC for the next word before we add in the current header and corrupt the 32 words that are needed to create the bit
@@ -155,7 +153,7 @@ class jesd_mode30_lane_class:
       jesd_d_out[idx] = jesd_python_list[idx] + (header_python_list[idx]*(2**64))
     self.data_to_transmit = self.data_to_transmit + jesd_d_out
   def lane_data_available(self):
-    if (self.dwordidx+2)<=len(self.data_to_transmit):
+    if (self.dwordidx+3)<=len(self.data_to_transmit):
       return True
     else:
       return False
@@ -235,33 +233,3 @@ class jesd_mode30_lane_class:
       self.lanepos = ldelta
       self.dwordidx = 0
 
-
-def main():
-  vhex = np.vectorize(hex)
-  test_lane=jesd.jesd_mode30_lane_class()
-  
-#  ###This code was for CRC and Scrambler verification vs the JESD204C specification
-#  ###testdata=test_lane.gen_test_data()
-#  ###jesd_scrambled=test_lane.jesd_scrambler(testdata)
-#  ###crc=test_lane.jesd_crc12(jesd_scrambled)
-#
-#  ###crc_int = np.uint64(0)
-#  ###for idx in range(0,12):
-#  ###  crc_int = crc_int + np.left_shift(crc[idx],np.uint64(idx))
-  
-#  ###print(f"CRC={vhex(crc_int)}")
-
-
-  test_lane.jesd_adcdata_to_66(adc_data,-4)
-  print(vhex(test_lane.data_to_transmit[0:18]))
-  for idx in range(0,128):
-    print(hex(test_lane.get32_int()))
-
-#  print(vhex(jesd_d_out[0:64]))
-#  print(vhex(header_to_transmit[0:64]))
-
-
- 
-    
-if __name__=="__main__":
-    main()

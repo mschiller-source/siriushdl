@@ -588,7 +588,7 @@ begin
 
     o_lane_alignment_error  <= lane_alignment_error;
     lane_alignment_error  <= '0';
-    o_link_ready                 <= '1';
+    
     -- create error bit if lanes don't align as expected after the fifo
     for laneidx in 0 to (g_lanes-1) loop
       
@@ -616,6 +616,7 @@ begin
           -- ready to run!
           jesd_lane_read_state  <= wait_for_sysref;
           sys_ref_received      := '0';
+          
         end if;
       when wait_for_sysref =>
         if sys_ref_received='1' then
@@ -625,6 +626,7 @@ begin
           sys_ref_received      := '0';
           lane_fifo_rden        <= '1';
           jesd_lane_read_state  <= lanerun;
+          o_link_ready          <= '1';
         end if;
         if or(lane_fifo_almost_empty)='1' then
           -- we shouldn't get an empty lane but if we do go to the error state
@@ -641,6 +643,7 @@ begin
       when jesd_lane_error=> -- @suppress "Dead state 'jesd_lane_error': state does not have outgoing transitions"
         -- when this occurs we just wait for software to disable and reneable us
         o_jesd_fifo_error       <= '1';
+        o_link_ready                 <= '0';
         null;
     end case;
     if jesd_enable(0)='0' then

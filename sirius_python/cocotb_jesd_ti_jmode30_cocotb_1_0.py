@@ -2,7 +2,7 @@
 import cocotb
 from vcst.utils import set_top_level
 from cocotb.result import TestSuccess, TestFailure
-from cocotb.triggers import FallingEdge, RisingEdge,Timer
+from cocotb.triggers import FallingEdge, RisingEdge,Timer,First,with_timeout
 from cocotb.clock import Clock
 from cocotbext.axi import AxiLiteBus, AxiLiteMaster
 import os
@@ -87,12 +87,46 @@ async def gen_jesd_data(multilane_obj,sig_data_from_phy,sig_data_from_phy_valid,
     
 
     
+async def check_jesd_data(j204_rx_clk,j204c_rx_avst_data,j204c_rx_avst_valid,j204c_link_ready,j204c_rx_cmd_valid,adc_samples_expected,Samples_processed):
+    # first we want to look for the link ready signal to rise high
+    t1 = RisingEdge(j204c_link_ready)
+    t2 = Timer(500, units='us') # we should see link ready in 500uS, if not FAIL
+    await First(t1, t2)
+    assert j204c_link_ready.value==1, "Expected J204C Link ready in less than 500uS"
+    # now that the link is ready, we should be able to wait until a Rising edge of the rx_cmd_valid signal
+    t1 = RisingEdge(j204c_rx_cmd_valid)
+    t2 = Timer(10, units='us')
+    await First(t1, t2)
+    await FallingEdge(j204_rx_clk)
+    frame_cnt = 0
+    assert j204c_rx_cmd_valid.value==1, "A CMD valid should occur within 32 clocks of the link ready but no Rising edge was detected"
+    assert j204c_rx_avst_valid.value==1, "Data should be valid at this point!"
 
+    # at this point we should be synchronized with a multi-frame, but we don't really know where in the data we are.
+    # since that might change depending on lane delays...
+    # let's go ahead and take our starting counter from the actual data
+    counter_value = j204c_rx_avst_data.value % (2**12)
 
-
-
-    
-    #for n in range(0,adc_data_to_transmit.shape[0]):
+    while j204c_link_ready.value==1:
+        assert j204c_rx_avst_valid.value==1, "Expecting avst_valid=1"
+        if (Samples_processed % 10000)==0:
+            print(f"check_jesd_data: Processing ADC sample {Samples_processed}")        
+        if frame_cnt==0:
+            assert j204c_rx_cmd_valid.value==1,"Expected CMD valid, but did not receive a cmd Valid"
+        else:
+            assert j204c_rx_cmd_valid.value==0,"Unexpected CMD valid"
+        for sampleidx in range(0,40):
+            data_to_check = (j204c_rx_avst_data.value//(2**(12*sampleidx))) % (2**12)
+            assert counter_value==data_to_check,f"Expected data = {counter_value} Received Data={data_to_check}"
+            counter_value = (counter_value+1) % (2**12)
+            Samples_processed = Samples_processed + 1
+        if frame_cnt==31:
+            frame_cnt = 0
+        else:
+            frame_cnt = frame_cnt+1
+        await FallingEdge(j204_rx_clk)
+    assert Samples_processed>((9*adc_samples_expected)//10)
+    return Samples_processed
 
 @cocotb.test()
 async def jesd_test(dut):
@@ -100,43 +134,46 @@ async def jesd_test(dut):
     lanedelta = [0,0,0,0,0,0,0,0]
     for lidx in range(8):
         multilane_obj.append(jesd_bfm.jesd_mode30_lane_class(lanedelta[lidx]))
-    adc_data = np.mod(np.arange(0,160*1000),4096)
+    adc_data_to_transmit = 160*1000    
+    adc_data = np.mod(np.arange(0,adc_data_to_transmit),4096)
     adc_data = np.where(adc_data>2047,adc_data-4096,adc_data) # Convert to signed data between -2048 to 2047
     # Add some data to the queues
-    print("Lane0")
+    #print("Lane0")
     multilane_obj[0].jesd_adcdata_to_66(adc_data[0::8])
-    for widx in range(128):
-        print(hex(multilane_obj[0].data_to_transmit[widx]))
+    #for widx in range(128):
+    #    print(hex(multilane_obj[0].data_to_transmit[widx]))
     multilane_obj[1].jesd_adcdata_to_66(adc_data[2::8])
-    print("Lane1")
-    for widx in range(128):
-        print(hex(multilane_obj[1].data_to_transmit[widx]))
+    #print("Lane1")
+    #for widx in range(128):
+    #    print(hex(multilane_obj[1].data_to_transmit[widx]))
     multilane_obj[2].jesd_adcdata_to_66(adc_data[4::8])
-    print("Lane2")
-    for widx in range(128):
-        print(hex(multilane_obj[2].data_to_transmit[widx]))
+    #print("Lane2")
+    #for widx in range(128):
+    #    print(hex(multilane_obj[2].data_to_transmit[widx]))
     multilane_obj[3].jesd_adcdata_to_66(adc_data[6::8])
-    print("Lane3")
-    for widx in range(128):
-        print(hex(multilane_obj[3].data_to_transmit[widx]))
+    #print("Lane3")
+    #for widx in range(128):
+    #    print(hex(multilane_obj[3].data_to_transmit[widx]))
     multilane_obj[4].jesd_adcdata_to_66(adc_data[1::8])
-    print("Lane4")
-    for widx in range(128):
-        print(hex(multilane_obj[4].data_to_transmit[widx]))
+    #print("Lane4")
+    #for widx in range(128):
+    #    print(hex(multilane_obj[4].data_to_transmit[widx]))
     multilane_obj[5].jesd_adcdata_to_66(adc_data[3::8])
-    print("Lane5")
-    for widx in range(128):
-        print(hex(multilane_obj[5].data_to_transmit[widx]))
+    #print("Lane5")
+    #for widx in range(128):
+    #    print(hex(multilane_obj[5].data_to_transmit[widx]))
     multilane_obj[6].jesd_adcdata_to_66(adc_data[5::8])
-    print("Lane6")
-    for widx in range(128):
-        print(hex(multilane_obj[6].data_to_transmit[widx]))
+    #print("Lane6")
+    #for widx in range(128):
+    #    print(hex(multilane_obj[6].data_to_transmit[widx]))
     multilane_obj[7].jesd_adcdata_to_66(adc_data[7::8])
-    print("Lane7")
-    for widx in range(128):
-        print(hex(multilane_obj[7].data_to_transmit[widx]))
+    #print("Lane7")
+    #for widx in range(128):
+    #    print(hex(multilane_obj[7].data_to_transmit[widx]))
 
-    cocotb.start_soon(gen_jesd_data(multilane_obj,dut.i_data_from_phy,dut.i_data_from_phy_valid,dut.i_sys_ref,dut.phy_clk,dut.i_phy_clk_reset))
+    gendata_ss = cocotb.start_soon(gen_jesd_data(multilane_obj,dut.i_data_from_phy,dut.i_data_from_phy_valid,dut.i_sys_ref,dut.phy_clk,dut.i_phy_clk_reset))
+    Samples_processed = 0
+    checkdata_ss = cocotb.start_soon(check_jesd_data(dut.j204_rx_clk,dut.o_j204c_rx_avst_data,dut.o_j204c_rx_avst_valid,dut.o_j204c_link_ready,dut.o_j204c_rx_cmd_valid,adc_data_to_transmit,Samples_processed))
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(dut, "aximm"), dut.aximm_clk, dut.i_aximm_reset)
     cocotb.start_soon(reset_dut(dut.i_aximm_reset,dut.aximm_clk, 500))
     cocotb.start_soon(reset_dut(dut.i_phy_clk_reset,dut.phy_clk, 1000))
@@ -160,7 +197,12 @@ async def jesd_test(dut):
     data_to_write = 2**31
     await axil_master.write(dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data_to_write.to_bytes(4,'little'))
     print(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {axi_temp_data}")
-    await Timer(250000, units="ns")
+    
+    #done_datagen_datacheck = Combine(gendata_ss,checkdata_ss)
+    #max_time=Timer(5, units="ms")
+    Samples_processed=await with_timeout(checkdata_ss,100,'ms')
+    assert dut.o_j204c_link_ready.value==0,"Expected Data Output to stop"
+    assert Samples_processed>0,"Samples Processed =0?"
     #raise TestFailure(f"Counter value did not reset to 0.")
     raise TestSuccess("Test passed.")
 
