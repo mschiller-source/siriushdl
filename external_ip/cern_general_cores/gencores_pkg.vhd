@@ -658,14 +658,17 @@ package gencores_pkg is
         );
   end component;
 
-  component gc_sync_register is
-    generic (
-      g_width : integer);
-    port (
-      clk_i     : in  std_logic;
-      rst_n_a_i : in  std_logic;
-      d_i       : in  std_logic_vector(g_width-1 downto 0);
-      q_o       : out std_logic_vector(g_width-1 downto 0));
+  component gc_sync_register
+  	generic(
+  		g_no_timing : boolean := false;
+  		g_width     : integer
+  	);
+  	port(
+  		clk_i     : in  std_logic;
+  		rst_n_a_i : in  std_logic;
+  		d_i       : in  std_logic_vector(g_width-1 downto 0);
+  		q_o       : out std_logic_vector(g_width-1 downto 0)
+  	);
   end component gc_sync_register;
 
   component gc_async_signals_input_stage is -- @suppress "Component declaration 'gc_async_signals_input_stage' has none or multiple matching entity declarations"

@@ -2,7 +2,7 @@ import numpy as np
 import sys
 import jesd_mode30_bfm_1_0 as jesd
 import math_round_sat_1_0 as math_rs
-
+import typing
 
 
 class jesd_mode30_lane_class:
@@ -36,7 +36,7 @@ class jesd_mode30_lane_class:
         self.scrambler_state = scrambler_nstate.copy()
     return jesd_scrambled
 
-  def jesd_crc12(self,data_to_generate_crc):
+  def jesd_crc12(self,data_to_generate_crc) -> np.ndarray[typing.Any, np.dtype[np.uint64]]:
     # data_to_generate_crc should be a 1d numpy array in uint64 or larger uint
     # the array should be 32 elements long (though longer will be okay, but only a single CRC will be returned
     # output CRC will be returned as a uint8 numpy 1d array
@@ -73,7 +73,7 @@ class jesd_mode30_lane_class:
         crc_state = crc_nstate.copy()   
     return crc_state.astype(np.uint64)
 
-  def jesd_adcdata_to_66(self,adc_data_to_transmit):
+  def jesd_adcdata_to_66(self,adc_data_to_transmit:np.ndarray[typing.Any, np.dtype[np.int64]],bit_error_inject:list):
     # This assumes JESD204C with TI Jmode 30, and 12-bit ADC words
     # it's the responsbility of the higher level function to do lane mapping, as this function operates on a single lane
     # 
@@ -146,18 +146,35 @@ class jesd_mode30_lane_class:
       self.crc12_to_transmit = self.crc12_to_transmit.astype(np.float128)     
       header_out[widx:widx+32]      = header
       #jesd_scrambled[widx:widx+32] = jesd_scrambled[widx:widx+32] + np.left_shift(header,64)
-    jesd_python_list = jesd_scrambled.tolist()
-    header_python_list = header_out.tolist()
-    jesd_d_out = jesd_python_list.copy()
+    jesd_python_list: list[int] = jesd_scrambled.tolist()
+    header_python_list: list[int] = header_out.tolist()
+    jesd_d_out: list[int] = jesd_python_list.copy()
     for idx in range(len(jesd_python_list)):
       jesd_d_out[idx] = jesd_python_list[idx] + (header_python_list[idx]*(2**64))
-    self.data_to_transmit = self.data_to_transmit + jesd_d_out
-  def lane_data_available(self):
+    
+    # Bit errors are AFTER crc gen, so CRC errors would be expected if in data
+    # Framing errors would be expected if bits are injected into framing.
+    for bit_to_invert in bit_error_inject:
+      if bit_to_invert>=0: #negative values are don't inject bit errors
+        word_to_process:int = bit_to_invert//66
+        bit_to_process:int = bit_to_invert%66
+        dbit:int = (jesd_d_out[word_to_process]>>bit_to_process) & 1
+        print(f"inj_bit_error: bit_to_integer = {bit_to_invert} word_to_process = {word_to_process} bit_to_process = {bit_to_process} dbit = {dbit} start_data = {hex(jesd_d_out[word_to_process])}")
+        if dbit==0:
+          # since the bit is 0, we want to add 2**n
+          # eg if bit_to_process = 2, we add 4.
+          jesd_d_out[word_to_process] = jesd_d_out[word_to_process] + (2**bit_to_process)
+        else:
+          # since the bit is 1 we subtract 2**N
+          jesd_d_out[word_to_process] = jesd_d_out[word_to_process] - (2**bit_to_process)
+        print(f"inj_bit_error: bit_to_integer = {bit_to_invert} word_to_process = {word_to_process} bit_to_process = {bit_to_process} dbit = {dbit} end_data   = {hex(jesd_d_out[word_to_process])}")
+    self.data_to_transmit:list[int] = self.data_to_transmit + jesd_d_out
+  def lane_data_available(self) -> bool:
     if (self.dwordidx+3)<=len(self.data_to_transmit):
       return True
     else:
       return False
-  def get32_int(self):
+  def get32_int(self) -> int:
     # self.data_to_transmit is 66 bit integers
     # self.dwordidx is the index of the current data_to_transmit word
     # self.lanepos is the bits used of the current data_to_transmit(dwordidx)
@@ -167,6 +184,16 @@ class jesd_mode30_lane_class:
     if (self.dwordidx+2)>=len(self.data_to_transmit):
       raise Exception("Insufficient data left in ADC queue")
     data32_to_transmit = 0
+    if len(self.bitslip)>0:
+      # we might need to bitslip if bitslip value matches our cur get num
+      if self.curgetnum==abs(self.bitslip[0]):
+        # it's time to bit slip!
+        if self.bitslip[0]<0:
+          self.lanepos = self.lanepos-1
+        else:
+          self.lanepos = self.lanepos+1
+        self.bitslip.pop(0)
+    self.curgetnum = self.curgetnum + 1
     if self.lanepos<=-32: # we need NOTHING from the data_to_transmit
       self.lanepos = self.lanepos + 32
       return data32_to_transmit
@@ -191,27 +218,27 @@ class jesd_mode30_lane_class:
     else:
       # In this scenario we have to deal with the 32-bit word crossing between two data_to_transmit words
       # First let's get the bits we can from the first word, which will be in the least significant bits.
-      lowbit = 0
+      lowbit = int(0)
       highbit = (66-self.lanepos)
       #print(f"lowbit = {lowbit} highbit = {highbit} lanepos = {self.lanepos} dwordidx = {self.dwordidx}")
       # if self.lanepos =62, we need to get 4 bits from the current word
       # but those need to end up in 31:28, so we'll need to shift them up by 28 (32 -highbit)
       data32_to_transmit = ((self.data_to_transmit[self.dwordidx]) % (2**highbit)) * (2**(32-highbit))
       #print(f"lowbit = {lowbit} highbit = {highbit} data32_to_transmit = {data32_to_transmit}")
-      bits_to_get = 32-highbit
-      lowbit = 66-bits_to_get
-      highbit = 66 
+      bits_to_get: int = 32-highbit
+      lowbit: int = 66-bits_to_get
+      highbit:int = int(66) 
      
       
-      self.dwordidx = self.dwordidx + 1
+      self.dwordidx:int = self.dwordidx + 1
       newdata = ((self.data_to_transmit[self.dwordidx])//(2**lowbit))
       #print(f"lowbit = {lowbit} highbit = {highbit} newdata = {newdata}")
-      data32_to_transmit = data32_to_transmit + newdata
+      data32_to_transmit:int = data32_to_transmit + newdata
       #print(f"outdata = {data32_to_transmit}")
-      self.lanepos = bits_to_get
+      self.lanepos:int = bits_to_get
       
 
-    return data32_to_transmit
+    return int(data32_to_transmit)
 
 
 
@@ -228,11 +255,13 @@ class jesd_mode30_lane_class:
     return data
 
 
-  def __init__(self,ldelta):
-    self.scrambler_state = np.zeros(58,dtype=np.uint64)
+  def __init__(self,ldelta:int,bitslip:list[int]):
+    self.scrambler_state: np.ndarray[typing.Any, np.dtype[np.uint64]] = np.zeros(58,dtype=np.uint64)
     self.scrambler_state[0]=1
-    self.crc12_to_transmit = np.zeros(12,dtype=np.float128)
-    self.data_to_transmit = []
+    self.crc12_to_transmit: np.ndarray[typing.Any, np.dtype[np.uint64]]  = np.zeros(12,dtype=np.uint64)
+    self.data_to_transmit:list[int] = []
+    self.bitslip: list[int] = bitslip
+    self.curgetnum:int = int(0)
     if ldelta>=66:
       # if ldelta is more than 1 full data word, we skip full words
       self.dwordidx = ldelta//66
@@ -240,5 +269,5 @@ class jesd_mode30_lane_class:
     else:
       #ldelta could still be negative, in which case we'll generate "fill" bits in the get32_int.
       self.lanepos = ldelta
-      self.dwordidx = 0
+      self.dwordidx = int(0)
 

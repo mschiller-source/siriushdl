@@ -318,7 +318,7 @@ begin
       i_clkA                 => i_phy_clk,
       i_clkA_reset           => i_phy_clk_reset,
       i_input_pulse_clkA     => fbit_err,
-      o_ready_for_pulse_clkA => fbit_err,
+      o_ready_for_pulse_clkA => fbit_rdy,
       o_pulse_ack_clkA       => open,
       i_clkB                 => i_aximm_clk,
       i_clkB_reset           => i_aximm_reset,

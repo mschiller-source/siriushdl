@@ -85,7 +85,7 @@ architecture jesd_ti_jmode30_cocotb_1_0_arch of jesd_ti_jmode30_cocotb_1_0 is
 signal phy_clk        : std_logic;
 signal j204_rx_clk    : std_logic;
 signal aximm_clk      : std_logic;
-signal test_done      : std_logic := '0'; -- this may eventually be written to '1' from CocoTB to end the clock generation.
+signal test_done      : std_logic := '0'; -- this may eventually be written to '1' from CocoTB to end the clock generation. -- @suppress "signal test_done is never written"
 
 --cocotb doesn't support VHDL packages, so copy the signals we need in Python from the the pacakage so we can get thisl
   signal ctb_JESD_TI_JMODE30_SIZE : Natural := c_JESD_TI_JMODE30_SIZE; -- @suppress "Unused declaration"
