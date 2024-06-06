@@ -109,6 +109,7 @@ signal jesd_lane_read_state       : t_jesd_lane_read_state;
 signal lane_alignment_error       : std_logic;
 signal fifo_reset_xcvr_clk        : std_logic;
 signal jesd_enable_xcvr_clk       : std_logic;
+signal lane_fifo_rd_data_valid_d  : std_logic_vector(7 downto 0);
 begin
 
 o_frame_bit_error   <= frame_bit_error;
@@ -128,7 +129,7 @@ signal lane_data_from_phy_valid_d3: std_logic;
 signal lane_data_sh_shifted       : std_logic_vector(65 downto 0);
 signal lane_data_sh_shifted_valid : std_logic;
 --signal frame_bits                 : std_logic_vector(31 downto 0);
-signal frame_bit_error32          : unsigned(31 downto 0);
+--signal frame_bit_error32          : unsigned(31 downto 0);
 signal framed_lane_data           : std_logic_vector(63 downto 0);
 signal framed_lane_data_en        : std_logic;
 signal framed_lane_data_crc       : std_logic_vector(11 downto 0); -- valid at end of frame.
@@ -391,14 +392,17 @@ begin
       if lane_data_sh_shifted_valid='1' then
         frame_lane_data_end               <= '0';
         frame_lane_data_start             <= frame_lane_data_end;  
-        frame_bit_error32                 <= frame_bit_error32(30 downto 0) & '0';
+        --frame_bit_error32                 <= frame_bit_error32(30 downto 0) & '0';
         if lane_data_sh_shifted(65 downto 64)= "01" then
           temp_bit                        := '1';
+          frame_bit_error(laneidx)        <= '0';
         elsif lane_data_sh_shifted(65 downto 64) = "10" then
           temp_bit                        := '0';
+          frame_bit_error(laneidx)        <= '0';
         else
+          temp_bit                        := lane_data_sh_shifted(64); -- Trust the low bit
           frame_bit_error(laneidx)        <= sh_lock_status(laneidx); -- trigger an error if we are locked and this happens!
-          frame_bit_error32(0)            <= '1';
+          --frame_bit_error32(0)            <= '1';
         end if;
   
         frame_bits                        := temp_bit & frame_bits(31 downto 1);
@@ -574,8 +578,8 @@ begin
     o_frame_start                 <= lane_fifo_rd_data(0)(65);
     o_frame_end                   <= lane_fifo_rd_data(0)(64);
     o_frame_data_valid            <= lane_fifo_rd_data_valid(0);
-    
 
+    lane_fifo_rd_data_valid_d     <= lane_fifo_rd_data_valid_d(lane_fifo_rd_data_valid_d'length-2 downto 0) & lane_fifo_rden;
 
     jesd_enable           <= jesd_enable(6 downto 0) & i_enable_jesd;
     sys_ref_delay         <= i_sys_ref_delay;
@@ -594,21 +598,24 @@ begin
     for laneidx in 0 to (g_lanes-1) loop
       
       if lane_fifo_rd_data_valid(laneidx)/=lane_fifo_rd_data_valid(0) then
-        lane_alignment_error <= '1';
-        o_link_ready                 <= '0';
+        lane_alignment_error          <= '1';
+        o_link_ready                  <= '0';
       end if;
       if lane_fifo_rd_data_valid(laneidx)='1' and lane_fifo_rd_data(laneidx)(66)='0' then
-        o_link_ready                 <= '0';
+        o_link_ready                  <= '0';
       end if;
       if lane_fifo_rd_data_valid(laneidx)='1' and lane_fifo_rd_data(0)(65)/=lane_fifo_rd_data(laneidx)(65) then
-        lane_alignment_error <= '1';
-        o_link_ready                 <= '0';
+        lane_alignment_error          <= '1';
+        o_link_ready                  <= '0';
       end if;      
       if lane_fifo_rd_data_valid(laneidx)='1' and lane_fifo_rd_data(0)(64)/=lane_fifo_rd_data(laneidx)(64) then
-        lane_alignment_error <= '1';
-        o_link_ready                 <= '0';
+        lane_alignment_error          <= '1';
+        o_link_ready                  <= '0';
       end if;
     end loop; 
+    if unsigned(lane_fifo_rd_data_valid_d)=0 and lane_fifo_rden='0' then  
+      o_link_ready                    <= '0'; -- if there is no data, we're not ready
+    end if;
 
     --lane_fifo_rden        <= '0';
     case jesd_lane_read_state is
@@ -644,7 +651,7 @@ begin
       when jesd_lane_error=> -- @suppress "Dead state 'jesd_lane_error': state does not have outgoing transitions"
         -- when this occurs we just wait for software to disable and reneable us
         o_jesd_fifo_error       <= '1';
-        o_link_ready                 <= '0';
+        --o_link_ready                 <= '0';
         null;
     end case;
     if jesd_enable(0)='0' then

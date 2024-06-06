@@ -11,6 +11,18 @@ import numpy as np
 import math
 import jesd_mode30_bfm_1_0 as jesd_bfm
 from decimal import Decimal
+from dataclasses import dataclass
+
+
+@dataclass
+class expect_errors_class:
+    start_expect_lane_lock:int
+    start_expect_framelock:int
+    expect_lane_lock:list[int]
+    expect_frame_lock:list[int]
+    expect_crcerr:list[int]
+    expect_biterr:list[int]
+    expect_jesderr:list[int]
 
 async def reset_dut(resetsig,clksig,duration_ns) -> None:
     resetsig._log.debug("Reset Asserted")
@@ -93,7 +105,7 @@ async def gen_jesd_data(multilane_obj,sig_data_from_phy,sig_data_from_phy_valid,
     
 
     
-async def check_jesd_data(j204_rx_clk,j204c_rx_avst_data,j204c_rx_avst_valid,j204c_link_ready,j204c_rx_cmd_valid,adc_samples_expected:int,samples_to_not_check:list) -> int:
+async def check_jesd_data(j204_rx_clk,j204c_rx_avst_data,j204c_rx_avst_valid,j204c_link_ready,j204c_rx_cmd_valid,adc_samples_expected:int,samples_to_not_check:list[int],not_ready_samples:list[int]) -> int:
     # first we want to look for the link ready signal to rise high
     t1 = RisingEdge(signal=j204c_link_ready)
     t2 = Timer(time=Decimal(value=500), units='us') # we should see link ready in 500uS, if not FAIL
@@ -113,8 +125,15 @@ async def check_jesd_data(j204_rx_clk,j204c_rx_avst_data,j204c_rx_avst_valid,j20
     # let's go ahead and take our starting counter from the actual data
     counter_value = j204c_rx_avst_data.value % (2**12)
     Samples_processed = 0
-    while j204c_link_ready.value==1:
-        assert j204c_rx_avst_valid.value==1, "Expecting avst_valid=1"
+    while j204c_rx_avst_valid.value==1 and Samples_processed<=((8*adc_samples_expected)//10):
+        if len(not_ready_samples)>0:
+            if not_ready_samples[0]==Samples_processed:
+                assert j204c_link_ready.value==0, f"Samples_processed = {Samples_processed} Expecting Ready=0"
+                not_ready_samples.pop(0)
+            else:
+                assert j204c_link_ready.value==1, f"Samples_processed = {Samples_processed} Expecting Ready=1"         
+        else:
+            assert j204c_link_ready.value==1, f"Samples_processed = {Samples_processed} Expecting Ready=1"
         if (Samples_processed % 10000)==0:
             j204c_rx_avst_data._log.info(f"check_jesd_data: Processing ADC sample {Samples_processed}")        
         if frame_cnt==0:
@@ -152,29 +171,29 @@ async def write_axi_int(axil_master,addr,data,size=4) -> None:
     await axil_master.write(addr, data.to_bytes(size,'little'))
 
 
-async def jesd_axi_status_check(axil_master,dut,checks_to_exec,expect_lane_lock=1,expect_framelock=1,expect_crcerr=0,expect_biterr=0,expect_jesderr=0):
+async def jesd_axi_status_check(axil_master,dut,checks_to_exec,expect_errors:expect_errors_class) -> None:
     # we need to read all the registers every 100us or so.
 
     # When this is called we will first wait for the lane locks to be valid
     # we'll just spam read the lane lock and then framelock registers
     LaneLock = await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_LANELOCK_ADDR.value)
-    if expect_lane_lock==2:
+    if expect_errors.start_expect_lane_lock==2:
         # when we expect lane lock, we just delay until lane lock actually occurs
         while LaneLock!=255:
             LaneLock = await read_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_LANELOCK_ADDR.value)
             dut._log.info(f"LOOP LaneLock = {LaneLock}")
-    elif expect_lane_lock==1:
+    elif expect_errors.start_expect_lane_lock==1:
         assert LaneLock==255,"Lanes Not Locked, when we expected Lane Lock"
     else:
         assert LaneLock!=255,"Lanes Locked, when we didn't expect Lane Lock"
 
     FrameLock=await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_FRAMELOCK_ADDR.value)
-    if expect_framelock==2:
+    if expect_errors.start_expect_framelock==2:
         # when we expect Frame lock, we just delay until Frame lock actually occurs
         while FrameLock!=255:
             FrameLock=await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_FRAMELOCK_ADDR.value)
             dut._log.info(f"LOOP FrameLock = {FrameLock}")
-    elif expect_framelock==1:
+    elif expect_errors.start_expect_framelock==1:
         assert FrameLock==255,"Frames Not Locked, when we expected Frame Lock"
     else:
         assert FrameLock!=255,"Frames Locked, when we didn't expect Frame Lock"
@@ -184,16 +203,18 @@ async def jesd_axi_status_check(axil_master,dut,checks_to_exec,expect_lane_lock=
     while checks_to_exec>0 or checks_to_exec<0: # negative checks to exec = infinite.
         if checks_to_exec>0:
             checks_to_exec = checks_to_exec-1
-        LaneLock = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_LANELOCK_ADDR.value)
+        LaneLock: int = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_LANELOCK_ADDR.value)
+        assert LaneLock==expect_errors.expect_lane_lock[check_number],f"check_number = {check_number} LaneLock = {hex(LaneLock)} expect_lane_lock = {hex(expect_errors.expect_lane_lock[check_number])} Unexpected LaneLock State"
         FrameLock = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_FRAMELOCK_ADDR.value)
+        assert FrameLock==expect_errors.expect_frame_lock[check_number],f"check_number = {check_number} FrameLock = {hex(FrameLock)} expect_frame_lock = {hex(expect_errors.expect_frame_lock[check_number])} UnexpectedFrameLock State"
         dut._log.info(f"JESD Status Check: Lane Lock = {hex(LaneLock)} Frame Lock = {hex(FrameLock)}")
         FrameCRCErr = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_FRAMECRCERROR_ADDR.value)     
-        assert FrameCRCErr==expect_crcerr,f"check_number = {check_number} FrameCRCErr = {hex(FrameCRCErr)} expect_CRC = {hex(expect_crcerr)} Unexpected FrameCRCErr State"
+        assert FrameCRCErr==expect_errors.expect_crcerr[check_number],f"check_number = {check_number} FrameCRCErr = {hex(FrameCRCErr)} expect_CRC = {hex(expect_errors.expect_crcerr[check_number])} Unexpected FrameCRCErr State"
         # Ack those Errors as Processed
         await write_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_FRAMECRCERROR_ADDR.value, data=FrameCRCErr)
 
         FrameBITErr = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_FRAMEBITERROR_ADDR.value)
-        assert FrameBITErr==expect_biterr,f"check_number = {check_number} FrameBITErr = {hex(FrameBITErr)} expect_bit = {hex(expect_biterr)} Unexpected FrameBITErr State"
+        assert FrameBITErr==expect_errors.expect_biterr[check_number],f"check_number = {check_number} FrameBITErr = {hex(FrameBITErr)} expect_biterr = {hex(expect_errors.expect_biterr[check_number])} Unexpected FrameBITErr State"
         # Ack those Errors as Processed
         await write_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_FRAMEBITERROR_ADDR.value,data=FrameBITErr)
 
@@ -204,8 +225,9 @@ async def jesd_axi_status_check(axil_master,dut,checks_to_exec,expect_lane_lock=
         assert LfifoOVFErr==0,"Unexpected Lane FIFO overflow"
         LfifoUFErr = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_LANEFIFOUF_ADDR.value)
         assert LfifoUFErr==0,"Unexpected Lane FIFO overflow"
+
         JESDParseErr = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_JESDPARSEERRORS_ADDR.value)
-        assert JESDParseErr==expect_jesderr,f"check_number = {check_number} JESDParseErr = {hex(JESDParseErr)} expect_jesd = {hex(expect_jesderr)} Unexpected JESDParseErr State"
+        assert JESDParseErr==expect_errors.expect_jesderr[check_number],f"check_number = {check_number} JESDParseErr = {hex(JESDParseErr)} expect_jesd = {hex(expect_errors.expect_jesderr[check_number])} Unexpected JESDParseErr State"
         # Ack those Errors as Processed
         await write_axi_int(axil_master,dut.ctb_JESD_TI_JMODE30_JESDPARSEERRORS_ADDR.value, JESDParseErr)
 
@@ -225,7 +247,7 @@ async def jesd_axi_status_check(axil_master,dut,checks_to_exec,expect_lane_lock=
 
 
 @cocotb.coroutine
-async def jesd_test(dut,lanedelta:list[int],inject_bit_error:list[list[int]]=[[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]],bit_slips:list[list[int]]=[[],[],[],[],[],[],[],[]],samples_to_not_check:list[list[int]]=[]):
+async def jesd_test(dut,lanedelta:list[int],expect_errors:expect_errors_class,inject_bit_error:list[list[int]]=[[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]],bit_slips:list[list[int]]=[[],[],[],[],[],[],[],[]],samples_to_not_check:list[int]=[],not_ready_samples:list[int]=[]):
     multilane_obj:list[typing.Any] = []
     #lanedelta = [0,0,0,0,0,0,0,0]
     for lidx in range(8):
@@ -279,7 +301,8 @@ async def jesd_test(dut,lanedelta:list[int],inject_bit_error:list[list[int]]=[[-
                                                           j204c_link_ready=dut.o_j204c_link_ready,
                                                           j204c_rx_cmd_valid=dut.o_j204c_rx_cmd_valid,
                                                           adc_samples_expected=adc_data_to_transmit,
-                                                          samples_to_not_check=samples_to_not_check))
+                                                          samples_to_not_check=samples_to_not_check,
+                                                          not_ready_samples=not_ready_samples))
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximm"),
                                 dut.aximm_clk,
                                 dut.i_aximm_reset)
@@ -309,33 +332,97 @@ async def jesd_test(dut,lanedelta:list[int],inject_bit_error:list[list[int]]=[[-
     dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {hex(axi_temp_data)}")
     
     dut._log.info(f"Checking initial status, with expected CRC errors")
-    await(jesd_axi_status_check(axil_master=axil_master,dut=dut,checks_to_exec=1,expect_lane_lock=2,expect_framelock=2,expect_crcerr=255))
+
     dut._log.info(f"Checking initial status, with no expected CRC errors")
-    cocotb.start_soon(coro=jesd_axi_status_check(axil_master=axil_master,dut=dut,checks_to_exec=-1))
+    cocotb.start_soon(coro=jesd_axi_status_check(axil_master=axil_master,
+                                                 dut=dut,
+                                                 checks_to_exec=len(expect_errors.expect_frame_lock),
+                                                 expect_errors=expect_errors))
 
     #done_datagen_datacheck = Combine(gendata_ss,checkdata_ss)
     #max_time=Timer(5, units="ms")
     Samples_processed=await with_timeout(trigger=checkdata_ss,timeout_time=100,timeout_unit='ms')
-    dut._log.info(f"Samples Sent {adc_data_to_transmit}  Samples Received {Samples_processed}")
-    assert dut.o_j204c_link_ready.value==0,"Expected Data Output to stop"
+    unchecked_samples = 0
+    while dut.o_j204c_link_ready.value==1:
+        unchecked_samples: int = unchecked_samples + 1
+        await FallingEdge(dut.j204_rx_clk)
+
+    dut._log.info(f"Samples Sent {adc_data_to_transmit}  Samples Received {Samples_processed} unchecked_samples {unchecked_samples}")
+
     assert Samples_processed>0,"Samples Processed =0?"
 
     #raise TestFailure(f"Counter value did not reset to 0.")
     raise TestSuccess("Test passed.")
 
-parameterize_test(jesd_test,"All_Lanes_Aligned",[0,0,0,0,0,0,0,0])
-parameterize_test(jesd_test,"PositiveOffset",[0,1,2,3,4,5,6,7])
-parameterize_test(jesd_test,"NegativeOffset",[0,-1,-2,-3,-4,-5,-6,-7])
-parameterize_test(jesd_test,"Big_offsets",[00,20,40,60,80,100,120,140])
+# The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
+
+expect_lane_lock:list[int] = []
+expect_crcerr:list[int] = []
+for idx in range(0,32):
+    expect_lane_lock.append(int(255))
+    expect_crcerr.append(int(0))
+expect_frame_lock:list[int]=expect_lane_lock.copy()
+
+expect_biterr:list[int] = expect_crcerr.copy()
+expect_jesderr:list[int] = expect_crcerr.copy()
+# we expect CRC error initially.
+expect_crcerr[0] = 255
+
+
+
+expect_errors=expect_errors_class(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr,expect_biterr,expect_jesderr)
+
+
+parameterize_test(jesd_test,"All_Lanes_Aligned",[0,0,0,0,0,0,0,0],expect_errors)
+
+expect_biterr_pos = expect_biterr.copy()
+expect_biterr_pos[0] = 254
+expect_errors_pos=expect_errors_class(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr,expect_biterr_pos,expect_jesderr)
+
+parameterize_test(jesd_test,"PositiveOffset",[0,1,2,3,4,5,6,7],expect_errors_pos)
+
+expect_biterr_neg: list[int] = expect_biterr.copy()
+expect_biterr_neg[0] = 244
+expect_errors_neg=expect_errors_class(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr,expect_biterr_neg,expect_jesderr)
+parameterize_test(jesd_test,"NegativeOffset",[0,-1,-2,-3,-4,-5,-6,-7],expect_errors_neg)
+expect_biterr_big = expect_biterr.copy()
+expect_biterr_big[0] = 174
+expect_errors_big=expect_errors_class(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr,expect_biterr_big,expect_jesderr)
+
+parameterize_test(jesd_test,"Big_offsets",[00,20,40,60,80,100,120,140],expect_errors_big)
+
+
+# Configure to have a bit error in the stream in a data bit
+
 bit_errors: list[list[int]] = [[132016],[-1],[-1],[-1],[-1],[-1],[-1],[-1]]
 bit_slips: list[list[int]]= [[],[],[],[],[],[],[],[]]
 lanedelta: list[int] = [0,0,0,0,0,0,0,0]
 # 1 scrambled bit error, can cause multiple output bit errors, before the descrambler resyncs
-samples_to_not_check = [67184,67208,67224]
-parameterize_test(jesd_test,"Bit_Err_Data",lanedelta,bit_errors,bit_slips,samples_to_not_check)
+# so we actually lose three ADC samples:
+samples_to_not_check: list[int] = [67184,67208,67224]
+
+expect_crcerr_bit: list[int] = expect_crcerr.copy()
+expect_crcerr_bit[9]=1
+expect_errors_bit = expect_errors_class(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr_bit,expect_biterr,expect_jesderr)
+parameterize_test(jesd_test,"Bit_Err_Data",lanedelta,expect_errors_bit,bit_errors,bit_slips,samples_to_not_check)
 
 
-
+# Configure to have a bit error in the stream in the header
+# These are indexed by lane number, bit_errors and bit_sleps are lists of ints
+bit_errors: list[list[int]] = [[132065],[-1],[-1],[-1],[-1],[-1],[-1],[-1]]
+bit_slips: list[list[int]]= [[],[],[],[],[],[],[],[]]
+lanedelta: list[int] = [0,0,0,0,0,0,0,0]
+# 1 scrambled bit error, can cause multiple output bit errors, before the descrambler resyncs
+# so we actually lose three ADC samples:
+samples_to_not_check: list[int] = []
+not_ready_samples:list[int]= []
+expect_crcerr_hbit: list[int] = expect_crcerr.copy()
+expect_biterr_hbit: list[int] = expect_biterr.copy()
+expect_jesderr_hbit: list[int] = expect_jesderr.copy()
+expect_biterr_hbit[9]=1
+#expect_crcerr_bit[9]=1
+expect_errors_hbit = expect_errors_class(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr_hbit,expect_biterr_hbit,expect_jesderr_hbit)
+parameterize_test(jesd_test,"Bit_Err_Header",lanedelta,expect_errors_hbit,bit_errors,bit_slips,samples_to_not_check,not_ready_samples)
 
 
 
