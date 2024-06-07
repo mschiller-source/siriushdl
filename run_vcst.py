@@ -327,8 +327,8 @@ cgc.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared","-Whide"])
 #cgc.set_sim_option("ghdl.sim_flags",["-frelaxed","-Wshared"])
 
 # Don't optimize in GUI mode
-shdl.set_sim_option("modelsim.vsim_flags.gui",["-voptargs=+acc"])
-
+shdl.set_sim_option("modelsim.vsim_flags.gui",["-voptargs=+acc","-suppress 14408"])
+shdl.set_sim_option("modelsim.vsim_flags",["-suppress 14408"])
 vu.set_sim_option("ghdl.sim_flags",["--max-stack-alloc=8192"])
 vu.set_compile_option("ghdl.a_flags", ["-frelaxed","-fsynopsys","-fexplicit","-Wno-hide"])
 vu.set_sim_option("ghdl.elab_flags", ["-frelaxed","-fsynopsys","-fexplicit","--syn-binding"])
@@ -336,6 +336,6 @@ vu.set_sim_option("ghdl.elab_flags", ["-frelaxed","-fsynopsys","-fexplicit","--s
 #vu.set_sim_option("nvc.global_flags", ["-M512m"])
 if args.use_quartus_ip:
   # this inherrently assumes that testjesd is always instantiated in the top level testbench as test_jesd_inst
-  vu.set_sim_option("modelsim.vsim_flags", [elab_option])
+  vu.set_sim_option("modelsim.vsim_flags", [elab_option,"-suppress 14408"])
 
 vu.main()

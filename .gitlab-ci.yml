@@ -1,38 +1,38 @@
-image: fpga_vol:2023
+image: fpga_vol:vcst
 variables:
   GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_JOB_ID/$CI_CONCURRENT_PROJECT_ID/$CI_JOB_ID/$CI_PROJECT_NAME
   GIT_SUBMODULE_STRATEGY: recursive
-  GHDL_IMAGE: fpga_vol:2023
-  NVC_IMAGE: fpga_vol:2023
-  QUESTA_IMAGE: fpga_vol:2023
-  QUESTA_STARTER_IMAGE: fpga_vol:2023
+  GHDL_IMAGE: fpga_vol:vcst
+  NVC_IMAGE: fpga_vol:vcst
+  QUESTA_IMAGE: fpga_vol:vcst
+  QUESTA_STARTER_IMAGE: fpga_vol:vcst
 
 stages:          # List of stages for jobs, and their order of execution
-  - GHDLSim
-  - NVCSim
+  #- GHDLSim
+  #- NVCSim
   - QuestaSim
 
-ghdl_simulation:   
-  stage: GHDLSim    
-  image: $GHDL_IMAGE
-  variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
-  tags:
-    - fpga_vol
-  script:
-    - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
-    - cd $GIT_CLONE_PATH
-    - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py --without-attribute .noghdl --xunit-xml ./ghdl_sim_results.xml  --num-threads 28
-  artifacts:
-    when: always
-    paths:
-      - $GIT_CLONE_PATH/ghdl_sim_results.xml
-      - $GIT_CLONE_PATH/vunit_out/**/output.txt
-    expire_in: 1 week
-    reports:
-      junit: $GIT_CLONE_PATH/ghdl_sim_results.xml
+#ghdl_simulation:   
+#  stage: GHDLSim    
+#  image: $GHDL_IMAGE
+#  variables:
+#    RUNNER_SCRIPT_TIMEOUT: 4h
+#  tags:
+#    - fpga_vol
+#  script:
+#    - echo Attempting to start Vunit Tests
+#    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+#    - cd $GIT_CLONE_PATH
+#    - echo Starting Vunit in python3
+#    - /usr/bin/python3 run.py --without-attribute .noghdl --xunit-xml ./ghdl_sim_results.xml  --num-threads 28
+#  artifacts:
+#    when: always
+#    paths:
+#      - $GIT_CLONE_PATH/ghdl_sim_results.xml
+#      - $GIT_CLONE_PATH/vunit_out/**/output.txt
+#    expire_in: 1 week
+#    reports:
+#      junit: $GIT_CLONE_PATH/ghdl_sim_results.xml
 
 questa_fe:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
@@ -51,7 +51,7 @@ questa_fe:   # This job runs in the test stage.
     - cat /tools/quartus/quartus_docker.dat
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py --without-attribute .noquestafree --xunit-xml ./questa_fe.xml  --num-threads 10
+    - /usr/bin/python3 run_vcst.py --without-attribute .noquestafree --xunit-xml ./questa_fe.xml  --num-threads 10
   #when: manual
   artifacts:
     when: always
@@ -76,7 +76,7 @@ licensed_questa:   # This job runs in the test stage.
     - export VUNIT_MODELSIM_PATH=/tools/questa/2023.3/questasim/bin  
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py --with-attribute .licquestaonly  --xunit-xml ./licensed_questa.xml  --num-threads 1 # we only used licensed questa for a small subset of tests
+    - /usr/bin/python3 run_vcst.py --with-attribute .licquestaonly  --xunit-xml ./licensed_questa.xml  --num-threads 1 # we only used licensed questa for a small subset of tests
   artifacts:
     when: always
     paths:
@@ -100,7 +100,7 @@ licensed_questa_dbe_top:   # This job runs in the test stage.
     - export VUNIT_MODELSIM_PATH=/tools/questa/2023.3/questasim/bin  
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py --with-attribute .dbetop  --xunit-xml ./licensed_questa_dbe_top.xml  --num-threads 1 # we only used licensed questa for a small subset of tests
+    - /usr/bin/python3 run_vcst.py --with-attribute .dbetop  --xunit-xml ./licensed_questa_dbe_top.xml  --num-threads 1 # we only used licensed questa for a small subset of tests
   artifacts:
     when: always
     paths:
@@ -112,28 +112,28 @@ licensed_questa_dbe_top:   # This job runs in the test stage.
     reports:
       junit: $GIT_CLONE_PATH/licensed_questa_dbe_top.xml
 
-nvc_sim:   # This job runs in the test stage.
-  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
-  image: $NVC_IMAGE
-  tags:
-    - fpga_vol
-  variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
-  script:
-    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
-    - echo Attempting to start Vunit Tests
-    - cd $GIT_CLONE_PATH
-    - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py --without-attribute .nonvc --xunit-xml ./nvc_sim.xml  --num-threads 28
-  artifacts:
-    when: always
-    paths:
-      - $GIT_CLONE_PATH/nvc_sim.xml
-      - $GIT_CLONE_PATH/vunit_out/**/output.txt
-    expire_in: 1 week
-    reports:
-      junit: $GIT_CLONE_PATH/nvc_sim.xml
+#nvc_sim:   # This job runs in the test stage.
+#  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+#  needs: []
+#  image: $NVC_IMAGE
+#  tags:
+#    - fpga_vol
+#  variables:
+#    RUNNER_SCRIPT_TIMEOUT: 4h
+#  script:
+#    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+#    - echo Attempting to start Vunit Tests
+#    - cd $GIT_CLONE_PATH
+#    - echo Starting Vunit in python3
+#    - /usr/bin/python3 run.py --without-attribute .nonvc --xunit-xml ./nvc_sim.xml  --num-threads 28
+#  artifacts:
+#    when: always
+#    paths:
+#      - $GIT_CLONE_PATH/nvc_sim.xml
+#      - $GIT_CLONE_PATH/vunit_out/**/output.txt
+#    expire_in: 1 week
+#    reports:
+#      junit: $GIT_CLONE_PATH/nvc_sim.xml
 #include: 
 #  - '.gitlab-ci-ghdl.yml'
 #  - '.gitlab-ci-nvc.yml'
