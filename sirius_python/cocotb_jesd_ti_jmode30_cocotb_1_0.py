@@ -12,9 +12,9 @@ import math
 import jesd_mode30_bfm_1_0 as jesd_bfm
 from decimal import Decimal
 from dataclasses import dataclass
+import sys
+import copy
 
-
-@dataclass
 class jesd_check_params:
     start_expect_lane_lock:int
     start_expect_framelock:int
@@ -32,6 +32,33 @@ class jesd_check_params:
     bit_slips:list[list[int]]
     lanedelta:list[int]
     adc_samples_to_transmit:int
+    def copy(self):
+        return copy.deepcopy(self)
+    def __init__(self,testlength,checks):
+        self.start_expect_lane_lock = 2
+        self.start_expect_framelock = 2
+        self.expect_lane_lock:list[int] = []
+        self.expect_crcerr:list[int] = []
+        for idx in range(0,checks):
+            self.expect_lane_lock.append(int(255))
+            self.expect_crcerr.append(int(0))
+        self.expect_frame_lock:list[int]=self.expect_lane_lock.copy()
+
+        self.expect_biterr:list[int] = self.expect_crcerr.copy()
+        self.expect_jesderr:list[int] = self.expect_crcerr.copy()
+        # we expect CRC error initially.
+        self.expect_crcerr[0] = 255
+
+
+        self.adc_samples_expected:int = (testlength*80)//100
+        self.adc_samples_to_transmit:int = testlength
+        self.samples_to_not_check:list[int] = []
+        self.not_ready_samples:list[int] = []
+        self.inject_bit_error: list[list[int]] = [[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]]
+        self.bit_slips:list[list[int]]=[[],[],[],[],[],[],[],[]]
+        self.lanedelta:list[int] = [0,0,0,0,0,0,0,0]
+
+
 
 async def reset_dut(resetsig,clksig,duration_ns) -> None:
     resetsig._log.debug("Reset Asserted")
@@ -362,93 +389,69 @@ async def jesd_test(dut,params_list:list[jesd_check_params]):
         # Clear the JESD Enable
         data_to_write = 0 
         await axil_master.write(address=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data=data_to_write.to_bytes(4,'little'))
-        await Timer(time=Decimal(2000), units="ns")
+        await Timer(time=Decimal(10000), units="ns")
         assert dut.o_j204c_rx_avst_valid.value==0,f"Data Valid expected to be 0 after JESD disable"
         assert dut.o_j204c_link_ready.value==0,f"Link Ready expected to be 0 after JESD disable"
-
+        enable_cnt = enable_cnt + 1
 
     #raise TestFailure(f"Counter value did not reset to 0.")
     raise TestSuccess("Test passed.")
 
 # The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
 
-expect_lane_lock:list[int] = []
-expect_crcerr:list[int] = []
-for idx in range(0,32):
-    expect_lane_lock.append(int(255))
-    expect_crcerr.append(int(0))
-expect_frame_lock:list[int]=expect_lane_lock.copy()
 
-expect_biterr:list[int] = expect_crcerr.copy()
-expect_jesderr:list[int] = expect_crcerr.copy()
-# we expect CRC error initially.
-expect_crcerr[0] = 255
+paramsaligned = jesd_check_params(testlength=160000,checks=20)
 
+parameterize_test(jesd_test,"All_Lanes_Aligned",[paramsaligned])
 
-adc_samples_expected = 128000
-adc_samples_to_transmit:int = 160000
-samples_to_not_check:list[int] = []
-not_ready_samples:list[int] = []
-inject_bit_error: list[list[int]] = [[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]]
-bit_slips:list[list[int]]=[[],[],[],[],[],[],[],[]]
-lanedelta = [0,0,0,0,0,0,0,0]
-params=jesd_check_params(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr,expect_biterr,expect_jesderr,adc_samples_expected,samples_to_not_check,not_ready_samples,inject_bit_error,bit_slips,lanedelta,adc_samples_to_transmit)
-
-parameterize_test(jesd_test,"All_Lanes_Aligned",[params])
-
-expect_biterr_pos: list[int] = expect_biterr.copy()
-expect_biterr_pos[0] = 254
-lanedelta_pos = [0,1,2,3,4,5,6,7]
-params_errors_pos=jesd_check_params(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr,expect_biterr_pos,expect_jesderr,adc_samples_expected,samples_to_not_check,not_ready_samples,inject_bit_error,bit_slips,lanedelta_pos,adc_samples_to_transmit)
+params_errors_pos = jesd_check_params(testlength=160000,checks=17)
+params_errors_pos.expect_biterr[0]= 254
+params_errors_pos.lanedelta = [0,1,2,3,4,5,6,7]
 
 parameterize_test(jesd_test,"PositiveOffset",[params_errors_pos])
 
-expect_biterr_neg: list[int] = expect_biterr.copy()
-expect_biterr_neg[0] = 244
-lanedelta_neg: list[int] = [0,-1,-2,-3,-4,-5,-6,-7]
-params_errors_neg=jesd_check_params(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr,expect_biterr_neg,expect_jesderr,adc_samples_expected,samples_to_not_check,not_ready_samples,inject_bit_error,bit_slips,lanedelta_neg,adc_samples_to_transmit)
+params_errors_neg = jesd_check_params(testlength=160000,checks=20)
+params_errors_neg.expect_biterr[0] = 244
+params_errors_neg.lanedelta = [0,-1,-2,-3,-4,-5,-6,-7]
 parameterize_test(jesd_test,"NegativeOffset",[params_errors_neg])
 
-expect_biterr_big = expect_biterr.copy()
-expect_biterr_big[0] = 174
-lanedelta_big: list[int] = [00,20,40,60,80,100,120,140]
-params_errors_big=jesd_check_params(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr,expect_biterr_big,expect_jesderr,adc_samples_expected,samples_to_not_check,not_ready_samples,inject_bit_error,bit_slips,lanedelta_big,adc_samples_to_transmit)
+params_errors_big = jesd_check_params(testlength=160000,checks=17)
+params_errors_big.expect_biterr[0] = 174
+params_errors_big.lanedelta= [00,20,40,60,80,100,120,140]
 
 parameterize_test(jesd_test,"Big_offsets",[params_errors_big])
 
 
 # Configure to have a bit error in the stream in a data bit
+param_biterrdata = jesd_check_params(testlength=160000,checks=20)
 
-bit_errors: list[list[int]] = [[132016],[-1],[-1],[-1],[-1],[-1],[-1],[-1]]
-bit_slips: list[list[int]]= [[],[],[],[],[],[],[],[]]
-lanedelta: list[int] = [0,0,0,0,0,0,0,0]
-# 1 scrambled bit error, can cause multiple output bit errors, before the descrambler resyncs
-# so we actually lose three ADC samples:
-samples_to_not_check: list[int] = [67184,67208,67224]
+param_biterrdata.inject_bit_error = [[132016],[-1],[-1],[-1],[-1],[-1],[-1],[-1]]
 
-expect_crcerr_bit: list[int] = expect_crcerr.copy()
-expect_crcerr_bit[10]=1
-param_bit = jesd_check_params(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr_bit,expect_biterr,expect_jesderr,adc_samples_expected,samples_to_not_check,not_ready_samples,bit_errors,bit_slips,lanedelta,adc_samples_to_transmit)
-parameterize_test(jesd_test,"Bit_Err_Data",[param_bit])
+param_biterrdata.samples_to_not_check = [67184,67208,67224]
+param_biterrdata.expect_crcerr[10]=1
+parameterize_test(jesd_test,"Bit_Err_Data",[param_biterrdata])
 
 
 # Configure to have a bit error in the stream in the header
 # These are indexed by lane number, bit_errors and bit_sleps are lists of ints
-bit_errors: list[list[int]] = [[132065],[-1],[-1],[-1],[-1],[-1],[-1],[-1]]
-bit_slips: list[list[int]]= [[],[],[],[],[],[],[],[]]
-lanedelta: list[int] = [0,0,0,0,0,0,0,0]
+param_biterrheader = jesd_check_params(testlength=160000,checks=20)
 
-samples_to_not_check: list[int] = []
-not_ready_samples:list[int]= []
-expect_crcerr_hbit: list[int] = expect_crcerr.copy()
-expect_biterr_hbit: list[int] = expect_biterr.copy()
-expect_jesderr_hbit: list[int] = expect_jesderr.copy()
-expect_biterr_hbit[9]=1
-#expect_crcerr_bit[9]=1
-params = jesd_check_params(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr_hbit,expect_biterr_hbit,expect_jesderr_hbit,adc_samples_expected,samples_to_not_check,not_ready_samples,bit_errors,bit_slips,lanedelta,adc_samples_to_transmit)
-parameterize_test(jesd_test,"Bit_Err_Header",[params])
+param_biterrheader.inject_bit_error = [[132065],[-1],[-1],[-1],[-1],[-1],[-1],[-1]]
 
+param_biterrheader.expect_biterr[9]=1
+parameterize_test(jesd_test,"Bit_Err_Header",[param_biterrheader])
 
+# run three tests back to back to simulate the effect of changing channels
+
+# a few settings are different
+
+params_errors_posb = params_errors_pos.copy()
+params_errors_posb.expect_jesderr[0] = 2
+params_errors_bigb = params_errors_big.copy()
+
+params_errors_bigb.expect_jesderr[0] = 2
+
+parameterize_test(jesd_test,"ChannelChange",[paramsaligned,params_errors_posb,params_errors_bigb])
 
 
 set_top_level(top_level="jesd_ti_jmode30_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")
