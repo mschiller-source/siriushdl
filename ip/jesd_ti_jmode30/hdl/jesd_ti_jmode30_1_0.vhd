@@ -111,7 +111,7 @@ signal error_axiclk               : std_logic_vector(31 downto 0);
 signal jesd_control_axiclk        : std_logic_Vector(31 downto 0);
 signal new_jesd_control_axiclk    : std_logic;
 signal jesd_control_cc_complete   : std_logic;
-
+signal jesd_err_reset             : std_logic;
 begin
 
 -- clock in the signal we'll need to set special timing constraints on
@@ -143,6 +143,7 @@ lane_align_inst : entity siriushdl.jesd_mode30_lane_align_1_0
     i_reset                => i_phy_clk_reset,
     i_data_from_phy        => i_data_from_phy,
     i_data_from_phy_valid  => i_data_from_phy_valid,
+    i_reset_err_reset_phy  => jesd_err_reset,
     o_lane_lock_status     => lane_lock_phyclk,
     o_multiframe_lock      => frame_lock_phyclk,
     o_frame_bit_error      => frame_bit_error_phyclk,
@@ -417,7 +418,17 @@ jesdcontrol_cc_inst : entity siriushdl.cc_bus_ack_sync_1_0
   );
 enable_jesd_j204clk   <= jesd_control_j204clk(c_JESD_TI_JMODE30_JESDCONTROL_JESDENABLE_OFFSET);
 sys_ref_delay_j204clk <= unsigned(jesd_control_j204clk(c_JESD_TI_JMODE30_JESDCONTROL_SYSREFDELAY_OFFSET+15 downto c_JESD_TI_JMODE30_JESDCONTROL_SYSREFDELAY_OFFSET));
-
+  jesd_err_reset_cc : entity siriushdl.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_aximm_clk,
+      i_clkA_reset           => i_aximm_reset,
+      i_input_pulse_clkA     => jesd_control_axiclk(c_JESD_TI_JMODE30_JESDCONTROL_JESDERRORCNTRESET_OFFSET) and new_jesd_control_axiclk,
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_phy_clk,
+      i_clkB_reset           => i_phy_clk_reset,
+      o_output_pulse_clkB    => jesd_err_reset
+    );
 
 
 

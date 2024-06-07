@@ -22,6 +22,12 @@ memory-map:
           x-hdl:
             type: reg
       - field:
+          name: JESDErrorCntReset
+          description: Reset the Internal Counters that Allow the JESD block to resynchronize Automatically after N errors.
+          range: 30
+          x-hdl:
+            type: autoclear
+      - field:
           name: JESDEnable
           description: EnableFlag for JESD
           range: 31

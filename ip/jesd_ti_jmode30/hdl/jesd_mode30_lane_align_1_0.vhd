@@ -42,7 +42,7 @@ entity jesd_mode30_lane_align_1_0 is
 
     i_data_from_phy           : in  std_logic_vector((32*g_lanes)-1 downto 0); -- This assumes that the higher level parses the 80 bit inteferace to the actual Intel PHY into the 32 bit interface we plan to require
     i_data_from_phy_valid     : in  std_logic;
-
+    i_reset_err_reset_phy     : in  std_logic;
 
 
     
@@ -110,12 +110,26 @@ signal lane_alignment_error       : std_logic;
 signal fifo_reset_xcvr_clk        : std_logic;
 signal jesd_enable_xcvr_clk       : std_logic;
 signal lane_fifo_rd_data_valid_d  : std_logic_vector(7 downto 0);
+signal jesd_reset                 : std_logic;
+signal reset_err_reset_phy        : std_logic;
 begin
 
 o_frame_bit_error   <= frame_bit_error;
 o_lane_lock_status  <= sh_lock_status;
 o_multiframe_lock   <= multi_block_lock;
 o_frame_crc_error   <= frame_crc_error;
+
+  jesd_reset_gen_proc : process(i_clk)
+  begin
+    if rising_edge(i_clk) then
+      reset_err_reset_phy <= i_reset_err_reset_phy;
+      if i_reset='1' or jesd_enable_xcvr_clk/='1' then
+        jesd_reset <= '1';
+      else
+        jesd_reset <= '0';
+      end if;
+    end if;
+  end process jesd_reset_gen_proc;
 
 sh_sync_gen : for laneidx in 0 to (g_lanes-1) generate
 signal sh_sync_state              : t_sh_sync_state := sh_init;
@@ -150,6 +164,10 @@ signal lane_fifo_wren             : std_logic;
 
 
 begin
+
+
+
+
   -- Because the input is 32-bit wide / lane, but the frame structure bits are on 66 bit boundaries for simplicity we're going to first convert to a 66 bit word size with a custom word packer
   packer32_to_66_proc : process(i_clk)
   variable next_bit_to_write  : integer range 0 to 65;
@@ -187,7 +205,7 @@ begin
         end if;
 
       end if;
-      if i_reset='1' or jesd_enable_xcvr_clk/='1' then
+      if jesd_reset='1' then
         --lane_data_from_phy                                                    <= (others => '0');
         lane_data_from_phy_valid                                              <= '0';
         next_bit_to_write                                                     := 65;
@@ -318,6 +336,10 @@ begin
             end if;
         end case;
       end if;
+      if reset_err_reset_phy='1' then
+        error_count                           := 0;
+      end if;
+
       lane_data_from_phy_valid_d1       <= lane_data_from_phy_valid;
       lane_data_from_phy_valid_d2       <= lane_data_from_phy_valid_d1;
       lane_data_from_phy_valid_d3       <= lane_data_from_phy_valid_d2;
@@ -327,7 +349,7 @@ begin
         sh_lock_status(laneidx)         <= '0';
       end if;
 
-      if i_reset='1' then
+      if jesd_reset='1' then
         sh_lock_status(laneidx)             <= '0';
         force_sh_resync(laneidx)            <= '0';
         sh_sync_state                       <= sh_init;
@@ -448,7 +470,7 @@ begin
         latched_crc                       := frame_crc_to_check;
       end if;
 
-      if i_reset='1' then
+      if jesd_reset='1' then
         frame_counter                     := 0;
         frame_bit_error(laneidx)          <= '0';
         frame_lane_data_end               <= '0';
@@ -463,7 +485,7 @@ begin
   jesd204_cdc12_check : entity work.jesd204c_crc12_1_0
     port map(
       i_clk             => i_clk,
-      i_reset           => i_reset,
+      i_reset           => jesd_reset,
       i_data            => framed_lane_data,
       i_data_valid      => framed_lane_data_en,
       i_data_start      => frame_lane_data_start,
@@ -479,7 +501,7 @@ begin
     )
     port map(
       i_clk             => i_clk,
-      i_reset           => i_reset,
+      i_reset           => jesd_reset,
       i_data            => framed_lane_data,
       i_meta_data(0)    => frame_lane_data_start,
       i_meta_data(1)    => frame_lane_data_end,

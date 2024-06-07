@@ -69,7 +69,8 @@ async def gen_jesd_data(multilane_obj,sig_data_from_phy,sig_data_from_phy_valid,
     sig_data_from_phy._log.info("gen_jesd_data: Waiting for Reset!")
     #await RisingEdge(dut_phy_reset)
     await RisingEdge(signal=dut_phy_clk)
-    await FallingEdge(signal=dut_phy_reset)
+    while dut_phy_reset.value==1:
+       await RisingEdge(signal=dut_phy_clk) 
     await Timer(time=Decimal(15000), units="ns")
     await RisingEdge(signal=dut_phy_clk)
     await RisingEdge(signal=dut_phy_clk)
@@ -251,65 +252,9 @@ async def jesd_axi_status_check(axil_master,dut,checks_to_exec,expect_errors:jes
         
 
         
-
-
-
-
 @cocotb.coroutine
-async def jesd_test(dut,params:jesd_check_params):
-    multilane_obj:list[typing.Any] = []
-    #lanedelta = [0,0,0,0,0,0,0,0]
-    for lidx in range(8):
-        multilane_obj.append(jesd_bfm.jesd_mode30_lane_class(params.lanedelta[lidx],params.bit_slips[lidx]))
-    adc_data_to_transmit: int = params.adc_samples_to_transmit
-    adc_data = np.mod(np.arange(0,adc_data_to_transmit),4096)
-    adc_data: np.ndarray[typing.Any, np.dtype[np.int64]] = np.where(adc_data>2047,adc_data-4096,adc_data) # Convert to signed data between -2048 to 2047
-
-    # Add some data to the queues
-    dut._log.debug("Lane0")
-    multilane_obj[0].jesd_adcdata_to_66(adc_data[0::8],params.inject_bit_error[0])
-    for widx in range(128):
-        dut._log.debug(hex(multilane_obj[0].data_to_transmit[widx]))
-    multilane_obj[1].jesd_adcdata_to_66(adc_data[2::8],params.inject_bit_error[1])
-    dut._log.debug("Lane1")
-    for widx in range(128):
-        dut._log.debug(hex(multilane_obj[1].data_to_transmit[widx]))
-    multilane_obj[2].jesd_adcdata_to_66(adc_data[4::8],params.inject_bit_error[2])
-    dut._log.debug("Lane2")
-    for widx in range(128):
-        dut._log.debug(hex(multilane_obj[2].data_to_transmit[widx]))
-    multilane_obj[3].jesd_adcdata_to_66(adc_data[6::8],params.inject_bit_error[3])
-    dut._log.debug("Lane3")
-    for widx in range(128):
-        dut._log.debug(hex(multilane_obj[3].data_to_transmit[widx]))
-    multilane_obj[4].jesd_adcdata_to_66(adc_data[1::8],params.inject_bit_error[4])
-    dut._log.debug("Lane4")
-    for widx in range(128):
-        dut._log.debug(hex(multilane_obj[4].data_to_transmit[widx]))
-    multilane_obj[5].jesd_adcdata_to_66(adc_data[3::8],params.inject_bit_error[5])
-    dut._log.debug("Lane5")
-    for widx in range(128):
-        dut._log.debug(hex(multilane_obj[5].data_to_transmit[widx]))
-    multilane_obj[6].jesd_adcdata_to_66(adc_data[5::8],params.inject_bit_error[6])
-    dut._log.debug("Lane6")
-    for widx in range(128):
-        dut._log.debug(hex(multilane_obj[6].data_to_transmit[widx]))
-    multilane_obj[7].jesd_adcdata_to_66(adc_data[7::8],params.inject_bit_error[7])
-    dut._log.debug("Lane7")
-    for widx in range(128):
-        dut._log.debug(hex(multilane_obj[7].data_to_transmit[widx]))
-
-    gendata_ss = cocotb.start_soon(coro=gen_jesd_data(multilane_obj=multilane_obj,
-                                                      sig_data_from_phy=dut.i_data_from_phy,
-                                                      sig_data_from_phy_valid=dut.i_data_from_phy_valid,
-                                                      sig_sys_ref=dut.i_sys_ref,dut_phy_clk=dut.phy_clk,
-                                                      dut_phy_reset=dut.i_phy_clk_reset))
-    checkdata_ss = cocotb.start_soon(coro=check_jesd_data(j204_rx_clk=dut.j204_rx_clk,
-                                                          j204c_rx_avst_data=dut.o_j204c_rx_avst_data,
-                                                          j204c_rx_avst_valid=dut.o_j204c_rx_avst_valid,
-                                                          j204c_link_ready=dut.o_j204c_link_ready,
-                                                          j204c_rx_cmd_valid=dut.o_j204c_rx_cmd_valid,
-                                                          params=params))
+async def jesd_test(dut,params_list:list[jesd_check_params]):
+    enable_cnt = 0
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximm"),
                                 dut.aximm_clk,
                                 dut.i_aximm_reset)
@@ -327,36 +272,100 @@ async def jesd_test(dut,params:jesd_check_params):
     dut._log.info(f"AXIMM Reset = {dut.i_aximm_reset.value}")
     dut._log.info(f"Phy Reset = {dut.i_phy_clk_reset.value}")
     dut._log.info(f"JESD Reset = {dut.i_jesd_reset.value}")
-    dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}")
-    
-    data_to_write = 0 
-    await axil_master.write(address=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data=data_to_write.to_bytes(4,'little'))
-    axi_temp_data = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value)
-    dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {hex(axi_temp_data)}")
-    data_to_write = 2**31
-    await axil_master.write(address=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data=data_to_write.to_bytes(4,'little'))
-    axi_temp_data = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value)
-    dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {hex(axi_temp_data)}")
-    
-    dut._log.info(f"Checking initial status, with expected CRC errors")
+    for params in params_list:
+        dut._log.info(f"TestConfig # {enable_cnt} Beginning Test")
+        multilane_obj:list[typing.Any] = []
+        #lanedelta = [0,0,0,0,0,0,0,0]
+        for lidx in range(8):
+            multilane_obj.append(jesd_bfm.jesd_mode30_lane_class(params.lanedelta[lidx],params.bit_slips[lidx]))
+        adc_data_to_transmit: int = params.adc_samples_to_transmit
+        adc_data = np.mod(np.arange(0,adc_data_to_transmit),4096)
+        adc_data: np.ndarray[typing.Any, np.dtype[np.int64]] = np.where(adc_data>2047,adc_data-4096,adc_data) # Convert to signed data between -2048 to 2047
 
-    dut._log.info(f"Checking initial status, with no expected CRC errors")
-    cocotb.start_soon(coro=jesd_axi_status_check(axil_master=axil_master,
-                                                 dut=dut,
-                                                 checks_to_exec=len(params.expect_frame_lock),
-                                                 expect_errors=params))
+        # Add some data to the queues
+        dut._log.debug("Lane0")
+        multilane_obj[0].jesd_adcdata_to_66(adc_data[0::8],params.inject_bit_error[0])
+        for widx in range(128):
+            dut._log.debug(hex(multilane_obj[0].data_to_transmit[widx]))
+        multilane_obj[1].jesd_adcdata_to_66(adc_data[2::8],params.inject_bit_error[1])
+        dut._log.debug("Lane1")
+        for widx in range(128):
+            dut._log.debug(hex(multilane_obj[1].data_to_transmit[widx]))
+        multilane_obj[2].jesd_adcdata_to_66(adc_data[4::8],params.inject_bit_error[2])
+        dut._log.debug("Lane2")
+        for widx in range(128):
+            dut._log.debug(hex(multilane_obj[2].data_to_transmit[widx]))
+        multilane_obj[3].jesd_adcdata_to_66(adc_data[6::8],params.inject_bit_error[3])
+        dut._log.debug("Lane3")
+        for widx in range(128):
+            dut._log.debug(hex(multilane_obj[3].data_to_transmit[widx]))
+        multilane_obj[4].jesd_adcdata_to_66(adc_data[1::8],params.inject_bit_error[4])
+        dut._log.debug("Lane4")
+        for widx in range(128):
+            dut._log.debug(hex(multilane_obj[4].data_to_transmit[widx]))
+        multilane_obj[5].jesd_adcdata_to_66(adc_data[3::8],params.inject_bit_error[5])
+        dut._log.debug("Lane5")
+        for widx in range(128):
+            dut._log.debug(hex(multilane_obj[5].data_to_transmit[widx]))
+        multilane_obj[6].jesd_adcdata_to_66(adc_data[5::8],params.inject_bit_error[6])
+        dut._log.debug("Lane6")
+        for widx in range(128):
+            dut._log.debug(hex(multilane_obj[6].data_to_transmit[widx]))
+        multilane_obj[7].jesd_adcdata_to_66(adc_data[7::8],params.inject_bit_error[7])
+        dut._log.debug("Lane7")
+        for widx in range(128):
+            dut._log.debug(hex(multilane_obj[7].data_to_transmit[widx]))
 
-    #done_datagen_datacheck = Combine(gendata_ss,checkdata_ss)
-    #max_time=Timer(5, units="ms")
-    Samples_processed=await with_timeout(trigger=checkdata_ss,timeout_time=100,timeout_unit='ms')
-    unchecked_samples = 0
-    while dut.o_j204c_link_ready.value==1:
-        unchecked_samples: int = unchecked_samples + 1
-        await FallingEdge(dut.j204_rx_clk)
+        gendata_ss = cocotb.start_soon(coro=gen_jesd_data(multilane_obj=multilane_obj,
+                                                        sig_data_from_phy=dut.i_data_from_phy,
+                                                        sig_data_from_phy_valid=dut.i_data_from_phy_valid,
+                                                        sig_sys_ref=dut.i_sys_ref,dut_phy_clk=dut.phy_clk,
+                                                        dut_phy_reset=dut.i_phy_clk_reset))
+        checkdata_ss = cocotb.start_soon(coro=check_jesd_data(j204_rx_clk=dut.j204_rx_clk,
+                                                            j204c_rx_avst_data=dut.o_j204c_rx_avst_data,
+                                                            j204c_rx_avst_valid=dut.o_j204c_rx_avst_valid,
+                                                            j204c_link_ready=dut.o_j204c_link_ready,
+                                                            j204c_rx_cmd_valid=dut.o_j204c_rx_cmd_valid,
+                                                            params=params))
 
-    dut._log.info(f"Samples Sent {adc_data_to_transmit}  Samples Received {Samples_processed} unchecked_samples {unchecked_samples}")
 
-    assert Samples_processed>0,"Samples Processed =0?"
+        dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}")
+        
+        data_to_write = 0 
+        await axil_master.write(address=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data=data_to_write.to_bytes(4,'little'))
+        axi_temp_data = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value)
+        dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {hex(axi_temp_data)}")
+        data_to_write = 2**31
+        await axil_master.write(address=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data=data_to_write.to_bytes(4,'little'))
+        axi_temp_data = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value)
+        dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {hex(axi_temp_data)}")
+        
+        dut._log.info(f"Checking initial status, with expected CRC errors")
+
+        dut._log.info(f"Checking initial status, with no expected CRC errors")
+        cocotb.start_soon(coro=jesd_axi_status_check(axil_master=axil_master,
+                                                    dut=dut,
+                                                    checks_to_exec=len(params.expect_frame_lock),
+                                                    expect_errors=params))
+
+        #done_datagen_datacheck = Combine(gendata_ss,checkdata_ss)
+        #max_time=Timer(5, units="ms")
+        Samples_processed=await with_timeout(trigger=checkdata_ss,timeout_time=100,timeout_unit='ms')
+        unchecked_samples = 0
+        while dut.o_j204c_link_ready.value==1:
+            unchecked_samples: int = unchecked_samples + 1
+            await FallingEdge(dut.j204_rx_clk)
+
+        dut._log.info(f"TestConfig # {enable_cnt} Samples Sent {adc_data_to_transmit}  Samples Received {Samples_processed} unchecked_samples {unchecked_samples}")
+
+        assert Samples_processed>0,"Samples Processed =0?"
+        # Clear the JESD Enable
+        data_to_write = 0 
+        await axil_master.write(address=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data=data_to_write.to_bytes(4,'little'))
+        await Timer(time=Decimal(2000), units="ns")
+        assert dut.o_j204c_rx_avst_valid.value==0,f"Data Valid expected to be 0 after JESD disable"
+        assert dut.o_j204c_link_ready.value==0,f"Link Ready expected to be 0 after JESD disable"
+
 
     #raise TestFailure(f"Counter value did not reset to 0.")
     raise TestSuccess("Test passed.")
@@ -385,27 +394,27 @@ bit_slips:list[list[int]]=[[],[],[],[],[],[],[],[]]
 lanedelta = [0,0,0,0,0,0,0,0]
 params=jesd_check_params(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr,expect_biterr,expect_jesderr,adc_samples_expected,samples_to_not_check,not_ready_samples,inject_bit_error,bit_slips,lanedelta,adc_samples_to_transmit)
 
-parameterize_test(jesd_test,"All_Lanes_Aligned",params)
+parameterize_test(jesd_test,"All_Lanes_Aligned",[params])
 
 expect_biterr_pos: list[int] = expect_biterr.copy()
 expect_biterr_pos[0] = 254
 lanedelta_pos = [0,1,2,3,4,5,6,7]
 params_errors_pos=jesd_check_params(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr,expect_biterr_pos,expect_jesderr,adc_samples_expected,samples_to_not_check,not_ready_samples,inject_bit_error,bit_slips,lanedelta_pos,adc_samples_to_transmit)
 
-parameterize_test(jesd_test,"PositiveOffset",params_errors_pos)
+parameterize_test(jesd_test,"PositiveOffset",[params_errors_pos])
 
 expect_biterr_neg: list[int] = expect_biterr.copy()
 expect_biterr_neg[0] = 244
 lanedelta_neg: list[int] = [0,-1,-2,-3,-4,-5,-6,-7]
 params_errors_neg=jesd_check_params(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr,expect_biterr_neg,expect_jesderr,adc_samples_expected,samples_to_not_check,not_ready_samples,inject_bit_error,bit_slips,lanedelta_neg,adc_samples_to_transmit)
-parameterize_test(jesd_test,"NegativeOffset",params_errors_neg)
+parameterize_test(jesd_test,"NegativeOffset",[params_errors_neg])
 
 expect_biterr_big = expect_biterr.copy()
 expect_biterr_big[0] = 174
 lanedelta_big: list[int] = [00,20,40,60,80,100,120,140]
 params_errors_big=jesd_check_params(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr,expect_biterr_big,expect_jesderr,adc_samples_expected,samples_to_not_check,not_ready_samples,inject_bit_error,bit_slips,lanedelta_big,adc_samples_to_transmit)
 
-parameterize_test(jesd_test,"Big_offsets",params_errors_big)
+parameterize_test(jesd_test,"Big_offsets",[params_errors_big])
 
 
 # Configure to have a bit error in the stream in a data bit
@@ -418,9 +427,9 @@ lanedelta: list[int] = [0,0,0,0,0,0,0,0]
 samples_to_not_check: list[int] = [67184,67208,67224]
 
 expect_crcerr_bit: list[int] = expect_crcerr.copy()
-expect_crcerr_bit[9]=1
+expect_crcerr_bit[10]=1
 param_bit = jesd_check_params(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr_bit,expect_biterr,expect_jesderr,adc_samples_expected,samples_to_not_check,not_ready_samples,bit_errors,bit_slips,lanedelta,adc_samples_to_transmit)
-parameterize_test(jesd_test,"Bit_Err_Data",param_bit)
+parameterize_test(jesd_test,"Bit_Err_Data",[param_bit])
 
 
 # Configure to have a bit error in the stream in the header
@@ -437,7 +446,7 @@ expect_jesderr_hbit: list[int] = expect_jesderr.copy()
 expect_biterr_hbit[9]=1
 #expect_crcerr_bit[9]=1
 params = jesd_check_params(2,2,expect_lane_lock,expect_frame_lock,expect_crcerr_hbit,expect_biterr_hbit,expect_jesderr_hbit,adc_samples_expected,samples_to_not_check,not_ready_samples,bit_errors,bit_slips,lanedelta,adc_samples_to_transmit)
-parameterize_test(jesd_test,"Bit_Err_Header",params)
+parameterize_test(jesd_test,"Bit_Err_Header",[params])
 
 
 
