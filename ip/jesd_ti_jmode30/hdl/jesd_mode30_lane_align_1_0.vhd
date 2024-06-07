@@ -213,7 +213,7 @@ begin
 
   begin
     if rising_edge(i_clk) then
-      force_sh_resync(laneidx)                <= '0';
+      
       
       -- this mux is currently 66 bits wide.  That might be too much for one cycle and need to be optimised.
       if sh_hunt_curbit=65 then
@@ -224,6 +224,7 @@ begin
       
       lane_data_sh_shifted_valid              <= lane_data_from_phy_valid and sh_lock_status(laneidx);
       if lane_data_from_phy_valid='1' then
+        force_sh_resync(laneidx)              <= '0';
         bitshift_residual                     := lane_data_from_phy;
         case sh_sync_state is
           when sh_init =>
@@ -286,7 +287,12 @@ begin
           when sh_lock =>
             if sh_hunt_curbit=0 then
               if (captured_bit = lane_data_from_phy(65)) then
-                error_count                   := error_count + 1;
+                if error_count=g_sh_unlock_threshold then
+                  force_sh_resync(laneidx)    <= '1';
+                  sh_lock_status(laneidx)     <= '0';
+                else
+                  error_count                := error_count + 1;
+                end if;
               end if;
               captured_bit                    := lane_data_from_phy(0);
             else
