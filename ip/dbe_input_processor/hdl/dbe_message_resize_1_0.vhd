@@ -105,7 +105,7 @@ signal tlast_to_fifo              : std_logic;
 signal sample_counter             : unsigned(31 downto 0);
 begin
 o_inputmessage_axis_tready(0).tready <= tready_int;
-
+o_inputmessage_axis_tready(1).tready <= tready_int;
 
 reg_inputs_proc : process (i_dsp_clk)
 begin
