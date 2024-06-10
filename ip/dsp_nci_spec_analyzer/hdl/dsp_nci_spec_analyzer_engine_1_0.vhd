@@ -106,21 +106,30 @@ signal ram_write_enable       : std_logic;
 signal ram_wr_address_d1      : unsigned(f_log2_ceil(g_max_cells)-1 downto 0) := (others => '0');
 signal ram_write_enable_d1    : std_logic;
 signal ram_read_data          : unsigned(g_accum_width-1 downto 0);
+signal ram_read_data_d5       : unsigned(g_accum_width-1 downto 0);
+signaL ram_read_data_d6       : unsigned(g_accum_width-1 downto 0);
 signal cur_target_frame_cnt   : integer range 0 to 65535;
 signal cur_target_frame_cnt_d2: integer range 0 to 65535;
 signal cur_func               : integer range 0 to 15;
 signal cur_func_d2            : integer range 0 to 15;
 signal cur_func_d3            : integer range 0 to 15;
 signal cur_func_d4            : integer range 0 to 15;
+signal cur_func_d5            : integer range 0 to 15;
+signal cur_func_d6            : integer range 0 to 15;
+
 signal latched_update_config  : std_logic;
 signal use_ram_data           : std_logic;
 signal use_ram_data_d4        : std_logic;
+signal use_ram_data_d5        : std_logic;
+signal use_ram_data_d6        : std_logic;
 signal output_data_to_axi     : std_logic;
 signal output_data_to_axi_d4  : std_logic;
 signal reset_frame_cnt        : std_logic;
 signal frame_cnt              : integer range 0 to 65535;
 signal validated_tvalid_d1    : std_logic;
 signal tstart_d1              : std_logic;
+signal output_data_to_axi_d5  : std_logic;
+signal output_data_to_axi_d6  : std_logic;
 begin
 validated_tvalid <= i_tvalid_validated when g_use_external_tvalidate else (i_worker_axis.tvalid and tready_int );
 o_worker_axis.tready <= tready_int;
@@ -268,13 +277,20 @@ begin
     --phase 3:
     -- The multiplier is pipe delay 4, so we need one more cycle of delay here
     cur_func_d4               <= cur_func_d3;
+    cur_func_d5               <= cur_func_d4;
+    cur_func_d6               <= cur_func_d5;
     use_ram_data_d4           <= use_ram_data;
+    use_ram_data_d5           <= use_ram_data_d4;
+    use_ram_data_d6           <= use_ram_data_d5;
+    ram_read_data_d5          <= ram_read_data;
+    ram_read_data_d6          <= ram_read_data_d5;
     output_data_to_axi_d4     <= output_data_to_axi;
-
+    output_data_to_axi_d5     <= output_data_to_axi_d4;
+    output_data_to_axi_d6     <= output_data_to_axi_d5;
 
     --phase 4:
     -- Here we can start implementing the actual function
-    logic_to_buffer_axis.tvalid     <= output_data_to_axi_d4 and data_from_mult_valid;
+    logic_to_buffer_axis.tvalid     <= output_data_to_axi_d6 and data_from_mult_valid;
     logic_to_buffer_axis.tstart     <= data_from_mult_pipe(c_pipe_tstart_idx);
     logic_to_buffer_axis.tlast      <= data_from_mult_pipe(c_pipe_tlast_idx);
     logic_to_buffer_axis.tuser      <= data_from_mult_pipe(c_pipe_tuser_lidx downto c_pipe_tuser_ridx);
@@ -288,27 +304,27 @@ begin
       end if;
     end if;
     ram_write_enable                <= data_from_mult_valid;
-    case cur_func_d4 is
+    case cur_func_d6 is
       when 0 => -- Decimate Just pass the data out every N packets.
         logic_to_buffer_axis.tdata  <= std_logic_vector(resize(data_from_mult_unsigned,g_accum_width));
         ram_write_enable            <= '0'; -- don't bother writing
       when 1 => --Implement NCI
-        if use_ram_data_d4='1' then
-          logic_to_buffer_axis.tdata<= std_logic_vector(data_from_mult_unsigned+ram_read_data);
+        if use_ram_data_d6='1' then
+          logic_to_buffer_axis.tdata<= std_logic_vector(data_from_mult_unsigned+ram_read_data_d6);
         else
           logic_to_buffer_axis.tdata<= std_logic_vector(resize(data_from_mult_unsigned,g_accum_width));
         end if;
       when 2 => -- implement maximum;
-        if use_ram_data_d4='1' then
+        if use_ram_data_d6='1' then
           logic_to_buffer_axis.tdata <= (others => '0');
-          logic_to_buffer_axis.tdata(data_from_mult_unsigned'length-1 downto 0) <= std_logic_vector(maximum(data_from_mult_unsigned,unsigned(ram_read_data(data_from_mult_unsigned'length-1 downto 0))));
+          logic_to_buffer_axis.tdata(data_from_mult_unsigned'length-1 downto 0) <= std_logic_vector(maximum(data_from_mult_unsigned,unsigned(ram_read_data_d6(data_from_mult_unsigned'length-1 downto 0))));
         else
           logic_to_buffer_axis.tdata<= std_logic_vector(resize(data_from_mult_unsigned,g_accum_width));
         end if;
       when 3 =>
-        if use_ram_data_d4='1' then
+        if use_ram_data_d6='1' then
           logic_to_buffer_axis.tdata <= (others => '0');
-          logic_to_buffer_axis.tdata(data_from_mult_unsigned'length-1 downto 0) <= std_logic_vector(minimum(data_from_mult_unsigned,unsigned(ram_read_data(data_from_mult_unsigned'length-1 downto 0))));
+          logic_to_buffer_axis.tdata(data_from_mult_unsigned'length-1 downto 0) <= std_logic_vector(minimum(data_from_mult_unsigned,unsigned(ram_read_data_d6(data_from_mult_unsigned'length-1 downto 0))));
         else
           logic_to_buffer_axis.tdata<= std_logic_vector(resize(data_from_mult_unsigned,g_accum_width));
         end if;      
@@ -321,6 +337,15 @@ begin
     logic_to_buffer_axis_d1 <= logic_to_buffer_axis;
     ram_write_enable_d1     <= ram_write_enable;
     ram_wr_address_d1       <= ram_wr_address;
+    if i_reset='1' then
+      latched_update_config       <= '0';
+      logic_to_buffer_axis.tvalid <= '0';
+      ram_write_enable_d1         <= '0';
+      ram_write_enable            <= '0';
+      output_data_to_axi          <= '0';
+      reset_frame_cnt             <= '1';
+    end if;
+
   end if;
 end process specfunction_proc;      
 

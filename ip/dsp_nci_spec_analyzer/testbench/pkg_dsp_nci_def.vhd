@@ -230,7 +230,9 @@ package body pkg_dsp_nci_def Is
     wait until rising_edge(clk) and rst='0';
     wait for 5000 ns;
     file_open(output_file,c_filename,WRITE_MODE);
+    
     loop
+      --report "Looping aximm with poll_rate " & integer'image(aximm_poll_rate) & " words_expected_sig=" & integer'image(words_expected_sig);
       exit when endsim='1';
       --first poll the fifo count register
       read_bus(net,axil_bus,baseaddr+c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR+c_AXIMM_FIFO_FPGA_TO_SW_FIFO_COUNT_ADDR,temp_slv);

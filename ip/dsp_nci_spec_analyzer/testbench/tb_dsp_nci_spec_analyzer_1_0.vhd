@@ -61,7 +61,7 @@ shared variable rv          : RandomPType;
 constant axil_bus           : bus_master_t := new_bus(data_length => 32, address_length => 32);
 signal aximm_c_to_w         : t_axi_mm_lite32_c_to_w;
 signal aximm_w_to_c         : t_axi_mm_lite32_w_to_c;
-signal words_expected_sig   : integer;
+signal words_expected_sig   : integer := -1;
 
 constant c_data_length              : integer := (g_in_dat_w*2)*g_wb_factor;
 constant c_tstrb_tkeep_length       : integer := integer(ceil(real(c_data_length)/8.0));
@@ -167,10 +167,9 @@ begin
 
     set_nci_reset(false,0,net,axil_bus);
     set_nci_fifo_reset(false,0,net,axil_bus);
-
-    wait until rising_edge(clk);
-    wait until rising_edge(clk);
-    wait until rising_edge(clk);
+    for idx in 0 to 127 loop
+      wait until rising_edge(clk_div3);
+    end loop;
     wait until rising_edge(clk);
     nci_settings := read_nci_settings(output_path & "/" & "input_regs.txt");
     set_nci_settings(nci_settings,0,net,axil_bus);
@@ -281,7 +280,7 @@ begin
     -- All the data has been sent to the NCI module
     -- Wait 16 * g_fftsize_log2 clocks and then verify we received all data
     -- 16 is assumed based on generics for delay.
-    for reportidx in 1 to 256 loop
+    for reportidx in 1 to 1024 loop
       for n in 1 to (fftsize) loop
         wait until rising_edge(clk);
       end loop;
@@ -324,11 +323,11 @@ begin
     );
    
 
-  axis_data_save_tready : process (clk)
+  axis_data_save_tready : process (clk_div3)
   variable tready_count : integer := 0;
 
   begin
-    if rising_edge(clk) then
+    if rising_edge(clk_div3) then
       
       case g_axis_wait_pattern is
         when 0 =>
@@ -374,11 +373,11 @@ begin
   variable pcknum             : integer := 0;
   begin
     data_cnt          <= 0; -- Reset our Data counter
-    wait until rising_edge(clk) and rst='0';
+    wait until rising_edge(clk_div3) and rst='0';
     file_open(output_file,output_path & "/" & "output_data_axis.txt",WRITE_MODE);
     loop
       exit when endsim='1';
-      wait until falling_edge(clk) and speca_out.tvalid='1' and speca_tready.tready='1'; -- read data on falling clocks to avoid delta issues.
+      wait until falling_edge(clk_div3) and speca_out.tvalid='1' and speca_tready.tready='1'; -- read data on falling clocks to avoid delta issues.
       temp_number := 0;
       -- write the flags as it's own 32-bit word bit0=start bit1=tlast
       if speca_out.tstart='1' then
@@ -404,6 +403,7 @@ begin
 
   aximm_data_save_proc : process
   begin
+    wait until words_expected_sig>0;
     nci_aximm_data_save(aximm_clk,rst,data_cnt_aximm,words_expected_sig,endsim,g_aximm_poll_rate,output_path & "/" & "output_data_aximm.txt",0,net,axil_bus);
     wait;
   end process aximm_data_save_proc;
