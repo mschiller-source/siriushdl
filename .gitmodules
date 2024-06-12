@@ -3,3 +3,6 @@
 	url = https://github.com/talonmyburgh/casper_dspdevel.git
 	branch = mschiller_ngvla_quartus
         update = rebase
+[submodule "external_ip/wb2axip"]
+	path = external_ip/wb2axip
+	url = git@github.com:mschiller-nrao/wb2axip.git

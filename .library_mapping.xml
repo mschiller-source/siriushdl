@@ -40,6 +40,7 @@
   <Mappings Location="external_ip/casper_dspdevel/casper_dp_components/dp_block_gen.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_dp_components/dp_bsn_restore_global.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_dp_components/dp_hold_input.vhd" Library="not mapped"/>
+  <Mappings Location="external_ip/casper_dspdevel/casper_fifo/casper_fifo_proj" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_fifo/dp_fifo_fill.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_fifo/dp_fifo_fill_core.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_fifo/dp_fifo_fill_sc.vhd" Library="not mapped"/>
@@ -52,6 +53,7 @@
   <Mappings Location="external_ip/casper_dspdevel/casper_statistics/tb_mmf_st_sst.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wb_fft/casper_wb_fft_vivproj" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wb_fft/fft_wide_unit_control.vhd" Library="not mapped"/>
+  <Mappings Location="external_ip/casper_dspdevel/casper_wb_fft/ngvla_test_proj" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wb_fft/tb_fft_r2_bf_par.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wb_fft/tb_fft_reorder_sepa_pipe.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wb_fft/tb_fft_sepa.vhd" Library="not mapped"/>
@@ -68,6 +70,7 @@
   <Mappings Location="external_ip/casper_dspdevel/casper_wbpfb/wbpfb_gnrcs_intrfcs_pkg.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wbpfb/wbpfb_unit_dev.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wbpfb/wbpfb_vivproj" Library="not mapped"/>
+  <Mappings Location="external_ip/wb2axip" Library="not mapped"/>
   <Mappings Location="ip/dbe_input_processor/testbench/quartus_ip/jesd_core" Library="not mapped"/>
   <Mappings Location="ip/dbe_input_processor/testbench/quartus_ip/jesd_io_pll/jesd_io_pll_inst.vhd" Library="not mapped"/>
   <Mappings Location="ip/dbe_input_processor/testbench/quartus_ip/jesd_sys_pll" Library="not mapped"/>
@@ -80,6 +83,7 @@
   <Mappings Location="Common Libraries/STD" Library="std"/>
   <Mappings Location="external_ip/casper_dspdevel/technology" Library="technology_lib"/>
   <Mappings Location="Common Libraries/vhdl" Library="vunit_lib"/>
+  <Mappings Location="external_ip/wb2axip/rtl" Library="wb2axip"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wb_fft" Library="wb_fft_lib"/>
   <Mappings Location="" Library="work"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wbpfb" Library="wpfb_lib"/>
