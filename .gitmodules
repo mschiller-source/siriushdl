@@ -5,4 +5,4 @@
         update = rebase
 [submodule "external_ip/wb2axip"]
 	path = external_ip/wb2axip
-	url = git@github.com:mschiller-nrao/wb2axip.git
+	url = https://github.com/mschiller-nrao/wb2axip.git
