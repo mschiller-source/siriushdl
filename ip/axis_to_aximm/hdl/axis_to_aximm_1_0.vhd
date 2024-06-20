@@ -1,0 +1,141 @@
+--------------------------------------------------------------------------------
+-- NRAO ngVLA
+-- SiriusHDL Library
+-- 
+--------------------------------------------------------------------------------
+--
+-- Unit name:  axis_to_aximm_1_0
+-- Created by: Matthew Schiller
+-- Created on: June 20, 2024
+-- Description: Wraps the wb2axip axis2mm.v file for easier VHDL use with structures etc
+--------------------------------------------------------------------------------
+-- Copyright NRAO 6/20/2024
+--------------------------------------------------------------------------------
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use IEEE.math_real.all;
+library cern_general_cores;
+
+library siriushdl;
+use siriushdl.pkg_sirius_def.all;
+use siriushdl.pkg_sirius_axi_def.all;
+library wb2axip;
+
+entity axis_to_aximm_1_0 is
+  generic(
+    g_axi_addr_width        : integer := 32;
+    g_axi_id_width          : integer := 8;
+    g_axi_id                : std_logic_vector := x"00";
+    g_max_write_bytes_log2  : integer := 33
+  );
+  port(
+
+    i_axi_clk               : in  std_logic;
+    i_axi_reset             : in  std_logic;
+    
+    i_axil_c_to_w           : in t_axi_mm_lite32_c_to_w; -- assumes 4:0 address range.
+    o_axil_w_to_c           : out t_axi_mm_lite32_w_to_c;
+    
+    i_axis_c_to_w           : in  t_axi_s_c_to_w;
+    o_axis_w_to_c           : out t_axi_s_w_to_c;
+
+
+
+    o_aximm_c_to_w          : out t_axi_mm_full_c_to_w;
+    i_aximm_w_to_c          : in t_axi_mm_full_w_to_c;
+
+    o_aximm_write_finished  : out std_logic
+  );
+end entity axis_to_aximm_1_0;
+
+architecture axis_to_aximm_1_0_arch of axis_to_aximm_1_0 is
+signal areset_n : std_logic;
+constant c_data_width   : integer := i_axis_c_to_w.tdata'length;
+constant c_strb_length  : integer := integer(ceil(real(c_data_width)/8.0));
+signal temp_axim_c_to_w : t_axi_mm_full_c_to_w(awaddr(g_axi_addr_width-1 downto 0),awid(g_axi_id_width-1 downto 0),wdata(c_data_width-1 downto 0),wstrb(c_strb_length-1 downto 0),araddr(g_axi_addr_width-1 downto 0),arid(g_axi_id_width-1 downto 0));
+
+begin
+
+rst_gen_proc : process(i_axi_clk)
+begin
+  if rising_edge(i_axi_clk) then
+    areset_n  <= not(i_axi_reset);
+  end if;
+end process rst_gen_proc;
+o_aximm_c_to_w <= temp_axim_c_to_w;
+
+-- be sure to tie off the arvalid
+temp_axim_c_to_w.arvalid <= '0';
+
+
+axis2mm_inst : entity wb2axip.axis2mm
+  generic map(
+    C_AXI_ADDR_WIDTH                => g_axi_addr_width,
+    C_AXI_DATA_WIDTH                => c_data_width,
+    C_AXI_ID_WIDTH                  => g_axi_id_width,
+    C_AXIS_TUSER_WIDTH              => i_axis_c_to_w.tuser'length,
+    OPT_AXIS_SKIDBUFFER             => 1,
+    OPT_AXIS_SKIDREGISTER           => 1,
+    OPT_TLAST_SYNC                  => 1,
+    OPT_TREADY_WHILE_IDLE           => 1,
+    ABORT_KEY                       => x"26",
+    LGFIFO                          => 9,
+    LGLEN                           => g_max_write_bytes_log2,
+    AXI_ID                          => g_axi_id,
+    OPT_LOWPOWER                    => 0,
+    OPT_CLKGATE                     => 0,
+    OPT_ASYNCMEM                    => 0
+  )
+  port map(
+    S_AXI_ACLK                      => i_axi_clk,
+    S_AXI_ARESETN                   => areset_n,
+    S_AXIS_TVALID                   => i_axis_c_to_w.tvalid,
+    S_AXIS_TREADY                   => o_axis_w_to_c.tready,
+    S_AXIS_TDATA                    => i_axis_c_to_w.tdata,
+    S_AXIS_TLAST                    => i_axis_c_to_w.tlast,
+    S_AXIS_TUSER                    => i_axis_c_to_w.tuser,
+    S_AXIL_AWVALID                  => i_axil_c_to_w.awvalid,
+    S_AXIL_AWREADY                  => o_axil_w_to_c.awready,
+    S_AXIL_AWADDR                   => std_logic_vector(i_axil_c_to_w.awaddr(4 downto 0)),
+    S_AXIL_AWPROT                   => i_axil_c_to_w.awprot,
+    S_AXIL_WVALID                   => i_axil_c_to_w.wvalid,
+    S_AXIL_WREADY                   => o_axil_w_to_c.wready,
+    S_AXIL_WDATA                    => i_axil_c_to_w.wdata,
+    S_AXIL_WSTRB                    => i_axil_c_to_w.wstrb,
+    S_AXIL_BVALID                   => o_axil_w_to_c.bvalid,
+    S_AXIL_BREADY                   => i_axil_c_to_w.bready,
+    S_AXIL_BRESP                    => o_axil_w_to_c.bresp,
+    S_AXIL_ARVALID                  => i_axil_c_to_w.arvalid,
+    S_AXIL_ARREADY                  => o_axil_w_to_c.arready,
+    S_AXIL_ARADDR                   => std_logic_vector(i_axil_c_to_w.araddr(4 downto 0)),
+    S_AXIL_ARPROT                   => i_axil_c_to_w.arprot,
+    S_AXIL_RVALID                   => o_axil_w_to_c.rvalid,
+    S_AXIL_RREADY                   => i_axil_c_to_w.rready,
+    S_AXIL_RDATA                    => o_axil_w_to_c.rdata,
+    S_AXIL_RRESP                    => o_axil_w_to_c.rresp,
+    M_AXI_AWVALID                   => temp_axim_c_to_w.awvalid,
+    M_AXI_AWREADY                   => i_aximm_w_to_c.awready,
+    unsigned(M_AXI_AWID)            => temp_axim_c_to_w.awid,
+    unsigned(M_AXI_AWADDR)          => temp_axim_c_to_w.awaddr,
+    unsigned(M_AXI_AWLEN)           => temp_axim_c_to_w.awlen,
+    unsigned(M_AXI_AWSIZE)          => temp_axim_c_to_w.awsize,
+    M_AXI_AWBURST                   => temp_axim_c_to_w.awburst,
+    M_AXI_AWLOCK                    => temp_axim_c_to_w.awlock,
+    M_AXI_AWCACHE                   => temp_axim_c_to_w.awcache,
+    M_AXI_AWPROT                    => temp_axim_c_to_w.awprot,
+    M_AXI_AWQOS                     => temp_axim_c_to_w.awqos,
+    M_AXI_WVALID                    => temp_axim_c_to_w.wvalid,
+    M_AXI_WREADY                    => i_aximm_w_to_c.wready,
+    M_AXI_WDATA                     => temp_axim_c_to_w.wdata,
+    M_AXI_WSTRB                     => temp_axim_c_to_w.wstrb,
+    M_AXI_WLAST                     => temp_axim_c_to_w.wlast,
+    M_AXI_WUSER                     => open,
+    M_AXI_BVALID                    => i_aximm_w_to_c.bvalid,
+    M_AXI_BREADY                    => temp_axim_c_to_w.bready,
+    M_AXI_BID                       => i_aximm_w_to_c.bid,
+    M_AXI_BRESP                     => i_aximm_w_to_c.bresp,
+    o_int                           => o_aximm_write_finished
+  );
+
+end architecture axis_to_aximm_1_0_arch;

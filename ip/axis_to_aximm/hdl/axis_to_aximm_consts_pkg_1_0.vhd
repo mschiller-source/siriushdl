@@ -1,0 +1,20 @@
+package axis_to_aximm_cheby_1_0_consts_pkg is
+  constant c_AXIS_TO_AXIMM_SIZE : Natural := 32;
+  constant c_AXIS_TO_AXIMM_CMD_CONTROL_ADDR : Natural := 16#0#;
+  constant c_AXIS_TO_AXIMM_CMD_CONTROL_R_BUSY_OFFSET : Natural := 31;
+  constant c_AXIS_TO_AXIMM_CMD_CONTROL_R_ERR_OFFSET : Natural := 30;
+  constant c_AXIS_TO_AXIMM_CMD_CONTROL_R_COMPLETE_OFFSET : Natural := 29;
+  constant c_AXIS_TO_AXIMM_CMD_CONTROL_R_CONTINUOUS_OFFSET : Natural := 28;
+  constant c_AXIS_TO_AXIMM_CMD_CONTROL_R_INCREMENT_N_OFFSET : Natural := 27;
+  constant c_AXIS_TO_AXIMM_CMD_CONTROL_TLAST_SYNCD_N_OFFSET : Natural := 26;
+  constant c_AXIS_TO_AXIMM_CMD_CONTROL_DECODE_ERROR_OFFSET : Natural := 25;
+  constant c_AXIS_TO_AXIMM_CMD_CONTROL_SLAVE_ERROR_OFFSET : Natural := 24;
+  constant c_AXIS_TO_AXIMM_CMD_CONTROL_OVERFLOW_ERROR_OFFSET : Natural := 23;
+  constant c_AXIS_TO_AXIMM_CMD_CONTROL_ABORT_IN_PROGRESS_OFFSET : Natural := 22;
+  constant c_AXIS_TO_AXIMM_CMD_CONTROL_LGFIFO_SIZE_OFFSET : Natural := 16;
+  constant c_AXIS_TO_AXIMM_RESERVED0_ADDR : Natural := 16#4#;
+  constant c_AXIS_TO_AXIMM_RESERVED1_ADDR : Natural := 16#8#;
+  constant c_AXIS_TO_AXIMM_RESERVED2_ADDR : Natural := 16#c#;
+  constant c_AXIS_TO_AXIMM_CMD_ADDR_ADDR : Natural := 16#10#;
+  constant c_AXIS_TO_AXIMM_CMD_LEN_ADDR : Natural := 16#18#;
+end package axis_to_aximm_cheby_1_0_consts_pkg;

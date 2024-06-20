@@ -1,0 +1,92 @@
+memory-map:
+  bus: axi4-lite-32
+  name: axis_to_aximm
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - reg:
+      name: CMD_CONTROL
+      description: Controls the AXI Write mechanism write 0x26xxxxxx to abort the current cmd
+      width: 32
+      access: rw
+      children:
+        - field:
+            name: r_busy
+            description: True if the core is in the middle of a transaction.  Set this bit to one to begin a transaction.
+            type: unsigned
+            range: 31
+        - field:
+            name: r_err
+            description: True if the core has detected an error, such as FIFO overflow while writing, or FIFO overflow in continuous mode. Writing a '1' to this bit while the core is idle will clear it.  New transfers will not start until this bit is cleared.  
+            type: unsigned
+            range: 30
+        - field:
+            name: r_complete
+            description: True if the transaction has completed, whether normally or abnormally (error or abort). Any write to the CMD_CONTROL register will clear this flag.
+            type: unsigned
+            range: 29
+        - field:
+            name: r_continuous
+            description: Normally the FIFO gets cleared and reset between operations. However, if you set r_continuous, the core will then expectt a second operation to take place following the first one. In this case, the FIFO doesn't get cleared.  However, if the FIFO fills and the incoming data is both valid and changing, the r_err flag will be set.
+            type: unsigned
+            range: 28
+        - field:
+            name: r_increment_n
+            description: If clear, the core writes to subsequent and incrementing addresses--the normal copy to memory case.  If !r_increment is set, the core writes to the same address throughout the transaction.  This is useful if you want to copy data to a FIFO or other device living at a single address in the memory map. Writes to CMD_CONTROL while the core is idle will adjust this bit.
+            type: unsigned
+            range: 27
+        - field:
+            name: tlast_syncd_n
+            description: Read only status indicator.  Reads 0 if OPT_TLAST_SYNC isn't set.  If OPT_TLAST_SYNC is set, then this bit indicates whether or not the memory transfer is currently aligned with any stream packets, or whether it is out of synchronization and waiting to sync with the incoming stream.  If the IP is out of alignment and OPT_TLAST_SYNC is set, then the core will synchronize itself automatically by holding TREADY high and ignoring data until the first sample after TLAST.
+            type: unsigned
+            range: 26
+        - field:
+            name: Decode_Error
+            description: Read only bit.  True following any AXI decode error.  This will also set the error bit.  When the error bit is cleared, this bit will be automatically cleared as well.
+            type: unsigned
+            range: 25
+        - field:
+            name: Slave_Error
+            description: Read only bit.  True following any AXI slave error.  This will also set the error bit.  When the error bit is cleared, this bit will be automatically cleared as well.
+            type: unsigned
+            range: 24
+        - field:
+            name: Overflow_Error
+            description: Read only bit.  True following any AXI stream overflow.  As with the other two error code bits, this one will also set the error bit.  It will also be cleared whenever the error bit is cleared.
+            type: unsigned
+            range: 23
+        - field:
+            name: Abort_in_Progress
+            description: Read only bit.  This bit will be true following any abort until the bus transactions complete.  Self-clearing.
+            type: unsigned
+            range: 22
+        - field:
+            name: LGFIFO_SIZE
+            description: Size of the FIFO
+            type: unsigned
+            range: 20-16
+  - reg:
+      name: Reserved0
+      description: Unused Register0
+      width: 32
+      access: ro
+  - reg:
+      name: Reserved1
+      description: Unused Register1
+      width: 32
+      access: ro
+  - reg:
+      name: Reserved2
+      description: Unused Register2
+      width: 32
+      access: ro
+  - reg:
+      name: CMD_ADDR
+      description: Starting address for a command when idle, when busy, next address to write.
+      width: 64
+      access: ro
+  - reg:
+      name: CMD_LEN
+      description: Transfer Writes in Bytes
+      width: 64
+      access: ro

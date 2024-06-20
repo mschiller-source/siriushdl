@@ -1,0 +1,1323 @@
+== Memory map summary
+(no description)
+
+|===
+|HW address | Type | Name | HDL name
+
+|0x00-0x07
+|SUBMAP
+|DBEInputResetGen
+|DBEInputResetGen
+
+|0x00
+|REG
+|DBEInputResetGen.ResetControl
+|DBEInputResetGen_ResetControl
+
+|0x04
+|REG
+|DBEInputResetGen.ResetStatus
+|DBEInputResetGen_ResetStatus
+
+|0x20-0x3f
+|SUBMAP
+|AXIS_MM_I
+|AXIS_MM_I
+
+|0x20
+|REG
+|AXIS_MM_I.CMD_CONTROL
+|AXIS_MM_I_CMD_CONTROL
+
+|0x24
+|REG
+|AXIS_MM_I.Reserved0
+|AXIS_MM_I_Reserved0
+
+|0x28
+|REG
+|AXIS_MM_I.Reserved1
+|AXIS_MM_I_Reserved1
+
+|0x2c
+|REG
+|AXIS_MM_I.Reserved2
+|AXIS_MM_I_Reserved2
+
+|0x30
+|REG
+|AXIS_MM_I.CMD_ADDR
+|AXIS_MM_I_CMD_ADDR
+
+|0x38
+|REG
+|AXIS_MM_I.CMD_LEN
+|AXIS_MM_I_CMD_LEN
+
+|0x40-0x5f
+|SUBMAP
+|AXIS_MM_Q
+|AXIS_MM_Q
+
+|0x40
+|REG
+|AXIS_MM_Q.CMD_CONTROL
+|AXIS_MM_Q_CMD_CONTROL
+
+|0x44
+|REG
+|AXIS_MM_Q.Reserved0
+|AXIS_MM_Q_Reserved0
+
+|0x48
+|REG
+|AXIS_MM_Q.Reserved1
+|AXIS_MM_Q_Reserved1
+
+|0x4c
+|REG
+|AXIS_MM_Q.Reserved2
+|AXIS_MM_Q_Reserved2
+
+|0x50
+|REG
+|AXIS_MM_Q.CMD_ADDR
+|AXIS_MM_Q_CMD_ADDR
+
+|0x58
+|REG
+|AXIS_MM_Q.CMD_LEN
+|AXIS_MM_Q_CMD_LEN
+
+|0x60
+|REG
+|HostBusAddressI
+|HostBusAddressI
+
+|0x64
+|REG
+|HostBusAddressQ
+|HostBusAddressQ
+|===
+
+== Registers description
+=== DBEInputResetGen.ResetControl
+[horizontal]
+HDL name:: DBEInputResetGen_ResetControl
+address:: 0x0
+block offset:: 0x0
+access mode:: rw
+
+Controls Reset for a Reset Domain.  Each bit indicates a different staged reset domain
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R1::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R2::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R3::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R4::
+RNegative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R5::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R6::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R7::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R8::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R9::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R10::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R11::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R12::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R13::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R14::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R15::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+
+=== DBEInputResetGen.ResetStatus
+[horizontal]
+HDL name:: DBEInputResetGen_ResetStatus
+address:: 0x4
+block offset:: 0x4
+access mode:: ro
+
+Indicates the current Status of Reset
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R1::
+Postive Asserted Reset Status'1' indicates reset is asserted, '0' indicates reset is not asserted
+R2::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R3::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R4::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R5::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R6::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R7::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R8::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R9::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R10::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R11::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R12::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R13::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R14::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R15::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+
+=== AXIS_MM_I.CMD_CONTROL
+[horizontal]
+HDL name:: AXIS_MM_I_CMD_CONTROL
+address:: 0x20
+block offset:: 0x0
+access mode:: rw
+
+Controls the AXI Write mechanism write 0x26xxxxxx to abort the current cmd
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+s| r_busy
+s| r_err
+s| r_complete
+s| r_continuous
+s| r_increment_n
+s| tlast_syncd_n
+s| Decode_Error
+s| Slave_Error
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+s| Overflow_Error
+s| Abort_in_Progress
+| -
+5+s| LGFIFO_SIZE[4:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+|===
+
+r_busy::
+True if the core is in the middle of a transaction.  Set this bit to one to begin a transaction.
+r_err::
+True if the core has detected an error, such as FIFO overflow while writing, or FIFO overflow in continuous mode. Writing a '1' to this bit while the core is idle will clear it.  New transfers will not start until this bit is cleared.
+r_complete::
+True if the transaction has completed, whether normally or abnormally (error or abort). Any write to the CMD_CONTROL register will clear this flag.
+r_continuous::
+Normally the FIFO gets cleared and reset between operations. However, if you set r_continuous, the core will then expectt a second operation to take place following the first one. In this case, the FIFO doesn't get cleared.  However, if the FIFO fills and the incoming data is both valid and changing, the r_err flag will be set.
+r_increment_n::
+If clear, the core writes to subsequent and incrementing addresses--the normal copy to memory case.  If !r_increment is set, the core writes to the same address throughout the transaction.  This is useful if you want to copy data to a FIFO or other device living at a single address in the memory map. Writes to CMD_CONTROL while the core is idle will adjust this bit.
+tlast_syncd_n::
+Read only status indicator.  Reads 0 if OPT_TLAST_SYNC isn't set.  If OPT_TLAST_SYNC is set, then this bit indicates whether or not the memory transfer is currently aligned with any stream packets, or whether it is out of synchronization and waiting to sync with the incoming stream.  If the IP is out of alignment and OPT_TLAST_SYNC is set, then the core will synchronize itself automatically by holding TREADY high and ignoring data until the first sample after TLAST.
+Decode_Error::
+Read only bit.  True following any AXI decode error.  This will also set the error bit.  When the error bit is cleared, this bit will be automatically cleared as well.
+Slave_Error::
+Read only bit.  True following any AXI slave error.  This will also set the error bit.  When the error bit is cleared, this bit will be automatically cleared as well.
+Overflow_Error::
+Read only bit.  True following any AXI stream overflow.  As with the other two error code bits, this one will also set the error bit.  It will also be cleared whenever the error bit is cleared.
+Abort_in_Progress::
+Read only bit.  This bit will be true following any abort until the bus transactions complete.  Self-clearing.
+LGFIFO_SIZE::
+Size of the FIFO
+
+=== AXIS_MM_I.Reserved0
+[horizontal]
+HDL name:: AXIS_MM_I_Reserved0
+address:: 0x24
+block offset:: 0x4
+access mode:: ro
+
+Unused Register0
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Reserved0[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Reserved0[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Reserved0[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Reserved0[7:0]
+|===
+=== AXIS_MM_I.Reserved1
+[horizontal]
+HDL name:: AXIS_MM_I_Reserved1
+address:: 0x28
+block offset:: 0x8
+access mode:: ro
+
+Unused Register1
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Reserved1[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Reserved1[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Reserved1[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Reserved1[7:0]
+|===
+=== AXIS_MM_I.Reserved2
+[horizontal]
+HDL name:: AXIS_MM_I_Reserved2
+address:: 0x2c
+block offset:: 0xc
+access mode:: ro
+
+Unused Register2
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Reserved2[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Reserved2[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Reserved2[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Reserved2[7:0]
+|===
+=== AXIS_MM_I.CMD_ADDR
+[horizontal]
+HDL name:: AXIS_MM_I_CMD_ADDR
+address:: 0x30
+block offset:: 0x10
+access mode:: ro
+
+Starting address for a command when idle, when busy, next address to write.
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| CMD_ADDR[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| CMD_ADDR[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| CMD_ADDR[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| CMD_ADDR[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| CMD_ADDR[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| CMD_ADDR[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| CMD_ADDR[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| CMD_ADDR[7:0]
+|===
+=== AXIS_MM_I.CMD_LEN
+[horizontal]
+HDL name:: AXIS_MM_I_CMD_LEN
+address:: 0x38
+block offset:: 0x18
+access mode:: ro
+
+Transfer Writes in Bytes
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| CMD_LEN[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| CMD_LEN[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| CMD_LEN[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| CMD_LEN[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| CMD_LEN[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| CMD_LEN[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| CMD_LEN[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| CMD_LEN[7:0]
+|===
+=== AXIS_MM_Q.CMD_CONTROL
+[horizontal]
+HDL name:: AXIS_MM_Q_CMD_CONTROL
+address:: 0x40
+block offset:: 0x0
+access mode:: rw
+
+Controls the AXI Write mechanism write 0x26xxxxxx to abort the current cmd
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+s| r_busy
+s| r_err
+s| r_complete
+s| r_continuous
+s| r_increment_n
+s| tlast_syncd_n
+s| Decode_Error
+s| Slave_Error
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+s| Overflow_Error
+s| Abort_in_Progress
+| -
+5+s| LGFIFO_SIZE[4:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+|===
+
+r_busy::
+True if the core is in the middle of a transaction.  Set this bit to one to begin a transaction.
+r_err::
+True if the core has detected an error, such as FIFO overflow while writing, or FIFO overflow in continuous mode. Writing a '1' to this bit while the core is idle will clear it.  New transfers will not start until this bit is cleared.
+r_complete::
+True if the transaction has completed, whether normally or abnormally (error or abort). Any write to the CMD_CONTROL register will clear this flag.
+r_continuous::
+Normally the FIFO gets cleared and reset between operations. However, if you set r_continuous, the core will then expectt a second operation to take place following the first one. In this case, the FIFO doesn't get cleared.  However, if the FIFO fills and the incoming data is both valid and changing, the r_err flag will be set.
+r_increment_n::
+If clear, the core writes to subsequent and incrementing addresses--the normal copy to memory case.  If !r_increment is set, the core writes to the same address throughout the transaction.  This is useful if you want to copy data to a FIFO or other device living at a single address in the memory map. Writes to CMD_CONTROL while the core is idle will adjust this bit.
+tlast_syncd_n::
+Read only status indicator.  Reads 0 if OPT_TLAST_SYNC isn't set.  If OPT_TLAST_SYNC is set, then this bit indicates whether or not the memory transfer is currently aligned with any stream packets, or whether it is out of synchronization and waiting to sync with the incoming stream.  If the IP is out of alignment and OPT_TLAST_SYNC is set, then the core will synchronize itself automatically by holding TREADY high and ignoring data until the first sample after TLAST.
+Decode_Error::
+Read only bit.  True following any AXI decode error.  This will also set the error bit.  When the error bit is cleared, this bit will be automatically cleared as well.
+Slave_Error::
+Read only bit.  True following any AXI slave error.  This will also set the error bit.  When the error bit is cleared, this bit will be automatically cleared as well.
+Overflow_Error::
+Read only bit.  True following any AXI stream overflow.  As with the other two error code bits, this one will also set the error bit.  It will also be cleared whenever the error bit is cleared.
+Abort_in_Progress::
+Read only bit.  This bit will be true following any abort until the bus transactions complete.  Self-clearing.
+LGFIFO_SIZE::
+Size of the FIFO
+
+=== AXIS_MM_Q.Reserved0
+[horizontal]
+HDL name:: AXIS_MM_Q_Reserved0
+address:: 0x44
+block offset:: 0x4
+access mode:: ro
+
+Unused Register0
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Reserved0[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Reserved0[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Reserved0[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Reserved0[7:0]
+|===
+=== AXIS_MM_Q.Reserved1
+[horizontal]
+HDL name:: AXIS_MM_Q_Reserved1
+address:: 0x48
+block offset:: 0x8
+access mode:: ro
+
+Unused Register1
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Reserved1[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Reserved1[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Reserved1[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Reserved1[7:0]
+|===
+=== AXIS_MM_Q.Reserved2
+[horizontal]
+HDL name:: AXIS_MM_Q_Reserved2
+address:: 0x4c
+block offset:: 0xc
+access mode:: ro
+
+Unused Register2
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Reserved2[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Reserved2[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Reserved2[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Reserved2[7:0]
+|===
+=== AXIS_MM_Q.CMD_ADDR
+[horizontal]
+HDL name:: AXIS_MM_Q_CMD_ADDR
+address:: 0x50
+block offset:: 0x10
+access mode:: ro
+
+Starting address for a command when idle, when busy, next address to write.
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| CMD_ADDR[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| CMD_ADDR[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| CMD_ADDR[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| CMD_ADDR[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| CMD_ADDR[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| CMD_ADDR[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| CMD_ADDR[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| CMD_ADDR[7:0]
+|===
+=== AXIS_MM_Q.CMD_LEN
+[horizontal]
+HDL name:: AXIS_MM_Q_CMD_LEN
+address:: 0x58
+block offset:: 0x18
+access mode:: ro
+
+Transfer Writes in Bytes
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| CMD_LEN[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| CMD_LEN[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| CMD_LEN[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| CMD_LEN[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| CMD_LEN[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| CMD_LEN[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| CMD_LEN[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| CMD_LEN[7:0]
+|===
+=== HostBusAddressI
+[horizontal]
+HDL name:: HostBusAddressI
+address:: 0x60
+block offset:: 0x60
+access mode:: rw
+
+The DDR4 external FPGA memory is larger than 4G for each memory, since the AgileX7 doesn't have 64-bit addressing we map into 24Bit memory address space this then becomes address 39 downto 24 to the fpga memory
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostBusAddressI[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostBusAddressI[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostBusAddressI[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostBusAddressI[7:0]
+|===
+=== HostBusAddressQ
+[horizontal]
+HDL name:: HostBusAddressQ
+address:: 0x64
+block offset:: 0x64
+access mode:: rw
+
+The DDR4 external FPGA memory is larger than 4G for each memory, since the AgileX7 doesn't have 64-bit addressing we map into 24Bit memory address space this then becomes address 39 downto 24 to the fpga memory
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostBusAddressQ[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostBusAddressQ[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostBusAddressQ[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostBusAddressQ[7:0]
+|===

@@ -1,0 +1,34 @@
+memory-map:
+  bus: axi4-lite-32
+  name: aximm_datacollector_ddr
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - submap:
+      name: DBEInputResetGen
+      description: Bit0 is Jesd204 Reset, Bit1 is DSP Clock Domain, Bit2 is JESDPLL Reset, Bit3 is JESD Reset
+      filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby
+  - submap:
+      name: AXIS_MM_I
+      description: Implement MM controller for I channel
+      filename: ../../axis_to_aximm/cheby/axis_to_aximm_1_0.cheby
+  - submap:
+      name: AXIS_MM_Q
+      description: Implement MM controller for Q channel
+      filename: ../../axis_to_aximm/cheby/axis_to_aximm_1_0.cheby
+  - reg:
+      name: HostBusAddressI
+      description: The DDR4 external FPGA memory is larger than 4G for each memory, since the AgileX7 doesn't have 64-bit addressing we map into 24Bit memory address space this then becomes address 39 downto 24 to the fpga memory
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+  - reg:
+      name: HostBusAddressQ
+      description: The DDR4 external FPGA memory is larger than 4G for each memory, since the AgileX7 doesn't have 64-bit addressing we map into 24Bit memory address space this then becomes address 39 downto 24 to the fpga memory
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
