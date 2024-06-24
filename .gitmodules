@@ -6,3 +6,6 @@
 [submodule "external_ip/wb2axip"]
 	path = external_ip/wb2axip
 	url = https://github.com/mschiller-nrao/wb2axip.git
+[submodule "external_ip/verilog-axi"]
+	path = external_ip/verilog-axi
+	url = https://github.com/alexforencich/verilog-axi.git

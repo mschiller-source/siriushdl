@@ -70,6 +70,9 @@
   <Mappings Location="external_ip/casper_dspdevel/casper_wbpfb/wbpfb_gnrcs_intrfcs_pkg.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wbpfb/wbpfb_unit_dev.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wbpfb/wbpfb_vivproj" Library="not mapped"/>
+  <Mappings Location="external_ip/verilog-axi/.github" Library="not mapped"/>
+  <Mappings Location="external_ip/verilog-axi/syn" Library="not mapped"/>
+  <Mappings Location="external_ip/verilog-axi/tb" Library="not mapped"/>
   <Mappings Location="external_ip/wb2axip" Library="not mapped"/>
   <Mappings Location="ip/dbe_input_processor/testbench/quartus_ip/jesd_core" Library="not mapped"/>
   <Mappings Location="ip/dbe_input_processor/testbench/quartus_ip/jesd_io_pll/jesd_io_pll_inst.vhd" Library="not mapped"/>
@@ -82,6 +85,7 @@
   <Mappings Location="ip" Library="siriushdl"/>
   <Mappings Location="Common Libraries/STD" Library="std"/>
   <Mappings Location="external_ip/casper_dspdevel/technology" Library="technology_lib"/>
+  <Mappings Location="external_ip/verilog-axi" Library="verilog_axi"/>
   <Mappings Location="Common Libraries/vhdl" Library="vunit_lib"/>
   <Mappings Location="external_ip/wb2axip/rtl" Library="wb2axip"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wb_fft" Library="wb_fft_lib"/>

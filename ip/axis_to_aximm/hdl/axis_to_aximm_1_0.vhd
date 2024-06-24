@@ -31,12 +31,17 @@ entity axis_to_aximm_1_0 is
   );
   port(
 
-    i_axi_clk               : in  std_logic;
-    i_axi_reset             : in  std_logic;
-    
+
+    i_axil_clk              : in std_logic;
+    i_axil_reset            : in std_logic;
     i_axil_c_to_w           : in t_axi_mm_lite32_c_to_w; -- assumes 4:0 address range.
     o_axil_w_to_c           : out t_axi_mm_lite32_w_to_c;
-    
+
+
+
+    i_axi_clk               : in  std_logic;
+    i_axi_reset             : in  std_logic;
+
     i_axis_c_to_w           : in  t_axi_s_c_to_w;
     o_axis_w_to_c           : out t_axi_s_w_to_c;
 
@@ -54,7 +59,8 @@ signal areset_n : std_logic;
 constant c_data_width   : integer := i_axis_c_to_w.tdata'length;
 constant c_strb_length  : integer := integer(ceil(real(c_data_width)/8.0));
 signal temp_axim_c_to_w : t_axi_mm_full_c_to_w(awaddr(g_axi_addr_width-1 downto 0),awid(g_axi_id_width-1 downto 0),wdata(c_data_width-1 downto 0),wstrb(c_strb_length-1 downto 0),araddr(g_axi_addr_width-1 downto 0),arid(g_axi_id_width-1 downto 0));
-
+signal axil_c_to_w      : t_axi_mm_lite32_c_to_w;
+signal axil_w_to_c      : t_axi_mm_lite32_w_to_c;
 begin
 
 rst_gen_proc : process(i_axi_clk)
@@ -67,6 +73,21 @@ o_aximm_c_to_w <= temp_axim_c_to_w;
 
 -- be sure to tie off the arvalid
 temp_axim_c_to_w.arvalid <= '0';
+
+axil_cc : entity siriushdl.axilmm_cc_1_0
+  generic map(
+    g_ports_to_use        => 0
+  )
+  port map(
+    i_worker_clk          => i_axil_clk,
+    i_worker_reset        => i_axil_reset,
+    i_worker_aximm_c_to_w => i_axil_c_to_w,
+    o_worker_aximm_w_to_c => o_axil_w_to_c,
+    i_ctrl_clk            => i_axi_clk,
+    i_ctrl_reset          => i_axi_reset,
+    o_ctrl_aximm_c_to_w   => axil_c_to_w,
+    i_ctrl_aximm_w_to_c   => axil_w_to_c
+  );
 
 
 axis2mm_inst : entity wb2axip.axis2mm
@@ -95,25 +116,25 @@ axis2mm_inst : entity wb2axip.axis2mm
     S_AXIS_TDATA                    => i_axis_c_to_w.tdata,
     S_AXIS_TLAST                    => i_axis_c_to_w.tlast,
     S_AXIS_TUSER                    => i_axis_c_to_w.tuser,
-    S_AXIL_AWVALID                  => i_axil_c_to_w.awvalid,
-    S_AXIL_AWREADY                  => o_axil_w_to_c.awready,
-    S_AXIL_AWADDR                   => std_logic_vector(i_axil_c_to_w.awaddr(4 downto 0)),
-    S_AXIL_AWPROT                   => i_axil_c_to_w.awprot,
-    S_AXIL_WVALID                   => i_axil_c_to_w.wvalid,
-    S_AXIL_WREADY                   => o_axil_w_to_c.wready,
-    S_AXIL_WDATA                    => i_axil_c_to_w.wdata,
-    S_AXIL_WSTRB                    => i_axil_c_to_w.wstrb,
-    S_AXIL_BVALID                   => o_axil_w_to_c.bvalid,
-    S_AXIL_BREADY                   => i_axil_c_to_w.bready,
-    S_AXIL_BRESP                    => o_axil_w_to_c.bresp,
-    S_AXIL_ARVALID                  => i_axil_c_to_w.arvalid,
-    S_AXIL_ARREADY                  => o_axil_w_to_c.arready,
-    S_AXIL_ARADDR                   => std_logic_vector(i_axil_c_to_w.araddr(4 downto 0)),
-    S_AXIL_ARPROT                   => i_axil_c_to_w.arprot,
-    S_AXIL_RVALID                   => o_axil_w_to_c.rvalid,
-    S_AXIL_RREADY                   => i_axil_c_to_w.rready,
-    S_AXIL_RDATA                    => o_axil_w_to_c.rdata,
-    S_AXIL_RRESP                    => o_axil_w_to_c.rresp,
+    S_AXIL_AWVALID                  => axil_c_to_w.awvalid,
+    S_AXIL_AWREADY                  => axil_w_to_c.awready,
+    S_AXIL_AWADDR                   => std_logic_vector(axil_c_to_w.awaddr(4 downto 0)),
+    S_AXIL_AWPROT                   => axil_c_to_w.awprot,
+    S_AXIL_WVALID                   => axil_c_to_w.wvalid,
+    S_AXIL_WREADY                   => axil_w_to_c.wready,
+    S_AXIL_WDATA                    => axil_c_to_w.wdata,
+    S_AXIL_WSTRB                    => axil_c_to_w.wstrb,
+    S_AXIL_BVALID                   => axil_w_to_c.bvalid,
+    S_AXIL_BREADY                   => axil_c_to_w.bready,
+    S_AXIL_BRESP                    => axil_w_to_c.bresp,
+    S_AXIL_ARVALID                  => axil_c_to_w.arvalid,
+    S_AXIL_ARREADY                  => axil_w_to_c.arready,
+    S_AXIL_ARADDR                   => std_logic_vector(axil_c_to_w.araddr(4 downto 0)),
+    S_AXIL_ARPROT                   => axil_c_to_w.arprot,
+    S_AXIL_RVALID                   => axil_w_to_c.rvalid,
+    S_AXIL_RREADY                   => axil_c_to_w.rready,
+    S_AXIL_RDATA                    => axil_w_to_c.rdata,
+    S_AXIL_RRESP                    => axil_w_to_c.rresp,
     M_AXI_AWVALID                   => temp_axim_c_to_w.awvalid,
     M_AXI_AWREADY                   => i_aximm_w_to_c.awready,
     unsigned(M_AXI_AWID)            => temp_axim_c_to_w.awid,

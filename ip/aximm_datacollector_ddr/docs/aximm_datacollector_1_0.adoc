@@ -6,18 +6,18 @@
 
 |0x00-0x07
 |SUBMAP
-|DBEInputResetGen
-|DBEInputResetGen
+|DataCollector_Reset
+|DataCollector_Reset
 
 |0x00
 |REG
-|DBEInputResetGen.ResetControl
-|DBEInputResetGen_ResetControl
+|DataCollector_Reset.ResetControl
+|DataCollector_Reset_ResetControl
 
 |0x04
 |REG
-|DBEInputResetGen.ResetStatus
-|DBEInputResetGen_ResetStatus
+|DataCollector_Reset.ResetStatus
+|DataCollector_Reset_ResetStatus
 
 |0x20-0x3f
 |SUBMAP
@@ -98,12 +98,17 @@
 |REG
 |HostBusAddressQ
 |HostBusAddressQ
+
+|0x68
+|REG
+|dc_errors
+|dc_errors
 |===
 
 == Registers description
-=== DBEInputResetGen.ResetControl
+=== DataCollector_Reset.ResetControl
 [horizontal]
-HDL name:: DBEInputResetGen_ResetControl
+HDL name:: DataCollector_Reset_ResetControl
 address:: 0x0
 block offset:: 0x0
 access mode:: rw
@@ -183,9 +188,9 @@ Negative asserted Reset, set to '0' to reset a domain, set to '1' to release res
 R15::
 Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
 
-=== DBEInputResetGen.ResetStatus
+=== DataCollector_Reset.ResetStatus
 [horizontal]
-HDL name:: DBEInputResetGen_ResetStatus
+HDL name:: DataCollector_Reset_ResetStatus
 address:: 0x4
 block offset:: 0x4
 access mode:: ro
@@ -1321,3 +1326,117 @@ The DDR4 external FPGA memory is larger than 4G for each memory, since the Agile
 
 8+s| HostBusAddressQ[7:0]
 |===
+=== dc_errors
+[horizontal]
+HDL name:: dc_errors
+address:: 0x68
+block offset:: 0x68
+access mode:: rw
+
+Error Flags and status monitors for the data collector
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+s| of_data_fifo_ovfQ
+s| of_data_fifo_ufQ
+s| of_data_fifo_ovfI
+s| of_data_fifo_ufI
+s| of_out_fifo_ovfQ
+s| of_out_fifo_ovfI
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| wa_data_fifo_ovfQ
+s| wa_data_fifo_ovfI
+s| wa_out_fifo_ufQ
+s| wa_out_fifo_ufI
+s| wa_out_fifo_ovfQ
+s| wa_out_fifo_ovfI
+s| width_adapt_errQ
+s| width_adapt_errI
+|===
+
+width_adapt_errI::
+Width Adapt Error when '1' on I channel
+width_adapt_errQ::
+Width Adapt Error when '1' on Q channel
+wa_out_fifo_ovfI::
+wa_out_fifo_ovf Error when '1' on I channel
+wa_out_fifo_ovfQ::
+wa_out_fifo_ovf Error when '1' on Q channel
+wa_out_fifo_ufI::
+wa_out_fifo_uf Error when '1' on I channel
+wa_out_fifo_ufQ::
+wa_out_fifo_uf Error when '1' on Q channel
+wa_data_fifo_ovfI::
+wa_data_fifo_ovf Error when '1' on I channel
+wa_data_fifo_ovfQ::
+wa_data_fifo_ovf Error when '1' on Q channel
+of_out_fifo_ovfI::
+of_out_fifo_ovfI Error when '1' on I channel
+of_out_fifo_ovfQ::
+of_out_fifo_ovfQ Error when '1' on Q channel
+of_data_fifo_ufI::
+of_data_fifo_uf Error when '1' on I channel
+of_data_fifo_ovfI::
+of_data_fifo_ovf Error when '1' on I Channel
+of_data_fifo_ufQ::
+of_data_fifo_uf Error when '1' on Q channel
+of_data_fifo_ovfQ::
+of_data_fifo_ovf Error when '1' on Q Channel
+

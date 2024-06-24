@@ -5,7 +5,7 @@ memory-map:
     name-suffix: _cheby_1_0
   children:
   - submap:
-      name: DBEInputResetGen
+      name: DataCollector_Reset
       description: Bit0 is Jesd204 Reset, Bit1 is DSP Clock Domain, Bit2 is JESDPLL Reset, Bit3 is JESD Reset
       filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby
   - submap:
@@ -32,3 +32,95 @@ memory-map:
       x-hdl:
         write-strobe: True
       type: unsigned
+  - reg:
+      name: dc_errors
+      description: Error Flags and status monitors for the data collector
+      width: 32
+      access: rw
+      x-hdl:
+        port: reg
+      children:
+        - field:
+            name: width_adapt_errI
+            description: Width Adapt Error when '1' on I channel
+            range: 0
+            x-hdl:
+              type: or-clr
+        - field:
+            name: width_adapt_errQ
+            description: Width Adapt Error when '1' on Q channel
+            range: 1
+            x-hdl:
+              type: or-clr
+        - field:
+            name: wa_out_fifo_ovfI
+            description: wa_out_fifo_ovf Error when '1' on I channel
+            range: 2
+            x-hdl:
+              type: or-clr
+        - field:
+            name: wa_out_fifo_ovfQ
+            description: wa_out_fifo_ovf Error when '1' on Q channel
+            range: 3
+            x-hdl:
+              type: or-clr
+        - field:
+            name: wa_out_fifo_ufI
+            description: wa_out_fifo_uf Error when '1' on I channel
+            range: 4
+            x-hdl:
+              type: or-clr
+        - field:
+            name: wa_out_fifo_ufQ
+            description: wa_out_fifo_uf Error when '1' on Q channel
+            range: 5
+            x-hdl:
+              type: or-clr
+        - field:
+            name: wa_data_fifo_ovfI
+            description: wa_data_fifo_ovf Error when '1' on I channel
+            range: 6
+            x-hdl:
+              type: or-clr
+        - field:
+            name: wa_data_fifo_ovfQ
+            description: wa_data_fifo_ovf Error when '1' on Q channel
+            range: 7
+            x-hdl:
+              type: or-clr
+        - field:
+            name: of_out_fifo_ovfI
+            description: of_out_fifo_ovfI Error when '1' on I channel
+            range: 8
+            x-hdl:
+              type: or-clr
+        - field:
+            name: of_out_fifo_ovfQ
+            description: of_out_fifo_ovfQ Error when '1' on Q channel
+            range: 9
+            x-hdl:
+              type: or-clr
+        - field:
+            name: of_data_fifo_ufI
+            description: of_data_fifo_uf Error when '1' on I channel
+            range: 10
+            x-hdl:
+              type: or-clr
+        - field:
+            name: of_data_fifo_ovfI
+            description: of_data_fifo_ovf Error when '1' on I Channel
+            range: 11
+            x-hdl:
+              type: or-clr
+        - field:
+            name: of_data_fifo_ufQ
+            description: of_data_fifo_uf Error when '1' on Q channel
+            range: 12
+            x-hdl:
+              type: or-clr
+        - field:
+            name: of_data_fifo_ovfQ
+            description: of_data_fifo_ovf Error when '1' on Q Channel
+            range: 13
+            x-hdl:
+              type: or-clr
