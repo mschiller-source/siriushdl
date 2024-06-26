@@ -56,32 +56,6 @@ package pkg_sirius_axi_def is
 
         rready  : std_logic;
     end record t_axi_mm_full_c_to_w;
-    constant c_t_axi_mm_full_c_to_w_init : t_axi_mm_full_c_to_w := (awvalid => '0',
-                                                                    awaddr=>(others => '0'),
-                                                                    awid=>(others => '0'),
-                                                                    awprot=>"000",
-                                                                    awlen=>(others => '0'),
-                                                                    awsize=>"000",
-                                                                    awburst=>"00",
-                                                                    awlock => '0',
-                                                                    awcache=>"0000",
-                                                                    awqos=>"0000",
-                                                                    wvalid=> '0',
-                                                                    wdata=>(others => '0'),
-                                                                    wstrb=>(others => '0'),
-                                                                    wlast=> '0',
-                                                                    bready=>'0',
-                                                                    arvalid=>'0',
-                                                                    araddr=>(others => '0'),
-                                                                    arid=>(others => '0'),
-                                                                    arlen=> x"00",
-                                                                    arsize=> "000",
-                                                                    arburst=> "00",
-                                                                    arlock => '0',
-                                                                    arcache => "0000",
-                                                                    arprot=>"000",
-                                                                    arqos => "0000",
-                                                                    rready=>'0');
 
     -- This is driven by the 'w'orker block
     -- Typically this would be a block that implements an AXI Register/Memory
@@ -101,17 +75,7 @@ package pkg_sirius_axi_def is
         rresp   : std_logic_vector(1 downto 0);
         rlast   : std_logic;
     end record t_axi_mm_full_w_to_c;
-    constant c_t_axi_mm_full_w_to_c_init : t_axi_mm_full_w_to_c := (    awready => '0',
-                                                                        wready=>'0',
-                                                                        bvalid=>'0',
-                                                                        bresp=>"00",
-                                                                        bid => (others => '0'),
-                                                                        arready=>'0',
-                                                                        rvalid=>'0',
-                                                                        rdata=>(others => '0'),
-                                                                        rid => (others => '0'),
-                                                                        rresp=>"00",
-                                                                        rlast => '0');
+
 
     type t_array_axi_mm_full_c_to_w is array(natural range <>)    of t_axi_mm_full_c_to_w;
     type t_array_axi_mm_full_w_to_c is array(natural range <>)    of t_axi_mm_full_w_to_c;
