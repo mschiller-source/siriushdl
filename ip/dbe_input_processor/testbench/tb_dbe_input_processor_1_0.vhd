@@ -200,7 +200,7 @@ uut : entity work.dbe_input_processor_1_0
     i_aximm_c_to_w        => aximm_c_to_w,
     o_aximm_w_to_c        => aximm_w_to_c,
     i_dsp_clk             => oclk,
-    --i_dsp_reset           => reset_oclk,
+    o_dsp_reset           => open,
     o_dsp_axis            => jesd_axis,
     i_dsp_axis_tready     => jesd_axis_tready
   );

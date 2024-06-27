@@ -76,7 +76,7 @@ entity dbe_input_processor_1_0 is
     
 
       i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
-      --i_dsp_reset                   : in std_logic;
+      o_dsp_reset                   : out std_logic;
       o_dsp_axis                    : out t_array_axi_s_c_to_w((g_input_processor_cnt/2)-1 downto 0); 
       i_dsp_axis_tready             : in t_array_axi_s_w_to_c((g_input_processor_cnt/2)-1 downto 0)
 
@@ -128,7 +128,7 @@ begin
 
 
 
-
+  o_dsp_reset <= dsp_reset;
   jesd_input_gen : for channelidx in 0 to g_input_processor_cnt-1 generate
   begin
     mux_control_cc_inst : entity siriushdl.cc_bus_ack_sync_1_0

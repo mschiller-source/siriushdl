@@ -53,9 +53,39 @@ constant c_axiid_width      : integer := i_worker_aximm_c_to_w.arid'length;
 
 signal ctrl_aximm_c_to_w    : t_axi_mm_full_c_to_w(awaddr(c_axiaddr_width-1 downto 0), awid(c_axiid_width-1 downto 0), wdata(g_data_width_out-1 downto 0), wstrb(c_strb_length_out-1 downto 0), araddr(c_axiaddr_width-1 downto 0), arid(c_axiid_width-1 downto 0));
 signal ctrl_aximm_w_to_c    : t_axi_mm_full_w_to_c(bid(c_axiid_width-1 downto 0),rdata(g_data_width_out-1 downto 0),rid(c_axiid_width-1 downto 0));
+
+
+signal temp_s_axi_bid       : std_logic_vector(c_axiid_width-1 downto 0);
+signal temp_s_axi_rid       : std_logic_vector(c_axiid_width-1 downto 0);
+signal temp_m_axi_awid      : std_logic_vector(c_axiid_width-1 downto 0);
+signal temp_m_axi_awaddr    : std_logic_vector(c_axiaddr_width-1 downto 0);
+signal temp_m_axi_awlen     : std_logic_vector(7 downto 0);
+signal temp_m_axi_awsize    : std_logic_vector(2 downto 0);
+signal temp_m_axi_araddr    : std_logic_vector(c_axiaddr_width-1 downto 0);
+signal temp_m_axi_arlen     : std_logic_vector(7 downto 0);
+signal temp_m_axi_arsize    : std_logic_vector(2 downto 0);
+
+signal nc_s_axi_buser       : std_logic_vector(0 downto 0);
+signal nc_s_axi_ruser       : std_logic_vector(0 downto 0);
+signal nc_m_axi_awregion    : std_logic_vector(3 downto 0);
+signal nc_m_axi_awuser      : std_logic_vector(0 downto 0);
+signal nc_m_axi_wuser       : std_logic_vector(0 downto 0);
+signal nc_m_axi_arregion    : std_logic_vector(3 downto 0);
+signal nc_m_axi_aruser      : std_logic_vector(0 downto 0);
 begin
 o_ctrl_aximm_c_to_w <= ctrl_aximm_c_to_w;
 ctrl_aximm_w_to_c   <= i_ctrl_aximm_w_to_c;
+
+
+o_worker_aximm_w_to_c.bid <= unsigned(temp_s_axi_bid);
+o_worker_aximm_w_to_c.rid <= unsigned(temp_s_axi_rid);
+ctrl_aximm_c_to_w.awid    <= unsigned(temp_m_axi_awid);
+ctrl_aximm_c_to_w.awaddr  <= unsigned(temp_m_axi_awaddr);
+ctrl_aximm_c_to_w.awlen   <= unsigned(temp_m_axi_awlen);
+ctrl_aximm_c_to_w.awsize  <= unsigned(temp_m_axi_awsize);
+ctrl_aximm_c_to_w.araddr  <= unsigned(temp_m_axi_araddr);
+ctrl_aximm_c_to_w.arlen   <= unsigned(temp_m_axi_arlen);
+ctrl_aximm_c_to_w.arsize  <= unsigned(temp_m_axi_arsize);
 
 width_adapter_inst : entity verilog_axi.axi_adapter
   generic map(
@@ -101,9 +131,9 @@ width_adapter_inst : entity verilog_axi.axi_adapter
     s_axi_wuser               => "0",
     s_axi_wvalid              => i_worker_aximm_c_to_w.wvalid,
     s_axi_wready              => o_worker_aximm_w_to_c.wready,
-    unsigned(s_axi_bid)       => o_worker_aximm_w_to_c.bid,
+    s_axi_bid                 => temp_s_axi_bid,
     s_axi_bresp               => o_worker_aximm_w_to_c.bresp,
-    s_axi_buser               => open,
+    s_axi_buser               => nc_s_axi_buser,
     s_axi_bvalid              => o_worker_aximm_w_to_c.bvalid,
     s_axi_bready              => i_worker_aximm_c_to_w.bready,
     s_axi_arid                => unsigned(i_worker_aximm_c_to_w.arid),
@@ -119,30 +149,30 @@ width_adapter_inst : entity verilog_axi.axi_adapter
     s_axi_aruser              => "0",
     s_axi_arvalid             => i_worker_aximm_c_to_w.arvalid,
     s_axi_arready             => o_worker_aximm_w_to_c.arready,
-    unsigned(s_axi_rid)       => o_worker_aximm_w_to_c.rid,
+    s_axi_rid                 => temp_s_axi_rid,
     s_axi_rdata               => o_worker_aximm_w_to_c.rdata,
     s_axi_rresp               => o_worker_aximm_w_to_c.rresp,
     s_axi_rlast               => o_worker_aximm_w_to_c.rlast,
-    s_axi_ruser               => open,
+    s_axi_ruser               => nc_s_axi_ruser,
     s_axi_rvalid              => o_worker_aximm_w_to_c.rvalid,
     s_axi_rready              => i_worker_aximm_c_to_w.rready,
-    unsigned(m_axi_awid)      => ctrl_aximm_c_to_w.awid,
-    unsigned(m_axi_awaddr)    => ctrl_aximm_c_to_w.awaddr,
-    unsigned(m_axi_awlen)     => ctrl_aximm_c_to_w.awlen,
-    unsigned(m_axi_awsize)    => ctrl_aximm_c_to_w.awsize,
+    m_axi_awid                => temp_m_axi_awid,
+    m_axi_awaddr              => temp_m_axi_awaddr,
+    m_axi_awlen               => temp_m_axi_awlen,
+    m_axi_awsize              => temp_m_axi_awsize,
     m_axi_awburst             => ctrl_aximm_c_to_w.awburst,
     m_axi_awlock              => ctrl_aximm_c_to_w.awlock,
     m_axi_awcache             => ctrl_aximm_c_to_w.awcache,
     m_axi_awprot              => ctrl_aximm_c_to_w.awprot,
     m_axi_awqos               => ctrl_aximm_c_to_w.awqos,
-    m_axi_awregion            => open,
-    m_axi_awuser              => open,
+    m_axi_awregion            => nc_m_axi_awregion,
+    m_axi_awuser              => nc_m_axi_awuser,
     m_axi_awvalid             => ctrl_aximm_c_to_w.awvalid,
     m_axi_awready             => ctrl_aximm_w_to_c.awready,
     m_axi_wdata               => ctrl_aximm_c_to_w.wdata,
     m_axi_wstrb               => ctrl_aximm_c_to_w.wstrb,
     m_axi_wlast               => ctrl_aximm_c_to_w.wlast,
-    m_axi_wuser               => open,
+    m_axi_wuser               => nc_m_axi_wuser,
     m_axi_wvalid              => ctrl_aximm_c_to_w.wvalid,
     m_axi_wready              => ctrl_aximm_w_to_c.wready,
     m_axi_bid                 => ctrl_aximm_w_to_c.bid,
@@ -151,16 +181,16 @@ width_adapter_inst : entity verilog_axi.axi_adapter
     m_axi_bvalid              => ctrl_aximm_w_to_c.bvalid,
     m_axi_bready              => ctrl_aximm_c_to_w.bready,
     m_axi_arid                => ctrl_aximm_c_to_w.arid,
-    unsigned(m_axi_araddr)    => ctrl_aximm_c_to_w.araddr,
-    unsigned(m_axi_arlen)     => ctrl_aximm_c_to_w.arlen,
-    unsigned(m_axi_arsize)    => ctrl_aximm_c_to_w.arsize,
+    m_axi_araddr              => temp_m_axi_araddr,
+    m_axi_arlen               => temp_m_axi_arlen,
+    m_axi_arsize              => temp_m_axi_arsize,
     m_axi_arburst             => ctrl_aximm_c_to_w.arburst,
     m_axi_arlock              => ctrl_aximm_c_to_w.arlock,
     m_axi_arcache             => ctrl_aximm_c_to_w.arcache,
     m_axi_arprot              => ctrl_aximm_c_to_w.arprot,
     m_axi_arqos               => ctrl_aximm_c_to_w.arqos,
-    m_axi_arregion            => open,
-    m_axi_aruser              => open,
+    m_axi_arregion            => nc_m_axi_arregion,
+    m_axi_aruser              => nc_m_axi_aruser,
     m_axi_arvalid             => ctrl_aximm_c_to_w.arvalid,
     m_axi_arready             => ctrl_aximm_w_to_c.arready,
     m_axi_rid                 => std_logic_vector(ctrl_aximm_w_to_c.rid),

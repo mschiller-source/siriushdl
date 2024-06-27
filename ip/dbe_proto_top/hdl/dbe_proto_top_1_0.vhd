@@ -46,7 +46,8 @@ entity dbe_proto_top_1_0 is
       g_fft_size                    : integer := 8192;
       g_input_samples_wide          : integer := 40;
       g_sample_width                : integer := 12;
-      g_output_samples_wide         : integer := 16
+      g_output_samples_wide         : integer := 16;
+      g_ddr_address_width           : integer := 33
 
   );
   port(
@@ -78,10 +79,29 @@ entity dbe_proto_top_1_0 is
       i_aximm_reset                 : in    std_logic; -- positive asserted reset!
       i_aximm_c_to_w                : in    t_axi_mm_lite32_c_to_w; -- addresses are assumed to be decoded already, ie only the least significant bits will be used.
       o_aximm_w_to_c                : out   t_axi_mm_lite32_w_to_c;
-    
+          -- Host access port over AXIMM full to ARM processor (on aximml clock!)
+      i_aximmf_c_to_w               : in  t_axi_mm_full_c_to_w(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
+      o_aximmf_w_to_c               : out t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
 
-      i_dsp_clk                     : in std_logic -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
+      i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
       --i_dsp_reset                   : in std_logic
+
+
+
+
+      -- Controller Ports (to/from downstream Workers)
+      i_ddra_clock                  : in  std_logic;
+      --DDR Memery Controller ports
+      o_ddra_c_to_w                 : out  t_axi_mm_full_c_to_w(awaddr(g_ddr_address_width-1 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(g_ddr_address_width-1 downto 0), arid(3 downto 0));
+      i_ddra_w_to_c                 : in t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
+      
+      -- Controller Ports (to/from downstream Workers)
+      i_ddrb_clock                  : in  std_logic;
+      --DDR Memery Controller ports
+      o_ddrb_c_to_w                 : out  t_axi_mm_full_c_to_w(awaddr(g_ddr_address_width-1 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(g_ddr_address_width-1 downto 0), arid(3 downto 0));
+      i_ddrb_w_to_c                 : in t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0))
+
+
 
   );
 end entity dbe_proto_top_1_0;
@@ -93,7 +113,10 @@ constant c_jesd_out_dlen                : integer := g_output_samples_wide*(2*g_
 constant c_jesd_out_tstrb_len           : integer := integer(ceil(real(c_jesd_out_dlen)/8.0));
 signal jesd_axis                        : t_array_axi_s_c_to_w(c_jesd_count-1 downto 0)(tdata((c_jesd_out_dlen)-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal jesd_axis_tready                 : t_array_axi_s_w_to_c(c_jesd_count-1 downto 0);
-
+signal jesd_axis_to_fft                 : t_array_axi_s_c_to_w(c_jesd_count-1 downto 0)(tdata((c_jesd_out_dlen)-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal jesd_axis_to_fft_tready          : t_array_axi_s_w_to_c(c_jesd_count-1 downto 0);
+signal jesd_axis_to_dc                  : t_array_axi_s_c_to_w(c_jesd_count-1 downto 0)(tdata((c_jesd_out_dlen)-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal jesd_axis_to_dc_tready           : t_array_axi_s_w_to_c(c_jesd_count-1 downto 0);
 
 constant c_fftout_sample_width          : integer := 18;
 constant c_fftout_data_width            : integer := c_fftout_sample_width*2*g_output_samples_wide;
@@ -115,8 +138,13 @@ signal nci_processor_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_l
 signal fpga_ver_aximm_c_to_w            : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal fpga_ver_aximm_w_to_c            : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 
+signal datacollector_aximm_c_to_w       : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal datacollector_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
+
 constant c_nci_accum_width              : integer := 52;
 signal speca_out                        : t_axi_s_c_to_w(tdata(31 downto 0),tstrb(3 downto 0),tkeep(3 downto 0),tid(0 downto 0),tuser(c_fftout_tuser_width-1 downto 0),tdest(0 downto 0)); -- @suppress "signal speca_out is never read"
+
+signal dsp_reset                        : std_logic;
 
 begin
 assert c_jesd_count=1 report "Only 2 JESD channels are supported in this version of dbe_proto_top!" severity failure;
@@ -156,10 +184,51 @@ dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
     i_aximm_c_to_w            => dbe_input_processor_aximm_c_to_w,
     o_aximm_w_to_c            => dbe_input_processor_aximm_w_to_c,
     i_dsp_clk                 => i_dsp_clk,
-    --i_dsp_reset               => i_dsp_reset,
+    o_dsp_reset               => dsp_reset,
     o_dsp_axis                => jesd_axis,
     i_dsp_axis_tready         => jesd_axis_tready
   );
+jesd_broacast_gen : for idx in 0 to (c_jesd_count-1) generate
+  jesd_axi_broadcast_inst : entity siriushdl.axis_broadcast_1_0
+    generic map(
+      g_num_ctrl_ports          => 2
+    )
+    port map(
+      i_clk                     => i_dsp_clk,
+      i_reset                   => dsp_reset,
+      i_worker_axis_c_to_w      => jesd_axis(idx),
+      o_worker_axis_w_to_c      => jesd_axis_tready(idx),
+      o_ctrl_axis_c_to_w(0)     => jesd_axis_to_fft(idx),
+      o_ctrl_axis_c_to_w(1)     => jesd_axis_to_dc(idx),
+      i_ctrl_axis_w_to_c(0)     => jesd_axis_to_fft_tready(idx),
+      i_ctrl_axis_w_to_c(1)     => jesd_axis_to_dc_tready(idx)
+    );
+end generate jesd_broacast_gen;
+
+dc_inst : entity siriushdl.aximm_datacollector_ddr_1_0
+  generic map(
+    g_iq_split_buffsize        => 1024,
+    g_iq_split_max_packet_size => 8192,
+    g_ddr_address_width        => g_ddr_address_width
+  )
+  port map(
+    i_dsp_clk                  => i_dsp_clk,
+    i_inputmessage_axis        => jesd_axis_to_dc(0),
+    o_inputmessage_axis_tready => jesd_axis_to_dc_tready(0),
+    i_aximml_clk               => i_aximm_clk,
+    i_aximml_reset             => i_aximm_reset,
+    i_aximml_c_to_w            => datacollector_aximm_c_to_w,
+    o_aximml_w_to_c            => datacollector_aximm_w_to_c,
+    i_aximmf_c_to_w            => i_aximmf_c_to_w,
+    o_aximmf_w_to_c            => o_aximmf_w_to_c,
+    i_ddra_clock               => i_ddra_clock,
+    o_ddra_c_to_w              => o_ddra_c_to_w,
+    i_ddra_w_to_c              => i_ddra_w_to_c,
+    i_ddrb_clock               => i_ddrb_clock,
+    o_ddrb_c_to_w              => o_ddrb_c_to_w,
+    i_ddrb_w_to_c              => i_ddrb_w_to_c
+  );
+
 
 fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
   generic map(
@@ -196,8 +265,8 @@ fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
     o_aximm_w_to_c            => fft_processor_aximm_w_to_c,
     i_in_clk                  => i_dsp_clk,
     --i_in_reset                => i_dsp_reset,
-    i_fft_axis_in             => jesd_axis(0),
-    o_fft_axis_in             => jesd_axis_tready(0),
+    i_fft_axis_in             => jesd_axis_to_fft(0),
+    o_fft_axis_in             => jesd_axis_to_fft_tready(0),
     i_out_clk                 => i_dsp_clk,
     --i_out_reset               => i_dsp_reset,
     o_fft_axis_out            => fft_out_axis,
@@ -352,7 +421,27 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     fpga_ver_rvalid_i                       => fpga_ver_aximm_w_to_c.rvalid,
     fpga_ver_rready_o                       => fpga_ver_aximm_c_to_w.rready,
     fpga_ver_rdata_i                        => fpga_ver_aximm_w_to_c.rdata,
-    fpga_ver_rresp_i                        => fpga_ver_aximm_w_to_c.rresp
+    fpga_ver_rresp_i                        => fpga_ver_aximm_w_to_c.rresp,
+
+    datacollector_awvalid_o                 => datacollector_aximm_c_to_w.awvalid,
+    datacollector_awready_i                 => datacollector_aximm_w_to_c.awready,
+    unsigned(datacollector_awaddr_o)        => datacollector_aximm_c_to_w.awaddr(6 downto 2),
+    datacollector_awprot_o                  => datacollector_aximm_c_to_w.awprot,
+    datacollector_wvalid_o                  => datacollector_aximm_c_to_w.wvalid,
+    datacollector_wready_i                  => datacollector_aximm_w_to_c.wready,
+    datacollector_wdata_o                   => datacollector_aximm_c_to_w.wdata,
+    datacollector_wstrb_o                   => datacollector_aximm_c_to_w.wstrb,
+    datacollector_bvalid_i                  => datacollector_aximm_w_to_c.bvalid,
+    datacollector_bready_o                  => datacollector_aximm_c_to_w.bready,
+    datacollector_bresp_i                   => datacollector_aximm_w_to_c.bresp,
+    datacollector_arvalid_o                 => datacollector_aximm_c_to_w.arvalid,
+    datacollector_arready_i                 => datacollector_aximm_w_to_c.arready,
+    unsigned(datacollector_araddr_o)        => datacollector_aximm_c_to_w.araddr(6 downto 2),
+    datacollector_arprot_o                  => datacollector_aximm_c_to_w.arprot,
+    datacollector_rvalid_i                  => datacollector_aximm_w_to_c.rvalid,
+    datacollector_rready_o                  => datacollector_aximm_c_to_w.rready,
+    datacollector_rdata_i                   => datacollector_aximm_w_to_c.rdata,
+    datacollector_rresp_i                   => datacollector_aximm_w_to_c.rresp
 
   );
 

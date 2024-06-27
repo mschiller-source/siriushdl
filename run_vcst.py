@@ -150,6 +150,20 @@ shdl.add_source_files("./ip/jesd_ti_jmode30/testbench/*.vhd",allow_empty=True);
 # this has a cocotb testbench, but we add that manually from the sirirpus python script
 sp.tb_jesd_ti_jmode30_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
+# The datacollector block uses several Verilog files from external libraries we need to place them into libraries
+verilog_axi = vu.add_library("verilog_axi")
+verilog_axi.add_source_files(join(script_dir,"external_ip/verilog-axi/rtl/*.v"))
+wb2axip = vu.add_library("wb2axip")
+wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/*.v"))
+# Finally we can add the VHDL wrappers for those
+shdl.add_source_files("./ip/aximm_adapter/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/aximm_cc/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/aximm_cross_bar/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/axis_to_aximm/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/aximm_datacollector_ddr/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/aximm_datacollector_ddr/testbench/*.vhd",allow_empty=True);
+sp.tb_aximm_datacollector_ddr_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
+
 # Compile Casper Libs
 lib_xpm = vu.add_library("xpm")
 lib_xpm.add_source_files(join(script_dir, "external_ip/casper_dspdevel/xilinx/xpm_vhdl/src/xpm/xpm_VCOMP.vhd"))

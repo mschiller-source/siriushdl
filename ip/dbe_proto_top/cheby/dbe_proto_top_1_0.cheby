@@ -20,3 +20,7 @@ memory-map:
       name: fpga_ver
       description: FPGA Version Register
       filename: ../../aximm_fpga_version/cheby/aximm_fpga_version_1_0.cheby   
+  - submap:
+      name: datacollector
+      description: Dual DDR Datacollector
+      filename: ../../aximm_datacollector_ddr/cheby/aximm_datacollector_ddr_1_0.cheby   

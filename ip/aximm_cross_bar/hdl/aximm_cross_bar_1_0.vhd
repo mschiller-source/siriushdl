@@ -98,11 +98,11 @@ architecture aximm_cross_bar_1_0_arch of aximm_cross_bar_1_0 is
 
   type t_array_aximm_w_to_c_xbar is array (natural range <>) of t_aximm_w_to_c_xbar;
 
-  signal upstream_controller_c_to_w : t_array_aximm_c_to_w_xbar;
-  signal upstream_controller_w_to_c : t_array_aximm_w_to_c_xbar;
+  signal upstream_controller_c_to_w : t_array_aximm_c_to_w_xbar(g_upstream_controllers-1 downto 0);
+  signal upstream_controller_w_to_c : t_array_aximm_w_to_c_xbar(g_upstream_controllers-1 downto 0);
 
-  signal downstream_worker_c_to_w   : t_array_aximm_c_to_w_xbar;
-  signal downstream_worker_w_to_c   : t_array_aximm_w_to_c_xbar;
+  signal downstream_worker_c_to_w   : t_array_aximm_c_to_w_xbar(g_downstream_workers-1 downto 0);
+  signal downstream_worker_w_to_c   : t_array_aximm_w_to_c_xbar(g_downstream_workers-1 downto 0);
   signal areset_xb_n                : std_logic;
 
   -- I usually don't capitalize signal names, but this will make the wrapped port names match exactly.
@@ -254,10 +254,10 @@ begin
     S_AXI_ARPROT((idx*c_axi_prot_width)+c_axi_prot_width-1 downto (idx*c_axi_prot_width))       <= upstream_controller_c_to_w(idx).arprot;  
     upstream_controller_w_to_c(idx).rvalid                                                      <= S_AXI_RVALID(idx);
     S_AXI_RREADY(idx)                                                                           <= upstream_controller_c_to_w(idx).rready;
-    upstream_controller_w_to_c(idx).rid                                                         <= unsigned(S_AXI_RID(((idx*g_axi_id_width)+g_axi_id_width-1 downto (idx*g_axi_id_width))));
-    upstream_controller_w_to_c(idx).rresp                                                       <= S_AXI_RRESP(((idx*c_axi_rresp_width)+c_axi_rresp_width-1 downto (idx*c_axi_rresp_width)));
+    upstream_controller_w_to_c(idx).rid                                                         <= unsigned(S_AXI_RID((idx*g_axi_id_width)+g_axi_id_width-1 downto (idx*g_axi_id_width)));
+    upstream_controller_w_to_c(idx).rresp                                                       <= S_AXI_RRESP((idx*c_axi_rresp_width)+c_axi_rresp_width-1 downto (idx*c_axi_rresp_width));
     upstream_controller_w_to_c(idx).rlast                                                       <= S_AXI_RLAST(idx);  
-    upstream_controller_w_to_c(idx).rdata                                                       <= S_AXI_RDATA(((idx*g_axi_data_width)+g_axi_data_width-1 downto (idx*g_axi_data_width)));  
+    upstream_controller_w_to_c(idx).rdata                                                       <= S_AXI_RDATA((idx*g_axi_data_width)+g_axi_data_width-1 downto (idx*g_axi_data_width));  
 
   end generate upstream_parse_gen;
 
@@ -326,7 +326,7 @@ begin
     downstream_worker_c_to_w(idx).rready                                                        <= M_AXI_RREADY(idx);
     M_AXI_RID((idx*g_axi_id_width)+g_axi_id_width-1 downto (idx*g_axi_id_width))                <= std_logic_vector(downstream_worker_w_to_c(idx).rid);
     M_AXI_RDATA((idx*g_axi_data_width)+g_axi_data_width-1 downto (idx*g_axi_data_width))        <= downstream_worker_w_to_c(idx).rdata;
-    M_AXI_RRESP(((idx*c_axi_rresp_width)+c_axi_rresp_width-1 downto (idx*c_axi_rresp_width)))   <= downstream_worker_w_to_c(idx).rresp;
+    M_AXI_RRESP((idx*c_axi_rresp_width)+c_axi_rresp_width-1 downto (idx*c_axi_rresp_width))     <= downstream_worker_w_to_c(idx).rresp;
     M_AXI_RLAST(idx)                                                                            <= downstream_worker_w_to_c(idx).rlast;
 
   end generate downstream_parse_gen;

@@ -24,7 +24,8 @@ library wb2axip;
 
 entity axis_to_aximm_1_0 is
   generic(
-    g_axi_addr_width        : integer := 32;
+    g_axi_addr_width        : integer := 64;
+    g_ddr_addr_width        : integer := 33;
     g_axi_id_width          : integer := 8;
     g_axi_id                : std_logic_vector := x"00";
     g_max_write_bytes_log2  : integer := 33
@@ -55,12 +56,17 @@ entity axis_to_aximm_1_0 is
 end entity axis_to_aximm_1_0;
 
 architecture axis_to_aximm_1_0_arch of axis_to_aximm_1_0 is
-signal areset_n : std_logic;
-constant c_data_width   : integer := i_axis_c_to_w.tdata'length;
-constant c_strb_length  : integer := integer(ceil(real(c_data_width)/8.0));
-signal temp_axim_c_to_w : t_axi_mm_full_c_to_w(awaddr(g_axi_addr_width-1 downto 0),awid(g_axi_id_width-1 downto 0),wdata(c_data_width-1 downto 0),wstrb(c_strb_length-1 downto 0),araddr(g_axi_addr_width-1 downto 0),arid(g_axi_id_width-1 downto 0));
-signal axil_c_to_w      : t_axi_mm_lite32_c_to_w;
-signal axil_w_to_c      : t_axi_mm_lite32_w_to_c;
+signal areset_n             : std_logic;
+constant c_data_width       : integer := i_axis_c_to_w.tdata'length;
+constant c_strb_length      : integer := integer(ceil(real(c_data_width)/8.0));
+signal temp_axim_c_to_w     : t_axi_mm_full_c_to_w(awaddr(g_axi_addr_width-1 downto 0),awid(g_axi_id_width-1 downto 0),wdata(c_data_width-1 downto 0),wstrb(c_strb_length-1 downto 0),araddr(g_axi_addr_width-1 downto 0),arid(g_axi_id_width-1 downto 0));
+signal axil_c_to_w          : t_axi_mm_lite32_c_to_w;
+signal axil_w_to_c          : t_axi_mm_lite32_w_to_c;
+signal temp_m_axi_awid      : std_logic_vector(g_axi_id_width-1 downto 0);
+signal temp_m_axi_awaddr    : std_logic_vector(g_axi_addr_width-1 downto 0) := (others => '0');
+signal temp_m_axi_awlen     : std_logic_vector(7 downto 0);
+signal temp_m_axi_awsize    : std_logic_vector(2 downto 0);
+signal nc_m_axi_wuser       : std_logic_vector(i_axis_c_to_w.tuser'length-1 downto 0);
 begin
 
 rst_gen_proc : process(i_axi_clk)
@@ -89,10 +95,14 @@ axil_cc : entity siriushdl.axilmm_cc_1_0
     i_ctrl_aximm_w_to_c   => axil_w_to_c
   );
 
+temp_axim_c_to_w.awid     <= unsigned(temp_m_axi_awid);
+temp_axim_c_to_w.awaddr   <= unsigned(temp_m_axi_awaddr);
+temp_axim_c_to_w.awlen    <= unsigned(temp_m_axi_awlen);
+temp_axim_c_to_w.awsize   <= unsigned(temp_m_axi_awsize);
 
 axis2mm_inst : entity wb2axip.axis2mm
   generic map(
-    C_AXI_ADDR_WIDTH                => g_axi_addr_width,
+    C_AXI_ADDR_WIDTH                => g_ddr_addr_width,
     C_AXI_DATA_WIDTH                => c_data_width,
     C_AXI_ID_WIDTH                  => g_axi_id_width,
     C_AXIS_TUSER_WIDTH              => i_axis_c_to_w.tuser'length,
@@ -137,10 +147,10 @@ axis2mm_inst : entity wb2axip.axis2mm
     S_AXIL_RRESP                    => axil_w_to_c.rresp,
     M_AXI_AWVALID                   => temp_axim_c_to_w.awvalid,
     M_AXI_AWREADY                   => i_aximm_w_to_c.awready,
-    unsigned(M_AXI_AWID)            => temp_axim_c_to_w.awid,
-    unsigned(M_AXI_AWADDR)          => temp_axim_c_to_w.awaddr,
-    unsigned(M_AXI_AWLEN)           => temp_axim_c_to_w.awlen,
-    unsigned(M_AXI_AWSIZE)          => temp_axim_c_to_w.awsize,
+    M_AXI_AWID                      => temp_m_axi_awid,
+    M_AXI_AWADDR                    => temp_m_axi_awaddr(g_ddr_addr_width-1 downto 0),
+    M_AXI_AWLEN                     => temp_m_axi_awlen,
+    M_AXI_AWSIZE                    => temp_m_axi_awsize,
     M_AXI_AWBURST                   => temp_axim_c_to_w.awburst,
     M_AXI_AWLOCK                    => temp_axim_c_to_w.awlock,
     M_AXI_AWCACHE                   => temp_axim_c_to_w.awcache,
@@ -151,7 +161,7 @@ axis2mm_inst : entity wb2axip.axis2mm
     M_AXI_WDATA                     => temp_axim_c_to_w.wdata,
     M_AXI_WSTRB                     => temp_axim_c_to_w.wstrb,
     M_AXI_WLAST                     => temp_axim_c_to_w.wlast,
-    M_AXI_WUSER                     => open,
+    M_AXI_WUSER                     => nc_m_axi_wuser,
     M_AXI_BVALID                    => i_aximm_w_to_c.bvalid,
     M_AXI_BREADY                    => temp_axim_c_to_w.bready,
     M_AXI_BID                       => i_aximm_w_to_c.bid,

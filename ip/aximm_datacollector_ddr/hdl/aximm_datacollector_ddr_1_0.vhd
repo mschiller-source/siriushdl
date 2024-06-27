@@ -120,15 +120,18 @@ signal dc64w_axi_busI_w_to_c            : t_axi_mm_full_w_to_c(bid(3 downto 0), 
 signal dc64w_axi_busQ_c_to_w            : t_axi_mm_full_c_to_w(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
 signal dc64w_axi_busQ_w_to_c            : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
 
-constant c_sample_size                  : integer := 12;
-constant c_samples_wide                 : integer := 16;
-constant c_jesd_out_dlen                : integer := c_sample_size*c_samples_wide;
+
+constant c_jesd_out_dlen                : integer := 512;
 constant c_jesd_out_tstrb_len           : integer := integer(ceil(real(c_jesd_out_dlen)/8.0));
 signal ddrI_message                     : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal ddrQ_message                     : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal ddrI_message_tready              : t_axi_s_w_to_c;
 signal ddrQ_message_tready              : t_axi_s_w_to_c;
 constant c_pipereset_delay              : integer_array(15 downto 0) := (others => 2);
+
+signal host_xbar_in_c_to_w              : t_array_axi_mm_full_c_to_w(0 downto 0)(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
+signal host_xbar_in_w_to_c              : t_array_axi_mm_full_w_to_c(0 downto 0)(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
+
 begin
 
 aximm_reset_inst : entity siriushdl.aximm_reset_1_0
@@ -280,28 +283,28 @@ ddrb_error_cc_gen : for idx in 0 to error_ddrb_clock'length-1 generate
       o_output_pulse_clkB    => error_axil(idx+error_dsp_clk'length+error_ddrb_clock'length)
     );
 end generate ddrb_error_cc_gen;
-
+host_xbar_in_c_to_w(0) <= i_aximmf_c_to_w;
+o_aximmf_w_to_c        <= host_xbar_in_w_to_c(0);
 axi_host_xbar : entity siriushdl.aximm_cross_bar_1_0
   generic map(
     g_upstream_controllers             => 1,
     g_upstream_controller_ports_to_use => (0=>0),
     g_downstream_workers               => 2,
-    g_downstream_worker_ports_to_use   => (0,0),
+    g_downstream_worker_ports_to_use   => (0=>0,1=>0),
     g_axi_addr_width                   => i_aximmf_c_to_w.araddr'length,
     g_axi_data_width                   => i_aximmf_c_to_w.wdata'length,
     g_axi_id_width                     => i_aximmf_c_to_w.awid'length,
     g_linger_cycles                    => 16,
     g_max_burst_log2                   => 3,
     g_worker_address                   => (0=> x"00000000",1=>x"01000000"), -- map 24-bit address to each downstream port, use the top 8-bits as chipselect,  currently only using 2 / 256 chipselects
-    g_worker_mask                      => (0=> x"FF000000",1=>x"FF000000"),
-    g_worker_clk_is_async              => "0",
-    g_controller_clk_is_async          => "0"
+    g_worker_mask                      => (0=> x"FF000000",1=>x"FF000000"),    g_worker_clk_is_async              => "0",
+    g_controller_clk_is_async          => "00"
   )
   port map(
     i_worker_clk(0)                   => i_aximml_clk,
     i_worker_reset(0)                 => axi_host_reset,
-    i_aximm_c_to_w(0)                 => i_aximmf_c_to_w,
-    o_aximm_w_to_c(0)                 => o_aximmf_w_to_c,
+    i_aximm_c_to_w                    => host_xbar_in_c_to_w,
+    o_aximm_w_to_c                    => host_xbar_in_w_to_c,
     i_axixb_clk                       => i_aximml_clk,
     i_axixb_reset                     => axi_host_reset,
     i_controller_clk(0)               => i_aximml_clk,
@@ -453,6 +456,7 @@ IQ_Split_inst : entity siriushdl.dbe_iq_split_1_0
 I_axis_to_aximm : entity siriushdl.axis_to_aximm_1_0
   generic map(
     g_axi_addr_width                => 64,
+    g_ddr_addr_width                => g_ddr_address_width,
     g_axi_id_width                  => 4,
     g_axi_id                        => "0000",
     g_max_write_bytes_log2          => 33
@@ -474,6 +478,7 @@ I_axis_to_aximm : entity siriushdl.axis_to_aximm_1_0
 Q_axis_to_aximm : entity siriushdl.axis_to_aximm_1_0
   generic map(
     g_axi_addr_width                => 64,
+    g_ddr_addr_width                => g_ddr_address_width,
     g_axi_id_width                  => 4,
     g_axi_id                        => "0000",
     g_max_write_bytes_log2          => 33
@@ -534,8 +539,6 @@ ddrQ_xbar_inst : entity siriushdl.aximm_cross_bar_1_0
     g_axi_addr_width                    => 64,
     g_axi_data_width                    => 512,
     g_axi_id_width                      => 4,
-    g_linger_cycles                     => 8,
-    g_max_burst_log2                    => 3,
     g_worker_address                    => (0=> x"0000000000000000"),
     g_worker_mask                       => (0=> x"FFFFFFFE00000000"),
     g_worker_clk_is_async               => "01",

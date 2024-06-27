@@ -14,6 +14,7 @@ from decimal import Decimal
 from dataclasses import dataclass
 import sys
 import copy
+import struct
 
 class dc_params:
     num_data_samples_to_generate: int
@@ -119,13 +120,24 @@ async def test_axif_interface(dut,axil_master,axif_master,ram_to_test:int,testby
 
     # Reserve 1 32-bit word for the bank number (as a UINT32)
     testbytes = testbytes - 4
-
-
-    bytes_to_write = 
-    ddr_address = 0
-
-
+    ints_to_write = range(testbytes)
+    ints_to_write = [i%256 for i in ints_to_write]
+    cntbytes_to_write = struct.pack('<h',ints_to_write)
     
+    for curbank in range(512):
+        dut._log.info(f"Writeing Bank {curbank}/512 of axi memory")
+        bytes_to_write = curbank.to_bytes(4,'little') + cntbytes_to_write
+        # always start writes from the base address from the bank.
+        ddr_address = curbank*(2**24)
+        await write_axif_bank(dut,axil_master,axif_master,ddr_address, bytes_to_write, ram_to_test)
+    
+    # once all the writes are complete... Read back the bank data but do it in reverse order
+    for curbank in range(511,-1,-1):
+        dut._log.info(f"Reading Bank {curbank}/512 of axi memory")
+        ddr_address = curbank*(2**24)
+        check_bytes = curbank.to_bytes(4,'little') + cntbytes_to_write
+        data_from_ram = read_axif_bank(dut,axil_master,axif_master,ddr_address, testbytes+4, ram_to_test)
+        assert check_bytes==data_from_ram,f"Ram Read did not match expected check bytes"
 
         
 @cocotb.coroutine
