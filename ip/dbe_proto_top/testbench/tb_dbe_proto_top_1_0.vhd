@@ -86,6 +86,19 @@ signal validated_pps            : std_logic_vector(c_input_processor_cnt-1 downt
 
 constant c_build_rom_filename   : string := tb_path(runner_cfg) & "../../aximm_fpga_version/testbench/dpram_init.txt";
 
+constant c_ddr_address_width    : integer := 33;
+
+signal aximmf_c_to_w            : t_axi_mm_full_c_to_w(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
+signal aximmf_w_to_c            : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0)); -- @suppress "signal aximmf_w_to_c is never read"
+signal ddra_clock               : std_logic;
+signal ddra_c_to_w              : t_axi_mm_full_c_to_w(awaddr(c_ddr_address_width-1 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(c_ddr_address_width-1 downto 0), arid(3 downto 0)); -- @suppress "signal ddra_c_to_w is never read"
+signal ddra_w_to_c              : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
+
+signal ddrb_clock               : std_logic;
+signal ddrb_c_to_w              : t_axi_mm_full_c_to_w(awaddr(c_ddr_address_width-1 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(c_ddr_address_width-1 downto 0), arid(3 downto 0)); -- @suppress "signal ddrb_c_to_w is never read"
+signal ddrb_w_to_c              : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
+
+
 begin
 
 words_expected_sig <= g_expected_output_data;
@@ -126,6 +139,29 @@ begin
     wait;
   end if;
 end process clkA_gen;
+
+ddrclkA_gen : process
+begin
+  ddra_clock <= '0';
+  wait for 1.5 nS;
+  ddra_clock <= '1';
+  wait for 1.5 nS;
+  if end_sim='1' then
+    wait;
+  end if;
+end process ddrclkA_gen;
+
+ddrclkB_gen : process
+begin
+  ddrb_clock <= '1';
+  wait for 1.5 nS;
+  ddrb_clock <= '0';
+  wait for 1.5 nS;
+  if end_sim='1' then
+    wait;
+  end if;
+end process ddrclkB_gen;
+
 
 pps_gen : process
 begin
@@ -168,6 +204,7 @@ end process pps_gen;
       bresp   => aximm_w_to_c.bresp);
 
 
+
 uut : entity work.dbe_proto_top_1_0
   generic map(
     g_build_year              => 2024,
@@ -188,7 +225,8 @@ uut : entity work.dbe_proto_top_1_0
     g_fft_size                => 8192,
     g_input_samples_wide      => c_input_samples_wide,
     g_sample_width            => c_sample_Width,
-    g_output_samples_wide     => c_output_samples_wide
+    g_output_samples_wide     => c_output_samples_wide,
+    g_ddr_address_width       => c_ddr_address_width
   )
   port map(
     i_pps_no_clock            => pps,
@@ -207,8 +245,33 @@ uut : entity work.dbe_proto_top_1_0
     i_aximm_reset             => aximm_reset,
     i_aximm_c_to_w            => aximm_c_to_w,
     o_aximm_w_to_c            => aximm_w_to_c,
-    i_dsp_clk                 => oclk
+    i_aximmf_c_to_w           => aximmf_c_to_w,
+    o_aximmf_w_to_c           => aximmf_w_to_c,
+    i_dsp_clk                 => oclk,
+    i_ddra_clock              => ddra_clock,
+    o_ddra_c_to_w             => ddra_c_to_w,
+    i_ddra_w_to_c             => ddra_w_to_c,
+    i_ddrb_clock              => ddrb_clock,
+    o_ddrb_c_to_w             => ddrb_c_to_w,
+    i_ddrb_w_to_c             => ddrb_w_to_c
   );
+-- Test bench doesn't implement The data collector yet, so just tie off the enables/ready signals, since the data collector isn't enabled this should be fine.
+aximmf_c_to_w.arvalid <= '0';
+aximmf_c_to_w.awvalid <= '0';
+aximmf_c_to_w.bready <= '0';
+aximmf_c_to_w.rready <= '0';
+aximmf_c_to_w.wvalid <= '0';
+ddra_w_to_c.arready <= '0';
+ddra_w_to_c.awready <= '0';
+ddra_w_to_c.bvalid  <= '0';
+ddra_w_to_c.rvalid  <= '0';
+ddra_w_to_c.wready  <= '0';
+ddrb_w_to_c.arready <= '0';
+ddrb_w_to_c.awready <= '0';
+ddrb_w_to_c.bvalid  <= '0';
+ddrb_w_to_c.rvalid  <= '0';
+ddrb_w_to_c.wready  <= '0';
+
 
 
 data_generator_gen : for idx in 0 to (c_jesd_input_mux_cnt*c_input_processor_cnt)-1 generate
