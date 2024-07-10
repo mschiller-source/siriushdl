@@ -107,8 +107,8 @@ signal lane_fifo_almost_empty     : std_logic_vector(g_lanes-1 downto 0);
 type t_jesd_lane_read_state  is (idle,wait_for_sysref,lanerun, jesd_lane_error);
 signal jesd_lane_read_state       : t_jesd_lane_read_state;
 signal lane_alignment_error       : std_logic;
-signal fifo_reset_xcvr_clk        : std_logic;
-signal jesd_enable_xcvr_clk       : std_logic;
+signal fifo_reset_i_clk        : std_logic;
+signal jesd_enable_i_clk       : std_logic;
 signal lane_fifo_rd_data_valid_d  : std_logic_vector(7 downto 0);
 signal jesd_reset                 : std_logic;
 signal reset_err_reset_phy        : std_logic;
@@ -123,7 +123,7 @@ o_frame_crc_error   <= frame_crc_error;
   begin
     if rising_edge(i_clk) then
       reset_err_reset_phy <= i_reset_err_reset_phy;
-      if i_reset='1' or jesd_enable_xcvr_clk/='1' then
+      if i_reset='1' or jesd_enable_i_clk/='1' then
         jesd_reset <= '1';
       else
         jesd_reset <= '0';
@@ -529,7 +529,7 @@ begin
           write_enable    := '1';
         end if;
       end if;
-      if fifo_reset_xcvr_clk='1' then
+      if fifo_reset_i_clk='1' then
         lane_fifo_wren    <= '0';
         write_enable      := '0';
       end if;
@@ -547,7 +547,7 @@ begin
     )
     port map(
       i_wrclk               => i_clk,
-      i_wrreset             => fifo_reset_xcvr_clk,
+      i_wrreset             => fifo_reset_i_clk,
       i_wr_data             => lane_fifo_data,
       i_wren                => lane_fifo_wren,
       o_full_wrclk          => open,
@@ -578,10 +578,10 @@ end generate sh_sync_gen;
       g_width   => 1
     ) 
     port map(
-      clk_i     => i_j204_rx_clk,
+      clk_i     => i_clk,
       rst_n_a_i => '1', -- don't reset these
       d_i(0)    => fifo_reset,
-      q_o(0)    => fifo_reset_xcvr_clk
+      q_o(0)    => fifo_reset_i_clk
     ) ;
 
   endable_double_regA : entity cern_general_cores.gc_sync_register
@@ -590,10 +590,10 @@ end generate sh_sync_gen;
       g_width   => 1
     ) 
     port map(
-      clk_i     => i_j204_rx_clk,
+      clk_i     => i_clk,
       rst_n_a_i => '1', -- don't reset these
       d_i(0)    => i_enable_jesd,
-      q_o(0)    => jesd_enable_xcvr_clk
+      q_o(0)    => jesd_enable_i_clk
     ) ;
 
 
