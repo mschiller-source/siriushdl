@@ -55,25 +55,25 @@ constant c_axistrb_width        : integer := integer(ceil(real(c_axidata_width)/
 signal temp_ctrl_aximm_c_to_w   : t_axi_mm_full_c_to_w(awaddr(c_axiaddr_width-1 downto 0),awid(c_axiid_width-1 downto 0),wdata(c_axidata_width-1 downto 0),wstrb(c_axistrb_width-1 downto 0),araddr(c_axiaddr_width-1 downto 0),arid(c_axiid_width-1 downto 0));
 signal temp_worker_aximm_w_to_c : t_axi_mm_full_w_to_c(bid(c_axiid_width-1 downto 0),rdata(c_axidata_width-1 downto 0),rid(c_axiid_width-1 downto 0));
 
-function f_opt_write_only(N : natural) return std_logic is
+function f_opt_write_only(N : natural) return integer is
 begin
   if N=1 then
-    return '1';
+    return 1;
   else
-    return '0';
+    return 0;
   end if;
 end function;
-function f_opt_read_only(N : natural) return std_logic is
+function f_opt_read_only(N : natural) return integer is
 begin
   if N=2 then
-    return '1';
+    return 1;
   else
-    return '0';
+    return 0;
   end if;
 end function;
 
-constant c_opt_write_only : std_logic := f_opt_write_only(g_ports_to_use);
-constant c_opt_read_only  : std_logic := f_opt_read_only(g_ports_to_use);
+constant c_opt_write_only : integer := f_opt_write_only(g_ports_to_use);
+constant c_opt_read_only  : integer := f_opt_read_only(g_ports_to_use);
 signal temp_s_axi_bid     : std_logic_vector(c_axiid_width-1 downto 0);
 signal temp_m_axi_awid    : std_logic_vector(c_axiid_width-1 downto 0);
 signal temp_s_axi_rid     : std_logic_vector(c_axiid_width-1 downto 0);
@@ -84,6 +84,98 @@ signal temp_m_axi_arid    : std_logic_vector(c_axiid_width-1 downto 0);
 signal temp_m_axi_araddr  : std_logic_vector(c_axiaddr_width-1 downto 0);
 signal temp_m_axi_arlen   : std_logic_vector(7 downto 0);
 signal temp_m_axi_arsize  : std_logic_vector(2 downto 0);
+
+component axixclk
+	generic(
+		C_S_AXI_ID_WIDTH   : integer;
+		C_S_AXI_DATA_WIDTH : integer;
+		C_S_AXI_ADDR_WIDTH : integer;
+		OPT_WRITE_ONLY     : integer;
+		OPT_READ_ONLY      : integer;
+		XCLOCK_FFS         : integer;
+		LGFIFO             : integer
+	);
+	port(
+		S_AXI_ACLK    : in  std_logic;
+		S_AXI_ARESETN : in  std_logic;
+		S_AXI_AWID    : in  std_logic_vector;
+		S_AXI_AWADDR  : in  std_logic_vector;
+		S_AXI_AWLEN   : in  std_logic_vector;
+		S_AXI_AWSIZE  : in  std_logic_vector;
+		S_AXI_AWBURST : in  std_logic_vector;
+		S_AXI_AWLOCK  : in  std_logic;
+		S_AXI_AWCACHE : in  std_logic_vector;
+		S_AXI_AWPROT  : in  std_logic_vector;
+		S_AXI_AWQOS   : in  std_logic_vector;
+		S_AXI_AWVALID : in  std_logic;
+		S_AXI_AWREADY : out std_logic;
+		S_AXI_WDATA   : in  std_logic_vector;
+		S_AXI_WSTRB   : in  std_logic_vector;
+		S_AXI_WLAST   : in  std_logic;
+		S_AXI_WVALID  : in  std_logic;
+		S_AXI_WREADY  : out std_logic;
+		S_AXI_BID     : out std_logic_vector;
+		S_AXI_BRESP   : out std_logic_vector;
+		S_AXI_BVALID  : out std_logic;
+		S_AXI_BREADY  : in  std_logic;
+		S_AXI_ARID    : in  std_logic_vector;
+		S_AXI_ARADDR  : in  std_logic_vector;
+		S_AXI_ARLEN   : in  std_logic_vector;
+		S_AXI_ARSIZE  : in  std_logic_vector;
+		S_AXI_ARBURST : in  std_logic_vector;
+		S_AXI_ARLOCK  : in  std_logic;
+		S_AXI_ARCACHE : in  std_logic_vector;
+		S_AXI_ARPROT  : in  std_logic_vector;
+		S_AXI_ARQOS   : in  std_logic_vector;
+		S_AXI_ARVALID : in  std_logic;
+		S_AXI_ARREADY : out std_logic;
+		S_AXI_RID     : out std_logic_vector;
+		S_AXI_RDATA   : out std_logic_vector;
+		S_AXI_RRESP   : out std_logic_vector;
+		S_AXI_RLAST   : out std_logic;
+		S_AXI_RVALID  : out std_logic;
+		S_AXI_RREADY  : in  std_logic;
+		M_AXI_ACLK    : in  std_logic;
+		M_AXI_ARESETN : out std_logic;
+		M_AXI_AWID    : out std_logic_vector;
+		M_AXI_AWADDR  : out std_logic_vector;
+		M_AXI_AWLEN   : out std_logic_vector;
+		M_AXI_AWSIZE  : out std_logic_vector;
+		M_AXI_AWBURST : out std_logic_vector;
+		M_AXI_AWLOCK  : out std_logic;
+		M_AXI_AWCACHE : out std_logic_vector;
+		M_AXI_AWPROT  : out std_logic_vector;
+		M_AXI_AWQOS   : out std_logic_vector;
+		M_AXI_AWVALID : out std_logic;
+		M_AXI_AWREADY : in  std_logic;
+		M_AXI_WDATA   : out std_logic_vector;
+		M_AXI_WSTRB   : out std_logic_vector;
+		M_AXI_WLAST   : out std_logic;
+		M_AXI_WVALID  : out std_logic;
+		M_AXI_WREADY  : in  std_logic;
+		M_AXI_BID     : in  std_logic_vector;
+		M_AXI_BRESP   : in  std_logic_vector;
+		M_AXI_BVALID  : in  std_logic;
+		M_AXI_BREADY  : out std_logic;
+		M_AXI_ARID    : out std_logic_vector;
+		M_AXI_ARADDR  : out std_logic_vector;
+		M_AXI_ARLEN   : out std_logic_vector;
+		M_AXI_ARSIZE  : out std_logic_vector;
+		M_AXI_ARBURST : out std_logic_vector;
+		M_AXI_ARLOCK  : out std_logic;
+		M_AXI_ARCACHE : out std_logic_vector;
+		M_AXI_ARPROT  : out std_logic_vector;
+		M_AXI_ARQOS   : out std_logic_vector;
+		M_AXI_ARVALID : out std_logic;
+		M_AXI_ARREADY : in  std_logic;
+		M_AXI_RID     : in  std_logic_vector;
+		M_AXI_RDATA   : in  std_logic_vector;
+		M_AXI_RRESP   : in  std_logic_vector;
+		M_AXI_RLAST   : in  std_logic;
+		M_AXI_RVALID  : in  std_logic;
+		M_AXI_RREADY  : out std_logic
+	);
+end component axixclk;
 
 begin
 
@@ -115,7 +207,8 @@ temp_ctrl_aximm_c_to_w.arid     <= unsigned(temp_m_axi_arid);
 temp_ctrl_aximm_c_to_w.araddr   <= unsigned(temp_m_axi_araddr);
 temp_ctrl_aximm_c_to_w.arlen    <= unsigned(temp_m_axi_arlen);
 temp_ctrl_aximm_c_to_w.arsize   <= unsigned(temp_m_axi_arsize);
-axixclk_inst : entity wb2axip.axixclk
+
+axixclk_inst : component axixclk
   generic map(
     C_S_AXI_ID_WIDTH          => c_axiid_width,
     C_S_AXI_DATA_WIDTH        => c_axidata_width,

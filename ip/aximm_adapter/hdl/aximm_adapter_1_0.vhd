@@ -72,6 +72,122 @@ signal nc_m_axi_awuser      : std_logic_vector(0 downto 0);
 signal nc_m_axi_wuser       : std_logic_vector(0 downto 0);
 signal nc_m_axi_arregion    : std_logic_vector(3 downto 0);
 signal nc_m_axi_aruser      : std_logic_vector(0 downto 0);
+
+component axi_adapter
+	generic(
+		ADDR_WIDTH           : integer;
+		S_DATA_WIDTH         : integer;
+		S_STRB_WIDTH         : integer;
+		M_DATA_WIDTH         : integer;
+		M_STRB_WIDTH         : integer;
+		ID_WIDTH             : integer;
+		AWUSER_ENABLE        : integer;
+		AWUSER_WIDTH         : integer;
+		WUSER_ENABLE         : integer;
+		WUSER_WIDTH          : integer;
+		BUSER_ENABLE         : integer;
+		BUSER_WIDTH          : integer;
+		ARUSER_ENABLE        : integer;
+		ARUSER_WIDTH         : integer;
+		RUSER_ENABLE         : integer;
+		RUSER_WIDTH          : integer;
+		CONVERT_BURST        : integer;
+		CONVERT_NARROW_BURST : integer;
+		FORWARD_ID           : integer
+	);
+	port(
+		clk            : in  std_logic;
+		rst            : in  std_logic;
+		s_axi_awid     : in  std_logic_vector;
+		s_axi_awaddr   : in  std_logic_vector;
+		s_axi_awlen    : in  std_logic_vector;
+		s_axi_awsize   : in  std_logic_vector;
+		s_axi_awburst  : in  std_logic_vector;
+		s_axi_awlock   : in  std_logic;
+		s_axi_awcache  : in  std_logic_vector;
+		s_axi_awprot   : in  std_logic_vector;
+		s_axi_awqos    : in  std_logic_vector;
+		s_axi_awregion : in  std_logic_vector;
+		s_axi_awuser   : in  std_logic_vector;
+		s_axi_awvalid  : in  std_logic;
+		s_axi_awready  : out std_logic;
+		s_axi_wdata    : in  std_logic_vector;
+		s_axi_wstrb    : in  std_logic_vector;
+		s_axi_wlast    : in  std_logic;
+		s_axi_wuser    : in  std_logic_vector;
+		s_axi_wvalid   : in  std_logic;
+		s_axi_wready   : out std_logic;
+		s_axi_bid      : out std_logic_vector;
+		s_axi_bresp    : out std_logic_vector;
+		s_axi_buser    : out std_logic_vector;
+		s_axi_bvalid   : out std_logic;
+		s_axi_bready   : in  std_logic;
+		s_axi_arid     : in  std_logic_vector;
+		s_axi_araddr   : in  std_logic_vector;
+		s_axi_arlen    : in  std_logic_vector;
+		s_axi_arsize   : in  std_logic_vector;
+		s_axi_arburst  : in  std_logic_vector;
+		s_axi_arlock   : in  std_logic;
+		s_axi_arcache  : in  std_logic_vector;
+		s_axi_arprot   : in  std_logic_vector;
+		s_axi_arqos    : in  std_logic_vector;
+		s_axi_arregion : in  std_logic_vector;
+		s_axi_aruser   : in  std_logic_vector;
+		s_axi_arvalid  : in  std_logic;
+		s_axi_arready  : out std_logic;
+		s_axi_rid      : out std_logic_vector;
+		s_axi_rdata    : out std_logic_vector;
+		s_axi_rresp    : out std_logic_vector;
+		s_axi_rlast    : out std_logic;
+		s_axi_ruser    : out std_logic_vector;
+		s_axi_rvalid   : out std_logic;
+		s_axi_rready   : in  std_logic;
+		m_axi_awid     : out std_logic_vector;
+		m_axi_awaddr   : out std_logic_vector;
+		m_axi_awlen    : out std_logic_vector;
+		m_axi_awsize   : out std_logic_vector;
+		m_axi_awburst  : out std_logic_vector;
+		m_axi_awlock   : out std_logic;
+		m_axi_awcache  : out std_logic_vector;
+		m_axi_awprot   : out std_logic_vector;
+		m_axi_awqos    : out std_logic_vector;
+		m_axi_awregion : out std_logic_vector;
+		m_axi_awuser   : out std_logic_vector;
+		m_axi_awvalid  : out std_logic;
+		m_axi_awready  : in  std_logic;
+		m_axi_wdata    : out std_logic_vector;
+		m_axi_wstrb    : out std_logic_vector;
+		m_axi_wlast    : out std_logic;
+		m_axi_wuser    : out std_logic_vector;
+		m_axi_wvalid   : out std_logic;
+		m_axi_wready   : in  std_logic;
+		m_axi_bid      : in  std_logic_vector;
+		m_axi_bresp    : in  std_logic_vector;
+		m_axi_buser    : in  std_logic_vector;
+		m_axi_bvalid   : in  std_logic;
+		m_axi_bready   : out std_logic;
+		m_axi_arid     : out std_logic_vector;
+		m_axi_araddr   : out std_logic_vector;
+		m_axi_arlen    : out std_logic_vector;
+		m_axi_arsize   : out std_logic_vector;
+		m_axi_arburst  : out std_logic_vector;
+		m_axi_arlock   : out std_logic;
+		m_axi_arcache  : out std_logic_vector;
+		m_axi_arprot   : out std_logic_vector;
+		m_axi_arqos    : out std_logic_vector;
+		m_axi_arregion : out std_logic_vector;
+		m_axi_aruser   : out std_logic_vector;
+		m_axi_arvalid  : out std_logic;
+		m_axi_arready  : in  std_logic;
+		m_axi_rid      : in  std_logic_vector;
+		m_axi_rdata    : in  std_logic_vector;
+		m_axi_rresp    : in  std_logic_vector;
+		m_axi_rlast    : in  std_logic;
+		m_axi_ruser    : in  std_logic_vector;
+		m_axi_rvalid   : in  std_logic;
+		m_axi_rready   : out std_logic
+	);
+end component axi_adapter;
 begin
 o_ctrl_aximm_c_to_w <= ctrl_aximm_c_to_w;
 ctrl_aximm_w_to_c   <= i_ctrl_aximm_w_to_c;
@@ -87,7 +203,7 @@ ctrl_aximm_c_to_w.araddr  <= unsigned(temp_m_axi_araddr);
 ctrl_aximm_c_to_w.arlen   <= unsigned(temp_m_axi_arlen);
 ctrl_aximm_c_to_w.arsize  <= unsigned(temp_m_axi_arsize);
 
-width_adapter_inst : entity verilog_axi.axi_adapter
+width_adapter_inst : component axi_adapter
   generic map(
     ADDR_WIDTH           => c_axiaddr_width,
     S_DATA_WIDTH         => c_data_width_in,
@@ -136,10 +252,10 @@ width_adapter_inst : entity verilog_axi.axi_adapter
     s_axi_buser               => nc_s_axi_buser,
     s_axi_bvalid              => o_worker_aximm_w_to_c.bvalid,
     s_axi_bready              => i_worker_aximm_c_to_w.bready,
-    s_axi_arid                => unsigned(i_worker_aximm_c_to_w.arid),
-    s_axi_araddr              => unsigned(i_worker_aximm_c_to_w.araddr),
-    s_axi_arlen               => unsigned(i_worker_aximm_c_to_w.arlen),
-    s_axi_arsize              => unsigned(i_worker_aximm_c_to_w.arsize),
+    s_axi_arid                => std_logic_vector(i_worker_aximm_c_to_w.arid),
+    s_axi_araddr              => std_logic_vector(i_worker_aximm_c_to_w.araddr),
+    s_axi_arlen               => std_logic_vector(i_worker_aximm_c_to_w.arlen),
+    s_axi_arsize              => std_logic_vector(i_worker_aximm_c_to_w.arsize),
     s_axi_arburst             => i_worker_aximm_c_to_w.arburst,
     s_axi_arlock              => i_worker_aximm_c_to_w.arlock,
     s_axi_arcache             => i_worker_aximm_c_to_w.arcache,
@@ -175,12 +291,12 @@ width_adapter_inst : entity verilog_axi.axi_adapter
     m_axi_wuser               => nc_m_axi_wuser,
     m_axi_wvalid              => ctrl_aximm_c_to_w.wvalid,
     m_axi_wready              => ctrl_aximm_w_to_c.wready,
-    m_axi_bid                 => ctrl_aximm_w_to_c.bid,
+    m_axi_bid                 => std_logic_vector(ctrl_aximm_w_to_c.bid),
     m_axi_bresp               => ctrl_aximm_w_to_c.bresp,
     m_axi_buser               => "0",
     m_axi_bvalid              => ctrl_aximm_w_to_c.bvalid,
     m_axi_bready              => ctrl_aximm_c_to_w.bready,
-    m_axi_arid                => ctrl_aximm_c_to_w.arid,
+    unsigned(m_axi_arid)      => ctrl_aximm_c_to_w.arid,
     m_axi_araddr              => temp_m_axi_araddr,
     m_axi_arlen               => temp_m_axi_arlen,
     m_axi_arsize              => temp_m_axi_arsize,

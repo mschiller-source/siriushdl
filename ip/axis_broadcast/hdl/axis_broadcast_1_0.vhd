@@ -67,13 +67,30 @@ signal M_AXIS_TVALID        : std_logic_Vector(g_num_ctrl_ports-1 downto 0);
 signal M_AXIS_TREADY        : std_logic_Vector(g_num_ctrl_ports-1 downto 0);
 signal M_AXIS_TDATA         : std_logic_vector((c_axis_width * g_num_ctrl_ports)-1 downto 0);
 
+component axisbroadcast
+	generic(
+		C_AXIS_DATA_WIDTH : integer;
+		NM                : integer;
+		LGFIFO            : integer
+	);
+	port(
+		S_AXI_ACLK    : in  std_logic;
+		S_AXI_ARESETN : in  std_logic;
+		S_AXIS_TVALID : in  std_logic;
+		S_AXIS_TREADY : out std_logic;
+		S_AXIS_TDATA  : in  std_logic_vector;
+		M_AXIS_TVALID : out std_logic_vector;
+		M_AXIS_TREADY : in  std_logic_vector;
+		M_AXIS_TDATA  : out std_logic_vector
+	);
+end component axisbroadcast;
 begin
 areset_n <= not i_reset;
 
 
 S_AXIS_TDATA <= i_worker_axis_c_to_w.tuser & i_worker_axis_c_to_w.tstrb & i_worker_axis_c_to_w.tstart & i_worker_axis_c_to_w.tlast & i_worker_axis_c_to_w.tkeep & i_worker_axis_c_to_w.tid & i_worker_axis_c_to_w.tdest & i_worker_axis_c_to_w.tdata;
 
-axi_broadcast_inst : entity wb2axip.axisbroadcast
+axi_broadcast_inst : component axisbroadcast
   generic map(
     C_AXIS_DATA_WIDTH => c_axis_width,
     NM                => g_num_ctrl_ports,

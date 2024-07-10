@@ -42,6 +42,7 @@ entity dbe_input_processor_1_0 is
   port(
       -- This block doesn't use the phy clock directly, but we do provide a phy reset signal output synced to the other
       i_phy_clk                     : in std_logic;
+      i_jesd_status                 : in std_logic_vector(31 downto 0);
       o_phy_reset                   : out std_logic;
 
       -- no defined clock
@@ -53,7 +54,7 @@ entity dbe_input_processor_1_0 is
       -- That should be possible if the JESD core is operating in the mode that has those the same frequency
 			
 
-      i_jesd_status                 : in std_logic_vector(31 downto 0);
+      
       o_jesd_reset                  : out std_logic;
       o_jesd_pllreset               : out std_logic;
 			i_j204c_rx_avst_data          : in  slv_array((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0)((g_input_samples_wide*g_sample_width)-1 downto 0);                     
@@ -120,7 +121,7 @@ signal reset_aximm_c_to_w           : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite3
 signal reset_aximm_w_to_c           : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 signal jesd_status_aximm            : std_logic_vector(31 downto 0);
 signal jesd_status_cc_ready         : std_logic;
-
+signal phy_reset                    : std_logic;
 begin
   assert (g_input_processor_cnt mod 2)=0 report "jesd inputs must be even!" severity failure;
   o_j204c_rx_avst_ready <= (others => '1'); -- no ready support!
@@ -251,8 +252,9 @@ reset_gen : entity siriushdl.aximm_reset_1_0
     o_reset(1)     => dsp_reset_p3,
     o_reset(2)     => o_jesd_pllreset,
     o_reset(3)     => o_jesd_reset,
-    o_reset(4)     => o_phy_reset
+    o_reset(4)     => phy_reset
   );
+o_phy_reset <= phy_reset;
 reg_reset_delay : process (i_dsp_clk)
 begin
   if rising_edge(i_dsp_clk) then
@@ -268,8 +270,8 @@ jesd_status_cc : entity work.cc_bus_ack_sync_1_0
     g_data_width              => i_jesd_status'length
   )
   port map(
-    i_clkA                    => i_j204_rx_clk,
-    i_reset_clkA              => j204_rx_rst,
+    i_clkA                    => i_phy_clk,
+    i_reset_clkA              => phy_reset,
     i_data_clkA               => std_logic_vector(i_jesd_status),
     i_data_valid_clkA         => jesd_status_cc_ready,
     o_data_ready_clkA         => jesd_status_cc_ready,

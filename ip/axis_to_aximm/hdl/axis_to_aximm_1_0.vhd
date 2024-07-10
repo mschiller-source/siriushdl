@@ -66,7 +66,76 @@ signal temp_m_axi_awid      : std_logic_vector(g_axi_id_width-1 downto 0);
 signal temp_m_axi_awaddr    : std_logic_vector(g_axi_addr_width-1 downto 0) := (others => '0');
 signal temp_m_axi_awlen     : std_logic_vector(7 downto 0);
 signal temp_m_axi_awsize    : std_logic_vector(2 downto 0);
-signal nc_m_axi_wuser       : std_logic_vector(i_axis_c_to_w.tuser'length-1 downto 0);
+signal nc_m_axi_wuser       : std_logic_vector(i_axis_c_to_w.tuser'length-1 downto 0); -- @suppress "signal nc_m_axi_wuser is never read"
+component axis2mm
+	generic(
+		C_AXI_ADDR_WIDTH      : integer;
+		C_AXI_DATA_WIDTH      : integer;
+		C_AXI_ID_WIDTH        : integer;
+		C_AXIS_TUSER_WIDTH    : integer;
+		OPT_AXIS_SKIDBUFFER   : integer;
+		OPT_AXIS_SKIDREGISTER : integer;
+		OPT_TLAST_SYNC        : integer;
+		OPT_TREADY_WHILE_IDLE : integer;
+		ABORT_KEY             : integer;
+		LGFIFO                : integer;
+		LGLEN                 : integer;
+		AXI_ID                : integer;
+		OPT_LOWPOWER          : integer;
+		OPT_CLKGATE           : integer;
+		OPT_ASYNCMEM          : integer
+	);
+	port(
+		S_AXI_ACLK     : in  std_logic;
+		S_AXI_ARESETN  : in  std_logic;
+		S_AXIS_TVALID  : in  std_logic;
+		S_AXIS_TREADY  : out std_logic;
+		S_AXIS_TDATA   : in  std_logic_vector;
+		S_AXIS_TLAST   : in  std_logic;
+		S_AXIS_TUSER   : in  std_logic_vector;
+		S_AXIL_AWVALID : in  std_logic;
+		S_AXIL_AWREADY : out std_logic;
+		S_AXIL_AWADDR  : in  std_logic_vector;
+		S_AXIL_AWPROT  : in  std_logic_vector;
+		S_AXIL_WVALID  : in  std_logic;
+		S_AXIL_WREADY  : out std_logic;
+		S_AXIL_WDATA   : in  std_logic_vector;
+		S_AXIL_WSTRB   : in  std_logic_vector;
+		S_AXIL_BVALID  : out std_logic;
+		S_AXIL_BREADY  : in  std_logic;
+		S_AXIL_BRESP   : out std_logic_vector;
+		S_AXIL_ARVALID : in  std_logic;
+		S_AXIL_ARREADY : out std_logic;
+		S_AXIL_ARADDR  : in  std_logic_vector;
+		S_AXIL_ARPROT  : in  std_logic_vector;
+		S_AXIL_RVALID  : out std_logic;
+		S_AXIL_RREADY  : in  std_logic;
+		S_AXIL_RDATA   : out std_logic_vector;
+		S_AXIL_RRESP   : out std_logic_vector;
+		M_AXI_AWVALID  : out std_logic;
+		M_AXI_AWREADY  : in  std_logic;
+		M_AXI_AWID     : out std_logic_vector;
+		M_AXI_AWADDR   : out std_logic_vector;
+		M_AXI_AWLEN    : out std_logic_vector;
+		M_AXI_AWSIZE   : out std_logic_vector;
+		M_AXI_AWBURST  : out std_logic_vector;
+		M_AXI_AWLOCK   : out std_logic;
+		M_AXI_AWCACHE  : out std_logic_vector;
+		M_AXI_AWPROT   : out std_logic_vector;
+		M_AXI_AWQOS    : out std_logic_vector;
+		M_AXI_WVALID   : out std_logic;
+		M_AXI_WREADY   : in  std_logic;
+		M_AXI_WDATA    : out std_logic_vector;
+		M_AXI_WSTRB    : out std_logic_vector;
+		M_AXI_WLAST    : out std_logic;
+		M_AXI_WUSER    : out std_logic_vector;
+		M_AXI_BVALID   : in  std_logic;
+		M_AXI_BREADY   : out std_logic;
+		M_AXI_BID      : in  std_logic_vector;
+		M_AXI_BRESP    : in  std_logic_vector;
+		o_int          : out std_logic
+	);
+end component axis2mm;
 begin
 
 rst_gen_proc : process(i_axi_clk)
@@ -100,7 +169,7 @@ temp_axim_c_to_w.awaddr   <= unsigned(temp_m_axi_awaddr);
 temp_axim_c_to_w.awlen    <= unsigned(temp_m_axi_awlen);
 temp_axim_c_to_w.awsize   <= unsigned(temp_m_axi_awsize);
 
-axis2mm_inst : entity wb2axip.axis2mm
+axis2mm_inst : component axis2mm
   generic map(
     C_AXI_ADDR_WIDTH                => g_ddr_addr_width,
     C_AXI_DATA_WIDTH                => c_data_width,
@@ -110,10 +179,10 @@ axis2mm_inst : entity wb2axip.axis2mm
     OPT_AXIS_SKIDREGISTER           => 1,
     OPT_TLAST_SYNC                  => 1,
     OPT_TREADY_WHILE_IDLE           => 1,
-    ABORT_KEY                       => x"26",
+    ABORT_KEY                       => 38, -- 0x26
     LGFIFO                          => 9,
     LGLEN                           => g_max_write_bytes_log2,
-    AXI_ID                          => g_axi_id,
+    AXI_ID                          => to_integer(unsigned(g_axi_id)),
     OPT_LOWPOWER                    => 0,
     OPT_CLKGATE                     => 0,
     OPT_ASYNCMEM                    => 0
@@ -164,7 +233,7 @@ axis2mm_inst : entity wb2axip.axis2mm
     M_AXI_WUSER                     => nc_m_axi_wuser,
     M_AXI_BVALID                    => i_aximm_w_to_c.bvalid,
     M_AXI_BREADY                    => temp_axim_c_to_w.bready,
-    M_AXI_BID                       => i_aximm_w_to_c.bid,
+    M_AXI_BID                       => std_logic_vector(i_aximm_w_to_c.bid),
     M_AXI_BRESP                     => i_aximm_w_to_c.bresp,
     o_int                           => o_aximm_write_finished
   );

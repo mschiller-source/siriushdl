@@ -132,6 +132,9 @@ constant c_pipereset_delay              : integer_array(15 downto 0) := (others 
 signal host_xbar_in_c_to_w              : t_array_axi_mm_full_c_to_w(0 downto 0)(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
 signal host_xbar_in_w_to_c              : t_array_axi_mm_full_w_to_c(0 downto 0)(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
 
+signal ddra_c_to_w                      : t_axi_mm_full_c_to_w(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
+signal ddrb_c_to_w                      : t_axi_mm_full_c_to_w(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
+
 begin
 
 aximm_reset_inst : entity siriushdl.aximm_reset_1_0
@@ -297,7 +300,8 @@ axi_host_xbar : entity siriushdl.aximm_cross_bar_1_0
     g_linger_cycles                    => 16,
     g_max_burst_log2                   => 3,
     g_worker_address                   => (0=> x"00000000",1=>x"01000000"), -- map 24-bit address to each downstream port, use the top 8-bits as chipselect,  currently only using 2 / 256 chipselects
-    g_worker_mask                      => (0=> x"FF000000",1=>x"FF000000"),    g_worker_clk_is_async              => "0",
+    g_worker_mask                      => (0=> x"FF000000",1=>x"FF000000"),    
+    g_worker_clk_is_async              => "0",
     g_controller_clk_is_async          => "00"
   )
   port map(
@@ -526,9 +530,35 @@ ddrI_xbar_inst : entity siriushdl.aximm_cross_bar_1_0
     i_axixb_reset                       => ddra_reset,
     i_controller_clk(0)                 => i_ddra_clock,
     i_controller_reset(0)               => ddra_reset,
-    o_aximm_c_to_w(0)                   => o_ddra_c_to_w,
+    o_aximm_c_to_w(0)                   => ddra_c_to_w,
     i_aximm_w_to_c(0)                   => i_ddra_w_to_c
   );
+o_ddra_c_to_w.araddr         <= ddra_c_to_w.araddr(g_ddr_address_width-1 downto 0);
+o_ddra_c_to_w.arburst        <= ddra_c_to_w.arburst;
+o_ddra_c_to_w.arcache        <= ddra_c_to_w.arcache;
+o_ddra_c_to_w.arid           <= ddra_c_to_w.arid;
+o_ddra_c_to_w.arlen          <= ddra_c_to_w.arlen;
+o_ddra_c_to_w.arlock         <= ddra_c_to_w.arlock;
+o_ddra_c_to_w.arprot         <= ddra_c_to_w.arprot;
+o_ddra_c_to_w.arqos          <= ddra_c_to_w.arqos;
+o_ddra_c_to_w.arsize         <= ddra_c_to_w.arsize;
+o_ddra_c_to_w.arvalid        <= ddra_c_to_w.arvalid;
+o_ddra_c_to_w.awaddr         <= ddra_c_to_w.awaddr(g_ddr_address_width-1 downto 0);
+o_ddra_c_to_w.awburst        <= ddra_c_to_w.awburst;
+o_ddra_c_to_w.awcache        <= ddra_c_to_w.awcache;
+o_ddra_c_to_w.awid           <= ddra_c_to_w.awid;
+o_ddra_c_to_w.awlen          <= ddra_c_to_w.awlen;
+o_ddra_c_to_w.awlock         <= ddra_c_to_w.awlock;
+o_ddra_c_to_w.awprot         <= ddra_c_to_w.awprot;
+o_ddra_c_to_w.awqos          <= ddra_c_to_w.awqos;
+o_ddra_c_to_w.awsize         <= ddra_c_to_w.awsize;
+o_ddra_c_to_w.awvalid        <= ddra_c_to_w.awvalid;
+o_ddra_c_to_w.wdata          <= ddra_c_to_w.wdata;
+o_ddra_c_to_w.wvalid         <= ddra_c_to_w.wvalid;
+o_ddra_c_to_w.wstrb          <= ddra_c_to_w.wstrb;
+o_ddra_c_to_w.wlast          <= ddra_c_to_w.wlast;
+o_ddra_c_to_w.bready         <= ddra_c_to_w.bready;
+o_ddra_c_to_w.rready         <= ddra_c_to_w.rready;
 
 ddrQ_xbar_inst : entity siriushdl.aximm_cross_bar_1_0
   generic map(
@@ -557,9 +587,34 @@ ddrQ_xbar_inst : entity siriushdl.aximm_cross_bar_1_0
     i_axixb_reset                       => ddrb_reset,
     i_controller_clk(0)                 => i_ddrb_clock,
     i_controller_reset(0)               => ddrb_reset,
-    o_aximm_c_to_w(0)                   => o_ddrb_c_to_w,
+    o_aximm_c_to_w(0)                   => ddrb_c_to_w,
     i_aximm_w_to_c(0)                   => i_ddrb_w_to_c
   );
 
-
+o_ddrb_c_to_w.araddr         <= ddrb_c_to_w.araddr(g_ddr_address_width-1 downto 0);
+o_ddrb_c_to_w.arburst        <= ddrb_c_to_w.arburst;
+o_ddrb_c_to_w.arcache        <= ddrb_c_to_w.arcache;
+o_ddrb_c_to_w.arid           <= ddrb_c_to_w.arid;
+o_ddrb_c_to_w.arlen          <= ddrb_c_to_w.arlen;
+o_ddrb_c_to_w.arlock         <= ddrb_c_to_w.arlock;
+o_ddrb_c_to_w.arprot         <= ddrb_c_to_w.arprot;
+o_ddrb_c_to_w.arqos          <= ddrb_c_to_w.arqos;
+o_ddrb_c_to_w.arsize         <= ddrb_c_to_w.arsize;
+o_ddrb_c_to_w.arvalid        <= ddrb_c_to_w.arvalid;
+o_ddrb_c_to_w.awaddr         <= ddrb_c_to_w.awaddr(g_ddr_address_width-1 downto 0);
+o_ddrb_c_to_w.awburst        <= ddrb_c_to_w.awburst;
+o_ddrb_c_to_w.awcache        <= ddrb_c_to_w.awcache;
+o_ddrb_c_to_w.awid           <= ddrb_c_to_w.awid;
+o_ddrb_c_to_w.awlen          <= ddrb_c_to_w.awlen;
+o_ddrb_c_to_w.awlock         <= ddrb_c_to_w.awlock;
+o_ddrb_c_to_w.awprot         <= ddrb_c_to_w.awprot;
+o_ddrb_c_to_w.awqos          <= ddrb_c_to_w.awqos;
+o_ddrb_c_to_w.awsize         <= ddrb_c_to_w.awsize;
+o_ddrb_c_to_w.awvalid        <= ddrb_c_to_w.awvalid;
+o_ddrb_c_to_w.wdata          <= ddrb_c_to_w.wdata;
+o_ddrb_c_to_w.wvalid         <= ddrb_c_to_w.wvalid;
+o_ddrb_c_to_w.wstrb          <= ddrb_c_to_w.wstrb;
+o_ddrb_c_to_w.wlast          <= ddrb_c_to_w.wlast;
+o_ddrb_c_to_w.bready         <= ddrb_c_to_w.bready;
+o_ddrb_c_to_w.rready         <= ddrb_c_to_w.rready;
 end architecture aximm_datacollector_ddr_1_0_arch;

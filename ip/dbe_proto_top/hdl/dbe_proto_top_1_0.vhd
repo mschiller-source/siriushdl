@@ -39,14 +39,9 @@ entity dbe_proto_top_1_0 is
       g_build_patch_version         : natural;
       g_build_git_hash              : std_logic_vector(31 downto 0);  
       g_build_rom_filename          : string;
-      
-      g_jesd_input_mux_cnt          : integer range 1 to 16 := 1;  -- number of electronically switched inputs/input processor, 
-      g_input_processor_cnt         : integer range 2 to 10 := 2 ;  -- in the ngVLA application how many input processors, must be even.
       g_is_xilinx                   : boolean := false;
       g_fft_size                    : integer := 8192;
-      g_input_samples_wide          : integer := 40;
-      g_sample_width                : integer := 12;
-      g_output_samples_wide         : integer := 16;
+      --g_output_samples_wide         : integer := 16;
       g_ddr_address_width           : integer := 33
 
   );
@@ -54,26 +49,19 @@ entity dbe_proto_top_1_0 is
       -- no defined clock
       i_pps_no_clock                : in std_logic;
       -- i_j204_rx_clk clock domain!
-			i_j204_rx_clk                 : in  std_logic;             -- 200MHz "Frame" Clock (8GSPS) or 175MHz (7GSPS)
-      --i_j204_rx_rst                 : in  std_logic;             -- 
-      -- note this block will work best if the RxLink and RxFrame clk are the same we don't support seperate clocks for avst and cmd
-      -- That should be possible if the JESD core is operating in the mode that has those the same frequency
-			
-      o_validated_pps               : out std_logic_vector(g_input_processor_cnt-1 downto 0);
-      i_jesd_status                 : in std_logic_vector(31 downto 0);
-      o_jesd_reset                  : out std_logic;
+			i_j204_phy_clk                : in std_logic;             -- 425Mhz From PHY
+      i_j204_phy_data               : in slv_array(1 downto 0)(255 downto 0); -- needs to be parsed from Intel's phy interface!
+      i_j204_phy_data_ready         : in std_logic_vector(1 downto 0);
+      i_j204_status                 : in std_logic_vector(31 downto 0);
+      o_j204_phy_reset              : out std_logic;
+
+
+
       o_jesd_pllreset               : out std_logic;
-			i_j204c_rx_avst_data          : in  slv_array((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0)((g_input_samples_wide*g_sample_width)-1 downto 0);                     
-      -- ADC12SJ5200RF JMODE 30 uses a 240/256 format with "tail bits"
-      -- Therefore this is a full 64/66 frame across eight lanes.
-      -- 12.375Gbps data x 8 lanes = 99Gbit/sec *64/66 = 96gbit/sec
-      -- Note it's assumed that this has the oldest sample in the lowest bits.  eg 11:0 = the oldest sample.
-			i_j204c_rx_avst_valid         : in  std_logic_vector((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0);                                          -- valid
-			o_j204c_rx_avst_ready         : out std_logic_vector((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0);             -- ready
-      i_j204c_link_ready            : in  std_logic_vector((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0);
-			i_j204c_rx_cmd_data           : in  slv_array((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0)(23 downto 0);                      -- CMD data comes in once every MultiBlock -- @suppress "Unused port: i_j204c_rx_cmd_data is not used in siriushdl.jesd_input_processor_1_0(jesd_input_processor_1_0_arch)"
-			i_j204c_rx_cmd_valid          : in  std_logic_vector((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0);                                          -- valid
-			o_j204c_rx_cmd_ready          : out std_logic_vector((g_jesd_input_mux_cnt*g_input_processor_cnt)-1 downto 0);             -- ready
+      i_sys_ref                     : in std_logic;
+
+      i_j204_frame_clk              : in  std_logic;             -- 200MHz Frame clock from local clocking.
+
 
       i_aximm_clk                   : in    std_logic;
       i_aximm_reset                 : in    std_logic; -- positive asserted reset!
@@ -107,10 +95,15 @@ entity dbe_proto_top_1_0 is
 end entity dbe_proto_top_1_0;
 
 architecture dbe_proto_top_1_0_arch of dbe_proto_top_1_0 is
-
-constant c_jesd_count                   : integer := g_input_processor_cnt/2;
-constant c_jesd_out_dlen                : integer := g_output_samples_wide*(2*g_sample_width);
+constant c_sample_width                 : integer := 12;
+constant c_output_samples_wide          : integer := 16;
+constant c_jesd_input_mux_cnt           : integer := 1;
+constant c_input_processor_cnt          : integer := 2;
+constant c_jesd_count                   : integer := c_input_processor_cnt/2;
+constant c_jesd_out_dlen                : integer := c_output_samples_wide*(2*c_sample_width);
 constant c_jesd_out_tstrb_len           : integer := integer(ceil(real(c_jesd_out_dlen)/8.0));
+
+
 signal jesd_axis                        : t_array_axi_s_c_to_w(c_jesd_count-1 downto 0)(tdata((c_jesd_out_dlen)-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal jesd_axis_tready                 : t_array_axi_s_w_to_c(c_jesd_count-1 downto 0);
 signal jesd_axis_to_fft                 : t_array_axi_s_c_to_w(c_jesd_count-1 downto 0)(tdata((c_jesd_out_dlen)-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
@@ -119,12 +112,15 @@ signal jesd_axis_to_dc                  : t_array_axi_s_c_to_w(c_jesd_count-1 do
 signal jesd_axis_to_dc_tready           : t_array_axi_s_w_to_c(c_jesd_count-1 downto 0);
 
 constant c_fftout_sample_width          : integer := 18;
-constant c_fftout_data_width            : integer := c_fftout_sample_width*2*g_output_samples_wide;
+constant c_fftout_data_width            : integer := c_fftout_sample_width*2*c_output_samples_wide;
 constant c_fftout_tstrb_tkeep_length    : integer := integer(ceil(real(c_fftout_data_width)/8.0)); -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
 constant c_fftout_tuser_width           : integer := 192+32;
 
 signal fft_out_axis                     : t_axi_s_c_to_w(tdata(c_fftout_data_width-1 downto 0),tstrb(c_fftout_tstrb_tkeep_length-1 downto 0),tkeep(c_fftout_tstrb_tkeep_length-1 downto 0),tid(0 downto 0),tuser(c_fftout_tuser_width-1 downto 0),tdest(0 downto 0));
 signal fft_out_axis_tr                  : t_axi_s_w_to_c;
+
+signal jesd_mode30_aximm_c_to_w         : t_array_axi_mm_lite32_c_to_w(1 downto 0) := (others => c_t_axi_mm_lite32_c_to_w_init);
+signal jesd_mode30_aximm_w_to_c         : t_array_axi_mm_lite32_w_to_c(1 downto 0) := (others => c_t_axi_mm_lite32_w_to_c_init);
 
 signal dbe_input_processor_aximm_c_to_w : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal dbe_input_processor_aximm_w_to_c : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
@@ -146,39 +142,80 @@ signal speca_out                        : t_axi_s_c_to_w(tdata(31 downto 0),tstr
 
 signal dsp_reset                        : std_logic;
 
+signal j204_phy_reset                   : std_logic;
+
+signal j204_frame_reset                 : std_logic;
+signal j204c_rx_avst_data               : slv_array(1 downto 0)(479 downto 0);
+signal j204c_rx_avst_valid              : std_logic_vector(1 downto 0);
+signal j204c_link_ready                 : std_logic_vector(1 downto 0);
+signal j204c_rx_cmd_valid               : std_logic_vector(1 downto 0);
+
+
 begin
 assert c_jesd_count=1 report "Only 2 JESD channels are supported in this version of dbe_proto_top!" severity failure;
 
+o_j204_phy_reset <= j204_phy_reset;
+
+jmode_gen : for idx in 0 to 1 generate
+
+begin
+  jesd_input_inst : entity siriushdl.jesd_ti_jmode30_1_0
+    generic map(
+      g_lane_fifo_size      => 1024,
+      g_sh_lock_threshold   => 64,
+      g_sh_unlock_threshold => 16
+    )
+    port map(
+      i_phy_clk             => i_j204_phy_clk,
+      i_phy_clk_reset       => j204_phy_reset,
+      i_data_from_phy       => i_j204_phy_data(idx),
+      i_data_from_phy_valid => i_j204_phy_data_ready(idx),
+      i_sys_ref             => i_sys_ref,
+      i_j204_rx_clk         => i_j204_frame_clk,
+      o_jesd_status         => open,   -- this is tied off in the other block.
+      i_jesd_reset          => j204_frame_reset,
+      o_j204c_rx_avst_data  => j204c_rx_avst_data(idx),
+      o_j204c_rx_avst_valid => j204c_rx_avst_valid(idx),
+      o_j204c_link_ready    => j204c_link_ready(idx),
+      o_j204c_rx_cmd_valid  => j204c_rx_cmd_valid(idx),
+      i_aximm_clk           => i_aximm_clk,
+      i_aximm_reset         => i_aximm_reset,
+      i_aximm_c_to_w        => jesd_mode30_aximm_c_to_w(idx),
+      o_aximm_w_to_c        => jesd_mode30_aximm_w_to_c(idx)
+    );
+end generate jmode_gen; 
+ 
+
 dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
   generic map(
-    g_jesd_input_mux_cnt      => g_jesd_input_mux_cnt,
-    g_input_processor_cnt     => g_input_processor_cnt,
+    g_jesd_input_mux_cnt      => c_jesd_input_mux_cnt,
+    g_input_processor_cnt     => c_input_processor_cnt,
     g_out_buff_size           => 1024,
     g_output_packet_size      => 7,
     g_1pps_error_threshold    => 4,
     g_sample_cnt_width        => 48,
-    g_input_samples_wide      => g_input_samples_wide,
-    g_sample_width            => g_sample_width,
-    g_output_samples_wide     => g_output_samples_wide
+    g_input_samples_wide      => 40,
+    g_sample_width            => 12,
+    g_output_samples_wide     => c_output_samples_wide
   )
   port map(
-    i_phy_clk                 => i_j204_rx_clk,
-    o_phy_reset               => open,
+    i_phy_clk                 => i_j204_phy_clk,
+    o_phy_reset               => j204_phy_reset,
 
     i_pps_no_clock            => i_pps_no_clock,
-    i_j204_rx_clk             => i_j204_rx_clk,
+    i_j204_rx_clk             => i_j204_frame_clk,
     --i_j204_rx_rst             => i_j204_rx_rst,
-    i_jesd_status             => i_jesd_status,
-    o_jesd_reset              => o_jesd_reset,
+    i_jesd_status             => i_j204_status,
+    o_jesd_reset              => j204_frame_reset,
     o_jesd_pllreset           => o_jesd_pllreset,
-    i_j204c_rx_avst_data      => i_j204c_rx_avst_data,
-    i_j204c_rx_avst_valid     => i_j204c_rx_avst_valid,
-    o_j204c_rx_avst_ready     => o_j204c_rx_avst_ready,
-    i_j204c_link_ready        => i_j204c_link_ready,
-    i_j204c_rx_cmd_data       => i_j204c_rx_cmd_data,
-    i_j204c_rx_cmd_valid      => i_j204c_rx_cmd_valid,
-    o_j204c_rx_cmd_ready      => o_j204c_rx_cmd_ready,
-    o_validated_pps           => o_validated_pps,
+    i_j204c_rx_avst_data      => j204c_rx_avst_data,
+    i_j204c_rx_avst_valid     => j204c_rx_avst_valid,
+    o_j204c_rx_avst_ready     => open,
+    i_j204c_link_ready        => j204c_link_ready,
+    i_j204c_rx_cmd_data       => (others => (others => '0')),
+    i_j204c_rx_cmd_valid      => j204c_rx_cmd_valid,
+    o_j204c_rx_cmd_ready      => open,
+    o_validated_pps           => open,
     i_aximm_clk               => i_aximm_clk,
     i_aximm_reset             => i_aximm_reset,
     i_aximm_c_to_w            => dbe_input_processor_aximm_c_to_w,
@@ -239,9 +276,9 @@ fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
     g_use_fftshift            => true,
     g_use_seperate            => false,
     g_output_msb_order        => false,
-    g_wb_factor               => g_output_samples_wide,
+    g_wb_factor               => c_output_samples_wide,
     g_fft_size                => g_fft_size,
-    g_input_width             => g_sample_width,
+    g_input_width             => c_sample_width,
     g_output_width            => c_fftout_sample_width,
     g_guard_w                 => 2,
     g_twiddle_width           => 18,
@@ -276,17 +313,17 @@ fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
 nci_proc_inst : entity siriushdl.dsp_nci_spec_analyzer_1_0
   generic map(
     g_is_xilinx               => g_is_xilinx,
-    g_wb_factor               => g_output_samples_wide,
+    g_wb_factor               => c_output_samples_wide,
     g_accum_width             => c_nci_accum_width,
     g_max_cells               => g_fft_size,
-    g_engine_buffer_depth     => 2*g_fft_size/g_output_samples_wide,
+    g_engine_buffer_depth     => 2*g_fft_size/c_output_samples_wide,
     g_use_tid                 => false,
     g_use_tuser               => true,
     g_use_tdest               => false
   )
   port map(
     i_clk                     => i_dsp_clk,
-    i_clk_div3                => i_j204_rx_clk,
+    i_clk_div3                => i_j204_frame_clk,
     i_datain_axis             => fft_out_axis,
     o_datain_tready           => fft_out_axis_tr,
     o_speca_out               => speca_out, -- this output is intended to go to the non-existent data recording block
@@ -326,7 +363,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     areset_n                                => not(i_aximm_reset),
     awvalid                                 => i_aximm_c_to_w.awvalid,
     awready                                 => o_aximm_w_to_c.awready,
-    awaddr                                  => std_logic_vector(i_aximm_c_to_w.awaddr(12 downto 2)),
+    awaddr                                  => std_logic_vector(i_aximm_c_to_w.awaddr(13 downto 2)),
     awprot                                  => i_aximm_c_to_w.awprot,
     wvalid                                  => i_aximm_c_to_w.wvalid,
     wready                                  => o_aximm_w_to_c.wready,
@@ -337,12 +374,52 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     bresp                                   => o_aximm_w_to_c.bresp,
     arvalid                                 => i_aximm_c_to_w.arvalid,
     arready                                 => o_aximm_w_to_c.arready,
-    araddr                                  => std_logic_vector(i_aximm_c_to_w.araddr(12 downto 2)),
+    araddr                                  => std_logic_vector(i_aximm_c_to_w.araddr(13 downto 2)),
     arprot                                  => i_aximm_c_to_w.arprot,
     rvalid                                  => o_aximm_w_to_c.rvalid,
     rready                                  => i_aximm_c_to_w.rready,
     rdata                                   => o_aximm_w_to_c.rdata,
     rresp                                   => o_aximm_w_to_c.rresp,
+
+    jesd_mode30A_awvalid_o                  => jesd_mode30_aximm_c_to_w(0).awvalid,
+    jesd_mode30A_awready_i                  => jesd_mode30_aximm_w_to_c(0).awready,
+    unsigned(jesd_mode30A_awaddr_o)         => jesd_mode30_aximm_c_to_w(0).awaddr(5 downto 2),
+    jesd_mode30A_awprot_o                   => jesd_mode30_aximm_c_to_w(0).awprot,
+    jesd_mode30A_wvalid_o                   => jesd_mode30_aximm_c_to_w(0).wvalid,
+    jesd_mode30A_wready_i                   => jesd_mode30_aximm_w_to_c(0).wready,
+    jesd_mode30A_wdata_o                    => jesd_mode30_aximm_c_to_w(0).wdata,
+    jesd_mode30A_wstrb_o                    => jesd_mode30_aximm_c_to_w(0).wstrb,
+    jesd_mode30A_bvalid_i                   => jesd_mode30_aximm_w_to_c(0).bvalid,
+    jesd_mode30A_bready_o                   => jesd_mode30_aximm_c_to_w(0).bready,
+    jesd_mode30A_bresp_i                    => jesd_mode30_aximm_w_to_c(0).bresp,
+    jesd_mode30A_arvalid_o                  => jesd_mode30_aximm_c_to_w(0).arvalid,
+    jesd_mode30A_arready_i                  => jesd_mode30_aximm_w_to_c(0).arready,
+    unsigned(jesd_mode30A_araddr_o)         => jesd_mode30_aximm_c_to_w(0).araddr(5 downto 2),
+    jesd_mode30A_arprot_o                   => jesd_mode30_aximm_c_to_w(0).arprot,
+    jesd_mode30A_rvalid_i                   => jesd_mode30_aximm_w_to_c(0).rvalid,
+    jesd_mode30A_rready_o                   => jesd_mode30_aximm_c_to_w(0).rready,
+    jesd_mode30A_rdata_i                    => jesd_mode30_aximm_w_to_c(0).rdata,
+    jesd_mode30A_rresp_i                    => jesd_mode30_aximm_w_to_c(0).rresp,
+
+    jesd_mode30B_awvalid_o                  => jesd_mode30_aximm_c_to_w(1).awvalid,
+    jesd_mode30B_awready_i                  => jesd_mode30_aximm_w_to_c(1).awready,
+    unsigned(jesd_mode30B_awaddr_o)         => jesd_mode30_aximm_c_to_w(1).awaddr(5 downto 2),
+    jesd_mode30B_awprot_o                   => jesd_mode30_aximm_c_to_w(1).awprot,
+    jesd_mode30B_wvalid_o                   => jesd_mode30_aximm_c_to_w(1).wvalid,
+    jesd_mode30B_wready_i                   => jesd_mode30_aximm_w_to_c(1).wready,
+    jesd_mode30B_wdata_o                    => jesd_mode30_aximm_c_to_w(1).wdata,
+    jesd_mode30B_bvalid_i                   => jesd_mode30_aximm_w_to_c(1).bvalid,
+    jesd_mode30B_bready_o                   => jesd_mode30_aximm_c_to_w(1).bready,
+    jesd_mode30B_bresp_i                    => jesd_mode30_aximm_w_to_c(1).bresp,
+    jesd_mode30B_arvalid_o                  => jesd_mode30_aximm_c_to_w(1).arvalid,
+    jesd_mode30B_arready_i                  => jesd_mode30_aximm_w_to_c(1).arready,
+    unsigned(jesd_mode30B_araddr_o)         => jesd_mode30_aximm_c_to_w(1).araddr(5 downto 2),
+    jesd_mode30B_arprot_o                   => jesd_mode30_aximm_c_to_w(1).arprot,
+    jesd_mode30B_rvalid_i                   => jesd_mode30_aximm_w_to_c(1).rvalid,
+    jesd_mode30B_rready_o                   => jesd_mode30_aximm_c_to_w(1).rready,
+    jesd_mode30B_rdata_i                    => jesd_mode30_aximm_w_to_c(1).rdata,
+    jesd_mode30B_rresp_i                    => jesd_mode30_aximm_w_to_c(1).rresp,
+
     dbe_input_processor_awvalid_o           => dbe_input_processor_aximm_c_to_w.awvalid,
     dbe_input_processor_awready_i           => dbe_input_processor_aximm_w_to_c.awready,
     unsigned(dbe_input_processor_awaddr_o)  => dbe_input_processor_aximm_c_to_w.awaddr(10 downto 2),

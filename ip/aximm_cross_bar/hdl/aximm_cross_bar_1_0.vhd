@@ -189,6 +189,101 @@ architecture aximm_cross_bar_1_0_arch of aximm_cross_bar_1_0 is
   signal M_AXI_RRESP                : std_logic_vector((g_downstream_workers*c_axi_rresp_width)-1 downto 0);
   signal M_AXI_RLAST                : std_logic_vector(g_downstream_workers-1 downto 0);
 
+
+component axixbar
+	generic(
+		C_AXI_DATA_WIDTH : integer;
+		C_AXI_ADDR_WIDTH : integer;
+		C_AXI_ID_WIDTH   : integer;
+		NM               : integer;
+		NS               : integer;
+		SLAVE_ADDR       : unsigned_array;
+		SLAVE_MASK       : unsigned_array;
+		OPT_LOWPOWER     : integer;
+		OPT_LINGER       : integer;
+		OPT_QOS          : integer;
+		LGMAXBURST       : integer
+	);
+	port(
+		S_AXI_ACLK    : in  std_logic;
+		S_AXI_ARESETN : in  std_logic;
+		S_AXI_AWVALID : in  std_logic_vector;
+		S_AXI_AWREADY : out std_logic_vector;
+		S_AXI_AWID    : in  std_logic_vector;
+		S_AXI_AWADDR  : in  std_logic_vector;
+		S_AXI_AWLEN   : in  std_logic_vector;
+		S_AXI_AWSIZE  : in  std_logic_vector;
+		S_AXI_AWBURST : in  std_logic_vector;
+		S_AXI_AWLOCK  : in  std_logic_vector;
+		S_AXI_AWCACHE : in  std_logic_vector;
+		S_AXI_AWPROT  : in  std_logic_vector;
+		S_AXI_AWQOS   : in  std_logic_vector;
+		S_AXI_WVALID  : in  std_logic_vector;
+		S_AXI_WREADY  : out std_logic_vector;
+		S_AXI_WDATA   : in  std_logic_vector;
+		S_AXI_WSTRB   : in  std_logic_vector;
+		S_AXI_WLAST   : in  std_logic_vector;
+		S_AXI_BVALID  : out std_logic_vector;
+		S_AXI_BREADY  : in  std_logic_vector;
+		S_AXI_BID     : out std_logic_vector;
+		S_AXI_BRESP   : out std_logic_vector;
+		S_AXI_ARVALID : in  std_logic_vector;
+		S_AXI_ARREADY : out std_logic_vector;
+		S_AXI_ARID    : in  std_logic_vector;
+		S_AXI_ARADDR  : in  std_logic_vector;
+		S_AXI_ARLEN   : in  std_logic_vector;
+		S_AXI_ARSIZE  : in  std_logic_vector;
+		S_AXI_ARBURST : in  std_logic_vector;
+		S_AXI_ARLOCK  : in  std_logic_vector;
+		S_AXI_ARCACHE : in  std_logic_vector;
+		S_AXI_ARPROT  : in  std_logic_vector;
+		S_AXI_ARQOS   : in  std_logic_vector;
+		S_AXI_RVALID  : out std_logic_vector;
+		S_AXI_RREADY  : in  std_logic_vector;
+		S_AXI_RID     : out std_logic_vector;
+		S_AXI_RDATA   : out std_logic_vector;
+		S_AXI_RRESP   : out std_logic_vector;
+		S_AXI_RLAST   : out std_logic_vector;
+		M_AXI_AWVALID : out std_logic_vector;
+		M_AXI_AWREADY : in  std_logic_vector;
+		M_AXI_AWID    : out std_logic_vector;
+		M_AXI_AWADDR  : out std_logic_vector;
+		M_AXI_AWLEN   : out std_logic_vector;
+		M_AXI_AWSIZE  : out std_logic_vector;
+		M_AXI_AWBURST : out std_logic_vector;
+		M_AXI_AWLOCK  : out std_logic_vector;
+		M_AXI_AWCACHE : out std_logic_vector;
+		M_AXI_AWPROT  : out std_logic_vector;
+		M_AXI_AWQOS   : out std_logic_vector;
+		M_AXI_WVALID  : out std_logic_vector;
+		M_AXI_WREADY  : in  std_logic_vector;
+		M_AXI_WDATA   : out std_logic_vector;
+		M_AXI_WSTRB   : out std_logic_vector;
+		M_AXI_WLAST   : out std_logic_vector;
+		M_AXI_BVALID  : in  std_logic_vector;
+		M_AXI_BREADY  : out std_logic_vector;
+		M_AXI_BID     : in  std_logic_vector;
+		M_AXI_BRESP   : in  std_logic_vector;
+		M_AXI_ARVALID : out std_logic_vector;
+		M_AXI_ARREADY : in  std_logic_vector;
+		M_AXI_ARID    : out std_logic_vector;
+		M_AXI_ARADDR  : out std_logic_vector;
+		M_AXI_ARLEN   : out std_logic_vector;
+		M_AXI_ARSIZE  : out std_logic_vector;
+		M_AXI_ARBURST : out std_logic_vector;
+		M_AXI_ARLOCK  : out std_logic_vector;
+		M_AXI_ARCACHE : out std_logic_vector;
+		M_AXI_ARQOS   : out std_logic_vector;
+		M_AXI_ARPROT  : out std_logic_vector;
+		M_AXI_RVALID  : in  std_logic_vector;
+		M_AXI_RREADY  : out std_logic_vector;
+		M_AXI_RID     : in  std_logic_vector;
+		M_AXI_RDATA   : in  std_logic_vector;
+		M_AXI_RRESP   : in  std_logic_vector;
+		M_AXI_RLAST   : in  std_logic_vector
+	);
+end component axixbar;
+
 begin
   -- we want to ensure the type is constrained to the generic specified width at compile time.
   -- so we use the derived subtype and recreate the array version in the derived subtype
@@ -265,7 +360,7 @@ begin
 
     downstream_cc_generate : if g_controller_clk_is_async(idx) = '1' generate
     begin
-      upstreamaximm_cc_inst : entity work.aximm_cc_1_0
+      upstreamaximm_cc_inst : entity siriushdl.aximm_cc_1_0
         generic map(
           g_ports_to_use => g_downstream_worker_ports_to_use(idx)
         )
@@ -338,7 +433,7 @@ begin
     end if;
   end process rst_gen_proc;
 
-  xbar_inst : entity wb2axip.axixbar
+  xbar_inst : component axixbar
     generic map(
       C_AXI_DATA_WIDTH => g_axi_data_width,
       C_AXI_ADDR_WIDTH => g_axi_addr_width,

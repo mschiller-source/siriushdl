@@ -5,6 +5,14 @@ memory-map:
     name-suffix: _cheby_1_0
   children:
   - submap:
+      name: jesd_mode30A
+      description: JESD interfaceA
+      filename: ../../jesd_ti_jmode30/cheby/jesd_ti_jmode30_1_0.cheby   
+  - submap:
+      name: jesd_mode30B
+      description: JESD interfaceA
+      filename: ../../jesd_ti_jmode30/cheby/jesd_ti_jmode30_1_0.cheby      
+  - submap:
       name: dbe_input_processor
       description: DBE input processor JESD and timestamping
       filename: ../../dbe_input_processor/cheby/dbe_input_processor_1_0.cheby
@@ -23,4 +31,4 @@ memory-map:
   - submap:
       name: datacollector
       description: Dual DDR Datacollector
-      filename: ../../aximm_datacollector_ddr/cheby/aximm_datacollector_ddr_1_0.cheby   
+      filename: ../../aximm_datacollector_ddr/cheby/aximm_datacollector_ddr_1_0.cheby
