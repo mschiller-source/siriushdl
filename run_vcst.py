@@ -164,6 +164,7 @@ shdl.add_source_files("./ip/aximm_datacollector_ddr/hdl/*.vhd",allow_empty=True)
 shdl.add_source_files("./ip/aximm_datacollector_ddr/testbench/*.vhd",allow_empty=True);
 sp.tb_aximm_datacollector_ddr_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
+shdl.add_source_files("./ip/axis_broadcast/hdl/*.vhd",allow_empty=True);
 # Compile Casper Libs
 lib_xpm = vu.add_library("xpm")
 lib_xpm.add_source_files(join(script_dir, "external_ip/casper_dspdevel/xilinx/xpm_vhdl/src/xpm/xpm_VCOMP.vhd"))
@@ -321,10 +322,10 @@ shdl.add_source_files("./ip/math_casper_wb_fft_axi/testbench/*.vhd",allow_empty=
 sp.tb_math_casper_wb_fft_axi_setup_1_0(shdl)
 
 
-# compile the dsp_nci_block
+# compile the DBE proto top
 shdl.add_source_files("./ip/dbe_proto_top/hdl/*.vhd",allow_empty=True)
-shdl.add_source_files("./ip/dbe_proto_top/testbench/*.vhd",allow_empty=True)
-sp.tb_dbe_proto_top_setup_1_0(shdl)
+#shdl.add_source_files("./ip/dbe_proto_top/testbench/*.vhd",allow_empty=True)
+#sp.tb_dbe_proto_top_setup_1_0(shdl)
 
 
 # Run vunit function

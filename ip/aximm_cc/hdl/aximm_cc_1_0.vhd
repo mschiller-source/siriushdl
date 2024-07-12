@@ -221,8 +221,8 @@ axixclk_inst : component axixclk
   port map(
     S_AXI_ACLK                => i_worker_clk,
     S_AXI_ARESETN             => areset_worker_n,
-    S_AXI_AWID                => std_logic_vector(i_worker_aximm_c_to_w.awid),
-    S_AXI_AWADDR              => std_logic_vector(i_worker_aximm_c_to_w.awaddr),
+    S_AXI_AWID                => std_logic_vector(i_worker_aximm_c_to_w.awid(c_axiid_width-1 downto 0)),
+    S_AXI_AWADDR              => std_logic_vector(i_worker_aximm_c_to_w.awaddr(c_axiaddr_width-1 downto 0)),
     S_AXI_AWLEN               => std_logic_vector(i_worker_aximm_c_to_w.awlen),
     S_AXI_AWSIZE              => std_logic_vector(i_worker_aximm_c_to_w.awsize),
     S_AXI_AWBURST             => i_worker_aximm_c_to_w.awburst,
