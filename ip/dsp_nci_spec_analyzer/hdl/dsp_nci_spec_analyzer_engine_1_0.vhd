@@ -21,7 +21,7 @@
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
---library cern_general_cores;
+library cern_general_cores;
 library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use ieee.fixed_pkg.all;
@@ -130,7 +130,23 @@ signal validated_tvalid_d1    : std_logic;
 signal tstart_d1              : std_logic;
 signal output_data_to_axi_d5  : std_logic;
 signal output_data_to_axi_d6  : std_logic;
+signal reset_dsp_clk          : std_logic;
 begin
+
+-- Generate a reset on the dsp clock
+data_double_reg : entity cern_general_cores.gc_sync_register
+  generic map(
+    g_width   => 1
+  ) 
+  port map(
+    clk_i     => i_clk,
+    rst_n_a_i => '1', -- don't reset these
+    d_i(0)    => i_reset,
+    q_o(0)    => reset_dsp_clk
+  ) ;
+
+
+
 validated_tvalid <= i_tvalid_validated when g_use_external_tvalidate else (i_worker_axis.tvalid and tready_int );
 o_worker_axis.tready <= tready_int;
 tready_int <= buff_axis_to_logic.tready; -- this bypasses a few stages of logic, but the buffer is set to be "non" axi mode, so that should be fine.
@@ -187,7 +203,7 @@ begin
         end if;
       end if;
     end if;
-    if i_reset='1' then
+    if reset_dsp_clk='1' then
       o_packet_too_long_error         <= '0';
     end if;
   end if;
@@ -210,14 +226,14 @@ ram_inst : entity siriushdl.dual_port_memory_1_0
   )
   port map(
     i_clkA                   => i_clk,
-    i_resetA                 => i_reset,
+    i_resetA                 => reset_dsp_clk,
     i_byte_write_enable_clkA => c_ram_byte_enable,   --use portA as read port
     i_write_enable_clkA      => '0',
     i_address_clkA           => ram_rd_address,  -- ram pipe delay is 3 cycles
     i_wr_data_clkA           => c_ram_data_zeros,
     unsigned(o_rd_data_clkA) => ram_read_data,
     i_clkB                   => i_clk,
-    i_resetB                 => i_reset,
+    i_resetB                 => reset_dsp_clk,
     i_byte_write_enable_clkB => c_ram_byte_enable, -- use portB as write port
     i_write_enable_clkB      => ram_write_enable_d1,
     i_address_clkB           => ram_wr_address_d1,
@@ -337,7 +353,7 @@ begin
     logic_to_buffer_axis_d1 <= logic_to_buffer_axis;
     ram_write_enable_d1     <= ram_write_enable;
     ram_wr_address_d1       <= ram_wr_address;
-    if i_reset='1' then
+    if reset_dsp_clk='1' then
       latched_update_config       <= '0';
       logic_to_buffer_axis.tvalid <= '0';
       ram_write_enable_d1         <= '0';
@@ -370,7 +386,7 @@ axis_buffer_gen : if g_out_buffer_depth>0 generate
     )
     port map(
       i_axis_wclk     => i_clk,
-      i_axis_wreset   => i_reset,
+      i_axis_wreset   => reset_dsp_clk,
       i_w00_axis      => logic_to_buffer_axis_d1,
       o_w00_axis      => buff_axis_to_logic,
       o_meta_fifo_ovf => o_meta_fifo_ovf,

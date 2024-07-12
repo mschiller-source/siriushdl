@@ -27,8 +27,7 @@ entity cc_bus_ack_sync_1_0 is
 end entity cc_bus_ack_sync_1_0;
 
 architecture cc_bus_ack_sync_1_0_arch of cc_bus_ack_sync_1_0 is
-signal latched_data_clkA          : std_logic_vector(g_data_width downto 0);
-signal latched_data_clkB_p1       : std_logic_vector(g_data_width downto 0);
+
 signal latched_data_clkB_p2       : std_logic_vector(g_data_width downto 0);
 signal latched_data_clkB          : std_logic_vector(g_data_width downto 0);
 
@@ -36,8 +35,8 @@ signal latched_data_clkB          : std_logic_vector(g_data_width downto 0);
 --signal data_valid_p_clkB          : std_logic;
 --signal data_captured_clkA         : std_logic;
 signal data_valid_delay           : std_logic_vector(g_delay_valid_clkb_cycles downto 0);
-signal return_ack                 : std_logic;
-signal return_ack_clkA_p1         : std_logic;
+--signal return_ack                 : std_logic;
+
 signal return_ack_clkA_p2         : std_logic;
 signal return_ack_clkA            : std_logic;
 --signal pulse_sync_ready_clkB      : std_logic;
@@ -50,24 +49,32 @@ begin
 
 --o_data_ready_clkA <= ready_for_new_data and pulse_sync_ready;
 
-
-ack_sync_dd_reg : process (i_clkB)
+cc_bus_ack_block : block
+  signal latched_data_clkA          : std_logic_vector(g_data_width downto 0);
+  signal latched_data_clkB_p1       : std_logic_vector(g_data_width downto 0);
+  signal return_ack                 : std_logic;
+  signal return_ack_clkA_p1         : std_logic; 
 begin
-  if rising_edge(i_clkB) then
-    latched_data_clkB_p1 <= latched_data_clkA;
-    latched_data_clkB_p2 <= latched_data_clkB_p1;
-    latched_data_clkB    <= latched_data_clkB_p2;
-  end if;
-end process ack_sync_dd_reg;
 
-ackr_sync_dd_reg : process (i_clkA) 
-begin
-  if rising_edge(i_clkA) then
-    return_ack_clkA_p1 <= return_ack;
-    return_ack_clkA_p2 <= return_ack_clkA_p1;
-    return_ack_clkA    <= return_ack_clkA_p2;
-  end if;
-end process ackr_sync_dd_reg;
+
+  ack_sync_dd_reg : process (i_clkB)
+  begin
+    if rising_edge(i_clkB) then
+      latched_data_clkB_p1 <= latched_data_clkA;
+      latched_data_clkB_p2 <= latched_data_clkB_p1;
+      latched_data_clkB    <= latched_data_clkB_p2;
+    end if;
+  end process ack_sync_dd_reg;
+
+  ackr_sync_dd_reg : process (i_clkA) 
+  begin
+    if rising_edge(i_clkA) then
+      return_ack_clkA_p1 <= return_ack;
+      return_ack_clkA_p2 <= return_ack_clkA_p1;
+      return_ack_clkA    <= return_ack_clkA_p2;
+    end if;
+  end process ackr_sync_dd_reg;
+
 
 
 --data_double_reg : entity cern_general_cores.gc_sync_register
@@ -141,5 +148,5 @@ end process data_output_proc;
 o_data <= data_reg(g_extra_pipe_regs);
 o_data_valid <= data_valid_reg(g_extra_pipe_regs);
     
-
+end block cc_bus_ack_block;
 end architecture cc_bus_ack_sync_1_0_arch;

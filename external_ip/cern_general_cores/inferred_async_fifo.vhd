@@ -135,6 +135,9 @@ architecture syn of inferred_async_fifo is
   attribute ram_type : string;
   attribute ram_type of mem : signal is g_memory_implementation_hint;
   
+
+begin  -- syn
+afifo_cc_block : block
   signal rcb, wcb : t_counter_block := c_counters_reset_value;
   signal rcb_d1, wcb_d1 : t_counter;
   signal rcb_d2, wcb_d2 : t_counter;
@@ -154,7 +157,7 @@ architecture syn of inferred_async_fifo is
 
   signal q_int : std_logic_vector(g_data_width-1 downto 0) := (others => '0');
 
-begin  -- syn
+begin
 
   rd_int <= rd_i and not empty_int;
   we_int <= we_i and not full_int;
@@ -184,6 +187,7 @@ begin  -- syn
   wcb.bin_next  <= std_logic_vector(unsigned(wcb.bin) + 1);
   wcb.gray_next <= f_gray_encode(wcb.bin_next);
 
+  
   p_write_ptr : process(clk_wr_i)
   begin
     if rising_edge(clk_wr_i) then
@@ -383,5 +387,7 @@ end process dd_cc_rreg;
 
   wr_count_o <= std_logic_vector(wr_count(f_log2_size(g_size)-1 downto 0));
   rd_count_o <= std_logic_vector(rd_count(f_log2_size(g_size)-1 downto 0));
+
+end block afifo_cc_block;
 
 end syn;
