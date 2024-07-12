@@ -61,10 +61,17 @@ constant c_sample_size                  : integer := 12;
 constant c_samples_wide                 : integer := 16;
 constant c_jesd_out_dlen                : integer := c_sample_size*c_samples_wide;
 constant c_jesd_out_tstrb_len           : integer := integer(ceil(real(c_jesd_out_dlen)/8.0));
+signal axis_in0                        : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal axis_in1                        : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal axis_in0_tready                 : t_axi_s_w_to_c;
+signal axis_in1_tready                 : t_axi_s_w_to_c;
 signal axis_out0                        : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal axis_out1                        : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal axis_out0_tready                 : t_axi_s_w_to_c;
 signal axis_out1_tready                 : t_axi_s_w_to_c;
+
+signal tready_int                       : std_logic;
+
 signal d_to_bufferI                     : t_axi_s_c_to_w(tdata(511 downto 0),tstrb(63 downto 0),tkeep(63 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal d_to_bufferQ                     : t_axi_s_c_to_w(tdata(511 downto 0),tstrb(63 downto 0),tkeep(63 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal d_to_bufferI_ready               : t_axi_s_w_to_c;
@@ -93,34 +100,103 @@ begin
 -- <etc>
 -- Since the input interface is g_samples_Wide, typically 16
 -- That means the expected input bus is 384 bits wide.
-axis_out0.tvalid          <= i_inputmessage_axis.tvalid and i_outputmessage_axis_tready(1).tready; -- force the enable low if the other side isn't ready
-axis_out1.tvalid          <= i_inputmessage_axis.tvalid and i_outputmessage_axis_tready(0).tready; -- force the enable low if the other side isn't ready
-axis_out0.tstart          <= i_inputmessage_axis.tstart;
-axis_out1.tstart          <= i_inputmessage_axis.tstart;
-axis_out0.tlast           <= i_inputmessage_axis.tlast;
-axis_out1.tlast           <= i_inputmessage_axis.tlast;
-axis_out0.tkeep           <= (others => '1');
-axis_out1.tkeep           <= (others => '1');
-axis_out0.tstrb           <= (others => '1');
-axis_out1.tstrb           <= (others => '1');
-axis_out0.tid             <= (others => '0');
-axis_out1.tid             <= (others => '0');
-axis_out0.tuser           <= (others => '0');
-axis_out1.tuser           <= (others => '0');
-axis_out0.tdest           <= (others => '0');
-axis_out1.tdest           <= (others => '0');
+tready_int <= axis_in0_tready.tready and axis_in1_tready.tready;
+
+axis_in0.tvalid          <= i_inputmessage_axis.tvalid and tready_int;
+axis_in1.tvalid          <= i_inputmessage_axis.tvalid and tready_int;
+axis_in0.tstart          <= i_inputmessage_axis.tstart;
+axis_in1.tstart          <= i_inputmessage_axis.tstart;
+axis_in0.tlast           <= i_inputmessage_axis.tlast;
+axis_in1.tlast           <= i_inputmessage_axis.tlast;
+axis_in0.tkeep           <= (others => '1');
+axis_in1.tkeep           <= (others => '1');
+axis_in0.tstrb           <= (others => '1');
+axis_in1.tstrb           <= (others => '1');
+axis_in0.tid             <= (others => '0');
+axis_in1.tid             <= (others => '0');
+axis_in0.tuser           <= (others => '0');
+axis_in1.tuser           <= (others => '0');
+axis_in0.tdest           <= (others => '0');
+axis_in1.tdest           <= (others => '0');
 
 
 gen_output_data : for idx in 0 to c_samples_wide-1 generate
 begin
 
-  axis_out0.tdata(idx*c_sample_size+(c_sample_size-1) downto idx*c_sample_size)  <= i_inputmessage_axis.tdata(idx*c_sample_size+(c_sample_size-1) downto idx*c_sample_size) when i_inputmessage_axis.tstart='1' else -- for the start always take the lowest bits, because that's where the header is.
+  axis_in0.tdata(idx*c_sample_size+(c_sample_size-1) downto idx*c_sample_size)  <= i_inputmessage_axis.tdata(idx*c_sample_size+(c_sample_size-1) downto idx*c_sample_size) when i_inputmessage_axis.tstart='1' else -- for the start always take the lowest bits, because that's where the header is.
                                                                                     i_inputmessage_axis.tdata(2*idx*c_sample_size+(c_sample_size-1)+c_sample_size downto 2*idx*c_sample_size+c_sample_size);
-  axis_out1.tdata(idx*c_sample_size+(c_sample_size-1) downto idx*c_sample_size)  <= i_inputmessage_axis.tdata(idx*c_sample_size+(c_sample_size-1) downto idx*c_sample_size) when i_inputmessage_axis.tstart='1' else -- for the start always take the lowest bits, because that's where the header is.
+  axis_in1.tdata(idx*c_sample_size+(c_sample_size-1) downto idx*c_sample_size)  <= i_inputmessage_axis.tdata(idx*c_sample_size+(c_sample_size-1) downto idx*c_sample_size) when i_inputmessage_axis.tstart='1' else -- for the start always take the lowest bits, because that's where the header is.
                                                                                     i_inputmessage_axis.tdata(2*idx*c_sample_size+(c_sample_size-1) downto 2*idx*c_sample_size);                                                                                               
 end generate gen_output_data;
 
-o_inputmessage_axis_tready.tready <= axis_out1_tready.tready and axis_out0_tready.tready; --output is ready if both sub-busses are ready
+o_inputmessage_axis_tready.tready <= tready_int; --output is ready if both sub-busses are ready
+
+
+  buf_inst0 : entity siriushdl.axis_buffer_1_0
+    generic map(
+      g_data_buffsize           => 64,
+      g_meta_buffsize           => 16,
+      g_data_almost_full_thresh => 32,
+      g_meta_almost_full_thresh => 8,
+      g_axi_mode_input          => false,
+      g_tstart_exists           => false,
+      g_packet_mode             => false,
+      g_max_packet_size         => g_max_packet_size,
+      g_use_meta_fifo           => true,
+      g_use_tid                 => false,
+      g_use_tuser               => false,
+      g_use_tdest               => false,
+      g_async_fifo              => false
+    )
+    port map(
+      i_axis_wclk     => i_dsp_clk,
+      i_axis_wreset   => i_dsp_reset,
+      i_w00_axis      => axis_in0,
+      o_w00_axis      => axis_in0_tready,
+      o_meta_fifo_ovf => open,
+      o_data_fifo_ovf => open,
+      i_axis_cclk     => i_dsp_clk,
+      i_axis_creset   => i_dsp_reset,
+      o_c00_axis      => axis_out0,
+      i_c00_axis      => axis_out0_tready,
+      o_out_fifo_ovf  => open,
+      o_data_fifo_uf  => open,
+      o_meta_fifo_uf  => open,
+      i_read_packet   => '1'
+    );
+
+  buf_inst1 : entity siriushdl.axis_buffer_1_0
+    generic map(
+      g_data_buffsize           => 64,
+      g_meta_buffsize           => 16,
+      g_data_almost_full_thresh => 32,
+      g_meta_almost_full_thresh => 8,
+      g_axi_mode_input          => false,
+      g_tstart_exists           => false,
+      g_packet_mode             => false,
+      g_max_packet_size         => g_max_packet_size,
+      g_use_meta_fifo           => true,
+      g_use_tid                 => false,
+      g_use_tuser               => false,
+      g_use_tdest               => false,
+      g_async_fifo              => false
+    )
+    port map(
+      i_axis_wclk     => i_dsp_clk,
+      i_axis_wreset   => i_dsp_reset,
+      i_w00_axis      => axis_in1,
+      o_w00_axis      => axis_in1_tready,
+      o_meta_fifo_ovf => open,
+      o_data_fifo_ovf => open,
+      i_axis_cclk     => i_dsp_clk,
+      i_axis_creset   => i_dsp_reset,
+      o_c00_axis      => axis_out1,
+      i_c00_axis      => axis_out1_tready,
+      o_out_fifo_ovf  => open,
+      o_data_fifo_uf  => open,
+      o_meta_fifo_uf  => open,
+      i_read_packet   => '1'
+    );
 
 
 bus_resize_I : entity siriushdl.axis_width_adapter_1_0

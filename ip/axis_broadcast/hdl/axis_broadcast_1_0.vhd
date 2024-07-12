@@ -20,11 +20,17 @@ library cern_general_cores;
 library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
-library wb2axip;
+
 
 entity axis_broadcast_1_0 is
   generic(
-    g_num_ctrl_ports                : natural := 2  
+    g_data_buffersize               : integer_array := (0=>64,1=>64);
+    g_meta_buffersize               : integer_array := (0=>32,1=>32);
+    g_num_ctrl_ports                : natural := 2;
+    g_max_packet_size               : natural := 8192;
+    g_use_tid                       : boolean := false;  -- buffer the TID signal through the buffer when true; when false TID will be set to 0 on the output o_c00_axis
+    g_use_tuser                     : boolean := false;  -- when true: buffer the TUSER signal through the buffer, when false TUSER will be dropped and be set to 0 on the output o_c00_axis
+    g_use_tdest                     : boolean := false  -- when true: buffer the TDEST signal through the buffer, when false TDEST will be dropped and be set to 0 on the output o_c00_axis  
   );
   port(
 
@@ -37,92 +43,82 @@ entity axis_broadcast_1_0 is
     -- Controller (to workers)
 
     o_ctrl_axis_c_to_w              : out t_array_axi_s_c_to_w(g_num_ctrl_ports-1 downto 0);
-    i_ctrl_axis_w_to_c              : in t_array_axi_s_w_to_c(g_num_ctrl_ports-1 downto 0)
+    i_ctrl_axis_w_to_c              : in t_array_axi_s_w_to_c(g_num_ctrl_ports-1 downto 0);
+
+
+    o_meta_fifo_ovf                 : out std_logic_vector(g_num_ctrl_ports-1 downto 0);  -- Meta fifo overflow flag  on wclk
+    o_data_fifo_ovf                 : out std_logic_vector(g_num_ctrl_ports-1 downto 0);  -- Data fifo overflow flag  on wclk
+    o_out_fifo_ovf                  : out std_logic_vector(g_num_ctrl_ports-1 downto 0);   -- Out fifo overflow flag  on cclk
+    o_data_fifo_uf                  : out std_logic_vector(g_num_ctrl_ports-1 downto 0);   -- Data fifo underflow on cclk
+    o_meta_fifo_uf                  : out std_logic_vector(g_num_ctrl_ports-1 downto 0)   -- Meta fifo underflow on cclk
+
   );
 end entity axis_broadcast_1_0;
 
 architecture axis_broadcast_1_0_arch of axis_broadcast_1_0 is
--- The broadcast block needs to be expanded to support tid/tdest/tuser/etc
-constant c_tdata_start      : integer := 0;
-constant c_tdest_start      : integer := c_tdata_start  + i_worker_axis_c_to_w.tdata'length;
-constant c_tid_start        : integer := c_tdest_start  + i_worker_axis_c_to_w.tdest'length;
-constant c_tkeep_start      : integer := c_tid_start    + i_worker_axis_c_to_w.tid'length;
-constant c_tlast_start      : integer := c_tkeep_start  + i_worker_axis_c_to_w.tkeep'length;
-constant c_tstart_start     : integer := c_tlast_start  + 1;
-constant c_tstrb_start      : integer := c_tstart_start + 1;
-constant c_tuser_start      : integer := c_tstrb_start  + i_worker_axis_c_to_w.tstrb'length;
-constant c_axis_width       : integer := c_tuser_start  + i_worker_axis_c_to_w.tuser'length;
+signal w00_axis_w_to_c              : t_array_axi_s_w_to_c(g_num_ctrl_ports-1 downto 0); 
 
-constant c_tdata_end        : integer := c_tdest_start-1;
-constant c_tdest_end        : integer := c_tid_start-1;
-constant c_tid_end          : integer := c_tkeep_start-1;
-constant c_tkeep_end        : integer := c_tlast_start-1;
-constant c_tstrb_end        : integer := c_tuser_start-1;
-constant C_tuser_end        : integer := c_axis_width-1;
+signal w00_axis_c_to_w              : t_axi_s_c_to_w(tdata(i_worker_axis_c_to_w.tdata'length-1 downto 0),tuser(i_worker_axis_c_to_w.tuser'length-1 downto 0),tid(i_worker_axis_c_to_w.tid'length-1 downto 0),tdest(i_worker_axis_c_to_w.tdest'length-1 downto 0),tstrb(i_worker_axis_c_to_w.tstrb'length-1 downto 0),tkeep(i_worker_axis_c_to_w.tkeep'length-1 downto 0));
+signal tready_int                   : std_logic;
 
-
-signal S_AXIS_TDATA         : std_logic_vector(c_axis_width-1 downto 0);
-signal areset_n             : std_logic;
-signal M_AXIS_TVALID        : std_logic_Vector(g_num_ctrl_ports-1 downto 0);
-signal M_AXIS_TREADY        : std_logic_Vector(g_num_ctrl_ports-1 downto 0);
-signal M_AXIS_TDATA         : std_logic_vector((c_axis_width * g_num_ctrl_ports)-1 downto 0);
-
-component axisbroadcast
-	generic(
-		C_AXIS_DATA_WIDTH : integer;
-		NM                : integer;
-		LGFIFO            : integer
-	);
-	port(
-		S_AXI_ACLK    : in  std_logic;
-		S_AXI_ARESETN : in  std_logic;
-		S_AXIS_TVALID : in  std_logic;
-		S_AXIS_TREADY : out std_logic;
-		S_AXIS_TDATA  : in  std_logic_vector;
-		M_AXIS_TVALID : out std_logic_vector;
-		M_AXIS_TREADY : in  std_logic_vector;
-		M_AXIS_TDATA  : out std_logic_vector
-	);
-end component axisbroadcast;
 begin
-areset_n <= not i_reset;
+o_worker_axis_w_to_c.tready <= tready_int;
 
-
-S_AXIS_TDATA <= i_worker_axis_c_to_w.tuser & i_worker_axis_c_to_w.tstrb & i_worker_axis_c_to_w.tstart & i_worker_axis_c_to_w.tlast & i_worker_axis_c_to_w.tkeep & i_worker_axis_c_to_w.tid & i_worker_axis_c_to_w.tdest & i_worker_axis_c_to_w.tdata;
-
-axi_broadcast_inst : component axisbroadcast
-  generic map(
-    C_AXIS_DATA_WIDTH => c_axis_width,
-    NM                => g_num_ctrl_ports,
-    LGFIFO            => 4
-  )
-  port map(
-    S_AXI_ACLK    => i_clk,
-    S_AXI_ARESETN => areset_n,
-    S_AXIS_TVALID => i_worker_axis_c_to_w.tvalid,
-    S_AXIS_TREADY => o_worker_axis_w_to_c.tready,
-    S_AXIS_TDATA  => S_AXIS_TDATA,
-    M_AXIS_TVALID => M_AXIS_TVALID,
-    M_AXIS_TREADY => M_AXIS_TREADY,
-    M_AXIS_TDATA  => M_AXIS_TDATA
-  );
-
-gen_out_struct : for idx in 0 to (g_num_ctrl_ports-1) generate
+w00_axis_c_to_w_proc : process (tready_int,i_worker_axis_c_to_w)
 begin
-  M_AXIS_TREADY(idx)              <= i_ctrl_axis_w_to_c(idx).tready;
-  o_ctrl_axis_c_to_w(idx).tvalid  <= M_AXIS_TVALID(idx);
-  o_ctrl_axis_c_to_w(idx).tdata   <= M_AXIS_TDATA((idx*c_axis_width)+c_tdata_end downto (idx*c_axis_width)+c_tdata_start);
-  o_ctrl_axis_c_to_w(idx).tdest   <= M_AXIS_TDATA((idx*c_axis_width)+c_tdest_end downto (idx*c_axis_width)+c_tdest_start);
-  o_ctrl_axis_c_to_w(idx).tid     <= M_AXIS_TDATA((idx*c_axis_width)+c_tid_end downto (idx*c_axis_width)+c_tid_start);
-  o_ctrl_axis_c_to_w(idx).tkeep   <= M_AXIS_TDATA((idx*c_axis_width)+c_tkeep_end downto (idx*c_axis_width)+c_tkeep_start);
-  o_ctrl_axis_c_to_w(idx).tlast   <= M_AXIS_TDATA((idx*c_axis_width)+c_tlast_start);
-  o_ctrl_axis_c_to_w(idx).tstart  <= M_AXIS_TDATA((idx*c_axis_width)+c_tstart_start);
-  o_ctrl_axis_c_to_w(idx).tstrb   <= M_AXIS_TDATA((idx*c_axis_width)+c_tstrb_end downto (idx*c_axis_width)+c_tstrb_start);
-  o_ctrl_axis_c_to_w(idx).tuser   <= M_AXIS_TDATA((idx*c_axis_width)+C_tuser_end downto (idx*c_axis_width)+c_tuser_start);
-end generate gen_out_struct;
+  w00_axis_c_to_w         <= i_worker_axis_c_to_w;
+  w00_axis_c_to_w.tvalid  <= i_worker_axis_c_to_w.tvalid and tready_int;
+end process w00_axis_c_to_w_proc;
+
+tready_proc : process(w00_axis_w_to_c)
+Begin
+  tready_int  <= '1';
+  for idx in 0 to (g_num_ctrl_ports-1) loop
+    if w00_axis_w_to_c(idx).tready='0' then 
+      tready_int <= '0';
+    end if;
+  end loop;
+end process tready_proc;
+
+buffer_gen : for idx in 0 to g_num_ctrl_ports-1 generate
+begin
+
+  buf_inst : entity siriushdl.axis_buffer_1_0
+    generic map(
+      g_data_buffsize           => g_data_buffersize(idx),
+      g_meta_buffsize           => g_meta_buffersize(idx),
+      g_data_almost_full_thresh => 32,
+      g_meta_almost_full_thresh => 8,
+      g_axi_mode_input          => false,
+      g_tstart_exists           => false,
+      g_packet_mode             => false,
+      g_max_packet_size         => g_max_packet_size,
+      g_use_meta_fifo           => true,
+      g_use_tid                 => g_use_tid,
+      g_use_tuser               => g_use_tuser,
+      g_use_tdest               => g_use_tdest,
+      g_async_fifo              => false
+    )
+    port map(
+      i_axis_wclk     => i_clk,
+      i_axis_wreset   => i_reset,
+      i_w00_axis      => w00_axis_c_to_w,
+      o_w00_axis      => w00_axis_w_to_c(idx),
+      o_meta_fifo_ovf => o_meta_fifo_ovf(idx),
+      o_data_fifo_ovf => o_data_fifo_ovf(idx),
+      i_axis_cclk     => i_clk,
+      i_axis_creset   => i_reset,
+      o_c00_axis      => o_ctrl_axis_c_to_w(idx),
+      i_c00_axis      => i_ctrl_axis_w_to_c(idx),
+      o_out_fifo_ovf  => o_out_fifo_ovf(idx),
+      o_data_fifo_uf  => o_data_fifo_uf(idx),
+      o_meta_fifo_uf  => o_meta_fifo_uf(idx),
+      i_read_packet   => '1'
+    );
+  
+end generate buffer_gen;
 
 
-    
 
 
 end architecture axis_broadcast_1_0_arch;

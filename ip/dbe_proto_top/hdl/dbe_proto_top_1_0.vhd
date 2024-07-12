@@ -225,10 +225,16 @@ dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
     o_dsp_axis                => jesd_axis,
     i_dsp_axis_tready         => jesd_axis_tready
   );
-jesd_broacast_gen : for idx in 0 to (c_jesd_count-1) generate
+jesd_broadcast_gen : for idx in 0 to (c_jesd_count-1) generate
   jesd_axi_broadcast_inst : entity siriushdl.axis_broadcast_1_0
     generic map(
-      g_num_ctrl_ports          => 2
+      g_data_buffersize         => (0=>64,1=>64),
+      g_meta_buffersize         => (0=>32,1=>32),
+      g_num_ctrl_ports          => 2,
+      g_max_packet_size         => 8192,
+      g_use_tid                 => false,
+      g_use_tuser               => false,
+      g_use_tdest               => false
     )
     port map(
       i_clk                     => i_dsp_clk,
@@ -238,9 +244,15 @@ jesd_broacast_gen : for idx in 0 to (c_jesd_count-1) generate
       o_ctrl_axis_c_to_w(0)     => jesd_axis_to_fft(idx),
       o_ctrl_axis_c_to_w(1)     => jesd_axis_to_dc(idx),
       i_ctrl_axis_w_to_c(0)     => jesd_axis_to_fft_tready(idx),
-      i_ctrl_axis_w_to_c(1)     => jesd_axis_to_dc_tready(idx)
+      i_ctrl_axis_w_to_c(1)     => jesd_axis_to_dc_tready(idx),
+      o_meta_fifo_ovf           => open, -- these probably should be connected, but I want to see if this fixes the timing problem
+      o_data_fifo_ovf           => open,
+      o_out_fifo_ovf            => open,
+      o_data_fifo_uf            => open,
+      o_meta_fifo_uf            => open
     );
-end generate jesd_broacast_gen;
+  
+end generate jesd_broadcast_gen;
 
 dc_inst : entity siriushdl.aximm_datacollector_ddr_1_0
   generic map(

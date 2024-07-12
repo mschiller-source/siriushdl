@@ -134,7 +134,9 @@ o_frame_crc_error   <= frame_crc_error;
 sh_sync_gen : for laneidx in 0 to (g_lanes-1) generate
 signal sh_sync_state              : t_sh_sync_state := sh_init;
 signal lane_data_from_phy         : std_logic_vector(65 downto 0);
+signal lane_data_from_phy_p1      : std_logic_vector(65 downto 0);
 signal lane_data_from_phy_valid   : std_logic;
+signal lane_data_from_phy_valid_p1: std_logic;
 signal lane_data_from_phy_valid_d1: std_logic;
 signal lane_data_from_phy_valid_d2: std_logic;
 signal lane_data_from_phy_valid_d3: std_logic;
@@ -177,34 +179,36 @@ begin
   begin
     if rising_edge(i_clk) then
       lane_parsed_data                                                        := i_data_from_phy((laneidx*32)+31 downto laneidx*32);
-      lane_data_from_phy_valid                                                <= '0';
+      lane_data_from_phy_valid_p1                                             <= '0';
       if i_data_from_phy_valid='1' then
         if residual_bits>0 then -- first deal with residual bits which should always need to go in the top of word, because this should only happen right after a valid output word
-          lane_data_from_phy(65 downto (66-residual_bits))                    <= residual_data(residual_bits-1 downto 0);
+          lane_data_from_phy_p1(65 downto (66-residual_bits))                    <= residual_data(residual_bits-1 downto 0);
           next_bit_to_write                                                   := next_bit_to_write-residual_bits;
           residual_bits                                                       := 0;
         end if;
         if next_bit_to_write<32 then -- we definitely got to fill out the word this clock
-          lane_data_from_phy_valid                                            <= '1';
+          lane_data_from_phy_valid_p1                                         <= '1';
         end if;                          
         if next_bit_to_write>31 then 
           -- there's enough room for the entire input word in the lane data vector
-          lane_data_from_phy(next_bit_to_write downto next_bit_to_write-31)   <= lane_parsed_data(31 downto 0);
+          lane_data_from_phy_p1(next_bit_to_write downto next_bit_to_write-31)   <= lane_parsed_data(31 downto 0);
           next_bit_to_write                                                   := next_bit_to_write - 32;  
         elsif next_bit_to_write=31 then
           -- we have just enough new data
-          lane_data_from_phy(next_bit_to_write downto next_bit_to_write-31)   <= lane_parsed_data(31 downto 0);
+          lane_data_from_phy_p1(next_bit_to_write downto next_bit_to_write-31)   <= lane_parsed_data(31 downto 0);
           next_bit_to_write := 65;
           residual_bits     := 0;
         else
           -- we will have residual bits.
-          lane_data_from_phy(next_bit_to_write downto 0)                      <= lane_parsed_data(31 downto 31-next_bit_to_write);
+          lane_data_from_phy_p1(next_bit_to_write downto 0)                      <= lane_parsed_data(31 downto 31-next_bit_to_write);
           residual_bits                                                       := 31-next_bit_to_write;
           residual_data(residual_bits-1 downto 0)                             := lane_parsed_data(residual_bits-1 downto 0);
           next_bit_to_write                                                   := 65;
         end if;
 
       end if;
+      lane_data_from_phy                                                      <= lane_data_from_phy_p1;
+      lane_data_from_phy_valid                                                <= lane_data_from_phy_valid_p1;
       if jesd_reset='1' then
         --lane_data_from_phy                                                    <= (others => '0');
         lane_data_from_phy_valid                                              <= '0';
