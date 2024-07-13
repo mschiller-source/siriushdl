@@ -188,6 +188,8 @@ entity dbe_proto_top_intel_demo_1_0 is
 
       
       i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
+      i_dsp_clk_div2                : in std_logic;
+      i_dsp_clk_div3                : in std_logic;
       --i_dsp_reset                   : in std_logic
 
       -- Controller Ports (to/from downstream Workers)
@@ -397,6 +399,9 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
 
 
     i_dsp_clk             => i_dsp_clk,
+    i_dsp_clk_div2        => i_dsp_clk_div2,
+    i_dsp_clk_div3        => i_dsp_clk_div3,
+
     i_ddra_clock          => i_ddra_clock,
     o_ddra_c_to_w         => host_axi_busI_c_to_w,
     i_ddra_w_to_c         => host_axi_busI_w_to_c,

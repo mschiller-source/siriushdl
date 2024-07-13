@@ -72,6 +72,8 @@ entity dbe_proto_top_1_0 is
       o_aximmf_w_to_c               : out t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
 
       i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
+      i_dsp_clk_div2                : in std_logic;
+      i_dsp_clk_div3                : in std_logic;
       --i_dsp_reset                   : in std_logic
 
 
@@ -221,6 +223,7 @@ dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
     i_aximm_c_to_w            => dbe_input_processor_aximm_c_to_w,
     o_aximm_w_to_c            => dbe_input_processor_aximm_w_to_c,
     i_dsp_clk                 => i_dsp_clk,
+    i_dsp_clk_div3            => i_dsp_clk_div3,
     o_dsp_reset               => dsp_reset,
     o_dsp_axis                => jesd_axis,
     i_dsp_axis_tready         => jesd_axis_tready
@@ -335,7 +338,7 @@ nci_proc_inst : entity siriushdl.dsp_nci_spec_analyzer_1_0
   )
   port map(
     i_clk                     => i_dsp_clk,
-    i_clk_div3                => i_j204_frame_clk,
+    i_clk_div3                => i_dsp_clk_div3,
     i_datain_axis             => fft_out_axis,
     o_datain_tready           => fft_out_axis_tr,
     o_speca_out               => speca_out, -- this output is intended to go to the non-existent data recording block

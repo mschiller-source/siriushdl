@@ -77,6 +77,7 @@ entity dbe_input_processor_1_0 is
     
 
       i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
+      i_dsp_clk_div3                : in std_logic;
       o_dsp_reset                   : out std_logic;
       o_dsp_axis                    : out t_array_axi_s_c_to_w((g_input_processor_cnt/2)-1 downto 0); 
       i_dsp_axis_tready             : in t_array_axi_s_w_to_c((g_input_processor_cnt/2)-1 downto 0)
@@ -197,6 +198,7 @@ begin
         o_validated_pps       => o_validated_pps(channelidx),
         i_pps_no_clock        => i_pps_no_clock,
         i_output_clk          => i_dsp_clk,
+        i_output_clk_div3     => i_dsp_clk_div3,
         i_out_reset           => dsp_reset,
         o_jesd_axis           => jesd_axis(channelidx),
         i_jesd_axis           => jesd_axis_tready(channelidx)
@@ -220,8 +222,8 @@ dbe_message_resize_gen : for channelidx in 0 to (g_input_processor_cnt/2)-1 gene
       i_message_length            => unsigned(message_length(channelidx)),
       i_new_message_length        => new_message_length(channelidx),
       o_error                     => resize_errors(channelidx)(15 downto 0),
-      i_dsp_clk_div3              => i_j204_rx_clk,
-      i_dsp_reset_div3            => j204_rx_rst,
+      i_dsp_clk_div3              => i_dsp_clk_div3,
+      i_dsp_reset_div3            => dsp_reset,
       i_dsp_clk                   => i_dsp_clk,
       i_dsp_reset                 => dsp_reset,
 
