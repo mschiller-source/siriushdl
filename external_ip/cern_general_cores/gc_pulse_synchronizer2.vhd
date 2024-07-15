@@ -59,16 +59,31 @@ architecture rtl of gc_pulse_synchronizer2 is
   signal d_ack_d0     : std_logic := '0';
   signal d_p_d0       : std_logic := '0';
   signal in_ext       : std_logic := '0';
+  signal in_ext_d1    : std_logic := '0';
   signal out_ext      : std_logic := '0';
+  signal out_ext_d1   : std_logic := '0';
   signal out_feedback : std_logic := '0';
+  signal out_feedback_p1  : std_logic := '0';
 
 begin  -- rtl
+  delay_out_proc : process (clk_out_i)
+  begin
+    if rising_edge(clk_out_i) then
+      out_ext_d1  <= out_ext;
+    end if;
+  end process;
+  delay_in_proc : process (clk_in_i)
+  begin
+    if rising_edge(clk_in_i) then
+      in_ext_d1 <= in_ext;
+    end if;
+  end process delay_in_proc;
 
   cmp_in2out_sync : gc_sync -- @suppress "Generic map uses default values. Missing optional actuals: g_SYNC_EDGE"
     port map (
       clk_i     => clk_out_i,
       rst_n_a_i => rst_out_n_i,
-      d_i       => in_ext,
+      d_i       => in_ext_d1,
       q_o       => out_ext);
 
 
@@ -86,8 +101,8 @@ begin  -- rtl
     port map (
       clk_i     => clk_in_i,
       rst_n_a_i => rst_in_n_i,
-      d_i       => out_ext,
-      q_o       => out_feedback);
+      d_i       => out_ext_d1,
+      q_o       => out_feedback_p1);
 
   p_input_ack : process(clk_in_i)
   begin
@@ -101,7 +116,7 @@ begin  -- rtl
       else
         d_p_d0   <= d_p_i;
         d_ack_d0 <= d_ack;
-
+        out_feedback <= out_feedback_p1;
         if ready = '1' and d_p_i = '1' and d_p_d0 = '0'then
           --  Incoming pulse detected and the system is ready.
           --  Transfer it.

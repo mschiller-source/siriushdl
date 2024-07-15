@@ -6,7 +6,7 @@ foreach_in_collection cell $dst_ff {
 }
 
 set_false_path -to $dst_ff
-set_data_delay -to $dst_ff -get_value_from_clock_period dst_clock_period -value_multiplier 0.9
+set_data_delay -to $dst_ff -get_value_from_clock_period dst_clock_period -value_multiplier 1.9
 
 #Shouldn't need skew constraint for this since not a bus
 #set_max_skew -to $dst_ff -get_skew_value_from_clock_period src_clock_period -skew_value_multiplier 0.8

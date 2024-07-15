@@ -111,6 +111,8 @@ signal fifo_reset_i_clk        : std_logic;
 signal jesd_enable_i_clk       : std_logic;
 signal lane_fifo_rd_data_valid_d  : std_logic_vector(7 downto 0);
 signal jesd_reset                 : std_logic;
+signal jesd_reset_p1              : std_logic;
+signal jesd_reset_p2              : std_logic;
 signal reset_err_reset_phy        : std_logic;
 begin
 
@@ -123,13 +125,24 @@ o_frame_crc_error   <= frame_crc_error;
   begin
     if rising_edge(i_clk) then
       reset_err_reset_phy <= i_reset_err_reset_phy;
-      if i_reset='1' or jesd_enable_i_clk/='1' then
-        jesd_reset <= '1';
-      else
-        jesd_reset <= '0';
-      end if;
+      --jesd_reset_p1 <= jesd_reset_p2;
+      --jesd_reset    <= jesd_reset_p1;
     end if;
   end process jesd_reset_gen_proc;
+
+jesd_reset_p2 <= i_reset or not(jesd_enable_i_clk);
+sync_reset_inst : entity cern_general_cores.gc_sync_register
+  generic map(
+    g_no_timing => true,
+    g_width     => 1
+  )
+  port map(
+    clk_i     => i_clk,
+    rst_n_a_i => '1',
+    d_i(0)    => jesd_reset_p2,
+    q_o(0)    => jesd_reset
+  );
+
 
 sh_sync_gen : for laneidx in 0 to (g_lanes-1) generate
 signal sh_sync_state              : t_sh_sync_state := sh_init;
@@ -163,8 +176,8 @@ signal frame_crc_calc_valid       : std_logic;
 
 signal lane_fifo_data             : std_logic_vector(66 downto 0);
 signal lane_fifo_wren             : std_logic;
-
-
+signal data_from_phy              : std_logic_vector(31 downto 0);
+signal data_from_phy_valid        : std_logic;
 begin
 
 
@@ -178,9 +191,11 @@ begin
   variable lane_parsed_data   : std_logic_vector(31 downto 0);
   begin
     if rising_edge(i_clk) then
-      lane_parsed_data                                                        := i_data_from_phy((laneidx*32)+31 downto laneidx*32);
+      data_from_phy                                                           <= i_data_from_phy((laneidx*32)+31 downto laneidx*32);
+      data_from_phy_valid                                                     <= i_data_from_phy_valid;
+      lane_parsed_data                                                        := data_from_phy;
       lane_data_from_phy_valid_p1                                             <= '0';
-      if i_data_from_phy_valid='1' then
+      if data_from_phy_valid='1' then
         if residual_bits>0 then -- first deal with residual bits which should always need to go in the top of word, because this should only happen right after a valid output word
           lane_data_from_phy_p1(65 downto (66-residual_bits))                    <= residual_data(residual_bits-1 downto 0);
           next_bit_to_write                                                   := next_bit_to_write-residual_bits;

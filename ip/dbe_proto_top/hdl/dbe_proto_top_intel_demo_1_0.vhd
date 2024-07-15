@@ -224,8 +224,21 @@ signal j204_phy_data                    : slv_array(1 downto 0)(255 downto 0);
 -- These are from/to ports to decode axi structures/*  */
 signal ddr_aximm_c_to_w                 : t_axi_mm_full_c_to_w(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
 signal ddr_aximm_w_to_c                 : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
+signal aximm_reset_synced               : std_logic;
 
 begin
+
+reset_dreg : entity cern_general_cores.gc_sync_register
+  generic map(
+    g_no_timing => true,
+    g_width     => 1
+  )
+  port map(
+    clk_i     => i_aximm_clk,
+    rst_n_a_i => '0',
+    d_i(0)    => i_aximm_reset,
+    q_o(0)    => aximm_reset_synced
+  );
 
 
 ddr_aximm_w_to_c.awready                <= ddra_awready;
@@ -332,7 +345,7 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     i_sys_ref             => i_sys_ref,
     i_j204_frame_clk      => i_j204_frame_clk,
     i_aximm_clk           => i_aximm_clk,
-    i_aximm_reset         => i_aximm_reset,
+    i_aximm_reset         => aximm_reset_synced,
     
     i_aximm_c_to_w.awvalid     => aximml_awvalid,
     i_aximm_c_to_w.awaddr      => x"000" & unsigned(aximml_awaddr),
