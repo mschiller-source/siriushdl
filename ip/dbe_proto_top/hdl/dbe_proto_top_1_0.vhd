@@ -72,7 +72,7 @@ entity dbe_proto_top_1_0 is
       o_aximmf_w_to_c               : out t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
 
       i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
-      i_dsp_clk_div2                : in std_logic;
+      i_dsp_clk_div2                : in std_logic; -- @suppress "Unused port: i_dsp_clk_div2 is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
       i_dsp_clk_div3                : in std_logic;
       --i_dsp_reset                   : in std_logic
 
@@ -152,6 +152,7 @@ signal j204c_rx_avst_valid              : std_logic_vector(1 downto 0);
 signal j204c_link_ready                 : std_logic_vector(1 downto 0);
 signal j204c_rx_cmd_valid               : std_logic_vector(1 downto 0);
 
+signal validated_pps                    : std_logic_vector(1 downto 0); -- @suppress "signal validated_pps is never read"
 
 begin
 assert c_jesd_count=1 report "Only 2 JESD channels are supported in this version of dbe_proto_top!" severity failure;
@@ -217,7 +218,7 @@ dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
     i_j204c_rx_cmd_data       => (others => (others => '0')),
     i_j204c_rx_cmd_valid      => j204c_rx_cmd_valid,
     o_j204c_rx_cmd_ready      => open,
-    o_validated_pps           => open,
+    o_validated_pps           => validated_pps,
     i_aximm_clk               => i_aximm_clk,
     i_aximm_reset             => i_aximm_reset,
     i_aximm_c_to_w            => dbe_input_processor_aximm_c_to_w,

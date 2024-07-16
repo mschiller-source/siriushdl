@@ -139,9 +139,16 @@ architecture syn of inferred_async_fifo is
 begin  -- syn
 afifo_cc_block : block
   signal rcb, wcb : t_counter_block := c_counters_reset_value;
+  attribute keep: boolean;
+  attribute keep of wcb: signal is true;
+  attribute keep of rcb: signal is true;
   signal rcb_d1, wcb_d1 : t_counter;
   signal rcb_d2, wcb_d2 : t_counter;
-  
+  attribute keep of wcb_d1: signal is true;
+  attribute keep of rcb_d1: signal is true;
+  attribute keep of wcb_d2: signal is true;
+  attribute keep of rcb_d2: signal is true;
+
   signal full_int, empty_int               : std_logic;
   signal almost_full_int, almost_empty_int : std_logic;
   signal going_full                        : std_logic;

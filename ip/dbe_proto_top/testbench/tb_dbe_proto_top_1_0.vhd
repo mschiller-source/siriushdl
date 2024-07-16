@@ -59,17 +59,11 @@ signal gen_data                 : std_logic;
 
 constant c_jesd_input_mux_cnt   : integer := 1;
 constant c_input_processor_cnt  : integer := 2;
-constant c_input_samples_wide   : integer := 40;
-constant c_sample_Width         : integer := 12;
-constant c_output_samples_wide  : integer := 16;
+--constant c_input_samples_wide   : integer := 40;
+--constant c_sample_Width         : integer := 12;
+--constant c_output_samples_wide  : integer := 16;
 
-signal jdata                    : slv_array((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0)((c_input_samples_wide*c_sample_Width)-1 downto 0);
-signal jdata_valid              : std_logic_vector((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0);
-signal jdata_tready             : std_logic_vector((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0); 
-signal jdata_link_ready         : std_logic_vector((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0) := (others => '0');
-signal cmd_valid                : std_logic_vector((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0) := (others => '0');
-signal cmd_data                 : slv_array((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0)(23 downto 0);
-signal cmd_tready               : std_logic_vector((c_jesd_input_mux_cnt*c_input_processor_cnt)-1 downto 0); 
+
 
 
 
@@ -99,8 +93,18 @@ signal ddrb_c_to_w              : t_axi_mm_full_c_to_w(awaddr(c_ddr_address_widt
 signal ddrb_w_to_c              : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
 
 
-begin
+signal j204_phy_data            : slv_array(1 downto 0)(255 downto 0);
+signal j204_phy_data_ready      : std_logic_vector(1 downto 0);
+signal j204_status              : std_logic_vector(31 downto 0);
+signal j204_phy_reset           : std_logic;
+signal jesd_pllreset            : std_logic;
+signal j204_sys_ref             : std_logic;
+signal oclk_div2                : std_logic;
+signal oclk_div3                : std_logic;
 
+
+begin
+validated_pps <= <<signal .uut_new.validated_pps : std_logic_vector(1 downto 0)>>;
 words_expected_sig <= g_expected_output_data;
 
 jclk_proc : process
@@ -117,17 +121,42 @@ begin
 end process jclk_proc;
 
 oclk_proc : process
--- Generate a 625Mhz clock
+-- Generate a ~550Mhz clock
 begin
   oclk <= '0';
-  wait for 0.8 ns;
+  wait for 0.91 ns;
   oclk <= '1';
-  wait for 0.8 ns;
+  wait for 0.91 ns;
   oclk <= '0';
   if end_sim='1' then
     wait;
   end if;
 end process oclk_proc;
+
+oclkd2_proc : process
+-- Generate a ~550Mhz clock
+begin
+  oclk_div2 <= '0';
+  wait for 1.82 ns;
+  oclk_div2 <= '1';
+  wait for 1.82 ns;
+  oclk_div2 <= '0';
+  if end_sim='1' then
+    wait;
+  end if;
+end process oclkd2_proc;
+oclkd3_proc : process
+-- Generate a ~550Mhz clock
+begin
+  oclk_div3 <= '0';
+  wait for 2.73 ns;
+  oclk_div3 <= '1';
+  wait for 2.73 ns;
+  oclk_div3 <= '0';
+  if end_sim='1' then
+    wait;
+  end if;
+end process oclkd3_proc;
 
 clkA_gen : process
 begin
@@ -203,9 +232,7 @@ end process pps_gen;
       bready  => aximm_c_to_w.bready,
       bresp   => aximm_w_to_c.bresp);
 
-
-
-uut : entity work.dbe_proto_top_1_0
+uut_new : entity work.dbe_proto_top_1_0
   generic map(
     g_build_year              => 2024,
     g_build_month             => 03,
@@ -219,28 +246,20 @@ uut : entity work.dbe_proto_top_1_0
     g_build_patch_version     => 2,
     g_build_git_hash          => x"DEADBEEF",
     g_build_rom_filename      => c_build_rom_filename,
-    g_jesd_input_mux_cnt      => c_jesd_input_mux_cnt,
-    g_input_processor_cnt     => c_input_processor_cnt,
     g_is_xilinx               => false,
     g_fft_size                => 8192,
-    g_input_samples_wide      => c_input_samples_wide,
-    g_sample_width            => c_sample_Width,
-    g_output_samples_wide     => c_output_samples_wide,
     g_ddr_address_width       => c_ddr_address_width
   )
   port map(
     i_pps_no_clock            => pps,
-    i_j204_rx_clk             => jclk,
-    o_validated_pps           => validated_pps,
-    i_jesd_status             => (others => '0'),
-    --i_j204_rx_rst             => i_j204_rx_rst,
-    i_j204c_rx_avst_data      => jdata,
-    i_j204c_rx_avst_valid     => jdata_valid,
-    o_j204c_rx_avst_ready     => jdata_tready,
-    i_j204c_link_ready        => jdata_link_ready,
-    i_j204c_rx_cmd_data       => cmd_data,
-    i_j204c_rx_cmd_valid      => cmd_valid,
-    o_j204c_rx_cmd_ready      => cmd_tready,
+    i_j204_phy_clk            => jclk,
+    i_j204_phy_data           => j204_phy_data,
+    i_j204_phy_data_ready     => j204_phy_data_ready,
+    i_j204_status             => j204_status,
+    o_j204_phy_reset          => j204_phy_reset,
+    o_jesd_pllreset           => jesd_pllreset,
+    i_sys_ref                 => j204_sys_ref,
+    i_j204_frame_clk          => jclk,
     i_aximm_clk               => aximm_clk,
     i_aximm_reset             => aximm_reset,
     i_aximm_c_to_w            => aximm_c_to_w,
@@ -248,6 +267,8 @@ uut : entity work.dbe_proto_top_1_0
     i_aximmf_c_to_w           => aximmf_c_to_w,
     o_aximmf_w_to_c           => aximmf_w_to_c,
     i_dsp_clk                 => oclk,
+    i_dsp_clk_div2            => oclk_div2,
+    i_dsp_clk_div3            => oclk_div3,
     i_ddra_clock              => ddra_clock,
     o_ddra_c_to_w             => ddra_c_to_w,
     i_ddra_w_to_c             => ddra_w_to_c,
@@ -255,6 +276,9 @@ uut : entity work.dbe_proto_top_1_0
     o_ddrb_c_to_w             => ddrb_c_to_w,
     i_ddrb_w_to_c             => ddrb_w_to_c
   );
+
+
+
 -- Test bench doesn't implement The data collector yet, so just tie off the enables/ready signals, since the data collector isn't enabled this should be fine.
 aximmf_c_to_w.arvalid <= '0';
 aximmf_c_to_w.awvalid <= '0';
@@ -280,7 +304,8 @@ begin
   begin
     data_gen_complete_n(idx)  <= '1';
     wait until aximm_clk'event and gen_data='1';
-    GenJESDData(output_path & "/" & "DataInput" & integer'image(idx) & ".txt",jclk,pps,jdata(idx),jdata_valid(idx),jdata_tready(idx),jdata_link_ready(idx),cmd_data(idx),cmd_valid(idx),cmd_tready(idx));
+    report "Data Generator not implemented" severity failure;
+    --GenJESDData(output_path & "/" & "DataInput" & integer'image(idx) & ".txt",jclk,pps,jdata(idx),jdata_valid(idx),jdata_tready(idx),jdata_link_ready(idx),cmd_data(idx),cmd_valid(idx),cmd_tready(idx));
     data_gen_complete_n(idx)  <= '0';
     wait;
   end process dgen_proc;

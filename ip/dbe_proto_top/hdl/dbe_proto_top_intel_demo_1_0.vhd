@@ -40,7 +40,7 @@ entity dbe_proto_top_intel_demo_1_0 is
   );
   port(
       -- no defined clock for pps
-      i_pps_no_clock                : in std_logic;
+      --i_pps_no_clock                : in std_logic;
       i_sys_ref                     : in std_logic;
 
       -- i_j204_rx_clk clock domain!
@@ -225,8 +225,27 @@ signal j204_phy_data                    : slv_array(1 downto 0)(255 downto 0);
 signal ddr_aximm_c_to_w                 : t_axi_mm_full_c_to_w(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
 signal ddr_aximm_w_to_c                 : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
 signal aximm_reset_synced               : std_logic;
-
+signal pps_simulated                    : std_logic;
 begin
+
+pps_proc : process (i_aximm_clk)
+variable pps_counter : integer range 0 to 99999999;
+begin
+  if rising_edge(i_aximm_clk) then
+    if pps_counter=0 then
+      pps_simulated <= '1';
+    elsif pps_counter=10000 then
+      pps_simulated <= '0';
+    end if;
+    if pps_counter=99999999 then
+      pps_counter := 0;
+    else
+      pps_counter := pps_counter + 1;
+    end if;
+  end if;
+end process pps_proc;
+
+
 
 reset_dreg : entity cern_general_cores.gc_sync_register
   generic map(
@@ -334,7 +353,7 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     g_ddr_address_width   => 33
   )
   port map(
-    i_pps_no_clock        => i_pps_no_clock,
+    i_pps_no_clock        => pps_simulated,
     i_j204_phy_clk        => i_j204_phy_clk,
     i_j204_phy_data       => j204_phy_data,
     i_j204_phy_data_ready => j204_phy_data_ready,

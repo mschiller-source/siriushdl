@@ -55,9 +55,9 @@ architecture tb_axis_start_packet_generator_1_0_arch of tb_axis_start_packet_gen
   
 
 
-  signal w00_axis_i : t_axi_s_c_to_w(tdata(TDATA_WIDTH-1 downto 0),tstrb(((TDATA_width/8)-1) downto 0),tkeep(((TDATA_width/8)-1) downto 0),tid(TID_width-1 downto 0),tdest(TDEST_WIDTH-1 downto 0),tuser(TUSER_WIDTH-1 downto 0)); -- @suppress "All references must have the same capitalization as their declaration: Expected 'TDATA_WIDTH' but was 'TDATA_width'" -- @suppress "All references must have the same capitalization as their declaration: Expected 'TID_WIDTH' but was 'TID_width'"
+  signal w00_axis_i : t_axi_s_c_to_w(tdata(TDATA_WIDTH-1 downto 0),tstrb(((TDATA_WIDTH/8)-1) downto 0),tkeep(((TDATA_WIDTH/8)-1) downto 0),tid(TID_WIDTH-1 downto 0),tdest(TDEST_WIDTH-1 downto 0),tuser(TUSER_WIDTH-1 downto 0)); -- @suppress "All references must have the same capitalization as their declaration: Expected 'TDATA_WIDTH' but was 'TDATA_width'" -- @suppress "All references must have the same capitalization as their declaration: Expected 'TID_WIDTH' but was 'TID_width'"
   signal w00_axis_o : t_axi_s_w_to_c; -- @suppress "signal w00_axis_o is never read"
-  signal c00_axis_o : t_axi_s_c_to_w(tdata(TDATA_WIDTH-1 downto 0),tstrb(((TDATA_width/8)-1) downto 0),tkeep(((TDATA_width/8)-1) downto 0),tid(TID_width-1 downto 0),tdest(TDEST_WIDTH-1 downto 0),tuser(TUSER_WIDTH-1 downto 0)); -- @suppress "All references must have the same capitalization as their declaration: Expected 'TID_WIDTH' but was 'TID_width'" -- @suppress "All references must have the same capitalization as their declaration: Expected 'TDATA_WIDTH' but was 'TDATA_width'"
+  signal c00_axis_o : t_axi_s_c_to_w(tdata(TDATA_WIDTH-1 downto 0),tstrb(((TDATA_WIDTH/8)-1) downto 0),tkeep(((TDATA_WIDTH/8)-1) downto 0),tid(TID_WIDTH-1 downto 0),tdest(TDEST_WIDTH-1 downto 0),tuser(TUSER_WIDTH-1 downto 0)); -- @suppress "All references must have the same capitalization as their declaration: Expected 'TID_WIDTH' but was 'TID_width'" -- @suppress "All references must have the same capitalization as their declaration: Expected 'TDATA_WIDTH' but was 'TDATA_width'"
   signal c00_axis_i : t_axi_s_w_to_c;
 
 begin

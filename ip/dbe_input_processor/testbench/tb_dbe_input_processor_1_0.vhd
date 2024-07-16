@@ -66,7 +66,7 @@ signal aximm_c_to_w           : t_axi_mm_lite32_c_to_w;
 signal aximm_w_to_c           : t_axi_mm_lite32_w_to_c;
 constant axil_bus             : bus_master_t := new_bus(data_length => 32, address_length => 32);
 
-constant c_jesd_out_dlen      : integer := c_output_samples_wide*(2*c_sample_width);
+constant c_jesd_out_dlen      : integer := c_output_samples_wide*(2*c_sample_Width);
 constant c_jesd_out_tstrb_len : integer := integer(ceil(real(c_jesd_out_dlen)/8.0));
 constant c_output_count       : integer := c_input_processor_cnt/2;
 
@@ -78,6 +78,8 @@ signal packet_processed       : integer_array(c_output_count-1 downto 0) := (oth
 signal packets_valid          : integer_array(c_output_count-1 downto 0) := (others => 0);
 signal second_phasesig        : std_logic_vector(c_output_count-1 downto 0);
 signal packets_to_checksig    : integer;
+signal oclk_div2              : std_logic; -- @suppress "signal oclk_div2 is never read"
+signal oclk_div3              : std_logic;
 begin
 
 jclk_proc : process
@@ -94,17 +96,44 @@ begin
 end process jclk_proc;
 
 oclk_proc : process
--- Generate a 625Mhz clock
+-- Generate a ~550Mhz clock
 begin
   oclk <= '0';
-  wait for 0.8 ns;
+  wait for 0.91 ns;
   oclk <= '1';
-  wait for 0.8 ns;
+  wait for 0.91 ns;
   oclk <= '0';
   if end_sim='1' then
     wait;
   end if;
 end process oclk_proc;
+
+oclkd2_proc : process
+-- Generate a ~550Mhz clock
+begin
+  oclk_div2 <= '0';
+  wait for 1.82 ns;
+  oclk_div2 <= '1';
+  wait for 1.82 ns;
+  oclk_div2 <= '0';
+  if end_sim='1' then
+    wait;
+  end if;
+end process oclkd2_proc;
+oclkd3_proc : process
+-- Generate a ~550Mhz clock
+begin
+  oclk_div3 <= '0';
+  wait for 2.73 ns;
+  oclk_div3 <= '1';
+  wait for 2.73 ns;
+  oclk_div3 <= '0';
+  if end_sim='1' then
+    wait;
+  end if;
+end process oclkd3_proc;
+
+
 
 clkA_gen : process
 begin
@@ -202,7 +231,8 @@ uut : entity work.dbe_input_processor_1_0
     i_dsp_clk             => oclk,
     o_dsp_reset           => open,
     o_dsp_axis            => jesd_axis,
-    i_dsp_axis_tready     => jesd_axis_tready
+    i_dsp_axis_tready     => jesd_axis_tready,
+    i_dsp_clk_div3        => oclk_div3
   );
 
 ip_axi_read_generate : for input_proc_idx in 0 to c_input_processor_cnt-1 generate
@@ -437,7 +467,7 @@ gen_channel_data_gen : for jesd_channel in 0 to (c_jesd_input_mux_cnt*c_input_pr
   data_gen : process
   variable fidx       : integer := 0;
   variable jdata_temp : std_logic_vector((c_input_samples_wide*c_sample_Width)-1 downto 0);
-  variable sample     : unsigned(c_sample_width-1 downto 0) := (others => '0');
+  variable sample     : unsigned(c_sample_Width-1 downto 0) := (others => '0');
   variable temp_slv   : std_logic_vector(31 downto 0);
   begin
     jdata_link_ready(jesd_channel)            <= '0';
@@ -470,21 +500,21 @@ gen_channel_data_gen : for jesd_channel in 0 to (c_jesd_input_mux_cnt*c_input_pr
               if ((sidx mod c_output_samples_wide)=4 and (fidx mod 2)=0) or ((sidx mod c_output_samples_wide)=12 and (fidx mod 2)=1) then
                 -- the 4th sample is replaced with the channel number
                 temp_slv                        := std_logic_vector(to_unsigned(jesd_channel,32));
-                jdata_temp                      := temp_slv(c_sample_width-1 downto 0) & jdata_temp(jdata_temp'length-1 downto c_sample_width);
+                jdata_temp                      := temp_slv(c_sample_Width-1 downto 0) & jdata_temp(jdata_temp'length-1 downto c_sample_Width);
               elsif  ((sidx mod c_output_samples_wide)=5 and (fidx mod 2)=0) or ((sidx mod c_output_samples_wide)=13 and (fidx mod 2)=1) then
                 -- the 5th sample is replaced with the framenumber as 12-bit number.
                 -- using a 12-bit frame number should exceed the depth of any
                 -- fifo in the block, so we should be able to tell if data is correct.
                 temp_slv                        := std_logic_vector(to_unsigned(fidx,32));
-                jdata_temp                      := temp_slv(c_sample_width-1 downto 0) & jdata_temp(jdata_temp'length-1 downto c_sample_width);
+                jdata_temp                      := temp_slv(c_sample_Width-1 downto 0) & jdata_temp(jdata_temp'length-1 downto c_sample_Width);
               else
                 -- all other samples are just flat the sample number, as a 12-bit number, which should be unique enough
                 -- to allow verification on the output.
-                jdata_temp                      := std_logic_vector(sample) & jdata_temp(jdata_temp'length-1 downto c_sample_width);
+                jdata_temp                      := std_logic_vector(sample) & jdata_temp(jdata_temp'length-1 downto c_sample_Width);
               end if;
             else
               -- skip the channel change flags in packet8192
-              jdata_temp                      := std_logic_vector(sample) & jdata_temp(jdata_temp'length-1 downto c_sample_width);
+              jdata_temp                      := std_logic_vector(sample) & jdata_temp(jdata_temp'length-1 downto c_sample_Width);
             end if;
             sample                            := sample + 1;
           end loop;
