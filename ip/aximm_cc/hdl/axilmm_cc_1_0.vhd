@@ -37,7 +37,7 @@ entity axilmm_cc_1_0 is
     o_worker_aximm_w_to_c           : out t_axi_mm_lite32_w_to_c;
     -- Controller (to workers)
     i_ctrl_clk                      : in  std_logic;
-    i_ctrl_reset                    : in  std_logic;
+    o_ctrl_reset                    : out  std_logic;
     o_ctrl_aximm_c_to_w             : out t_axi_mm_lite32_c_to_w;
     i_ctrl_aximm_w_to_c             : in t_axi_mm_lite32_w_to_c
   );
@@ -120,7 +120,7 @@ axi_f_cc_inst : entity siriushdl.aximm_cc_1_0
 
     o_worker_aximm_w_to_c         => temp_worker_aximm_w_to_c,
     i_ctrl_clk                    => i_ctrl_clk,
-    i_ctrl_reset                  => i_ctrl_reset,
+    o_ctrl_reset                  => o_ctrl_reset,
     o_ctrl_aximm_c_to_w           => temp_ctrl_aximm_c_to_w,
     i_ctrl_aximm_w_to_c.awready   => i_ctrl_aximm_w_to_c.awready,
     i_ctrl_aximm_w_to_c.wready    => i_ctrl_aximm_w_to_c.wready,

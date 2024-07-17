@@ -90,49 +90,49 @@ component axis2mm
 		S_AXI_ARESETN  : in  std_logic;
 		S_AXIS_TVALID  : in  std_logic;
 		S_AXIS_TREADY  : out std_logic;
-		S_AXIS_TDATA   : in  std_logic_vector;
+		S_AXIS_TDATA   : in  std_logic_vector(C_AXI_DATA_WIDTH-1 downto 0);
 		S_AXIS_TLAST   : in  std_logic;
-		S_AXIS_TUSER   : in  std_logic_vector;
+		S_AXIS_TUSER   : in  std_logic_vector(C_AXIS_TUSER_WIDTH-1 downto 0);
 		S_AXIL_AWVALID : in  std_logic;
 		S_AXIL_AWREADY : out std_logic;
-		S_AXIL_AWADDR  : in  std_logic_vector;
-		S_AXIL_AWPROT  : in  std_logic_vector;
+		S_AXIL_AWADDR  : in  std_logic_vector(4 downto 0);
+		S_AXIL_AWPROT  : in  std_logic_vector(2 downto 0);
 		S_AXIL_WVALID  : in  std_logic;
 		S_AXIL_WREADY  : out std_logic;
-		S_AXIL_WDATA   : in  std_logic_vector;
-		S_AXIL_WSTRB   : in  std_logic_vector;
+		S_AXIL_WDATA   : in  std_logic_vector(31 downto 0);
+		S_AXIL_WSTRB   : in  std_logic_vector(3 downto 0);
 		S_AXIL_BVALID  : out std_logic;
 		S_AXIL_BREADY  : in  std_logic;
-		S_AXIL_BRESP   : out std_logic_vector;
+		S_AXIL_BRESP   : out std_logic_vector(1 downto 0);
 		S_AXIL_ARVALID : in  std_logic;
 		S_AXIL_ARREADY : out std_logic;
-		S_AXIL_ARADDR  : in  std_logic_vector;
-		S_AXIL_ARPROT  : in  std_logic_vector;
+		S_AXIL_ARADDR  : in  std_logic_vector(4 downto 0);
+		S_AXIL_ARPROT  : in  std_logic_vector(2 downto 0);
 		S_AXIL_RVALID  : out std_logic;
 		S_AXIL_RREADY  : in  std_logic;
-		S_AXIL_RDATA   : out std_logic_vector;
-		S_AXIL_RRESP   : out std_logic_vector;
+		S_AXIL_RDATA   : out std_logic_vector(31 downto 0);
+		S_AXIL_RRESP   : out std_logic_vector(1 downto 0);
 		M_AXI_AWVALID  : out std_logic;
 		M_AXI_AWREADY  : in  std_logic;
-		M_AXI_AWID     : out std_logic_vector;
-		M_AXI_AWADDR   : out std_logic_vector;
-		M_AXI_AWLEN    : out std_logic_vector;
-		M_AXI_AWSIZE   : out std_logic_vector;
-		M_AXI_AWBURST  : out std_logic_vector;
+		M_AXI_AWID     : out std_logic_vector(C_AXI_ID_WIDTH-1 downto 0);
+		M_AXI_AWADDR   : out std_logic_vector(C_AXI_ADDR_WIDTH-1 downto 0);
+		M_AXI_AWLEN    : out std_logic_vector(7 downto 0);
+		M_AXI_AWSIZE   : out std_logic_vector(2 downto 0);
+		M_AXI_AWBURST  : out std_logic_vector(1 downto 0);
 		M_AXI_AWLOCK   : out std_logic;
-		M_AXI_AWCACHE  : out std_logic_vector;
-		M_AXI_AWPROT   : out std_logic_vector;
-		M_AXI_AWQOS    : out std_logic_vector;
+		M_AXI_AWCACHE  : out std_logic_vector(3 downto 0);
+		M_AXI_AWPROT   : out std_logic_vector(2 downto 0);
+		M_AXI_AWQOS    : out std_logic_vector(3 downto 0);
 		M_AXI_WVALID   : out std_logic;
 		M_AXI_WREADY   : in  std_logic;
-		M_AXI_WDATA    : out std_logic_vector;
-		M_AXI_WSTRB    : out std_logic_vector;
+		M_AXI_WDATA    : out std_logic_vector(C_AXI_DATA_WIDTH-1 downto 0);
+		M_AXI_WSTRB    : out std_logic_vector((C_AXI_DATA_WIDTH/8)-1 downto 0);
 		M_AXI_WLAST    : out std_logic;
-		M_AXI_WUSER    : out std_logic_vector;
+		M_AXI_WUSER    : out std_logic_vector(C_AXIS_TUSER_WIDTH-1 downto 0);
 		M_AXI_BVALID   : in  std_logic;
 		M_AXI_BREADY   : out std_logic;
-		M_AXI_BID      : in  std_logic_vector;
-		M_AXI_BRESP    : in  std_logic_vector;
+		M_AXI_BID      : in  std_logic_vector(C_AXI_ID_WIDTH-1 downto 0);
+		M_AXI_BRESP    : in  std_logic_vector(1 downto 0);
 		o_int          : out std_logic
 	);
 end component axis2mm;
@@ -159,7 +159,7 @@ axil_cc : entity siriushdl.axilmm_cc_1_0
     i_worker_aximm_c_to_w => i_axil_c_to_w,
     o_worker_aximm_w_to_c => o_axil_w_to_c,
     i_ctrl_clk            => i_axi_clk,
-    i_ctrl_reset          => i_axi_reset,
+    o_ctrl_reset          => open,
     o_ctrl_aximm_c_to_w   => axil_c_to_w,
     i_ctrl_aximm_w_to_c   => axil_w_to_c
   );

@@ -152,13 +152,28 @@ sp.tb_jesd_ti_jmode30_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
 # The datacollector block uses several Verilog files from external libraries we need to place them into libraries
 verilog_axi = vu.add_library("verilog_axi")
-verilog_axi.add_source_files(join(script_dir,"external_ip/verilog-axi/rtl/*.v"))
+
+
+verilog_axi.add_source_files(join(script_dir,"external_ip/verilog-axi/rtl/axi_adapter_wr.v"))
+verilog_axi.add_source_files(join(script_dir,"external_ip/verilog-axi/rtl/axi_adapter_rd.v"))
+verilog_axi.add_source_files(join(script_dir,"external_ip/verilog-axi/rtl/axi_adapter.v"))
+
+#verilog_axi.add_source_files(join(script_dir,"external_ip/verilog-axi/rtl/*.v"))
 wb2axip = vu.add_library("wb2axip")
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/*.v"))
+#wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/*.v"))
+wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axis2mm.v"))
+wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/skidbuffer.v"))
+wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/wb2axip_afifo.v"))
+wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/wb2axip_sfifo.v"))
+wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/addrdecode.v"))
+wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axisbroadcast.v"))
+wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axixbar.v"))
+wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axixclk.v"))
 # Finally we can add the VHDL wrappers for those
 shdl.add_source_files("./ip/aximm_adapter/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/aximm_cc/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/aximm_cross_bar/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/aximm_cross_bar/testbench/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/axis_to_aximm/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/aximm_datacollector_ddr/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/aximm_datacollector_ddr/testbench/*.vhd",allow_empty=True);
