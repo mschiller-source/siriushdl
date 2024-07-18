@@ -128,6 +128,9 @@ signal test_done      : std_logic := '0'; -- this may eventually be written to '
   signal ctb_JESD_TI_JMODE30_LANEFIFO_7_SIZE : Natural := c_JESD_TI_JMODE30_LANEFIFO_7_SIZE; -- @suppress "Unused declaration"
   signal ctb_JESD_TI_JMODE30_LANEFIFO_7_FIFOCOUNT_ADDR : Natural := c_JESD_TI_JMODE30_LANEFIFO_7_FIFOCOUNT_ADDR; -- @suppress "Unused declaration"
 
+signal aximm_clk_delta : std_logic;
+signal j204_rx_clk_delta : std_logic;
+signal phy_clk_delta : std_logic;
 
 begin
 
@@ -163,6 +166,10 @@ begin
       wait;
     end if;
   end process axi_clk_gen;
+
+aximm_clk_delta <= aximm_clk after 10 ps;
+j204_rx_clk_delta <= j204_rx_clk after 10 ps;
+phy_clk_delta <= phy_clk after 10 ps;
 
 
 uut : entity siriushdl.jesd_ti_jmode30_1_0

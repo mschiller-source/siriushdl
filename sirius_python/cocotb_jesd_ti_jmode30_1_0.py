@@ -283,9 +283,9 @@ async def jesd_axi_status_check(axil_master,dut,checks_to_exec,expect_errors:jes
 async def jesd_test(dut,params_list:list[jesd_check_params]):
     enable_cnt = 0
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximm"),
-                                dut.aximm_clk,
+                                dut.aximm_clk_delta,
                                 dut.i_aximm_reset)
-    cocotb.start_soon(reset_dut(resetsig=dut.i_aximm_reset,clksig=dut.aximm_clk, duration_ns=500))
+    cocotb.start_soon(reset_dut(resetsig=dut.i_aximm_reset,clksig=dut.aximm_clk_delta, duration_ns=500))
     cocotb.start_soon(reset_dut(resetsig=dut.i_phy_clk_reset,clksig=dut.phy_clk, duration_ns=1000))
     cocotb.start_soon(reset_dut(resetsig=dut.i_jesd_reset,clksig=dut.j204_rx_clk, duration_ns=1500))
     await Timer(time=Decimal(value=200), units="ns")
