@@ -5,12 +5,14 @@ variables:
   GHDL_IMAGE: fpga_vol:vcst
   NVC_IMAGE: fpga_vol:vcst
   QUESTA_IMAGE: fpga_vol:vcst
+  RIVIERA_IMAGE: fpga_vol:vcst
   QUESTA_STARTER_IMAGE: fpga_vol:vcst
 
 stages:          # List of stages for jobs, and their order of execution
   #- GHDLSim
   #- NVCSim
   - QuestaSim
+  - RivieraSim
 
 #ghdl_simulation:   
 #  stage: GHDLSim    
@@ -111,6 +113,34 @@ licensed_questa_dbe_top:   # This job runs in the test stage.
     expire_in: 1 week
     reports:
       junit: $GIT_CLONE_PATH/licensed_questa_dbe_top.xml
+
+Riviera:   # This job runs in the test stage.
+  stage: RivieraSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
+  image: $RIVIERA_IMAGE
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 4h
+  tags:
+    - fpga_vol
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=rivierapro
+    - export VUNIT_MODELSIM_PATH=/tools/aldec/Riviera-Pro-2024.04-x64/bin
+    - export ALDEC_LICENSE_FILE=27009@minos.cv.nrao.edu
+    - ifconfig
+    - echo $ALDEC_LICENSE_FILE
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run_vcst.py --xunit-xml ./riviera.xml  --num-threads 1
+  #when: manual
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/riviera.xml
+      - $GIT_CLONE_PATH/vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: $GIT_CLONE_PATH/riviera.xml
 
 #nvc_sim:   # This job runs in the test stage.
 #  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
