@@ -121,11 +121,11 @@ Riviera:   # This job runs in the test stage.
   variables:
     RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
-    - fpga_vol
+    - questa
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=rivierapro
-    - export VUNIT_MODELSIM_PATH=/tools/aldec/Riviera-Pro-2024.04-x64/bin
+    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-Pro-2024.04-x64/bin
     - export ALDEC_LICENSE_FILE=27009@minos.cv.nrao.edu
     - ifconfig
     - echo $ALDEC_LICENSE_FILE
