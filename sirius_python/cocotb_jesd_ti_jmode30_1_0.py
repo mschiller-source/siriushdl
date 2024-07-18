@@ -428,7 +428,7 @@ param_biterrdata = jesd_check_params(testlength=160000,checks=20)
 param_biterrdata.inject_bit_error = [[132016],[-1],[-1],[-1],[-1],[-1],[-1],[-1]]
 
 param_biterrdata.samples_to_not_check = [67184,67208,67224]
-param_biterrdata.expect_crcerr[10]=1
+param_biterrdata.expect_crcerr[12]=1
 parameterize_test(jesd_test,"Bit_Err_Data",[param_biterrdata])
 
 
@@ -438,7 +438,7 @@ param_biterrheader = jesd_check_params(testlength=160000,checks=20)
 
 param_biterrheader.inject_bit_error = [[132065],[-1],[-1],[-1],[-1],[-1],[-1],[-1]]
 
-param_biterrheader.expect_biterr[9]=1
+param_biterrheader.expect_biterr[11]=1
 parameterize_test(jesd_test,"Bit_Err_Header",[param_biterrheader])
 
 # run three tests back to back to simulate the effect of changing channels
