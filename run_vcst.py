@@ -173,7 +173,10 @@ wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axixclk.v"))
 shdl.add_source_files("./ip/aximm_adapter/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/aximm_cc/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/aximm_cross_bar/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/aximm_cross_bar/testbench/*.vhd",allow_empty=True);
+
+# this testbench isn't ready yet
+#shdl.add_source_files("./ip/aximm_cross_bar/testbench/*.vhd",allow_empty=True);
+
 shdl.add_source_files("./ip/axis_to_aximm/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/aximm_datacollector_ddr/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/aximm_datacollector_ddr/testbench/*.vhd",allow_empty=True);

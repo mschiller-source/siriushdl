@@ -197,8 +197,8 @@ component axixbar
 		C_AXI_ID_WIDTH   : integer;
 		NM               : integer;
 		NS               : integer;
-		SLAVE_ADDR       : std_logic_vector((NS*C_AXI_ADDR_WIDTH)-1 downto 0);
-		SLAVE_MASK       : std_logic_vector((NS*C_AXI_ADDR_WIDTH)-1 downto 0);
+		SLAVE_ADDR       : string;
+		SLAVE_MASK       : string;
 		OPT_LOWPOWER     : integer;
 		OPT_LINGER       : integer;
 		OPT_QOS          : integer;
@@ -291,6 +291,17 @@ begin
   end loop;
   return data_to_return;
 end function f_unroll;
+
+function f_unroll_to_string (data : unsigned_array(g_downstream_workers-1 downto 0)) return string is
+variable data_to_return_slv : std_logic_vector((g_downstream_workers*g_axi_addr_width)-1 downto 0);
+variable data_to_return_string : string(1 to (g_downstream_workers*g_axi_addr_width)/8);
+begin
+  data_to_return_slv := f_unroll(data);
+  for cidx in 1 to ((g_downstream_workers*g_axi_addr_width)/8) loop
+    data_to_return_string(((g_downstream_workers*g_axi_addr_width)/8)-(cidx-1)) := character'val(to_integer(unsigned(data_to_return_slv(cidx*8-1 downto cidx*8-8))));
+  end loop;
+  return data_to_return_string;
+end function f_unroll_to_string;
 
 begin
   -- we want to ensure the type is constrained to the generic specified width at compile time.
@@ -448,8 +459,8 @@ begin
       C_AXI_ID_WIDTH   => g_axi_id_width,
       NM               => g_upstream_controllers,
       NS               => g_downstream_workers,
-      SLAVE_ADDR       => f_unroll(g_worker_address),
-      SLAVE_MASK       => f_unroll(g_worker_mask),
+      SLAVE_ADDR       => f_unroll_to_string(g_worker_address),
+      SLAVE_MASK       => f_unroll_to_string(g_worker_mask),
       OPT_LOWPOWER     => 0,
       OPT_LINGER       => g_linger_cycles,
       OPT_QOS          => 0,
