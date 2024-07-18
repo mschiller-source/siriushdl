@@ -342,8 +342,8 @@ sp.tb_math_casper_wb_fft_axi_setup_1_0(shdl)
 
 # compile the DBE proto top
 shdl.add_source_files("./ip/dbe_proto_top/hdl/*.vhd",allow_empty=True)
-#shdl.add_source_files("./ip/dbe_proto_top/testbench/*.vhd",allow_empty=True)
-#sp.tb_dbe_proto_top_setup_1_0(shdl)
+shdl.add_source_files("./ip/dbe_proto_top/testbench/dbe_proto_top_intel_demo_cocotb_1_0.vhd",allow_empty=True)
+sp.tb_dbe_proto_top_setup_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
 
 # Run vunit function

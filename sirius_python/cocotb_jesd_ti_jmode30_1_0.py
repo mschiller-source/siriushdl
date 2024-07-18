@@ -14,6 +14,7 @@ from decimal import Decimal
 from dataclasses import dataclass
 import sys
 import copy
+from sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,write_axi_int
 
 class jesd_check_params:
     start_expect_lane_lock:int
@@ -60,13 +61,7 @@ class jesd_check_params:
 
 
 
-async def reset_dut(resetsig,clksig,duration_ns) -> None:
-    resetsig._log.debug("Reset Asserted")
-    resetsig.value = 1
-    await Timer(duration_ns, units="ns")
-    await RisingEdge(clksig)
-    resetsig.value = 0
-    resetsig._log.debug("Reset complete")
+
 
 def data_available_multi_lane(multilane_obj) -> bool:
     dataavailable = True
@@ -200,12 +195,7 @@ async def check_jesd_data(j204_rx_clk,j204c_rx_avst_data,j204c_rx_avst_valid,j20
     assert Samples_processed>=params.adc_samples_expected
     return Samples_processed
 
-async def read_axi_int(axil_master,addr:int,size:int=4) -> int:
-    axi_temp_data = await axil_master.read(addr, size)
-    return int.from_bytes(axi_temp_data.data, "little")
 
-async def write_axi_int(axil_master,addr,data,size=4) -> None:
-    await axil_master.write(addr, data.to_bytes(size,'little'))
 
 
 async def jesd_axi_status_check(axil_master,dut,checks_to_exec,expect_errors:jesd_check_params) -> None:
