@@ -86,7 +86,7 @@ async def dc_test(dut,params_list:list[dc_params]):
     await Timer(time=Decimal(value=1000), units="ns")
     # Main AXI registers should be available
     # Release the remaining resets via AXI control
-    await release_axi_reset(axil_master,dut)
+    await release_axi_reset(axil_master,dut.ctb_dc_reset_reg_addr.value,dut)
     await Timer(time=Decimal(value=100), units="ns")
     # Check that resets are released
     dut._log.info(f"AXIMM Reset = {dut.uut.i_aximml_reset.value}")

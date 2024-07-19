@@ -19,7 +19,14 @@ library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 use siriushdl.dbe_proto_top_cheby_1_0_consts_pkg.all;
-
+use siriushdl.aximm_datacollector_ddr_cheby_1_0_consts_pkg.all;
+use siriushdl.dsp_nci_spec_analyzer_cheby_1_0_consts_pkg.all;
+use siriushdl.aximm_fifo_fpga_to_sw_cheby_1_0_consts_pkg.all;
+use siriushdl.aximm_reset_cheby_1_0_consts_pkg.all;
+use siriushdl.math_casper_wb_fft_dbe_axi_cheby_1_0_consts_pkg.all;
+use siriushdl.jesd_input_processor_with_aximm_cheby_1_0_consts_pkg.all;
+use siriushdl.dbe_input_processor_cheby_1_0_consts_pkg.all;
+use work.aximm_fpga_version_cheby_1_0_consts_pkg.all;
 
 entity dbe_proto_top_intel_demo_cocotb_1_0 is
   generic (     
@@ -180,7 +187,7 @@ entity dbe_proto_top_intel_demo_cocotb_1_0 is
       ddra_rready                   : out std_logic;
       ddra_rvalid                   : in std_logic;
       ddra_rdata                    : in std_logic_vector(511 downto 0);
-      ddra_rid                      : in std_logic_vector(73 downto 0);
+      ddra_rid                      : in std_logic_vector(7 downto 0);
       ddra_rresp                    : in std_logic_vector(1 downto 0);
       ddra_rlast                    : in std_logic;  
 
@@ -201,14 +208,47 @@ entity dbe_proto_top_intel_demo_cocotb_1_0 is
 end entity dbe_proto_top_intel_demo_cocotb_1_0;
 
 architecture dbe_proto_top_intel_demo_cocotb_1_0_arch of dbe_proto_top_intel_demo_cocotb_1_0 is
-	signal j204_phy_clk : std_logic;
-	signal j204_frame_clk : std_logic;
-	signal aximm_clk : std_logic;
-	signal dsp_clk : std_logic;
-	signal dsp_clk_div2 : std_logic;
-	signal dsp_clk_div3 : std_logic;
-	signal ddra_clock : std_logic;
-    signal test_done  : std_logic := '0'; -- @suppress "signal test_done is never written"
+  signal j204_phy_clk : std_logic;
+  signal j204_frame_clk : std_logic;
+  signal aximm_clk : std_logic;
+  signal aximm_clk_delay : std_logic; -- @suppress "signal aximm_clk_delay is never read"
+
+  signal dsp_clk : std_logic;
+  signal dsp_clk_div2 : std_logic;
+  signal dsp_clk_div3 : std_logic;
+  signal ddra_clock : std_logic;
+  signal test_done  : std_logic := '0'; -- @suppress "signal test_done is never written"
+
+  signal ctb_DBE_PROTO_TOP_JESD_MODE30A_ADDR            : Natural := c_DBE_PROTO_TOP_JESD_MODE30A_ADDR; -- @suppress "Unused declaration"
+  signal ctb_DBE_PROTO_TOP_JESD_MODE30B_ADDR            : Natural := c_DBE_PROTO_TOP_JESD_MODE30B_ADDR; -- @suppress "Unused declaration"
+  signal ctb_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR     : Natural := c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR; -- @suppress "Unused declaration"
+  signal ctb_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR           : Natural := c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR; -- @suppress "Unused declaration"
+  signal ctb_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR           : Natural := c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR; -- @suppress "Unused declaration"
+  signal ctb_DBE_PROTO_TOP_FPGA_VER_ADDR                : Natural := c_DBE_PROTO_TOP_FPGA_VER_ADDR; -- @suppress "Unused declaration"
+  signal ctb_DBE_PROTO_TOP_DATACOLLECTOR_ADDR           : Natural := c_DBE_PROTO_TOP_DATACOLLECTOR_ADDR; -- @suppress "Unused declaration"
+
+  -- dc_constants
+  signal ctb_dc_reset_reg_addr              : Natural := c_DBE_PROTO_TOP_DATACOLLECTOR_ADDR+c_AXIMM_DATACOLLECTOR_DDR_DATACOLLECTOR_RESET_ADDR+c_AXIMM_RESET_RESETCONTROL_ADDR; -- @suppress "Unused declaration"
+  signal ctb_dc_HOSTBUSADDRESSI_addr        : Natural := c_DBE_PROTO_TOP_DATACOLLECTOR_ADDR+c_AXIMM_DATACOLLECTOR_DDR_HOSTBUSADDRESSI_ADDR; -- @suppress "Unused declaration"
+  signal ctb_dc_HOSTBUSADDRESSQ_addr        : Natural := c_DBE_PROTO_TOP_DATACOLLECTOR_ADDR+c_AXIMM_DATACOLLECTOR_DDR_HOSTBUSADDRESSQ_ADDR; -- @suppress "Unused declaration"
+
+  -- nci Block
+  signal ctb_nci_reset_reg_addr             : natural := c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR+c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR+c_AXIMM_FIFO_FPGA_TO_SW_INPUTRESET_ADDR+c_AXIMM_RESET_RESETCONTROL_ADDR; -- @suppress "Unused declaration"
+  signal ctb_nci_fifo_flags_addr            : natural := c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR+c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR+c_AXIMM_FIFO_FPGA_TO_SW_FIFO_FLAGS_ADDR; -- @suppress "Unused declaration"
+
+  -- fft block
+  signal ctb_fft_reset_reg_addr             : natural := c_DBE_PROTO_TOP_FFT_PROCESSOR_ADDR+c_MATH_CASPER_WB_FFT_DBE_AXI_FFTRESET_ADDR+c_AXIMM_RESET_RESETCONTROL_ADDR; -- @suppress "Unused declaration"
+
+  -- Input Processor
+  signal ctb_inputproc_reset_reg_addr       : natural := c_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR_ADDR+c_DBE_INPUT_PROCESSOR_DBEINPUTRESETGEN_ADDR+c_AXIMM_RESET_RESETCONTROL_ADDR; -- @suppress "Unused declaration"
+
+
+  -- FPGAversion block
+  signal ctb_fpgaver_day_month_year_addr    : natural := c_DBE_PROTO_TOP_FPGA_VER_ADDR+c_AXIMM_FPGA_VERSION_BUILD_DAY_MONTH_YEAR_ADDR; -- @suppress "Unused declaration"
+  signal ctb_fpgaver_hh_mm_ss_addr          : natural := c_DBE_PROTO_TOP_FPGA_VER_ADDR+c_AXIMM_FPGA_VERSION_BUILD_HH_MM_SS_ADDR; -- @suppress "Unused declaration"
+  signal ctb_fpgaver_semanticv_addr         : natural := c_DBE_PROTO_TOP_FPGA_VER_ADDR+c_AXIMM_FPGA_VERSION_SEMANTIC_VERSION_ADDR; -- @suppress "Unused declaration"
+  signal ctb_fpgaver_githash_addr           : natural := c_DBE_PROTO_TOP_FPGA_VER_ADDR+c_AXIMM_FPGA_VERSION_GIT_HASH_ADDR; -- @suppress "Unused declaration"
+  signal ctb_fpgaver_gitdesc_rom_addr       : natural := c_DBE_PROTO_TOP_FPGA_VER_ADDR+c_AXIMM_FPGA_VERSION_GITDESCRIBESTRING_ADDR; -- @suppress "Unused declaration"
 begin
 phy_gen : process
 begin
@@ -242,6 +282,7 @@ begin
         wait;
     end if;
 end process axi_clk_gen;
+aximm_clk_delay <= aximm_clk after 10 ps;
 
 -- In hardware the DSP clk is set to 550MHz but it's not super critical
 -- That would be 5.5 times faster than aximm which suggests 30ns high/low time would be approriate

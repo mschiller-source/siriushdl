@@ -181,7 +181,7 @@ entity dbe_proto_top_intel_demo_1_0 is
       ddra_rready                   : out std_logic;
       ddra_rvalid                   : in std_logic;
       ddra_rdata                    : in std_logic_vector(511 downto 0);
-      ddra_rid                      : in std_logic_vector(73 downto 0);
+      ddra_rid                      : in std_logic_vector(7 downto 0);
       ddra_rresp                    : in std_logic_vector(1 downto 0);
       ddra_rlast                    : in std_logic;  
 

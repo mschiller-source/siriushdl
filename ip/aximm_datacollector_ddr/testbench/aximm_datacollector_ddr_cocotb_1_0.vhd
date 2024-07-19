@@ -215,10 +215,9 @@ signal test_done  : std_logic := '0'; -- @suppress "signal test_done is never wr
 signal input_message_tstart     : std_logic := '1';
 signal input_message_tready_int : std_logic;
 
-
-signal ctb_reset_reg_addr       : Natural := c_AXIMM_DATACOLLECTOR_DDR_DATACOLLECTOR_RESET_ADDR; -- @suppress "Unused declaration"
-signal ctb_HOSTBUSADDRESSI_addr : Natural := c_AXIMM_DATACOLLECTOR_DDR_HOSTBUSADDRESSI_ADDR; -- @suppress "Unused declaration"
-signal ctb_HOSTBUSADDRESSQ_addr : Natural := c_AXIMM_DATACOLLECTOR_DDR_HOSTBUSADDRESSQ_ADDR; -- @suppress "Unused declaration"
+signal ctb_dc_reset_reg_addr       : Natural := c_AXIMM_DATACOLLECTOR_DDR_DATACOLLECTOR_RESET_ADDR; -- @suppress "Unused declaration"
+signal ctb_dc_HOSTBUSADDRESSI_addr : Natural := c_AXIMM_DATACOLLECTOR_DDR_HOSTBUSADDRESSI_ADDR; -- @suppress "Unused declaration"
+signal ctb_dc_HOSTBUSADDRESSQ_addr : Natural := c_AXIMM_DATACOLLECTOR_DDR_HOSTBUSADDRESSQ_ADDR; -- @suppress "Unused declaration"
 
 begin
   axi_clk_gen : process
