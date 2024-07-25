@@ -57,10 +57,10 @@ async def verify_fpga_version(axil_master,dut,allow_failures=False):
 # and will fail if allow_failures=false if this isn't the case
 #      g_build_year                  : positive := 2024;
 #      g_build_month                 : positive := 07;
-#      g_build_day                   : positive := 18;
-#      g_build_hour                  : natural  := 15;
-#      g_build_minute                : natural  := 07;
-#      g_build_second                : natural  := 33;
+#      g_build_day                   : positive := 25;
+#      g_build_hour                  : natural  := 08;
+#      g_build_minute                : natural  := 59;
+#      g_build_second                : natural  := 45;
 #      g_build_flags                 : std_logic_vector(7 downto 0) := x"7E";
 #      g_build_major_version         : natural := 0;
 #      g_build_minor_version         : natural := 1;
@@ -82,10 +82,10 @@ async def verify_fpga_version(axil_master,dut,allow_failures=False):
         dut._log.info(f"FPGA Versions detected: dmy: 0x{day_month_year:0>8X} hhmmss: 0x{hh_mm_ss:0>8X} semanticv: 0x{semanticv:0>8X} githash: 0x{githash:0>8X}")
     else:
         dut._log.info(f"FPGA Versions detected: dmy: 0x{day_month_year:0>8X} hhmmss: 0x{hh_mm_ss:0>8X} semanticv: 0x{semanticv:0>8X} githash: 0x{githash:0>8X}")
-        dut._log.info(f"FPGA Versions Expect: dmy: 0x07E81207 hhmmss: 0x7E0F0721 semanticv: 0x00000102 githash: 0xDEADBEEF")
+        dut._log.info(f"FPGA Versions Expect: dmy: 0x07E81907 hhmmss: 0x7E083B2D semanticv: 0x00000102 githash: 0xDEADBEEF")
         # add verify code here
-        assert day_month_year==0x07E81207,f"fpga_version dmy={day_month_year:0>8X} expected 0x07E81207"
-        assert hh_mm_ss==0x7E0F0721,f"fpga_version hh_mm_ss={hh_mm_ss:0>8X} expected 0x7E0F0721"
+        assert day_month_year==0x07E81907,f"fpga_version dmy={day_month_year:0>8X} expected 0x07E81907"
+        assert hh_mm_ss==0x7E083B2D,f"fpga_version hh_mm_ss={hh_mm_ss:0>8X} expected 0x7E083B2D"
         assert semanticv==0x00000102,f"fpga_version semanticv={semanticv:0>8X} expected 0x00000102"
         assert githash==0xDEADBEEF,f"fpga_version githash={githash:0>8X} expected 0xDEADBEEF"
     
