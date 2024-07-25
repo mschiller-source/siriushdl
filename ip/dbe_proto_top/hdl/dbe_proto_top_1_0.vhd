@@ -559,7 +559,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     datacollector_rdata_i                   => datacollector_aximm_w_to_c.rdata,
     datacollector_rresp_i                   => datacollector_aximm_w_to_c.rresp,
 
-    ClockCheck_awvalid_o                    => fpga_ver_aximm_c_to_w.awvalid,
+    ClockCheck_awvalid_o                    => ClockCheck_aximm_c_to_w.awvalid,
     ClockCheck_awready_i                    => ClockCheck_aximm_w_to_c.awready,
     unsigned(ClockCheck_awaddr_o)           => ClockCheck_aximm_c_to_w.awaddr(4 downto 2),
     ClockCheck_awprot_o                     => ClockCheck_aximm_c_to_w.awprot,
