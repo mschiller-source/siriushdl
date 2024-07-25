@@ -32,10 +32,10 @@ entity dbe_proto_top_intel_demo_cocotb_1_0 is
   generic (     
       g_build_year                  : positive := 2024;
       g_build_month                 : positive := 07;
-      g_build_day                   : positive := 18;
-      g_build_hour                  : natural  := 15;
-      g_build_minute                : natural  := 07;
-      g_build_second                : natural  := 33;
+      g_build_day                   : positive := 25;
+      g_build_hour                  : natural  := 08;
+      g_build_minute                : natural  := 59;
+      g_build_second                : natural  := 45;
       g_build_flags                 : std_logic_vector(7 downto 0) := x"7E";
       g_build_major_version         : natural := 0;
       g_build_minor_version         : natural := 1;
