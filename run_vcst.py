@@ -82,6 +82,8 @@ shdl.add_source_files("./ip/axis_start_packet_generator/testbench/*.vhd",allow_e
 # axi reset
 shdl.add_source_files("./ip/aximm_reset/hdl/*.vhd",allow_empty=True);
 
+# clock checker
+shdl.add_source_files("./ip/clock_checker/hdl/*.vhd",allow_empty=True);
 # axi Buffer
 shdl.add_source_files("./ip/axis_buffer/hdl/*.vhd",allow_empty=True);
 shdl.add_source_files("./ip/axis_buffer/testbench/*.vhd",allow_empty=True);
