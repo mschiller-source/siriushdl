@@ -1378,6 +1378,36 @@
 |REG
 |datacollector.dc_errors
 |datacollector_dc_errors
+
+|0x2080-0x209f
+|SUBMAP
+|ClockCheck
+|ClockCheck
+
+|0x2080
+|REG
+|ClockCheck.PLLStatus
+|ClockCheck_PLLStatus
+
+|0x2084
+|REG
+|ClockCheck.ClockCount_AXI
+|ClockCheck_ClockCount_AXI
+
+|0x2088
+|REG
+|ClockCheck.ClockCount_DSP
+|ClockCheck_ClockCount_DSP
+
+|0x208c
+|REG
+|ClockCheck.ClockCount_JESD_FRAME
+|ClockCheck_ClockCount_JESD_FRAME
+
+|0x2090
+|REG
+|ClockCheck.ClockCount_JESD_XCVR
+|ClockCheck_ClockCount_JESD_XCVR
 |===
 
 == Registers description
@@ -15707,3 +15737,321 @@ of_data_fifo_uf Error when '1' on Q channel
 of_data_fifo_ovfQ::
 of_data_fifo_ovf Error when '1' on Q Channel
 
+=== ClockCheck.PLLStatus
+[horizontal]
+HDL name:: ClockCheck_PLLStatus
+address:: 0x2080
+block offset:: 0x0
+access mode:: ro
+
+Indicates the current Status of Reset
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+s| JESDXCVRPLLLOCKDATA
+s| JESDXCVRPLLLOCKREF
+s| JESDFPGAPLL
+s| DSPPLL
+|===
+
+DSPPLL::
+DSP PLL status
+JESDFPGAPLL::
+JESD PLL Status
+JESDXCVRPLLLOCKREF::
+JESD PLL Status lock ref
+JESDXCVRPLLLOCKDATA::
+JESD PLL Status lock data
+
+=== ClockCheck.ClockCount_AXI
+[horizontal]
+HDL name:: ClockCheck_ClockCount_AXI
+address:: 0x2084
+block offset:: 0x4
+access mode:: ro
+
+Counter on AXI Clock Domain
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ClockCount_AXI[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ClockCount_AXI[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ClockCount_AXI[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ClockCount_AXI[7:0]
+|===
+=== ClockCheck.ClockCount_DSP
+[horizontal]
+HDL name:: ClockCheck_ClockCount_DSP
+address:: 0x2088
+block offset:: 0x8
+access mode:: ro
+
+Counter on DSP Clock Domain
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ClockCount_DSP[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ClockCount_DSP[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ClockCount_DSP[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ClockCount_DSP[7:0]
+|===
+=== ClockCheck.ClockCount_JESD_FRAME
+[horizontal]
+HDL name:: ClockCheck_ClockCount_JESD_FRAME
+address:: 0x208c
+block offset:: 0xc
+access mode:: ro
+
+Counter on JESD FRAME Clock Domain
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ClockCount_JESD_FRAME[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ClockCount_JESD_FRAME[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ClockCount_JESD_FRAME[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ClockCount_JESD_FRAME[7:0]
+|===
+=== ClockCheck.ClockCount_JESD_XCVR
+[horizontal]
+HDL name:: ClockCheck_ClockCount_JESD_XCVR
+address:: 0x2090
+block offset:: 0x10
+access mode:: ro
+
+Counter on JESD XCVR Clock Domain
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ClockCount_JESD_XCVR[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ClockCount_JESD_XCVR[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ClockCount_JESD_XCVR[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ClockCount_JESD_XCVR[7:0]
+|===

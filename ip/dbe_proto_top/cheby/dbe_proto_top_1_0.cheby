@@ -32,3 +32,7 @@ memory-map:
       name: datacollector
       description: Dual DDR Datacollector
       filename: ../../aximm_datacollector_ddr/cheby/aximm_datacollector_ddr_1_0.cheby
+  - submap:
+      name: ClockCheck
+      description: Clock Checker
+      filename: ../../clock_checker/cheby/clock_checker_1_0.cheby

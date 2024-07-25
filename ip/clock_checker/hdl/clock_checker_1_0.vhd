@@ -1,0 +1,219 @@
+--------------------------------------------------------------------------------
+-- NRAO ngVLA
+-- SiriusHDL Library
+-- 
+--------------------------------------------------------------------------------
+--
+-- Unit name:  clock_checker_1_0
+-- Created by: Matthew Schiller
+-- Created on: July 25, 2024
+-- Description: Provides counters on primary clock domains, which can be used to verify clocks
+--------------------------------------------------------------------------------
+-- Copyright NRAO 7/25/2024
+--------------------------------------------------------------------------------
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+
+library siriushdl;
+use siriushdl.pkg_sirius_def.all;
+use siriushdl.pkg_sirius_axi_def.all;
+use siriushdl.clock_checker_cheby_1_0_consts_pkg.all;
+library cern_general_cores;
+
+entity clock_checker_1_0 is
+  port (
+    i_aximm_clk             : in    std_logic;
+    i_aximm_reset           : in    std_logic; -- positive asserted reset!
+    i_aximm_c_to_w          : in    t_axi_mm_lite32_c_to_w; -- addresses are assumed to be decoded already, ie only the least significant bits will be used.
+    o_aximm_w_to_c          : out   t_axi_mm_lite32_w_to_c;
+
+    i_dsp_pll_lock          : in std_logic;
+    i_jesd_fpga_pll_lock    : in std_logic;
+    i_jesd_locked_to_ref    : in std_logic;
+    i_jesd_locked_to_data   : in std_logic;
+    i_dsp_clk               : in std_logic;
+    i_jesd_xcvr_clk         : in std_logic;
+    i_jesd_frame_clk        : in std_logic
+  );
+end clock_checker_1_0;
+
+architecture clock_checker_1_0_arch of clock_checker_1_0 is
+signal axi_counter                  : unsigned(31 downto 0);
+signal dsp_counter                  : unsigned(31 downto 0);
+signal frame_counter                : unsigned(31 downto 0);
+signal xcvr_counter                 : unsigned(31 downto 0);
+
+signal dsp_counter_axi_clk          : std_logic_vector(31 downto 0);
+signal dsp_counter_cc_ready         : std_logic;
+
+signal jesd_frame_counter_axi_clk   : std_logic_vector(31 downto 0);
+signal frame_counter_cc_ready       : std_logic;
+
+signal jesd_xcvr_axi_clk            : std_logic_vector(31 downto 0);
+signal PLLStatus_axi_clk            : std_logic_vector(31 downto 0);
+signal xcvr_counter_cc_ready        : std_logic;
+
+begin
+axi_cheby_inst : entity work.clock_checker_cheby_1_0
+  port map(
+    aclk                => i_aximm_clk,
+    areset_n            => not(i_aximm_reset),
+    awvalid             => i_aximm_c_to_w.awvalid,
+    awready             => o_aximm_w_to_c.awready,
+    awaddr              => std_logic_vector(i_aximm_c_to_w.awaddr(4 downto 2)),
+    awprot              => i_aximm_c_to_w.awprot,
+    wvalid              => i_aximm_c_to_w.wvalid,
+    wready              => o_aximm_w_to_c.wready,
+    wdata               => i_aximm_c_to_w.wdata,
+    wstrb               => i_aximm_c_to_w.wstrb,
+    bvalid              => o_aximm_w_to_c.bvalid,
+    bready              => i_aximm_c_to_w.bready,
+    bresp               => o_aximm_w_to_c.bresp,
+    arvalid             => i_aximm_c_to_w.arvalid,
+    arready             => o_aximm_w_to_c.arready,
+    araddr              => std_logic_vector(i_aximm_c_to_w.araddr(4 downto 2)),
+    arprot              => i_aximm_c_to_w.arprot,
+    rvalid              => o_aximm_w_to_c.rvalid,
+    rready              => i_aximm_c_to_w.rready,
+    rdata               => o_aximm_w_to_c.rdata,
+    rresp               => o_aximm_w_to_c.rresp,
+        -- DSP PLL status
+    PLLStatus_i         => PLLStatus_axi_clk,
+    ClockCount_AXI_i    => std_logic_vector(axi_counter),
+    ClockCount_DSP_i    => dsp_counter_axi_clk,
+    ClockCount_JESD_FRAME_i => jesd_frame_counter_axi_clk,
+    ClockCount_JESD_XCVR_i => jesd_xcvr_axi_clk
+
+  );
+PLLStatus_axi_clk(31 downto 4) <= (others => '0');
+
+axi_cnt : process (i_aximm_clk)
+begin
+    if rising_edge(i_aximm_clk) then
+        axi_counter <= axi_counter + 1;
+    end if;
+end process axi_cnt;
+dsp_cnt : process (i_dsp_clk)
+begin
+    if rising_edge(i_dsp_clk) then
+        dsp_counter <= dsp_counter + 1;
+    end if;
+end process dsp_cnt;
+
+dsp_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => dsp_counter'length
+  )
+  port map(
+    i_clkA                    => i_dsp_clk,
+    i_reset_clkA              => '0',
+    i_data_clkA               => std_logic_vector(dsp_counter),
+    i_data_valid_clkA         => dsp_counter_cc_ready,
+    o_data_ready_clkA         => dsp_counter_cc_ready,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
+    o_data                    => dsp_counter_axi_clk,
+    o_data_valid              => open
+  );
+
+frame_cnt : process (i_jesd_frame_clk)
+begin
+    if rising_edge(i_jesd_frame_clk) then
+        frame_counter   <= frame_counter + 1;
+    end if;
+end process frame_cnt;
+
+frame_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => dsp_counter'length
+  )
+  port map(
+    i_clkA                    => i_jesd_frame_clk,
+    i_reset_clkA              => '0',
+    i_data_clkA               => std_logic_vector(frame_counter),
+    i_data_valid_clkA         => frame_counter_cc_ready,
+    o_data_ready_clkA         => frame_counter_cc_ready,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
+    o_data                    => jesd_frame_counter_axi_clk,
+    o_data_valid              => open
+  );
+
+
+xcvr_cnt : process (i_jesd_xcvr_clk)
+begin
+    if rising_edge(i_jesd_xcvr_clk) then
+        xcvr_counter   <= xcvr_counter + 1;
+    end if;
+end process xcvr_cnt;
+
+xcvr_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => dsp_counter'length
+  )
+  port map(
+    i_clkA                    => i_jesd_frame_clk,
+    i_reset_clkA              => '0',
+    i_data_clkA               => std_logic_vector(frame_counter),
+    i_data_valid_clkA         => xcvr_counter_cc_ready,
+    o_data_ready_clkA         => xcvr_counter_cc_ready,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
+    o_data                    => jesd_xcvr_axi_clk,
+    o_data_valid              => open
+  );
+
+  dsp_pll_lock_cc : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width   => 1
+    ) 
+    port map(
+      clk_i     => i_aximm_clk,
+      rst_n_a_i => '1', -- don't reset these
+      d_i(0)    => i_dsp_pll_lock,
+      q_o(0)    => PLLStatus_axi_clk(c_CLOCK_CHECKER_PLLSTATUS_DSPPLL_OFFSET)
+    );
+
+  jesd_fpga_pll_lock_cc : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width   => 1
+    ) 
+    port map(
+      clk_i     => i_aximm_clk,
+      rst_n_a_i => '1', -- don't reset these
+      d_i(0)    => i_jesd_fpga_pll_lock,
+      q_o(0)    => PLLStatus_axi_clk(c_CLOCK_CHECKER_PLLSTATUS_JESDFPGAPLL_OFFSET)
+    ) ;
+
+  lock_ref_cc : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width   => 1
+    ) 
+    port map(
+      clk_i     => i_aximm_clk,
+      rst_n_a_i => '1', -- don't reset these
+      d_i(0)    => i_jesd_locked_to_ref,
+      q_o(0)    => PLLStatus_axi_clk(c_CLOCK_CHECKER_PLLSTATUS_JESDXCVRPLLLOCKREF_OFFSET)
+    );
+
+  lock_data_cc : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width   => 1
+    ) 
+    port map(
+      clk_i     => i_aximm_clk,
+      rst_n_a_i => '1', -- don't reset these
+      d_i(0)    => i_jesd_locked_to_data,
+      q_o(0)    => PLLStatus_axi_clk(c_CLOCK_CHECKER_PLLSTATUS_JESDXCVRPLLLOCKDATA_OFFSET)
+    );
+end architecture clock_checker_1_0_arch;
+

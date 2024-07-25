@@ -48,6 +48,11 @@ entity dbe_proto_top_1_0 is
   port(
       -- no defined clock
       i_pps_no_clock                : in std_logic;
+
+      i_dsp_pll_lock                : in std_logic;
+      i_jesd_fpga_pll_lock          : in std_logic;
+      i_jesd_locked_to_ref          : in std_logic;
+      i_jesd_locked_to_data         : in std_logic;
       -- i_j204_rx_clk clock domain!
 			i_j204_phy_clk                : in std_logic;             -- 425Mhz From PHY
       i_j204_phy_data               : in slv_array(1 downto 0)(255 downto 0); -- needs to be parsed from Intel's phy interface!
@@ -55,7 +60,7 @@ entity dbe_proto_top_1_0 is
       i_j204_status                 : in std_logic_vector(31 downto 0);
       o_j204_phy_reset              : out std_logic;
 
-
+      
 
       o_jesd_pllreset               : out std_logic;
       i_sys_ref                     : in std_logic;
@@ -135,6 +140,9 @@ signal nci_processor_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_l
 
 signal fpga_ver_aximm_c_to_w            : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal fpga_ver_aximm_w_to_c            : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
+
+signal ClockCheck_aximm_c_to_w          : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal ClockCheck_aximm_w_to_c          : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 
 signal datacollector_aximm_c_to_w       : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal datacollector_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
@@ -372,6 +380,21 @@ fpga_ver_inst : entity siriushdl.aximm_fpga_version_1_0
     o_aximm_w_to_c            => fpga_ver_aximm_w_to_c
   );
 
+ClockCheck_inst : entity siriushdl.clock_checker_1_0
+  port map(
+    i_aximm_clk           => i_aximm_clk,
+    i_aximm_reset         => i_aximm_reset,
+    i_aximm_c_to_w        => ClockCheck_aximm_c_to_w,
+    o_aximm_w_to_c        => ClockCheck_aximm_w_to_c,
+    i_dsp_pll_lock        => i_dsp_pll_lock,
+    i_jesd_fpga_pll_lock  => i_jesd_fpga_pll_lock,
+    i_jesd_locked_to_ref  => i_jesd_locked_to_ref,
+    i_jesd_locked_to_data => i_jesd_locked_to_data,
+    i_dsp_clk             => i_dsp_clk_div2,
+    i_jesd_xcvr_clk       => i_j204_phy_clk,
+    i_jesd_frame_clk      => i_j204_frame_clk
+  );
+
 
 dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
   port map(
@@ -534,7 +557,27 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     datacollector_rvalid_i                  => datacollector_aximm_w_to_c.rvalid,
     datacollector_rready_o                  => datacollector_aximm_c_to_w.rready,
     datacollector_rdata_i                   => datacollector_aximm_w_to_c.rdata,
-    datacollector_rresp_i                   => datacollector_aximm_w_to_c.rresp
+    datacollector_rresp_i                   => datacollector_aximm_w_to_c.rresp,
+
+    ClockCheck_awvalid_o                    => fpga_ver_aximm_c_to_w.awvalid,
+    ClockCheck_awready_i                    => ClockCheck_aximm_w_to_c.awready,
+    unsigned(ClockCheck_awaddr_o)           => ClockCheck_aximm_c_to_w.awaddr(4 downto 2),
+    ClockCheck_awprot_o                     => ClockCheck_aximm_c_to_w.awprot,
+    ClockCheck_wvalid_o                     => ClockCheck_aximm_c_to_w.wvalid,
+    ClockCheck_wready_i                     => ClockCheck_aximm_w_to_c.wready,
+    ClockCheck_wdata_o                      => ClockCheck_aximm_c_to_w.wdata,
+    ClockCheck_wstrb_o                      => ClockCheck_aximm_c_to_w.wstrb,
+    ClockCheck_bvalid_i                     => ClockCheck_aximm_w_to_c.bvalid,
+    ClockCheck_bready_o                     => ClockCheck_aximm_c_to_w.bready,
+    ClockCheck_bresp_i                      => ClockCheck_aximm_w_to_c.bresp,
+    ClockCheck_arvalid_o                    => ClockCheck_aximm_c_to_w.arvalid,
+    ClockCheck_arready_i                    => ClockCheck_aximm_w_to_c.arready,
+    unsigned(ClockCheck_araddr_o)           => ClockCheck_aximm_c_to_w.araddr(4 downto 2),
+    ClockCheck_arprot_o                     => ClockCheck_aximm_c_to_w.arprot,
+    ClockCheck_rvalid_i                     => ClockCheck_aximm_w_to_c.rvalid,
+    ClockCheck_rready_o                     => ClockCheck_aximm_c_to_w.rready,
+    ClockCheck_rdata_i                      => ClockCheck_aximm_w_to_c.rdata,
+    ClockCheck_rresp_i                      => ClockCheck_aximm_w_to_c.rresp
 
   );
 

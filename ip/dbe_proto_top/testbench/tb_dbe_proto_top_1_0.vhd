@@ -252,6 +252,10 @@ uut_new : entity work.dbe_proto_top_1_0
   )
   port map(
     i_pps_no_clock            => pps,
+    i_dsp_pll_lock            => '1',
+    i_jesd_fpga_pll_lock      => '1',
+    i_jesd_locked_to_ref      => '1',
+    i_jesd_locked_to_data     => '1',
     i_j204_phy_clk            => jclk,
     i_j204_phy_data           => j204_phy_data,
     i_j204_phy_data_ready     => j204_phy_data_ready,
