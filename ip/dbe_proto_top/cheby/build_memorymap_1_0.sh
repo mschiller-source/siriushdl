@@ -4,3 +4,15 @@ echo "Generating DBE Top"
 cheby --gen-hdl=../hdl/dbe_proto_top_cheby_1_0.vhd -i dbe_proto_top_1_0.cheby
 cheby --doc=md --gen-doc=../docs/dbe_proto_top_cheby_1_0.adoc -i dbe_proto_top_1_0.cheby
 cheby --consts-style=vhdl-ohwr --gen-consts -i dbe_proto_top_1_0.cheby > ../hdl/dbe_proto_top_cheby_consts_pkg_1_0.vhd
+cheby --consts-style=python --gen-consts -i dbe_proto_top_1_0.cheby > ../../../sirius_python/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../jesd_ti_jmode30/cheby/jesd_ti_jmode30_1_0.cheby  >> ../../../sirius_python/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../dbe_input_processor/cheby/dbe_input_processor_1_0.cheby  >> ../../../sirius_python/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../aximm_reset/cheby/aximm_reset_1_0.cheby >> ../../../sirius_python/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../dbe_input_processor/cheby/jesd_input_processor_with_aximm_1_0.cheby >> ../../../sirius_python/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../math_casper_wb_fft_axi/cheby/math_casper_wb_fft_dbe_axi_1_0.cheby  >> ../../../sirius_python/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../dsp_nci_spec_analyzer/cheby/dsp_nci_spec_analyzer_1_0.cheby   >> ../../../sirius_python/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../aximm_fifo_fpga_to_sw/cheby/aximm_fifo_fpga_to_sw_cheby_1_0.cheby >> ../../../sirius_python/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../aximm_fpga_version/cheby/aximm_fpga_version_1_0.cheby  >> ../../../sirius_python/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../aximm_datacollector_ddr/cheby/aximm_datacollector_ddr_1_0.cheby  >> ../../../sirius_python/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../axis_to_aximm/cheby/axis_to_aximm_1_0.cheby >> ../../../sirius_python/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../clock_checker/cheby/clock_checker_1_0.cheby >> ../../../sirius_python/dbe_proto_top_consts.py
