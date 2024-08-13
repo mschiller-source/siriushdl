@@ -394,7 +394,9 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
     i_jesd_locked_to_data => i_jesd_locked_to_data,
     i_dsp_clk             => i_dsp_clk_div2,
     i_jesd_xcvr_clk       => i_j204_phy_clk,
-    i_jesd_frame_clk      => i_j204_frame_clk
+    i_jesd_frame_clk      => i_j204_frame_clk,
+    i_ddra_clk            => i_ddra_clock,
+    i_ddrb_clk            => i_ddrb_clock
   );
 
 

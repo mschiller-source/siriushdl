@@ -28,6 +28,16 @@
 |REG
 |ClockCount_JESD_XCVR
 |ClockCount_JESD_XCVR
+
+|0x14
+|REG
+|ClockCount_DDRA
+|ClockCount_DDRA
+
+|0x18
+|REG
+|ClockCount_DDRB
+|ClockCount_DDRB
 |===
 
 == Registers description
@@ -350,4 +360,116 @@ Counter on JESD XCVR Clock Domain
 | 0
 
 8+s| ClockCount_JESD_XCVR[7:0]
+|===
+=== ClockCount_DDRA
+[horizontal]
+HDL name:: ClockCount_DDRA
+address:: 0x14
+block offset:: 0x14
+access mode:: ro
+
+Counter on DDRA Clock Domain
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ClockCount_DDRA[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ClockCount_DDRA[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ClockCount_DDRA[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ClockCount_DDRA[7:0]
+|===
+=== ClockCount_DDRB
+[horizontal]
+HDL name:: ClockCount_DDRB
+address:: 0x18
+block offset:: 0x18
+access mode:: ro
+
+Counter on DDRB Clock Domain
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ClockCount_DDRB[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ClockCount_DDRB[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ClockCount_DDRB[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ClockCount_DDRB[7:0]
 |===

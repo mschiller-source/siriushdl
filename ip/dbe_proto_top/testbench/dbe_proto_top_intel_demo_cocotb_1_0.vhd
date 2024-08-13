@@ -353,6 +353,7 @@ uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
         i_sys_ref             => i_sys_ref,
         i_dsp_pll_lock        => '1',
         i_jesd_fpga_pll_lock  => '1',
+        i_sys_pll_lock        => '1',
         i_jesd_locked_to_ref  => '1',
         i_jesd_locked_to_data => '1',
         i_j204_phy_clk        => j204_phy_clk,

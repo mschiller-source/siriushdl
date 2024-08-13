@@ -61,4 +61,18 @@ memory-map:
       access: ro
       x-hdl:
         type: wire
+  - reg:
+      name: ClockCount_DDRA
+      description: Counter on DDRA Clock Domain
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
+  - reg:
+      name: ClockCount_DDRB
+      description: Counter on DDRB Clock Domain
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
 

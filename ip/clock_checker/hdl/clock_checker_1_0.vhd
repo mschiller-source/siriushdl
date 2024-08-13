@@ -36,7 +36,9 @@ entity clock_checker_1_0 is
     i_jesd_locked_to_data   : in std_logic;
     i_dsp_clk               : in std_logic;
     i_jesd_xcvr_clk         : in std_logic;
-    i_jesd_frame_clk        : in std_logic
+    i_jesd_frame_clk        : in std_logic;
+    i_ddra_clk              : in std_logic;
+    i_ddrb_clk              : in std_logic
   );
 end clock_checker_1_0;
 
@@ -55,6 +57,12 @@ signal frame_counter_cc_ready       : std_logic;
 signal jesd_xcvr_axi_clk            : std_logic_vector(31 downto 0);
 signal PLLStatus_axi_clk            : std_logic_vector(31 downto 0);
 signal xcvr_counter_cc_ready        : std_logic;
+signal ddra_counter                 : unsigned(31 downto 0);
+signal ddrb_counter                 : unsigned(31 downto 0);
+signal ddra_counter_cc_ready        : std_logic;
+signal ddrb_counter_cc_ready        : std_logic;
+signal ddracnt_axi_clk              : std_logic_vector(31 downto 0);
+signal ddrbcnt_axi_clk              : std_logic_vector(31 downto 0);
 
 begin
 axi_cheby_inst : entity work.clock_checker_cheby_1_0
@@ -85,8 +93,10 @@ axi_cheby_inst : entity work.clock_checker_cheby_1_0
     ClockCount_AXI_i    => std_logic_vector(axi_counter),
     ClockCount_DSP_i    => dsp_counter_axi_clk,
     ClockCount_JESD_FRAME_i => jesd_frame_counter_axi_clk,
-    ClockCount_JESD_XCVR_i => jesd_xcvr_axi_clk
+    ClockCount_JESD_XCVR_i => jesd_xcvr_axi_clk,
 
+    ClockCount_DDRA_i => ddracnt_axi_clk,
+    ClockCount_DDRB_i => ddrbcnt_axi_clk
   );
 PLLStatus_axi_clk(31 downto 5) <= (others => '0');
 
@@ -102,6 +112,18 @@ begin
         dsp_counter <= dsp_counter + 1;
     end if;
 end process dsp_cnt;
+ddra_cnt : process (i_ddra_clk)
+begin
+    if rising_edge(i_ddra_clk) then
+        ddra_counter <= ddra_counter + 1;
+    end if;
+end process ddra_cnt;
+ddrb_cnt : process (i_ddrb_clk)
+begin
+    if rising_edge(i_ddrb_clk) then
+        ddrb_counter <= ddrb_counter + 1;
+    end if;
+end process ddrb_cnt;
 
 dsp_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
@@ -155,17 +177,51 @@ end process xcvr_cnt;
 xcvr_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
-    g_data_width              => dsp_counter'length
+    g_data_width              => xcvr_counter'length
   )
   port map(
-    i_clkA                    => i_jesd_frame_clk,
+    i_clkA                    => i_jesd_xcvr_clk,
     i_reset_clkA              => '0',
-    i_data_clkA               => std_logic_vector(frame_counter),
+    i_data_clkA               => std_logic_vector(xcvr_counter),
     i_data_valid_clkA         => xcvr_counter_cc_ready,
     o_data_ready_clkA         => xcvr_counter_cc_ready,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => jesd_xcvr_axi_clk,
+    o_data_valid              => open
+  );
+
+ddra_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => ddra_counter'length
+  )
+  port map(
+    i_clkA                    => i_ddra_clk,
+    i_reset_clkA              => '0',
+    i_data_clkA               => std_logic_vector(ddra_counter),
+    i_data_valid_clkA         => ddra_counter_cc_ready,
+    o_data_ready_clkA         => ddra_counter_cc_ready,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
+    o_data                    => ddracnt_axi_clk,
+    o_data_valid              => open
+  );
+
+ddrb_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => ddrb_counter'length
+  )
+  port map(
+    i_clkA                    => i_ddrb_clk,
+    i_reset_clkA              => '0',
+    i_data_clkA               => std_logic_vector(ddrb_counter),
+    i_data_valid_clkA         => ddrb_counter_cc_ready,
+    o_data_ready_clkA         => ddrb_counter_cc_ready,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
+    o_data                    => ddrbcnt_axi_clk,
     o_data_valid              => open
   );
 
