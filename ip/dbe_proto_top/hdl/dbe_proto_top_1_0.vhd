@@ -51,6 +51,7 @@ entity dbe_proto_top_1_0 is
 
       i_dsp_pll_lock                : in std_logic;
       i_jesd_fpga_pll_lock          : in std_logic;
+      i_sys_pll_lock                : in std_logic;
       i_jesd_locked_to_ref          : in std_logic;
       i_jesd_locked_to_data         : in std_logic;
       -- i_j204_rx_clk clock domain!
@@ -388,6 +389,7 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
     o_aximm_w_to_c        => ClockCheck_aximm_w_to_c,
     i_dsp_pll_lock        => i_dsp_pll_lock,
     i_jesd_fpga_pll_lock  => i_jesd_fpga_pll_lock,
+    i_sys_pll_lock        => i_sys_pll_lock,
     i_jesd_locked_to_ref  => i_jesd_locked_to_ref,
     i_jesd_locked_to_data => i_jesd_locked_to_data,
     i_dsp_clk             => i_dsp_clk_div2,

@@ -29,6 +29,10 @@ memory-map:
             name: JESDXCVRPLLLOCKDATA
             description: JESD PLL Status lock data
             range: 3
+        - field:
+            name: SYSLock
+            description: SYS PLL Lock
+            range: 4
   - reg:
       name: ClockCount_AXI
       description: Counter on AXI Clock Domain

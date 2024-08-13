@@ -109,7 +109,7 @@ Indicates the current Status of Reset
 | -
 | -
 | -
-| -
+s| SYSLock
 s| JESDXCVRPLLLOCKDATA
 s| JESDXCVRPLLLOCKREF
 s| JESDFPGAPLL
@@ -124,6 +124,8 @@ JESDXCVRPLLLOCKREF::
 JESD PLL Status lock ref
 JESDXCVRPLLLOCKDATA::
 JESD PLL Status lock data
+SYSLock::
+SYS PLL Lock
 
 === ClockCount_AXI
 [horizontal]

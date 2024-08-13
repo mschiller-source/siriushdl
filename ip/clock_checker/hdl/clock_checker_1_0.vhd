@@ -31,6 +31,7 @@ entity clock_checker_1_0 is
 
     i_dsp_pll_lock          : in std_logic;
     i_jesd_fpga_pll_lock    : in std_logic;
+    i_sys_pll_lock          : in std_logic;
     i_jesd_locked_to_ref    : in std_logic;
     i_jesd_locked_to_data   : in std_logic;
     i_dsp_clk               : in std_logic;
@@ -87,7 +88,7 @@ axi_cheby_inst : entity work.clock_checker_cheby_1_0
     ClockCount_JESD_XCVR_i => jesd_xcvr_axi_clk
 
   );
-PLLStatus_axi_clk(31 downto 4) <= (others => '0');
+PLLStatus_axi_clk(31 downto 5) <= (others => '0');
 
 axi_cnt : process (i_aximm_clk)
 begin
@@ -214,6 +215,18 @@ xcvr_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
       rst_n_a_i => '1', -- don't reset these
       d_i(0)    => i_jesd_locked_to_data,
       q_o(0)    => PLLStatus_axi_clk(c_CLOCK_CHECKER_PLLSTATUS_JESDXCVRPLLLOCKDATA_OFFSET)
+    );
+
+  syslock_data_cc : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width   => 1
+    ) 
+    port map(
+      clk_i     => i_aximm_clk,
+      rst_n_a_i => '1', -- don't reset these
+      d_i(0)    => i_sys_pll_lock,
+      q_o(0)    => PLLStatus_axi_clk(c_CLOCK_CHECKER_PLLSTATUS_SYSLOCK_OFFSET)
     );
 end architecture clock_checker_1_0_arch;
 
