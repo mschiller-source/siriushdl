@@ -565,7 +565,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
 
     ClockCheck_awvalid_o                    => ClockCheck_aximm_c_to_w.awvalid,
     ClockCheck_awready_i                    => ClockCheck_aximm_w_to_c.awready,
-    unsigned(ClockCheck_awaddr_o)           => ClockCheck_aximm_c_to_w.awaddr(4 downto 2),
+    unsigned(ClockCheck_awaddr_o)           => ClockCheck_aximm_c_to_w.awaddr(5 downto 2),
     ClockCheck_awprot_o                     => ClockCheck_aximm_c_to_w.awprot,
     ClockCheck_wvalid_o                     => ClockCheck_aximm_c_to_w.wvalid,
     ClockCheck_wready_i                     => ClockCheck_aximm_w_to_c.wready,
@@ -576,7 +576,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     ClockCheck_bresp_i                      => ClockCheck_aximm_w_to_c.bresp,
     ClockCheck_arvalid_o                    => ClockCheck_aximm_c_to_w.arvalid,
     ClockCheck_arready_i                    => ClockCheck_aximm_w_to_c.arready,
-    unsigned(ClockCheck_araddr_o)           => ClockCheck_aximm_c_to_w.araddr(4 downto 2),
+    unsigned(ClockCheck_araddr_o)           => ClockCheck_aximm_c_to_w.araddr(5 downto 2),
     ClockCheck_arprot_o                     => ClockCheck_aximm_c_to_w.arprot,
     ClockCheck_rvalid_i                     => ClockCheck_aximm_w_to_c.rvalid,
     ClockCheck_rready_o                     => ClockCheck_aximm_c_to_w.rready,

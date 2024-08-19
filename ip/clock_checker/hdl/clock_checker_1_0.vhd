@@ -63,15 +63,47 @@ signal ddra_counter_cc_ready        : std_logic;
 signal ddrb_counter_cc_ready        : std_logic;
 signal ddracnt_axi_clk              : std_logic_vector(31 downto 0);
 signal ddrbcnt_axi_clk              : std_logic_vector(31 downto 0);
-
+signal reset_frame_clk              : std_logic;
+signal reset_dsp                    : std_logic;
+signal reset_xcvr_clk               : std_logic;
+signal reset_ddra_clk               : std_logic;
+signal reset_ddrb_clk               : std_logic;
+signal reset_aximm_c_to_w       : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal reset_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 begin
+
+aximm_reset_1_0_inst : entity work.aximm_reset_1_0
+  generic map(
+    g_pipereset         => (3,3,3,3,3),
+    g_num_reset_outputs => 5
+  )
+  port map(
+    i_aximm_clk    => i_aximm_clk,
+    i_aximm_reset  => i_aximm_reset,
+    i_aximm_c_to_w => reset_aximm_c_to_w,
+    o_aximm_w_to_c => reset_aximm_w_to_c,
+    i_reset_clk(0) => i_dsp_clk,
+    i_reset_clk(1) => i_jesd_frame_clk,
+    i_reset_clk(2) => i_jesd_xcvr_clk,
+    i_reset_clk(3) => i_ddra_clk,
+    i_reset_clk(4) => i_ddrb_clk,
+
+    o_reset(0)     => reset_dsp,
+    o_reset(1)     => reset_frame_clk,
+    o_reset(2)     => reset_xcvr_clk,
+    o_reset(3)     => reset_ddra_clk,
+    o_reset(4)     => reset_ddrb_clk
+  );
+
+
+
 axi_cheby_inst : entity work.clock_checker_cheby_1_0
   port map(
     aclk                => i_aximm_clk,
     areset_n            => not(i_aximm_reset),
     awvalid             => i_aximm_c_to_w.awvalid,
     awready             => o_aximm_w_to_c.awready,
-    awaddr              => std_logic_vector(i_aximm_c_to_w.awaddr(4 downto 2)),
+    awaddr              => std_logic_vector(i_aximm_c_to_w.awaddr(5 downto 2)),
     awprot              => i_aximm_c_to_w.awprot,
     wvalid              => i_aximm_c_to_w.wvalid,
     wready              => o_aximm_w_to_c.wready,
@@ -82,7 +114,7 @@ axi_cheby_inst : entity work.clock_checker_cheby_1_0
     bresp               => o_aximm_w_to_c.bresp,
     arvalid             => i_aximm_c_to_w.arvalid,
     arready             => o_aximm_w_to_c.arready,
-    araddr              => std_logic_vector(i_aximm_c_to_w.araddr(4 downto 2)),
+    araddr              => std_logic_vector(i_aximm_c_to_w.araddr(5 downto 2)),
     arprot              => i_aximm_c_to_w.arprot,
     rvalid              => o_aximm_w_to_c.rvalid,
     rready              => i_aximm_c_to_w.rready,
@@ -96,7 +128,26 @@ axi_cheby_inst : entity work.clock_checker_cheby_1_0
     ClockCount_JESD_XCVR_i => jesd_xcvr_axi_clk,
 
     ClockCount_DDRA_i => ddracnt_axi_clk,
-    ClockCount_DDRB_i => ddrbcnt_axi_clk
+    ClockCount_DDRB_i => ddrbcnt_axi_clk,
+    ClkCntReset_awvalid_o                => reset_aximm_c_to_w.awvalid,
+    ClkCntReset_awready_i                => reset_aximm_w_to_c.awready,
+    unsigned(ClkCntReset_awaddr_o)       => reset_aximm_c_to_w.awaddr(2 downto 2),
+    ClkCntReset_awprot_o                 => reset_aximm_c_to_w.awprot,
+    ClkCntReset_wvalid_o                 => reset_aximm_c_to_w.wvalid,
+    ClkCntReset_wready_i                 => reset_aximm_w_to_c.wready,
+    ClkCntReset_wdata_o                  => reset_aximm_c_to_w.wdata,
+    ClkCntReset_wstrb_o                  => reset_aximm_c_to_w.wstrb,
+    ClkCntReset_bvalid_i                 => reset_aximm_w_to_c.bvalid,
+    ClkCntReset_bready_o                 => reset_aximm_c_to_w.bready,
+    ClkCntReset_bresp_i                  => reset_aximm_w_to_c.bresp,
+    ClkCntReset_arvalid_o                => reset_aximm_c_to_w.arvalid,
+    ClkCntReset_arready_i                => reset_aximm_w_to_c.arready,
+    unsigned(ClkCntReset_araddr_o)       => reset_aximm_c_to_w.araddr(2 downto 2),
+    ClkCntReset_arprot_o                 => reset_aximm_c_to_w.arprot,
+    ClkCntReset_rvalid_i                 => reset_aximm_w_to_c.rvalid,
+    ClkCntReset_rready_o                 => reset_aximm_c_to_w.rready,
+    ClkCntReset_rdata_i                  => reset_aximm_w_to_c.rdata,
+    ClkCntReset_rresp_i                  => reset_aximm_w_to_c.rresp
   );
 PLLStatus_axi_clk(31 downto 5) <= (others => '0');
 
@@ -132,7 +183,7 @@ dsp_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   )
   port map(
     i_clkA                    => i_dsp_clk,
-    i_reset_clkA              => '0',
+    i_reset_clkA              => reset_dsp,
     i_data_clkA               => std_logic_vector(dsp_counter),
     i_data_valid_clkA         => dsp_counter_cc_ready,
     o_data_ready_clkA         => dsp_counter_cc_ready,
@@ -156,7 +207,7 @@ frame_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   )
   port map(
     i_clkA                    => i_jesd_frame_clk,
-    i_reset_clkA              => '0',
+    i_reset_clkA              => reset_frame_clk,
     i_data_clkA               => std_logic_vector(frame_counter),
     i_data_valid_clkA         => frame_counter_cc_ready,
     o_data_ready_clkA         => frame_counter_cc_ready,
@@ -181,7 +232,7 @@ xcvr_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   )
   port map(
     i_clkA                    => i_jesd_xcvr_clk,
-    i_reset_clkA              => '0',
+    i_reset_clkA              => reset_xcvr_clk,
     i_data_clkA               => std_logic_vector(xcvr_counter),
     i_data_valid_clkA         => xcvr_counter_cc_ready,
     o_data_ready_clkA         => xcvr_counter_cc_ready,
@@ -198,7 +249,7 @@ ddra_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   )
   port map(
     i_clkA                    => i_ddra_clk,
-    i_reset_clkA              => '0',
+    i_reset_clkA              => reset_ddra_clk,
     i_data_clkA               => std_logic_vector(ddra_counter),
     i_data_valid_clkA         => ddra_counter_cc_ready,
     o_data_ready_clkA         => ddra_counter_cc_ready,
@@ -215,7 +266,7 @@ ddrb_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   )
   port map(
     i_clkA                    => i_ddrb_clk,
-    i_reset_clkA              => '0',
+    i_reset_clkA              => reset_ddrb_clk,
     i_data_clkA               => std_logic_vector(ddrb_counter),
     i_data_valid_clkA         => ddrb_counter_cc_ready,
     o_data_ready_clkA         => ddrb_counter_cc_ready,

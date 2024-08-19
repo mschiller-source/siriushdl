@@ -75,4 +75,7 @@ memory-map:
       access: ro
       x-hdl:
         type: wire
-
+  - submap:
+      name: ClkCntReset
+      description: Bit0 = dsp clk,Bit1 = Frame Clock, Bit 2 = XCVR, bit 3 = DDRA, bit4 = DDRB
+      filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby
