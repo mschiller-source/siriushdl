@@ -74,7 +74,7 @@ begin
 
 aximm_reset_1_0_inst : entity work.aximm_reset_1_0
   generic map(
-    g_pipereset         => (3,3,3,3,3),
+    g_pipereset         => (others => 0),
     g_num_reset_outputs => 5
   )
   port map(
