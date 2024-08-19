@@ -47,6 +47,7 @@ questa_fpga_edition:   # This job runs in the test stage.
     - questa
   script:
     - echo Attempting to start Vunit Tests
+    - sudo ifconfig eth0 hw ether 08:bf:b8:6b:28:ea
     - export VUNIT_SIMULATOR=modelsim
     - export VUNIT_MODELSIM_PATH=/tools/quartus/2024.1/questa_fe/bin
     - export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
