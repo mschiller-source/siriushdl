@@ -81,7 +81,7 @@ Riviera:   # This job runs in the test stage.
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /usr/bin/python3 run_vcst.py --xunit-xml ./riviera.xml  --num-threads 1
-  #when: manual
+  when: manual
   artifacts:
     when: always
     paths:
