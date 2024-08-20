@@ -249,6 +249,7 @@ architecture dbe_proto_top_intel_demo_cocotb_1_0_arch of dbe_proto_top_intel_dem
   signal ctb_fpgaver_semanticv_addr         : natural := c_DBE_PROTO_TOP_FPGA_VER_ADDR+c_AXIMM_FPGA_VERSION_SEMANTIC_VERSION_ADDR; -- @suppress "Unused declaration"
   signal ctb_fpgaver_githash_addr           : natural := c_DBE_PROTO_TOP_FPGA_VER_ADDR+c_AXIMM_FPGA_VERSION_GIT_HASH_ADDR; -- @suppress "Unused declaration"
   signal ctb_fpgaver_gitdesc_rom_addr       : natural := c_DBE_PROTO_TOP_FPGA_VER_ADDR+c_AXIMM_FPGA_VERSION_GITDESCRIBESTRING_ADDR; -- @suppress "Unused declaration"
+  
 begin
 phy_gen : process
 begin
@@ -358,21 +359,37 @@ uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
         i_jesd_locked_to_data => '1',
         i_j204_phy_clk        => j204_phy_clk,
         i_j204_datalane0      => i_j204_datalane0,
+        i_j204_datalane0_valid => '1',
         i_j204_datalane1      => i_j204_datalane1,
+        i_j204_datalane1_valid => '1',
         i_j204_datalane2      => i_j204_datalane2,
+        i_j204_datalane2_valid => '1',
         i_j204_datalane3      => i_j204_datalane3,
+        i_j204_datalane3_valid => '1',
         i_j204_datalane4      => i_j204_datalane4,
+        i_j204_datalane4_valid => '1',
         i_j204_datalane5      => i_j204_datalane5,
+        i_j204_datalane5_valid => '1',
         i_j204_datalane6      => i_j204_datalane6,
+        i_j204_datalane6_valid => '1',
         i_j204_datalane7      => i_j204_datalane7,
+        i_j204_datalane7_valid => '1',
         i_j204_datalane8      => i_j204_datalane8,
+        i_j204_datalane8_valid => '1',
         i_j204_datalane9      => i_j204_datalane9,
+        i_j204_datalane9_valid => '1',
         i_j204_datalane10     => i_j204_datalane10,
+        i_j204_datalane10_valid => '1',
         i_j204_datalane11     => i_j204_datalane11,
+        i_j204_datalane11_valid => '1',
         i_j204_datalane12     => i_j204_datalane12,
+        i_j204_datalane12_valid => '1',
         i_j204_datalane13     => i_j204_datalane13,
+        i_j204_datalane13_valid => '1',
         i_j204_datalane14     => i_j204_datalane14,
+        i_j204_datalane14_valid => '1',
         i_j204_datalane15     => i_j204_datalane15,
+        i_j204_datalane15_valid => '1',
         i_j204_phy_data_ready => i_j204_phy_data_ready,
         i_lane_lock_to_ref    => i_lane_lock_to_ref,
         i_lane_lock_to_data   => i_lane_lock_to_data,

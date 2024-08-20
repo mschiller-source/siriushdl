@@ -41,7 +41,7 @@ entity jesd_mode30_lane_align_1_0 is
     i_reset                   : in  std_logic;
 
     i_data_from_phy           : in  std_logic_vector((32*g_lanes)-1 downto 0); -- This assumes that the higher level parses the 80 bit inteferace to the actual Intel PHY into the 32 bit interface we plan to require
-    i_data_from_phy_valid     : in  std_logic;
+    i_data_from_phy_valid     : in  std_logic_vector(g_lanes-1 downto 0);
     i_reset_err_reset_phy     : in  std_logic;
 
 
@@ -192,7 +192,7 @@ begin
   begin
     if rising_edge(i_clk) then
       data_from_phy                                                           <= i_data_from_phy((laneidx*32)+31 downto laneidx*32);
-      data_from_phy_valid                                                     <= i_data_from_phy_valid;
+      data_from_phy_valid                                                     <= and(i_data_from_phy_valid); -- this is not going to work if the lanes aren't all valid at the same time, so clock must not be at higher speed than absolute minimum eg 412.5 for 13200
       lane_parsed_data                                                        := data_from_phy;
       lane_data_from_phy_valid_p1                                             <= '0';
       if data_from_phy_valid='1' then

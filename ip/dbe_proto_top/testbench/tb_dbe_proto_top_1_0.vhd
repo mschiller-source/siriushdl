@@ -94,7 +94,7 @@ signal ddrb_w_to_c              : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(51
 
 
 signal j204_phy_data            : slv_array(1 downto 0)(255 downto 0);
-signal j204_phy_data_ready      : std_logic_vector(1 downto 0);
+signal j204_phy_data_ready      : slv_array(1 downto 0)(7 downto 0) := (others => (others => '1'));
 signal j204_status              : std_logic_vector(31 downto 0);
 signal j204_phy_reset           : std_logic;
 signal jesd_pllreset            : std_logic;

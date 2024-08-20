@@ -57,7 +57,7 @@ entity dbe_proto_top_1_0 is
       -- i_j204_rx_clk clock domain!
 			i_j204_phy_clk                : in std_logic;             -- 425Mhz From PHY
       i_j204_phy_data               : in slv_array(1 downto 0)(255 downto 0); -- needs to be parsed from Intel's phy interface!
-      i_j204_phy_data_ready         : in std_logic_vector(1 downto 0);
+      i_j204_phy_data_ready         : in slv_array(1 downto 0)(7 downto 0);
       i_j204_status                 : in std_logic_vector(31 downto 0);
       o_j204_phy_reset              : out std_logic;
 

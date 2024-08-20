@@ -50,21 +50,37 @@ entity dbe_proto_top_intel_demo_1_0 is
       -- i_j204_rx_clk clock domain!
       i_j204_phy_clk                : in  std_logic;             -- J204 Receiver clock from GTX
       i_j204_datalane0              : in std_logic_vector(31 downto 0);
+      i_j204_datalane0_valid        : in std_logic;
       i_j204_datalane1              : in std_logic_vector(31 downto 0);
+      i_j204_datalane1_valid        : in std_logic;
       i_j204_datalane2              : in std_logic_vector(31 downto 0);
+      i_j204_datalane2_valid        : in std_logic;
       i_j204_datalane3              : in std_logic_vector(31 downto 0);
+      i_j204_datalane3_valid        : in std_logic;
       i_j204_datalane4              : in std_logic_vector(31 downto 0);
+      i_j204_datalane4_valid        : in std_logic;
       i_j204_datalane5              : in std_logic_vector(31 downto 0);
+      i_j204_datalane5_valid        : in std_logic;
       i_j204_datalane6              : in std_logic_vector(31 downto 0);
+      i_j204_datalane6_valid        : in std_logic;
       i_j204_datalane7              : in std_logic_vector(31 downto 0);
+      i_j204_datalane7_valid        : in std_logic;
       i_j204_datalane8              : in std_logic_vector(31 downto 0);
+      i_j204_datalane8_valid        : in std_logic;
       i_j204_datalane9              : in std_logic_vector(31 downto 0);
+      i_j204_datalane9_valid        : in std_logic;
       i_j204_datalane10             : in std_logic_vector(31 downto 0);
+      i_j204_datalane10_valid       : in std_logic;
       i_j204_datalane11             : in std_logic_vector(31 downto 0);
+      i_j204_datalane11_valid       : in std_logic;
       i_j204_datalane12             : in std_logic_vector(31 downto 0);
+      i_j204_datalane12_valid       : in std_logic;
       i_j204_datalane13             : in std_logic_vector(31 downto 0);
+      i_j204_datalane13_valid       : in std_logic;
       i_j204_datalane14             : in std_logic_vector(31 downto 0);
+      i_j204_datalane14_valid       : in std_logic;
       i_j204_datalane15             : in std_logic_vector(31 downto 0);
+      i_j204_datalane15_valid       : in std_logic;
       i_j204_phy_data_ready         : in std_logic;
       i_lane_lock_to_ref            : in std_logic_vector(15 downto 0);
       i_lane_lock_to_data           : in std_logic_vector(15 downto 0);                 
@@ -222,7 +238,7 @@ signal host64_axi_busQ_w_to_c           : t_axi_mm_full_w_to_c(bid(3 downto 0), 
 
 
 signal j204_status                      : std_logic_vector(31 downto 0);
-signal j204_phy_data_ready              : std_logic_vector(1 downto 0);
+signal j204_phy_data_ready              : slv_array(1 downto 0)(7 downto 0);
 signal j204_phy_data                    : slv_array(1 downto 0)(255 downto 0);
 
 -- These are from/to ports to decode axi structures/*  */
@@ -311,12 +327,6 @@ ddr_aximm_w_to_c.rlast                  <= ddra_rlast;
 
 
 
-
-
-
-
-
-
 j204_phy_data(0)(031 downto 000)  <= i_j204_datalane0;
 j204_phy_data(0)(063 downto 032)  <= i_j204_datalane1;
 j204_phy_data(0)(095 downto 064)  <= i_j204_datalane2;
@@ -325,7 +335,16 @@ j204_phy_data(0)(159 downto 128)  <= i_j204_datalane4;
 j204_phy_data(0)(191 downto 160)  <= i_j204_datalane5;
 j204_phy_data(0)(223 downto 192)  <= i_j204_datalane6;
 j204_phy_data(0)(255 downto 224)  <= i_j204_datalane7;
-j204_phy_data_ready(0)            <= i_j204_phy_data_ready;
+j204_phy_data_ready(0)(0)         <= i_j204_phy_data_ready and i_j204_datalane0_valid;
+j204_phy_data_ready(0)(1)         <= i_j204_phy_data_ready and i_j204_datalane1_valid;
+j204_phy_data_ready(0)(2)         <= i_j204_phy_data_ready and i_j204_datalane2_valid;
+j204_phy_data_ready(0)(3)         <= i_j204_phy_data_ready and i_j204_datalane3_valid;
+j204_phy_data_ready(0)(4)         <= i_j204_phy_data_ready and i_j204_datalane4_valid;
+j204_phy_data_ready(0)(5)         <= i_j204_phy_data_ready and i_j204_datalane5_valid;
+j204_phy_data_ready(0)(6)         <= i_j204_phy_data_ready and i_j204_datalane6_valid;
+j204_phy_data_ready(0)(7)         <= i_j204_phy_data_ready and i_j204_datalane7_valid;
+
+
 j204_phy_data(1)(031 downto 000)  <= i_j204_datalane8;
 j204_phy_data(1)(063 downto 032)  <= i_j204_datalane9;
 j204_phy_data(1)(095 downto 064)  <= i_j204_datalane10;
@@ -334,7 +353,15 @@ j204_phy_data(1)(159 downto 128)  <= i_j204_datalane12;
 j204_phy_data(1)(191 downto 160)  <= i_j204_datalane13;
 j204_phy_data(1)(223 downto 192)  <= i_j204_datalane14;
 j204_phy_data(1)(255 downto 224)  <= i_j204_datalane15;
-j204_phy_data_ready(1)            <= i_j204_phy_data_ready;
+j204_phy_data_ready(1)(0)         <= i_j204_phy_data_ready and i_j204_datalane8_valid;
+j204_phy_data_ready(1)(1)         <= i_j204_phy_data_ready and i_j204_datalane9_valid;
+j204_phy_data_ready(1)(2)         <= i_j204_phy_data_ready and i_j204_datalane10_valid;
+j204_phy_data_ready(1)(3)         <= i_j204_phy_data_ready and i_j204_datalane11_valid;
+j204_phy_data_ready(1)(4)         <= i_j204_phy_data_ready and i_j204_datalane12_valid;
+j204_phy_data_ready(1)(5)         <= i_j204_phy_data_ready and i_j204_datalane13_valid;
+j204_phy_data_ready(1)(6)         <= i_j204_phy_data_ready and i_j204_datalane14_valid;
+j204_phy_data_ready(1)(7)         <= i_j204_phy_data_ready and i_j204_datalane15_valid;
+
 j204_status(15 downto 0)          <= i_lane_lock_to_ref;
 j204_status(31 downto 16)         <= i_lane_lock_to_data;
 

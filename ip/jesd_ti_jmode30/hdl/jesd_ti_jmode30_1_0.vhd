@@ -38,7 +38,7 @@ entity jesd_ti_jmode30_1_0 is
     i_phy_clk_reset               : in  std_logic; --from DBE Input Processor
 
     i_data_from_phy               : in  std_logic_vector(255 downto 0); -- This assumes that the higher level parses the 80 bit inteferace to the actual Intel PHY into the 32 bit interface we plan to require
-    i_data_from_phy_valid         : in  std_logic;
+    i_data_from_phy_valid         : in  std_logic_vector(7 downto 0);
 
     i_sys_ref                     : in std_logic;
 
