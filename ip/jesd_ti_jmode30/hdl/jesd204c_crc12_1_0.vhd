@@ -92,7 +92,7 @@ begin
             crc_nstate(11):= crc_state(10);
             crc_state     := crc_nstate;
           end loop;
-        end if        
+        end if;       
       end if;
       if i_reset='1' then
         crc_state                         := (others => '0');

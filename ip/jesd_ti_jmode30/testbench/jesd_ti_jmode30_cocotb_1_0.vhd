@@ -131,6 +131,7 @@ signal test_done      : std_logic := '0'; -- this may eventually be written to '
 signal aximm_clk_delta : std_logic;
 signal j204_rx_clk_delta : std_logic;
 signal phy_clk_delta : std_logic;
+signal data_from_phy_valid : std_logic_vector(7 downto 0);
 
 begin
 
@@ -171,7 +172,7 @@ begin
 
 aximm_clk_delta <= aximm_clk after 10 ps;
 
-
+data_from_phy_valid <= (others => i_data_from_phy_valid);
 
 uut : entity siriushdl.jesd_ti_jmode30_1_0
   generic map(
@@ -183,7 +184,7 @@ uut : entity siriushdl.jesd_ti_jmode30_1_0
     i_phy_clk             => phy_clk,
     i_phy_clk_reset       => i_phy_clk_reset,
     i_data_from_phy       => i_data_from_phy,
-    i_data_from_phy_valid => i_data_from_phy_valid,
+    i_data_from_phy_valid => data_from_phy_valid,
     i_sys_ref             => i_sys_ref,
     i_j204_rx_clk         => j204_rx_clk,
     o_jesd_status         => o_jesd_status,

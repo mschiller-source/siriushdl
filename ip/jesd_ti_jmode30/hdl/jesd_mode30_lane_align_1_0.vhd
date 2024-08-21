@@ -73,6 +73,7 @@ entity jesd_mode30_lane_align_1_0 is
 
     i_enable_jesd             : in  std_logic;
     i_bit_rev_ctl             : in  std_logic;
+    i_bit_rev_crc             : in  std_logic;
     i_sys_ref                 : in  std_logic;
 
     i_sys_ref_delay           : in unsigned(15 downto 0);
@@ -112,10 +113,11 @@ signal fifo_reset_i_clk        : std_logic;
 signal jesd_enable_i_clk       : std_logic;
 signal lane_fifo_rd_data_valid_d  : std_logic_vector(7 downto 0);
 signal jesd_reset                 : std_logic;
-signal jesd_reset_p1              : std_logic;
+--signal jesd_reset_p1              : std_logic;
 signal jesd_reset_p2              : std_logic;
 signal reset_err_reset_phy        : std_logic;
 signal bit_rev_ctl_phy_clk        : std_logic;
+signal bit_rev_crc_phyclk         : std_logic;
 begin
 
 o_frame_bit_error   <= frame_bit_error;
@@ -511,7 +513,7 @@ begin
       end if;
     end if;
   end process crc_frame_sync;
-
+  
   jesd204_cdc12_check : entity work.jesd204c_crc12_1_0
     port map(
       i_clk             => i_clk,
@@ -520,6 +522,7 @@ begin
       i_data_valid      => framed_lane_data_en,
       i_data_start      => frame_lane_data_start,
       i_data_end        => frame_lane_data_end,
+      i_bit_rev_crc_in  => bit_rev_crc_phyclk,
       o_frame_crc       => frame_crc_to_check, -- handled above, which should delay checking until the next frame arrives.
       o_frame_crc_valid => frame_crc_calc_valid
     );
@@ -636,6 +639,17 @@ end generate sh_sync_gen;
       rst_n_a_i => '1', -- don't reset these
       d_i(0)    => i_bit_rev_ctl,
       q_o(0)    => bit_rev_ctl_phy_clk
+    ) ;
+  bit_rev_crc_reg : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width   => 1
+    ) 
+    port map(
+      clk_i     => i_clk,
+      rst_n_a_i => '1', -- don't reset these
+      d_i(0)    => i_bit_rev_crc,
+      q_o(0)    => bit_rev_crc_phyclk
     ) ;
 
 

@@ -136,6 +136,7 @@ begin
       i_clk             => clkA,
       i_reset           => reset_clkA,
       i_data            => datain,
+      i_bit_rev_crc_in  => '0',
       i_data_valid      => datain_valid,
       i_data_start      => datain_start,
       i_data_end        => datain_end,
