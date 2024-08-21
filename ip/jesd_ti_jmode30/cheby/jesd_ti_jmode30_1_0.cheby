@@ -28,6 +28,12 @@ memory-map:
           x-hdl:
             type: autoclear
       - field:
+          name: BitRevCtrl
+          description: Flag to Reverse the bit order of incoming data from phy.
+          range: 29
+          x-hdl:
+            type: reg
+      - field:
           name: JESDEnable
           description: EnableFlag for JESD
           range: 31

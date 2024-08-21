@@ -72,6 +72,7 @@ entity jesd_mode30_lane_align_1_0 is
     o_link_ready              : out std_logic; -- single signal to indicate link is operating normally.
 
     i_enable_jesd             : in  std_logic;
+    i_bit_rev_ctl             : in  std_logic;
     i_sys_ref                 : in  std_logic;
 
     i_sys_ref_delay           : in unsigned(15 downto 0);
@@ -114,6 +115,7 @@ signal jesd_reset                 : std_logic;
 signal jesd_reset_p1              : std_logic;
 signal jesd_reset_p2              : std_logic;
 signal reset_err_reset_phy        : std_logic;
+signal bit_rev_ctl_phy_clk        : std_logic;
 begin
 
 o_frame_bit_error   <= frame_bit_error;
@@ -178,6 +180,9 @@ signal lane_fifo_data             : std_logic_vector(66 downto 0);
 signal lane_fifo_wren             : std_logic;
 signal data_from_phy              : std_logic_vector(31 downto 0);
 signal data_from_phy_valid        : std_logic;
+
+
+
 begin
 
 
@@ -191,7 +196,13 @@ begin
   variable lane_parsed_data   : std_logic_vector(31 downto 0);
   begin
     if rising_edge(i_clk) then
-      data_from_phy                                                           <= i_data_from_phy((laneidx*32)+31 downto laneidx*32);
+      if bit_rev_ctl_phy_clk='0' then
+        data_from_phy                                                         <= i_data_from_phy((laneidx*32)+31 downto laneidx*32);
+      else
+        for bitidx in 0 to 31 loop
+          data_from_phy(bitidx)                                               <= i_data_from_phy((laneidx*32)+(31-bitidx));
+        end loop;
+      end if;
       data_from_phy_valid                                                     <= and(i_data_from_phy_valid); -- this is not going to work if the lanes aren't all valid at the same time, so clock must not be at higher speed than absolute minimum eg 412.5 for 13200
       lane_parsed_data                                                        := data_from_phy;
       lane_data_from_phy_valid_p1                                             <= '0';
@@ -615,7 +626,17 @@ end generate sh_sync_gen;
       q_o(0)    => jesd_enable_i_clk
     ) ;
 
-
+  phy_rev_reg : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width   => 1
+    ) 
+    port map(
+      clk_i     => i_clk,
+      rst_n_a_i => '1', -- don't reset these
+      d_i(0)    => i_bit_rev_ctl,
+      q_o(0)    => bit_rev_ctl_phy_clk
+    ) ;
 
 
 read_state_machine : process (i_j204_rx_clk)
