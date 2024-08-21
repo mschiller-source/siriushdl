@@ -22,17 +22,23 @@ memory-map:
           x-hdl:
             type: reg
       - field:
-          name: JESDErrorCntReset
-          description: Reset the Internal Counters that Allow the JESD block to resynchronize Automatically after N errors.
-          range: 30
+          name: BitRevCRC
+          description: Flag to Reverse the bit order of incoming data to the CRC
+          range: 28
           x-hdl:
-            type: autoclear
+            type: reg
       - field:
           name: BitRevCtrl
           description: Flag to Reverse the bit order of incoming data from phy.
           range: 29
           x-hdl:
             type: reg
+      - field:
+          name: JESDErrorCntReset
+          description: Reset the Internal Counters that Allow the JESD block to resynchronize Automatically after N errors.
+          range: 30
+          x-hdl:
+            type: autoclear
       - field:
           name: JESDEnable
           description: EnableFlag for JESD

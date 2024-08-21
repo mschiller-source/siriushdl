@@ -28,6 +28,8 @@ entity jesd204c_crc12_1_0 is
     i_data_start              : in  std_logic;
     i_data_end                : in  std_logic;
 
+    i_bit_rev_crc_in          : in std_logic;
+    
     o_frame_crc               : out std_logic_vector(11 downto 0);
     o_frame_crc_valid         : out std_logic
     
@@ -56,22 +58,41 @@ begin
         if i_data_start='1' then
           crc_state     := (others => '0');
         end if;
-        for sbit_idx in 63 downto 0 loop
-          in_data       := crc_state(11) xor i_data(sbit_idx); 
-          crc_nstate(0) := in_data;
-          crc_nstate(1) := in_data xor crc_state(0);
-          crc_nstate(2) := in_data xor crc_state(1);
-          crc_nstate(3) := in_data xor crc_state(2);
-          crc_nstate(4) := crc_state(3);
-          crc_nstate(5) := crc_state(4);
-          crc_nstate(6) := crc_state(5);
-          crc_nstate(7) := crc_state(6);
-          crc_nstate(8) := in_data xor crc_state(7);
-          crc_nstate(9) := in_data xor crc_state(8);
-          crc_nstate(10):= crc_state(9);
-          crc_nstate(11):= crc_state(10);
-          crc_state     := crc_nstate;
-        end loop;
+        if i_bit_rev_crc_in='0' then
+          for sbit_idx in 63 downto 0 loop
+            in_data       := crc_state(11) xor i_data(sbit_idx); 
+            crc_nstate(0) := in_data;
+            crc_nstate(1) := in_data xor crc_state(0);
+            crc_nstate(2) := in_data xor crc_state(1);
+            crc_nstate(3) := in_data xor crc_state(2);
+            crc_nstate(4) := crc_state(3);
+            crc_nstate(5) := crc_state(4);
+            crc_nstate(6) := crc_state(5);
+            crc_nstate(7) := crc_state(6);
+            crc_nstate(8) := in_data xor crc_state(7);
+            crc_nstate(9) := in_data xor crc_state(8);
+            crc_nstate(10):= crc_state(9);
+            crc_nstate(11):= crc_state(10);
+            crc_state     := crc_nstate;
+          end loop;
+        else
+          for sbit_idx in 0 to 63 loop
+            in_data       := crc_state(11) xor i_data(sbit_idx); 
+            crc_nstate(0) := in_data;
+            crc_nstate(1) := in_data xor crc_state(0);
+            crc_nstate(2) := in_data xor crc_state(1);
+            crc_nstate(3) := in_data xor crc_state(2);
+            crc_nstate(4) := crc_state(3);
+            crc_nstate(5) := crc_state(4);
+            crc_nstate(6) := crc_state(5);
+            crc_nstate(7) := crc_state(6);
+            crc_nstate(8) := in_data xor crc_state(7);
+            crc_nstate(9) := in_data xor crc_state(8);
+            crc_nstate(10):= crc_state(9);
+            crc_nstate(11):= crc_state(10);
+            crc_state     := crc_nstate;
+          end loop;
+        end if        
       end if;
       if i_reset='1' then
         crc_state                         := (others => '0');

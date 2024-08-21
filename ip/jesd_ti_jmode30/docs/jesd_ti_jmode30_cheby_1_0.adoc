@@ -155,7 +155,7 @@ Selects which electronically programmable input channel to use, from up to 16.
 s| JESDEnable
 s| JESDErrorCntReset
 s| BitRevCtrl
-| -
+s| BitRevCRC
 | -
 | -
 | -
@@ -204,10 +204,12 @@ s| BitRevCtrl
 
 SysRefDelay::
 Cycles to Delay SysRef Activation
-JESDErrorCntReset::
-Reset the Internal Counters that Allow the JESD block to resynchronize Automatically after N errors.
+BitRevCRC::
+Flag to Reverse the bit order of incoming data to the CRC
 BitRevCtrl::
 Flag to Reverse the bit order of incoming data from phy.
+JESDErrorCntReset::
+Reset the Internal Counters that Allow the JESD block to resynchronize Automatically after N errors.
 JESDEnable::
 EnableFlag for JESD
 
