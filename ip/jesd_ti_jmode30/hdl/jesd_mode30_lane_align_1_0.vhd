@@ -199,7 +199,7 @@ begin
   variable lane_parsed_data   : std_logic_vector(31 downto 0);
   begin
     if rising_edge(i_clk) then
-      if bit_rev_ctl_phy_clk='0' then
+      if bit_rev_ctl_phy_clk='1' then -- set this default to the value needed for Intel PHY's
         data_from_phy                                                         <= i_data_from_phy((laneidx*32)+31 downto laneidx*32);
       else
         for bitidx in 0 to 31 loop
@@ -211,7 +211,7 @@ begin
       lane_data_from_phy_valid_p1                                             <= '0';
       if data_from_phy_valid='1' then
         if residual_bits>0 then -- first deal with residual bits which should always need to go in the top of word, because this should only happen right after a valid output word
-          lane_data_from_phy_p1(65 downto (66-residual_bits))                    <= residual_data(residual_bits-1 downto 0);
+          lane_data_from_phy_p1(65 downto (66-residual_bits))                 <= residual_data(residual_bits-1 downto 0);
           next_bit_to_write                                                   := next_bit_to_write-residual_bits;
           residual_bits                                                       := 0;
         end if;
@@ -472,7 +472,7 @@ begin
   
         frame_bits                        := temp_bit & frame_bits(31 downto 1);
         if frame_bits(31 downto 16) = x"7F17" and frame_bits(3)='0' and frame_bits(7)='0' and frame_bits(11)='0' and frame_bits(15)='0' then
-          -- it's likely that lane needs to be reversed
+          -- it's likely that lane needs to be inverted
           inv_lane(laneidx)               <= '1';
           frame_bits                      := not frame_bits;
         elsif frame_bits(31 downto 16) = x"80E8" and frame_bits(3)='1' and frame_bits(7)='1' and frame_bits(11)='1' and frame_bits(15)='1' then
