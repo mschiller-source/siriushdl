@@ -118,6 +118,7 @@ signal jesd_reset_p2              : std_logic;
 signal reset_err_reset_phy        : std_logic;
 signal bit_rev_ctl_phy_clk        : std_logic;
 signal bit_rev_crc_phyclk         : std_logic;
+signal inv_lane                   : std_logic_vector(g_lanes-1 downto 0);
 begin
 
 o_frame_bit_error   <= frame_bit_error;
@@ -445,7 +446,11 @@ begin
   begin
     if rising_edge(i_clk) then
       framed_lane_data_en                 <= lane_data_sh_shifted_valid;
-      framed_lane_data                    <= lane_data_sh_shifted(63 downto 0);
+      if inv_lane(laneidx)='1' then
+        framed_lane_data                  <= not lane_data_sh_shifted(63 downto 0);
+      else
+        framed_lane_data                  <= lane_data_sh_shifted(63 downto 0);
+      end if;
       
        
       multi_block_lock(laneidx)           <= and(lock_shift_reg); 
@@ -466,14 +471,20 @@ begin
         end if;
   
         frame_bits                        := temp_bit & frame_bits(31 downto 1);
-
+        if frame_bits(31 downto 16) = x"7F17" and frame_bits(3)='0' and frame_bits(7)='0' and frame_bits(11)='0' and frame_bits(15)='0' then
+          -- it's likely that lane needs to be reversed
+          inv_lane(laneidx)               <= '1';
+          frame_bits                      := not frame_bits;
+        elsif frame_bits(31 downto 16) = x"80E8" and frame_bits(3)='1' and frame_bits(7)='1' and frame_bits(11)='1' and frame_bits(15)='1' then
+          inv_lane(laneidx)               <= '0';
+        end if;
         -- trust the bits in the frame_bits to initialize the frame counter
         if frame_bits(31 downto 16) = x"80E8" and frame_bits(3)='1' and frame_bits(7)='1' and frame_bits(11)='1' and frame_bits(15)='1' then
           --if frame_bits(28)='1' and frame_bits(24)='1' and frame_bits(20)='1' and frame_bits(16)='1' and frame_bits(15 downto 0)=x"1701" then
           frame_lane_data_end             <= '1';
           framed_lane_data_crc            <= frame_bits(0) & frame_bits(1) & frame_bits(2) & frame_bits(4) & frame_bits(5) & frame_bits(6) & frame_bits(8) & frame_bits(9) & frame_bits(10) & frame_bits(12) & frame_bits(13) & frame_bits(14);
           frame_counter                   := 0; -- force this to zero!
-          lock_shift_reg                  := lock_shift_reg(6 downto 0) & sh_lock_status(laneidx);
+          lock_shift_reg                  := lock_shift_reg(6 downto 0) & sh_lock_status(laneidx);          
         else -- we aren't sync'ed 
           if frame_counter=31 then -- if we get here we're having an error but generate a frame end/start anyway!
             frame_counter                 := 0;
