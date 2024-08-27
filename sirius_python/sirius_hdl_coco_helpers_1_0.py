@@ -93,7 +93,7 @@ async def verify_fpga_version(axil_master,dut,allow_failures=False):
 
 
 async def read_axif_bank(dut,axil_master,axif_master,address:int, bytes_to_read:int, ram_to_test:int):
-    print(f"read_axif called  address={address} bytes_to_read={bytes_to_read} ram_to_test={bytes_to_read}")
+    print(f"read_axif called  address={address} bytes_to_read={bytes_to_read} ram_to_test={ram_to_test}")
     # this function wraps the axi read blocks with bank switching knowledge
     start_address = address
     # calculate the last address read
