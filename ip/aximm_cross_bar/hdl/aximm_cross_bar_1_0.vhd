@@ -197,8 +197,8 @@ component axixbar
 		C_AXI_ID_WIDTH   : integer;
 		NM               : integer;
 		NS               : integer;
-		SLAVE_ADDR       : string;
-		SLAVE_MASK       : string;
+		SLAVE_ADDR       : std_logic_vector;
+		SLAVE_MASK       : std_logic_vector;
 		OPT_LOWPOWER     : integer;
 		OPT_LINGER       : integer;
 		OPT_QOS          : integer;
@@ -459,8 +459,8 @@ begin
       C_AXI_ID_WIDTH   => g_axi_id_width,
       NM               => g_upstream_controllers,
       NS               => g_downstream_workers,
-      SLAVE_ADDR       => f_unroll_to_string(g_worker_address),
-      SLAVE_MASK       => f_unroll_to_string(g_worker_mask),
+      SLAVE_ADDR       => f_unroll(g_worker_address),
+      SLAVE_MASK       => f_unroll(g_worker_mask),
       OPT_LOWPOWER     => 0,
       OPT_LINGER       => g_linger_cycles,
       OPT_QOS          => 0,
