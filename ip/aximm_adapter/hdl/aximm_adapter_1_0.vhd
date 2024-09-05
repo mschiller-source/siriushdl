@@ -48,6 +48,7 @@ architecture aximm_adapter_1_0_arch of aximm_adapter_1_0 is
 constant c_data_width_in    : integer := i_worker_aximm_c_to_w.wdata'length;
 constant c_strb_length_in   : integer := integer(ceil(real(c_data_width_in)/8.0));
 constant c_strb_length_out  : integer := integer(ceil(real(g_data_width_out)/8.0));
+constant c_address_bits_to_zero : integer := f_log2_ceil(c_strb_length_out);
 constant c_axiaddr_width    : integer := i_worker_aximm_c_to_w.awaddr'length;
 constant c_axiid_width      : integer := i_worker_aximm_c_to_w.arid'length;
 
@@ -196,10 +197,13 @@ ctrl_aximm_w_to_c   <= i_ctrl_aximm_w_to_c;
 o_worker_aximm_w_to_c.bid <= unsigned(temp_s_axi_bid);
 o_worker_aximm_w_to_c.rid <= unsigned(temp_s_axi_rid);
 ctrl_aximm_c_to_w.awid    <= unsigned(temp_m_axi_awid);
-ctrl_aximm_c_to_w.awaddr  <= unsigned(temp_m_axi_awaddr);
+
+ctrl_aximm_c_to_w.awaddr(c_axiaddr_width-1 downto c_address_bits_to_zero)  <= unsigned(temp_m_axi_awaddr(c_axiaddr_width-1 downto c_address_bits_to_zero));
+ctrl_aximm_c_to_w.awaddr(c_address_bits_to_zero-1 downto 0) <= (others => '0');
 ctrl_aximm_c_to_w.awlen   <= unsigned(temp_m_axi_awlen);
 ctrl_aximm_c_to_w.awsize  <= unsigned(temp_m_axi_awsize);
-ctrl_aximm_c_to_w.araddr  <= unsigned(temp_m_axi_araddr);
+ctrl_aximm_c_to_w.araddr(c_axiaddr_width-1 downto c_address_bits_to_zero)  <= unsigned(temp_m_axi_araddr(c_axiaddr_width-1 downto c_address_bits_to_zero));
+ctrl_aximm_c_to_w.araddr (c_address_bits_to_zero-1 downto 0) <= (others => '0');
 ctrl_aximm_c_to_w.arlen   <= unsigned(temp_m_axi_arlen);
 ctrl_aximm_c_to_w.arsize  <= unsigned(temp_m_axi_arsize);
 
