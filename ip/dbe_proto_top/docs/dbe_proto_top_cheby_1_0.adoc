@@ -1274,7 +1274,7 @@
 |fpga_ver.GitDescribeString.GitDescribeStringContents
 |fpga_ver_GitDescribeString_GitDescribeStringContents
 
-|0x2000-0x207f
+|0x2000-0x20ff
 |SUBMAP
 |datacollector
 |datacollector
@@ -1364,72 +1364,402 @@
 |datacollector.AXIS_MM_Q.CMD_LEN
 |datacollector_AXIS_MM_Q_CMD_LEN
 
+|0x2060-0x209f
+|BLOCK
+|datacollector.HostDataR
+|datacollector_HostDataR
+
+|0x2060-0x2063
+|BLOCK
+|datacollector.HostDataR.0
+|datacollector_HostDataR_0
+
 |0x2060
 |REG
-|datacollector.HostBusAddressI
-|datacollector_HostBusAddressI
+|datacollector.HostDataR.0.HostReadData
+|datacollector_HostDataR_0_HostReadData
+
+|0x2064-0x2067
+|BLOCK
+|datacollector.HostDataR.1
+|datacollector_HostDataR_1
 
 |0x2064
 |REG
-|datacollector.HostBusAddressQ
-|datacollector_HostBusAddressQ
+|datacollector.HostDataR.1.HostReadData
+|datacollector_HostDataR_1_HostReadData
+
+|0x2068-0x206b
+|BLOCK
+|datacollector.HostDataR.2
+|datacollector_HostDataR_2
 
 |0x2068
+|REG
+|datacollector.HostDataR.2.HostReadData
+|datacollector_HostDataR_2_HostReadData
+
+|0x206c-0x206f
+|BLOCK
+|datacollector.HostDataR.3
+|datacollector_HostDataR_3
+
+|0x206c
+|REG
+|datacollector.HostDataR.3.HostReadData
+|datacollector_HostDataR_3_HostReadData
+
+|0x2070-0x2073
+|BLOCK
+|datacollector.HostDataR.4
+|datacollector_HostDataR_4
+
+|0x2070
+|REG
+|datacollector.HostDataR.4.HostReadData
+|datacollector_HostDataR_4_HostReadData
+
+|0x2074-0x2077
+|BLOCK
+|datacollector.HostDataR.5
+|datacollector_HostDataR_5
+
+|0x2074
+|REG
+|datacollector.HostDataR.5.HostReadData
+|datacollector_HostDataR_5_HostReadData
+
+|0x2078-0x207b
+|BLOCK
+|datacollector.HostDataR.6
+|datacollector_HostDataR_6
+
+|0x2078
+|REG
+|datacollector.HostDataR.6.HostReadData
+|datacollector_HostDataR_6_HostReadData
+
+|0x207c-0x207f
+|BLOCK
+|datacollector.HostDataR.7
+|datacollector_HostDataR_7
+
+|0x207c
+|REG
+|datacollector.HostDataR.7.HostReadData
+|datacollector_HostDataR_7_HostReadData
+
+|0x2080-0x2083
+|BLOCK
+|datacollector.HostDataR.8
+|datacollector_HostDataR_8
+
+|0x2080
+|REG
+|datacollector.HostDataR.8.HostReadData
+|datacollector_HostDataR_8_HostReadData
+
+|0x2084-0x2087
+|BLOCK
+|datacollector.HostDataR.9
+|datacollector_HostDataR_9
+
+|0x2084
+|REG
+|datacollector.HostDataR.9.HostReadData
+|datacollector_HostDataR_9_HostReadData
+
+|0x2088-0x208b
+|BLOCK
+|datacollector.HostDataR.10
+|datacollector_HostDataR_10
+
+|0x2088
+|REG
+|datacollector.HostDataR.10.HostReadData
+|datacollector_HostDataR_10_HostReadData
+
+|0x208c-0x208f
+|BLOCK
+|datacollector.HostDataR.11
+|datacollector_HostDataR_11
+
+|0x208c
+|REG
+|datacollector.HostDataR.11.HostReadData
+|datacollector_HostDataR_11_HostReadData
+
+|0x2090-0x2093
+|BLOCK
+|datacollector.HostDataR.12
+|datacollector_HostDataR_12
+
+|0x2090
+|REG
+|datacollector.HostDataR.12.HostReadData
+|datacollector_HostDataR_12_HostReadData
+
+|0x2094-0x2097
+|BLOCK
+|datacollector.HostDataR.13
+|datacollector_HostDataR_13
+
+|0x2094
+|REG
+|datacollector.HostDataR.13.HostReadData
+|datacollector_HostDataR_13_HostReadData
+
+|0x2098-0x209b
+|BLOCK
+|datacollector.HostDataR.14
+|datacollector_HostDataR_14
+
+|0x2098
+|REG
+|datacollector.HostDataR.14.HostReadData
+|datacollector_HostDataR_14_HostReadData
+
+|0x209c-0x209f
+|BLOCK
+|datacollector.HostDataR.15
+|datacollector_HostDataR_15
+
+|0x209c
+|REG
+|datacollector.HostDataR.15.HostReadData
+|datacollector_HostDataR_15_HostReadData
+
+|0x20a0-0x20df
+|BLOCK
+|datacollector.HostDataW
+|datacollector_HostDataW
+
+|0x20a0-0x20a3
+|BLOCK
+|datacollector.HostDataW.0
+|datacollector_HostDataW_0
+
+|0x20a0
+|REG
+|datacollector.HostDataW.0.HostWriteData
+|datacollector_HostDataW_0_HostWriteData
+
+|0x20a4-0x20a7
+|BLOCK
+|datacollector.HostDataW.1
+|datacollector_HostDataW_1
+
+|0x20a4
+|REG
+|datacollector.HostDataW.1.HostWriteData
+|datacollector_HostDataW_1_HostWriteData
+
+|0x20a8-0x20ab
+|BLOCK
+|datacollector.HostDataW.2
+|datacollector_HostDataW_2
+
+|0x20a8
+|REG
+|datacollector.HostDataW.2.HostWriteData
+|datacollector_HostDataW_2_HostWriteData
+
+|0x20ac-0x20af
+|BLOCK
+|datacollector.HostDataW.3
+|datacollector_HostDataW_3
+
+|0x20ac
+|REG
+|datacollector.HostDataW.3.HostWriteData
+|datacollector_HostDataW_3_HostWriteData
+
+|0x20b0-0x20b3
+|BLOCK
+|datacollector.HostDataW.4
+|datacollector_HostDataW_4
+
+|0x20b0
+|REG
+|datacollector.HostDataW.4.HostWriteData
+|datacollector_HostDataW_4_HostWriteData
+
+|0x20b4-0x20b7
+|BLOCK
+|datacollector.HostDataW.5
+|datacollector_HostDataW_5
+
+|0x20b4
+|REG
+|datacollector.HostDataW.5.HostWriteData
+|datacollector_HostDataW_5_HostWriteData
+
+|0x20b8-0x20bb
+|BLOCK
+|datacollector.HostDataW.6
+|datacollector_HostDataW_6
+
+|0x20b8
+|REG
+|datacollector.HostDataW.6.HostWriteData
+|datacollector_HostDataW_6_HostWriteData
+
+|0x20bc-0x20bf
+|BLOCK
+|datacollector.HostDataW.7
+|datacollector_HostDataW_7
+
+|0x20bc
+|REG
+|datacollector.HostDataW.7.HostWriteData
+|datacollector_HostDataW_7_HostWriteData
+
+|0x20c0-0x20c3
+|BLOCK
+|datacollector.HostDataW.8
+|datacollector_HostDataW_8
+
+|0x20c0
+|REG
+|datacollector.HostDataW.8.HostWriteData
+|datacollector_HostDataW_8_HostWriteData
+
+|0x20c4-0x20c7
+|BLOCK
+|datacollector.HostDataW.9
+|datacollector_HostDataW_9
+
+|0x20c4
+|REG
+|datacollector.HostDataW.9.HostWriteData
+|datacollector_HostDataW_9_HostWriteData
+
+|0x20c8-0x20cb
+|BLOCK
+|datacollector.HostDataW.10
+|datacollector_HostDataW_10
+
+|0x20c8
+|REG
+|datacollector.HostDataW.10.HostWriteData
+|datacollector_HostDataW_10_HostWriteData
+
+|0x20cc-0x20cf
+|BLOCK
+|datacollector.HostDataW.11
+|datacollector_HostDataW_11
+
+|0x20cc
+|REG
+|datacollector.HostDataW.11.HostWriteData
+|datacollector_HostDataW_11_HostWriteData
+
+|0x20d0-0x20d3
+|BLOCK
+|datacollector.HostDataW.12
+|datacollector_HostDataW_12
+
+|0x20d0
+|REG
+|datacollector.HostDataW.12.HostWriteData
+|datacollector_HostDataW_12_HostWriteData
+
+|0x20d4-0x20d7
+|BLOCK
+|datacollector.HostDataW.13
+|datacollector_HostDataW_13
+
+|0x20d4
+|REG
+|datacollector.HostDataW.13.HostWriteData
+|datacollector_HostDataW_13_HostWriteData
+
+|0x20d8-0x20db
+|BLOCK
+|datacollector.HostDataW.14
+|datacollector_HostDataW_14
+
+|0x20d8
+|REG
+|datacollector.HostDataW.14.HostWriteData
+|datacollector_HostDataW_14_HostWriteData
+
+|0x20dc-0x20df
+|BLOCK
+|datacollector.HostDataW.15
+|datacollector_HostDataW_15
+
+|0x20dc
+|REG
+|datacollector.HostDataW.15.HostWriteData
+|datacollector_HostDataW_15_HostWriteData
+
+|0x20e0
+|REG
+|datacollector.HostCtrl0
+|datacollector_HostCtrl0
+
+|0x20e4
+|REG
+|datacollector.HostCtrl1
+|datacollector_HostCtrl1
+
+|0x20e8
 |REG
 |datacollector.dc_errors
 |datacollector_dc_errors
 
-|0x2080-0x20bf
+|0x2100-0x213f
 |SUBMAP
 |ClockCheck
 |ClockCheck
 
-|0x2080
+|0x2100
 |REG
 |ClockCheck.PLLStatus
 |ClockCheck_PLLStatus
 
-|0x2084
+|0x2104
 |REG
 |ClockCheck.ClockCount_AXI
 |ClockCheck_ClockCount_AXI
 
-|0x2088
+|0x2108
 |REG
 |ClockCheck.ClockCount_DSP
 |ClockCheck_ClockCount_DSP
 
-|0x208c
+|0x210c
 |REG
 |ClockCheck.ClockCount_JESD_FRAME
 |ClockCheck_ClockCount_JESD_FRAME
 
-|0x2090
+|0x2110
 |REG
 |ClockCheck.ClockCount_JESD_XCVR
 |ClockCheck_ClockCount_JESD_XCVR
 
-|0x2094
+|0x2114
 |REG
 |ClockCheck.ClockCount_DDRA
 |ClockCheck_ClockCount_DDRA
 
-|0x2098
+|0x2118
 |REG
 |ClockCheck.ClockCount_DDRB
 |ClockCheck_ClockCount_DDRB
 
-|0x20a0-0x20a7
+|0x2120-0x2127
 |SUBMAP
 |ClockCheck.ClkCntReset
 |ClockCheck_ClkCntReset
 
-|0x20a0
+|0x2120
 |REG
 |ClockCheck.ClkCntReset.ResetControl
 |ClockCheck_ClkCntReset_ResetControl
 
-|0x20a4
+|0x2124
 |REG
 |ClockCheck.ClkCntReset.ResetStatus
 |ClockCheck_ClkCntReset_ResetStatus
@@ -15544,14 +15874,14 @@ Transfer Writes in Bytes
 
 8+s| CMD_LEN[7:0]
 |===
-=== datacollector.HostBusAddressI
+=== datacollector.HostDataR.0.HostReadData
 [horizontal]
-HDL name:: datacollector_HostBusAddressI
+HDL name:: datacollector_HostDataR_0_HostReadData
 address:: 0x2060
-block offset:: 0x60
-access mode:: rw
+block offset:: 0x0
+access mode:: ro
 
-The DDR4 external FPGA memory is larger than 4G for each memory, since the AgileX7 doesn't have 64-bit addressing we map into 24Bit memory address space this then becomes address 39 downto 24 to the fpga memory
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
 
 [cols="8*^"]
 |===
@@ -15565,7 +15895,7 @@ The DDR4 external FPGA memory is larger than 4G for each memory, since the Agile
 | 25
 | 24
 
-8+s| HostBusAddressI[31:24]
+8+s| HostReadData[31:24]
 
 | 23
 | 22
@@ -15576,7 +15906,7 @@ The DDR4 external FPGA memory is larger than 4G for each memory, since the Agile
 | 17
 | 16
 
-8+s| HostBusAddressI[23:16]
+8+s| HostReadData[23:16]
 
 | 15
 | 14
@@ -15587,7 +15917,7 @@ The DDR4 external FPGA memory is larger than 4G for each memory, since the Agile
 | 9
 | 8
 
-8+s| HostBusAddressI[15:8]
+8+s| HostReadData[15:8]
 
 | 7
 | 6
@@ -15598,16 +15928,16 @@ The DDR4 external FPGA memory is larger than 4G for each memory, since the Agile
 | 1
 | 0
 
-8+s| HostBusAddressI[7:0]
+8+s| HostReadData[7:0]
 |===
-=== datacollector.HostBusAddressQ
+=== datacollector.HostDataR.1.HostReadData
 [horizontal]
-HDL name:: datacollector_HostBusAddressQ
+HDL name:: datacollector_HostDataR_1_HostReadData
 address:: 0x2064
-block offset:: 0x64
-access mode:: rw
+block offset:: 0x0
+access mode:: ro
 
-The DDR4 external FPGA memory is larger than 4G for each memory, since the AgileX7 doesn't have 64-bit addressing we map into 24Bit memory address space this then becomes address 39 downto 24 to the fpga memory
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
 
 [cols="8*^"]
 |===
@@ -15621,7 +15951,7 @@ The DDR4 external FPGA memory is larger than 4G for each memory, since the Agile
 | 25
 | 24
 
-8+s| HostBusAddressQ[31:24]
+8+s| HostReadData[31:24]
 
 | 23
 | 22
@@ -15632,7 +15962,7 @@ The DDR4 external FPGA memory is larger than 4G for each memory, since the Agile
 | 17
 | 16
 
-8+s| HostBusAddressQ[23:16]
+8+s| HostReadData[23:16]
 
 | 15
 | 14
@@ -15643,7 +15973,7 @@ The DDR4 external FPGA memory is larger than 4G for each memory, since the Agile
 | 9
 | 8
 
-8+s| HostBusAddressQ[15:8]
+8+s| HostReadData[15:8]
 
 | 7
 | 6
@@ -15654,13 +15984,1840 @@ The DDR4 external FPGA memory is larger than 4G for each memory, since the Agile
 | 1
 | 0
 
-8+s| HostBusAddressQ[7:0]
+8+s| HostReadData[7:0]
 |===
+=== datacollector.HostDataR.2.HostReadData
+[horizontal]
+HDL name:: datacollector_HostDataR_2_HostReadData
+address:: 0x2068
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== datacollector.HostDataR.3.HostReadData
+[horizontal]
+HDL name:: datacollector_HostDataR_3_HostReadData
+address:: 0x206c
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== datacollector.HostDataR.4.HostReadData
+[horizontal]
+HDL name:: datacollector_HostDataR_4_HostReadData
+address:: 0x2070
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== datacollector.HostDataR.5.HostReadData
+[horizontal]
+HDL name:: datacollector_HostDataR_5_HostReadData
+address:: 0x2074
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== datacollector.HostDataR.6.HostReadData
+[horizontal]
+HDL name:: datacollector_HostDataR_6_HostReadData
+address:: 0x2078
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== datacollector.HostDataR.7.HostReadData
+[horizontal]
+HDL name:: datacollector_HostDataR_7_HostReadData
+address:: 0x207c
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== datacollector.HostDataR.8.HostReadData
+[horizontal]
+HDL name:: datacollector_HostDataR_8_HostReadData
+address:: 0x2080
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== datacollector.HostDataR.9.HostReadData
+[horizontal]
+HDL name:: datacollector_HostDataR_9_HostReadData
+address:: 0x2084
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== datacollector.HostDataR.10.HostReadData
+[horizontal]
+HDL name:: datacollector_HostDataR_10_HostReadData
+address:: 0x2088
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== datacollector.HostDataR.11.HostReadData
+[horizontal]
+HDL name:: datacollector_HostDataR_11_HostReadData
+address:: 0x208c
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== datacollector.HostDataR.12.HostReadData
+[horizontal]
+HDL name:: datacollector_HostDataR_12_HostReadData
+address:: 0x2090
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== datacollector.HostDataR.13.HostReadData
+[horizontal]
+HDL name:: datacollector_HostDataR_13_HostReadData
+address:: 0x2094
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== datacollector.HostDataR.14.HostReadData
+[horizontal]
+HDL name:: datacollector_HostDataR_14_HostReadData
+address:: 0x2098
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== datacollector.HostDataR.15.HostReadData
+[horizontal]
+HDL name:: datacollector_HostDataR_15_HostReadData
+address:: 0x209c
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== datacollector.HostDataW.0.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_0_HostWriteData
+address:: 0x20a0
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.1.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_1_HostWriteData
+address:: 0x20a4
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.2.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_2_HostWriteData
+address:: 0x20a8
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.3.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_3_HostWriteData
+address:: 0x20ac
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.4.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_4_HostWriteData
+address:: 0x20b0
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.5.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_5_HostWriteData
+address:: 0x20b4
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.6.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_6_HostWriteData
+address:: 0x20b8
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.7.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_7_HostWriteData
+address:: 0x20bc
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.8.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_8_HostWriteData
+address:: 0x20c0
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.9.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_9_HostWriteData
+address:: 0x20c4
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.10.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_10_HostWriteData
+address:: 0x20c8
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.11.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_11_HostWriteData
+address:: 0x20cc
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.12.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_12_HostWriteData
+address:: 0x20d0
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.13.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_13_HostWriteData
+address:: 0x20d4
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.14.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_14_HostWriteData
+address:: 0x20d8
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostDataW.15.HostWriteData
+[horizontal]
+HDL name:: datacollector_HostDataW_15_HostWriteData
+address:: 0x20dc
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== datacollector.HostCtrl0
+[horizontal]
+HDL name:: datacollector_HostCtrl0
+address:: 0x20e0
+block offset:: 0xe0
+access mode:: rw
+
+Executes a transaction
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| addressL[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| addressL[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| addressL[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| addressL[7:0]
+|===
+
+addressL::
+Low Address Bits in FPGA ram
+
+=== datacollector.HostCtrl1
+[horizontal]
+HDL name:: datacollector_HostCtrl1
+address:: 0x20e4
+block offset:: 0xe4
+access mode:: rw
+
+Executes a transaction
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+s| RW_Flag
+s| Busy_Flag
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| RamSelect
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| addressH[7:0]
+|===
+
+addressH::
+Address (bits 39 downto 32) in FPGA ram
+RamSelect::
+Ram To Control '0' = I, '1'='Q'
+RW_Flag::
+Execute a Read ('0') or Write ('1')
+Busy_Flag::
+Busy Flag '0'=Idle '1'=Busy
+
 === datacollector.dc_errors
 [horizontal]
 HDL name:: datacollector_dc_errors
-address:: 0x2068
-block offset:: 0x68
+address:: 0x20e8
+block offset:: 0xe8
 access mode:: rw
 
 Error Flags and status monitors for the data collector
@@ -15773,7 +17930,7 @@ of_data_fifo_ovf Error when '1' on Q Channel
 === ClockCheck.PLLStatus
 [horizontal]
 HDL name:: ClockCheck_PLLStatus
-address:: 0x2080
+address:: 0x2100
 block offset:: 0x0
 access mode:: ro
 
@@ -15869,7 +18026,7 @@ SYS PLL Lock
 === ClockCheck.ClockCount_AXI
 [horizontal]
 HDL name:: ClockCheck_ClockCount_AXI
-address:: 0x2084
+address:: 0x2104
 block offset:: 0x4
 access mode:: ro
 
@@ -15925,7 +18082,7 @@ Counter on AXI Clock Domain
 === ClockCheck.ClockCount_DSP
 [horizontal]
 HDL name:: ClockCheck_ClockCount_DSP
-address:: 0x2088
+address:: 0x2108
 block offset:: 0x8
 access mode:: ro
 
@@ -15981,7 +18138,7 @@ Counter on DSP Clock Domain
 === ClockCheck.ClockCount_JESD_FRAME
 [horizontal]
 HDL name:: ClockCheck_ClockCount_JESD_FRAME
-address:: 0x208c
+address:: 0x210c
 block offset:: 0xc
 access mode:: ro
 
@@ -16037,7 +18194,7 @@ Counter on JESD FRAME Clock Domain
 === ClockCheck.ClockCount_JESD_XCVR
 [horizontal]
 HDL name:: ClockCheck_ClockCount_JESD_XCVR
-address:: 0x2090
+address:: 0x2110
 block offset:: 0x10
 access mode:: ro
 
@@ -16093,7 +18250,7 @@ Counter on JESD XCVR Clock Domain
 === ClockCheck.ClockCount_DDRA
 [horizontal]
 HDL name:: ClockCheck_ClockCount_DDRA
-address:: 0x2094
+address:: 0x2114
 block offset:: 0x14
 access mode:: ro
 
@@ -16149,7 +18306,7 @@ Counter on DDRA Clock Domain
 === ClockCheck.ClockCount_DDRB
 [horizontal]
 HDL name:: ClockCheck_ClockCount_DDRB
-address:: 0x2098
+address:: 0x2118
 block offset:: 0x18
 access mode:: ro
 
@@ -16205,7 +18362,7 @@ Counter on DDRB Clock Domain
 === ClockCheck.ClkCntReset.ResetControl
 [horizontal]
 HDL name:: ClockCheck_ClkCntReset_ResetControl
-address:: 0x20a0
+address:: 0x2120
 block offset:: 0x0
 access mode:: rw
 
@@ -16287,7 +18444,7 @@ Negative asserted Reset, set to '0' to reset a domain, set to '1' to release res
 === ClockCheck.ClkCntReset.ResetStatus
 [horizontal]
 HDL name:: ClockCheck_ClkCntReset_ResetStatus
-address:: 0x20a4
+address:: 0x2124
 block offset:: 0x4
 access mode:: ro
 

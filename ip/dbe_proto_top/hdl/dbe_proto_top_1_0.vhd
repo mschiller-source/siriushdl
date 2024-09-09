@@ -545,7 +545,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
 
     datacollector_awvalid_o                 => datacollector_aximm_c_to_w.awvalid,
     datacollector_awready_i                 => datacollector_aximm_w_to_c.awready,
-    unsigned(datacollector_awaddr_o)        => datacollector_aximm_c_to_w.awaddr(6 downto 2),
+    unsigned(datacollector_awaddr_o)        => datacollector_aximm_c_to_w.awaddr(7 downto 2),
     datacollector_awprot_o                  => datacollector_aximm_c_to_w.awprot,
     datacollector_wvalid_o                  => datacollector_aximm_c_to_w.wvalid,
     datacollector_wready_i                  => datacollector_aximm_w_to_c.wready,
@@ -556,7 +556,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     datacollector_bresp_i                   => datacollector_aximm_w_to_c.bresp,
     datacollector_arvalid_o                 => datacollector_aximm_c_to_w.arvalid,
     datacollector_arready_i                 => datacollector_aximm_w_to_c.arready,
-    unsigned(datacollector_araddr_o)        => datacollector_aximm_c_to_w.araddr(6 downto 2),
+    unsigned(datacollector_araddr_o)        => datacollector_aximm_c_to_w.araddr(7 downto 2),
     datacollector_arprot_o                  => datacollector_aximm_c_to_w.arprot,
     datacollector_rvalid_i                  => datacollector_aximm_w_to_c.rvalid,
     datacollector_rready_o                  => datacollector_aximm_c_to_w.rready,
