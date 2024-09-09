@@ -46,10 +46,6 @@ entity aximm_datacollector_ddr_1_0 is
       i_aximml_c_to_w               : in    t_axi_mm_lite32_c_to_w; -- addresses are assumed to be decoded already, ie only the least significant bits will be used.
       o_aximml_w_to_c               : out   t_axi_mm_lite32_w_to_c;
 
-      -- Host access port over AXIMM full to ARM processor (on aximml clock!)
-      i_aximmf_c_to_w               : in  t_axi_mm_full_c_to_w(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
-      o_aximmf_w_to_c               : out t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
-
 
       -- Controller Ports (to/from downstream Workers)
       i_ddra_clock                  : in  std_logic;
@@ -77,8 +73,7 @@ signal axis_2_mmQ_c_to_w                : t_axi_mm_lite32_c_to_w := c_t_axi_mm_l
 signal axis_2_mmI_w_to_c                : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 signal axis_2_mmQ_w_to_c                : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 
-signal HostBusAddressI                  : std_logic_vector(31 downto 0);
-signal HostBusAddressQ                  : std_logic_vector(31 downto 0);
+
 
 
 
@@ -94,18 +89,6 @@ signal error_ddra_clock                 : std_logic_vector(01 downto 00);
 signal error_ddrb_clock                 : std_logic_vector(01 downto 00);
 signal error_axil                       : std_logic_vector(31 downto 00);
 
-signal host_axi_busI_c_to_w             : t_axi_mm_full_c_to_w(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
-signal host_axi_busI_w_to_c             : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
-
-signal host_axi_busQ_c_to_w             : t_axi_mm_full_c_to_w(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
-signal host_axi_busQ_w_to_c             : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
-
-
-signal host64_axi_busI_c_to_w           : t_axi_mm_full_c_to_w(awaddr(63 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(63 downto 0), arid(3 downto 0));
-signal host64_axi_busI_w_to_c           : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
-
-signal host64_axi_busQ_c_to_w           : t_axi_mm_full_c_to_w(awaddr(63 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(63 downto 0), arid(3 downto 0));
-signal host64_axi_busQ_w_to_c           : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
 
 
 signal host64w_axi_busI_c_to_w          : t_axi_mm_full_c_to_w(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
@@ -129,12 +112,18 @@ signal ddrI_message_tready              : t_axi_s_w_to_c;
 signal ddrQ_message_tready              : t_axi_s_w_to_c;
 constant c_pipereset_delay              : integer_array(15 downto 0) := (others => 2);
 
-signal host_xbar_in_c_to_w              : t_array_axi_mm_full_c_to_w(0 downto 0)(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
-signal host_xbar_in_w_to_c              : t_array_axi_mm_full_w_to_c(0 downto 0)(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
 
 signal ddra_c_to_w                      : t_axi_mm_full_c_to_w(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
 signal ddrb_c_to_w                      : t_axi_mm_full_c_to_w(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
 
+
+signal HostReadData_aximml_clk          : std_logic_vector(511 downto 0);
+signal HostWriteData_aximml_clk         : std_logic_vector(511 downto 0);
+signal HostBusAddress_aximml_clk        : unsigned(39 downto 0);
+signal HostBusRamSelect_aximml_clk      : std_logic;
+signal HostBusRW_Flag_aximml_clk        : std_logic;
+signal HostBusBusy_aximml_clk           : std_logic;
+signal NewHostBus_Cmd_aximml_clk        : std_logic;
 begin
 
 aximm_reset_inst : entity siriushdl.aximm_reset_1_0
@@ -165,7 +154,7 @@ axi_mm_cheby : entity work.aximm_datacollector_ddr_cheby_1_0
     areset_n                                  => not(i_aximml_reset),
     awvalid                                   => i_aximml_c_to_w.awvalid,
     awready                                   => o_aximml_w_to_c.awready,
-    awaddr                                    => std_logic_vector(i_aximml_c_to_w.awaddr(6 downto 2)),
+    awaddr                                    => std_logic_vector(i_aximml_c_to_w.awaddr(7 downto 2)),
     awprot                                    => i_aximml_c_to_w.awprot,
     wvalid                                    => i_aximml_c_to_w.wvalid,
     wready                                    => o_aximml_w_to_c.wready,
@@ -176,7 +165,7 @@ axi_mm_cheby : entity work.aximm_datacollector_ddr_cheby_1_0
     bresp                                     => o_aximml_w_to_c.bresp,
     arvalid                                   => i_aximml_c_to_w.arvalid,
     arready                                   => o_aximml_w_to_c.arready,
-    araddr                                    => std_logic_vector(i_aximml_c_to_w.araddr(6 downto 2)),
+    araddr                                    => std_logic_vector(i_aximml_c_to_w.araddr(7 downto 2)),
     arprot                                    => i_aximml_c_to_w.arprot,
     rvalid                                    => o_aximml_w_to_c.rvalid,
     rready                                    => i_aximml_c_to_w.rready,
@@ -239,10 +228,57 @@ axi_mm_cheby : entity work.aximm_datacollector_ddr_cheby_1_0
     AXIS_MM_Q_rready_o                        => axis_2_mmQ_c_to_w.rready,
     AXIS_MM_Q_rdata_i                         => axis_2_mmQ_w_to_c.rdata,
     AXIS_MM_Q_rresp_i                         => axis_2_mmQ_w_to_c.rresp,
-    HostBusAddressI_o                         => HostBusAddressI,
-    HostBusAddressI_wr_o                      => open,
-    HostBusAddressQ_o                         => HostBusAddressQ,
-    HostBusAddressQ_wr_o                      => open,
+    HostDataR_0_HostReadData_i                => HostReadData_aximml_clk(031 downto 000),
+    HostDataR_1_HostReadData_i                => HostReadData_aximml_clk(063 downto 032),
+    HostDataR_2_HostReadData_i                => HostReadData_aximml_clk(095 downto 064),
+    HostDataR_3_HostReadData_i                => HostReadData_aximml_clk(127 downto 096),
+    HostDataR_4_HostReadData_i                => HostReadData_aximml_clk(159 downto 128),
+    HostDataR_5_HostReadData_i                => HostReadData_aximml_clk(191 downto 160),
+    HostDataR_6_HostReadData_i                => HostReadData_aximml_clk(223 downto 192),
+    HostDataR_7_HostReadData_i                => HostReadData_aximml_clk(255 downto 224),
+    HostDataR_8_HostReadData_i                => HostReadData_aximml_clk(287 downto 256),
+    HostDataR_9_HostReadData_i                => HostReadData_aximml_clk(319 downto 288),
+    HostDataR_10_HostReadData_i               => HostReadData_aximml_clk(351 downto 320),
+    HostDataR_11_HostReadData_i               => HostReadData_aximml_clk(383 downto 352),
+    HostDataR_12_HostReadData_i               => HostReadData_aximml_clk(415 downto 384),
+    HostDataR_13_HostReadData_i               => HostReadData_aximml_clk(447 downto 416),
+    HostDataR_14_HostReadData_i               => HostReadData_aximml_clk(479 downto 448),
+    HostDataR_15_HostReadData_i               => HostReadData_aximml_clk(511 downto 480),
+    HostDataW_0_HostWriteData_o               => HostWriteData_aximml_clk(031 downto 000),
+    HostDataW_1_HostWriteData_o               => HostWriteData_aximml_clk(063 downto 032),
+    HostDataW_2_HostWriteData_o               => HostWriteData_aximml_clk(095 downto 064),
+    HostDataW_3_HostWriteData_o               => HostWriteData_aximml_clk(127 downto 096),
+    HostDataW_4_HostWriteData_o               => HostWriteData_aximml_clk(159 downto 128),
+    HostDataW_5_HostWriteData_o               => HostWriteData_aximml_clk(191 downto 160),
+    HostDataW_6_HostWriteData_o               => HostWriteData_aximml_clk(223 downto 192),
+    HostDataW_7_HostWriteData_o               => HostWriteData_aximml_clk(255 downto 224),
+    HostDataW_8_HostWriteData_o               => HostWriteData_aximml_clk(287 downto 256),
+    HostDataW_9_HostWriteData_o               => HostWriteData_aximml_clk(319 downto 288),
+    HostDataW_10_HostWriteData_o              => HostWriteData_aximml_clk(351 downto 320),
+    HostDataW_11_HostWriteData_o              => HostWriteData_aximml_clk(383 downto 352),
+    HostDataW_12_HostWriteData_o              => HostWriteData_aximml_clk(415 downto 384),
+    HostDataW_13_HostWriteData_o              => HostWriteData_aximml_clk(447 downto 416),
+    HostDataW_14_HostWriteData_o              => HostWriteData_aximml_clk(479 downto 448),
+    HostDataW_15_HostWriteData_o              => HostWriteData_aximml_clk(511 downto 480),
+    
+    -- Executes a transaction
+    -- Low Address Bits in FPGA ram
+    unsigned(HostCtrl0_addressL_o)            => HostBusAddress_aximml_clk(31 downto 0),
+    HostCtrl0_wr_o                            => open,
+
+    -- Executes a transaction
+    -- Address (bits 39 downto 32) in FPGA ram
+    unsigned(HostCtrl1_addressH_o)            => HostBusAddress_aximml_clk(39 downto 32),
+    -- Ram To Control '0' = I, '1'='Q'
+    HostCtrl1_RamSelect_o                     => HostBusRamSelect_aximml_clk,
+    -- Execute a Read ('0') or Write ('1')
+    HostCtrl1_RW_Flag_o                       => HostBusRW_Flag_aximml_clk,
+    -- Busy Flag '0'=Idle '1'=Busy
+    HostCtrl1_Busy_Flag_i                     => HostBusBusy_aximml_clk,
+    HostCtrl1_Busy_Flag_o                     => open,
+    HostCtrl1_wr_o                            => NewHostBus_Cmd_aximml_clk,
+
+
     dc_errors_i                               => error_axil
   );
 
@@ -286,147 +322,149 @@ ddrb_error_cc_gen : for idx in 0 to error_ddrb_clock'length-1 generate
       o_output_pulse_clkB    => error_axil(idx+error_dsp_clk'length+error_ddrb_clock'length)
     );
 end generate ddrb_error_cc_gen;
-host_xbar_in_c_to_w(0) <= i_aximmf_c_to_w;
-o_aximmf_w_to_c        <= host_xbar_in_w_to_c(0);
-axi_host_xbar : entity siriushdl.aximm_cross_bar_1_0
-  generic map(
-    g_upstream_controllers             => 1,
-    g_upstream_controller_ports_to_use => (0=>0),
-    g_downstream_workers               => 2,
-    g_downstream_worker_ports_to_use   => (0=>0,1=>0),
-    g_axi_addr_width                   => i_aximmf_c_to_w.araddr'length,
-    g_axi_data_width                   => i_aximmf_c_to_w.wdata'length,
-    g_axi_id_width                     => i_aximmf_c_to_w.awid'length,
-    g_linger_cycles                    => 16,
-    g_max_burst_log2                   => 3,
-    g_worker_address                   => (0=> x"00000000",1=>x"01000000"), -- map 24-bit address to each downstream port, use the top 8-bits as chipselect,  currently only using 2 / 256 chipselects
-    g_worker_mask                      => (0=> x"FF000000",1=>x"FF000000"),    
-    g_worker_clk_is_async              => "0",
-    g_controller_clk_is_async          => "00"
-  )
-  port map(
-    i_worker_clk(0)                   => i_aximml_clk,
-    i_worker_reset(0)                 => axi_host_reset,
-    i_aximm_c_to_w                    => host_xbar_in_c_to_w,
-    o_aximm_w_to_c                    => host_xbar_in_w_to_c,
-    i_axixb_clk                       => i_aximml_clk,
-    i_axixb_reset                     => axi_host_reset,
-    i_controller_clk(0)               => i_aximml_clk,
-    i_controller_clk(1)               => i_aximml_clk,
-    i_controller_reset(0)             => axi_host_reset,
-    i_controller_reset(1)             => axi_host_reset,
-    o_aximm_c_to_w(0)                 => host_axi_busI_c_to_w,
-    o_aximm_c_to_w(1)                 => host_axi_busQ_c_to_w,
-
-    i_aximm_w_to_c(0)                 => host_axi_busI_w_to_c,
-    i_aximm_w_to_c(1)                 => host_axi_busQ_w_to_c
-  );
-
--- Now we need to extend the 24-bit address using the programmed address to implement banking
-host64_axi_busI_c_to_w.araddr         <= x"00" & unsigned(HostBusAddressI) & host_axi_busI_c_to_w.araddr(23 downto 4) & "0000";
-host64_axi_busI_c_to_w.arburst        <= host_axi_busI_c_to_w.arburst;
-host64_axi_busI_c_to_w.arcache        <= host_axi_busI_c_to_w.arcache;
-host64_axi_busI_c_to_w.arid           <= host_axi_busI_c_to_w.arid;
-host64_axi_busI_c_to_w.arlen          <= host_axi_busI_c_to_w.arlen;
-host64_axi_busI_c_to_w.arlock         <= host_axi_busI_c_to_w.arlock;
-host64_axi_busI_c_to_w.arprot         <= host_axi_busI_c_to_w.arprot;
-host64_axi_busI_c_to_w.arqos          <= host_axi_busI_c_to_w.arqos;
-host64_axi_busI_c_to_w.arsize         <= host_axi_busI_c_to_w.arsize;
-host64_axi_busI_c_to_w.arvalid        <= host_axi_busI_c_to_w.arvalid;
-
-host64_axi_busI_c_to_w.awaddr         <= x"00" & unsigned(HostBusAddressI) & host_axi_busI_c_to_w.awaddr(23 downto 4) & "0000";
-host64_axi_busI_c_to_w.awburst        <= host_axi_busI_c_to_w.awburst;
-host64_axi_busI_c_to_w.awcache        <= host_axi_busI_c_to_w.awcache;
-host64_axi_busI_c_to_w.awid           <= host_axi_busI_c_to_w.awid;
-host64_axi_busI_c_to_w.awlen          <= host_axi_busI_c_to_w.awlen;
-host64_axi_busI_c_to_w.awlock         <= host_axi_busI_c_to_w.awlock;
-host64_axi_busI_c_to_w.awprot         <= host_axi_busI_c_to_w.awprot;
-host64_axi_busI_c_to_w.awqos          <= host_axi_busI_c_to_w.awqos;
-host64_axi_busI_c_to_w.awsize         <= host_axi_busI_c_to_w.awsize;
-host64_axi_busI_c_to_w.awvalid        <= host_axi_busI_c_to_w.awvalid;
-
-host64_axi_busI_c_to_w.wdata          <= host_axi_busI_c_to_w.wdata;
-host64_axi_busI_c_to_w.wvalid         <= host_axi_busI_c_to_w.wvalid;
-host64_axi_busI_c_to_w.wstrb          <= host_axi_busI_c_to_w.wstrb;
-host64_axi_busI_c_to_w.wlast          <= host_axi_busI_c_to_w.wlast;
-host64_axi_busI_c_to_w.bready         <= host_axi_busI_c_to_w.bready;
-host64_axi_busI_c_to_w.rready         <= host_axi_busI_c_to_w.rready;
-
-host_axi_busI_w_to_c.awready          <= host64_axi_busI_w_to_c.awready;
-host_axi_busI_w_to_c.wready           <= host64_axi_busI_w_to_c.wready;
-host_axi_busI_w_to_c.bvalid           <= host64_axi_busI_w_to_c.bvalid;
-host_axi_busI_w_to_c.bresp            <= host64_axi_busI_w_to_c.bresp;
-host_axi_busI_w_to_c.bid              <= host64_axi_busI_w_to_c.bid;
-host_axi_busI_w_to_c.arready          <= host64_axi_busI_w_to_c.arready;
-host_axi_busI_w_to_c.rvalid           <= host64_axi_busI_w_to_c.rvalid;
-host_axi_busI_w_to_c.rdata            <= host64_axi_busI_w_to_c.rdata;
-host_axi_busI_w_to_c.rid              <= host64_axi_busI_w_to_c.rid;
-host_axi_busI_w_to_c.rresp            <= host64_axi_busI_w_to_c.rresp;
-host_axi_busI_w_to_c.rlast            <= host64_axi_busI_w_to_c.rlast;
 
 
-host64_axi_busQ_c_to_w.araddr         <= x"00" & unsigned(HostBusAddressQ) & host_axi_busQ_c_to_w.araddr(23 downto 4) & "0000";
-host64_axi_busQ_c_to_w.arburst        <= host_axi_busQ_c_to_w.arburst;
-host64_axi_busQ_c_to_w.arcache        <= host_axi_busQ_c_to_w.arcache;
-host64_axi_busQ_c_to_w.arid           <= host_axi_busQ_c_to_w.arid;
-host64_axi_busQ_c_to_w.arlen          <= host_axi_busQ_c_to_w.arlen;
-host64_axi_busQ_c_to_w.arlock         <= host_axi_busQ_c_to_w.arlock;
-host64_axi_busQ_c_to_w.arprot         <= host_axi_busQ_c_to_w.arprot;
-host64_axi_busQ_c_to_w.arqos          <= host_axi_busQ_c_to_w.arqos;
-host64_axi_busQ_c_to_w.arsize         <= host_axi_busQ_c_to_w.arsize;
-host64_axi_busQ_c_to_w.arvalid        <= host_axi_busQ_c_to_w.arvalid;
-host64_axi_busQ_c_to_w.awaddr         <= x"00" & unsigned(HostBusAddressQ) & host_axi_busQ_c_to_w.awaddr(23 downto 4) & "0000";
-host64_axi_busQ_c_to_w.awburst        <= host_axi_busQ_c_to_w.awburst;
-host64_axi_busQ_c_to_w.awcache        <= host_axi_busQ_c_to_w.awcache;
-host64_axi_busQ_c_to_w.awid           <= host_axi_busQ_c_to_w.awid;
-host64_axi_busQ_c_to_w.awlen          <= host_axi_busQ_c_to_w.awlen;
-host64_axi_busQ_c_to_w.awlock         <= host_axi_busQ_c_to_w.awlock;
-host64_axi_busQ_c_to_w.awprot         <= host_axi_busQ_c_to_w.awprot;
-host64_axi_busQ_c_to_w.awqos          <= host_axi_busQ_c_to_w.awqos;
-host64_axi_busQ_c_to_w.awsize         <= host_axi_busQ_c_to_w.awsize;
-host64_axi_busQ_c_to_w.awvalid        <= host_axi_busQ_c_to_w.awvalid;
-host64_axi_busQ_c_to_w.wdata          <= host_axi_busQ_c_to_w.wdata;
-host64_axi_busQ_c_to_w.wvalid         <= host_axi_busQ_c_to_w.wvalid;
-host64_axi_busQ_c_to_w.wstrb          <= host_axi_busQ_c_to_w.wstrb;
-host64_axi_busQ_c_to_w.wlast          <= host_axi_busQ_c_to_w.wlast;
-host64_axi_busQ_c_to_w.bready         <= host_axi_busQ_c_to_w.bready;
-host64_axi_busQ_c_to_w.rready         <= host_axi_busQ_c_to_w.rready;
-host_axi_busQ_w_to_c.awready          <= host64_axi_busQ_w_to_c.awready;
-host_axi_busQ_w_to_c.wready           <= host64_axi_busQ_w_to_c.wready;
-host_axi_busQ_w_to_c.bvalid           <= host64_axi_busQ_w_to_c.bvalid;
-host_axi_busQ_w_to_c.bresp            <= host64_axi_busQ_w_to_c.bresp;
-host_axi_busQ_w_to_c.bid              <= host64_axi_busQ_w_to_c.bid;
-host_axi_busQ_w_to_c.arready          <= host64_axi_busQ_w_to_c.arready;
-host_axi_busQ_w_to_c.rvalid           <= host64_axi_busQ_w_to_c.rvalid;
-host_axi_busQ_w_to_c.rdata            <= host64_axi_busQ_w_to_c.rdata;
-host_axi_busQ_w_to_c.rid              <= host64_axi_busQ_w_to_c.rid;
-host_axi_busQ_w_to_c.rresp            <= host64_axi_busQ_w_to_c.rresp;
-host_axi_busQ_w_to_c.rlast            <= host64_axi_busQ_w_to_c.rlast;
+-- Create Host Bus access read/write responses
+--signal host64w_axi_busI_c_to_w          : t_axi_mm_full_c_to_w(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
+--signal host64w_axi_busI_w_to_c          : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
+--signal host64w_axi_busQ_c_to_w          : t_axi_mm_full_c_to_w(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
+--signal host64w_axi_busQ_w_to_c          : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
+--unsigned(HostCtrl0_addressL_o)            => HostBusAddress_aximml_clk(31 downto 0),
+--    HostCtrl0_wr_o                            => open,
 
-host128_to_512I_inst : entity siriushdl.aximm_adapter_1_0
-  generic map(
-    g_data_width_out      => 512
-  )
-  port map(
-    i_clk                 => i_aximml_clk,
-    i_reset               => axi_host_reset,
-    i_worker_aximm_c_to_w => host64_axi_busI_c_to_w,
-    o_worker_aximm_w_to_c => host64_axi_busI_w_to_c,
-    o_ctrl_aximm_c_to_w   => host64w_axi_busI_c_to_w,
-    i_ctrl_aximm_w_to_c   => host64w_axi_busI_w_to_c
-  );
-host128_to_512Q_inst : entity siriushdl.aximm_adapter_1_0
-  generic map(
-    g_data_width_out      => 512
-  )
-  port map(
-    i_clk                 => i_aximml_clk,
-    i_reset               => axi_host_reset,
-    i_worker_aximm_c_to_w => host64_axi_busQ_c_to_w,
-    o_worker_aximm_w_to_c => host64_axi_busQ_w_to_c,
-    o_ctrl_aximm_c_to_w   => host64w_axi_busQ_c_to_w,
-    i_ctrl_aximm_w_to_c   => host64w_axi_busQ_w_to_c
-  );
+    -- Executes a transaction
+    -- Address (bits 39 downto 32) in FPGA ram
+--    unsigned(HostCtrl1_addressH_o)            => HostBusAddress_aximml_clk(39 downto 32),
+    -- Ram To Control '0' = I, '1'='Q'
+--    HostCtrl1_RamSelect_o                     => HostBusRamSelect_aximml_clk,
+    -- Execute a Read ('0') or Write ('1')
+--    HostCtrl1_RW_Flag_o                       => HostBusRW_Flag_aximml_clk,
+    -- Busy Flag '0'=Idle '1'=Busy
+--    HostCtrl1_Busy_Flag_i                     => HostBusBusy_aximml_clk,
+ --   HostCtrl1_Busy_Flag_o                     => open,
+--    HostCtrl1_wr_o                            => NewHostBus_Cmd_aximml_clk,
+
+
+
+
+hostaccess_proc : process (i_aximml_clk)
+begin
+  if rising_edge(i_aximml_clk) then
+    host64w_axi_busI_c_to_w.araddr  <= resize(HostBusAddress_aximml_clk,64);
+    host64w_axi_busI_c_to_w.awaddr  <= resize(HostBusAddress_aximml_clk,64);
+    host64w_axi_busI_c_to_w.arburst <= "00";
+    host64w_axi_busI_c_to_w.arcache <= "0000"; -- We shouldn't care as the memory isn't caches in FPGA DDR
+    host64w_axi_busI_c_to_w.arid    <= "0000"; -- the id should be anything, because the xbar should keep track of where the transaction came from
+    host64w_axi_busI_c_to_w.arlen   <= (others => '0'); -- Burst length 1
+    host64w_axi_busI_c_to_w.arlock  <= '0';
+    host64w_axi_busI_c_to_w.arprot  <= "000"; -- unpriv, secure data access 
+    host64w_axi_busI_c_to_w.arqos   <= "0000"; -- qos support
+    host64w_axi_busI_c_to_w.arsize  <= "110";  -- default to 64byte transfers [512-bits!]
+    host64w_axi_busI_c_to_w.awburst <= "00";
+    host64w_axi_busI_c_to_w.awcache <= "0000";
+    host64w_axi_busI_c_to_w.awid    <= "0000";
+    host64w_axi_busI_c_to_w.awlen   <= (others => '0');
+    host64w_axi_busI_c_to_w.awlock  <= '0';
+    host64w_axi_busI_c_to_w.awprot  <= "000";
+    host64w_axi_busI_c_to_w.awqos   <= "0000";
+    host64w_axi_busI_c_to_w.awsize  <= "110";
+    host64w_axi_busI_c_to_w.wdata   <= HostWriteData_aximml_clk;
+    host64w_axi_busI_c_to_w.wlast   <= '1';
+    host64w_axi_busI_c_to_w.wstrb   <= (others => '1');
+    host64w_axi_busI_c_to_w.bready  <= '1';
+    host64w_axi_busI_c_to_w.rready  <= '1';
+
+    host64w_axi_busQ_c_to_w.araddr  <= resize(HostBusAddress_aximml_clk,64);
+    host64w_axi_busQ_c_to_w.awaddr  <= resize(HostBusAddress_aximml_clk,64);
+    host64w_axi_busQ_c_to_w.arburst <= "00";
+    host64w_axi_busQ_c_to_w.arcache <= "0000"; -- We shouldn't care as the memory isn't caches in FPGA DDR
+    host64w_axi_busQ_c_to_w.arid    <= "0000"; -- the id should be anything, because the xbar should keep track of where the transaction came from
+    host64w_axi_busQ_c_to_w.arlen   <= (others => '0'); -- Burst length 1
+    host64w_axi_busQ_c_to_w.arlock  <= '0';
+    host64w_axi_busQ_c_to_w.arprot  <= "000"; -- unpriv, secure data access 
+    host64w_axi_busQ_c_to_w.arqos   <= "0000"; -- qos support
+    host64w_axi_busQ_c_to_w.arsize  <= "110";  -- default to 64byte transfers [512-bits!]
+    host64w_axi_busQ_c_to_w.awburst <= "00";
+    host64w_axi_busQ_c_to_w.awcache <= "0000";
+    host64w_axi_busQ_c_to_w.awid    <= "0000";
+    host64w_axi_busQ_c_to_w.awlen   <= (others => '0');
+    host64w_axi_busQ_c_to_w.awlock  <= '0';
+    host64w_axi_busQ_c_to_w.awprot  <= "000";
+    host64w_axi_busQ_c_to_w.awqos   <= "0000";
+    host64w_axi_busQ_c_to_w.awsize  <= "110";
+    host64w_axi_busQ_c_to_w.wdata   <= HostWriteData_aximml_clk;
+    host64w_axi_busQ_c_to_w.wlast   <= '1';
+    host64w_axi_busQ_c_to_w.wstrb   <= (others => '1');
+    host64w_axi_busQ_c_to_w.bready  <= '1';
+    host64w_axi_busQ_c_to_w.rready  <= '1';
+
+    if host64w_axi_busI_w_to_c.bvalid='1' or host64w_axi_busQ_w_to_c.bvalid='1' then
+      HostBusBusy_aximml_clk        <= '0';
+    end if;
+    if host64w_axi_busI_w_to_c.rvalid='1' then
+      HostReadData_aximml_clk       <= host64w_axi_busI_w_to_c.rdata;
+      HostBusBusy_aximml_clk        <= '0';
+    end if;
+    if host64w_axi_busQ_w_to_c.rvalid='1' then
+      HostReadData_aximml_clk       <= host64w_axi_busQ_w_to_c.rdata;
+      HostBusBusy_aximml_clk        <= '0';
+    end if;    
+
+    if host64w_axi_busI_w_to_c.awready='1' then
+      host64w_axi_busI_c_to_w.awvalid     <= '0'; -- command accepted;
+    end if;
+    if host64w_axi_busQ_w_to_c.awready='1' then
+      host64w_axi_busQ_c_to_w.awvalid     <= '0'; -- command accepted;
+    end if;
+    if host64w_axi_busI_w_to_c.wready='1' then
+      host64w_axi_busI_c_to_w.wvalid      <= '0';
+    end if;
+    if host64w_axi_busQ_w_to_c.wready='1' then
+      host64w_axi_busQ_c_to_w.wvalid      <= '0';
+    end if;    
+    if host64w_axi_busI_w_to_c.arready='1' then
+      host64w_axi_busI_c_to_w.arvalid     <= '0';
+    end if;
+
+
+    if HostBusRamSelect_aximml_clk='0' then
+      if NewHostBus_Cmd_aximml_clk='1' then
+        HostBusBusy_aximml_clk              <= '1';
+        if HostBusRW_Flag_aximml_clk='1' then
+          host64w_axi_busI_c_to_w.awvalid   <= '1';
+          host64w_axi_busI_c_to_w.wvalid    <= '1';
+        else
+          -- it's a read!
+          host64w_axi_busI_c_to_w.arvalid   <= '1';
+        end if;
+      end if;
+    else
+      if NewHostBus_Cmd_aximml_clk='1' then
+        HostBusBusy_aximml_clk              <= '1';
+        if HostBusRW_Flag_aximml_clk='1' then
+          host64w_axi_busQ_c_to_w.awvalid   <= '1';
+          host64w_axi_busQ_c_to_w.wvalid    <= '1';
+        else
+          -- it's a read!
+          host64w_axi_busQ_c_to_w.arvalid   <= '1';
+        end if;
+      end if;
+    end if;
+
+    if axi_host_reset='1' then
+      host64w_axi_busI_c_to_w.awvalid <= '0';
+      host64w_axi_busI_c_to_w.arvalid <= '0';
+      host64w_axi_busI_c_to_w.wvalid  <= '0';
+      host64w_axi_busQ_c_to_w.awvalid <= '0';
+      host64w_axi_busQ_c_to_w.arvalid <= '0';
+      host64w_axi_busQ_c_to_w.wvalid  <= '0';
+      HostBusBusy_aximml_clk          <= '0';
+    end if;
+  end if;
+end process hostaccess_proc;     
+
+
+
 
 IQ_Split_inst : entity siriushdl.dbe_iq_split_1_0
   generic map(

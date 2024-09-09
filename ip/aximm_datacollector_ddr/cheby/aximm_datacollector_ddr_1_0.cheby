@@ -16,22 +16,74 @@ memory-map:
       name: AXIS_MM_Q
       description: Implement MM controller for Q channel
       filename: ../../axis_to_aximm/cheby/axis_to_aximm_1_0.cheby
+  - repeat:
+      name: HostDataR
+      count: 16
+      align: False
+      children:
+        - reg:
+            name: HostReadData
+            description: DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+            width: 32
+            access: ro
+  - repeat:
+      name: HostDataW
+      count: 16
+      align: False
+      children:
+        - reg:
+            name: HostWriteData
+            description: DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+            width: 32
+            access: rw
   - reg:
-      name: HostBusAddressI
-      description: The DDR4 external FPGA memory is larger than 4G for each memory, since the AgileX7 doesn't have 64-bit addressing we map into 24Bit memory address space this then becomes address 39 downto 24 to the fpga memory
+      name: HostCtrl0
+      description: Executes a transaction
       width: 32
       access: rw
       x-hdl:
         write-strobe: True
       type: unsigned
+      children:
+        - field:
+            name: addressL
+            description: Low Address Bits in FPGA ram
+            range: 31-0
+            x-hdl:
+              type: reg
   - reg:
-      name: HostBusAddressQ
-      description: The DDR4 external FPGA memory is larger than 4G for each memory, since the AgileX7 doesn't have 64-bit addressing we map into 24Bit memory address space this then becomes address 39 downto 24 to the fpga memory
+      name: HostCtrl1
+      description: Executes a transaction
       width: 32
       access: rw
       x-hdl:
         write-strobe: True
       type: unsigned
+      children:
+        - field:
+            name: addressH 
+            description: Address (bits 39 downto 32) in FPGA ram
+            range: 7-0
+            x-hdl:
+              type: reg
+        - field:
+            name: RamSelect
+            description: Ram To Control '0' = I, '1'='Q'
+            range: 15
+            x-hdl:
+              type: reg
+        - field:
+            name: RW_Flag
+            description: Execute a Read ('0') or Write ('1')
+            range: 31
+            x-hdl:
+              type: reg
+        - field:
+            name: Busy_Flag
+            description: Busy Flag '0'=Idle '1'=Busy
+            range: 30
+            x-hdl:
+              type: wire
   - reg:
       name: dc_errors
       description: Error Flags and status monitors for the data collector

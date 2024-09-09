@@ -116,50 +116,6 @@ entity dbe_proto_top_intel_demo_1_0 is
       aximml_rresp                  : out   std_logic_vector(1 downto 0);
 
 
-      -- Host access port over AXIMM full to ARM processor (on aximml clock!)
-      
-      aximmf_awready                : out std_logic;
-      aximmf_awvalid                : in std_logic;
-      aximmf_awaddr                 : in std_logic_vector(27 downto 0);
-      aximmf_awid                   : in std_logic_vector(7 downto 0);
-      aximmf_awprot                 : in std_logic_vector(2 downto 0);
-      aximmf_awlen                  : in std_logic_vector(7 downto 0);
-      aximmf_awsize                 : in std_logic_vector(2 downto 0);
-      aximmf_awburst                : in std_logic_vector(1 downto 0);
-      aximmf_awlock                 : in std_logic;
-      aximmf_awcache                : in std_logic_vector(3 downto 0);
-      aximmf_awqos                  : in std_logic_vector(3 downto 0);
-
-      aximmf_wready                 : out std_logic;
-      aximmf_wvalid                 : in std_logic;
-      aximmf_wdata                  : in std_logic_vector(127 downto 0);
-      aximmf_wstrb                  : in std_logic_vector(15 downto 0);
-      aximmf_wlast                  : in std_logic;
-
-      aximmf_bready                 : in  std_logic;
-      aximmf_bvalid                 : out std_logic;
-      aximmf_bresp                  : out std_logic_vector(1 downto 0);
-      aximmf_bid                    : out std_logic_vector(7 downto 0);
-
-      aximmf_arready                : out std_logic;    
-      aximmf_arvalid                : in std_logic;
-      aximmf_araddr                 : in std_logic_vector(27 downto 0);
-      aximmf_arid                   : in std_logic_vector(7 downto 0);
-      aximmf_arlen                  : in std_logic_vector(7 downto 0);
-      aximmf_arsize                 : in std_logic_vector(2 downto 0);
-      aximmf_arburst                : in std_logic_vector(1 downto 0);
-      aximmf_arlock                 : in std_logic;
-      aximmf_arcache                : in std_logic_vector(3 downto 0);
-      aximmf_arprot                 : in std_logic_vector(2 downto 0);
-      aximmf_arqos                  : in std_logic_vector(3 downto 0);
-
-      aximmf_rready                 : in std_logic;
-      aximmf_rvalid                 : out std_logic;
-      aximmf_rdata                  : out std_logic_vector(127 downto 0);
-      aximmf_rid                    : out std_logic_vector(7 downto 0);
-      aximmf_rresp                  : out std_logic_vector(1 downto 0);
-      aximmf_rlast                  : out std_logic;      
-
 
       -- Controller Ports (to/from downstream Workers)
       --DDRA Memery Controller ports
@@ -422,49 +378,6 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     o_aximm_w_to_c.rdata       => aximml_rdata,
     o_aximm_w_to_c.rresp       => aximml_rresp,
 
-    i_aximmf_c_to_w.awvalid     => aximmf_awvalid,
-    i_aximmf_c_to_w.awaddr      => "0000" & unsigned(aximmf_awaddr),
-    i_aximmf_c_to_w.awid        => unsigned(aximmf_awid(3 downto 0)),
-    i_aximmf_c_to_w.awlen       => unsigned(aximmf_awlen),
-    i_aximmf_c_to_w.awsize      => unsigned(aximmf_awsize),
-    i_aximmf_c_to_w.awburst     => aximmf_awburst,
-    i_aximmf_c_to_w.awlock      => aximmf_awlock,
-    i_aximmf_c_to_w.awcache     => aximmf_awcache,
-    i_aximmf_c_to_w.awprot      => aximmf_awprot,
-    i_aximmf_c_to_w.awqos       => aximmf_awqos,
-
-    i_aximmf_c_to_w.wvalid      => aximmf_wvalid,
-    i_aximmf_c_to_w.wdata       => aximmf_wdata,
-    i_aximmf_c_to_w.wstrb       => aximmf_wstrb,
-    i_aximmf_c_to_w.wlast       => aximmf_wlast,
-
-    i_aximmf_c_to_w.bready      => aximmf_bready,
-
-    i_aximmf_c_to_w.arvalid     => aximmf_arvalid,
-    i_aximmf_c_to_w.araddr      => "0000" & unsigned(aximmf_araddr),
-    i_aximmf_c_to_w.arid        => unsigned(aximmf_arid(3 downto 0)),
-    i_aximmf_c_to_w.arlen       => unsigned(aximmf_arlen),
-    i_aximmf_c_to_w.arsize      => unsigned(aximmf_arsize),
-    i_aximmf_c_to_w.arburst     => aximmf_arburst,
-    i_aximmf_c_to_w.arlock      => aximmf_arlock,
-    i_aximmf_c_to_w.arcache     => aximmf_arcache,
-    i_aximmf_c_to_w.arprot      => aximmf_arprot,
-    i_aximmf_c_to_w.arqos       => aximmf_arqos,
-
-    i_aximmf_c_to_w.rready      => aximmf_rready,
-
-    o_aximmf_w_to_c.awready     => aximmf_awready,
-    o_aximmf_w_to_c.wready      => aximmf_wready,
-    o_aximmf_w_to_c.bvalid      => aximmf_bvalid,
-    o_aximmf_w_to_c.bresp       => aximmf_bresp,
-    std_logic_vector(o_aximmf_w_to_c.bid) => aximmf_bid(3 downto 0),
-    o_aximmf_w_to_c.arready     => aximmf_arready,
-    o_aximmf_w_to_c.rvalid      => aximmf_rvalid,
-    o_aximmf_w_to_c.rdata       => aximmf_rdata,
-    std_logic_vector(o_aximmf_w_to_c.rid) => aximmf_rid(3 downto 0),
-    o_aximmf_w_to_c.rresp       => aximmf_rresp,
-    o_aximmf_w_to_c.rlast       => aximmf_rlast,
-
 
     i_dsp_clk             => i_dsp_clk,
     i_dsp_clk_div2        => i_dsp_clk_div2,
@@ -477,8 +390,7 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     o_ddrb_c_to_w         => host_axi_busQ_c_to_w,
     i_ddrb_w_to_c         => host_axi_busQ_w_to_c
   );
-aximmf_bid(7 downto 4) <= "0000";
-aximmf_rid(7 downto 4) <= "0000";
+
 -- Now we need to extend the 24-bit address using the programmed address to implement banking
 host64_axi_busI_c_to_w.araddr         <= x"0000000" & "000" & host_axi_busI_c_to_w.araddr(32 downto 0);
 host64_axi_busI_c_to_w.arburst        <= host_axi_busI_c_to_w.arburst;

@@ -74,8 +74,8 @@ entity dbe_proto_top_1_0 is
       i_aximm_c_to_w                : in    t_axi_mm_lite32_c_to_w; -- addresses are assumed to be decoded already, ie only the least significant bits will be used.
       o_aximm_w_to_c                : out   t_axi_mm_lite32_w_to_c;
           -- Host access port over AXIMM full to ARM processor (on aximml clock!)
-      i_aximmf_c_to_w               : in  t_axi_mm_full_c_to_w(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
-      o_aximmf_w_to_c               : out t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
+      --i_aximmf_c_to_w               : in  t_axi_mm_full_c_to_w(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
+      --o_aximmf_w_to_c               : out t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
 
       i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
       i_dsp_clk_div2                : in std_logic; -- @suppress "Unused port: i_dsp_clk_div2 is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
@@ -281,8 +281,8 @@ dc_inst : entity siriushdl.aximm_datacollector_ddr_1_0
     i_aximml_reset             => i_aximm_reset,
     i_aximml_c_to_w            => datacollector_aximm_c_to_w,
     o_aximml_w_to_c            => datacollector_aximm_w_to_c,
-    i_aximmf_c_to_w            => i_aximmf_c_to_w,
-    o_aximmf_w_to_c            => o_aximmf_w_to_c,
+    --i_aximmf_c_to_w            => i_aximmf_c_to_w,
+    --o_aximmf_w_to_c            => o_aximmf_w_to_c,
     i_ddra_clock               => i_ddra_clock,
     o_ddra_c_to_w              => o_ddra_c_to_w,
     i_ddra_w_to_c              => i_ddra_w_to_c,
