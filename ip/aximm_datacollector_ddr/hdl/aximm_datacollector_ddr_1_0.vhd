@@ -124,6 +124,8 @@ signal HostBusRamSelect_aximml_clk      : std_logic;
 signal HostBusRW_Flag_aximml_clk        : std_logic;
 signal HostBusBusy_aximml_clk           : std_logic;
 signal NewHostBus_Cmd_aximml_clk        : std_logic;
+--signal host_low_write_aximml_clk        : std_logic;
+signal HostBus_Set_Address_aximml_clk   : std_logic;
 begin
 
 aximm_reset_inst : entity siriushdl.aximm_reset_1_0
@@ -269,6 +271,7 @@ axi_mm_cheby : entity work.aximm_datacollector_ddr_cheby_1_0
     -- Executes a transaction
     -- Address (bits 39 downto 32) in FPGA ram
     unsigned(HostCtrl1_addressH_o)            => HostBusAddress_aximml_clk(39 downto 32),
+    HostCtrl1_SetAddress_o                    => HostBus_Set_Address_aximml_clk,
     -- Ram To Control '0' = I, '1'='Q'
     HostCtrl1_RamSelect_o                     => HostBusRamSelect_aximml_clk,
     -- Execute a Read ('0') or Write ('1')
@@ -350,8 +353,16 @@ end generate ddrb_error_cc_gen;
 hostaccess_proc : process (i_aximml_clk)
 begin
   if rising_edge(i_aximml_clk) then
-    host64w_axi_busI_c_to_w.araddr  <= resize(HostBusAddress_aximml_clk,64);
-    host64w_axi_busI_c_to_w.awaddr  <= resize(HostBusAddress_aximml_clk,64);
+    if NewHostBus_Cmd_aximml_clk='1' then
+      if HostBus_Set_Address_aximml_clk='1' then
+        host64w_axi_busI_c_to_w.araddr  <= resize(HostBusAddress_aximml_clk(31 downto 0),64);
+        host64w_axi_busI_c_to_w.awaddr  <= resize(HostBusAddress_aximml_clk(31 downto 0),64);
+      else
+        host64w_axi_busI_c_to_w.araddr  <= host64w_axi_busI_c_to_w.araddr + 64;
+        host64w_axi_busI_c_to_w.awaddr  <= host64w_axi_busI_c_to_w.awaddr + 64;
+      end if;
+    end if;
+
     host64w_axi_busI_c_to_w.arburst <= "00";
     host64w_axi_busI_c_to_w.arcache <= "0000"; -- We shouldn't care as the memory isn't caches in FPGA DDR
     host64w_axi_busI_c_to_w.arid    <= "0000"; -- the id should be anything, because the xbar should keep track of where the transaction came from

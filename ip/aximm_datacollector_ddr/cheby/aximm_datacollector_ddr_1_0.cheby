@@ -67,6 +67,12 @@ memory-map:
             x-hdl:
               type: reg
         - field:
+            name: SetAddress
+            description: When '1', the address will be set by Register AddressL/AddressH, when '0' will auto increment from last used address by 64 bytes
+            range: 8
+            x-hdl:
+              type: reg
+        - field:
             name: RamSelect
             description: Ram To Control '0' = I, '1'='Q'
             range: 15

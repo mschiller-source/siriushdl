@@ -17790,7 +17790,7 @@ s| RamSelect
 | -
 | -
 | -
-| -
+s| SetAddress
 
 | 7
 | 6
@@ -17806,6 +17806,8 @@ s| RamSelect
 
 addressH::
 Address (bits 39 downto 32) in FPGA ram
+SetAddress::
+When '1', the address will be set by Register AddressL/AddressH, when '0' will auto increment from last used address by 64 bytes
 RamSelect::
 Ram To Control '0' = I, '1'='Q'
 RW_Flag::
