@@ -370,7 +370,9 @@ begin
       if first_mb_after_channel_chg='0' then
         first_mb_after_channel_chg            <= '1';
       end if;
-      pps_pending                             <= '0';
+      if init_sync='1' then
+        pps_pending                           <= '0';
+      end if;
       frame_cnt                               <= to_unsigned(0,frame_cnt'length);
       if channel_change_in_progress_pd='0' then
         multiframes_processed_cnt             <= multiframes_processed_cnt + 1;
@@ -579,6 +581,7 @@ begin
     axis_to_prebuf.tuser          <= (others => '0');
     axis_to_prebuf.tkeep          <= (others => '1');
     axis_to_prebuf.tstrb          <= (others => '1');
+    meta_fifo_rden                <= '0';
     case packet_sm is
       when idle =>
         if meta_fifo_empty='0' and axis_to_prebuf_tready.tready='1' then -- packet is available!
