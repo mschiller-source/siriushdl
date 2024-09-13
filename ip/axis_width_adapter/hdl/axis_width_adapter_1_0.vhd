@@ -73,8 +73,8 @@ constant c_out_tstrb_tkeep_length       : integer := integer(ceil(real(g_output_
 signal d_to_buffer          : t_axi_s_c_to_w(tdata(g_output_width_tdata-1 downto 0),tstrb(c_out_tstrb_tkeep_length-1 downto 0),tkeep(c_out_tstrb_tkeep_length-1 downto 0),tid(i_worker_axis.tid'length-1 downto 0),tuser(i_worker_axis.tuser'length-1 downto 0),tdest(i_worker_axis.tdest'length-1 downto 0));
 signal d_to_buffer_d1       : t_axi_s_c_to_w(tdata(g_output_width_tdata-1 downto 0),tstrb(c_out_tstrb_tkeep_length-1 downto 0),tkeep(c_out_tstrb_tkeep_length-1 downto 0),tid(i_worker_axis.tid'length-1 downto 0),tuser(i_worker_axis.tuser'length-1 downto 0),tdest(i_worker_axis.tdest'length-1 downto 0));
 signal buffer_axis_to_logic : t_axi_s_w_to_c;
-constant c_outdatabuff_datasize : integer := maximum(32,integer(8.0*(real(i_worker_axis.tdata'length)/real(d_to_buffer.tdata'length))));
-constant c_outdatabuff_afullt   : integer := maximum(8,integer(4.0*(real(i_worker_axis.tdata'length)/real(d_to_buffer.tdata'length))));
+constant c_outdatabuff_datasize : integer := maximum(64,2*integer(8.0*(real(i_worker_axis.tdata'length)/real(d_to_buffer.tdata'length))));
+constant c_outdatabuff_afullt   : integer := maximum(16,2*integer(4.0*(real(i_worker_axis.tdata'length)/real(d_to_buffer.tdata'length))));
 
 begin
 o_worker_axis.tready    <= tready;

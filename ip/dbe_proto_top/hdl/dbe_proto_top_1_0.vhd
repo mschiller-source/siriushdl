@@ -202,7 +202,7 @@ dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
   generic map(
     g_jesd_input_mux_cnt      => c_jesd_input_mux_cnt,
     g_input_processor_cnt     => c_input_processor_cnt,
-    g_out_buff_size           => 1024,
+    g_out_buff_size           => 2048,
     g_output_packet_size      => 7,
     g_1pps_error_threshold    => 4,
     g_sample_cnt_width        => 48,
