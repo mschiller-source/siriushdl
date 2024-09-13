@@ -204,16 +204,16 @@ signal aximm_reset_synced               : std_logic;
 signal pps_simulated                    : std_logic;
 begin
 
-pps_proc : process (i_aximm_clk)
-variable pps_counter : integer range 0 to 99999999;
+pps_proc : process (i_j204_frame_clk)
+variable pps_counter : integer range 0 to 199999999;
 begin
-  if rising_edge(i_aximm_clk) then
+  if rising_edge(i_j204_frame_clk) then
     if pps_counter=0 then
       pps_simulated <= '1';
     elsif pps_counter=10000 then
       pps_simulated <= '0';
     end if;
-    if pps_counter=99999999 then
+    if pps_counter=199999999 then
       pps_counter := 0;
     else
       pps_counter := pps_counter + 1;
