@@ -22,6 +22,12 @@ memory-map:
           x-hdl:
             type: reg
       - field:
+          name: DataDelayFlag
+          description: Flag to Delay input data to simulate channel changes
+          range: 27
+          x-hdl:
+            type: reg
+      - field:
           name: BitRevCRC
           description: Flag to Reverse the bit order of incoming data to the CRC
           range: 28

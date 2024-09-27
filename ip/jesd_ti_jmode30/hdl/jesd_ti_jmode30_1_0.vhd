@@ -87,6 +87,7 @@ signal enable_jesd_j204clk        : std_logic;
 signal bit_rev_ctl_j204clk        : std_logic;
 signal sys_ref_delay_j204clk      : unsigned(15 downto 0);
 signal jesd_control_j204clk       : std_logic_vector(31 downto 0);
+signal jesd_control_phyclk        : std_logic_vector(31 downto 0);
 -- register status sigs
 signal lane_lock_phyclk           : std_logic_vector(c_lane_count-1 downto 0);
 signal frame_lock_phyclk          : std_logic_vector(c_lane_count-1 downto 0);
@@ -114,6 +115,12 @@ signal new_jesd_control_axiclk    : std_logic;
 signal jesd_control_cc_complete   : std_logic;
 signal jesd_err_reset             : std_logic;
 signal bit_rev_crc_j204clk        : std_logic;
+
+signal data_from_phy_valid_d      : slv_array(15 downto 0)(7 downto 0);
+signal data_from_phy_d            : slv_array(15 downto 0)(255 downto 0);
+signal data_from_phy              : std_logic_vector(255 downto 0);
+signal data_from_phy_valid        : std_logic_vector(7 downto 0);
+signal delay_data                 : std_logic;
 begin
 
 -- clock in the signal we'll need to set special timing constraints on
@@ -133,6 +140,24 @@ o_jesd_status <= (others => '0');
 -- Implement the lane align block first to convert to the frame clock and achieve JESD sync
 
 
+data_delay_mux : process (i_phy_clk)
+begin
+  if rising_edge(i_phy_clk) then
+    data_from_phy_d(0)                  <= i_data_from_phy;
+    data_from_phy_d(15 downto 1)        <= data_From_phy_d(14 downto 0);
+    data_from_phy_valid_d(0)            <= i_data_from_phy_valid;
+    data_from_phy_valid_d(15 downto 1)  <= data_from_phy_valid_d(14 downto 0);
+    if jesd_control_phyclk(c_JESD_TI_JMODE30_JESDCONTROL_DATADELAYFLAG_OFFSET)='0' then
+      data_from_phy                     <= i_data_from_phy;
+      data_from_phy_valid               <= i_data_from_phy_valid;
+    else
+      data_from_phy                     <= data_from_phy_d(15);
+      data_from_phy_valid               <= data_from_phy_valid_d(15);
+    end if;
+  end if;
+end process data_delay_mux;
+
+
 lane_align_inst : entity siriushdl.jesd_mode30_lane_align_1_0
   generic map(
     g_lanes               => c_lane_count,
@@ -143,8 +168,8 @@ lane_align_inst : entity siriushdl.jesd_mode30_lane_align_1_0
   port map(
     i_clk                  => i_phy_clk,
     i_reset                => i_phy_clk_reset,
-    i_data_from_phy        => i_data_from_phy,
-    i_data_from_phy_valid  => i_data_from_phy_valid,
+    i_data_from_phy        => data_from_phy,
+    i_data_from_phy_valid  => data_from_phy_valid,
     i_reset_err_reset_phy  => jesd_err_reset,
     o_lane_lock_status     => lane_lock_phyclk,
     o_multiframe_lock      => frame_lock_phyclk,
@@ -402,6 +427,23 @@ begin
       o_output_pulse_clkB    => error_axiclk(idx)
     );
 end generate jesd_error_gen;
+jesdcontrol_ccphy_inst : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => jesd_control_axiclk'length
+  )
+  port map(
+    i_clkA                    => i_aximm_clk,
+    i_reset_clkA              => i_aximm_reset,
+    i_data_clkA               => jesd_control_axiclk,
+    i_data_valid_clkA         => new_jesd_control_axiclk,
+    o_data_ready_clkA         => open,
+    o_data_ack_clkA           => open,
+    i_clkB                    => i_phy_clk,
+    i_reset_clkB              => jesd_err_reset,
+    o_data                    => jesd_control_phyclk,
+    o_data_valid              => open
+  );
 
 jesdcontrol_cc_inst : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(

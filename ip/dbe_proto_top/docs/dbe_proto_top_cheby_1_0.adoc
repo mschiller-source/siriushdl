@@ -1791,7 +1791,7 @@ s| JESDEnable
 s| JESDErrorCntReset
 s| BitRevCtrl
 s| BitRevCRC
-| -
+s| DataDelayFlag
 | -
 | -
 | -
@@ -1839,6 +1839,8 @@ s| BitRevCRC
 
 SysRefDelay::
 Cycles to Delay SysRef Activation
+DataDelayFlag::
+Flag to Delay input data to simulate channel changes
 BitRevCRC::
 Flag to Reverse the bit order of incoming data to the CRC
 BitRevCtrl::
@@ -2747,7 +2749,7 @@ s| JESDEnable
 s| JESDErrorCntReset
 s| BitRevCtrl
 s| BitRevCRC
-| -
+s| DataDelayFlag
 | -
 | -
 | -
@@ -2795,6 +2797,8 @@ s| BitRevCRC
 
 SysRefDelay::
 Cycles to Delay SysRef Activation
+DataDelayFlag::
+Flag to Delay input data to simulate channel changes
 BitRevCRC::
 Flag to Reverse the bit order of incoming data to the CRC
 BitRevCtrl::
