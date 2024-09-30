@@ -123,6 +123,8 @@ signal reset_aximm_w_to_c           : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite3
 signal jesd_status_aximm            : std_logic_vector(31 downto 0);
 signal jesd_status_cc_ready         : std_logic;
 signal phy_reset                    : std_logic;
+signal start_channel_pair           : std_logic_vector(g_input_processor_cnt-1 downto 0);
+signal start_channel_local          : std_logic_vector(g_input_processor_cnt-1 downto 0);
 begin
   assert (g_input_processor_cnt mod 2)=0 report "jesd inputs must be even!" severity failure;
   o_j204c_rx_avst_ready <= (others => '1'); -- no ready support!
@@ -186,6 +188,8 @@ begin
         i_aximm_reset         => i_aximm_reset,
         i_aximm_c_to_w        => jesd_aximm_c_to_w(channelidx),
         o_aximm_w_to_c        => jesd_aximm_w_to_c(channelidx),
+        o_startchannel_local  => start_channel_local(channelidx),
+        i_startchannel_pair   => start_channel_pair(channelidx),
         i_j204_rx_rst         => j204_rx_rst,
         i_j204_rx_clk         => i_j204_rx_clk,
         i_j204c_rx_avst_data  => muxed_rx_avst_data(channelidx),
@@ -207,6 +211,8 @@ begin
 
   end generate jesd_input_gen;
 dbe_message_resize_gen : for channelidx in 0 to (g_input_processor_cnt/2)-1 generate
+start_channel_pair(channelidx*2) <= start_channel_local(channelidx*2) and start_channel_local(channelidx*2+1);
+start_channel_pair(channelidx*2+1) <= start_channel_local(channelidx*2) and start_channel_local(channelidx*2+1);
   iq_resize_inst : entity work.dbe_message_resize_1_0
     generic map(
       g_samples_wide              => g_output_samples_wide,

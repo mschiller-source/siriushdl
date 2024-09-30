@@ -39,7 +39,8 @@ entity jesd_input_processor_with_aximm_1_0 is
       i_aximm_reset                 : in    std_logic; -- positive asserted reset!
       i_aximm_c_to_w                : in    t_axi_mm_lite32_c_to_w; -- addresses are assumed to be decoded already, ie only the least significant bits will be used.
       o_aximm_w_to_c                : out   t_axi_mm_lite32_w_to_c;
-
+      o_startchannel_local          : out   std_logic; -- local start channel signal
+      i_startchannel_pair           : in    std_logic; -- we want this to go high when both I and q channel are ready.
 
       -- i_j204_rx_clk clock domain!
 			i_j204_rx_rst                 : in  std_logic                       := 'X';             -- 
@@ -132,7 +133,8 @@ signal epoch_sec_wr_aximm_clk         : std_logic;
 signal epoch_sec_reg_div3_clk         : std_logic_vector(31 downto 0);
 signal epoch_sec_reg_oclk             : std_logic_vector(31 downto 0);
 signal epoch_sec_reg_oclk_p1          : std_logic_vector(31 downto 0);
-
+signal start_channel_ready            : std_logic;
+signal start_channel_enable_jclk      : std_logic;
 begin
 
 jesd_input_inst : entity work.jesd_input_processor_1_0
@@ -165,6 +167,7 @@ jesd_input_inst : entity work.jesd_input_processor_1_0
     o_new_pps_arrival_frame => new_pps_arrival_frame_j204_clk,
     i_pps_sync_request_reg  => pps_sync_request_reg_j204_clk,
     i_channel_change_in_progress_reg => fpga_chan_num_j204_clk(8),
+    i_start_channel_reg     => start_channel_enable_jclk,
     o_frame_error_cnt       => frame_error_cnt_j204_clk,
     o_multiframes_processed_cnt => multi_frames_counter_j204_clk,
     o_pps_error             => pps_error_j204_clk,
@@ -205,6 +208,25 @@ pps_jesd_error_gen : for idx in 0 to pps_jesd_error_j204_clk'length-1 generate
       o_output_pulse_clkB    => pps_jesd_error_aximm_clk(idx)
     );
 end generate;
+
+stchan_enable_cc : entity work.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_data_width              => 1
+  )
+  port map(
+    i_clkA                    => i_aximm_clk,
+    i_reset_clkA              => i_aximm_reset,
+    i_data_clkA(0)            => i_startchannel_pair,
+    i_data_valid_clkA         => start_channel_ready,
+    o_data_ready_clkA         => start_channel_ready,
+    i_clkB                    => i_j204_rx_clk,
+    i_reset_clkB              => i_j204_rx_rst,
+    o_data(0)                 => start_channel_enable_jclk,
+    o_data_valid              => open
+  );
+
+
 
 pps_arrival_frame_cc : entity work.cc_bus_ack_sync_1_0
   generic map(
@@ -481,7 +503,8 @@ jesd_input_aximm_inst : entity work.jesd_input_processor_with_aximm_cheby_1_0
     j204_Errors_i                       => frame_1pps_error_aximm,
     j204_Errors_wr_o                    => open,
     axi_buffer_errors_i                 => axi_buffer_error_aximm,
-    axi_buffer_errors_wr_o              => open
+    axi_buffer_errors_wr_o              => open,
+    startchannel_reg_Enable_Input_Processor_o => o_startchannel_local
   );
 
 

@@ -72,6 +72,12 @@ memory-map:
             x-hdl:
               type: reg
         - field:
+            name: Enable_Input_Processor
+            description: Set to '1' by software to allow channels to start
+            range: 15
+            x-hdl:
+              type: reg
+        - field:
             name: delay_mux_reg
             description: Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
             range: 31-24
