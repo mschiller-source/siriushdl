@@ -95,6 +95,7 @@ entity jesd_input_processor_1_0 is
       o_new_pps_arrival_frame           : out std_logic;
       i_pps_sync_request_reg            : in std_logic; -- triggered for on order 1 cycle by the write of a register, not by the actual data bits.
       i_channel_change_in_progress_reg  : in std_logic; -- an actual software data bit, since software will set and clear this bit.
+      i_start_channel_reg               : in std_logic;
 
       o_frame_error_cnt                 : out unsigned(31 downto 0); -- sw register to monitor frame error
       o_multiframes_processed_cnt       : out unsigned(31 downto 0); -- sw register to monitor multiframes processed
@@ -435,7 +436,7 @@ begin
         -- this will mean data will stop being packetized on the read side as well.
         -- 1pps syncs are therefore disruptive to telescope operations.
         frame_cnt_addr                        <= (others => '0');
-        if pps_pending='1' and cmd_valid_pd='1' and j204c_link_ready_pd='1' then
+        if pps_pending='1' and cmd_valid_pd='1' and j204c_link_ready_pd='1' and i_start_channel_reg='1' then
           init_sync                           <= '1'; -- we achieve sync when pps arrives and a cmd_valid arrives!
         end if;
         pps_sync_flag                         <= '1'; -- a flag that will go in the next meta fifo write to indicate that the read side should "set the clock"
