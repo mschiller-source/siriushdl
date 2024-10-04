@@ -1,0 +1,11 @@
+= AXI Streaming Arbitrated Mux v1.0
+
+== AXI Streaming Arbitrated Mux High Level Description
+This block implements an AXI streaming Arbitor to multiplex between N input AXI streams and provides 1 AXI stream out.
+For version 1.0 this wraps the verilog AXI Streaming Arbitrated Mux, available from siriushdl/external_ip/verilog-axis/rtl/axis_arb_mux.v as a VHDL genericitized Mux but adds optional axis_buffer_1_0 buffers on the inputs and/or the output  When these buffers are used the clock domain for input data can be individually selected, the mux can be selected and the output clock domain can be selected
+
+When buffers aren't in use the clock domain will default to the Mux Clock domain.
+
+.AXI Streaming Arbitrated Mux v1.0
+image::axis_arb_mux_1_0.drawio.svg["AXI Streaming Arbitrated Mux v1.0",align=center]
+

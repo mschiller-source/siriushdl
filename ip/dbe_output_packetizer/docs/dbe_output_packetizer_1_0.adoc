@@ -1,0 +1,40 @@
+= DBE Output Packetizer v1.0
+
+== DBE Output Packetizer High Level Description
+The DBE Output Packetizer implements the following requirements from link:https://aocalimapp.ad.nrao.edu/ALIM/Search/QuickLink.aspx?n=020.30.25.00.00-0001%3aREQ&t=3&d=Main%5cNRAOPROD&sc=Global&state=LatestRevision&i=view[DBE Requirements 020.30.25.00.00-0001 REQ]:
+
+* DBE0501
+* DBE0502
+* DBE0503
+* DBE0504
+* DBE0505
+* DBE0506
+
+In addition to these requirements the packetizer implements the interface to the CSP which is described in  link:https://aocalimapp.ad.nrao.edu/ALIM/Search/QuickLink.aspx?n=020.10.40.05.00-0121%3aICD&t=3&d=Main%5cNRAOPROD&sc=Global&state=LatestRevision&i=view[DBE/CSP Interface Control Document 020.10.40.05.00-0121 ICD]
+
+However for backwards compatability and to implement the requiments described in the link:https://library.nrao.edu/public/memos/ngvla/NGVLAA_16.pdf[Long Baseline Antenna Prototype DBE Concept ngVLA Antenna Memo #16]. it will also implement the older link:https://vlbi.org/vlbi-standards/vdif/[VDIF transmission format including extension 0x03] used by the VLBI telescope array.
+
+Additional background information and an overview of the Design of the DBE Output Packetizer is contain in link:https://aocalimapp.ad.nrao.edu/ALIM/Search/QuickLink.aspx?n=020.30.25.00.00-0003%3aDSN&t=3&d=Main%5cNRAOPROD&sc=Global&state=LatestRevision&i=view[DBE Design Document 020.30.25.00.00-0003 DSN]
+
+The features of this block include:
+
+* Input data from N (generically configurable) input data chains
+** Data is muxed to a single stream to be processed locally
+* Software configured lookup table to look up parameters based on the incoming packet header
+** The input packet header contains a stream number configured by software upstream to the packetizer and indicate a unique output stream.
+* Gain block to multiply input data by a software provided gain value for each stream
+* Saturation logic to saturate the gain adjusted data to a configurable number of output bits
+* Support for VITA49.2 and VDIF output packets
+** VITA49 Mode:
+*** Support for context packet transmission every N (configurable) packets transmitted on each stream
+*** 
+
+* Demuxes data from Intel JESD204C IP cores into ADC samples
+* Associates 1pps with incoming data, with the expectation that 1pps is in a known frame of the incoming data (eg in frame 0 of a multiframe)
+** The assumption is the JESD204 SYSREF is phase aligned with the rising edge of 1pps at the ADC, which will gurantee a timing relationship between the multi-frame edge and 1pps as described in the link:https://aocalimapp.ad.nrao.edu/ALIM/Search/QuickLink.aspx?n=020.30.25.00.00-0007%3aDSN&t=3&d=Main%5cNRAOPROD&sc=Global&state=LatestRevision&i=view[ngVLA LO, IRD, and DBE Timestamping] memo.
+* Upon a software controlled command, initializes a sample counter to a software programmed start count time-aligned to a 1pps pulse
+* Transfers from the ADC/JESD IP extremely wide bus to a faster clock domain (and thus less wide bus)
+** With the TI ADC12DJ5200RF operating in JMODE 30 data arrives with 40 parallel samples at about 200Mhz (assumes 8GSPS), data departs at 500MSPS and 16 samples wide.
+** Given the 32 frame multi-frame length the TI adc uses, this gives us approximately 160ns wide window to sample 1pps correctly.
+* Outputs data as an AXI streaming Packetized data.  Each packet will have a sample count embedded for down stream use and a link valid bit in AXI's Tuser field
+* If input data stops, after initially being started, the block will insert 0's and keep data flowing internally to maintain sample count.
