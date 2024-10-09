@@ -95,7 +95,7 @@ signal multi_block_lock           : std_logic_vector(g_lanes-1 downto 0);
 signal frame_crc_error            : std_logic_vector(g_lanes-1 downto 0);
 
 
-signal lane_fifo_empty            : std_logic_vector(g_lanes-1 downto 0); -- @suppress "signal lane_fifo_empty is never read"
+signal lane_fifo_empty            : std_logic_vector(g_lanes-1 downto 0); -- @suppress "Signal lane_fifo_empty is never read"
 signal lane_fifo_rden             : std_logic;
 signal lane_fifo_rd_data          : slv_array(g_lanes-1 downto 0)(66 downto 0);
 signal lane_fifo_rd_data_valid    : std_logic_vector(g_lanes-1 downto 0);

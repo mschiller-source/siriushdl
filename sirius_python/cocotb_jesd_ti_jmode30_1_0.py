@@ -352,7 +352,7 @@ async def jesd_test(dut,params_list:list[jesd_check_params]):
         await axil_master.write(address=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data=data_to_write.to_bytes(4,'little'))
         axi_temp_data = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value)
         dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {hex(axi_temp_data)}")
-        data_to_write = 2**31
+        data_to_write = 2**31 + 2**29
         await axil_master.write(address=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data=data_to_write.to_bytes(4,'little'))
         axi_temp_data = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value)
         dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {hex(axi_temp_data)}")
