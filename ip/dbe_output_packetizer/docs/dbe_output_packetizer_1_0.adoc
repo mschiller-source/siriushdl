@@ -1,6 +1,11 @@
-= DBE Output Packetizer v1.0
 
-== DBE Output Packetizer High Level Description
+= DBE Output Packetizer v1.0
+The DBE Output Packetizer is responsible for taking streaming Channelized I/Q data from the DBE DSP processor and restructuring the data into either VITA49.2 or VDIF packets which can be streamed over 400 Gigabit Ethernet. Internally it is possible that data exceeeds 400Gigabit/sec on a single FPGA.  This can occur because each DBE FPGA can process 11.6 GHz of instantanous bandwidth, which can consist of as many as 54 output channels, even at 8-bit quantization that will exceed the available bandwidth of a single 400G ethernet link.  So this block will allow packet generation at as much as 800 gigabit per a second internally and route the data to one of two output 400G ethernet links.  The block will also feature the ability to receive bandwidth over 400G ethernet and forward data to the opposite 400G ethernet port.  This mode will be used on the DBE when high bandwidth data is generated on another FPGA in the system but must flow through the local FPGA to reach the CSP.
+
+.DBE Output Packetizer v1.0
+image::dbe_output_packetizer_1_0.drawio.svg["DBE Output Packetizer v1.0",align=center]
+
+== DBE Output Packetizer Requirements and Background
 The DBE Output Packetizer implements the following requirements from link:https://aocalimapp.ad.nrao.edu/ALIM/Search/QuickLink.aspx?n=020.30.25.00.00-0001%3aREQ&t=3&d=Main%5cNRAOPROD&sc=Global&state=LatestRevision&i=view[DBE Requirements 020.30.25.00.00-0001 REQ]:
 
 * DBE0501
@@ -12,29 +17,69 @@ The DBE Output Packetizer implements the following requirements from link:https:
 
 In addition to these requirements the packetizer implements the interface to the CSP which is described in  link:https://aocalimapp.ad.nrao.edu/ALIM/Search/QuickLink.aspx?n=020.10.40.05.00-0121%3aICD&t=3&d=Main%5cNRAOPROD&sc=Global&state=LatestRevision&i=view[DBE/CSP Interface Control Document 020.10.40.05.00-0121 ICD]
 
-However for backwards compatability and to implement the requiments described in the link:https://library.nrao.edu/public/memos/ngvla/NGVLAA_16.pdf[Long Baseline Antenna Prototype DBE Concept ngVLA Antenna Memo #16]. it will also implement the older link:https://vlbi.org/vlbi-standards/vdif/[VDIF transmission format including extension 0x03] used by the VLBI telescope array.
+However for backwards compatability and to implement the requiments described in the link:https://library.nrao.edu/public/memos/ngvla/NGVLAA_16.pdf[Long Baseline Antenna Prototype DBE Concept ngVLA Antenna Memo #16], it will also implement the older link:https://vlbi.org/vlbi-standards/vdif/[VDIF transmission format including extension 0x03] used by the VLBI telescope array.
 
-Additional background information and an overview of the Design of the DBE Output Packetizer is contain in link:https://aocalimapp.ad.nrao.edu/ALIM/Search/QuickLink.aspx?n=020.30.25.00.00-0003%3aDSN&t=3&d=Main%5cNRAOPROD&sc=Global&state=LatestRevision&i=view[DBE Design Document 020.30.25.00.00-0003 DSN]
+Additional background information and an overview of the Design of the DBE Output Packetizer is contained in link:https://aocalimapp.ad.nrao.edu/ALIM/Search/QuickLink.aspx?n=020.30.25.00.00-0003%3aDSN&t=3&d=Main%5cNRAOPROD&sc=Global&state=LatestRevision&i=view[DBE Design Document 020.30.25.00.00-0003 DSN]
 
+== DBE Output Packetizer Features
 The features of this block include:
 
-* Input data from N (generically configurable) input data chains
-** Data is muxed to a single stream to be processed locally
-* Software configured lookup table to look up parameters based on the incoming packet header
-** The input packet header contains a stream number configured by software upstream to the packetizer and indicate a unique output stream.
-* Gain block to multiply input data by a software provided gain value for each stream
-* Saturation logic to saturate the gain adjusted data to a configurable number of output bits
-* Support for VITA49.2 and VDIF output packets
-** VITA49 Mode:
-*** Support for context packet transmission every N (configurable) packets transmitted on each stream
-*** 
+* Input Data Queue
+** Accepts data from nominally 4 input DBE signal processing chains (wide busses at >= 500MHz)
+** Gain block to multiply input data by a software provided gain value for each stream
+** Saturation logic to saturate the gain adjusted data to a configurable number of bits (packed as per VDIF or VITA standard depending on mode in use)
+** Buffers data to allow large packets containing only 1 channel
+** Outputs data over upto 32 "virtual" 64bit wide axi outputs links, lane mapping will be defined by software lookup data based on incoming data stream number
+* DBE Packet Generator
+** Software configured lookup table to look up parameters based on the incoming stream Number
 
-* Demuxes data from Intel JESD204C IP cores into ADC samples
-* Associates 1pps with incoming data, with the expectation that 1pps is in a known frame of the incoming data (eg in frame 0 of a multiframe)
-** The assumption is the JESD204 SYSREF is phase aligned with the rising edge of 1pps at the ADC, which will gurantee a timing relationship between the multi-frame edge and 1pps as described in the link:https://aocalimapp.ad.nrao.edu/ALIM/Search/QuickLink.aspx?n=020.30.25.00.00-0007%3aDSN&t=3&d=Main%5cNRAOPROD&sc=Global&state=LatestRevision&i=view[ngVLA LO, IRD, and DBE Timestamping] memo.
-* Upon a software controlled command, initializes a sample counter to a software programmed start count time-aligned to a 1pps pulse
-* Transfers from the ADC/JESD IP extremely wide bus to a faster clock domain (and thus less wide bus)
-** With the TI ADC12DJ5200RF operating in JMODE 30 data arrives with 40 parallel samples at about 200Mhz (assumes 8GSPS), data departs at 500MSPS and 16 samples wide.
-** Given the 32 frame multi-frame length the TI adc uses, this gives us approximately 160ns wide window to sample 1pps correctly.
-* Outputs data as an AXI streaming Packetized data.  Each packet will have a sample count embedded for down stream use and a link valid bit in AXI's Tuser field
-* If input data stops, after initially being started, the block will insert 0's and keep data flowing internally to maintain sample count.
+** Generates Packets in VDIF or VITA49.2 Data Packets contained in a IPv6 and UDP header
+** Generates VITA49.2 Context Packets 
+*** Every N (configurable) packets transmitted on each stream
+*** On Setting Change
+*** On FPGA error/Temperature change.\
+* Test Packet Checker
+** A Checker block that can verify test patterns generated by the DBE Packet Generator
+* DBE Output Packet Router
+** Can broadcast data over one or more output links
+** Allows routing of packets incoming from other DBE FPGAs towards the CSP via 400G links
+** Can select one of two outputs to route locally packetized data towards the output. 
+** Incoming data can also be routed to the Test Packet Checker
+
+== DBE Input Data Queue v1.0
+
+.DBE Input Data Queue v1.0
+image::dbe_input_data_queue_1_0.drawio.svg["DBE Input Data Queue v1.0",align=center]
+
+The DBE Input Data queue consists of two large functions.  The first will be a gain and saturation block that will process the incoming data from 16 parellel samples of 18-bit quantized I/Q data to smaller quantized value as well as pack the data into 64-bit words according to the VDIF/VITA49 standard. The second will be a large block ram memory structure.  This memory structure will serve two purposes, first input data will arrive in blocks of approximately 200 samples of data for each configured channel.  However to meet the bandwidth efficiency of at least 97% as laid out in DBE0506, the DBE must use large packets on order 5000 Bytes minimum.  Depending on the quantization size used, this could be many as 5000 Samples (in 2-bit quantization mode) on each channel that must be stored before a packet can be generated.  Therefore the buffer will have a configurable depth but nominally 2048 64-bit words, but that buffer will be present for upto 64 input streams resulting in an overall buffer size exceeding 1Mbyte. On the readside of the buffer, the data will need to be routed onto output busses.  Software will configure a planned output bus (from upto 32), read logic for each bus will cycle through active input channels by requesting data from the large buffer to generate large output packets. The size of the output packet will be programmable by software and will set the packet output size.
+
+For efficiency of downstream blocks, this block will calculate a partial UDP checksum as packets are formed on the write side of this buffer, so that the partial checksum can be available to downstream blocks.
+
+The following input headers will be present on incoming data to this block:
+
+* 24-bit Sample Count (number of samples in an input packet)
+* 8-bit Internal Stream Number (used to lookup settings locally)
+* 32-bit Stream Number (VITA49 Stream Number)
+* 32-bit Epoch Second
+* 64-Bit Sample Number (offset from Epoch second)
+
+This block will provide the following as output headers to the DBE Packet Generator
+
+* 24-bit Sample Count (number of samples in an input packet)
+* 8-bit Internal Stream Number (used to lookup settings locally)
+* 32-bit Stream Number (VITA49 Stream Number)
+* 32-bit Epoch Second
+* 64-Bit Sample Number (offset from Epoch second)
+* 16-bit Partial UDP Checksum.
+
+Because the packet size changes in this block, the block must handle adjusting the Sample number to reflect the first data sample in the output packet.  An easy way to accomplish this is likely to initialize a sample counter based on the first arrived packet (which might not be sample 0!) of the stream and then increment the counter for each output packet by the programmed packet size.   Care must be taken to repeat this process for newly initialized internal streams, as the internal stream number may be reused over time by software.  A flag can indicate this from software.
+
+
+== DBE Packet Generator v1.0
+
+.DBE Packet Generator v1.0
+image::dbe_packet_generator_1_0.drawio.svg[DBE Packet Generator v1.0",align=center]
+
+The Packet generator block is replicated 32-times in the FPGA and it's primary purpose is to convert the abbreviated local headers froms the DBE Input Buffer into a true VDIF or VITA49 packets as per the relevant specifications.  Much of the headers of the VDIF or VITA49 packet are programmed by software and the internal stream number is used to look up the required information.  The more dynamic fields of each format are generated from the block as per the relevant standard (Eg packet number counter)  For VITA49 specifically trailer fields as well as context messages partially rely on FPGA state. For data packets, the partial UDP checksum from the Input Data Queue is extended to included the additional fields of the VITA or VDIF header, thus allowing this block and downstream blocks to only store partial packets to allow UDP checksum generation. Context messages are sent when an FPGA error is observed (eg saturation), when the FPGA temperature changes siginificantly, or when a new channel is started  Context packets can also be completely suppressed or generated periodically.  The block also implemented a Test Packet Generator which can generate packets in a defined format for testing packet handling blocks and built-in test.
+
+A UDP/IPv4/IPv6 Header generator block finally adds the Ip and UDP headers.  Both IPv4 and IPv6 headers are supported, as VDIF will typically flow over IPv4 while VITA49.2 will typically flow over over IPv6.   This block accepts a partial UDP sum as metadata (Tuser in AXI stream likely) that will accelerate the ability to form this packet with minimal additional latency from packet fifos.
