@@ -44,6 +44,10 @@ signal return_ack_clkA            : std_logic;
 signal data_reg                   : slv_array(g_extra_pipe_regs+1 downto 0)(g_data_width-1 downto 0);
 signal data_valid_reg             : std_logic_vector(g_extra_pipe_regs+1 downto 0);
 signal d_ready                    : std_logic;
+signal reset_hold_clkA_p1 : std_logic;
+signal reset_hold_clkA_p2 : std_logic;
+signal reset_hold_clkA : std_logic;
+signal reset_hold_clkB : std_logic;
 
 begin
 
@@ -69,9 +73,12 @@ begin
   ackr_sync_dd_reg : process (i_clkA) 
   begin
     if rising_edge(i_clkA) then
-      return_ack_clkA_p1 <= return_ack;
-      return_ack_clkA_p2 <= return_ack_clkA_p1;
-      return_ack_clkA    <= return_ack_clkA_p2;
+      return_ack_clkA_p1  <= return_ack;
+      return_ack_clkA_p2  <= return_ack_clkA_p1;
+      return_ack_clkA     <= return_ack_clkA_p2;
+      reset_hold_clkA_p1  <= reset_hold_clkB;
+      reset_hold_clkA_p2  <= reset_hold_clkA_p1;
+      reset_hold_clkA     <= reset_hold_clkA_p2;
     end if;
   end process ackr_sync_dd_reg;
 
@@ -115,8 +122,9 @@ begin
       latched_data_clkA(g_data_width)               <= '0';
     end if;
 
-    if i_reset_clkA='1' then
+    if i_reset_clkA='1' or reset_hold_clkA='1' then
       latched_data_clkA(g_data_width)               <= '0';
+      d_ready                                       <= '0';
     end if;
   end if;
 end process data_input_proc;
@@ -124,6 +132,7 @@ end process data_input_proc;
 data_output_proc : process (i_clkB)
 begin
   if rising_edge(i_clkB) then
+    reset_hold_clkB     <= i_reset_clkB;
     data_valid_delay    <= data_valid_delay(data_valid_delay'length-2 downto 0) & latched_data_clkB(g_data_width) ;
 
     data_valid_reg(0)   <= '0';

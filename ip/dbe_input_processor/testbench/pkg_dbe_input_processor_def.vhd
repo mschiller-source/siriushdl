@@ -165,6 +165,9 @@ package body pkg_dbe_input_processor_def Is
 
   begin
     dtemp(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_FPGA_CHANNEL_NUM_OFFSET+7 downto c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_FPGA_CHANNEL_NUM_OFFSET) := std_logic_vector(to_unsigned(fpga_chan_num,8));
+    
+    -- Go ahead and set the enable bit
+    dtemp(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_ENABLE_INPUT_PROCESSOR_OFFSET) := '1';
     if channel_change then
       dtemp(c_JESD_INPUT_PROCESSOR_WITH_AXIMM_STARTCHANNEL_REG_CHANNEL_CHANGING_FLAG_OFFSET) := '1';
     else

@@ -78,7 +78,7 @@ signal packet_processed       : integer_array(c_output_count-1 downto 0) := (oth
 signal packets_valid          : integer_array(c_output_count-1 downto 0) := (others => 0);
 signal second_phasesig        : std_logic_vector(c_output_count-1 downto 0);
 signal packets_to_checksig    : integer;
-signal oclk_div2              : std_logic; -- @suppress "signal oclk_div2 is never read"
+signal oclk_div2              : std_logic; -- @suppress "Signal oclk_div2 is never read"
 signal oclk_div3              : std_logic;
 begin
 
