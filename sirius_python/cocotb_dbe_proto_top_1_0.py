@@ -61,7 +61,7 @@ async def dbe_top_test(dut):
                                 dut.aximm_clk,
                                 dut.i_aximm_reset)
     
-    axif_master = AxiMaster(AxiBus.from_prefix(dut, "aximmf"), dut.aximm_clk, dut.uut.i_aximm_reset)
+    #axif_master = AxiMaster(AxiBus.from_prefix(dut, "aximmf"), dut.aximm_clk, dut.uut.i_aximm_reset)
     ddra_mem = AxiRam(bus=AxiBus.from_prefix(dut,"ddra"),clock=dut.ddra_clock,reset=dut.uut.i_ddra_reset,size=2**33)
 
     cocotb.start_soon(reset_dut(resetsig=dut.i_aximm_reset,clksig=dut.aximm_clk_delay, duration_ns=1000))

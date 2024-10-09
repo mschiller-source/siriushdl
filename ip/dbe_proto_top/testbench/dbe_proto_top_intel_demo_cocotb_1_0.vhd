@@ -101,50 +101,7 @@ entity dbe_proto_top_intel_demo_cocotb_1_0 is
       aximml_rdata                  : out   std_logic_vector(31 downto 0);
       aximml_rresp                  : out   std_logic_vector(1 downto 0);
 
-
-      -- Host access port over AXIMM full to ARM processor (on aximml clock!)
-      
-      aximmf_awready                : out std_logic;
-      aximmf_awvalid                : in std_logic;
-      aximmf_awaddr                 : in std_logic_vector(27 downto 0);
-      aximmf_awid                   : in std_logic_vector(7 downto 0);
-      aximmf_awprot                 : in std_logic_vector(2 downto 0);
-      aximmf_awlen                  : in std_logic_vector(7 downto 0);
-      aximmf_awsize                 : in std_logic_vector(2 downto 0);
-      aximmf_awburst                : in std_logic_vector(1 downto 0);
-      aximmf_awlock                 : in std_logic;
-      aximmf_awcache                : in std_logic_vector(3 downto 0);
-      aximmf_awqos                  : in std_logic_vector(3 downto 0);
-
-      aximmf_wready                 : out std_logic;
-      aximmf_wvalid                 : in std_logic;
-      aximmf_wdata                  : in std_logic_vector(127 downto 0);
-      aximmf_wstrb                  : in std_logic_vector(15 downto 0);
-      aximmf_wlast                  : in std_logic;
-
-      aximmf_bready                 : in  std_logic;
-      aximmf_bvalid                 : out std_logic;
-      aximmf_bresp                  : out std_logic_vector(1 downto 0);
-      aximmf_bid                    : out std_logic_vector(7 downto 0);
-
-      aximmf_arready                : out std_logic;    
-      aximmf_arvalid                : in std_logic;
-      aximmf_araddr                 : in std_logic_vector(27 downto 0);
-      aximmf_arid                   : in std_logic_vector(7 downto 0);
-      aximmf_arlen                  : in std_logic_vector(7 downto 0);
-      aximmf_arsize                 : in std_logic_vector(2 downto 0);
-      aximmf_arburst                : in std_logic_vector(1 downto 0);
-      aximmf_arlock                 : in std_logic;
-      aximmf_arcache                : in std_logic_vector(3 downto 0);
-      aximmf_arprot                 : in std_logic_vector(2 downto 0);
-      aximmf_arqos                  : in std_logic_vector(3 downto 0);
-
-      aximmf_rready                 : in std_logic;
-      aximmf_rvalid                 : out std_logic;
-      aximmf_rdata                  : out std_logic_vector(127 downto 0);
-      aximmf_rid                    : out std_logic_vector(7 downto 0);
-      aximmf_rresp                  : out std_logic_vector(1 downto 0);
-      aximmf_rlast                  : out std_logic;      
+  
 
 
       -- Controller Ports (to/from downstream Workers)
@@ -211,13 +168,13 @@ architecture dbe_proto_top_intel_demo_cocotb_1_0_arch of dbe_proto_top_intel_dem
   signal j204_phy_clk : std_logic;
   signal j204_frame_clk : std_logic;
   signal aximm_clk : std_logic;
-  signal aximm_clk_delay : std_logic; -- @suppress "signal aximm_clk_delay is never read"
+  signal aximm_clk_delay : std_logic; -- @suppress "Signal aximm_clk_delay is never read"
 
   signal dsp_clk : std_logic;
   signal dsp_clk_div2 : std_logic;
   signal dsp_clk_div3 : std_logic;
   signal ddra_clock : std_logic;
-  signal test_done  : std_logic := '0'; -- @suppress "signal test_done is never written"
+  signal test_done  : std_logic := '0'; -- @suppress "Signal test_done is never written"
 
   signal ctb_DBE_PROTO_TOP_JESD_MODE30A_ADDR            : Natural := c_DBE_PROTO_TOP_JESD_MODE30A_ADDR; -- @suppress "Unused declaration"
   signal ctb_DBE_PROTO_TOP_JESD_MODE30B_ADDR            : Natural := c_DBE_PROTO_TOP_JESD_MODE30B_ADDR; -- @suppress "Unused declaration"
@@ -229,8 +186,8 @@ architecture dbe_proto_top_intel_demo_cocotb_1_0_arch of dbe_proto_top_intel_dem
 
   -- dc_constants
   signal ctb_dc_reset_reg_addr              : Natural := c_DBE_PROTO_TOP_DATACOLLECTOR_ADDR+c_AXIMM_DATACOLLECTOR_DDR_DATACOLLECTOR_RESET_ADDR+c_AXIMM_RESET_RESETCONTROL_ADDR; -- @suppress "Unused declaration"
-  signal ctb_dc_HOSTBUSADDRESSI_addr        : Natural := c_DBE_PROTO_TOP_DATACOLLECTOR_ADDR+c_AXIMM_DATACOLLECTOR_DDR_HOSTBUSADDRESSI_ADDR; -- @suppress "Unused declaration"
-  signal ctb_dc_HOSTBUSADDRESSQ_addr        : Natural := c_DBE_PROTO_TOP_DATACOLLECTOR_ADDR+c_AXIMM_DATACOLLECTOR_DDR_HOSTBUSADDRESSQ_ADDR; -- @suppress "Unused declaration"
+  --signal ctb_dc_HOSTBUSADDRESSI_addr        : Natural := c_DBE_PROTO_TOP_DATACOLLECTOR_ADDR+c_AXIMM_DATACOLLECTOR_DDR_HOSTBUSADDRESSI_ADDR; -- @suppress "Unused declaration"
+  --signal ctb_dc_HOSTBUSADDRESSQ_addr        : Natural := c_DBE_PROTO_TOP_DATACOLLECTOR_ADDR+c_AXIMM_DATACOLLECTOR_DDR_HOSTBUSADDRESSQ_ADDR; -- @suppress "Unused declaration"
 
   -- nci Block
   signal ctb_nci_reset_reg_addr             : natural := c_DBE_PROTO_TOP_NCI_PROCESSOR_ADDR+c_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO_ADDR+c_AXIMM_FIFO_FPGA_TO_SW_INPUTRESET_ADDR+c_AXIMM_RESET_RESETCONTROL_ADDR; -- @suppress "Unused declaration"
@@ -417,43 +374,6 @@ uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
         aximml_rready         => aximml_rready,
         aximml_rdata          => aximml_rdata,
         aximml_rresp          => aximml_rresp,
-        aximmf_awready        => aximmf_awready,
-        aximmf_awvalid        => aximmf_awvalid,
-        aximmf_awaddr         => aximmf_awaddr,
-        aximmf_awid           => aximmf_awid,
-        aximmf_awprot         => aximmf_awprot,
-        aximmf_awlen          => aximmf_awlen,
-        aximmf_awsize         => aximmf_awsize,
-        aximmf_awburst        => aximmf_awburst,
-        aximmf_awlock         => aximmf_awlock,
-        aximmf_awcache        => aximmf_awcache,
-        aximmf_awqos          => aximmf_awqos,
-        aximmf_wready         => aximmf_wready,
-        aximmf_wvalid         => aximmf_wvalid,
-        aximmf_wdata          => aximmf_wdata,
-        aximmf_wstrb          => aximmf_wstrb,
-        aximmf_wlast          => aximmf_wlast,
-        aximmf_bready         => aximmf_bready,
-        aximmf_bvalid         => aximmf_bvalid,
-        aximmf_bresp          => aximmf_bresp,
-        aximmf_bid            => aximmf_bid,
-        aximmf_arready        => aximmf_arready,
-        aximmf_arvalid        => aximmf_arvalid,
-        aximmf_araddr         => aximmf_araddr,
-        aximmf_arid           => aximmf_arid,
-        aximmf_arlen          => aximmf_arlen,
-        aximmf_arsize         => aximmf_arsize,
-        aximmf_arburst        => aximmf_arburst,
-        aximmf_arlock         => aximmf_arlock,
-        aximmf_arcache        => aximmf_arcache,
-        aximmf_arprot         => aximmf_arprot,
-        aximmf_arqos          => aximmf_arqos,
-        aximmf_rready         => aximmf_rready,
-        aximmf_rvalid         => aximmf_rvalid,
-        aximmf_rdata          => aximmf_rdata,
-        aximmf_rid            => aximmf_rid,
-        aximmf_rresp          => aximmf_rresp,
-        aximmf_rlast          => aximmf_rlast,
         ddra_awready          => ddra_awready,
         ddra_awvalid          => ddra_awvalid,
         ddra_awaddr           => ddra_awaddr,

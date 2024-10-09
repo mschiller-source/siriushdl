@@ -13,6 +13,7 @@ from decimal import Decimal
 from dataclasses import dataclass
 import sys
 import copy
+import dbe_proto_top_consts as dbe_mm
 
 # For these functions to work properly.
 # the following must be defined in the COCOTB VHDL:
@@ -92,51 +93,88 @@ async def verify_fpga_version(axil_master,dut,allow_failures=False):
 
 
 
-async def read_axif_bank(dut,axil_master,axif_master,address:int, bytes_to_read:int, ram_to_test:int):
+async def read_axif_bank(dut,axil_master,address:int, bytes_to_read:int, ram_to_test:int):
     print(f"read_axif called  address={address} bytes_to_read={bytes_to_read} ram_to_test={ram_to_test}")
-    # this function wraps the axi read blocks with bank switching knowledge
-    start_address = address
-    # calculate the last address read
-    # so if 4 bytes are read from address 0, this would 
-    # start_Address=0
-    # end_address=3
-    end_address = address+bytes_to_read-1
+    if ram_to_test>1:
+        raise AssertionError
+    if ram_to_test<0:
+        raise AssertionError        
+    bytes_left_to_read = bytes_to_read
+    #bytes_completed = 0
+    cur_address = address
+    bytedata = bytes(0)
+    while bytes_left_to_read>0:
+        #if bytes_completed%(2**16)==0:
+        #    print(f"read_extddr: Bytes Completed {bytes_completed} bytes left to read {bytes_left_to_read}")
+        # Verify not busy
+        #self.check_ddr_busy()
+        # read 64 bytes from ram at the cur address
 
-    bank_address_start = start_address//(2**24)
-    bank_address_end = end_address//(2**24)
-    assert bank_address_start==bank_address_end,f"Can't Burst across a bank address!"
-    
-    mod_address = start_address % (2**24)
-    dut._log.info(f"AXI Read Started")
-    # Set the bank address
-    if ram_to_test==0:
-        await write_axi_int(axil_master,dut.ctb_dc_HOSTBUSADDRESSI_addr.value,bank_address_start)
-        data = await axif_master.read(mod_address, bytes_to_read)
-    else:
-        await write_axi_int(axil_master,dut.ctb_dc_HOSTBUSADDRESSQ_addr.value,bank_address_start)
-        data = await axif_master.read(mod_address+2**24, bytes_to_read)
-    dut._log.info(f"AXI Read complete")
-    return data
+        low_address = cur_address % (2**32)
+        await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_HOSTCTRL0,low_address)
 
-async def write_axif_bank(dut,axil_master,axif_master,address:int, bytes_to_write:bytes, ram_to_test:int):
-    # this function wraps the axi read blocks with bank switching knowledge
-    start_address = address
-    # calculate the last address read
-    # so if 4 bytes are read from address 0, this would 
-    # start_Address=0
-    # end_address=3
-    end_address = address+len(bytes_to_write)-1
+        ctrl_word = cur_address >> 32
+        if ctrl_word>=256:
+            raise AssertionError
+        ctrl_word = ctrl_word + 2**dbe_mm.AXIMM_DATACOLLECTOR_DDR_HOSTCTRL1_SETADDRESS_OFFSET
 
-    bank_address_start = start_address//(2**24)
-    bank_address_end = end_address//(2**24)
-    assert bank_address_start==bank_address_end,f"Can't Burst across a bank address!"
-    
-    mod_address = start_address % (2**24)
+        ctrl_word = ctrl_word + ram_to_test*(2**dbe_mm.AXIMM_DATACOLLECTOR_DDR_HOSTCTRL1_RAMSELECT_OFFSET)
+        await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_HOSTCTRL1,ctrl_word)
 
-    # Set the bank address
-    if ram_to_test==0:
-        await write_axi_int(axil_master,dut.ctb_dc_HOSTBUSADDRESSI_addr.value,bank_address_start)
-        await axif_master.write(mod_address, bytes_to_write)
-    else:
-        await write_axi_int(axil_master,dut.ctb_dc_HOSTBUSADDRESSQ_addr.value,bank_address_start)
-        await axif_master.write(mod_address+2**24, bytes_to_write)
+
+        cur_address = cur_address + 64            
+        # Verify not busy
+        # Verify not busy
+        #self.check_ddr_busy()
+        # Capture the 64 bytes we've read and convert to bytes
+        data = await axil_master.read(dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_HOSTDATAR_0_HOSTREADDATA, 64)
+        bytedata += data
+        bytes_left_to_read = bytes_left_to_read - 64
+        #bytes_completed = bytes_completed + 64
+    #print(f"read_extddr: Read Complete")
+    return bytedata[0:bytes_to_read]
+
+
+
+async def write_axif_bank(dut,axil_master,address:int, bytes_to_write:bytes, ram_to_test:int):
+        bytes_written = 0
+        cur_address = address
+        if ram_to_test>1:
+            raise AssertionError
+        if ram_to_test<0:
+            raise AssertionError
+        while len(bytes_to_write)>bytes_written:
+            # Verify not busy
+            #self.check_ddr_busy()
+            #if bytes_written%(2**16)==0:
+                #print(f"write_extddr: Bytes Written = {bytes_written}")
+            # Write new data to write data registers
+            if len(bytes_to_write)>=(bytes_written+64):
+                burst_bytes = bytes_to_write[bytes_written:bytes_written+64]
+                #print(f"Bursting of len {len(burst_bytes)}")
+                await axil_master.write(dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_HOSTDATAW_0_HOSTWRITEDATA, burst_bytes)
+                bytes_written = bytes_written + 64
+            else:
+                bytes_to_extend = 64 - (len(bytes_to_write)-bytes_written)
+                burst_bytes = bytes_to_write[bytes_written:len(bytes_to_write)]
+                #print(f"Bursting of len {len(burst_bytes)} being extended by {bytes_to_extend}")
+                burst_bytes += bytes(bytes_to_extend)
+                await axil_master.write(dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_HOSTDATAW_0_HOSTWRITEDATA, burst_bytes)
+                bytes_written = bytes_written + 64
+            #Execute the actual write
+
+            low_address = cur_address % (2**32)
+            await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_HOSTCTRL0,low_address)
+
+            ctrl_word = cur_address >> 32               
+            if ctrl_word>=256:
+                raise AssertionError
+            ctrl_word = ctrl_word + 2**dbe_mm.AXIMM_DATACOLLECTOR_DDR_HOSTCTRL1_SETADDRESS_OFFSET
+
+            # set the write flag
+            ctrl_word = ctrl_word + 2**dbe_mm.AXIMM_DATACOLLECTOR_DDR_HOSTCTRL1_RW_FLAG_OFFSET
+            # set the ram flag
+
+            ctrl_word = ctrl_word + ram_to_test*(2**dbe_mm.AXIMM_DATACOLLECTOR_DDR_HOSTCTRL1_RAMSELECT_OFFSET)
+            await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_HOSTCTRL1,ctrl_word)
+            cur_address = cur_address + 64

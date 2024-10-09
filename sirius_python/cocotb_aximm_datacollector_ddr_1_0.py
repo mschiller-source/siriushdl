@@ -35,7 +35,7 @@ class dc_params:
         #self.lanedelta:list[int] = [0,0,0,0,0,0,0,0]
     
 
-async def test_axif_interface(dut,axil_master,axif_master,ram_to_test:int,testbytes:int):
+async def test_axif_interface(dut,axil_master,ram_to_test:int,testbytes:int):
     # axil_master and axif_master are the axi-lite and axi-full master objects
     # ram_to_test.  When 0, we'll read/write from Memory A, when 1, we'll read/write from memoryB
     # That effectively becomes the 24th address bit from the axi-full master
@@ -60,15 +60,15 @@ async def test_axif_interface(dut,axil_master,axif_master,ram_to_test:int,testby
         bytes_to_write = curbank.to_bytes(4,'little') + cntbytes_to_write
         # always start writes from the base address from the bank.
         ddr_address = curbank*(2**24)
-        await write_axif_bank(dut,axil_master,axif_master,ddr_address, bytes_to_write, ram_to_test)
+        await write_axif_bank(dut,axil_master,ddr_address, bytes_to_write, ram_to_test)
     
     # once all the writes are complete... Read back the bank data but do it in reverse order
     for curbank in range(511,-1,-1):
         dut._log.info(f"Reading Bank {curbank}/511 of axi memory")
         ddr_address = curbank*(2**24)
         check_bytes = curbank.to_bytes(4,'little') + cntbytes_to_write
-        data_from_ram = await read_axif_bank(dut,axil_master,axif_master,ddr_address, testbytes+4, ram_to_test)
-        assert check_bytes==data_from_ram.data,f"Ram Read did not match expected check bytes"
+        data_from_ram = await read_axif_bank(dut,axil_master,ddr_address, testbytes+4, ram_to_test)
+        assert check_bytes==data_from_ram,f"Ram Read did not match expected check bytes"
 
         
 @cocotb.coroutine
@@ -77,7 +77,7 @@ async def dc_test(dut,params_list:list[dc_params]):
                                 dut.aximml_clk,
                                 dut.i_aximm_reset)
     
-    axif_master = AxiMaster(AxiBus.from_prefix(dut, "aximmf"), dut.aximml_clk, dut.uut.axi_host_reset)
+    #axif_master = AxiMaster(AxiBus.from_prefix(dut, "aximmf"), dut.aximml_clk, dut.uut.axi_host_reset)
     ddra_mem = AxiRam(bus=AxiBus.from_prefix(dut,"ddra"),clock=dut.ddr_clkA,reset=dut.uut.ddra_reset,size=2**33)
     ddrb_mem = AxiRam(bus=AxiBus.from_prefix(dut,"ddrb"),clock=dut.ddr_clkB,reset=dut.uut.ddrb_reset,size=2**33)
     axis_source = AxiStreamSource(bus=AxiStreamBus.from_prefix(dut, "input_message"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
@@ -102,10 +102,10 @@ async def dc_test(dut,params_list:list[dc_params]):
 
     for params in params_list:
         if params.testmode==0:
-            # Implement read/writes to memory over axif_master
-            await test_axif_interface(dut,axil_master,axif_master,0,params.test_host_bytes)
+            # Implement read/writes to memory 
+            await test_axif_interface(dut,axil_master,0,params.test_host_bytes)
         elif params.testmode==1:
-            await test_axif_interface(dut,axil_master,axif_master,1,params.test_host_bytes)
+            await test_axif_interface(dut,axil_master,1,params.test_host_bytes)
         else:
             print('Test Mode NOT implemented yet')
         

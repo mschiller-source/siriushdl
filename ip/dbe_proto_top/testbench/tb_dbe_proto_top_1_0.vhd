@@ -82,14 +82,13 @@ constant c_build_rom_filename   : string := tb_path(runner_cfg) & "../../aximm_f
 
 constant c_ddr_address_width    : integer := 33;
 
-signal aximmf_c_to_w            : t_axi_mm_full_c_to_w(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
-signal aximmf_w_to_c            : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0)); -- @suppress "signal aximmf_w_to_c is never read"
+
 signal ddra_clock               : std_logic;
-signal ddra_c_to_w              : t_axi_mm_full_c_to_w(awaddr(c_ddr_address_width-1 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(c_ddr_address_width-1 downto 0), arid(3 downto 0)); -- @suppress "signal ddra_c_to_w is never read"
+signal ddra_c_to_w              : t_axi_mm_full_c_to_w(awaddr(c_ddr_address_width-1 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(c_ddr_address_width-1 downto 0), arid(3 downto 0)); -- @suppress "Signal ddra_c_to_w is never read"
 signal ddra_w_to_c              : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
 
 signal ddrb_clock               : std_logic;
-signal ddrb_c_to_w              : t_axi_mm_full_c_to_w(awaddr(c_ddr_address_width-1 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(c_ddr_address_width-1 downto 0), arid(3 downto 0)); -- @suppress "signal ddrb_c_to_w is never read"
+signal ddrb_c_to_w              : t_axi_mm_full_c_to_w(awaddr(c_ddr_address_width-1 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(c_ddr_address_width-1 downto 0), arid(3 downto 0)); -- @suppress "Signal ddrb_c_to_w is never read"
 signal ddrb_w_to_c              : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
 
 
@@ -269,8 +268,8 @@ uut_new : entity work.dbe_proto_top_1_0
     i_aximm_reset             => aximm_reset,
     i_aximm_c_to_w            => aximm_c_to_w,
     o_aximm_w_to_c            => aximm_w_to_c,
-    i_aximmf_c_to_w           => aximmf_c_to_w,
-    o_aximmf_w_to_c           => aximmf_w_to_c,
+    --i_aximmf_c_to_w           => aximmf_c_to_w,
+    --o_aximmf_w_to_c           => aximmf_w_to_c,
     i_dsp_clk                 => oclk,
     i_dsp_clk_div2            => oclk_div2,
     i_dsp_clk_div3            => oclk_div3,
@@ -284,12 +283,7 @@ uut_new : entity work.dbe_proto_top_1_0
 
 
 
--- Test bench doesn't implement The data collector yet, so just tie off the enables/ready signals, since the data collector isn't enabled this should be fine.
-aximmf_c_to_w.arvalid <= '0';
-aximmf_c_to_w.awvalid <= '0';
-aximmf_c_to_w.bready <= '0';
-aximmf_c_to_w.rready <= '0';
-aximmf_c_to_w.wvalid <= '0';
+
 ddra_w_to_c.arready <= '0';
 ddra_w_to_c.awready <= '0';
 ddra_w_to_c.bvalid  <= '0';

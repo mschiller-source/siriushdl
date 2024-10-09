@@ -68,51 +68,6 @@ entity aximm_datacollector_ddr_cocotb_1_0 is
       input_message_tready          : out std_logic;
 
 
-      -- Host access port over AXIMM full to ARM processor (on aximml clock!)
-      
-      aximmf_awready                : out std_logic;
-      aximmf_awvalid                : in std_logic;
-      aximmf_awaddr                 : in std_logic_vector(31 downto 0);
-      aximmf_awid                   : in std_logic_vector(3 downto 0);
-      aximmf_awprot                 : in std_logic_vector(2 downto 0);
-      aximmf_awlen                  : in std_logic_vector(7 downto 0);
-      aximmf_awsize                 : in std_logic_vector(2 downto 0);
-      aximmf_awburst                : in std_logic_vector(1 downto 0);
-      aximmf_awlock                 : in std_logic;
-      aximmf_awcache                : in std_logic_vector(3 downto 0);
-      aximmf_awqos                  : in std_logic_vector(3 downto 0);
-
-      aximmf_wready                 : out std_logic;
-      aximmf_wvalid                 : in std_logic;
-      aximmf_wdata                  : in std_logic_vector(127 downto 0);
-      aximmf_wstrb                  : in std_logic_vector(15 downto 0);
-      aximmf_wlast                  : in std_logic;
-
-      aximmf_bready                 : in  std_logic;
-      aximmf_bvalid                 : out std_logic;
-      aximmf_bresp                  : out std_logic_vector(1 downto 0);
-      aximmf_bid                    : out std_logic_vector(3 downto 0);
-
-      aximmf_arready                : out std_logic;    
-      aximmf_arvalid                : in std_logic;
-      aximmf_araddr                 : in std_logic_vector(31 downto 0);
-      aximmf_arid                   : in std_logic_vector(3 downto 0);
-      aximmf_arlen                  : in std_logic_vector(7 downto 0);
-      aximmf_arsize                 : in std_logic_vector(2 downto 0);
-      aximmf_arburst                : in std_logic_vector(1 downto 0);
-      aximmf_arlock                 : in std_logic;
-      aximmf_arcache                : in std_logic_vector(3 downto 0);
-      aximmf_arprot                 : in std_logic_vector(2 downto 0);
-      aximmf_arqos                  : in std_logic_vector(3 downto 0);
-
-      aximmf_rready                 : in std_logic;
-      aximmf_rvalid                 : out std_logic;
-      aximmf_rdata                  : out std_logic_vector(127 downto 0);
-      aximmf_rid                    : out std_logic_vector(3 downto 0);
-      aximmf_rresp                  : out std_logic_vector(1 downto 0);
-      aximmf_rlast                  : out std_logic;      
-
-
       -- Controller Ports (to/from downstream Workers)
       --DDRA Memery Controller ports
       ddra_awready                  : in std_logic;
@@ -210,14 +165,14 @@ signal aximml_clk : std_logic;
 signal dsp_clk    : std_logic;
 signal ddr_clkA   : std_logic;
 signal ddr_clkB   : std_logic;
-signal test_done  : std_logic := '0'; -- @suppress "signal test_done is never written"
+signal test_done  : std_logic := '0';  -- @suppress "Signal test_done is never written"
 
 signal input_message_tstart     : std_logic := '1';
 signal input_message_tready_int : std_logic;
 
 signal ctb_dc_reset_reg_addr       : Natural := c_AXIMM_DATACOLLECTOR_DDR_DATACOLLECTOR_RESET_ADDR; -- @suppress "Unused declaration"
-signal ctb_dc_HOSTBUSADDRESSI_addr : Natural := c_AXIMM_DATACOLLECTOR_DDR_HOSTBUSADDRESSI_ADDR; -- @suppress "Unused declaration"
-signal ctb_dc_HOSTBUSADDRESSQ_addr : Natural := c_AXIMM_DATACOLLECTOR_DDR_HOSTBUSADDRESSQ_ADDR; -- @suppress "Unused declaration"
+--signal ctb_dc_HOSTBUSADDRESSI_addr : Natural := c_AXIMM_DATACOLLECTOR_DDR_HOSTBUSADDRESSI_ADDR; -- @suppress "Unused declaration"
+--signal ctb_dc_HOSTBUSADDRESSQ_addr : Natural := c_AXIMM_DATACOLLECTOR_DDR_HOSTBUSADDRESSQ_ADDR; -- @suppress "Unused declaration"
 
 begin
   axi_clk_gen : process
@@ -308,48 +263,6 @@ uut : entity siriushdl.aximm_datacollector_ddr_1_0
     o_aximml_w_to_c.rdata       => aximml_rdata,
     o_aximml_w_to_c.rresp       => aximml_rresp,
 
-    i_aximmf_c_to_w.awvalid     => aximmf_awvalid,
-    i_aximmf_c_to_w.awaddr      => unsigned(aximmf_awaddr),
-    i_aximmf_c_to_w.awid        => unsigned(aximmf_awid),
-    i_aximmf_c_to_w.awlen       => unsigned(aximmf_awlen),
-    i_aximmf_c_to_w.awsize      => unsigned(aximmf_awsize),
-    i_aximmf_c_to_w.awburst     => aximmf_awburst,
-    i_aximmf_c_to_w.awlock      => aximmf_awlock,
-    i_aximmf_c_to_w.awcache     => aximmf_awcache,
-    i_aximmf_c_to_w.awprot      => aximmf_awprot,
-    i_aximmf_c_to_w.awqos       => aximmf_awqos,
-
-    i_aximmf_c_to_w.wvalid      => aximmf_wvalid,
-    i_aximmf_c_to_w.wdata       => aximmf_wdata,
-    i_aximmf_c_to_w.wstrb       => aximmf_wstrb,
-    i_aximmf_c_to_w.wlast       => aximmf_wlast,
-
-    i_aximmf_c_to_w.bready      => aximmf_bready,
-
-    i_aximmf_c_to_w.arvalid     => aximmf_arvalid,
-    i_aximmf_c_to_w.araddr      => unsigned(aximmf_araddr),
-    i_aximmf_c_to_w.arid        => unsigned(aximmf_arid),
-    i_aximmf_c_to_w.arlen       => unsigned(aximmf_arlen),
-    i_aximmf_c_to_w.arsize      => unsigned(aximmf_arsize),
-    i_aximmf_c_to_w.arburst     => aximmf_arburst,
-    i_aximmf_c_to_w.arlock      => aximmf_arlock,
-    i_aximmf_c_to_w.arcache     => aximmf_arcache,
-    i_aximmf_c_to_w.arprot      => aximmf_arprot,
-    i_aximmf_c_to_w.arqos       => aximmf_arqos,
-
-    i_aximmf_c_to_w.rready      => aximmf_rready,
-
-    o_aximmf_w_to_c.awready     => aximmf_awready,
-    o_aximmf_w_to_c.wready      => aximmf_wready,
-    o_aximmf_w_to_c.bvalid      => aximmf_bvalid,
-    o_aximmf_w_to_c.bresp       => aximmf_bresp,
-    std_logic_vector(o_aximmf_w_to_c.bid) => aximmf_bid,
-    o_aximmf_w_to_c.arready     => aximmf_arready,
-    o_aximmf_w_to_c.rvalid      => aximmf_rvalid,
-    o_aximmf_w_to_c.rdata       => aximmf_rdata,
-    std_logic_vector(o_aximmf_w_to_c.rid) => aximmf_rid,
-    o_aximmf_w_to_c.rresp       => aximmf_rresp,
-    o_aximmf_w_to_c.rlast       => aximmf_rlast,
 
     i_ddra_clock                => ddr_clkA,
 
