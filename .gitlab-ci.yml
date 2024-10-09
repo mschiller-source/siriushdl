@@ -36,6 +36,32 @@ stages:          # List of stages for jobs, and their order of execution
 #    reports:
 #      junit: $GIT_CLONE_PATH/ghdl_sim_results.xml
 
+questa_starter_edition:   # This job runs in the test stage.
+  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
+  image: $QUESTA_STARTER_IMAGE
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 4h
+  tags:
+    - questa
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=modelsim
+    - export VUNIT_MODELSIM_PATH=/tools/quartus/2024.2/questa_fse/bin  
+    - ifconfig
+    - echo $LM_LICENSE_FILE
+    - cat /tools/quartus/quartus_docker.dat
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run_vcst.py --without-attribute .noquestafree --xunit-xml ./starter_questa.xml --num-threads 28
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/starter_questa.xml
+      - $GIT_CLONE_PATH/vunit_out/**/output*.txt
+    expire_in: 1 week
+    reports:
+      junit: $GIT_CLONE_PATH/starter_questa.xml
 
 questa_fpga_edition:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
@@ -53,7 +79,7 @@ questa_fpga_edition:   # This job runs in the test stage.
     #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run_vcst.py --xunit-xml ./licensed_questa.xml
+    - /usr/bin/python3 run_vcst.py --with-attribute .licquestaonly --xunit-xml ./licensed_questa.xml
   artifacts:
     when: always
     paths:
