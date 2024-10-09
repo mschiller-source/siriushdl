@@ -126,6 +126,18 @@ signal HostBusBusy_aximml_clk           : std_logic;
 signal NewHostBus_Cmd_aximml_clk        : std_logic;
 --signal host_low_write_aximml_clk        : std_logic;
 signal HostBus_Set_Address_aximml_clk   : std_logic;
+
+
+signal xbarI_worker_c_to_w              : t_array_axi_mm_full_c_to_w(1 downto 0)(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
+signal xbarI_worker_w_to_c              : t_array_axi_mm_full_w_to_c(1 downto 0)(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
+signal xbarQ_worker_c_to_w              : t_array_axi_mm_full_c_to_w(1 downto 0)(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
+signal xbarQ_worker_w_to_c              : t_array_axi_mm_full_w_to_c(1 downto 0)(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
+
+signal xbarIOUT_c_to_w                  : t_array_axi_mm_full_c_to_w(0 downto 0)(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
+signal xbarIOUT_w_to_c                  : t_array_axi_mm_full_w_to_c(0 downto 0)(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
+signal xbarQOUT_c_to_w                  : t_array_axi_mm_full_c_to_w(0 downto 0)(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
+signal xbarQOUT_w_to_c                  : t_array_axi_mm_full_w_to_c(0 downto 0)(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
+
 begin
 
 aximm_reset_inst : entity siriushdl.aximm_reset_1_0
@@ -550,6 +562,12 @@ Q_axis_to_aximm : entity siriushdl.axis_to_aximm_1_0
     o_aximm_write_finished          => open
   );
 
+
+xbarI_worker_c_to_w(0)  <= host64w_axi_busI_c_to_w;
+xbarI_worker_c_to_w(1)  <= dc64w_axi_busI_c_to_w;
+host64w_axi_busI_w_to_c <= xbarI_worker_w_to_c(0);
+dc64w_axi_busI_w_to_c   <= xbarI_worker_w_to_c(1);
+
 ddrI_xbar_inst : entity siriushdl.aximm_cross_bar_1_0
   generic map(
     g_upstream_controllers              => 2,
@@ -571,17 +589,18 @@ ddrI_xbar_inst : entity siriushdl.aximm_cross_bar_1_0
     i_worker_clk(1)                     => i_ddra_clock,
     i_worker_reset(0)                   => axi_host_reset,
     i_worker_reset(1)                   => ddra_reset,
-    i_aximm_c_to_w(0)                   => host64w_axi_busI_c_to_w,
-    i_aximm_c_to_w(1)                   => dc64w_axi_busI_c_to_w,
-    o_aximm_w_to_c(0)                   => host64w_axi_busI_w_to_c,
-    o_aximm_w_to_c(1)                   => dc64w_axi_busI_w_to_c,
+    i_aximm_c_to_w                      => xbarI_worker_c_to_w,
+    o_aximm_w_to_c                      => xbarI_worker_w_to_c,
     i_axixb_clk                         => i_ddra_clock,
     i_axixb_reset                       => ddra_reset,
     i_controller_clk(0)                 => i_ddra_clock,
     i_controller_reset(0)               => ddra_reset,
-    o_aximm_c_to_w(0)                   => ddra_c_to_w,
-    i_aximm_w_to_c(0)                   => i_ddra_w_to_c
+    o_aximm_c_to_w                      => xbarIOUT_c_to_w,
+    i_aximm_w_to_c                      => xbarIOUT_w_to_c
   );
+  ddra_c_to_w         <= xbarIOUT_c_to_w(0);
+  xbarIOUT_w_to_c(0)  <= i_ddra_w_to_c;
+ 
 o_ddra_c_to_w.araddr         <= ddra_c_to_w.araddr(g_ddr_address_width-1 downto 0);
 o_ddra_c_to_w.arburst        <= ddra_c_to_w.arburst;
 o_ddra_c_to_w.arcache        <= ddra_c_to_w.arcache;
@@ -609,6 +628,13 @@ o_ddra_c_to_w.wlast          <= ddra_c_to_w.wlast;
 o_ddra_c_to_w.bready         <= ddra_c_to_w.bready;
 o_ddra_c_to_w.rready         <= ddra_c_to_w.rready;
 
+
+xbarQ_worker_c_to_w(0)  <= host64w_axi_busQ_c_to_w;
+xbarQ_worker_c_to_w(1)  <= dc64w_axi_busQ_c_to_w;
+host64w_axi_busQ_w_to_c <= xbarQ_worker_w_to_c(0);
+dc64w_axi_busQ_w_to_c   <= xbarQ_worker_w_to_c(1);
+
+
 ddrQ_xbar_inst : entity siriushdl.aximm_cross_bar_1_0
   generic map(
     g_upstream_controllers              => 2,
@@ -628,17 +654,19 @@ ddrQ_xbar_inst : entity siriushdl.aximm_cross_bar_1_0
     i_worker_clk(1)                     => i_ddrb_clock,
     i_worker_reset(0)                   => axi_host_reset,
     i_worker_reset(1)                   => ddrb_reset,
-    i_aximm_c_to_w(0)                   => host64w_axi_busQ_c_to_w,
-    i_aximm_c_to_w(1)                   => dc64w_axi_busQ_c_to_w,
-    o_aximm_w_to_c(0)                   => host64w_axi_busQ_w_to_c,
-    o_aximm_w_to_c(1)                   => dc64w_axi_busQ_w_to_c,
+    i_aximm_c_to_w                      => xbarQ_worker_c_to_w,
+    o_aximm_w_to_c                      => xbarQ_worker_w_to_c,
     i_axixb_clk                         => i_ddrb_clock,
     i_axixb_reset                       => ddrb_reset,
     i_controller_clk(0)                 => i_ddrb_clock,
     i_controller_reset(0)               => ddrb_reset,
-    o_aximm_c_to_w(0)                   => ddrb_c_to_w,
-    i_aximm_w_to_c(0)                   => i_ddrb_w_to_c
+    o_aximm_c_to_w                      => xbarQOUT_c_to_w,
+    i_aximm_w_to_c                      => xbarQOUT_w_to_c
   );
+  ddrb_c_to_w         <= xbarQOUT_c_to_w(0);
+  xbarQOUT_w_to_c(0)  <= i_ddrb_w_to_c;
+
+
 
 o_ddrb_c_to_w.araddr         <= ddrb_c_to_w.araddr(g_ddr_address_width-1 downto 0);
 o_ddrb_c_to_w.arburst        <= ddrb_c_to_w.arburst;
