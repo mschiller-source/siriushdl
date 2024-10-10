@@ -53,7 +53,7 @@ questa_starter_edition:   # This job runs in the test stage.
     - cat /tools/quartus/quartus_docker.dat
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run_vcst.py --without-attribute .noquestafree --xunit-xml ./starter_questa.xml --num-threads `nproc`
+    - /usr/bin/python3 run_vcst.py --unique-sim --without-attribute .noquestafree --xunit-xml ./starter_questa.xml --num-threads `nproc`
   artifacts:
     when: always
     paths:
@@ -79,7 +79,7 @@ questa_fpga_edition:   # This job runs in the test stage.
     #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run_vcst.py --with-attribute .licquestaonly --xunit-xml ./licensed_questa.xml
+    - /usr/bin/python3 run_vcst.py --unique-sim --with-attribute .licquestaonly --xunit-xml ./licensed_questa.xml
   artifacts:
     when: always
     paths:
