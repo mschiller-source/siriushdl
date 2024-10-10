@@ -43,7 +43,7 @@ questa_starter_edition:   # This job runs in the test stage.
   variables:
     RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
-    - questa
+    - fpga_vol
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim

@@ -202,6 +202,13 @@ signal ddr_aximm_c_to_w                 : t_axi_mm_full_c_to_w(awaddr(63 downto 
 signal ddr_aximm_w_to_c                 : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
 signal aximm_reset_synced               : std_logic;
 signal pps_simulated                    : std_logic;
+
+signal xbar_worker_c_to_w              : t_array_axi_mm_full_c_to_w(1 downto 0)(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
+signal xbar_worker_w_to_c              : t_array_axi_mm_full_w_to_c(1 downto 0)(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
+signal xbarOUT_c_to_w                  : t_array_axi_mm_full_c_to_w(0 downto 0)(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
+signal xbarOUT_w_to_c                  : t_array_axi_mm_full_w_to_c(0 downto 0)(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
+
+
 begin
 
 pps_proc : process (i_j204_frame_clk)
@@ -472,8 +479,10 @@ host_axi_busQ_w_to_c.rid              <= host64_axi_busQ_w_to_c.rid;
 host_axi_busQ_w_to_c.rresp            <= host64_axi_busQ_w_to_c.rresp;
 host_axi_busQ_w_to_c.rlast            <= host64_axi_busQ_w_to_c.rlast;
 
-
-
+xbar_worker_c_to_w(0) <= host64_axi_busI_c_to_w;
+xbar_worker_c_to_w(1) <= host64_axi_busQ_c_to_w;
+host64_axi_busI_w_to_c <= xbar_worker_w_to_c(0);
+host64_axi_busQ_w_to_c <= xbar_worker_w_to_c(1);
 axi_ddr_cross_bar_inst : entity siriushdl.aximm_cross_bar_1_0
   generic map(
     g_upstream_controllers             => 2,
@@ -495,17 +504,16 @@ axi_ddr_cross_bar_inst : entity siriushdl.aximm_cross_bar_1_0
     i_worker_clk(1)       => i_ddra_clock,
     i_worker_reset(0)     => i_ddra_reset,
     i_worker_reset(1)     => i_ddra_reset,
-    i_aximm_c_to_w(0)     => host64_axi_busI_c_to_w,
-    i_aximm_c_to_w(1)     => host64_axi_busQ_c_to_w,
-    o_aximm_w_to_c(0)     => host64_axi_busI_w_to_c,
-    o_aximm_w_to_c(1)     => host64_axi_busQ_w_to_c,
+    i_aximm_c_to_w        => xbar_worker_c_to_w,
+    o_aximm_w_to_c        => xbar_worker_w_to_c,
     i_axixb_clk           => i_ddra_clock,
     i_axixb_reset         => i_ddra_reset,
     i_controller_clk(0)   => i_ddra_clock,
     i_controller_reset(0) => i_ddra_reset,
-    o_aximm_c_to_w(0)     => ddr_aximm_c_to_w,
-    i_aximm_w_to_c(0)     => ddr_aximm_w_to_c
+    o_aximm_c_to_w        => xbarOUT_c_to_w,
+    i_aximm_w_to_c        => xbarOUT_w_to_c 
   );
-
+  ddr_aximm_c_to_w  <= xbarOUT_c_to_w(0);
+  xbarOUT_w_to_c(0) <= ddr_aximm_w_to_c;
 
 end architecture dbe_proto_top_intel_demo_1_0_arch;

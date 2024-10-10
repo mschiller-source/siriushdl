@@ -15,7 +15,7 @@ from dataclasses import dataclass
 import sys
 import copy
 from sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,write_axi_int
-
+import logging
 class jesd_check_params:
     start_expect_lane_lock:int
     start_expect_framelock:int
@@ -431,7 +431,7 @@ param_biterrheader = jesd_check_params(testlength=160000,checks=20)
 
 param_biterrheader.inject_bit_error = [[132065],[-1],[-1],[-1],[-1],[-1],[-1],[-1]]
 
-param_biterrheader.expect_biterr[11]=1
+param_biterrheader.expect_biterr[12]=1
 parameterize_test(jesd_test,"Bit_Err_Header",[param_biterrheader])
 
 # run three tests back to back to simulate the effect of changing channels

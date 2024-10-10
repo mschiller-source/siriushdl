@@ -15,7 +15,7 @@ from dataclasses import dataclass
 import sys
 import copy
 from sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,write_axi_int,release_axi_reset,read_axif_bank,write_axif_bank,verify_fpga_version
-
+import logging
 # signals we need to monitor
 # o_jesd_pllreset
 # o_j204_phy_reset
