@@ -16,7 +16,8 @@ import sys
 import copy
 import struct
 from sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,write_axi_int,release_axi_reset,read_axif_bank,write_axif_bank
-
+import logging
+#logging.basicConfig(filename='/tmp/aximm_datacollector.log',encoding='utf-8', level=logging.DEBUG)
 
 class dc_params:
     num_data_samples_to_generate: int
@@ -82,6 +83,12 @@ async def dc_test(dut,params_list:list[dc_params]):
     ddrb_mem = AxiRam(bus=AxiBus.from_prefix(dut,"ddrb"),clock=dut.ddr_clkB,reset=dut.uut.ddrb_reset,size=2**33)
     axis_source = AxiStreamSource(bus=AxiStreamBus.from_prefix(dut, "input_message"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
 
+    axil_master.write_if.log.setLevel(logging.WARNING)
+    axil_master.read_if.log.setLevel(logging.WARNING)
+    ddra_mem.write_if.log.setLevel(logging.WARNING)
+    ddra_mem.read_if.log.setLevel(logging.WARNING)
+    ddrb_mem.write_if.log.setLevel(logging.WARNING)
+    ddrb_mem.read_if.log.setLevel(logging.WARNING)        
     cocotb.start_soon(reset_dut(resetsig=dut.i_aximm_reset,clksig=dut.aximml_clk, duration_ns=500))
     await Timer(time=Decimal(value=1000), units="ns")
     # Main AXI registers should be available
