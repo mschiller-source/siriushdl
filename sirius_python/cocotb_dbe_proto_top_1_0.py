@@ -63,7 +63,11 @@ async def dbe_top_test(dut):
     
     #axif_master = AxiMaster(AxiBus.from_prefix(dut, "aximmf"), dut.aximm_clk, dut.uut.i_aximm_reset)
     ddra_mem = AxiRam(bus=AxiBus.from_prefix(dut,"ddra"),clock=dut.ddra_clock,reset=dut.uut.i_ddra_reset,size=2**33)
-
+    axil_master.write_if.log.setLevel(logging.WARNING) # type: ignore
+    axil_master.read_if.log.setLevel(logging.WARNING) # type: ignore
+    ddra_mem.write_if.log.setLevel(logging.WARNING) # type: ignore
+    ddra_mem.read_if.log.setLevel(logging.WARNING) # type: ignore
+    
     cocotb.start_soon(reset_dut(resetsig=dut.i_aximm_reset,clksig=dut.aximm_clk_delay, duration_ns=1000))
     cocotb.start_soon(reset_dut(resetsig=dut.i_ddra_reset,clksig=dut.ddra_clock, duration_ns=2000))
     await FallingEdge(dut.i_ddra_reset)
