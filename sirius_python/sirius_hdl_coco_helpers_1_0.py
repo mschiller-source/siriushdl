@@ -104,6 +104,7 @@ async def read_axif_bank(dut,axil_master,address:int, bytes_to_read:int, ram_to_
     cur_address = address
     bytedata = bytes(0)
     while bytes_left_to_read>0:
+        #print(f"read_axif_bank: bytes_left_to_read={bytes_left_to_read} cur_address={cur_address}")
         #if bytes_completed%(2**16)==0:
         #    print(f"read_extddr: Bytes Completed {bytes_completed} bytes left to read {bytes_left_to_read}")
         # Verify not busy
@@ -120,15 +121,15 @@ async def read_axif_bank(dut,axil_master,address:int, bytes_to_read:int, ram_to_
 
         ctrl_word = ctrl_word + ram_to_test*(2**dbe_mm.AXIMM_DATACOLLECTOR_DDR_HOSTCTRL1_RAMSELECT_OFFSET)
         await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_HOSTCTRL1,ctrl_word)
-
-
-        cur_address = cur_address + 64            
-        # Verify not busy
-        # Verify not busy
-        #self.check_ddr_busy()
+        axi_busy=1
+        while axi_busy==1:
+            #print(f"read_axif_bank: waiting for busy")
+            temp=await read_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_HOSTCTRL1)
+            axi_busy = (temp>>30) % 2
+        cur_address = cur_address + 64
         # Capture the 64 bytes we've read and convert to bytes
         data = await axil_master.read(dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_HOSTDATAR_0_HOSTREADDATA, 64)
-        bytedata += data
+        bytedata += data.data
         bytes_left_to_read = bytes_left_to_read - 64
         #bytes_completed = bytes_completed + 64
     #print(f"read_extddr: Read Complete")
