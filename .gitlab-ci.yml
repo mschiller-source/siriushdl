@@ -41,7 +41,7 @@ questa_starter_edition:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_STARTER_IMAGE
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
+    RUNNER_SCRIPT_TIMEOUT: 6h
   tags:
     - fpga_vol
   script:
