@@ -132,7 +132,7 @@ questa_fpga_edition_jesdti:   # This job runs in the test stage.
     #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run_vcst.py --unique-sim --with-attribute .licquestaonly --witth-attribute .jesdti --xunit-xml ./licensed_questa.xml
+    - /usr/bin/python3 run_vcst.py --unique-sim --with-attribute .licquestaonly --with-attribute .jesdti --xunit-xml ./licensed_questa.xml
   artifacts:
     when: always
     paths:
