@@ -75,10 +75,10 @@ async def verify_fpga_version(axil_master,dut,allow_failures=False):
 #  signal ctb_fpgaver_githash_addr           : natural := c_DBE_PROTO_TOP_FPGA_VER_ADDR+c_AXIMM_FPGA_VERSION_GIT_HASH_ADDR; -- @suppress "Unused declaration"
 #  signal ctb_fpgaver_gitdesc_rom_addr       : natural := c_DBE_PROTO_TOP_FPGA_VER_ADDR+c_AXIMM_FPGA_VERSION_GITDESCRIBESTRING_ADDR; -- @suppress "Unused declaration"
     dut._log.info(f"Checking FPGA Version Registers")
-    day_month_year = await read_axi_int(axil_master,dut.ctb_fpgaver_day_month_year_addr.value)
-    hh_mm_ss = await read_axi_int(axil_master,dut.ctb_fpgaver_hh_mm_ss_addr.value)
-    semanticv = await read_axi_int(axil_master,dut.ctb_fpgaver_semanticv_addr.value)
-    githash = await read_axi_int(axil_master,dut.ctb_fpgaver_githash_addr.value)
+    day_month_year = await read_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_FPGA_VER+dbe_mm.ADDR_AXIMM_FPGA_VERSION_BUILD_DAY_MONTH_YEAR)
+    hh_mm_ss = await read_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_FPGA_VER+dbe_mm.ADDR_AXIMM_FPGA_VERSION_BUILD_HH_MM_SS)
+    semanticv = await read_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_FPGA_VER+dbe_mm.ADDR_AXIMM_FPGA_VERSION_SEMANTIC_VERSION)
+    githash = await read_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_FPGA_VER+dbe_mm.ADDR_AXIMM_FPGA_VERSION_GIT_HASH)
     if allow_failures:
         dut._log.info(f"FPGA Versions detected: dmy: 0x{day_month_year:0>8X} hhmmss: 0x{hh_mm_ss:0>8X} semanticv: 0x{semanticv:0>8X} githash: 0x{githash:0>8X}")
     else:
@@ -179,3 +179,200 @@ async def write_axif_bank(dut,axil_master,address:int, bytes_to_write:bytes, ram
             ctrl_word = ctrl_word + ram_to_test*(2**dbe_mm.AXIMM_DATACOLLECTOR_DDR_HOSTCTRL1_RAMSELECT_OFFSET)
             await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_HOSTCTRL1,ctrl_word)
             cur_address = cur_address + 64
+
+class jesd_check_params:
+    start_expect_lane_lock:int
+    start_expect_framelock:int
+    expect_lane_lock:list[int]
+    expect_frame_lock:list[int]
+    expect_crcerr:list[int]
+    expect_biterr:list[int]
+    expect_jesderr:list[int]
+    #Parameters for the DataChecker
+    adc_samples_expected:int
+    samples_to_not_check:list[int]
+    not_ready_samples:list[int]
+    #Parameters for DataGenerator
+    inject_bit_error:list[list[int]]
+    bit_slips:list[list[int]]
+    lanedelta:list[int]
+    adc_samples_to_transmit:int
+    def copy(self):
+        return copy.deepcopy(self)
+    def __init__(self,testlength,checks):
+        self.start_expect_lane_lock = 2
+        self.start_expect_framelock = 2
+        self.expect_lane_lock:list[int] = []
+        self.expect_crcerr:list[int] = []
+        for idx in range(0,checks):
+            self.expect_lane_lock.append(int(255))
+            self.expect_crcerr.append(int(0))
+        self.expect_frame_lock:list[int]=self.expect_lane_lock.copy()
+
+        self.expect_biterr:list[int] = self.expect_crcerr.copy()
+        self.expect_jesderr:list[int] = self.expect_crcerr.copy()
+        # we expect CRC error initially.
+        self.expect_crcerr[0] = 255
+
+
+        self.adc_samples_expected:int = (testlength*80)//100
+        self.adc_samples_to_transmit:int = testlength
+        self.samples_to_not_check:list[int] = []
+        self.not_ready_samples:list[int] = []
+        self.inject_bit_error: list[list[int]] = [[-1],[-1],[-1],[-1],[-1],[-1],[-1],[-1]]
+        self.bit_slips:list[list[int]]=[[],[],[],[],[],[],[],[]]
+        self.lanedelta:list[int] = [0,0,0,0,0,0,0,0]
+
+def jesd_data_available_multi_lane(multilane_obj) -> bool:
+    dataavailable = True
+    for lane in multilane_obj:
+        dataavailable = dataavailable and lane.lane_data_available()
+    return dataavailable
+
+async def gen_jesd_data(adc_data,params,sig_data_from_phy,sig_data_from_phy_valid,sig_sys_ref,dut_phy_clk,dut_phy_reset) -> None:
+    # LaneN = Object of JESD lane using "jesd_mode30_bfm" jesd_mode30_lane_class
+    # adc_data_to_transmit = 12-bit samples to transmit
+    # Lane Delta should be length 8 list of python ints
+    # each int indicates the shift in samples between lanes
+    # if int<0 zeros will be inserted into a lane
+    # if int>0 bits will be skipped from a lanes data at startup
+
+    # 
+    # This function divides data into lanes as it's first action
+    # as per Table 7-26 in the ADC12DJ5200RF datasheet which should correpond with JMODE30
+    # (There appeares to be a typo in the datasheet as Table 7-27 is 16 lanes when JMODE30 is supposed to be 8)
+
+    multilane_obj:list[typing.Any] = []
+    #lanedelta = [0,0,0,0,0,0,0,0]
+    for lidx in range(8):
+        multilane_obj.append(jesd_bfm.jesd_mode30_lane_class(params.lanedelta[lidx],params.bit_slips[lidx]))
+    # Add some data to the queues
+    #dut._log.debug("Lane0")
+    multilane_obj[0].jesd_adcdata_to_66(adc_data[0::8],params.inject_bit_error[0])
+    multilane_obj[1].jesd_adcdata_to_66(adc_data[2::8],params.inject_bit_error[1])
+    multilane_obj[2].jesd_adcdata_to_66(adc_data[4::8],params.inject_bit_error[2])
+    multilane_obj[3].jesd_adcdata_to_66(adc_data[6::8],params.inject_bit_error[3])
+    multilane_obj[4].jesd_adcdata_to_66(adc_data[1::8],params.inject_bit_error[4])
+    multilane_obj[5].jesd_adcdata_to_66(adc_data[3::8],params.inject_bit_error[5])
+    multilane_obj[6].jesd_adcdata_to_66(adc_data[5::8],params.inject_bit_error[6])
+    multilane_obj[7].jesd_adcdata_to_66(adc_data[7::8],params.inject_bit_error[7])
+
+
+    sig_data_from_phy.value = 0
+    sig_data_from_phy_valid.value = 0
+    sig_sys_ref.value = 0
+    #print("Gen_jesd_data: Waiting for reset")
+    sig_data_from_phy._log.info("gen_jesd_data: Waiting for Reset!")
+    #await RisingEdge(dut_phy_reset)
+    await RisingEdge(signal=dut_phy_clk)
+    while dut_phy_reset.value==1:
+       await RisingEdge(signal=dut_phy_clk) 
+    await Timer(time=Decimal(15000), units="ns")
+    await RisingEdge(signal=dut_phy_clk)
+    await RisingEdge(signal=dut_phy_clk)
+    await RisingEdge(signal=dut_phy_clk)
+
+    # Now we should be able to use a while loop to pop 32 bit values off the data
+    # When we form data:
+
+    # Lane 0 is bits 31:0
+    # Lane 1 is bits 63:32
+    # Lane 2 is bits 95:64
+    # etc
+    # Within the 32bits, the first bit transmitted will be bit 31,63,95 etc.
+    # to accomplish this a helper function from the class will be used.
+    sig_data_from_phy._log.info("gen_jesd_data: Sending Data on all lanes!")
+    #print("Gen_jesd_data: Sending Data")
+    sysref_cnt = 0
+    sigphy_valid_cnt = 0
+    while jesd_data_available_multi_lane(multilane_obj):
+        temp = 0
+        if sysref_cnt<32:
+            sig_sys_ref.value = 1
+        else:
+            sig_sys_ref.value = 0
+        if sysref_cnt==65:  # normally sysref is every 32*66 bits, but because we are operating with a 32-bit word, this occurs every 66 words, While it's okay for sysref to be continous it need not be in real hardware
+            sysref_cnt = 0
+        else:
+            sysref_cnt: int = sysref_cnt + 1
+        for lidx in range(len(multilane_obj)):
+            data_to_send = multilane_obj[lidx].get32_int()
+            #print(f"sigphy_valid_cnt = {sigphy_valid_cnt} lidx = {lidx} data to send {data_to_send}")
+            #print(f"data_to_send hex: {hex(data_to_send)}")
+            temp = temp + (data_to_send) * (2**(32*lidx))
+        sigphy_valid_cnt: int = sigphy_valid_cnt + 1
+        sig_data_from_phy.value = temp
+        sig_data_from_phy_valid.value = 1
+        await RisingEdge(signal=dut_phy_clk)
+    sig_data_from_phy.value = 0
+    sig_data_from_phy_valid.value = 0
+    #print("Gen_jesd_data: Clean Up")
+    sig_data_from_phy._log.info("gen_jesd_data: Data Send Complete")
+
+async def jesd_axi_status_check(axil_master,dut,baseaddr,checks_to_exec,expect_errors:jesd_check_params) -> None:
+    # we need to read all the registers every 100us or so.
+
+    # When this is called we will first wait for the lane locks to be valid
+    # we'll just spam read the lane lock and then framelock registers
+    LaneLock = await read_axi_int(axil_master,baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_LANELOCK)
+    if expect_errors.start_expect_lane_lock==2:
+        # when we expect lane lock, we just delay until lane lock actually occurs
+        while LaneLock!=255:
+            LaneLock = await read_axi_int(axil_master,baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_LANELOCK)
+            dut._log.info(f"LOOP LaneLock = {LaneLock}")
+    elif expect_errors.start_expect_lane_lock==1:
+        assert LaneLock==255,"Lanes Not Locked, when we expected Lane Lock"
+    else:
+        assert LaneLock!=255,"Lanes Locked, when we didn't expect Lane Lock"
+
+    FrameLock=await read_axi_int(axil_master=axil_master,addr=baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_FRAMELOCK)
+    if expect_errors.start_expect_framelock==2:
+        # when we expect Frame lock, we just delay until Frame lock actually occurs
+        while FrameLock!=255:
+            FrameLock=await read_axi_int(axil_master=axil_master,addr=baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_FRAMELOCK)
+            dut._log.info(f"LOOP FrameLock = {FrameLock}")
+    elif expect_errors.start_expect_framelock==1:
+        assert FrameLock==255,"Frames Not Locked, when we expected Frame Lock"
+    else:
+        assert FrameLock!=255,"Frames Locked, when we didn't expect Frame Lock"
+    # For all tests we will wait until the lane locks before starting axi status checks
+    dut._log.info(f"AXI Status Check Starting")
+    check_number = 0
+    while checks_to_exec>0 or checks_to_exec<0: # negative checks to exec = infinite.
+        if checks_to_exec>0:
+            checks_to_exec = checks_to_exec-1
+        LaneLock: int = await read_axi_int(axil_master=axil_master,addr=baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_LANELOCK)
+        assert LaneLock==expect_errors.expect_lane_lock[check_number],f"check_number = {check_number} LaneLock = {hex(LaneLock)} expect_lane_lock = {hex(expect_errors.expect_lane_lock[check_number])} Unexpected LaneLock State"
+        FrameLock = await read_axi_int(axil_master=axil_master,addr=baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_FRAMELOCK)
+        assert FrameLock==expect_errors.expect_frame_lock[check_number],f"check_number = {check_number} FrameLock = {hex(FrameLock)} expect_frame_lock = {hex(expect_errors.expect_frame_lock[check_number])} UnexpectedFrameLock State"
+        dut._log.info(f"JESD Status Check: Lane Lock = {hex(LaneLock)} Frame Lock = {hex(FrameLock)}")
+        FrameCRCErr = await read_axi_int(axil_master=axil_master,addr=baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_FRAMECRCERROR)     
+        assert FrameCRCErr==expect_errors.expect_crcerr[check_number],f"check_number = {check_number} FrameCRCErr = {hex(FrameCRCErr)} expect_CRC = {hex(expect_errors.expect_crcerr[check_number])} Unexpected FrameCRCErr State"
+        # Ack those Errors as Processed
+        await write_axi_int(axil_master=axil_master,addr=baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_FRAMECRCERROR, data=FrameCRCErr)
+
+        FrameBITErr = await read_axi_int(axil_master=axil_master,addr=baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_FRAMEBITERROR)
+        assert FrameBITErr==expect_errors.expect_biterr[check_number],f"check_number = {check_number} FrameBITErr = {hex(FrameBITErr)} expect_biterr = {hex(expect_errors.expect_biterr[check_number])} Unexpected FrameBITErr State"
+        # Ack those Errors as Processed
+        await write_axi_int(axil_master=axil_master,addr=baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_FRAMEBITERROR,data=FrameBITErr)
+
+
+
+        # we never expect Fifo overflow/underflow
+        LfifoOVFErr = await read_axi_int(axil_master=axil_master,addr=baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_LANEFIFOOVF)
+        assert LfifoOVFErr==0,"Unexpected Lane FIFO overflow"
+        LfifoUFErr = await read_axi_int(axil_master=axil_master,addr=baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_LANEFIFOUF)
+        assert LfifoUFErr==0,"Unexpected Lane FIFO overflow"
+
+        JESDParseErr = await read_axi_int(axil_master=axil_master,addr=baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_JESDPARSEERRORS)
+        assert JESDParseErr==expect_errors.expect_jesderr[check_number],f"check_number = {check_number} JESDParseErr = {hex(JESDParseErr)} expect_jesd = {hex(expect_errors.expect_jesderr[check_number])} Unexpected JESDParseErr State"
+        # Ack those Errors as Processed
+        await write_axi_int(axil_master,baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_JESDPARSEERRORS, JESDParseErr)
+
+        fifocount =[0,0,0,0,0,0,0,0]
+        for lane in range(0,8):
+            fifoaddress:int = baseaddr+dbe_mm.ADDR_JESD_TI_JMODE30_LANEFIFO + 4*lane
+            fifocount[lane] = await read_axi_int(axil_master=axil_master,addr=fifoaddress)
+            dut._log.info(f"Lane {lane} Fifo Count = {fifocount[lane]}")
+        check_number: int = check_number + 1
+    dut._log.info(f"AXI Status Check Ending")
