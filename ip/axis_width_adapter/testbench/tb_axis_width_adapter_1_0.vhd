@@ -311,13 +311,13 @@ begin
         while next_bit_of_odata<g_output_width_tdata loop
           temp_data := std_logic_vector(to_signed(cur_data_count,c_bit_width_of_counter));
           bits_to_use := minimum(c_bit_width_of_counter-next_bit_of_cdata,g_output_width_tdata-next_bit_of_odata);
-          if axis_from_width_adapter_out.tlast='1' then
-            report "in loop bits_to_use=" & integer'image(bits_to_use) & "tbits_checked=" & integer'image(tbits_checked) & "tbits_expected=" & integer'image(tbits_expected) severity note;
-          end if;
+          --if axis_from_width_adapter_out.tlast='1' then
+            --report "in loop bits_to_use=" & integer'image(bits_to_use) & "tbits_checked=" & integer'image(tbits_checked) & "tbits_expected=" & integer'image(tbits_expected) severity note;
+          --end if;
           if (axis_from_width_adapter_out.tlast='1' and (g_output_width_tdata-next_bit_of_odata)<(c_bit_width_of_counter-next_bit_of_cdata)) or (axis_from_width_adapter_out.tlast='1' and tbits_checked=tbits_expected) then
             -- this is the last word, we can complete a previously started word or complete a full new word, but we can't start a parital new one.
             -- note in this case we deliberately leave next_bit_of_odata non zero as we need it for the tkeep calculation
-            report "exiting loop" severity note;
+            --report "exiting loop" severity note;
             exit;
           else
             tbits_checked := tbits_checked + bits_to_use;
@@ -336,7 +336,7 @@ begin
           end if;
         end loop;
         if axis_from_width_adapter_out.tlast='1' then
-          report "out loop bits_to_use=" & integer'image(bits_to_use) & " next_bit_of_odata= " & integer'image(next_bit_of_odata) & " tbits_checked=" & integer'image(tbits_checked) & "tbits_expected=" & integer'image(tbits_expected) severity note;
+          --report "out loop bits_to_use=" & integer'image(bits_to_use) & " next_bit_of_odata= " & integer'image(next_bit_of_odata) & " tbits_checked=" & integer'image(tbits_checked) & "tbits_expected=" & integer'image(tbits_expected) severity note;
           -- zero out any bits that we shouldn't have gotten
           if tbits_checked>tbits_expected then
             for idx in 1 to (tbits_checked-tbits_expected) loop
