@@ -3,6 +3,7 @@ def tb_axis_buffer_1_0_setup(ui,vu,shorttest):
   testbench=ui.test_bench("tb_axis_buffer_1_0")
   #testbench.set_attribute(".noquestafree","true")  # these tests for have issues in free questa, so only run them in other tools
   #testbench.set_attribute(".licquestaonly","true")
+  testbench.set_attribute(".axis_buffer_task","true")
   simname=vu.get_simulator_name()
   if shorttest==1:
       if simname=="modelsim":
