@@ -94,7 +94,7 @@ begin
     --report "fixed log10 = 0x" & to_hstring(log10_fixed) severity note;
 
     if to_real(dataI)>=(log10_float-(4.0/(2.0**g_out_fractional_bits))) and dataI<=(log10_float+(4.0/(2.0**g_out_fractional_bits))) then
-      report "I data correct.  Expected 0x" & to_hstring(log10_fixed) & "+/- 4 Received 0x" & to_hstring(dataI) severity note;
+      --report "I data correct.  Expected 0x" & to_hstring(log10_fixed) & "+/- 4 Received 0x" & to_hstring(dataI) severity note;
       null;
     else
         check(false,ident & ": I data incorrect.  Expected 0x" & to_hstring(log10_fixed) & "+/- 4 Received 0x" & to_hstring(dataI));
@@ -261,7 +261,7 @@ main : process
           push(dqueue_axis,randunsigned);
           push(dqueue_axis,randpipe);
 
-          report "Added Data #" & integer'image(idx) & " Queue Length Bytes " & integer'image(length(dqueue)) severity note;
+          --report "Added Data #" & integer'image(idx) & " Queue Length Bytes " & integer'image(length(dqueue)) severity note;
           if rand_delayslv(4)='1' then
             rand_delayslv                         := (others => '0'); -- Make it more likely that there will be no delay between samples.
           end if;

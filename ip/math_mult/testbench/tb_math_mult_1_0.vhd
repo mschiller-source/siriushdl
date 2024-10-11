@@ -155,8 +155,8 @@ main : process
           pipe_test                               <= randpipe;
           push(dqueue_xilinx,randpipe);
           push(dqueue_intel,randpipe);
-          report "Added Data #" & integer'image(idx) & " Xilinx Queue Length Bytes " & integer'image(length(dqueue_xilinx)) severity note;
-          report "Added Data #" & integer'image(idx) & " Intel Queue Length Bytes " & integer'image(length(dqueue_intel)) severity note;
+          --report "Added Data #" & integer'image(idx) & " Xilinx Queue Length Bytes " & integer'image(length(dqueue_xilinx)) severity note;
+          --report "Added Data #" & integer'image(idx) & " Intel Queue Length Bytes " & integer'image(length(dqueue_intel)) severity note;
           if rand_delayslv(4)='1' then
             rand_delayslv                         := (others => '0'); -- Make it more likely that there will be no delay between samples.
           end if;

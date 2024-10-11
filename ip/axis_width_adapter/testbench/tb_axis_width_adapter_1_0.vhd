@@ -78,7 +78,7 @@ procedure gen_counting_data_axis (signal clk : in std_logic; signal axis_out : o
   variable tempint              : integer;
   variable tempslv              : std_logic_vector(g_max_random_enable_wait-1 downto 0);
   begin
-    report "Sending Message length=" & integer'image(input_count) severity note;
+    --report "Sending Message length=" & integer'image(input_count) severity note;
     bit_width_of_counter        := minimum(g_input_width_tdata,g_output_width_tdata);
     cur_data_count              := 1;
     cur_data_bit                := 0;
@@ -219,12 +219,12 @@ begin
         expected_packets := 4;
         temp_int := packet_len*g_input_width_tdata; -- total number of bits; 
         expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
-        report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
+        --report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
         gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, false,rnd);
         packet_len := 32; 
         temp_int := packet_len*g_input_width_tdata; -- total number of bits; 
         expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
-        report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
+        --report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
         gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, false,rnd);
         if g_input_width_tdata=480 and g_output_width_tdata=192 then
           -- we only test even lengths for this width combo
@@ -234,7 +234,7 @@ begin
         end if;
         temp_int := packet_len*g_input_width_tdata; -- total number of bits; 
         expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
-        report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
+        --report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
         gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, false,rnd);
         if g_input_width_tdata=480 and g_output_width_tdata=192 then
           -- we only test even lengths for this width combo
@@ -244,7 +244,7 @@ begin
         end if;
         temp_int := packet_len*g_input_width_tdata; -- total number of bits; 
         expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
-        report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
+        --report "plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
         gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, false,rnd);
         wait for 2 us;
         
@@ -259,7 +259,7 @@ begin
           end if;
           temp_int := packet_len*g_input_width_tdata; -- total number of bits; 
           expected_data := expected_data + integer(ceil(real(temp_int)/real(g_output_width_tdata)));
-          report "Generating Random Packet #" & integer'image(pckidx) & " plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
+          --report "Generating Random Packet #" & integer'image(pckidx) & " plen=" & integer'image(packet_len) & " temp_int=" & integer'image(temp_int) & " Expected Data=" & integer'image(expected_data) severity note;
           gen_counting_data_axis(clk,axis_to_width_adapter_in,axis_to_width_adapter_out, packet_len, true,rnd);
         end loop;
         wait for 2 us;
@@ -302,7 +302,7 @@ begin
           next_bit_of_cdata := 0;
           tbits_expected       := input_packet_length*g_input_width_tdata;
           tbits_checked        := 0;
-          report "Input Packet Length is " & integer'image(input_packet_length) severity note;
+          --report "Input Packet Length is " & integer'image(input_packet_length) severity note;
         else
           pkt_data_words := pkt_data_words + 1;
         end if;
