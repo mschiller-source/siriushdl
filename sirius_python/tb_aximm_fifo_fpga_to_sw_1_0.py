@@ -1,8 +1,8 @@
 from vunit import VUnit
 def tb_aximm_fifo_fpga_to_sw_1_0_setup(ui):
   testbench=ui.test_bench("tb_aximm_fifo_fpga_to_sw_1_0")
-  testbench.set_attribute(".noquestafree","true")  # these tests for have issues in free questa, so only run them in other tools
-  testbench.set_attribute(".licquestaonly","true")
+  #testbench.set_attribute(".noquestafree","true")  # these tests for have issues in free questa, so only run them in other tools
+  #testbench.set_attribute(".licquestaonly","true")
   testbench.add_config(name="ASyncTlastWait32",generics=dict(g_data_length=32,g_use_async_fifo=True,g_prevent_fifo_writes_until_tlast=True))
   testbench.add_config(name="ASyncNoTlastWait32",generics=dict(g_data_length=32,g_use_async_fifo=True,g_prevent_fifo_writes_until_tlast=False))
   testbench.add_config(name="SyncTlastWait32",generics=dict(g_data_length=32,g_use_async_fifo=False,g_prevent_fifo_writes_until_tlast=True))
