@@ -30,6 +30,7 @@ use work.aximm_fpga_version_cheby_1_0_consts_pkg.all;
 
 entity dbe_proto_top_intel_demo_cocotb_1_0 is
   generic (     
+      g_pps_clock_hz                : positive := 200000000; --199999999;
       g_build_year                  : positive := 2024;
       g_build_month                 : positive := 07;
       g_build_day                   : positive := 25;
@@ -51,22 +52,10 @@ entity dbe_proto_top_intel_demo_cocotb_1_0 is
 
       -- i_j204_rx_clk clock domain!
       --i_j204_phy_clk                : in  std_logic;             -- J204 Receiver clock from GTX
-      i_j204_datalane0              : in std_logic_vector(31 downto 0);
-      i_j204_datalane1              : in std_logic_vector(31 downto 0);
-      i_j204_datalane2              : in std_logic_vector(31 downto 0);
-      i_j204_datalane3              : in std_logic_vector(31 downto 0);
-      i_j204_datalane4              : in std_logic_vector(31 downto 0);
-      i_j204_datalane5              : in std_logic_vector(31 downto 0);
-      i_j204_datalane6              : in std_logic_vector(31 downto 0);
-      i_j204_datalane7              : in std_logic_vector(31 downto 0);
-      i_j204_datalane8              : in std_logic_vector(31 downto 0);
-      i_j204_datalane9              : in std_logic_vector(31 downto 0);
-      i_j204_datalane10             : in std_logic_vector(31 downto 0);
-      i_j204_datalane11             : in std_logic_vector(31 downto 0);
-      i_j204_datalane12             : in std_logic_vector(31 downto 0);
-      i_j204_datalane13             : in std_logic_vector(31 downto 0);
-      i_j204_datalane14             : in std_logic_vector(31 downto 0);
-      i_j204_datalane15             : in std_logic_vector(31 downto 0);
+      i_data_from_phyA              : in  std_logic_vector(255 downto 0); -- This assumes that the higher level parses the 80 bit inteferace to the actual Intel PHY into the 32 bit interface we plan to require
+      i_data_from_phyA_valid        : in  std_logic;
+      i_data_from_phyB              : in  std_logic_vector(255 downto 0); -- This assumes that the higher level parses the 80 bit inteferace to the actual Intel PHY into the 32 bit interface we plan to require
+      i_data_from_phyB_valid        : in  std_logic;
       i_j204_phy_data_ready         : in std_logic;
       i_lane_lock_to_ref            : in std_logic_vector(15 downto 0);
       i_lane_lock_to_data           : in std_logic_vector(15 downto 0);                 
@@ -279,21 +268,32 @@ begin
     end if;
 end process dsp_clk_div3_gen;
 
--- DDR clock is nominally 300MHz, which would be 3.333nS period but let's generate something with 33x that 110nS
+-- DDR clock is nominally 300MHz, which would be 3.333nS period and at 33x, that would be 110nS period 
+-- but let's generate something faster so we can operate in I/Q mode like a real DBE.
+-- Note simulation has proven this design with only 1 memory is not good enough for 8GSPS I/Q, hence the reason we are operating the memory at a synthetically higher clock rate (~475MHz)
 ddra_clock_gen : process
 begin
     ddra_clock <= '0';
-    wait for 55 nS; 
+    wait for 35 nS; 
     ddra_clock <= '1';
-    wait for 55 nS;
+    wait for 35 nS;
     if test_done='1' then
         wait;
     end if;
 end process ddra_clock_gen;
 
+timecheck_proc : process
+begin
+    wait for 100 us;
+    report "Time Check" severity note;
+    if test_done='1' then
+        wait;
+    end if;
+end process timecheck_proc;
 
 uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
     generic map(
+        g_pps_clock_hz        => g_pps_clock_hz,
         g_build_year          => g_build_year,
         g_build_month         => g_build_month,
         g_build_day           => g_build_day,
@@ -315,38 +315,38 @@ uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
         i_jesd_locked_to_ref  => '1',
         i_jesd_locked_to_data => '1',
         i_j204_phy_clk        => j204_phy_clk,
-        i_j204_datalane0      => i_j204_datalane0,
-        i_j204_datalane0_valid => '1',
-        i_j204_datalane1      => i_j204_datalane1,
-        i_j204_datalane1_valid => '1',
-        i_j204_datalane2      => i_j204_datalane2,
-        i_j204_datalane2_valid => '1',
-        i_j204_datalane3      => i_j204_datalane3,
-        i_j204_datalane3_valid => '1',
-        i_j204_datalane4      => i_j204_datalane4,
-        i_j204_datalane4_valid => '1',
-        i_j204_datalane5      => i_j204_datalane5,
-        i_j204_datalane5_valid => '1',
-        i_j204_datalane6      => i_j204_datalane6,
-        i_j204_datalane6_valid => '1',
-        i_j204_datalane7      => i_j204_datalane7,
-        i_j204_datalane7_valid => '1',
-        i_j204_datalane8      => i_j204_datalane8,
-        i_j204_datalane8_valid => '1',
-        i_j204_datalane9      => i_j204_datalane9,
-        i_j204_datalane9_valid => '1',
-        i_j204_datalane10     => i_j204_datalane10,
-        i_j204_datalane10_valid => '1',
-        i_j204_datalane11     => i_j204_datalane11,
-        i_j204_datalane11_valid => '1',
-        i_j204_datalane12     => i_j204_datalane12,
-        i_j204_datalane12_valid => '1',
-        i_j204_datalane13     => i_j204_datalane13,
-        i_j204_datalane13_valid => '1',
-        i_j204_datalane14     => i_j204_datalane14,
-        i_j204_datalane14_valid => '1',
-        i_j204_datalane15     => i_j204_datalane15,
-        i_j204_datalane15_valid => '1',
+        i_j204_datalane0        => i_data_from_phyA(31 downto 0),
+        i_j204_datalane0_valid  => i_data_from_phyA_valid,
+        i_j204_datalane1        => i_data_from_phyA(63 downto 32),
+        i_j204_datalane1_valid  => i_data_from_phyA_valid,
+        i_j204_datalane2        => i_data_from_phyA(95 downto 64),
+        i_j204_datalane2_valid  => i_data_from_phyA_valid,
+        i_j204_datalane3        => i_data_from_phyA(127 downto 96),
+        i_j204_datalane3_valid  => i_data_from_phyA_valid,
+        i_j204_datalane4        => i_data_from_phyA(159 downto 128),
+        i_j204_datalane4_valid  => i_data_from_phyA_valid,
+        i_j204_datalane5        => i_data_from_phyA(191 downto 160),
+        i_j204_datalane5_valid  => i_data_from_phyA_valid,
+        i_j204_datalane6        => i_data_from_phyA(223 downto 192),
+        i_j204_datalane6_valid  => i_data_from_phyA_valid,
+        i_j204_datalane7        => i_data_from_phyA(255 downto 224),
+        i_j204_datalane7_valid  => i_data_from_phyA_valid,
+        i_j204_datalane8        => i_data_from_phyB(31 downto 0),
+        i_j204_datalane8_valid  => i_data_from_phyB_valid,
+        i_j204_datalane9        => i_data_from_phyB(63 downto 32),
+        i_j204_datalane9_valid  => i_data_from_phyB_valid,
+        i_j204_datalane10       => i_data_from_phyB(95 downto 64),
+        i_j204_datalane10_valid => i_data_from_phyB_valid,
+        i_j204_datalane11       => i_data_from_phyB(127 downto 96),
+        i_j204_datalane11_valid => i_data_from_phyB_valid,
+        i_j204_datalane12       => i_data_from_phyB(159 downto 128),
+        i_j204_datalane12_valid => i_data_from_phyB_valid,
+        i_j204_datalane13       => i_data_from_phyB(191 downto 160),
+        i_j204_datalane13_valid => i_data_from_phyB_valid,
+        i_j204_datalane14       => i_data_from_phyB(223 downto 192),
+        i_j204_datalane14_valid => i_data_from_phyB_valid,
+        i_j204_datalane15       => i_data_from_phyB(255 downto 224),
+        i_j204_datalane15_valid => i_data_from_phyB_valid,
         i_j204_phy_data_ready => i_j204_phy_data_ready,
         i_lane_lock_to_ref    => i_lane_lock_to_ref,
         i_lane_lock_to_data   => i_lane_lock_to_data,

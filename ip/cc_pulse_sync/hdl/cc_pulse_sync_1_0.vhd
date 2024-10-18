@@ -46,10 +46,15 @@ begin
 reg_input : process (i_clkA)
 begin
   if rising_edge(i_clkA) then
-    reset_n_clka            <= not(i_clkA_reset);
-    d_p_i_clka              <= i_input_pulse_clkA;
-    o_pulse_ack_clkA        <= pulse_ack_clka;
-    o_ready_for_pulse_clkA  <= pulse_ready_clka;
+    reset_n_clka              <= not(i_clkA_reset);
+    d_p_i_clka                <= i_input_pulse_clkA and pulse_ready_clka;
+    o_pulse_ack_clkA          <= pulse_ack_clka;
+    o_ready_for_pulse_clkA    <= pulse_ready_clka;
+    if i_clkA_reset='1' then
+      d_p_i_clka              <= '0';
+      o_pulse_ack_clkA        <= '0';
+      o_ready_for_pulse_clkA  <= '0';
+    end if;
   end if;
 end process reg_input;
 
@@ -58,6 +63,9 @@ begin
   if rising_edge(i_clkB) then
     reset_n_clkb            <= not(i_clkB_reset);
     o_output_pulse_clkB     <= q_p_o_clkb;
+    if i_clkB_reset='1' then
+      o_output_pulse_clkB   <= '0';
+    end if;
   end if;
 end process reg_output;
 

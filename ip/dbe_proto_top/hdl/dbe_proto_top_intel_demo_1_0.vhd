@@ -24,6 +24,7 @@ use siriushdl.pkg_sirius_axi_def.all;
 
 entity dbe_proto_top_intel_demo_1_0 is
   generic (     
+      g_pps_clock_hz                : positive := 200000000; --199999999;
       g_build_year                  : positive;
       g_build_month                 : positive;
       g_build_day                   : positive;
@@ -201,29 +202,29 @@ signal j204_phy_data                    : slv_array(1 downto 0)(255 downto 0);
 signal ddr_aximm_c_to_w                 : t_axi_mm_full_c_to_w(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
 signal ddr_aximm_w_to_c                 : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
 signal aximm_reset_synced               : std_logic;
-signal pps_simulated                    : std_logic;
+signal pps_simulated                    : std_logic := '0';
 
 signal xbar_worker_c_to_w              : t_array_axi_mm_full_c_to_w(1 downto 0)(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
 signal xbar_worker_w_to_c              : t_array_axi_mm_full_w_to_c(1 downto 0)(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
 signal xbarOUT_c_to_w                  : t_array_axi_mm_full_c_to_w(0 downto 0)(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
 signal xbarOUT_w_to_c                  : t_array_axi_mm_full_w_to_c(0 downto 0)(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
 
-
+signal pps_counter : integer range 0 to (g_pps_clock_hz-1);
 begin
 
 pps_proc : process (i_j204_frame_clk)
-variable pps_counter : integer range 0 to 199999999;
+
 begin
   if rising_edge(i_j204_frame_clk) then
-    if pps_counter=0 then
+    if pps_counter=3000 then -- these values are pretty arbitrary in hardware, but in simulation help us to get rising/fall edges early.
       pps_simulated <= '1';
-    elsif pps_counter=10000 then
+    elsif pps_counter=3256 then
       pps_simulated <= '0';
     end if;
-    if pps_counter=199999999 then
-      pps_counter := 0;
+    if pps_counter=(g_pps_clock_hz-1) then
+      pps_counter   <= 0;
     else
-      pps_counter := pps_counter + 1;
+      pps_counter   <= pps_counter + 1;
     end if;
   end if;
 end process pps_proc;

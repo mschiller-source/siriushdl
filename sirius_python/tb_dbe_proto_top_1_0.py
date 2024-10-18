@@ -142,3 +142,5 @@ def tb_dbe_proto_top_setup_1_0(lib,ui,root):
     testbench = ui.add_cocotb_testbench(root / "sirius_python/cocotb_dbe_proto_top_1_0")
     testbench.set_attribute(".noquestafree","true")  # these tests for have issues in free questa, so only run them in other tools
     testbench.set_attribute(".licquestaonly","true")
+    testbench.set_attribute(".dbe_top","true")
+    testbench.add_config(name="ShortPPS",generics={"g_pps_clock_hz": 30000})

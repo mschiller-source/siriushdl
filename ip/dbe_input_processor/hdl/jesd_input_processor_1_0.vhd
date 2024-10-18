@@ -451,6 +451,7 @@ begin
       j204c_link_ready                        <= '0';
       channel_change_in_progress              <= '1';
       channel_change_v                        := '1';
+      first_mb_after_channel_chg              <= '0';
 
     end if;
   end if;

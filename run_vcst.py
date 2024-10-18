@@ -360,7 +360,7 @@ cgc.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared","-Whide"])
 
 #cgc.set_sim_option("ghdl.elab_flags",["-frelaxed","-Wshared"])
 #cgc.set_sim_option("ghdl.sim_flags",["-frelaxed","-Wshared"])
-
+shdl.set_sim_option("disable_ieee_warnings",1)
 # Don't optimize in GUI mode
 shdl.set_sim_option("modelsim.vsim_flags.gui",["-voptargs=+acc","-suppress 14408"])
 shdl.set_sim_option("modelsim.vsim_flags",["-suppress 14408"])
@@ -374,3 +374,4 @@ if args.use_quartus_ip:
   vu.set_sim_option("modelsim.vsim_flags", [elab_option,"-suppress 14408"])
 
 vu.main()
+ # type: ignore

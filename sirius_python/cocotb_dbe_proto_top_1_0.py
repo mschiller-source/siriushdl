@@ -14,48 +14,29 @@ from decimal import Decimal
 from dataclasses import dataclass
 import sys
 import copy
-from sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,write_axi_int,release_axi_reset,read_axif_bank,write_axif_bank,verify_fpga_version
+from sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,write_axi_int,release_axi_reset,read_axif_bank,write_axif_bank,verify_fpga_version,set_input_processor_settings,send_start_input_proc_cmd,gen_jesd_data,jesd_check_params,enable_jesd,start_AXIS_MM_capture,set_nci_settings,get_nci_aximm_data,read_file_ddr
 import logging
-# signals we need to monitor
-# o_jesd_pllreset
-# o_j204_phy_reset
-
-# signals we need to drive:
-
-# i_aximm_reset
-# i_ddra_reset
+import dbe_proto_top_consts as dbe_mm
+from scipy.io import savemat
 
 
-# JESD interface
-#----------------
-# i_j204_datalane<N>
-# i_j204_phy_data_ready
-# i_lane_lock_to_ref
-# i_lane_lock_to_data
-# i_sys_ref
+
+
+
+
+
 
 @cocotb.coroutine
 async def dbe_top_test(dut):
-    dut.i_j204_datalane0.value=0
-    dut.i_j204_datalane1.value=0
-    dut.i_j204_datalane2.value=0
-    dut.i_j204_datalane3.value=0
-    dut.i_j204_datalane4.value=0
-    dut.i_j204_datalane5.value=0
-    dut.i_j204_datalane6.value=0
-    dut.i_j204_datalane7.value=0
-    dut.i_j204_datalane8.value=0
-    dut.i_j204_datalane9.value=0
-    dut.i_j204_datalane10.value=0
-    dut.i_j204_datalane11.value=0
-    dut.i_j204_datalane12.value=0
-    dut.i_j204_datalane13.value=0
-    dut.i_j204_datalane14.value=0
-    dut.i_j204_datalane15.value=0
-    dut.i_lane_lock_to_ref.value=0
-    dut.i_lane_lock_to_data.value=0
+    dut.i_lane_lock_to_ref.value=65535
+    dut.i_lane_lock_to_data.value=65535
     dut.i_j204_phy_data_ready.value=0
     dut.i_sys_ref.value=0
+    dut.i_data_from_phyA.value=0
+    dut.i_data_from_phyB.value=0
+    dut.i_data_from_phyA_valid=0
+    dut.i_data_from_phyB_valid=0
+
 
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximml"),
                                 dut.aximm_clk,
@@ -76,20 +57,82 @@ async def dbe_top_test(dut):
 
     # some blocks have their own reset which we probably should release
     dut._log.info(f"Releasing DC Resets")
-    await release_axi_reset(axil_master,dut.ctb_dc_reset_reg_addr.value,dut)
+    await release_axi_reset(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_DATACOLLECTOR_RESET,dut)
     dut._log.info(f"Releasing NCI Resets")
-    await release_axi_reset(axil_master,dut.ctb_nci_reset_reg_addr.value,dut)
+    await release_axi_reset(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR+dbe_mm.ADDR_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO+dbe_mm.ADDR_AXIMM_FIFO_FPGA_TO_SW_INPUTRESET,dut)
     # the fifo flags has a reset bit in bit 31, release it.
-    await write_axi_int(axil_master,dut.ctb_nci_fifo_flags_addr.value,0x80000000)
+    await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_FFT_PROCESSOR+dbe_mm.ADDR_MATH_CASPER_WB_FFT_DBE_AXI_FFTRESET,0x80000000)
     dut._log.info(f"Releasing FFT Resets")
-    await release_axi_reset(axil_master,dut.ctb_fft_reset_reg_addr.value,dut)
+    await release_axi_reset(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_FFT_PROCESSOR+dbe_mm.ADDR_MATH_CASPER_WB_FFT_DBE_AXI_FFTRESET,dut)
     dut._log.info(f"Releasing Input Processor Resets")
-    await release_axi_reset(axil_master,dut.ctb_inputproc_reset_reg_addr.value,dut)    
-
+    await release_axi_reset(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_DBE_INPUT_PROCESSOR+dbe_mm.ADDR_DBE_INPUT_PROCESSOR_DBEINPUTRESETGEN,dut)    
+    dut._log.info(f"Clock Counts Resets")
+    await release_axi_reset(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_CLOCKCHECK+dbe_mm.ADDR_CLOCK_CHECKER_CLKCNTRESET,dut)    
+    dut.i_j204_phy_data_ready.value=1
     # Verify FPGA Versions
     await verify_fpga_version(axil_master,dut)
     
-    raise TestSuccess("Test Not Implemented!")
+
+
+    # start sending data to jesd
+    
+    params = jesd_check_params(testlength=10000000,checks=20)
+    dut._log.info(f"Generating ADC data")
+    adc_data_to_transmit: int = params.adc_samples_to_transmit
+    d_indices = np.arange(0,adc_data_to_transmit)
+    # Generate a near full scale CW
+    adc_data = np.round(500*np.exp(1.0j * 2*np.pi * d_indices*(250e6/8e9)))
+    dut._log.info(f"Starting JESD Data Gen")
+    for input_proc_idx in range(2):
+        dut._log.info(f"Starting Input proc PPSsync {input_proc_idx}")
+        await send_start_input_proc_cmd(axil_master,dut,False,input_proc_idx,input_proc_idx,True,False,0)
+    gendata_ssA = cocotb.start_soon(coro=gen_jesd_data(adc_data=np.real(adc_data),params=params,
+                                                    sig_data_from_phy=dut.i_data_from_phyA,
+                                                    sig_data_from_phy_valid=dut.i_data_from_phyA_valid,
+                                                    sig_sys_ref=dut.i_sys_ref,dut_phy_clk=dut.j204_phy_clk,
+                                                    dut_phy_reset=dut.o_j204_phy_reset))
+    gendata_ssB = cocotb.start_soon(coro=gen_jesd_data(adc_data=np.imag(adc_data),params=params,
+                                                    sig_data_from_phy=dut.i_data_from_phyB,
+                                                    sig_data_from_phy_valid=dut.i_data_from_phyB_valid,
+                                                    sig_sys_ref=dut.i_sys_ref,dut_phy_clk=dut.j204_phy_clk,
+                                                    dut_phy_reset=dut.o_j204_phy_reset))
+    # Configure the Input Processor
+    dut._log.info(f"Waiting for Falling edge PPS to Send Input Processor Settings")
+    await FallingEdge(dut.uut.pps_simulated)
+    await set_input_processor_settings(axil_master,dut,[0],2,30000)
+    dut._log.info(f"Waiting for bottom of the second")
+
+    await Timer(time=Decimal(value=3), units="ms")
+
+    dut._log.info(f"Enabling JESD A")
+    await enable_jesd(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_JESD_MODE30A,0,2,0)
+    dut._log.info(f"Enabling JESD B")
+    await enable_jesd(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_JESD_MODE30B,0,2,0)
+
+    await start_AXIS_MM_capture(axil_master,dut,0,2**20,0)
+    await start_AXIS_MM_capture(axil_master,dut,1,2**20,0)
+    await set_nci_settings(axil_master,dut,10,10,1,False,True,8)
+    for input_proc_idx in range(2):
+        dut._log.info(f"Starting Input proc{input_proc_idx}")
+        await send_start_input_proc_cmd(axil_master,dut,True,input_proc_idx,input_proc_idx,False,True,0)
+    dut._log.info(f"Wait for input processor to actually start")
+    await FallingEdge(dut.uut.pps_simulated)
+    dut._log.info(f"Waiting to End Proc")
+    await Timer(time=Decimal(value=1), units="ms")
+    dut._log.info(f"Begin Reading I/Q DDR")
+    read_ddrA = cocotb.start_soon(coro=read_file_ddr(axil_master,dut,0,65536,'../test_output/dbe_top_sim/testI.bin'))
+    dut._log.info(f"Reading Q DDR")
+    read_ddrB = cocotb.start_soon(coro=read_file_ddr(axil_master,dut,1,65536,'../test_output/dbe_top_sim/testQ.bin'))
+    dut._log.info(f"Reading NCI")
+    file_path =  f"../test_output/dbe_top_sim/matdata_debug_aximm.mat"
+    await get_nci_aximm_data(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,16384,2000,file_path)
+    
+
+    
+
+    #ram_dataA = await read_axif_bank(dut,axil_master,0, 65336, 0)
+    #ram_dataB = await read_axif_bank(dut,axil_master,0, 65336, 1)
+    raise TestSuccess("Test Verification Not Implemented!")
 
 parameterize_test(dbe_top_test,"Basic_Streaming")
 set_top_level(top_level="dbe_proto_top_intel_demo_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")
