@@ -642,7 +642,7 @@ begin
   begin
     if rising_edge(axi_worker_clk) then
       if axi_worker_clk_reset='0' then
-        check(worker_clk_error="00","Worker Error Occured, not expected");
+        check(worker_clk_error="00","Worker Error Occurred, not expected");
       end if;
     end if;
   end process chk_errors_worker;

@@ -82,7 +82,7 @@ entity math_casper_wb_fft_dbe_axi_1_0 is
     
     
     i_in_clk                    : in std_logic;
-    --i_in_reset                  : in std_logic;
+    i_in_reset                  : in std_logic;
     
     -- This will generally come from a register upstream
 
@@ -136,6 +136,8 @@ signal in_reset                   : std_logic;
 signal out_reset                  : std_logic;
 signal reset_aximm_c_to_w         : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal reset_aximm_w_to_c         : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
+constant c_words_per_packet       : integer := (g_fft_size/g_wb_factor);
+signal word_counter               : integer range 0 to (c_words_per_packet-1);
 begin
 
 -- Input data starts with a header word, of this format:
@@ -163,29 +165,47 @@ tready_int            <= axis_to_prebuf_tready.tready;
 o_fft_axis_in.tready  <= tready_int;
 
 axi_restructure_proc : process(i_in_clk)
+
 begin
   if rising_edge(i_in_clk) then
     axis_to_prebuf.tstrb      <= (others => '1');
     axis_to_prebuf.tkeep      <= (others => '1');
     axis_to_prebuf.tid        <= i_fft_axis_in.tid;
     axis_to_prebuf.tdest      <= i_fft_axis_in.tdest;
+    --
+    axis_to_prebuf.tstart     <= '0';
+    axis_to_prebuf.tlast      <= '0';
     axis_to_prebuf.tvalid     <= '0';
     if i_fft_axis_in.tvalid='1' and tready_int='1' then
+      
       if i_fft_axis_in.tstart='1' then
         -- initialize timestamp counter to message sample_count
         timestamp_count       <= unsigned(i_fft_axis_in.tdata(127 downto 64));
         header_capture        <= i_fft_axis_in.tdata(191 downto 128) & i_fft_axis_in.tdata(63 downto 00);
         axis_to_prebuf.tvalid <= '0'; -- don't ever pass this word
-        tstart_pending        <= '1';
+        --tstart_pending        <= '1';
       else
         axis_to_prebuf.tuser  <= header_capture & scale_sched_inclk_d2 & std_logic_vector(timestamp_count);
         timestamp_count       <= timestamp_count + g_wb_factor; -- update this for the next word.
         axis_to_prebuf.tdata  <= i_fft_axis_in.tdata;
-        axis_to_prebuf.tstart <= tstart_pending;
+        --axis_to_prebuf.tstart <= tstart_pending;
         tstart_pending        <= '0';
-        axis_to_prebuf.tlast  <= i_fft_axis_in.tlast;
+        --axis_to_prebuf.tlast  <= i_fft_axis_in.tlast;
         axis_to_prebuf.tvalid <= '1';
+        if word_counter=0 then
+          axis_to_prebuf.tstart     <= '1';
+        end if;
+        if word_counter=(c_words_per_packet-1) then
+          axis_to_prebuf.tlast      <= '1';
+          word_counter              <= 0;
+        else
+          word_counter              <= word_counter + 1;
+        end if;
       end if;
+    end if;
+    if i_in_reset='1' then
+      word_counter              <= 0;
+      axis_to_prebuf.tvalid     <= '0';
     end if;
   end if;
 end process axi_restructure_proc;

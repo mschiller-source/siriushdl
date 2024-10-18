@@ -95,6 +95,7 @@ async def verify_fpga_version(axil_master,dut,allow_failures=False):
 
 
 async def read_axif_bank(dut,axil_master,address:int, bytes_to_read:int, ram_to_test:int):
+    dut._log.info(f"read_axif called  address={address} bytes_to_read={bytes_to_read} ram_to_test={ram_to_test}")
     print(f"read_axif called  address={address} bytes_to_read={bytes_to_read} ram_to_test={ram_to_test}")
     if ram_to_test>1:
         raise AssertionError
@@ -105,7 +106,8 @@ async def read_axif_bank(dut,axil_master,address:int, bytes_to_read:int, ram_to_
     cur_address = address
     bytedata = bytes(0)
     while bytes_left_to_read>0:
-        #print(f"read_axif_bank: bytes_left_to_read={bytes_left_to_read} cur_address={cur_address}")
+        print(f"read_axif_bank: bytes_left_to_read={bytes_left_to_read} cur_address={cur_address} ram_to_test={ram_to_test}")
+        dut._log.info(f"read_axif_bank: bytes_left_to_read={bytes_left_to_read} cur_address={cur_address} ram_to_test={ram_to_test}")
         #if bytes_completed%(2**16)==0:
         #    print(f"read_extddr: Bytes Completed {bytes_completed} bytes left to read {bytes_left_to_read}")
         # Verify not busy
@@ -129,6 +131,7 @@ async def read_axif_bank(dut,axil_master,address:int, bytes_to_read:int, ram_to_
             axi_busy = (temp>>30) % 2
         cur_address = cur_address + 64
         # Capture the 64 bytes we've read and convert to bytes
+        
         data = await axil_master.read(dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_HOSTDATAR_0_HOSTREADDATA, 64)
         bytedata += data.data
         bytes_left_to_read = bytes_left_to_read - 64
@@ -521,10 +524,11 @@ async def get_nci_aximm_data(axil_master,dut,baseaddr,words_to_read,aximm_poll_r
     data_out = np.zeros(words_to_read)
     next_idx = 0
     while words_to_read>0:
+        dut._log.info(f"Probing for NCI data")
         fifo_count_temp = await read_axi_int(axil_master,baseaddr+dbe_mm.ADDR_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO+dbe_mm.ADDR_AXIMM_FIFO_FPGA_TO_SW_FIFO_COUNT)
         if fifo_count_temp>0:
             dut._log.info(f'get_nci_aximm_data: Reading {fifo_count_temp} from AXIMM FIFO')
-        while fifo_count_temp>0:
+        while fifo_count_temp>0 and words_to_read>0:
             data_out[next_idx] = await read_axi_int(axil_master,baseaddr+dbe_mm.ADDR_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO+dbe_mm.ADDR_AXIMM_FIFO_FPGA_TO_SW_FIFO_DATA)
             fifo_count_temp = fifo_count_temp-1
             next_idx = next_idx + 1

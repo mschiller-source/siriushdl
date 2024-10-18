@@ -369,9 +369,13 @@ begin
       if HostBus_Set_Address_aximml_clk='1' then
         host64w_axi_busI_c_to_w.araddr  <= resize(HostBusAddress_aximml_clk(31 downto 0),64);
         host64w_axi_busI_c_to_w.awaddr  <= resize(HostBusAddress_aximml_clk(31 downto 0),64);
+        host64w_axi_busQ_c_to_w.araddr  <= resize(HostBusAddress_aximml_clk(31 downto 0),64);
+        host64w_axi_busQ_c_to_w.awaddr  <= resize(HostBusAddress_aximml_clk(31 downto 0),64);
       else
         host64w_axi_busI_c_to_w.araddr  <= host64w_axi_busI_c_to_w.araddr + 64;
         host64w_axi_busI_c_to_w.awaddr  <= host64w_axi_busI_c_to_w.awaddr + 64;
+        host64w_axi_busQ_c_to_w.araddr  <= host64w_axi_busQ_c_to_w.araddr + 64;
+        host64w_axi_busQ_c_to_w.awaddr  <= host64w_axi_busQ_c_to_w.awaddr + 64;
       end if;
     end if;
 
@@ -397,8 +401,8 @@ begin
     host64w_axi_busI_c_to_w.bready  <= '1';
     host64w_axi_busI_c_to_w.rready  <= '1';
 
-    host64w_axi_busQ_c_to_w.araddr  <= resize(HostBusAddress_aximml_clk,64);
-    host64w_axi_busQ_c_to_w.awaddr  <= resize(HostBusAddress_aximml_clk,64);
+    --host64w_axi_busQ_c_to_w.araddr  <= resize(HostBusAddress_aximml_clk,64);
+    --host64w_axi_busQ_c_to_w.awaddr  <= resize(HostBusAddress_aximml_clk,64);
     host64w_axi_busQ_c_to_w.arburst <= "00";
     host64w_axi_busQ_c_to_w.arcache <= "0000"; -- We shouldn't care as the memory isn't caches in FPGA DDR
     host64w_axi_busQ_c_to_w.arid    <= "0000"; -- the id should be anything, because the xbar should keep track of where the transaction came from
@@ -421,18 +425,23 @@ begin
     host64w_axi_busQ_c_to_w.bready  <= '1';
     host64w_axi_busQ_c_to_w.rready  <= '1';
 
-    if host64w_axi_busI_w_to_c.bvalid='1' or host64w_axi_busQ_w_to_c.bvalid='1' then
-      HostBusBusy_aximml_clk        <= '0';
+    if HostBusRamSelect_aximml_clk='0' then
+      if host64w_axi_busI_w_to_c.rvalid='1' and HostBusRW_Flag_aximml_clk='0' then
+        HostReadData_aximml_clk       <= host64w_axi_busI_w_to_c.rdata;
+        HostBusBusy_aximml_clk        <= '0';
+      end if;
+      if host64w_axi_busI_w_to_c.bvalid='1' and HostBusRW_Flag_aximml_clk='1' then
+        HostBusBusy_aximml_clk        <= '0';
+      end if;
+    else
+      if host64w_axi_busQ_w_to_c.rvalid='1' and HostBusRW_Flag_aximml_clk='0' then
+        HostReadData_aximml_clk       <= host64w_axi_busQ_w_to_c.rdata;
+        HostBusBusy_aximml_clk        <= '0';
+      end if;   
+      if host64w_axi_busQ_w_to_c.bvalid='1' and HostBusRW_Flag_aximml_clk='1' then
+        HostBusBusy_aximml_clk        <= '0';
+      end if; 
     end if;
-    if host64w_axi_busI_w_to_c.rvalid='1' then
-      HostReadData_aximml_clk       <= host64w_axi_busI_w_to_c.rdata;
-      HostBusBusy_aximml_clk        <= '0';
-    end if;
-    if host64w_axi_busQ_w_to_c.rvalid='1' then
-      HostReadData_aximml_clk       <= host64w_axi_busQ_w_to_c.rdata;
-      HostBusBusy_aximml_clk        <= '0';
-    end if;    
-
     if host64w_axi_busI_w_to_c.awready='1' then
       host64w_axi_busI_c_to_w.awvalid     <= '0'; -- command accepted;
     end if;
@@ -448,7 +457,9 @@ begin
     if host64w_axi_busI_w_to_c.arready='1' then
       host64w_axi_busI_c_to_w.arvalid     <= '0';
     end if;
-
+    if host64w_axi_busQ_w_to_c.arready='1' then
+      host64w_axi_busQ_c_to_w.arvalid     <= '0';
+    end if;
 
     if HostBusRamSelect_aximml_clk='0' then
       if NewHostBus_Cmd_aximml_clk='1' then

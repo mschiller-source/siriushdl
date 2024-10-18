@@ -326,7 +326,7 @@ fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
     i_aximm_c_to_w            => fft_processor_aximm_c_to_w,
     o_aximm_w_to_c            => fft_processor_aximm_w_to_c,
     i_in_clk                  => i_dsp_clk,
-    --i_in_reset                => i_dsp_reset,
+    i_in_reset                => dsp_reset,
     i_fft_axis_in             => jesd_axis_to_fft(0),
     o_fft_axis_in             => jesd_axis_to_fft_tready(0),
     i_out_clk                 => i_dsp_clk,

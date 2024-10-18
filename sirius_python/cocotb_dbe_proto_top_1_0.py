@@ -20,8 +20,49 @@ import dbe_proto_top_consts as dbe_mm
 from scipy.io import savemat
 
 
+def print_header(header):
+    print(f"Stream Number 0x{header[0]:0>8X}")
+    print(f"Epoch Second 0x{header[1]:0>8X}")
+    print(f"Sample Count 0x{header[3]:0>8X}{header[2]:0>8X}")
+    ChNumI = np.mod(header[4],256)
+    TxID0 = np.mod(header[4]//256,256)
+    ChNumQ = np.mod(header[4]//65536,256)
+    TxID1 = np.mod(header[4]//(2**24),256)
+    print(f"ChNumI {ChNumI} TxID0 {TxID0} ChNumQ {ChNumQ} TxID1 {TxID1}")
+    samples_per_packet = np.mod(header[5],2**30)
+    jesd_link_valid = np.mod(header[5]//(2**30),2)
+    channel_change_flag = header[5]//(2**31)
+    print(f"jesd_link_valid {jesd_link_valid} channel_change_flag {channel_change_flag} Samples Per packet {samples_per_packet}")
 
+def read_ddr_data_header(filename,offset=0):
+    data=np.fromfile(filename,dtype=np.uint32)
+    header_found = 0
+    first_header = data[0:16]
+    if offset<0:
+        print('Searching for header')
+        for offset in range(0,2000):
+            first_header = data[offset:offset+16]
+            if first_header[0]//256==0xDEADBE and (np.mod(first_header[5],2**30))==5120:
+                header_found = 1
+                break
+    else:
+        first_header = data[offset:offset+16]
+        if first_header[0]//256==0xDEADBE and (np.mod(first_header[5],2**30))==5120:
+            header_found = 1      
+    assert header_found==1
+    print(f'read_ddr_data_iq: Read Complete.... Parsing from offset {offset}')
+    print_header(first_header)
+    return first_header
 
+async def readmem(axil_master,dut):
+    await Timer(time=Decimal(value=1), units="ms")
+    dut._log.info(f"Begin Reading I/Q DDR")
+    dut._log.info(f"Reading I DDR")
+    await read_file_ddr(axil_master,dut,0,256,'../test_output/dbe_top_sim/testI.bin')
+    fhIdata=read_ddr_data_header('../test_output/dbe_top_sim/testI.bin')
+    dut._log.info(f"Reading Q DDR")
+    await read_file_ddr(axil_master,dut,1,256,'../test_output/dbe_top_sim/testQ.bin')
+    fhQdata=read_ddr_data_header('../test_output/dbe_top_sim/testQ.bin')
 
 
 
@@ -72,7 +113,8 @@ async def dbe_top_test(dut):
     # Verify FPGA Versions
     await verify_fpga_version(axil_master,dut)
     
-
+    # Configure Scale Schedule in FFT
+    await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_FFT_PROCESSOR+dbe_mm.ADDR_MATH_CASPER_WB_FFT_DBE_AXI_SCALESCHED,0xAAAAAAAB)
 
     # start sending data to jesd
     
@@ -111,28 +153,18 @@ async def dbe_top_test(dut):
 
     await start_AXIS_MM_capture(axil_master,dut,0,2**20,0)
     await start_AXIS_MM_capture(axil_master,dut,1,2**20,0)
-    await set_nci_settings(axil_master,dut,10,10,1,False,True,8)
+    await set_nci_settings(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,5,1,False,True,1)
     for input_proc_idx in range(2):
         dut._log.info(f"Starting Input proc{input_proc_idx}")
         await send_start_input_proc_cmd(axil_master,dut,True,input_proc_idx,input_proc_idx,False,True,0)
     dut._log.info(f"Wait for input processor to actually start")
     await FallingEdge(dut.uut.pps_simulated)
-    dut._log.info(f"Waiting to End Proc")
-    await Timer(time=Decimal(value=1), units="ms")
-    dut._log.info(f"Begin Reading I/Q DDR")
-    read_ddrA = cocotb.start_soon(coro=read_file_ddr(axil_master,dut,0,65536,'../test_output/dbe_top_sim/testI.bin'))
-    dut._log.info(f"Reading Q DDR")
-    read_ddrB = cocotb.start_soon(coro=read_file_ddr(axil_master,dut,1,65536,'../test_output/dbe_top_sim/testQ.bin'))
-    dut._log.info(f"Reading NCI")
+    #dut._log.info(f"Waiting to End Proc")
+
+    read_ddr = cocotb.start_soon(coro=readmem(axil_master,dut))
     file_path =  f"../test_output/dbe_top_sim/matdata_debug_aximm.mat"
-    await get_nci_aximm_data(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,16384,2000,file_path)
-    
-
-    
-
-    #ram_dataA = await read_axif_bank(dut,axil_master,0, 65336, 0)
-    #ram_dataB = await read_axif_bank(dut,axil_master,0, 65336, 1)
-    raise TestSuccess("Test Verification Not Implemented!")
+    await get_nci_aximm_data(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,8192,2000,file_path)
+    raise TestSuccess("Test Verification Not fully Implemented!")
 
 parameterize_test(dbe_top_test,"Basic_Streaming")
 set_top_level(top_level="dbe_proto_top_intel_demo_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")
