@@ -59,10 +59,17 @@ async def readmem(axil_master,dut):
     dut._log.info(f"Begin Reading I/Q DDR")
     dut._log.info(f"Reading I DDR")
     await read_file_ddr(axil_master,dut,0,256,'../test_output/dbe_top_sim/testI.bin')
+    dut._log.info(f"Parse I DDR")
     fhIdata=read_ddr_data_header('../test_output/dbe_top_sim/testI.bin')
-    dut._log.info(f"Reading Q DDR")
+    dut._log.info(f"Wait to Read Q DDR")
+    await Timer(time=Decimal(value=50), units="us")
+    dut._log.info(f"Read Q DDR")
     await read_file_ddr(axil_master,dut,1,256,'../test_output/dbe_top_sim/testQ.bin')
+    dut._log.info(f"Parse Q DDR")
     fhQdata=read_ddr_data_header('../test_output/dbe_top_sim/testQ.bin')
+    dut._log.info(f"Done Parsing I/Q")
+
+
 
 
 
@@ -164,6 +171,7 @@ async def dbe_top_test(dut):
     read_ddr = cocotb.start_soon(coro=readmem(axil_master,dut))
     file_path =  f"../test_output/dbe_top_sim/matdata_debug_aximm.mat"
     await get_nci_aximm_data(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,8192,2000,file_path)
+    await read_ddr
     raise TestSuccess("Test Verification Not fully Implemented!")
 
 parameterize_test(dbe_top_test,"Basic_Streaming")
