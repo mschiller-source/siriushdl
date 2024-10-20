@@ -5439,7 +5439,7 @@ Fields necessary to start or end a channel and control sync
 | 9
 | 8
 
-| -
+s| Enable_Input_Processor
 | -
 | -
 | -
@@ -5466,6 +5466,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+Enable_Input_Processor::
+Set to '1' by software to allow channels to start
 delay_mux_reg::
 Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
@@ -6223,7 +6225,7 @@ Fields necessary to start or end a channel and control sync
 | 9
 | 8
 
-| -
+s| Enable_Input_Processor
 | -
 | -
 | -
@@ -6250,6 +6252,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+Enable_Input_Processor::
+Set to '1' by software to allow channels to start
 delay_mux_reg::
 Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
@@ -7007,7 +7011,7 @@ Fields necessary to start or end a channel and control sync
 | 9
 | 8
 
-| -
+s| Enable_Input_Processor
 | -
 | -
 | -
@@ -7034,6 +7038,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+Enable_Input_Processor::
+Set to '1' by software to allow channels to start
 delay_mux_reg::
 Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
@@ -7791,7 +7797,7 @@ Fields necessary to start or end a channel and control sync
 | 9
 | 8
 
-| -
+s| Enable_Input_Processor
 | -
 | -
 | -
@@ -7818,6 +7824,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+Enable_Input_Processor::
+Set to '1' by software to allow channels to start
 delay_mux_reg::
 Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
@@ -8575,7 +8583,7 @@ Fields necessary to start or end a channel and control sync
 | 9
 | 8
 
-| -
+s| Enable_Input_Processor
 | -
 | -
 | -
@@ -8602,6 +8610,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+Enable_Input_Processor::
+Set to '1' by software to allow channels to start
 delay_mux_reg::
 Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
@@ -9359,7 +9369,7 @@ Fields necessary to start or end a channel and control sync
 | 9
 | 8
 
-| -
+s| Enable_Input_Processor
 | -
 | -
 | -
@@ -9386,6 +9396,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+Enable_Input_Processor::
+Set to '1' by software to allow channels to start
 delay_mux_reg::
 Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
@@ -10143,7 +10155,7 @@ Fields necessary to start or end a channel and control sync
 | 9
 | 8
 
-| -
+s| Enable_Input_Processor
 | -
 | -
 | -
@@ -10170,6 +10182,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+Enable_Input_Processor::
+Set to '1' by software to allow channels to start
 delay_mux_reg::
 Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
@@ -10927,7 +10941,7 @@ Fields necessary to start or end a channel and control sync
 | 9
 | 8
 
-| -
+s| Enable_Input_Processor
 | -
 | -
 | -
@@ -10954,6 +10968,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+Enable_Input_Processor::
+Set to '1' by software to allow channels to start
 delay_mux_reg::
 Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
@@ -11711,7 +11727,7 @@ Fields necessary to start or end a channel and control sync
 | 9
 | 8
 
-| -
+s| Enable_Input_Processor
 | -
 | -
 | -
@@ -11738,6 +11754,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+Enable_Input_Processor::
+Set to '1' by software to allow channels to start
 delay_mux_reg::
 Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
@@ -12495,7 +12513,7 @@ Fields necessary to start or end a channel and control sync
 | 9
 | 8
 
-| -
+s| Enable_Input_Processor
 | -
 | -
 | -
@@ -12522,6 +12540,8 @@ channel_changing_flag::
 set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
 pps_sync_req::
 Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+Enable_Input_Processor::
+Set to '1' by software to allow channels to start
 delay_mux_reg::
 Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
 
@@ -13343,7 +13363,7 @@ When '1', data will be sent to AXIS output
 aximm_enable::
 When '1', data will be sent to AXIS output
 function_select::
-When '1', indicates Fifo Is Full
+0=Decimate, 1=NCI, 2=Maximum, 3=Minimum, others for future use.
 fft_frames_per_output::
 When '1', indicates Fifo Is Empty
 

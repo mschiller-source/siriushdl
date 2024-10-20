@@ -27,7 +27,7 @@ memory-map:
               type: reg         
         - field:
             name: function_select
-            description: When '1', indicates Fifo Is Full
+            description: 0=Decimate, 1=NCI, 2=Maximum, 3=Minimum, others for future use.
             range: 3-0
             x-hdl:
               type: reg

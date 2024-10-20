@@ -148,7 +148,7 @@ async def dbe_top_test(dut):
     # Configure the Input Processor
     dut._log.info(f"Waiting for Falling edge PPS to Send Input Processor Settings")
     await FallingEdge(dut.uut.pps_simulated)
-    await set_input_processor_settings(axil_master,dut,[0],2,30000)
+    await set_input_processor_settings(axil_master,dut,[1],2,30000)
     dut._log.info(f"Waiting for bottom of the second")
 
     await Timer(time=Decimal(value=3), units="ms")
@@ -160,7 +160,7 @@ async def dbe_top_test(dut):
 
     await start_AXIS_MM_capture(axil_master,dut,0,2**20,0)
     await start_AXIS_MM_capture(axil_master,dut,1,2**20,0)
-    await set_nci_settings(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,5,1,False,True,1)
+    await set_nci_settings(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,5,0,False,True,32)
     for input_proc_idx in range(2):
         dut._log.info(f"Starting Input proc{input_proc_idx}")
         await send_start_input_proc_cmd(axil_master,dut,True,input_proc_idx,input_proc_idx,False,True,0)

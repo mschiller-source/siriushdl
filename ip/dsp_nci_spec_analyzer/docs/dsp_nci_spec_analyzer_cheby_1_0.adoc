@@ -179,7 +179,7 @@ When '1', data will be sent to AXIS output
 aximm_enable::
 When '1', data will be sent to AXIS output
 function_select::
-When '1', indicates Fifo Is Full
+0=Decimate, 1=NCI, 2=Maximum, 3=Minimum, others for future use.
 fft_frames_per_output::
 When '1', indicates Fifo Is Empty
 
