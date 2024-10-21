@@ -151,7 +151,7 @@ questa_fpga_edition_toplevel:   # This job runs in the test stage.
   stage: SimTop    # It only starts when the job in the build stage completes successfully.
   image: $QUESTA_IMAGE
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 6h
+    RUNNER_SCRIPT_TIMEOUT: 10h
   tags:
     - questa
   script:
