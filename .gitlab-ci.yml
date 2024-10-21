@@ -163,7 +163,7 @@ questa_fpga_edition_toplevel:   # This job runs in the test stage.
     #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run_vcst.py --with-attribute .licquestaonly --with-attribute .dbe_top --xunit-xml ./licensed_questa_jesd.xml
+    - /usr/bin/python3 run_vcst.py --verbose --with-attribute .licquestaonly --with-attribute .dbe_top --xunit-xml ./licensed_questa_jesd.xml
   dependencies: []
   artifacts:
     when: always

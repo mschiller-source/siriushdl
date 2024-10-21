@@ -527,12 +527,15 @@ async def get_nci_aximm_data(axil_master,dut,baseaddr,words_to_read,aximm_poll_r
         dut._log.info(f"Probing for NCI data")
         fifo_count_temp = await read_axi_int(axil_master,baseaddr+dbe_mm.ADDR_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO+dbe_mm.ADDR_AXIMM_FIFO_FPGA_TO_SW_FIFO_COUNT)
         if fifo_count_temp>0:
-            dut._log.info(f'get_nci_aximm_data: Reading {fifo_count_temp} from AXIMM FIFO')
+            dut._log.info(f'get_nci_aximm_data: Starting read of {fifo_count_temp} words from AXIMM FIFO')
         while fifo_count_temp>0 and words_to_read>0:
+            if fifo_count_temp%10==0:
+                dut._log.info(f'get_nci_aximm_data: Reading {fifo_count_temp} words from AXIMM FIFO')
             data_out[next_idx] = await read_axi_int(axil_master,baseaddr+dbe_mm.ADDR_DSP_NCI_SPEC_ANALYZER_NCI_DATA_FIFO+dbe_mm.ADDR_AXIMM_FIFO_FPGA_TO_SW_FIFO_DATA)
             fifo_count_temp = fifo_count_temp-1
             next_idx = next_idx + 1
             words_to_read = words_to_read-1
+            await Timer(time=Decimal(value=50), units="ns")
         await Timer(time=Decimal(value=aximm_poll_rate), units="ns")
     matdict = {}
     matdict['nci_data'] = data_out
