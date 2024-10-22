@@ -440,7 +440,6 @@ aximm_interface_inst : entity siriushdl.dsp_nci_spec_analyzer_cheby_1_0
     nci_data_fifo_rresp_i            => buf_aximm_w_to_c.rresp
   );
 
-test: entity work.aximm_cc_1_0
 
 cc_offset_inst : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
