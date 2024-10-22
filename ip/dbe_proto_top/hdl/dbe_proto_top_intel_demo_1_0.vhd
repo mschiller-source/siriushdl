@@ -400,7 +400,7 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
   );
 
 -- Now we need to extend the 24-bit address using the programmed address to implement banking
-host64_axi_busI_c_to_w.araddr         <= x"0000000" & "000" & host_axi_busI_c_to_w.araddr(32 downto 0);
+host64_axi_busI_c_to_w.araddr         <= x"00000000" & host_axi_busI_c_to_w.araddr(31 downto 0);
 host64_axi_busI_c_to_w.arburst        <= host_axi_busI_c_to_w.arburst;
 host64_axi_busI_c_to_w.arcache        <= host_axi_busI_c_to_w.arcache;
 host64_axi_busI_c_to_w.arid           <= host_axi_busI_c_to_w.arid;
@@ -411,7 +411,7 @@ host64_axi_busI_c_to_w.arqos          <= host_axi_busI_c_to_w.arqos;
 host64_axi_busI_c_to_w.arsize         <= host_axi_busI_c_to_w.arsize;
 host64_axi_busI_c_to_w.arvalid        <= host_axi_busI_c_to_w.arvalid;
 
-host64_axi_busI_c_to_w.awaddr         <= x"0000000" & "000" & host_axi_busI_c_to_w.awaddr(32 downto 0);
+host64_axi_busI_c_to_w.awaddr         <= x"00000000" & host_axi_busI_c_to_w.awaddr(31 downto 0);
 host64_axi_busI_c_to_w.awburst        <= host_axi_busI_c_to_w.awburst;
 host64_axi_busI_c_to_w.awcache        <= host_axi_busI_c_to_w.awcache;
 host64_axi_busI_c_to_w.awid           <= host_axi_busI_c_to_w.awid;
@@ -442,7 +442,7 @@ host_axi_busI_w_to_c.rresp            <= host64_axi_busI_w_to_c.rresp;
 host_axi_busI_w_to_c.rlast            <= host64_axi_busI_w_to_c.rlast;
 
 
-host64_axi_busQ_c_to_w.araddr         <= x"0000000" & "000" &  host_axi_busQ_c_to_w.araddr(32 downto 0);
+host64_axi_busQ_c_to_w.araddr         <= x"00000001" &  host_axi_busQ_c_to_w.araddr(31 downto 0);  -- Map the Q channel into "upper memory"
 host64_axi_busQ_c_to_w.arburst        <= host_axi_busQ_c_to_w.arburst;
 host64_axi_busQ_c_to_w.arcache        <= host_axi_busQ_c_to_w.arcache;
 host64_axi_busQ_c_to_w.arid           <= host_axi_busQ_c_to_w.arid;
@@ -452,7 +452,7 @@ host64_axi_busQ_c_to_w.arprot         <= host_axi_busQ_c_to_w.arprot;
 host64_axi_busQ_c_to_w.arqos          <= host_axi_busQ_c_to_w.arqos;
 host64_axi_busQ_c_to_w.arsize         <= host_axi_busQ_c_to_w.arsize;
 host64_axi_busQ_c_to_w.arvalid        <= host_axi_busQ_c_to_w.arvalid;
-host64_axi_busQ_c_to_w.awaddr         <= x"0000000" & "000" &  host_axi_busQ_c_to_w.awaddr(32 downto 0);
+host64_axi_busQ_c_to_w.awaddr         <= x"00000001" &  host_axi_busQ_c_to_w.awaddr(31 downto 0);
 host64_axi_busQ_c_to_w.awburst        <= host_axi_busQ_c_to_w.awburst;
 host64_axi_busQ_c_to_w.awcache        <= host_axi_busQ_c_to_w.awcache;
 host64_axi_busQ_c_to_w.awid           <= host_axi_busQ_c_to_w.awid;
