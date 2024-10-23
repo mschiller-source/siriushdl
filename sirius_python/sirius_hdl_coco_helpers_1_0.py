@@ -541,6 +541,23 @@ async def get_nci_aximm_data(axil_master,dut,baseaddr,words_to_read,aximm_poll_r
     matdict['nci_data'] = data_out
     savemat(file_path, matdict)
 
+async def save_data(dut,clksig,datasig,enablesig,readysig,tstartsig,keep_start,cells_to_save,file_path,name_of_data,bit_width=64,bus_mult=1):
+    data_captured = 0
+    data_out = np.zeros(cells_to_save,np.uint64)
+    dut._log.info(f"Save_data: Capturing {cells_to_save} for {name_of_data}")
+    while data_captured<cells_to_save:
+        await FallingEdge(clksig)
+        if enablesig.value==1 and readysig.value==1 and (tstartsig.value==0 or keep_start==1):
+            dut._log.info(f"Save_data: Captured {data_captured} of {cells_to_save} for {name_of_data}")
+            #because the bus could be very large we need to decode the data as numpy doesn't do arbitrary width integers
+            for widx in range(bus_mult):
+                temp_data = (datasig.value>>(widx*bit_width))%(2**bit_width)
+                data_out[data_captured] = temp_data
+                data_captured = data_captured + 1
+    matdict = {}
+    matdict[name_of_data] = data_out
+    savemat(file_path, matdict)    
+
 async def read_file_ddr(axil_master,dut,ram_to_test,bytes_to_read,filename):
     address_to_read = 0
     with open(filename,"wb") as f:

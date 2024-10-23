@@ -14,7 +14,7 @@ from decimal import Decimal
 from dataclasses import dataclass
 import sys
 import copy
-from sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,write_axi_int,release_axi_reset,read_axif_bank,write_axif_bank,verify_fpga_version,set_input_processor_settings,send_start_input_proc_cmd,gen_jesd_data,jesd_check_params,enable_jesd,start_AXIS_MM_capture,set_nci_settings,get_nci_aximm_data,read_file_ddr
+from sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,write_axi_int,release_axi_reset,read_axif_bank,write_axif_bank,verify_fpga_version,set_input_processor_settings,send_start_input_proc_cmd,gen_jesd_data,jesd_check_params,enable_jesd,start_AXIS_MM_capture,set_nci_settings,get_nci_aximm_data,read_file_ddr,save_data
 import logging
 import dbe_proto_top_consts as dbe_mm
 from scipy.io import savemat
@@ -135,6 +135,10 @@ async def dbe_top_test(dut):
     for input_proc_idx in range(2):
         dut._log.info(f"Starting Input proc PPSsync {input_proc_idx}")
         await send_start_input_proc_cmd(axil_master,dut,False,input_proc_idx,input_proc_idx,True,False,0)
+
+    jesd_axis_fft_in = cocotb.start_soon(coro=save_data(dut,dut.dsp_clk,dut.uut.dbe_proto_inst.fft_in_data,dut.uut.dbe_proto_inst.fft_in_tvalid,dut.uut.dbe_proto_inst.fft_in_tready,dut.uut.dbe_proto_inst.fft_in_tstart,0,2*8192*32,'../test_output/dbe_top_sim/fft_in.mat','fft_in',dut.uut.dbe_proto_inst.c_sample_width.value,dut.uut.dbe_proto_inst.c_output_samples_wide.value*2))
+    jesd_axis_fft_out = cocotb.start_soon(coro=save_data(dut,dut.dsp_clk,dut.uut.dbe_proto_inst.fft_out_data,dut.uut.dbe_proto_inst.fft_out_tvalid,dut.uut.dbe_proto_inst.fft_out_tready,dut.uut.dbe_proto_inst.fft_out_tstart,1,2*8192*32,'../test_output/dbe_top_sim/fft_out.mat','fft_out',dut.uut.dbe_proto_inst.c_fftout_sample_width.value,dut.uut.dbe_proto_inst.c_output_samples_wide.value*2))
+
     gendata_ssA = cocotb.start_soon(coro=gen_jesd_data(adc_data=np.real(adc_data),params=params,
                                                     sig_data_from_phy=dut.i_data_from_phyA,
                                                     sig_data_from_phy_valid=dut.i_data_from_phyA_valid,
@@ -145,6 +149,8 @@ async def dbe_top_test(dut):
                                                     sig_data_from_phy_valid=dut.i_data_from_phyB_valid,
                                                     sig_sys_ref=dut.i_sys_ref,dut_phy_clk=dut.j204_phy_clk,
                                                     dut_phy_reset=dut.o_j204_phy_reset))
+    
+
     # Configure the Input Processor
     dut._log.info(f"Waiting for Falling edge PPS to Send Input Processor Settings")
     await FallingEdge(dut.uut.pps_simulated)

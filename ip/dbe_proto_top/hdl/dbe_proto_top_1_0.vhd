@@ -163,6 +163,16 @@ signal j204c_rx_cmd_valid               : std_logic_vector(1 downto 0);
 
 signal validated_pps                    : std_logic_vector(1 downto 0); -- @suppress "Signal validated_pps is never read"
 
+
+signal fft_in_data                      : std_logic_vector(c_jesd_out_dlen-1 downto 0);
+signal fft_in_tvalid                    : std_logic;
+signal fft_in_tready                    : std_logic;
+signal fft_in_tstart                    : std_logic;
+
+signal fft_out_data                     : std_logic_vector(c_fftout_data_width-1 downto 0);
+signal fft_out_tvalid                   : std_logic;
+signal fft_out_tready                   : std_logic;
+signal fft_out_tstart                    : std_logic;
 begin
 assert c_jesd_count=1 report "Only 2 JESD channels are supported in this version of dbe_proto_top!" severity failure;
 
@@ -334,6 +344,18 @@ fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
     o_fft_axis_out            => fft_out_axis,
     i_fft_axis_out            => fft_out_axis_tr
   );
+
+-- Test signals for Testbench, not used
+
+fft_in_data     <= jesd_axis_to_fft(0).tdata;
+fft_in_tready   <= jesd_axis_to_fft_tready(0).tready;
+fft_in_tvalid   <= jesd_axis_to_fft(0).tvalid;
+fft_in_tstart   <= jesd_axis_to_fft(0).tstart;
+fft_out_data    <= fft_out_axis.tdata;
+fft_out_tready  <= fft_out_axis_tr.tready;
+fft_out_tvalid  <= fft_out_axis.tvalid;
+fft_out_tstart  <= fft_out_axis.tstart; 
+
 
 nci_proc_inst : entity siriushdl.dsp_nci_spec_analyzer_1_0
   generic map(
