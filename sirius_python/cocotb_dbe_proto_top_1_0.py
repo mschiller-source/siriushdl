@@ -121,7 +121,7 @@ async def dbe_top_test(dut):
     await verify_fpga_version(axil_master,dut)
     
     # Configure Scale Schedule in FFT
-    await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_FFT_PROCESSOR+dbe_mm.ADDR_MATH_CASPER_WB_FFT_DBE_AXI_SCALESCHED,0x55555FF5)
+    await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_FFT_PROCESSOR+dbe_mm.ADDR_MATH_CASPER_WB_FFT_DBE_AXI_SCALESCHED,0x0000AAF)
 
     # start sending data to jesd
     

@@ -412,8 +412,8 @@ begin
         when "01" =>
           -- input0 maps to output real, input1 maps to output imag, 
           for sidx in 0 to g_samples_wide-1 loop
-            temp_word(g_sample_width-1 downto 0)                                                                  := data_from_fifo(1)(sidx*g_sample_width+(g_sample_width-1) downto sidx*g_sample_width);-- Imaginary word 
-            temp_word(temp_word'length-1 downto g_sample_width)                                                   := data_from_fifo(0)(sidx*g_sample_width+(g_sample_width-1) downto sidx*g_sample_width);-- Real Word
+            temp_word(g_sample_width-1 downto 0)                                                                  := data_from_fifo(0)(sidx*g_sample_width+(g_sample_width-1) downto sidx*g_sample_width);-- Imaginary word 
+            temp_word(temp_word'length-1 downto g_sample_width)                                                   := data_from_fifo(1)(sidx*g_sample_width+(g_sample_width-1) downto sidx*g_sample_width);-- Real Word
             axis_to_prebuf.tdata(sidx*(2*g_sample_width)+((2*g_sample_width)-1) downto sidx*(2*g_sample_width))   <= temp_word;
           end loop;
         when "10" => 
@@ -427,8 +427,8 @@ begin
           -- "Complex Swapped Mode"
           -- input0 maps to output0 imag, input1 maps to output0 real
           for sidx in 0 to g_samples_wide-1 loop
-            temp_word(g_sample_width-1 downto 0)                                                                  := data_from_fifo(0)(sidx*g_sample_width+(g_sample_width-1) downto sidx*g_sample_width);-- Imaginary word 
-            temp_word(temp_word'length-1 downto g_sample_width)                                                   := data_from_fifo(1)(sidx*g_sample_width+(g_sample_width-1) downto sidx*g_sample_width);-- Real Word
+            temp_word(g_sample_width-1 downto 0)                                                                  := data_from_fifo(1)(sidx*g_sample_width+(g_sample_width-1) downto sidx*g_sample_width);-- Imaginary word 
+            temp_word(temp_word'length-1 downto g_sample_width)                                                   := data_from_fifo(0)(sidx*g_sample_width+(g_sample_width-1) downto sidx*g_sample_width);-- Real Word
             axis_to_prebuf.tdata(sidx*(2*g_sample_width)+((2*g_sample_width)-1) downto sidx*(2*g_sample_width))   <= temp_word;
           end loop;
       end case;

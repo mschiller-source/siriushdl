@@ -280,7 +280,7 @@ def tb_math_casper_wb_fft_axi_setup_1_0(ui):
 
     d_indices = np.arange(0,2*(2**fftsize_log2))
     # Generate a full scale cw with 12-bits
-    data = 2047*np.exp(1.0j * 2*np.pi * d_indices*(-2e9/7e9))
+    data = 500*np.exp(1.0j * 2*np.pi * d_indices*(250e6/8e9))
     #noise = np.random.normal(0, 5.5, size=(data.shape[0]))
     #data = data + noise
     data = roundsat(data,1,in_dat_w,0,1,1,1)
