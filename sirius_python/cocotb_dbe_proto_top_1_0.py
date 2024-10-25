@@ -124,8 +124,11 @@ async def dbe_top_test(dut):
     await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_FFT_PROCESSOR+dbe_mm.ADDR_MATH_CASPER_WB_FFT_DBE_AXI_SCALESCHED,0x0000AAF)
 
     # start sending data to jesd
-    
-    params = jesd_check_params(testlength=10000000,checks=20)
+    ffts_to_capture=32
+    nci_size = 32
+    fftsize=8192
+    testlength = (ffts_to_capture+32)*fftsize
+    params = jesd_check_params(testlength=testlength,checks=20)
     dut._log.info(f"Generating ADC data")
     adc_data_to_transmit: int = params.adc_samples_to_transmit
     d_indices = np.arange(0,adc_data_to_transmit)
@@ -135,9 +138,14 @@ async def dbe_top_test(dut):
     for input_proc_idx in range(2):
         dut._log.info(f"Starting Input proc PPSsync {input_proc_idx}")
         await send_start_input_proc_cmd(axil_master,dut,False,input_proc_idx,input_proc_idx,True,False,0)
+    try:
+        os.makedirs("../test_output/dbe_top_sim", exist_ok=True)
+        print("Directory created successfully")
+    except OSError as error:
+        print("Directory can not be created")
 
-    jesd_axis_fft_in = cocotb.start_soon(coro=save_data(dut,dut.dsp_clk,dut.uut.dbe_proto_inst.fft_in_data,dut.uut.dbe_proto_inst.fft_in_tvalid,dut.uut.dbe_proto_inst.fft_in_tready,dut.uut.dbe_proto_inst.fft_in_tstart,0,2*8192*32,'../test_output/dbe_top_sim/fft_in.mat','fft_in',dut.uut.dbe_proto_inst.c_sample_width.value,dut.uut.dbe_proto_inst.c_output_samples_wide.value*2))
-    jesd_axis_fft_out = cocotb.start_soon(coro=save_data(dut,dut.dsp_clk,dut.uut.dbe_proto_inst.fft_out_data,dut.uut.dbe_proto_inst.fft_out_tvalid,dut.uut.dbe_proto_inst.fft_out_tready,dut.uut.dbe_proto_inst.fft_out_tstart,1,2*8192*32,'../test_output/dbe_top_sim/fft_out.mat','fft_out',dut.uut.dbe_proto_inst.c_fftout_sample_width.value,dut.uut.dbe_proto_inst.c_output_samples_wide.value*2))
+    jesd_axis_fft_in = cocotb.start_soon(coro=save_data(dut,dut.dsp_clk,dut.uut.dbe_proto_inst.fft_in_data,dut.uut.dbe_proto_inst.fft_in_tvalid,dut.uut.dbe_proto_inst.fft_in_tready,dut.uut.dbe_proto_inst.fft_in_tstart,0,2*fftsize*ffts_to_capture,'../test_output/dbe_top_sim/fft_in.mat','fft_in',dut.uut.dbe_proto_inst.c_sample_width.value,dut.uut.dbe_proto_inst.c_output_samples_wide.value*2))
+    jesd_axis_fft_out = cocotb.start_soon(coro=save_data(dut,dut.dsp_clk,dut.uut.dbe_proto_inst.fft_out_data,dut.uut.dbe_proto_inst.fft_out_tvalid,dut.uut.dbe_proto_inst.fft_out_tready,dut.uut.dbe_proto_inst.fft_out_tstart,1,2*fftsize*ffts_to_capture,'../test_output/dbe_top_sim/fft_out.mat','fft_out',dut.uut.dbe_proto_inst.c_fftout_sample_width.value,dut.uut.dbe_proto_inst.c_output_samples_wide.value*2))
 
     gendata_ssA = cocotb.start_soon(coro=gen_jesd_data(adc_data=np.real(adc_data),params=params,
                                                     sig_data_from_phy=dut.i_data_from_phyA,
@@ -154,10 +162,10 @@ async def dbe_top_test(dut):
     # Configure the Input Processor
     dut._log.info(f"Waiting for Falling edge PPS to Send Input Processor Settings")
     await FallingEdge(dut.uut.pps_simulated)
-    await set_input_processor_settings(axil_master,dut,[1],2,30000)
+    await set_input_processor_settings(axil_master,dut,[3],2,5000)
     dut._log.info(f"Waiting for bottom of the second")
 
-    await Timer(time=Decimal(value=3), units="ms")
+    await Timer(time=Decimal(value=500), units="us")
 
     dut._log.info(f"Enabling JESD A")
     await enable_jesd(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_JESD_MODE30A,0,2,0)
@@ -166,7 +174,7 @@ async def dbe_top_test(dut):
 
     await start_AXIS_MM_capture(axil_master,dut,0,2**20,0)
     await start_AXIS_MM_capture(axil_master,dut,1,2**20,0)
-    await set_nci_settings(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,5,0,False,True,32)
+    await set_nci_settings(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,5,0,False,True,nci_size)
     for input_proc_idx in range(2):
         dut._log.info(f"Starting Input proc{input_proc_idx}")
         await send_start_input_proc_cmd(axil_master,dut,True,input_proc_idx,input_proc_idx,False,True,0)
@@ -176,8 +184,12 @@ async def dbe_top_test(dut):
 
     read_ddr = cocotb.start_soon(coro=readmem(axil_master,dut))
     file_path =  f"../test_output/dbe_top_sim/matdata_debug_aximm.mat"
-    await get_nci_aximm_data(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,8192,2000,file_path)
+    if nci_size<=ffts_to_capture:
+        await get_nci_aximm_data(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,fftsize,2000,file_path)
+
     await read_ddr
+    await jesd_axis_fft_in
+    await jesd_axis_fft_out
     raise TestSuccess("Test Verification Not fully Implemented!")
 
 parameterize_test(dbe_top_test,"Basic_Streaming")

@@ -307,7 +307,7 @@ fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
     g_do_fft                  => true,
     g_do_dif                  => true,
     g_input_has_tstart        => true,
-    g_bitrevoutput            => true,
+    g_bitrevoutput            => false,
     g_use_fftshift            => true,
     g_use_seperate            => false,
     g_output_msb_order        => false,
