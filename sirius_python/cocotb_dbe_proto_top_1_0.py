@@ -131,10 +131,10 @@ async def dbe_top_test(dut):
     await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_FFT_PROCESSOR+dbe_mm.ADDR_MATH_CASPER_WB_FFT_DBE_AXI_SCALESCHED,0x0000AAF)
 
     # start sending data to jesd
-    ffts_to_capture=1
+    ffts_to_capture=32
     nci_size = 32
     fftsize=8192
-    testlength = (ffts_to_capture+36)*fftsize
+    testlength = (ffts_to_capture+40)*fftsize
     params = jesd_check_params(testlength=testlength,checks=20)
     dut._log.info(f"Generating ADC data")
     adc_data_to_transmit: int = params.adc_samples_to_transmit
