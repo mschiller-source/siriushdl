@@ -17,8 +17,9 @@ import copy
 from sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,write_axi_int,release_axi_reset,read_axif_bank,write_axif_bank,verify_fpga_version,set_input_processor_settings,send_start_input_proc_cmd,gen_jesd_data,jesd_check_params,enable_jesd,start_AXIS_MM_capture,set_nci_settings,get_nci_aximm_data,read_file_ddr,save_data
 import logging
 import dbe_proto_top_consts as dbe_mm
-from scipy.io import savemat
-
+from scipy.io import loadmat
+from casper_r2sdf_fft import pfft
+import dsp_nci_spec_analyzer_1_0 as dsp_nci
 
 def print_header(header):
     print(f"Stream Number 0x{header[0]:0>8X}")
@@ -55,7 +56,7 @@ def read_ddr_data_header(filename,offset=0):
     return first_header
 
 async def readmem(axil_master,dut):
-    await Timer(time=Decimal(value=1), units="ms")
+    await Timer(time=Decimal(value=250), units="us")
     dut._log.info(f"Begin Reading I/Q DDR")
     dut._log.info(f"Reading I DDR")
     await read_file_ddr(axil_master,dut,0,256,'../test_output/dbe_top_sim/testI.bin')
@@ -76,6 +77,12 @@ async def readmem(axil_master,dut):
 
 @cocotb.coroutine
 async def dbe_top_test(dut):
+    try:
+        os.makedirs("../test_output/dbe_top_sim", exist_ok=True)
+        print("Directory created successfully")
+    except OSError as error:
+        print("Directory can not be created")
+
     dut.i_lane_lock_to_ref.value=65535
     dut.i_lane_lock_to_data.value=65535
     dut.i_j204_phy_data_ready.value=0
@@ -124,10 +131,10 @@ async def dbe_top_test(dut):
     await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_FFT_PROCESSOR+dbe_mm.ADDR_MATH_CASPER_WB_FFT_DBE_AXI_SCALESCHED,0x0000AAF)
 
     # start sending data to jesd
-    ffts_to_capture=32
+    ffts_to_capture=1
     nci_size = 32
     fftsize=8192
-    testlength = (ffts_to_capture+32)*fftsize
+    testlength = (ffts_to_capture+36)*fftsize
     params = jesd_check_params(testlength=testlength,checks=20)
     dut._log.info(f"Generating ADC data")
     adc_data_to_transmit: int = params.adc_samples_to_transmit
@@ -138,11 +145,6 @@ async def dbe_top_test(dut):
     for input_proc_idx in range(2):
         dut._log.info(f"Starting Input proc PPSsync {input_proc_idx}")
         await send_start_input_proc_cmd(axil_master,dut,False,input_proc_idx,input_proc_idx,True,False,0)
-    try:
-        os.makedirs("../test_output/dbe_top_sim", exist_ok=True)
-        print("Directory created successfully")
-    except OSError as error:
-        print("Directory can not be created")
 
     jesd_axis_fft_in = cocotb.start_soon(coro=save_data(dut,dut.dsp_clk,dut.uut.dbe_proto_inst.fft_in_data,dut.uut.dbe_proto_inst.fft_in_tvalid,dut.uut.dbe_proto_inst.fft_in_tready,dut.uut.dbe_proto_inst.fft_in_tstart,0,2*fftsize*ffts_to_capture,'../test_output/dbe_top_sim/fft_in.mat','fft_in',dut.uut.dbe_proto_inst.c_sample_width.value,dut.uut.dbe_proto_inst.c_output_samples_wide.value*2))
     jesd_axis_fft_out = cocotb.start_soon(coro=save_data(dut,dut.dsp_clk,dut.uut.dbe_proto_inst.fft_out_data,dut.uut.dbe_proto_inst.fft_out_tvalid,dut.uut.dbe_proto_inst.fft_out_tready,dut.uut.dbe_proto_inst.fft_out_tstart,1,2*fftsize*ffts_to_capture,'../test_output/dbe_top_sim/fft_out.mat','fft_out',dut.uut.dbe_proto_inst.c_fftout_sample_width.value,dut.uut.dbe_proto_inst.c_output_samples_wide.value*2))
@@ -174,7 +176,9 @@ async def dbe_top_test(dut):
 
     await start_AXIS_MM_capture(axil_master,dut,0,2**20,0)
     await start_AXIS_MM_capture(axil_master,dut,1,2**20,0)
-    await set_nci_settings(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,5,0,False,True,nci_size)
+    nci_offset = 5
+    nci_func = 1
+    await set_nci_settings(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,nci_offset,nci_func,False,True,nci_size)
     for input_proc_idx in range(2):
         dut._log.info(f"Starting Input proc{input_proc_idx}")
         await send_start_input_proc_cmd(axil_master,dut,True,input_proc_idx,input_proc_idx,False,True,0)
@@ -183,14 +187,63 @@ async def dbe_top_test(dut):
     #dut._log.info(f"Waiting to End Proc")
 
     read_ddr = cocotb.start_soon(coro=readmem(axil_master,dut))
-    file_path =  f"../test_output/dbe_top_sim/matdata_debug_aximm.mat"
+    ncifile_path =  f"../test_output/dbe_top_sim/nci_aximm.mat"
     if nci_size<=ffts_to_capture:
-        await get_nci_aximm_data(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,fftsize,2000,file_path)
+        await get_nci_aximm_data(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,fftsize,2000,ncifile_path)
 
     await read_ddr
     await jesd_axis_fft_in
     await jesd_axis_fft_out
-    raise TestSuccess("Test Verification Not fully Implemented!")
+    inputdataobj=loadmat("../test_output/dbe_top_sim/fft_in.mat")
+    vhdldataobj=loadmat("../test_output/dbe_top_sim/fft_out.mat")
+    input_data=inputdataobj['fft_in'][0].astype(np.float64)
+    vhdl_data=vhdldataobj['fft_out'][0].astype(np.float64)
+    input_datasigned = np.where(input_data>=2048,input_data-4096,input_data)
+    vhdl_datasigned = np.where(vhdl_data>=131072,vhdl_data-262144,vhdl_data)
+    vhdl_cdata = vhdl_datasigned[1::2] + 1j*vhdl_datasigned[0::2]
+    cdata = input_datasigned[1::2] + 1j*input_datasigned[0::2]
+    dut._log.info("Checking FFT Input/Output: Files loaded")
+    scale_sched = 0x00000AAF
+    g_fftsize_log2 = 13
+    g_twiddle_width = 18
+    g_do_rounding = 1
+    g_do_saturation = 1
+    g_bits_to_round_off = np.zeros(g_fftsize_log2)
+    g_output_width = 18 * np.ones(g_fftsize_log2)
+    for bit_idx in range(0,g_fftsize_log2):
+        bit = (scale_sched >> bit_idx) & 1
+        if bit==1:
+            g_bits_to_round_off[bit_idx]=1
+        else:
+            g_bits_to_round_off[bit_idx]=0
+    expected_cdata0,stagedebug=pfft(cdata,g_fftsize_log2,g_twiddle_width,g_do_rounding,g_do_saturation,g_output_width,g_bits_to_round_off,1,0,0,'siriushdl/vunit_out/test_output/dbe_top_sim')
+
+    dut._log.info("Comparison Data Created")
+
+    if np.array_equal(expected_cdata0[:,0],vhdl_cdata):
+        dut._log.info("VHDL Matched Python FFT Data!")
+        dut._log.info("FFT Test Passed!")
+        if nci_size<=ffts_to_capture:
+            ncidataobject=loadmat(ncifile_path)
+            nci_data=ncidataobject['nci_data']
+            python_data = dsp_nci.dsp_nci_spec_analyzer_1_0_fp(vhdl_cdata,nci_func,nci_size,fftsize,8,24,nci_offset/256)
+            diffdata = np.round(python_data*256) - nci_data
+            max_diff_abs = np.amax(np.abs(diffdata))
+            if max_diff_abs<4:
+                dut._log.info(f"Diff={max_diff_abs} VHDL and Python agree to +/- 4!")
+                dut._log.info("NCI Test Passed!")
+                raise TestSuccess("FFT Data as expected, NCI Test Passed")
+            else:
+                dut._log.info(f"Diff={max_diff_abs} NCI Test Failed")
+                raise TestFailure("NCI Test Failure")
+        else:
+            dut._log.info("FFT Test passed NCI test Skipped")
+            raise TestSuccess("FFT Data as expected, NCI Test skipped")
+        
+    else:
+        print("FFT Data Did not match!")
+        raise TestFailure("FFT Data Match Failure")
+    
 
 parameterize_test(dbe_top_test,"Basic_Streaming")
 set_top_level(top_level="dbe_proto_top_intel_demo_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")

@@ -540,6 +540,7 @@ async def get_nci_aximm_data(axil_master,dut,baseaddr,words_to_read,aximm_poll_r
     matdict = {}
     matdict['nci_data'] = data_out
     savemat(file_path, matdict)
+    dut._log.info(f'get_nci_aximm_data: Save Complete to {file_path}')
 
 async def save_data(dut,clksig,datasig,enablesig,readysig,tstartsig,keep_start,cells_to_save,file_path,name_of_data,bit_width=64,bus_mult=1):
     data_captured = 0
@@ -556,7 +557,8 @@ async def save_data(dut,clksig,datasig,enablesig,readysig,tstartsig,keep_start,c
                 data_captured = data_captured + 1
     matdict = {}
     matdict[name_of_data] = data_out
-    savemat(file_path, matdict)    
+    savemat(file_path, matdict)
+    dut._log.info(f'save_data: Save Complete to {file_path}')    
 
 async def read_file_ddr(axil_master,dut,ram_to_test,bytes_to_read,filename):
     address_to_read = 0

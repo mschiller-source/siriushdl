@@ -27,6 +27,9 @@ use siriushdl.math_casper_wb_fft_dbe_axi_cheby_1_0_consts_pkg.all;
 use siriushdl.jesd_input_processor_with_aximm_cheby_1_0_consts_pkg.all;
 use siriushdl.dbe_input_processor_cheby_1_0_consts_pkg.all;
 use work.aximm_fpga_version_cheby_1_0_consts_pkg.all;
+use std.textio.all;
+library r2sdf_fft_lib;
+use r2sdf_fft_lib.twiddlesPkg.all;
 
 entity dbe_proto_top_intel_demo_cocotb_1_0 is
   generic (     
@@ -195,7 +198,10 @@ architecture dbe_proto_top_intel_demo_cocotb_1_0_arch of dbe_proto_top_intel_dem
   signal ctb_fpgaver_semanticv_addr         : natural := c_DBE_PROTO_TOP_FPGA_VER_ADDR+c_AXIMM_FPGA_VERSION_SEMANTIC_VERSION_ADDR; -- @suppress "Unused declaration"
   signal ctb_fpgaver_githash_addr           : natural := c_DBE_PROTO_TOP_FPGA_VER_ADDR+c_AXIMM_FPGA_VERSION_GIT_HASH_ADDR; -- @suppress "Unused declaration"
   signal ctb_fpgaver_gitdesc_rom_addr       : natural := c_DBE_PROTO_TOP_FPGA_VER_ADDR+c_AXIMM_FPGA_VERSION_GITDESCRIBESTRING_ADDR; -- @suppress "Unused declaration"
-  
+
+constant c_fft_size_log2 : integer := 13;
+constant c_twiddle_width : integer := 18;
+
 begin
 phy_gen : process
 begin
@@ -290,6 +296,45 @@ begin
         wait;
     end if;
 end process timecheck_proc;
+dumptwidroms : PROCESS
+    variable twidI              : signed (c_twiddle_width-1 downto 0);
+    variable twidQ              : signed (c_twiddle_width-1 downto 0);
+    --variable twidIR             : REAL;
+    --variable twidQR             : REAL;
+    variable line_var           : line;
+    file text_file              : text;
+    --file textR_file             : text;
+    variable temp_number        : integer;
+    variable fftsize            : integer;
+  BEGIN
+    wait for 1 ns;
+    for stageidx in 0 to c_fft_size_log2 loop
+      fftsize := 2**stageidx;
+      file_open(text_file,"../test_output/dbe_top_sim" & "/" & "twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
+      --file_open(textR_file,output_path & "/" & "twiddlepkgR_twidth" & integer'image(g_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
+
+      report "FFTsize = " & integer'image(fftsize) & " Twiddle Width = " & integer'image(c_twiddle_width) severity note;
+      for k in 0 to fftsize-1 loop
+          twidI           := gen_twiddle_factor(k,0,stageidx,1,c_twiddle_width,false,true);
+          --twidIR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,true);
+          temp_number     := to_integer(twidI);
+          write(line_var,temp_number);
+          writeline(text_file,line_var);
+          --write(line_var,twidIR);
+          --writeline(textR_file,line_var);
+          twidQ           := gen_twiddle_factor(k,0,stageidx,1,c_twiddle_width,false,false);
+          --twidQR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,false);
+          temp_number     := to_integer(twidQ);
+          write(line_var,temp_number);
+          writeline(text_file,line_var);
+          --write(line_var,twidQR);
+          --writeline(textR_file,line_var);
+      end loop;  
+      file_close(text_file);
+      --file_close(textR_file);
+    end loop;
+    wait;
+end process;
 
 uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
     generic map(
