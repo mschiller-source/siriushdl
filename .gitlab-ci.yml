@@ -111,6 +111,7 @@ questa_fpga_edition_nojesdti:   # This job runs in the test stage.
     #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
+    - sleep 30
     - python3 -m pip install casper-r2sdf-fft --progress-bar off
     - /usr/bin/python3 run_vcst.py --with-attribute .licquestaonly --without-attribute .jesdti --without-attribute .dbe_top  --xunit-xml ./licensed_questa_nojesd.xml
   artifacts:
@@ -139,6 +140,7 @@ questa_fpga_edition_jesdti:   # This job runs in the test stage.
     #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
+    - sleep 30
     - python3 -m pip install casper-r2sdf-fft --progress-bar off
     - /usr/bin/python3 run_vcst.py --with-attribute .licquestaonly --with-attribute .jesdti --without-attribute .dbe_top --xunit-xml ./licensed_questa_jesd.xml
   artifacts:
