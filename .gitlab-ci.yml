@@ -154,6 +154,12 @@ questa_fpga_edition_jesdti:   # This job runs in the test stage.
 questa_fpga_edition_toplevel:   # This job runs in the test stage.
   stage: SimTop    # It only starts when the job in the build stage completes successfully.
   image: $QUESTA_IMAGE
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: always
+      allow_failure: false
+    - when: manual
+      allow_failure: true
   variables:
     RUNNER_SCRIPT_TIMEOUT: 10h
   tags:
