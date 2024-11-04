@@ -55,7 +55,7 @@ questa_starter_edition:   # This job runs in the test stage.
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - python3 -m pip install casper-r2sdf-fft --progress-bar off
-    - /usr/bin/python3 run_vcst.py --unique-sim --without-attribute .noquestafree --without-attribute .axis_buffer_task --without-attribute .dbe_top --xunit-xml ./starter_questa.xml --num-threads `nproc`
+    - python3 run_vcst.py --unique-sim --without-attribute .noquestafree --without-attribute .axis_buffer_task --without-attribute .dbe_top --xunit-xml ./starter_questa.xml --num-threads `nproc`
   artifacts:
     when: always
     paths:
@@ -84,7 +84,7 @@ questa_starter_edition_axibuffer:   # This job runs in the test stage.
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - python3 -m pip install casper-r2sdf-fft --progress-bar off
-    - /usr/bin/python3 run_vcst.py --unique-sim --without-attribute .noquestafree --with-attribute .axis_buffer_task --without-attribute .dbe_top --xunit-xml ./starter_questa.xml --num-threads `nproc`
+    - python3 run_vcst.py --unique-sim --without-attribute .noquestafree --with-attribute .axis_buffer_task --without-attribute .dbe_top --xunit-xml ./starter_questa.xml --num-threads `nproc`
   artifacts:
     when: always
     paths:
@@ -113,7 +113,7 @@ questa_fpga_edition_nojesdti:   # This job runs in the test stage.
     - echo Starting Vunit in python3
     - sleep 30
     - python3 -m pip install casper-r2sdf-fft --progress-bar off
-    - /usr/bin/python3 run_vcst.py --with-attribute .licquestaonly --without-attribute .jesdti --without-attribute .dbe_top  --xunit-xml ./licensed_questa_nojesd.xml
+    - python3 run_vcst.py --with-attribute .licquestaonly --without-attribute .jesdti --without-attribute .dbe_top  --xunit-xml ./licensed_questa_nojesd.xml
   artifacts:
     when: always
     paths:
@@ -142,7 +142,7 @@ questa_fpga_edition_jesdti:   # This job runs in the test stage.
     - echo Starting Vunit in python3
     - sleep 30
     - python3 -m pip install casper-r2sdf-fft --progress-bar off
-    - /usr/bin/python3 run_vcst.py --with-attribute .licquestaonly --with-attribute .jesdti --without-attribute .dbe_top --xunit-xml ./licensed_questa_jesd.xml
+    - python3 run_vcst.py --with-attribute .licquestaonly --with-attribute .jesdti --without-attribute .dbe_top --xunit-xml ./licensed_questa_jesd.xml
   artifacts:
     when: always
     paths:
@@ -176,7 +176,7 @@ questa_fpga_edition_toplevel:   # This job runs in the test stage.
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - python3 -m pip install casper-r2sdf-fft --progress-bar off
-    - /usr/bin/python3 run_vcst.py --verbose --with-attribute .licquestaonly --with-attribute .dbe_top --xunit-xml ./licensed_questa_jesd.xml
+    - python3 run_vcst.py --verbose --with-attribute .licquestaonly --with-attribute .dbe_top --xunit-xml ./licensed_questa_jesd.xml
   dependencies: []
   artifacts:
     when: always
