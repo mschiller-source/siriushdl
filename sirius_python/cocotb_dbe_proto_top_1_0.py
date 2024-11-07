@@ -216,7 +216,7 @@ async def dbe_top_test(dut):
             g_bits_to_round_off[bit_idx]=1
         else:
             g_bits_to_round_off[bit_idx]=0
-    expected_cdata0,stagedebug=pfft(cdata,g_fftsize_log2,g_twiddle_width,g_do_rounding,g_do_saturation,g_output_width,g_bits_to_round_off,1,0,0,'siriushdl/vunit_out/test_output/dbe_top_sim')
+    expected_cdata0,stagedebug=pfft(cdata,g_fftsize_log2,g_twiddle_width,g_do_rounding,g_do_saturation,g_output_width,g_bits_to_round_off,1,0,0,False,'siriushdl/vunit_out/test_output/dbe_top_sim')
 
     dut._log.info("Comparison Data Created")
 

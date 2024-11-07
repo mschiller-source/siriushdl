@@ -18,7 +18,7 @@ def make_twiddle_post_check(fftsize, g_twiddle_width,use_vhdl_magic_file):
         # generate the expected twiddles for this case
         # Note if you put a magic file into revision control for a twiddle size, it will then trust
         # that size is correct, if you change the twiddle generation you'll need to delete the old magic files!
-        twiddles=(2**(g_twiddle_width-1))*twiddle_gen(fftsize,g_twiddle_width,1,1,use_vhdl_magic_file,Path(output_path))
+        twiddles=(2**(g_twiddle_width-1))*twiddle_gen(fftsize,g_twiddle_width,1,1,False,use_vhdl_magic_file,Path(output_path))
         
         output_file = Path(output_path) / f"twiddlepkg_twidth{g_twiddle_width}_fftsize{fftsize}.txt"
         data = np.loadtxt(output_file,dtype="int")
@@ -149,7 +149,7 @@ def make_fft_postcheck(g_use_reorder,g_in_dat_w,g_out_dat_w,g_stage_dat_w,g_guar
             else:
                 g_bits_to_round_off[bit_idx]=0
         
-        expected_cdata,stagedebug=pfft(input_cdata,g_fftsize_log2,g_twiddle_width,g_do_rounding,g_do_saturation,g_output_width,g_bits_to_round_off,1,0,do_output_bit_rev,Path(output_path))
+        expected_cdata,stagedebug=pfft(input_cdata,g_fftsize_log2,g_twiddle_width,g_do_rounding,g_do_saturation,g_output_width,g_bits_to_round_off,1,0,do_output_bit_rev,False,Path(output_path))
 
         file_path = Path(output_path) / f"matdata_debug.mat"
         matdict = {}
