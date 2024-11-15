@@ -45,6 +45,8 @@ function sel_a_b(sel : boolean; a : integer; b : integer) return integer;
 function sel_a_b(sel : boolean; a : real; b : real) return real;
 function f_lcm (numa:integer;numb:integer) return integer;
 function f_lowest_zero (data : std_logic_vector) return integer;
+function f_div_ceil(dividend, divisor : integer) return integer;
+function f_sum_slv(slv : std_logic_vector) return natural;
       
 end package pkg_sirius_def;
 
@@ -129,5 +131,26 @@ package body pkg_sirius_def is
     end loop;
     return lowest_found;
   end function f_lowest_zero;
+
+  function f_div_ceil(dividend, divisor : integer) return integer is
+  begin
+    if(dividend mod divisor = 0) then
+      return (dividend/divisor);
+    else
+      return (dividend/divisor)+1;
+    end if;
+  end function f_div_ceil;
+
+  function f_sum_slv(slv : std_logic_vector) return natural is
+    variable sum : natural;
+  begin
+    sum := 0;
+    for i in slv'range loop
+      if(slv(i)='1') then
+        sum := sum + 1;
+      end if;
+    end loop;
+    return sum;
+  end function;
   
 end package body pkg_sirius_def;

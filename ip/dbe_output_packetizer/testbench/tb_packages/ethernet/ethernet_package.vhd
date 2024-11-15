@@ -1,0 +1,223 @@
+library ieee;
+  use ieee.std_logic_1164.all;
+  use ieee.math_real.uniform;
+  use ieee.math_real.floor;
+
+library work;
+  use work.common_types.byte_array;
+
+package ethernet_package is
+    --------------------------------------------
+    --------------------------------------------
+    -- Constants
+    --------------------------------------------
+    --------------------------------------------
+    constant max_frame_bytes : natural := 9600;
+    constant min_frame_bytes : natural := 64;
+
+    constant ethernet_header_2_vlan_tags_byte_len : natural := 6 + -- MAC DA
+                                                               6 + -- MAC SA
+                                                               4 + -- VLAN1 Tag
+                                                               4 + -- VLAN2 Tag
+                                                               2;  -- Ethertype
+
+    constant ethernet_header_1_vlan_tags_byte_len : natural := 6 + -- MAC DA
+                                                               6 + -- MAC SA
+                                                               4 + -- VLAN1 Tag
+                                                               2;  -- Ethertype
+
+    constant ethernet_header_0_vlan_tags_byte_len : natural := 6 + -- MAC DA
+                                                               6 + -- MAC SA
+                                                               2;  -- Ethertype
+
+    --------------------------------------------
+    --------------------------------------------
+    -- Types
+    --------------------------------------------
+    --------------------------------------------
+    type vlan_tag_def is record
+      tpid : std_logic_vector(15 downto 0);
+      prio : std_logic_vector(2 downto 0);
+      dei  : std_logic_vector(0 downto 0);
+      vid  : std_logic_vector(11 downto 0);
+    end record;
+
+    type ethernet_frame_header_def is record
+      mac_da          : std_logic_vector(47 downto 0);
+      mac_sa          : std_logic_vector(47 downto 0);
+      vlan1_tag_valid : std_logic;
+      vlan1_tag       : vlan_tag_def;
+      vlan2_tag_valid : std_logic;
+      vlan2_tag       : vlan_tag_def;
+      ether_type      : std_logic_vector(15 downto 0);
+    end record;
+
+    subtype fcs_def is std_logic_vector(31 downto 0);
+
+    type ethernet_frame_def is record
+      ethernet_frame_header : ethernet_frame_header_def;
+      fcs                   : fcs_def;
+    end record;
+
+    type ethernet_frame_wrapper is record
+      header_byte_len          : natural;
+      data                     : byte_array(max_frame_bytes-1 downto 0);
+      trailer_present          : boolean;
+      trailer_byte_len         : natural;
+    end record;
+
+    type ethernet_frame_raw is record
+      frame_byte_len : natural;
+      data           : byte_array(max_frame_bytes-1 downto 0);
+    end record;
+
+    --------------------------------------------
+    --------------------------------------------
+    -- (more) Constants
+    --------------------------------------------
+    --------------------------------------------
+    constant vlan_tag_null : vlan_tag_def := (
+      tpid => (others=>'0'), 
+      prio => (others=>'0'), 
+      dei  => "0",
+      vid  => (others=>'0') 
+    );
+
+    constant ethernet_frame_header_null : ethernet_frame_header_def := (
+      mac_da         => (others=>'0'), 
+      mac_sa         => (others=>'0'), 
+      vlan1_tag_valid=> '0',
+      vlan1_tag      => vlan_tag_null,
+      vlan2_tag_valid=> '0',
+      vlan2_tag      => vlan_tag_null,
+      ether_type     => (others=>'0') 
+    );
+
+    constant ethernet_frame_def_null : ethernet_frame_def := (
+      ethernet_frame_header => ethernet_frame_header_null,
+      fcs                   => (others=>'0')
+    );
+
+    constant ethernet_frame_wrapper_null : ethernet_frame_wrapper := (
+      header_byte_len          => 0,
+      data                     => (others=>(others=>'0')),
+      trailer_present          => false,
+      trailer_byte_len         => 0
+    );
+
+    constant ethernet_frame_raw_null : ethernet_frame_raw := (
+      frame_byte_len => 0,
+      data           => (others=>(others=>'0'))
+    );
+
+    --------------------------------------------
+    --------------------------------------------
+    -- Functions
+    --------------------------------------------
+    --------------------------------------------
+    function get_vlan_tag_as_bytes(vlan_tag : vlan_tag_def) return byte_array;
+    function get_ethernet_header_as_bytes(ethernet_frame_header : ethernet_frame_header_def) return byte_array;
+    function get_fcs_as_bytes(fcs : fcs_def) return byte_array;
+    function get_ethernet_frame(frame_config : ethernet_frame_def) return ethernet_frame_wrapper;
+
+end package;
+
+package body ethernet_package is
+    --------------------------------------------
+    --------------------------------------------
+    -- Functions
+    --------------------------------------------
+    --------------------------------------------
+    function get_vlan_tag_as_bytes(vlan_tag : vlan_tag_def) return byte_array is
+      variable vlan_tag_bytes : byte_array(3 downto 0) := (others=>(others=>'0'));
+    begin
+      vlan_tag_bytes(0) := vlan_tag.tpid(15 downto 8);
+      vlan_tag_bytes(1) := vlan_tag.tpid(7 downto 0);
+      vlan_tag_bytes(2) := vlan_tag.prio(2 downto 0) & vlan_tag.dei & vlan_tag.vid(11 downto 8);
+      vlan_tag_bytes(3) := vlan_tag.vid(7 downto 0);
+      return vlan_tag_bytes;
+    end function;
+
+    function get_ethernet_header_as_bytes(ethernet_frame_header : ethernet_frame_header_def) return byte_array is
+      -- Start with a byte_array that is the largest necessary and return ranges of those
+      variable ethernet_header_bytes : byte_array(ethernet_header_2_vlan_tags_byte_len-1 downto 0) := (others=>(others=>'0'));
+    begin
+      -- MAC DA
+      ethernet_header_bytes(0)  := ethernet_frame_header.mac_da(47 downto 40);
+      ethernet_header_bytes(1)  := ethernet_frame_header.mac_da(39 downto 32);
+      ethernet_header_bytes(2)  := ethernet_frame_header.mac_da(31 downto 24);
+      ethernet_header_bytes(3)  := ethernet_frame_header.mac_da(23 downto 16);
+      ethernet_header_bytes(4)  := ethernet_frame_header.mac_da(15 downto 8);
+      ethernet_header_bytes(5)  := ethernet_frame_header.mac_da(7 downto 0);
+      
+      -- MAC SA
+      ethernet_header_bytes(6)  := ethernet_frame_header.mac_sa(47 downto 40);
+      ethernet_header_bytes(7)  := ethernet_frame_header.mac_sa(39 downto 32);
+      ethernet_header_bytes(8)  := ethernet_frame_header.mac_sa(31 downto 24);
+      ethernet_header_bytes(9)  := ethernet_frame_header.mac_sa(23 downto 16);
+      ethernet_header_bytes(10) := ethernet_frame_header.mac_sa(15 downto 8);
+      ethernet_header_bytes(11) := ethernet_frame_header.mac_sa(7 downto 0);
+    
+      if(ethernet_frame_header.vlan1_tag_valid='0') then
+        assert (ethernet_frame_header.vlan2_tag_valid='0') report "ethernet_package.vhd: vlan2_tag_valid is ignored since vlan1_tag_valid='0'." severity warning;
+        ethernet_header_bytes(12) := ethernet_frame_header.ether_type(15 downto 8);
+        ethernet_header_bytes(13) := ethernet_frame_header.ether_type(7 downto 0);
+        return ethernet_header_bytes(ethernet_header_0_vlan_tags_byte_len-1 downto 0);
+      else -- ethernet_frame_header.vlan1_tag_valid='1'
+        ethernet_header_bytes(15 downto 12) := get_vlan_tag_as_bytes(ethernet_frame_header.vlan1_tag);
+
+        if(ethernet_frame_header.vlan2_tag_valid='0') then
+          ethernet_header_bytes(16) := ethernet_frame_header.ether_type(15 downto 8);
+          ethernet_header_bytes(17) := ethernet_frame_header.ether_type(7 downto 0);
+          return ethernet_header_bytes(ethernet_header_1_vlan_tags_byte_len-1 downto 0);
+        else -- ethernet_frame_header.vlan2_tag_valid='1'
+          ethernet_header_bytes(19 downto 16) := get_vlan_tag_as_bytes(ethernet_frame_header.vlan2_tag);
+          ethernet_header_bytes(20) := ethernet_frame_header.ether_type(15 downto 8);
+          ethernet_header_bytes(21) := ethernet_frame_header.ether_type(7 downto 0);
+          return ethernet_header_bytes(ethernet_header_2_vlan_tags_byte_len-1 downto 0);
+        end if;
+      end if;
+    end function;
+
+    function get_fcs_as_bytes(fcs : fcs_def) return byte_array is
+      variable fcs_bytes : byte_array(3 downto 0) := (others=>(others=>'0'));
+    begin
+      fcs_bytes(0) := fcs(31 downto 24);
+      fcs_bytes(1) := fcs(23 downto 16);
+      fcs_bytes(2) := fcs(15 downto 8);
+      fcs_bytes(3) := fcs(7 downto 0);
+      return fcs_bytes;
+    end function;
+
+    function get_ethernet_frame(frame_config : ethernet_frame_def) return ethernet_frame_wrapper is
+      variable wrapper : ethernet_frame_wrapper := ethernet_frame_wrapper_null;
+      variable byte_index : natural := 0;
+    begin
+      byte_index := 0;
+      -- Get the Ethernet header first
+      if(frame_config.ethernet_frame_header.vlan1_tag_valid='0') then
+        assert (frame_config.ethernet_frame_header.vlan2_tag_valid='0') report "vrt_49_2_package.vhd: Ignoring VLAN2 since vlan1_tag_valid=0" severity warning;
+        wrapper.data(byte_index+ethernet_header_0_vlan_tags_byte_len-1 downto byte_index) := get_ethernet_header_as_bytes(frame_config.ethernet_frame_header);
+        byte_index := byte_index + ethernet_header_0_vlan_tags_byte_len;
+      else
+        if(frame_config.ethernet_frame_header.vlan2_tag_valid='0') then
+          wrapper.data(byte_index+ethernet_header_1_vlan_tags_byte_len-1 downto byte_index) := get_ethernet_header_as_bytes(frame_config.ethernet_frame_header);
+          byte_index := byte_index + ethernet_header_1_vlan_tags_byte_len;
+        else
+          wrapper.data(byte_index+ethernet_header_2_vlan_tags_byte_len-1 downto byte_index) := get_ethernet_header_as_bytes(frame_config.ethernet_frame_header);
+          byte_index := byte_index + ethernet_header_2_vlan_tags_byte_len;
+        end if;
+      end if;
+
+      wrapper.header_byte_len := byte_index + 1;
+
+      -- The transmission interface is responsible for filling in payload data
+
+      -- Finally add the FCS
+      wrapper.trailer_present  := true;
+      wrapper.trailer_byte_len := 4;
+      wrapper.data(byte_index+3 downto byte_index)   := get_fcs_as_bytes(frame_config.fcs);
+      
+      return wrapper;
+    end function;
+end package body;
