@@ -6,28 +6,45 @@ import math,copy
 ###########################################
 # Configuration parameters
 ###########################################
+# ethLinkSpeed: Speed of the Ethernet port used for the design
+ethLinkSpeed = 400
+
 # numVlanTags: Number of VLAN tags the generated Ethernet packets will contain in their 802.1q tag stack
 numVlanTags = 0
 
-# numReqSubBands: Target number of sub-bands each 400G Ethernet port must support to meet DBE0303
-numReqSubBands= 35
+# numReqSubBands: Maximum number of sub-bands per uplink interface as inferred by DBE0303
+numReqSubBands = 35
 
-# analyzeUpToRequirement: The goal is to maximize the number of sub-bands delivered across a 400G port.
-#                         However, DBE0304 suggests that the number of sub-bands required may be fewer than what can actually be delivered for some sub-bands.
-#                         By setting this parameter to False, the maximum number of sub-bands achievable are analyzed
-#                         By setting this parameter to True, the maximum number of sub-bands achievable up to the requirement (numReqSubBands) are analyzed
-analyzeUpToRequirement= False
+# analyzeMaxSubBands: The goal is to maximize the number of sub-bands delivered across a 400G port.
+#                     However, DBE0303 suggests that the number of sub-bands required may be fewer than what can actually be delivered for some sub-bands.
+#                     By setting this parameter to True, the maximum number of sub-bands achievable are analyzed
+#                     By setting this parameter to False, the maximum number of sub-bands achievable up to the target are analyzed
+analyzeMaxSubBands = True
 
 # quantizationDict: Dictionary with the quantization level as the key.
-#                   Each entry will eventually contain a tuple containing:
-#                       (the min pkt size to achieve the max number of sub-bands, the max number of achievable sub-bands)
-quantizationDict= dict.fromkeys([4, 8, 10, 11, 12, 16])
+#                   Each entry will contain a dictionary containing:
+#                       targetNumSubBands:     target number of sub-bands for this level of quantization for 
+#                       optimalPktSize:        the min pkt size to achieve the max number of sub-bands
+#                       maxAchievableSubBands: the max number of achievable sub-bands)
+quantizationDict= dict.fromkeys([8, 10, 11, 12, 16])
+
+# Initialize each entry
+for quantization in quantizationDict:
+    quantizationDict[quantization] = {"targetNumSubBands" : numReqSubBands, "optimalPktSize" : None, "maxAchievableSubBands" : None}
+
+# Set slightly relaxed targets for the number of sub-bands
+# These targets are ignored if analyzeMaxSubBands==True
+quantizationDict[8]["targetNumSubBands"]  = 47
+quantizationDict[10]["targetNumSubBands"] = 37
+quantizationDict[11]["targetNumSubBands"] = 33
+quantizationDict[12]["targetNumSubBands"] = 31
+quantizationDict[16]["targetNumSubBands"] = 23
 
 # packetGeneratorClkMhz: Clock speed the packet generator will run at in MHz
 packetGeneratorClkMhz= 390.625
 
 # packetGeneratorSegments: Number of discrete segments the packet generators output bus will contain
-packetGeneratorSegments = 8
+packetGeneratorSegments = 1
 
 # numDspSubSystemsPerPacketGenerator: Defines how many DSP sub-systems are connected to one packet generator (1--> ~200G output; 2 --> ~400G output)
 numDspSubSystemsPerPacketGenerator = 2
@@ -65,6 +82,9 @@ numSamplesPerWord = 16
 # maxNumBitsPerIQ: Maximum number of bits the packet generator keeps regardless of how many the DSP sub-system transferred
 maxNumBitsPerIQ = 16
 
+# signalDataPayloadWordSize: The defined word size for VRT 49.2 Signal Data Payloads
+signalDataPayloadWordSize = 32
+
 # Derived constants that are useful throughout
 maxNumBitsPerSample = maxNumBitsPerIQ * 2
 maxSubBandChunkWordSizeBits = numSamplesPerWord * maxNumBitsPerSample
@@ -80,21 +100,24 @@ def getEthernetL2BwGbps(ethLinkSpeedGbps, pktSizesNpArray):
     ethL2BwGbps = (ethLinkSpeedGbps* (pktSizesNpArray) / (pktSizesNpArray+ ethFramingOverhead))
     return ethL2BwGbps
 
-def getVRTAvailBwGbps(ethLinkSpeedGbps, numVlanTags, pktSizesNpArray):
-    vrtAvailBw = (ethLinkSpeedGbps* (pktSizesNpArray-vrtPktOverhead-vlanTagOverhead*numVlanTags) / (pktSizesNpArray+ ethFramingOverhead))
+def getVRTAvailBwGbps(ethL2Gbps, segmentedBusThroughputGbps, numVlanTags, pktSizesNpArray):
+    maxBw = np.minimum(ethL2Gbps, segmentedBusThroughputGbps)
+    vrtAvailBw = (maxBw * (pktSizesNpArray-vrtPktOverhead-vlanTagOverhead*numVlanTags) / (pktSizesNpArray))
     return vrtAvailBw
 
-def plotVrtAvailBwGbps(pktSizes, vrtAvailBwGbps):
+def plotVrtAvailBwGbps(pktSizes, ethL2Gbps, vrtAvailBwGbps):
     fig,axes = plt.subplots()
     plotHandles = []
-    plotHandle,= axes.plot(pktSizes,vrtAvailBwGbps, label="numVlanTags={}".format(numVlanTags))
+    plotHandle,= axes.plot(pktSizes,vrtAvailBwGbps, label="VRT 49.2 Signal Data Paylaod (numVlanTags={})".format(numVlanTags))
+    plotHandles.append(plotHandle)
+    plotHandle,= axes.plot(pktSizes,ethL2Gbps, label="{}G Ethernet L2".format(ethLinkSpeed))
     plotHandles.append(plotHandle)
     
     axes.legend(handles=plotHandles, loc="lower right")
     
     # Setup axis grids
     axes.xaxis.set_major_locator(MultipleLocator(500))
-    axes.yaxis.set_major_locator(MultipleLocator(50))
+    axes.yaxis.set_major_locator(MultipleLocator(5))
     
     # Label the axes
     axes.set(xlabel="Packet Size (B)", \
@@ -120,9 +143,9 @@ def plotNumSupportedSubBands(axes, plotHandles, pktSizes, subBandData, quantizat
     plotHandles.append(plotHandle)
     return plotHandles
 
-def plotOptimalPacketSize(axes, plotHandles, minPktSize, maxSupportedSubBands):
-    plotHandle, = axes.plot(minPktSize,maxSupportedSubBands, "o",\
-                          label="{}-byte frame for {} supported sub-bands".format(minPktSize, maxSupportedSubBands))
+def plotOptimalPacketSize(axes, plotHandles, minPktSize, maxAchievableSubBands):
+    plotHandle, = axes.plot(minPktSize,maxAchievableSubBands, "o",\
+                          label="{}-byte frame for {} supported sub-bands".format(minPktSize, maxAchievableSubBands))
     plotHandles.append(plotHandle)
     return plotHandles
 
@@ -139,8 +162,9 @@ def plotAllSubBandsData(pktSizes, subBandData, quantizationDict):
     subBandDataIndex=0
     for quantization in quantizationDict:
         plotHandles = plotNumSupportedSubBands(axes, plotHandles, pktSizes, subBandData[subBandDataIndex], quantization)
-        (optimalPacketSize,maxSupportedSubBands) = quantizationDict[quantization]
-        plotHandles = plotOptimalPacketSize(axes, plotHandles, optimalPacketSize, maxSupportedSubBands)
+        optimalPacketSize    = quantizationDict[quantization]["optimalPktSize"]
+        maxAchievableSubBands = quantizationDict[quantization]["maxAchievableSubBands"]
+        plotHandles = plotOptimalPacketSize(axes, plotHandles, optimalPacketSize, maxAchievableSubBands)
         subBandDataIndex+=1
     plotHandles = plotRequiredSubBands(axes, plotHandles, pktSizes)
 
@@ -160,21 +184,15 @@ def plotAllSubBandsData(pktSizes, subBandData, quantizationDict):
 #########################################################################################
 # Packet Generator Calculations
 #########################################################################################
-def limitSubBandAnalysis(quantizationTuple, onlyUpToRequirement=True):
-    (optimalPacketSize,numSubBands) = quantizationTuple
-    if(onlyUpToRequirement==False):
+def limitSubBandAnalysis(quantizationEntry, analyzeMaxSubBands=True):
+    targetNumSubBands = quantizationEntry["targetNumSubBands"]
+    maxAchievableSubBands = quantizationEntry["maxAchievableSubBands"]
+    if(analyzeMaxSubBands==True):
         # Already got the info we need
-        pass
+        return maxAchievableSubBands
     else:
         # If the number of supported sub-bands is less than required, only show the number supported
-        if(numSubBands<numReqSubBands):
-            # Just use what was already recorded
-            pass
-        else:
-            # If more sub-bands are supported, only analyze the number of sub-bands required
-            (optimalPacketSize,numSubBands) = (None, numReqSubBands)
-
-    return (optimalPacketSize,numSubBands)
+        return min(targetNumSubBands, maxAchievableSubBands)
 
 def getPacketGeneratorThroughputGbps(numBitsPerIandQ, numSubBands, pktSizeNpArray):
     subBandThroughputOnePolarizationGbps = np.empty(pktSizeNpArray.shape,dtype=float)
@@ -202,15 +220,23 @@ def getSegmentedBusThroughputGbps(busWidthBits, busClkMhz, segSizeBytes, ethFram
 def plotGeneratorThroughputData(axes, plotHandles, pktSizes, generatorThroughputData, quantizationDict):
     dataIndex = 0
     for quantization in quantizationDict:
-        # The 4-bit quantization requires so little throughput that it makes the graph meaningless
-        # Set the min y limit to focus the picture
-        if(quantization==4):
-            pass
-        else:
-            quantizationTuple = quantizationDict[quantization]
-            (optimalPacketSize,numSubBands) = limitSubBandAnalysis(quantizationTuple, onlyUpToRequirement=analyzeUpToRequirement)
-            plotHandle, = axes.plot(pktSizes,generatorThroughputData[dataIndex], label="{}-bit quantization w/ {} sub-bands".format(quantization, numSubBands))
-            plotHandles.append(plotHandle)
+        quantizationEntry = quantizationDict[quantization]
+        numSubBands = limitSubBandAnalysis(quantizationEntry, analyzeMaxSubBands)
+        validPktSizes = []
+        validGeneratorThroughput = []
+        for pktSizeIndex in range(pktSizes.shape[0]):
+            signalDataPayloadLength = pktSizes[pktSizeIndex] - vrtPktOverhead - numVlanTags*vlanTagOverhead
+            signalDataPayloadSamples = signalDataPayloadLength * 8 / 2
+            if((signalDataPayloadLength*8) % signalDataPayloadWordSize == 0 and \
+                signalDataPayloadSamples % quantization == 0):
+                validPktSizes.append(pktSizes[pktSizeIndex])
+                validGeneratorThroughput.append(generatorThroughputData[dataIndex][pktSizeIndex])
+
+        validPktSizesNp = np.array(validPktSizes)
+        validGeneratorThroughputNp = np.array(validGeneratorThroughput)
+
+        plotHandle, = axes.plot(validPktSizesNp,validGeneratorThroughputNp, ".", label="{}-bit quantization w/ {} sub-bands".format(quantization, numSubBands))
+        plotHandles.append(plotHandle)
 
         dataIndex += 1
 
@@ -254,44 +280,47 @@ def plotPacketGeneratorData(pktSizes, generatorThroughputData, segmentedBusThrou
 ###########################################
 # Available Bandwidth for VRT application
 ###########################################
-pktSizes = np.arange(minVrtPacketSize, maxMtu, 1, dtype=int)
-ethLinkSpeed = 400
-vrtAvailBwGbps = getVRTAvailBwGbps(ethLinkSpeed, numVlanTags, pktSizes)
+pktSizes = np.arange(vrtPktOverhead+vlanTagOverhead*numVlanTags+maxSubBandChunkBytes, maxMtu, 1, dtype=int)
+#pktSizes = np.arange(minVrtPacketSize, maxMtu, 1, dtype=int)
+ethL2Gbps = getEthernetL2BwGbps(ethLinkSpeed, pktSizes)
+segmentedBusThroughputGbps = getSegmentedBusThroughputGbps(packetGeneratorOutputBusBits, packetGeneratorClkMhz, segSizeBytes, pktSizes)
+vrtAvailBwGbps = getVRTAvailBwGbps(ethL2Gbps, segmentedBusThroughputGbps, numVlanTags, pktSizes)
 
 # Don't need to plot this but still use the calculations to compute the number of achievable sub-bands
 ## Start a new figure
-#plotVrtAvailBwGbps(axes, plotHandles, pktSizes, vrtAvailBwGbps)
+plotVrtAvailBwGbps(pktSizes, ethL2Gbps, vrtAvailBwGbps)
 
 ###########################################
 # Number of sub-bands
 ###########################################
 
-pktSizes = np.arange(minVrtPacketSize, maxMtu, 1, dtype=int)
+#pktSizes = np.arange(minVrtPacketSize, maxMtu, 1, dtype=int)
 subBandDataIndex = 0
 subBandData = []
 optimalPacketSizes = []
-maxSupportedSubBands = []
+maxAchievableSubBands = []
 for quantization in quantizationDict:
     subBandData.append(getNumSupportedSubBands(quantization,vrtAvailBwGbps))
 
     # Find the minimum packet size that produces the maximum number of achievable sub-bands
-    maxSupportedSubBands= 0
+    maxAchievableSubBands= 0
     optimalPktSize = 0
     for pktSizeIndex in range(pktSizes.shape[0]):
         subBandsFloor = math.floor(subBandData[subBandDataIndex][pktSizeIndex])
         # Limit the number of supported sub-bands based on the number that actually exist
         # E.g. it's not possible to have 98 sub-bands using 4-bit quantization over a 400G port since only 56 will be generated
         if(subBandsFloor>=(2*maxSubBandsPerDspSubSystem)):
-            maxSupportedSubBands = 2*maxSubBandsPerDspSubSystem
+            maxAchievableSubBands = 2*maxSubBandsPerDspSubSystem
             optimalPktSize = pktSizes[pktSizeIndex]
             break
 
-        elif(subBandsFloor>maxSupportedSubBands):
-            maxSupportedSubBands = subBandsFloor
+        elif(subBandsFloor>maxAchievableSubBands):
+            maxAchievableSubBands = subBandsFloor
             optimalPktSize = pktSizes[pktSizeIndex]
 
-    # Finally assign the max support sub-bands using the min. pkt size for later use
-    quantizationDict[quantization] = (optimalPktSize, maxSupportedSubBands)
+    # Finally assign the max achievable sub-bands using the min. pkt size for later use
+    quantizationDict[quantization]["optimalPktSize"] = optimalPktSize
+    quantizationDict[quantization]["maxAchievableSubBands"] = maxAchievableSubBands
     subBandDataIndex += 1
 
 # Start a new figure
@@ -303,15 +332,14 @@ plotAllSubBandsData(pktSizes, subBandData, quantizationDict)
 
 # Plot the required capacity for the number of requested sub-bands
 # Start the plot assuming the minimum VRT signal data payload waits for 1 chunk to complete
-pktSizes = np.arange(vrtPktOverhead+vlanTagOverhead*numVlanTags+maxSubBandChunkBytes, maxMtu, 1, dtype=int)
 generatorThroughputData = []
 for quantization in quantizationDict:
-    quantizationTuple = quantizationDict[quantization]
-    (optimalPacketSize,numSubBands) = limitSubBandAnalysis(quantizationTuple, onlyUpToRequirement=analyzeUpToRequirement)
+    quantizationEntry = quantizationDict[quantization]
+    numSubBands = limitSubBandAnalysis(quantizationEntry, analyzeMaxSubBands)
     
     generatorThroughputData.append(getPacketGeneratorThroughputGbps(quantization, numSubBands, pktSizes))
 
-segmentedBusThroughputGbps = getSegmentedBusThroughputGbps(packetGeneratorOutputBusBits, packetGeneratorClkMhz, segSizeBytes, pktSizes)
+# Analyze the specific packet generator which could operate at (~200 Gbps or ~400 Gbps)
 ethL2Gbps = getEthernetL2BwGbps(packetGeneratorEthernetLinkSpeedTarget, pktSizes)
 
 # Start a new figure
