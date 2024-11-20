@@ -29,8 +29,6 @@ package common_tb_package is
     rst_duration_ns     : time;
   end record;
 
-  type rst_config_array is array (natural range <>) of rst_config_record;
-
   type process_flags_record is record
     -- Sequencer Flags
     test_in_progress   : std_logic;
@@ -104,9 +102,8 @@ package common_tb_package is
   procedure clk_gen(       clk_config  : in  clk_config_record;
                     signal clk         : out std_logic);
 
-  -- async_reset(...) generates an asynchronously asserted/synchronously deasserted reset based on the provided config
+  -- async_reset(...) generates an purely asynchronously asserted, asynchronously deasserted reset based on the provided config
   procedure async_reset(       rst_config  : in    rst_config_record;
-                        signal clk         : in    std_logic;
                         signal arst        : inout std_logic);
 
   -- run_timestamp(...) generates a free-running 32-bit timestamp.
@@ -220,7 +217,6 @@ package body common_tb_package is
   end procedure; 
 
   procedure async_reset(       rst_config  : in    rst_config_record;
-                        signal clk         : in    std_logic;
                         signal arst        : inout std_logic) is
   begin
     arst <= not rst_config.active_lvl;
@@ -244,7 +240,6 @@ package body common_tb_package is
     end loop;
   end procedure;
   
-
   ----------------------
   -- Test Init
   ----------------------

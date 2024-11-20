@@ -34,10 +34,10 @@ architecture tb of tb_template is
           duty_cycle_pct => 0.50)    -- 50% duty cycle
   );
 
-  constant rst_config : rst_config_array(num_clks-1 downto 0) := (
-    0 => (active_lvl          => '1',    -- clk_config(0)/clk_slv(0) 390.625 MHz active high reset
-          pre_rst_duration_ns => 10.0 ns,
-          rst_duration_ns     => 100.0 ns)
+  constant rst_config : rst_config_record := (
+    active_lvl          => '1',
+    pre_rst_duration_ns => 10.0 ns,
+    rst_duration_ns     => 100.0 ns
   );
 
   --------------------------------------------
@@ -46,7 +46,8 @@ architecture tb of tb_template is
   --------------------------------------------
   --------------------------------------------
   signal clk_slv       : std_logic_vector(num_clks-1 downto 0);
-  signal arst_slv      : std_logic_vector(num_clks-1 downto 0);
+  signal arst          : std_logic;
+  signal clk_arst      : std_logic_vector(num_clks-1 downto 0);
   signal process_flags : process_flags_array(num_tests-1 downto 0) := (others=>process_flags_z);
 begin
   -----------------------------
@@ -59,6 +60,15 @@ begin
         clk_gen(clk_config(i), clk_slv(i));
         wait;
       end process;
+
+      p_clk_arst_gen : process(arst, clk_slv(i))
+      begin
+        if(arst=rst_config.active_lvl) then
+          clk_arst(i) <= rst_config.active_lvl;
+        elsif(clk_slv(i)'event and clk_slv(i)='1') then
+          clk_arst(i) <= not rst_config.active_lvl;
+        end if;
+      end process;
   end generate;
 
   -----------------------------
@@ -70,7 +80,7 @@ begin
     init_all_sequencer_flags(process_flags);
     
     -- Reset
-    async_reset(rst_config(0), clk_slv(0), arst_slv(0));
+    async_reset(rst_config, arst);
 
     for test_select in 0 to num_tests-1 loop
       if(run_test(test_select)) then

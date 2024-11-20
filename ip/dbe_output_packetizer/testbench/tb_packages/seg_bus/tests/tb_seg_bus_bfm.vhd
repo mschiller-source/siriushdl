@@ -100,18 +100,24 @@ architecture tb of tb_seg_bus_bfm is
                                                                                           test_params_num_segs,
                                                                                           test_params_frame_len_mode);
   constant num_tests : natural := test_cases'length;
-  constant run_test : run_test_array(num_tests-1 downto 0) := (4 => false, others=>true);
+  constant run_test : run_test_array(num_tests-1 downto 0) := (others=>true);
 
   constant num_clks : natural := 1;
+
+  constant mac_tx_clk_mhz       : real := 415.078125;
+  constant mac_tx_clk_period_ns : time := (1.0/(mac_tx_clk_mhz/1.0E3)) * 1.0 ns;
+
+  constant eth_400g_tx_clk_mhz : real := 390.625;
+
   constant clk_config : clk_config_array(num_clks-1 downto 0) := (
-    0 => (period_ns      => 2.56 ns, -- 390.625 MHz
+    0 => (period_ns      => mac_tx_clk_period_ns, -- 415.078125 MHz
           duty_cycle_pct => 0.50)    -- 50% duty cycle
   );
 
-  constant rst_config : rst_config_array(num_clks-1 downto 0) := (
-    0 => (active_lvl          => '1',    -- clk_config(0)/clk_slv(0) 390.625 MHz active high reset
-          pre_rst_duration_ns => 10.0 ns,
-          rst_duration_ns     => 100.0 ns)
+  constant rst_config : rst_config_record := (
+    active_lvl          => '1',
+    pre_rst_duration_ns => 10.0 ns,
+    rst_duration_ns     => 100.0 ns
   );
 
   constant test_config_null : test_config_record := (
@@ -126,23 +132,25 @@ architecture tb of tb_seg_bus_bfm is
   -- Signals
   --------------------------------------------
   --------------------------------------------
-  signal clk_slv       : std_logic_vector(num_clks-1 downto 0);
-  signal arst_slv      : std_logic_vector(num_clks-1 downto 0);
-  signal process_flags : process_flags_array(num_tests-1 downto 0) := (others=>process_flags_z);
-  signal now_ns        : std_logic_vector(31 downto 0);
+  signal clk_slv        : std_logic_vector(num_clks-1 downto 0);
+  signal arst           : std_logic;
+  signal clk_arst       : std_logic_vector(num_clks-1 downto 0);
+  signal process_flags  : process_flags_array(num_tests-1 downto 0) := (others=>process_flags_z);
+  signal now_ns         : std_logic_vector(31 downto 0);
   
   -- Configurer
-  signal test_config   : test_config_record := test_config_null;
+  signal test_config    : test_config_record := test_config_null;
   
   -- Generator
-  signal seg_bus_tx_if : seg_bus_if_record;
-  signal tx_stats      : tx_stats_record;
+  signal seg_bus_tx_if  : seg_bus_if_record;
+  signal tx_stats       : tx_stats_record;
   
   -- Receiever
-  signal seg_bus_rx_if : seg_bus_if_record;
-  signal rx_frame_valid: std_logic;
-  signal rx_frame_raw  : ethernet_frame_raw;
-  signal rx_stats      : rx_stats_record;
+  signal seg_bus_ready  : std_logic;
+  signal seg_bus_rx_if  : seg_bus_if_record;
+  signal rx_frame_valid : std_logic;
+  signal rx_frame_raw   : ethernet_frame_raw;
+  signal rx_stats       : rx_stats_record;
 begin
   -----------------------------
   -- Clocks
@@ -153,6 +161,15 @@ begin
       begin
         clk_gen(clk_config(i), clk_slv(i));
         wait;
+      end process;
+
+      p_clk_arst_gen : process(arst, clk_slv(i))
+      begin
+        if(arst=rst_config.active_lvl) then
+          clk_arst(i) <= rst_config.active_lvl;
+        elsif(clk_slv(i)'event and clk_slv(i)='1') then
+          clk_arst(i) <= not rst_config.active_lvl;
+        end if;
       end process;
   end generate;
 
@@ -174,7 +191,7 @@ begin
     init_all_sequencer_flags(process_flags);
     
     -- Reset
-    async_reset(rst_config(0), clk_slv(0), arst_slv(0));
+    async_reset(rst_config, arst);
 
     for test_select in 0 to num_tests-1 loop
       if(run_test(test_select)) then
@@ -223,6 +240,8 @@ begin
   p_config : process
     variable test_config_i : test_config_record;
     variable num_tx_pkts   : natural;
+    variable frame_len_min : natural;
+    variable frame_len_max : natural;
   begin
     -- Start setup and control sequence here
     init_all_config_flags(process_flags);
@@ -241,15 +260,21 @@ begin
           -- Incrementing
           -- Test all packet sizes
           num_tx_pkts := max_frame_bytes - min_frame_bytes;
+          frame_len_min := min_frame_bytes;
+          frame_len_max := max_frame_bytes;
         else
           -- Random
           num_tx_pkts := 1000;
+          -- Use a small range of packet sizes during random tests to increase coverage of packet scenarios
+          frame_len_min := 128;
+          frame_len_max := 512;
         end if;
 
         -- Configure the transmitter
         test_config_i.tx_config                   := tx_config_null; -- DEFAULT
         test_config_i.tx_config.seg_bus_width     := test_cases(test_select).seg_bus_width;
         test_config_i.tx_config.num_segs          := test_cases(test_select).num_segs;
+        test_config_i.tx_config.tx_latency        := test_select+1; -- tx_latency is a positive so the range is 0 to ...
         test_config_i.tx_config.num_tx_pkts       := num_tx_pkts;	
         test_config_i.tx_config.tx_rate_gbps      := -1.0; -- Negative indicates to transmit as quickly as the bus allows
         test_config_i.tx_config.frame_len_mode    := test_cases(test_select).frame_len_mode;
@@ -260,10 +285,12 @@ begin
         test_config_i.tx_config.payload_fill_mode := 1; -- 1 = incrementing
 
         -- Configure the receiver
-        test_config_i.rx_config                   := rx_config_null; -- DEFAULT
-        test_config_i.rx_config.seg_bus_width     := test_cases(test_select).seg_bus_width;
-        test_config_i.rx_config.num_segs          := test_cases(test_select).num_segs;
-        test_config_i.rx_config.num_rx_pkts       := num_tx_pkts;	
+        test_config_i.rx_config                            := rx_config_null; -- DEFAULT
+        test_config_i.rx_config.seg_bus_width              := test_cases(test_select).seg_bus_width;
+        test_config_i.rx_config.num_segs                   := test_cases(test_select).num_segs;
+        test_config_i.rx_config.actual_seg_bus_clk_mhz     := mac_tx_clk_mhz;
+        test_config_i.rx_config.target_avg_seg_bus_clk_mhz := eth_400g_tx_clk_mhz;
+        test_config_i.rx_config.num_rx_pkts                := num_tx_pkts;	
 
         -- Format a generic Ethernet frame to set expectations between TX and RX
         test_config_i.frame_config                                       := ethernet_frame_def_null; -- DEFAULT
@@ -316,6 +343,7 @@ begin
                      frame_wrapper,
                      now_ns,
                      clk_slv(0),
+                     seg_bus_ready,
                      seg_bus_tx_if,
                      tx_stats);
         end if;
@@ -356,6 +384,7 @@ begin
           seg_bus_rx(test_config.rx_config,
                      now_ns,
                      clk_slv(0),
+                     seg_bus_ready,
                      seg_bus_rx_if,
                      rx_frame_valid,
                      rx_frame_raw,
