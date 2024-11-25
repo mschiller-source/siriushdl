@@ -1,3 +1,26 @@
+---------------------------------------------------------------------------------
+-- NRAO ngVLA
+---------------------------------------------------------------------------------
+-- Test Bench Template
+--
+-- Features:
+--  - Provides a common framework for sequencing, controlling, and evaluating disparate test bench elements
+--  - Clock generation
+--  - Reset generation
+--  - Reset synchronization
+--  - Supports any number of test cases
+--  - Supports any number of processes that need to be run in parallel
+--
+-- In this example template there are 4 processes, 3 of which are managed by the sequencer
+--  - Process 0: Sequencer
+--  - Process 1: Configurer
+--  - Process 2: Generator
+--  - Process 3: Analyzer
+--  - The indexing on the process_flags_record follows the indexing shown here (i.e. process_flags(1) --> configurer)
+--					
+---------------------------------------------------------------------------------
+-- Copyright NRAO 11/25/2024
+---------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
 
@@ -22,7 +45,13 @@ architecture tb of tb_template is
   --------------------------------------------
   constant tb_name : string := "tb_template.vhd";
 
-  constant num_tests : natural := 1;
+  constant num_processes : natural := 4;
+  constant p_0_sequencer : natural := 0;
+  constant p_1_config    : natural := 1;
+  constant p_2_gen       : natural := 2;
+  constant p_3_ana       : natural := 3;
+
+  constant num_tests     : natural := 1;
 
   constant run_test : run_test_array(num_tests-1 downto 0) := (
     0 => true
@@ -48,7 +77,8 @@ architecture tb of tb_template is
   signal clk_slv       : std_logic_vector(num_clks-1 downto 0);
   signal arst          : std_logic;
   signal clk_arst      : std_logic_vector(num_clks-1 downto 0);
-  signal process_flags : process_flags_array(num_tests-1 downto 0) := (others=>process_flags_z);
+  signal process_flags : process_flags_array(num_processes-1 downto 0) := (others=>process_flags_z);
+  signal test_flags    : test_flags_array(num_tests-1 downto 0) := (others=>test_flags_z);
 begin
   -----------------------------
   -- Clocks
@@ -77,7 +107,8 @@ begin
   p_test_sequencer : process
   begin
     -- Control flow of tests here
-    init_all_sequencer_flags(process_flags);
+    init_all_test_flags(test_flags);
+    init_all_process_sequencer_flags(process_flags);
     
     -- Reset
     async_reset(rst_config, arst);
@@ -85,36 +116,35 @@ begin
     for test_select in 0 to num_tests-1 loop
       if(run_test(test_select)) then
         -- Give user feedback by showing the test is in progress
-        test_in_progress(test_select, process_flags);
+        test_in_progress(test_select, test_flags);
       
         -- Setup config for the test first
-        start_test_config(test_select, process_flags);
-        wait_for_test_config_to_finish(test_select, process_flags);
+        start_process(p_1_config, process_flags);
+        wait_for_process_to_finish(p_1_config, process_flags);
 
         -- Start the test generator/analyzer
-        start_test_gen(test_select, process_flags);
-        start_test_ana(test_select, process_flags);
+        start_selected_processes((p_2_gen, p_3_ana), process_flags);
 
         -- Wait for the test case to complete
-        wait_for_test_gen_to_finish(test_select, process_flags);
-        wait_for_test_ana_to_finish(test_select, process_flags);
+        wait_for_process_to_finish(p_2_gen, process_flags);
+        wait_for_process_to_finish(p_3_ana, process_flags);
 
         -- Check for errors
-        check_test_results(test_select, process_flags);
+        check_test_results(test_select, process_flags, test_flags);
 
         -- Finish the test
-        test_done(test_select, process_flags);
+        test_done(test_select, test_flags);
       else
         -- This test was skipped
-        test_skipped(test_select, process_flags);
+        test_skipped(test_select, test_flags);
       end if;
 
       -- Final test reporting
-      report_on_test(tb_name, test_select, process_flags);
+      report_on_test(tb_name, test_select, test_flags);
     end loop;
 
     -- Summarize the results
-    report_test_summary(tb_name, process_flags);
+    report_test_summary(tb_name, test_flags);
 
     -- Final wait to end process
     wait;
@@ -126,20 +156,23 @@ begin
   p_config : process
   begin
     -- Start setup and control sequence here
-    init_all_config_flags(process_flags);
+    init_process_status_flags(p_1_config, process_flags);
 
     for test_select in 0 to num_tests-1 loop
       if(run_test(test_select)) then
         -- Let the sequencer tell the configurer when to start
-        wait_for_test_config_start(test_select, process_flags);
+        wait_for_process_start(p_1_config, process_flags);
 
-        -- Configure stimulus
+        -- Configurer stimulus
 
         -- Let the other processes know the configurer has finished
-        test_config_done(test_select, process_flags);
+        process_done(p_1_config, process_flags);
 
         -- Now wait for all remaining components of the test to finish
-        wait_for_test_to_complete(test_select, process_flags);
+        wait_for_test_to_complete(test_select, test_flags);
+
+        -- Clear the process status and wrap up for this test
+        init_process_status_flags(p_1_config, process_flags);
       end if;
     end loop;
 
@@ -153,20 +186,23 @@ begin
   p_gen : process
   begin
     -- Start setup and control sequence here
-    init_all_gen_flags(process_flags);
+    init_process_status_flags(p_2_gen, process_flags);
 
     for test_select in 0 to num_tests-1 loop
       if(run_test(test_select)) then
         -- Let the sequencer tell the generator when to start
-        wait_for_test_gen_start(test_select, process_flags);
+        wait_for_process_start(p_2_gen, process_flags);
 
-        -- Generate stimulus
+        -- Generator stimulus
 
         -- Let the other processes know the generator has finished
-        test_gen_done(test_select, process_flags);
+        process_done(p_2_gen, process_flags);
 
         -- Now wait for all remaining components of the test to finish
-        wait_for_test_to_complete(test_select, process_flags);
+        wait_for_test_to_complete(test_select, test_flags);
+
+        -- Clear the process status and wrap up for this test
+        init_process_status_flags(p_2_gen, process_flags);
       end if;
     end loop;
 
@@ -180,20 +216,23 @@ begin
   p_ana : process
   begin
     -- Start setup and control sequence here
-    init_all_ana_flags(process_flags);
+    init_process_status_flags(p_3_ana, process_flags);
 
     for test_select in 0 to num_tests-1 loop
       if(run_test(test_select)) then
         -- Let the sequencer tell the analyzer when to start
-        wait_for_test_ana_start(test_select, process_flags);
+        wait_for_process_start(p_3_ana, process_flags);
 
-        -- analyze stimulus
+        -- Analyzer stimulus
 
         -- Let the other processes know the analyzer has finished
-        test_ana_done(test_select, process_flags);
+        process_done(p_3_ana, process_flags);
 
         -- Now wait for all remaining components of the test to finish
-        wait_for_test_to_complete(test_select, process_flags);
+        wait_for_test_to_complete(test_select, test_flags);
+
+        -- Clear the process status and wrap up for this test
+        init_process_status_flags(p_3_ana, process_flags);
       end if;
     end loop;
 

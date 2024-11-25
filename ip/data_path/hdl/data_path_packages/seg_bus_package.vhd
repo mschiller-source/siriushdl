@@ -11,6 +11,7 @@ library work;
   use work.ethernet_package.ethernet_frame_raw;
   use work.random_package.rand_int;
   use work.common_types.natural_array;
+  use work.common_types.slv8_array;
   use work.common_types.slv64_array;
 
 package seg_bus_package is
@@ -39,7 +40,7 @@ package seg_bus_package is
       data      : slv64_array(max_num_segs-1 downto 0);
       valid     : std_logic;
       inframe   : std_logic_vector(max_num_segs-1 downto 0);
-      eop_empty : integer_array(max_num_segs-1 downto 0);
+      eop_empty : slv8_array(max_num_segs-1 downto 0);
       seg_map   : integer_array(max_num_segs-1 downto 0); -- debug only
   end record;
 
@@ -122,7 +123,7 @@ package seg_bus_package is
       data      => (others=>(others=>'0')),
       valid     => '0',
       inframe   => (others=>'0'),
-      eop_empty => (others=>-1),
+      eop_empty => (others=>(others=>'0')),
       seg_map   => (others=>-1)
   );
 
@@ -379,10 +380,10 @@ package body seg_bus_package is
           -- Apply data starting at the next fragment (i.e. fragment 15)
           for frag in frags_per_seg-1 downto 0 loop
             if(segs_rem=1) then 
-              seg_bus_tx_if.eop_empty(frag_assignment) <= max_bytes_from_segs - current_frame_byte_len;
+              seg_bus_tx_if.eop_empty(frag_assignment) <= std_logic_vector(to_unsigned(max_bytes_from_segs - current_frame_byte_len,8));
               seg_bus_tx_if.inframe(frag_assignment) <= '0';
             else
-              seg_bus_tx_if.eop_empty(frag_assignment) <= 0;
+              seg_bus_tx_if.eop_empty(frag_assignment) <= (others=>'0');
               seg_bus_tx_if.inframe(frag_assignment) <= '1';
             end if;
 
@@ -441,7 +442,7 @@ package body seg_bus_package is
     if(not last_word_full) then
       for frag in frag_assignment downto 0 loop
         seg_bus_tx_if.inframe(frag)   <= '0';
-        seg_bus_tx_if.eop_empty(frag) <= 0;
+        seg_bus_tx_if.eop_empty(frag) <= (others=>'0');
         seg_bus_tx_if.data(frag)      <= (others=>'0');
       end loop;
     end if;
@@ -514,7 +515,7 @@ package body seg_bus_package is
           -- Collect the in_frame signal internally first
           for frag in frags_per_seg-1 downto 0 loop
             frag_in_frame(frag) := seg_bus_rx_if.inframe(frag_assignment);
-            frag_eop_empty(frag) := seg_bus_rx_if.eop_empty(frag_assignment);
+            frag_eop_empty(frag) := to_integer(unsigned(seg_bus_rx_if.eop_empty(frag_assignment)));
             seg_data((frag+1)*frag_size_bits-1 downto frag*frag_size_bits) := seg_bus_rx_if.data(frag_assignment);
             if(frag_assignment=0) then
               frag_assignment := num_fragments-1;
