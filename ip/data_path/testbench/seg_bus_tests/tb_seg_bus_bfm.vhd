@@ -21,14 +21,22 @@
 library ieee;
   use ieee.std_logic_1164.all;
 
+library siriushdl;
+  use siriushdl.pkg_sirius_def.f_log2_ceil;
+  use siriushdl.pkg_sirius_def.natural_array;
+
 library work;
   -- Fill in libraries as needed
-  use work.common_types.natural_array;
+  use work.data_path_package_common.all;
   use work.common_tb_package.all;
   use work.ethernet_package.all;
   use work.seg_bus_package.all;
 
 entity tb_seg_bus_bfm is
+  generic(
+    seg_bus_width : natural;
+    num_segs      : natural
+  );
 end entity;
 
 architecture tb of tb_seg_bus_bfm is
@@ -38,8 +46,6 @@ architecture tb of tb_seg_bus_bfm is
   --------------------------------------------
   --------------------------------------------
   type test_case is record
-    seg_bus_width  : natural;
-    num_segs       : natural;
     frame_len_mode : natural;
   end record;
 
@@ -56,20 +62,15 @@ architecture tb of tb_seg_bus_bfm is
   -- Functions
   --------------------------------------------
   --------------------------------------------
-  function generate_test_cases(test_params_seg_bus_width, test_params_num_segs, test_params_frame_len_mode : natural_array) return test_case_array is
-    constant num_test_cases : natural := test_params_seg_bus_width'length * test_params_num_segs'length * test_params_frame_len_mode'length;
+
+  function generate_test_cases(test_params_frame_len_mode : natural_array) return test_case_array is
+    constant num_test_cases : natural := test_params_frame_len_mode'length;
     variable test_case_index : natural;
     variable test_cases : test_case_array(num_test_cases-1 downto 0);
   begin
-    for seg_bus_width_index in test_params_seg_bus_width'range loop
-      for num_segs_index in test_params_num_segs'range loop
-        for frame_len_mode_index in test_params_frame_len_mode'range loop
-          test_cases(test_case_index).seg_bus_width  := test_params_seg_bus_width(seg_bus_width_index);
-          test_cases(test_case_index).num_segs       := test_params_num_segs(num_segs_index);
-          test_cases(test_case_index).frame_len_mode := test_params_frame_len_mode(frame_len_mode_index);
-          test_case_index := test_case_index + 1;
-        end loop;
-      end loop;
+    for frame_len_mode_index in test_params_frame_len_mode'range loop
+      test_cases(test_case_index).frame_len_mode := test_params_frame_len_mode(frame_len_mode_index);
+      test_case_index := test_case_index + 1;
     end loop;
     return test_cases;
   end function;
@@ -81,19 +82,11 @@ architecture tb of tb_seg_bus_bfm is
   --------------------------------------------
   constant tb_name : string := "tb_seg_bus_bfm.vhd";
 
-  constant test_params_seg_bus_width : natural_array(1 downto 0) := (
-    0 => 256, -- 100G --> 256-bits @ 390.625 MHz
-    1 => 1024 -- 400G --> 1024-bits @ 390.625 MHz
-  );
-
-  -- Test relevant number of segments
-  constant test_params_num_segs : natural_array(4 downto 0) := (
-    0 => 1,
-    1 => 2,
-    2 => 4,
-    3 => 8,
-    4 => 16
-  );
+  constant seg_width_bits  : natural := seg_bus_width/num_segs;
+  constant seg_width_bytes : natural := seg_width_bits/8;
+  -- +1 to make sure there are enough bits to actually represent the number
+  -- E.g. Representing 8 takes 4 bits but f_log2_ceil(8) = 3
+  constant eop_empty_bits  : natural := f_log2_ceil((seg_width_bytes-1)+1);
 
   -- Test with different packet size arrival patterns
   constant test_params_frame_len_mode : natural_array(1 downto 0) := (
@@ -101,11 +94,13 @@ architecture tb of tb_seg_bus_bfm is
     1 => 2  -- Random packet sizes
   );
 
-  constant num_test_cases : natural := test_params_seg_bus_width'length * test_params_num_segs'length * test_params_frame_len_mode'length;
+  --constant num_test_cases : natural := test_params_seg_bus_width'length * test_params_num_segs'length * test_params_frame_len_mode'length;
+  constant num_test_cases : natural := test_params_frame_len_mode'length;
   
-  constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_seg_bus_width,
-                                                                                          test_params_num_segs,
-                                                                                          test_params_frame_len_mode);
+  --constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_seg_bus_width,
+  --                                                                                        test_params_num_segs,
+  --                                                                                        test_params_frame_len_mode);
+  constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_frame_len_mode);
 
   constant num_processes : natural := 4;
   constant p_0_sequencer : natural := 0;
@@ -157,12 +152,20 @@ architecture tb of tb_seg_bus_bfm is
   signal test_config    : test_config_record := test_config_null;
   
   -- Generator
-  signal seg_bus_tx_if  : seg_bus_if_record;
+  signal seg_bus_tx_if  : seg_bus_if_record(
+                            data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                            inframe(num_segs-1 downto 0),
+                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                          );
   signal tx_stats       : tx_stats_record;
   
   -- Receiever
   signal seg_bus_ready  : std_logic;
-  signal seg_bus_rx_if  : seg_bus_if_record;
+  signal seg_bus_rx_if  : seg_bus_if_record(
+                            data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                            inframe(num_segs-1 downto 0),
+                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                          );
   signal rx_frame_valid : std_logic;
   signal rx_frame_raw   : ethernet_frame_raw;
   signal rx_stats       : rx_stats_record;
@@ -284,8 +287,8 @@ begin
 
         -- Configure the transmitter
         test_config_i.tx_config                   := tx_config_null; -- DEFAULT
-        test_config_i.tx_config.seg_bus_width     := test_cases(test_select).seg_bus_width;
-        test_config_i.tx_config.num_segs          := test_cases(test_select).num_segs;
+        test_config_i.tx_config.seg_bus_width     := seg_bus_width;
+        test_config_i.tx_config.num_segs          := num_segs;
         test_config_i.tx_config.tx_latency        := test_select+1; -- tx_latency is a positive so the range is 0 to ...
         test_config_i.tx_config.num_tx_pkts       := num_tx_pkts;	
         test_config_i.tx_config.tx_rate_gbps      := -1.0; -- Negative indicates to transmit as quickly as the bus allows
@@ -298,8 +301,8 @@ begin
 
         -- Configure the receiver
         test_config_i.rx_config                            := rx_config_null; -- DEFAULT
-        test_config_i.rx_config.seg_bus_width              := test_cases(test_select).seg_bus_width;
-        test_config_i.rx_config.num_segs                   := test_cases(test_select).num_segs;
+        test_config_i.rx_config.seg_bus_width              := seg_bus_width;
+        test_config_i.rx_config.num_segs                   := num_segs;
         test_config_i.rx_config.actual_seg_bus_clk_mhz     := mac_tx_clk_mhz;
         test_config_i.rx_config.target_avg_seg_bus_clk_mhz := eth_400g_tx_clk_mhz;
         test_config_i.rx_config.num_rx_pkts                := num_tx_pkts;	
@@ -334,7 +337,6 @@ begin
   -----------------------------
   p_gen : process
     variable frame_wrapper     : ethernet_frame_wrapper := ethernet_frame_wrapper_null;
-    variable segment_size_bits : natural;
   begin
     -- Start setup and control sequence here
     init_process_status_flags(p_2_gen, process_flags);
@@ -348,20 +350,14 @@ begin
         -- Grab the Ethernet frame from the config process and generate an Ethernet frame wrapper
         frame_wrapper := get_ethernet_frame(test_config.frame_config);
 
-          -- seg_bus_package.vhd defines a maximum fragment size (64 bits)
-          -- As the bus_width test parameter decreases in size, the size of a segment can't be smaller than the fragment
-          -- Skip num_segs test parameters that would cause a bus_width to produce segments smaller than a fragment
-        segment_size_bits := test_cases(test_select).seg_bus_width/test_cases(test_select).num_segs;
-        if(segment_size_bits >= 64) then
-          seg_bus_tx_if <= seg_bus_if_null;
-          seg_bus_tx(test_config.tx_config,
-                     frame_wrapper,
-                     now_ns,
-                     clk_slv(0),
-                     seg_bus_ready,
-                     seg_bus_tx_if,
-                     tx_stats);
-        end if;
+        seg_bus_if_null(seg_bus_tx_if);
+        seg_bus_tx(test_config.tx_config,
+                   frame_wrapper,
+                   now_ns,
+                   clk_slv(0),
+                   seg_bus_ready,
+                   seg_bus_tx_if,
+                   tx_stats);
       
         -- Let the other processes know the generator has finished
         process_done(p_2_gen, process_flags);
@@ -382,7 +378,6 @@ begin
   -- Analyzer
   -----------------------------
   p_ana : process
-    variable segment_size_bits : natural;
   begin
     -- Start setup and control sequence here
     init_process_status_flags(p_3_ana, process_flags);
@@ -393,51 +388,43 @@ begin
         wait_for_process_start(p_3_ana, process_flags);
 
         -- Analyzer stimulus
-        -- seg_bus_package.vhd defines a maximum fragment size (64 bits)
-        -- As the bus_width test parameter decreases in size, the size of a segment can't be smaller than the fragment
-        -- Skip num_segs test parameters that would cause a bus_width to produce segments smaller than a fragment
-        segment_size_bits := test_cases(test_select).seg_bus_width/test_cases(test_select).num_segs;
+        seg_bus_rx(test_config.rx_config,
+                   now_ns,
+                   clk_slv(0),
+                   seg_bus_ready,
+                   seg_bus_rx_if,
+                   rx_frame_valid,
+                   rx_frame_raw,
+                   rx_stats);
 
-        if(segment_size_bits >= 64) then
-          seg_bus_rx(test_config.rx_config,
-                     now_ns,
-                     clk_slv(0),
-                     seg_bus_ready,
-                     seg_bus_rx_if,
-                     rx_frame_valid,
-                     rx_frame_raw,
-                     rx_stats);
+        -- Wait for the final signal assignments on the rx_stats output to avoid a delta delay issue
+        wait for 1 ns;
 
-          -- Wait for the final signal assignments on the rx_stats output to avoid a delta delay issue
-          wait for 1 ns;
+        -- seg_bus_rx won't finish until it's received all of the required packets
+        -- At this point, tx_stats will be valid
 
-          -- seg_bus_rx won't finish until it's received all of the required packets
-          -- At this point, tx_stats will be valid
+        -- Expecting to receive as many packets as transmitted
+        if(rx_stats.rx_pkts/=test_config.tx_config.num_tx_pkts) then
+          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of packets." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
 
-          -- Expecting to receive as many packets as transmitted
-          if(rx_stats.rx_pkts/=test_config.tx_config.num_tx_pkts) then
-            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of packets." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
+        -- Expecting to receive as many bytes as transmitted
+        if(rx_stats.rx_bytes /= tx_stats.tx_bytes) then
+          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of bytes." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
 
-          -- Expecting to receive as many bytes as transmitted
-          if(rx_stats.rx_bytes /= tx_stats.tx_bytes) then
-            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of bytes." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
+        -- Expecting to receive identical distribution of packets so min/max should match
+        if(rx_stats.min_rx_frame /= tx_stats.min_tx_frame) then
+          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected min frame size." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
 
-          -- Expecting to receive identical distribution of packets so min/max should match
-          if(rx_stats.min_rx_frame /= tx_stats.min_tx_frame) then
-            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected min frame size." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- Expecting to receive identical distribution of packets so min/max should match
-          if(rx_stats.max_rx_frame /= tx_stats.max_tx_frame) then
-            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected max frame size." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
+        -- Expecting to receive identical distribution of packets so min/max should match
+        if(rx_stats.max_rx_frame /= tx_stats.max_tx_frame) then
+          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected max frame size." severity error;
+          process_error(p_3_ana, process_flags);
         end if;
 
         -- Let the other processes know the analyzer has finished

@@ -3,16 +3,18 @@ library ieee;
   use ieee.numeric_std.all;
   use ieee.std_logic_misc.and_reduce;
 
+library siriushdl;
+  use siriushdl.pkg_sirius_def.f_log2_ceil;
+  use siriushdl.pkg_sirius_def.f_div_ceil;
+  use siriushdl.pkg_sirius_def.integer_array;
+  use siriushdl.pkg_sirius_def.slv_array;
+  use siriushdl.pkg_sirius_def.natural_array;
+
 library work;
-  use work.pkg_sirius_def.f_log2_ceil;
-  use work.pkg_sirius_def.f_div_ceil;
-  use work.pkg_sirius_def.integer_array;
+  use work.data_path_package_common.all;
   use work.ethernet_package.ethernet_frame_wrapper;
   use work.ethernet_package.ethernet_frame_raw;
   use work.random_package.rand_int;
-  use work.common_types.natural_array;
-  use work.common_types.slv8_array;
-  use work.common_types.slv64_array;
 
 package seg_bus_package is
   --------------------------------------------
@@ -20,29 +22,15 @@ package seg_bus_package is
   -- Constants
   --------------------------------------------
   --------------------------------------------
-  constant max_data_path_width : natural := 1024;
-  constant max_num_segs        : natural := 16;
-  
-  -- The data for the segmented bus is defined as an array with max_num_segs of fragments that are 64 bits each
-  -- These 64-bit fragments can be aggregated to form segments of arbitrary width
-  -- Segments can be larger than 64-bits (using more than fragment) but segments can't be any smaller than a fragment
-  constant frag_size_bits      : natural := 64;
-  constant frag_size_bytes     : natural := frag_size_bits/8;
+
+  constant max_data_path_width      : natural := 1024; -- Must be a power-of-2
+  constant max_num_segs             : natural := 16; -- Must be a power-of-2
 
   --------------------------------------------
   --------------------------------------------
   -- Types
   --------------------------------------------
   --------------------------------------------
-
-  -- Common definition of a segmented bus 
-  type seg_bus_if_record is record
-      data      : slv64_array(max_num_segs-1 downto 0);
-      valid     : std_logic;
-      inframe   : std_logic_vector(max_num_segs-1 downto 0);
-      eop_empty : slv8_array(max_num_segs-1 downto 0);
-      seg_map   : integer_array(max_num_segs-1 downto 0); -- debug only
-  end record;
 
   -- tx_latency:
   --    1 --> seg_bus_tx_if.valid driven same cycle seg_bus_ready='1' is sampled (valid='1' 1 clock after ready)
@@ -119,14 +107,6 @@ package seg_bus_package is
   -- (more) Constants
   --------------------------------------------
   --------------------------------------------
-  constant seg_bus_if_null : seg_bus_if_record := (
-      data      => (others=>(others=>'0')),
-      valid     => '0',
-      inframe   => (others=>'0'),
-      eop_empty => (others=>(others=>'0')),
-      seg_map   => (others=>-1)
-  );
-
   constant tx_config_null : tx_config_record := (
     seg_bus_width     => 0,
     num_segs          => 0,
@@ -213,6 +193,12 @@ end package;
 package body seg_bus_package is
   --------------------------------------------
   --------------------------------------------
+  -- Functions
+  --------------------------------------------
+  --------------------------------------------
+
+  --------------------------------------------
+  --------------------------------------------
   -- Procedures
   --------------------------------------------
   --------------------------------------------
@@ -267,11 +253,6 @@ package body seg_bus_package is
     end if;
   end procedure;
 
-  --------------------------------------------
-  --------------------------------------------
-  -- Procedures
-  --------------------------------------------
-  --------------------------------------------
   procedure seg_bus_tx(       tx_config       : in tx_config_record;
                               ethernet_frame  : in ethernet_frame_wrapper;
                        signal now_ns          : in std_logic_vector(31 downto 0);
@@ -279,15 +260,11 @@ package body seg_bus_package is
                        signal seg_bus_ready   : in  std_logic;
                        signal seg_bus_tx_if   : out seg_bus_if_record;
                        signal tx_stats        : out tx_stats_record) is
-    constant bits_per_seg           : natural := tx_config.seg_bus_width/tx_config.num_segs;
+    constant bits_per_seg           : natural := seg_bus_tx_if.data(0)'length;
     constant bytes_per_seg          : natural := bits_per_seg/8;
-    constant num_segs_log           : natural := f_log2_ceil(tx_config.num_segs);
-    constant num_fragments          : natural := tx_config.seg_bus_width/frag_size_bits;
-    constant frags_per_seg          : natural := bits_per_seg/frag_size_bits;
+    constant num_segs_log           : natural := f_log2_ceil(seg_bus_tx_if.data'length);
     variable tx_en_i                : std_logic_vector(tx_config.tx_latency downto 1);
-    variable frag_cnt               : natural;
     variable seg_assignment         : natural;
-    variable frag_assignment        : natural;
     variable seed1                  : integer;
     variable seed2                  : integer;
     variable last_frame_byte_len    : natural;
@@ -295,8 +272,7 @@ package body seg_bus_package is
     variable max_bytes_from_segs    : natural;
     variable last_word_full         : boolean;
     variable segs_rem               : natural;
-    variable frags_rem              : natural;
-    variable frag_data              : std_logic_vector(frag_size_bits-1 downto 0);
+    variable seg_data               : std_logic_vector(bits_per_seg-1 downto 0);
     variable byte_index             : natural;
     variable last_payload_byte      : unsigned(7 downto 0);
     variable payload_byte           : unsigned(7 downto 0);
@@ -306,7 +282,6 @@ package body seg_bus_package is
   begin
     assert (tx_config.seg_bus_width<=max_data_path_width) report "seg_bus_package.vhd, seg_bus_tx(...): Max supported bus width is " & integer'image(max_data_path_width) severity failure;
     assert (tx_config.num_segs<=max_num_segs) report "seg_bus_package.vhd, seg_bus_tx(...): Max supported number of segments is " & integer'image(max_num_segs) severity failure;
-    assert (bits_per_seg>=frag_size_bits) report "seg_bus_package.vhd, seg_bus_tx(...): A segment must be greater than or equal to " & integer'image(frag_size_bits) & " bits" severity failure;
 
     -- seed1 and seed2 must be variables to be compatible with underlying usage of math_real.uniform
     -- reassign them here since there are no restrictions on tx_config
@@ -318,28 +293,11 @@ package body seg_bus_package is
     -- The SOP indication for the seg_bus is inferred by the location of '0' and '1' on the inframe port
     -- Make sure there is at least one clock cycle of of all zeroes so the very first SOP can be detected
     wait until (seg_bus_clk'event and seg_bus_clk='1');
-    seg_bus_tx_if <= seg_bus_if_null;
+    seg_bus_if_null(seg_bus_tx_if);
 
     -- Segments can span any of the 16 8-byte words that make up the data
-    seg_bus_tx_if.seg_map <= (others=>-1);
-    frag_cnt := 0;
     seg_assignment := tx_config.num_segs-1;
-    for frag in num_fragments-1 downto 0 loop
-      if(frag_cnt=frags_per_seg-1) then
-        seg_bus_tx_if.seg_map(frag) <= seg_assignment;
-        if(seg_assignment=0) then
-          seg_assignment := tx_config.num_segs-1;
-        else
-          seg_assignment := seg_assignment - 1;
-        end if;
-        frag_cnt := 0;
-      else
-        seg_bus_tx_if.seg_map(frag) <= seg_assignment;
-        frag_cnt := frag_cnt + 1;
-      end if;
-    end loop;
 
-    frag_assignment := num_fragments-1;
     seg_assignment := tx_config.num_segs-1;
     tx_stats_i := tx_stats_null;
     for pkt in 0 to tx_config.num_tx_pkts-1 loop
@@ -355,7 +313,6 @@ package body seg_bus_package is
       payload_byte_cnt := 0;
 
       segs_rem   := f_div_ceil(current_frame_byte_len*8,bits_per_seg);
-      frags_rem  := f_div_ceil(current_frame_byte_len*8,frag_size_bits);
       max_bytes_from_segs := segs_rem * bytes_per_seg;
       byte_index := 0;
       payload_byte := to_unsigned(0,payload_byte'length);
@@ -377,45 +334,39 @@ package body seg_bus_package is
         end if;
         if(tx_en_i(tx_config.tx_latency)='1') then
           seg_bus_tx_if.valid <= '1';
-          -- Apply data starting at the next fragment (i.e. fragment 15)
-          for frag in frags_per_seg-1 downto 0 loop
-            if(segs_rem=1) then 
-              seg_bus_tx_if.eop_empty(frag_assignment) <= std_logic_vector(to_unsigned(max_bytes_from_segs - current_frame_byte_len,8));
-              seg_bus_tx_if.inframe(frag_assignment) <= '0';
-            else
-              seg_bus_tx_if.eop_empty(frag_assignment) <= (others=>'0');
-              seg_bus_tx_if.inframe(frag_assignment) <= '1';
-            end if;
+          if(segs_rem=1) then 
+            seg_bus_tx_if.eop_empty(seg_assignment) <= std_logic_vector(to_unsigned(max_bytes_from_segs - current_frame_byte_len,seg_bus_tx_if.eop_empty(0)'length));
+            seg_bus_tx_if.inframe(seg_assignment) <= '0';
+          else
+            seg_bus_tx_if.eop_empty(seg_assignment) <= (seg_bus_tx_if.eop_empty(0)'range=>'0');
+            seg_bus_tx_if.inframe(seg_assignment) <= '1';
+          end if;
 
-            for byte in frag_size_bytes-1 downto 0 loop
-              if(byte_index>ethernet_frame.header_byte_len-1 and
-                 payload_byte_cnt < payload_byte_len) then
-                last_payload_byte := payload_byte;
-                get_payload_byte(tx_config, seed1, seed2, last_payload_byte, payload_byte);
-                frag_data((byte+1)*8-1 downto byte*8) := std_logic_vector(payload_byte);
-                payload_byte_cnt := payload_byte_cnt + 1;
-              else
-                frag_data((byte+1)*8-1 downto byte*8) := ethernet_frame.data(byte_index);
-                byte_index := byte_index + 1;
-              end if;
-            end loop;
-            seg_bus_tx_if.data(frag_assignment) <= frag_data;
-            if(frag_assignment=0) then
-              frag_assignment := num_fragments-1;
-              last_word_full := true;
+          for byte in bytes_per_seg-1 downto 0 loop
+            if(byte_index>ethernet_frame.header_byte_len-1 and
+               payload_byte_cnt < payload_byte_len) then
+              last_payload_byte := payload_byte;
+              get_payload_byte(tx_config, seed1, seed2, last_payload_byte, payload_byte);
+              --frag_data((byte+1)*8-1 downto byte*8) := std_logic_vector(payload_byte);
+              seg_data((byte+1)*8-1 downto byte*8) := std_logic_vector(payload_byte);
+              payload_byte_cnt := payload_byte_cnt + 1;
             else
-              frag_assignment := frag_assignment - 1;
-              last_word_full := false;
-            end if;
-            if(frags_rem>0) then
-              frags_rem := frags_rem - 1;
+              --frag_data((byte+1)*8-1 downto byte*8) := ethernet_frame.data(byte_index);
+              seg_data((byte+1)*8-1 downto byte*8) := ethernet_frame.data(byte_index);
+              byte_index := byte_index + 1;
             end if;
           end loop;
+          seg_bus_tx_if.data(seg_assignment) <= seg_data;
 
-          segs_rem := segs_rem - 1;
-
-          if(segs_rem=0) then
-            null;
+          if(seg_assignment=0) then
+            seg_assignment := tx_config.num_segs-1;
+            last_word_full := true;
+          else
+            seg_assignment := seg_assignment - 1;
+            last_word_full := false;
+          end if;
+          if(segs_rem>0) then
+            segs_rem := segs_rem - 1;
           end if;
         else
           seg_bus_tx_if.valid     <= '0';
@@ -440,14 +391,14 @@ package body seg_bus_package is
     end loop;
     -- Make sure to clear out any stale fragment data leftover from the previous cycle
     if(not last_word_full) then
-      for frag in frag_assignment downto 0 loop
-        seg_bus_tx_if.inframe(frag)   <= '0';
-        seg_bus_tx_if.eop_empty(frag) <= (others=>'0');
-        seg_bus_tx_if.data(frag)      <= (others=>'0');
+      for seg in seg_assignment downto 0 loop
+        seg_bus_tx_if.inframe(seg)   <= '0';
+        seg_bus_tx_if.eop_empty(seg) <= (seg_bus_tx_if.eop_empty(0)'range=>'0');
+        seg_bus_tx_if.data(seg)      <= (seg_bus_tx_if.data(0)'range=>'0');
       end loop;
     end if;
     wait until (seg_bus_clk'event and seg_bus_clk='1');
-    seg_bus_tx_if <= seg_bus_if_null;
+    seg_bus_if_null(seg_bus_tx_if);
   end procedure;
 
   procedure seg_bus_rx(       rx_config     : in  rx_config_record;
@@ -461,21 +412,15 @@ package body seg_bus_package is
     constant bits_per_seg           : natural := rx_config.seg_bus_width/rx_config.num_segs;
     constant bytes_per_seg          : natural := bits_per_seg/8;
     constant num_segs_log           : natural := f_log2_ceil(rx_config.num_segs);
-    constant num_fragments          : natural := rx_config.seg_bus_width/frag_size_bits;
-    constant frags_per_seg          : natural := bits_per_seg/frag_size_bits;
     variable credit                 : real;
     variable now_ns_sop_first_pkt   : natural;
     variable now_ns_sop_last_pkt    : natural;
     variable pkt_cnt                : natural;
-    variable frag_assignment        : natural;
-    variable frag_in_frame          : std_logic_vector(frags_per_seg-1 downto 0);
-    variable frag_eop_empty         : natural_array(frags_per_seg-1 downto 0);
-    variable seg_data               : std_logic_vector(frags_per_seg*frag_size_bits-1 downto 0);
-    variable seg_in_frame           : std_logic_vector(rx_config.num_segs-1 downto 0);
-    variable seg_in_frame_d         : std_logic_vector(rx_config.num_segs-1 downto 0);
-    variable seg_eop_empty          : natural_array(rx_config.num_segs-1 downto 0);
+    variable seg_data               : std_logic_vector(seg_bus_rx_if.data(0)'range);
+    variable seg_in_frame           : std_logic_vector(seg_bus_rx_if.data'range);
+    variable seg_in_frame_d         : std_logic_vector(seg_bus_rx_if.data'range);
+    variable seg_eop_empty          : natural_array(seg_bus_rx_if.data'range);
     variable sop                    : std_logic;
-    variable sop_frag_loc           : natural;
     variable in_frame               : std_logic;
     variable eop                    : std_logic;
     variable eop_seg_loc            : natural;
@@ -486,22 +431,19 @@ package body seg_bus_package is
   begin
     assert (rx_config.seg_bus_width<=max_data_path_width) report "seg_bus_package.vhd, seg_bus_rx(...): Max supported bus width is " & integer'image(max_data_path_width) severity failure;
     assert (rx_config.num_segs<=max_num_segs) report "seg_bus_package.vhd, seg_bus_rx(...): Max supported number of segments is " & integer'image(max_num_segs) severity failure;
-    assert (bits_per_seg>=frag_size_bits) report "seg_bus_package.vhd, seg_bus_rx(...): A segment must be greater than or equal to " & integer'image(frag_size_bits) & " bits" severity failure;
 
     rx_stats_i := rx_stats_null;
     credit := 0.0;
 
     -- The SOP indication for the seg_bus is inferred by the location of '0' and '1' on the inframe port
     -- Seed the delayed copies to detect SOP/EOP right away
-    frag_in_frame    := (others=>'0');
-    frag_eop_empty   := (others=>0);
     seg_in_frame     := (others=>'0');
     seg_in_frame_d   := (others=>'0');
     seg_eop_empty    := (others=>0);
 
+    seg_cnt := 0;
     pkt_cnt := 0;
     while(pkt_cnt<rx_config.num_rx_pkts) loop
-      frag_assignment := num_fragments-1;
       wait until (seg_bus_clk'event and seg_bus_clk='1');
       credit := credit + rx_config.target_avg_seg_bus_clk_mhz;
       if(credit > rx_config.target_avg_seg_bus_clk_mhz) then
@@ -512,21 +454,11 @@ package body seg_bus_package is
       end if;
       if(seg_bus_rx_if.valid='1') then
         for seg in rx_config.num_segs-1 downto 0 loop
-          -- Collect the in_frame signal internally first
-          for frag in frags_per_seg-1 downto 0 loop
-            frag_in_frame(frag) := seg_bus_rx_if.inframe(frag_assignment);
-            frag_eop_empty(frag) := to_integer(unsigned(seg_bus_rx_if.eop_empty(frag_assignment)));
-            seg_data((frag+1)*frag_size_bits-1 downto frag*frag_size_bits) := seg_bus_rx_if.data(frag_assignment);
-            if(frag_assignment=0) then
-              frag_assignment := num_fragments-1;
-            else
-              frag_assignment := frag_assignment - 1;
-            end if;
-          end loop;
 
-          -- Assign the frag versions of the signals to seg versions
-          seg_in_frame(seg) := and_reduce(frag_in_frame);
-          seg_eop_empty(seg) := frag_eop_empty(0);
+          -- Assign to variables for consistency with nomenclature below
+          seg_in_frame(seg)  := seg_bus_rx_if.inframe(seg);
+          seg_eop_empty(seg) := to_integer(unsigned(seg_bus_rx_if.eop_empty(seg)));
+          seg_data           := seg_bus_rx_if.data(seg);
       
           -- Look for frame boundaries on the bus
           if(seg=rx_config.num_segs-1) then

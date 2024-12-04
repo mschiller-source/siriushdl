@@ -3,8 +3,8 @@ library ieee;
   use ieee.math_real.uniform;
   use ieee.math_real.floor;
 
-library work;
-  use work.common_types.byte_array;
+library siriushdl;
+  use siriushdl.pkg_sirius_def.slv_array;
 
 package ethernet_package is
     --------------------------------------------
@@ -61,14 +61,14 @@ package ethernet_package is
 
     type ethernet_frame_wrapper is record
       header_byte_len          : natural;
-      data                     : byte_array(max_frame_bytes-1 downto 0);
+      data                     : slv_array(max_frame_bytes-1 downto 0)(7 downto 0);
       trailer_present          : boolean;
       trailer_byte_len         : natural;
     end record;
 
     type ethernet_frame_raw is record
       frame_byte_len : natural;
-      data           : byte_array(max_frame_bytes-1 downto 0);
+      data           : slv_array(max_frame_bytes-1 downto 0)(7 downto 0);
     end record;
 
     --------------------------------------------
@@ -115,9 +115,9 @@ package ethernet_package is
     -- Functions
     --------------------------------------------
     --------------------------------------------
-    function get_vlan_tag_as_bytes(vlan_tag : vlan_tag_def) return byte_array;
-    function get_ethernet_header_as_bytes(ethernet_frame_header : ethernet_frame_header_def) return byte_array;
-    function get_fcs_as_bytes(fcs : fcs_def) return byte_array;
+    function get_vlan_tag_as_bytes(vlan_tag : vlan_tag_def) return slv_array;
+    function get_ethernet_header_as_bytes(ethernet_frame_header : ethernet_frame_header_def) return slv_array;
+    function get_fcs_as_bytes(fcs : fcs_def) return slv_array;
     function get_ethernet_frame(frame_config : ethernet_frame_def) return ethernet_frame_wrapper;
 
 end package;
@@ -128,8 +128,8 @@ package body ethernet_package is
     -- Functions
     --------------------------------------------
     --------------------------------------------
-    function get_vlan_tag_as_bytes(vlan_tag : vlan_tag_def) return byte_array is
-      variable vlan_tag_bytes : byte_array(3 downto 0) := (others=>(others=>'0'));
+    function get_vlan_tag_as_bytes(vlan_tag : vlan_tag_def) return slv_array is
+      variable vlan_tag_bytes : slv_array(3 downto 0)(7 downto 0) := (others=>(others=>'0'));
     begin
       vlan_tag_bytes(0) := vlan_tag.tpid(15 downto 8);
       vlan_tag_bytes(1) := vlan_tag.tpid(7 downto 0);
@@ -138,9 +138,9 @@ package body ethernet_package is
       return vlan_tag_bytes;
     end function;
 
-    function get_ethernet_header_as_bytes(ethernet_frame_header : ethernet_frame_header_def) return byte_array is
-      -- Start with a byte_array that is the largest necessary and return ranges of those
-      variable ethernet_header_bytes : byte_array(ethernet_header_2_vlan_tags_byte_len-1 downto 0) := (others=>(others=>'0'));
+    function get_ethernet_header_as_bytes(ethernet_frame_header : ethernet_frame_header_def) return slv_array is
+      -- Start with a slv_array that is the largest necessary and return ranges of those
+      variable ethernet_header_bytes : slv_array(ethernet_header_2_vlan_tags_byte_len-1 downto 0)(7 downto 0) := (others=>(others=>'0'));
     begin
       -- MAC DA
       ethernet_header_bytes(0)  := ethernet_frame_header.mac_da(47 downto 40);
@@ -179,8 +179,8 @@ package body ethernet_package is
       end if;
     end function;
 
-    function get_fcs_as_bytes(fcs : fcs_def) return byte_array is
-      variable fcs_bytes : byte_array(3 downto 0) := (others=>(others=>'0'));
+    function get_fcs_as_bytes(fcs : fcs_def) return slv_array is
+      variable fcs_bytes : slv_array(3 downto 0)(7 downto 0) := (others=>(others=>'0'));
     begin
       fcs_bytes(0) := fcs(31 downto 24);
       fcs_bytes(1) := fcs(23 downto 16);

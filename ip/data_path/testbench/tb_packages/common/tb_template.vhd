@@ -75,8 +75,8 @@ architecture tb of tb_template is
   --------------------------------------------
   --------------------------------------------
   signal clk_slv       : std_logic_vector(num_clks-1 downto 0);
-  signal arst          : std_logic;
-  signal clk_arst      : std_logic_vector(num_clks-1 downto 0);
+  signal arst          : std_logic := rst_config.active_lvl;
+  signal clk_arst      : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl);
   signal process_flags : process_flags_array(num_processes-1 downto 0) := (others=>process_flags_z);
   signal test_flags    : test_flags_array(num_tests-1 downto 0) := (others=>test_flags_z);
 begin

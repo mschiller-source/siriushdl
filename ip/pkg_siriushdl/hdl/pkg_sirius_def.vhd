@@ -38,6 +38,8 @@ type unsigned_array is array(natural range <>)    of unsigned;
 type slv_array is array(natural range <>)         of std_logic_vector;
 type signed_array is array(natural range <>)      of signed;
 type integer_array is array(natural range <>)     of integer;
+type natural_array is array (natural range <>)    of natural;
+type boolean_array is array (natural range <>)    of boolean;
 
 function maxintarray(N: integer_array)            return integer;
 function resize_signedarray(input: signed_array; output_width : integer) return signed_array;
