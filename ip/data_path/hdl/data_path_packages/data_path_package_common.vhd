@@ -7,8 +7,10 @@
 ---------------------------------------------------------------------------------
 library ieee;
     use ieee.std_logic_1164.all;
+    use ieee.numeric_std.all;
 
 library siriushdl;
+    use siriushdl.pkg_sirius_def.f_log2_ceil;
     use siriushdl.pkg_sirius_def.slv_array;
 
 package data_path_package_common is
@@ -30,14 +32,39 @@ package data_path_package_common is
 
   --------------------------------------------
   --------------------------------------------
+  -- Functions
+  --------------------------------------------
+  --------------------------------------------
+  function bytes_to_segs(pkt_bytes : unsigned; bytes_per_seg : natural) return unsigned;
+
+  --------------------------------------------
+  --------------------------------------------
   -- Procedures
   --------------------------------------------
   --------------------------------------------
   procedure seg_bus_if_null(signal seg_bus_if : out seg_bus_if_record);
 
+
 end package data_path_package_common;
 
 package body data_path_package_common is
+
+  --------------------------------------------
+  --------------------------------------------
+  -- Functions
+  --------------------------------------------
+  --------------------------------------------
+  function bytes_to_segs(pkt_bytes : unsigned; bytes_per_seg : natural) return unsigned is
+    constant bytes_per_seg_log : natural := f_log2_ceil(bytes_per_seg);
+  begin
+    if(pkt_bytes(bytes_per_seg_log-1 downto 0)/=to_unsigned(0,bytes_per_seg_log))then
+        return resize(pkt_bytes(pkt_bytes'left downto bytes_per_seg_log)+1,pkt_bytes'length);
+    else
+        return resize(pkt_bytes(pkt_bytes'left downto bytes_per_seg_log),pkt_bytes'length);
+    end if;
+
+  end function;
+
   --------------------------------------------
   --------------------------------------------
   -- Procedures

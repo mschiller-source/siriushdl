@@ -40,6 +40,7 @@ type signed_array is array(natural range <>)      of signed;
 type integer_array is array(natural range <>)     of integer;
 type natural_array is array (natural range <>)    of natural;
 type boolean_array is array (natural range <>)    of boolean;
+type real_array is array (natural range <>)       of real;
 
 function maxintarray(N: integer_array)            return integer;
 function resize_signedarray(input: signed_array; output_width : integer) return signed_array;

@@ -9,11 +9,34 @@
 --  - The indexing on the process_flags_record follows the indexing shown here (i.e. process_flags(1) --> configurer)
 --					
 -- Segmented Bus BFM Test Bench:
---  Test 0:
---	  - Test bus widths {256, 512, 1024}
---		- Tests {1, 2, 4, 8, 16} segments per bus-width
---		- Transmit every valid packet size in 1-byte increments
---		- Expect to receive correct number of pkts and bytes per packet
+--  - Test cases iterate over all combinations of:
+--    - Frame Len Mode:
+--      - Random
+--      - Incrementing
+--
+--    - Tx Rate
+--      - Full bus capacity (tx_rate_gbps<0.0)
+--      - 1/2 bus capacity
+--      - 1/4 bus capacity
+--
+--    - SOP Segment Mode:
+--      - Optimal
+--      - Random
+--
+--  Expectations:
+--	  - Expect to receive correct number of pkts, bytes per packet, min/max packet size distribution
+--
+--    - Expect to receive traffic within +/- specified tolerate of the specified tx_rate
+--      - Bus capacity (width * clk_rate_mhz) does not translate identically to how much traffic
+--        is transmitted over the bus. The bus is segmneted so packets can only start on certain
+--        sections of the bus. These wasted parts of the bus reduce the over transmission rate.
+--
+--      - Bus efficiency is packet size and segmenet size dependent so overall throughput is
+--        estimated for the given tx_config. 
+--
+--      - The random SOP segment mode further reduces the efficiency of the bus. It is difficult
+--        to estimate these efficiency reductions. For now, tx_rate is not validated when using
+--        the random SOP Segment Mode.
 
 ---------------------------------------------------------------------------------
 -- Copyright NRAO 11/12/2024
@@ -24,6 +47,7 @@ library ieee;
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
   use siriushdl.pkg_sirius_def.natural_array;
+  use siriushdl.pkg_sirius_def.real_array;
 
 library work;
   -- Fill in libraries as needed
@@ -34,8 +58,9 @@ library work;
 
 entity tb_seg_bus_bfm is
   generic(
-    seg_bus_width : natural;
-    num_segs      : natural
+    seg_bus_width     : natural;
+    num_segs          : natural;
+    rx_rate_tolerance : real
   );
 end entity;
 
@@ -47,6 +72,8 @@ architecture tb of tb_seg_bus_bfm is
   --------------------------------------------
   type test_case is record
     frame_len_mode : natural;
+    tx_rate_gbps   : real;
+    sop_seg_mode   : natural;
   end record;
 
   type test_case_array is array (natural range <>) of test_case;
@@ -63,14 +90,22 @@ architecture tb of tb_seg_bus_bfm is
   --------------------------------------------
   --------------------------------------------
 
-  function generate_test_cases(test_params_frame_len_mode : natural_array) return test_case_array is
-    constant num_test_cases : natural := test_params_frame_len_mode'length;
+  function generate_test_cases(test_params_frame_len_mode : natural_array;
+                               test_params_tx_rate_gpbs   : real_array;
+                               test_params_sop_seg_mode   : natural_array) return test_case_array is
+    constant num_test_cases : natural := test_params_frame_len_mode'length * test_params_tx_rate_gpbs'length * test_params_sop_seg_mode'length;
     variable test_case_index : natural;
     variable test_cases : test_case_array(num_test_cases-1 downto 0);
   begin
     for frame_len_mode_index in test_params_frame_len_mode'range loop
-      test_cases(test_case_index).frame_len_mode := test_params_frame_len_mode(frame_len_mode_index);
-      test_case_index := test_case_index + 1;
+      for tx_rate_gbps_index in test_params_tx_rate_gpbs'range loop
+        for sop_seg_mode_index in test_params_sop_seg_mode'range loop
+          test_cases(test_case_index).frame_len_mode := test_params_frame_len_mode(frame_len_mode_index);
+          test_cases(test_case_index).tx_rate_gbps   := test_params_tx_rate_gpbs(tx_rate_gbps_index);
+          test_cases(test_case_index).sop_seg_mode   := test_params_sop_seg_mode(sop_seg_mode_index);
+          test_case_index := test_case_index + 1;
+        end loop;
+      end loop;
     end loop;
     return test_cases;
   end function;
@@ -82,34 +117,11 @@ architecture tb of tb_seg_bus_bfm is
   --------------------------------------------
   constant tb_name : string := "tb_seg_bus_bfm.vhd";
 
-  constant seg_width_bits  : natural := seg_bus_width/num_segs;
-  constant seg_width_bytes : natural := seg_width_bits/8;
-  -- +1 to make sure there are enough bits to actually represent the number
-  -- E.g. Representing 8 takes 4 bits but f_log2_ceil(8) = 3
-  constant eop_empty_bits  : natural := f_log2_ceil((seg_width_bytes-1)+1);
-
-  -- Test with different packet size arrival patterns
-  constant test_params_frame_len_mode : natural_array(1 downto 0) := (
-    0 => 1, -- Incrementing packet size
-    1 => 2  -- Random packet sizes
-  );
-
-  --constant num_test_cases : natural := test_params_seg_bus_width'length * test_params_num_segs'length * test_params_frame_len_mode'length;
-  constant num_test_cases : natural := test_params_frame_len_mode'length;
-  
-  --constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_seg_bus_width,
-  --                                                                                        test_params_num_segs,
-  --                                                                                        test_params_frame_len_mode);
-  constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_frame_len_mode);
-
   constant num_processes : natural := 4;
   constant p_0_sequencer : natural := 0;
   constant p_1_config    : natural := 1;
   constant p_2_gen       : natural := 2;
   constant p_3_ana       : natural := 3;
-
-  constant num_tests : natural := test_cases'length;
-  constant run_test : run_test_array(num_tests-1 downto 0) := (others=>true);
 
   constant num_clks : natural := 1;
 
@@ -135,6 +147,37 @@ architecture tb of tb_seg_bus_bfm is
     rx_config    => rx_config_null
   );
 
+  constant seg_width_bits  : natural := seg_bus_width/num_segs;
+  constant seg_width_bytes : natural := seg_width_bits/8;
+  -- +1 to make sure there are enough bits to actually represent the number
+  -- E.g. Representing 8 takes 4 bits but f_log2_ceil(8) = 3
+  constant eop_empty_bits  : natural := f_log2_ceil((seg_width_bytes-1)+1);
+
+  -- Test with different packet size arrival patterns
+  constant test_params_frame_len_mode : natural_array(1 downto 0) := (
+    0 => 1, -- Incrementing packet size
+    1 => 2  -- Random packet sizes
+  );
+
+  constant test_params_tx_rate_gpbs : real_array(2 downto 0) := (
+    0 => -1.0,                                                  -- Full bus capacity w/ optimal packing
+    1 => (real(seg_bus_width) * eth_400g_tx_clk_mhz)/1.0E3/2.0, -- 1/2 bus capacity
+    2 => (real(seg_bus_width) * eth_400g_tx_clk_mhz)/1.0E3/4.0  -- 1/4 bus capacity
+  );
+
+  constant test_params_sop_seg_mode : natural_array(1 downto 0) := (
+    0 => 0, -- Optimal
+    1 => 1  -- Random
+  );
+
+  constant num_test_cases : natural := test_params_frame_len_mode'length * test_params_tx_rate_gpbs'length * test_params_sop_seg_mode'length;
+  
+  constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_frame_len_mode,
+                                                                                          test_params_tx_rate_gpbs,
+                                                                                          test_params_sop_seg_mode);
+
+  constant num_tests : natural := test_cases'length;
+  constant run_test : run_test_array(num_tests-1 downto 0) := (others=>true);
 
   --------------------------------------------
   --------------------------------------------
@@ -289,9 +332,11 @@ begin
         test_config_i.tx_config                   := tx_config_null; -- DEFAULT
         test_config_i.tx_config.seg_bus_width     := seg_bus_width;
         test_config_i.tx_config.num_segs          := num_segs;
+        test_config_i.tx_config.bus_clk_mhz       := eth_400g_tx_clk_mhz; -- Effective clk rate
         test_config_i.tx_config.tx_latency        := test_select+1; -- tx_latency is a positive so the range is 0 to ...
         test_config_i.tx_config.num_tx_pkts       := num_tx_pkts;	
-        test_config_i.tx_config.tx_rate_gbps      := -1.0; -- Negative indicates to transmit as quickly as the bus allows
+        test_config_i.tx_config.tx_rate_gbps      := test_cases(test_select).tx_rate_gbps; -- Negative indicates to transmit as quickly as the bus allows
+        test_config_i.tx_config.sop_seg_mode      := test_cases(test_select).sop_seg_mode;
         test_config_i.tx_config.frame_len_mode    := test_cases(test_select).frame_len_mode;
         test_config_i.tx_config.frame_len_min     := min_frame_bytes;
         test_config_i.tx_config.frame_len_max     := max_frame_bytes;
@@ -378,6 +423,9 @@ begin
   -- Analyzer
   -----------------------------
   p_ana : process
+    variable tolerance_gbps : real;
+    variable target_rx_rate_gbps : real;
+    variable delta_gbps : real;
   begin
     -- Start setup and control sequence here
     init_process_status_flags(p_3_ana, process_flags);
@@ -427,6 +475,26 @@ begin
           process_error(p_3_ana, process_flags);
         end if;
 
+        -- Only test the rx rate for the optimal sop_seg_mode for now
+        -- It's quite a bit of trouble to figure out how much the random sop_seg_mode
+        -- impacts the throughput
+        if(test_config.tx_config.sop_seg_mode=0) then -- Optimal
+          if(test_config.tx_config.tx_rate_gbps>0.0) then
+            tolerance_gbps := test_config.tx_config.tx_rate_gbps * rx_rate_tolerance;
+            target_rx_rate_gbps := test_config.tx_config.tx_rate_gbps;
+          else
+            -- Special case where the user requested optimal packet of the bus
+            -- Don't use the tx_rate_gbps config since it has special meaning
+            -- calculate bus rate instead
+            tolerance_gbps :=  (real(seg_bus_width) * eth_400g_tx_clk_mhz)/1.0E3/2.0* rx_rate_tolerance;
+            target_rx_rate_gbps := get_seg_bus_capacity(test_config.tx_config);
+          end if;
+          delta_gbps := target_rx_rate_gbps- rx_stats.rx_rate_gbps;
+          if(abs(delta_gbps)>tolerance_gbps) then
+            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer receive rate outside of spec." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+        end if;
         -- Let the other processes know the analyzer has finished
         process_done(p_3_ana, process_flags);
 

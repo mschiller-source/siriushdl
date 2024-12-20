@@ -17,14 +17,6 @@ library work;
   use work.random_package.rand_int;
 
 package seg_bus_package is
-  --------------------------------------------
-  --------------------------------------------
-  -- Constants
-  --------------------------------------------
-  --------------------------------------------
-
-  constant max_data_path_width      : natural := 1024; -- Must be a power-of-2
-  constant max_num_segs             : natural := 16; -- Must be a power-of-2
 
   --------------------------------------------
   --------------------------------------------
@@ -64,12 +56,25 @@ package seg_bus_package is
   --    0 --> Fixed (use frame_len_min)
   --    1 --> Incrementing (starting from frame_len_min)
   --    2 --> Random (~Uniform(frame_len_min, frame_len_max))
+  --
+  -- sop_seg_mode:
+  --    0 --> Optimal
+  --      - Packs bus as tightly as possible when transmitting at full bus capacity (tx_rate_gbps<=0.0)
+  --      - Starts a new packet using the most-significant segment when any time has elapsed between scheduled packets
+  --
+  --    1 --> Random
+  --      - Starts each packet on a random starting segment
+  --      - If full bus capacity has been requested (tx_rate_gbps<=0.0), the bus performance will be less than full capacity.
+  --        When starting a new packet on the same word as the ending packet, the new packet starts on a random empty segment.
+
   type tx_config_record is record
     seg_bus_width     : natural;
     num_segs          : natural;
+    bus_clk_mhz       : real;
     tx_latency        : positive;
     num_tx_pkts       : natural;
     tx_rate_gbps      : real;
+    sop_seg_mode      : natural;
     seed1             : integer;
     seed2             : integer;
     frame_len_mode    : natural;
@@ -110,9 +115,11 @@ package seg_bus_package is
   constant tx_config_null : tx_config_record := (
     seg_bus_width     => 0,
     num_segs          => 0,
+    bus_clk_mhz       => 0.0,
     tx_latency        => 1,
     num_tx_pkts       => 0,
     tx_rate_gbps      => 0.0,
+    sop_seg_mode      => 0,
     seed1             => 0,
     seed2             => 0,
     frame_len_mode    => 0,
@@ -152,6 +159,7 @@ package seg_bus_package is
   -- Functions
   --------------------------------------------
   --------------------------------------------
+  function get_seg_bus_capacity(tx_config : tx_config_record) return real;
 
   --------------------------------------------
   --------------------------------------------
@@ -196,6 +204,33 @@ package body seg_bus_package is
   -- Functions
   --------------------------------------------
   --------------------------------------------
+  function get_seg_bus_capacity(tx_config : tx_config_record) return real is
+    constant max_bus_speed_gbps     : real := real(tx_config.seg_bus_width) * tx_config.bus_clk_mhz / 1.0E3;
+    constant seg_size_bytes         : natural := tx_config.seg_bus_width/8/tx_config.num_segs;
+    variable seed1, seed2           : integer;
+    variable last_frame_byte_len    : natural;
+    variable current_frame_byte_len : natural;
+    variable segments_used          : natural;
+    variable efficiency             : real;
+    variable seg_bus_capacity_gbps  : real;
+    variable sum_gbps               : real;
+    variable avg_gbps               : real;
+  begin
+    sum_gbps := 0.0;
+    seed1 := tx_config.seed1;
+    seed2 := tx_config.seed2;
+    current_frame_byte_len := tx_config.frame_len_min;
+    for pkt in 0 to tx_config.num_tx_pkts-1 loop
+      last_frame_byte_len := current_frame_byte_len;
+      get_frame_byte_len(tx_config, seed1, seed2, last_frame_byte_len, current_frame_byte_len);
+      segments_used := f_div_ceil(current_frame_byte_len,seg_size_bytes);
+      efficiency := real(current_frame_byte_len) / real(segments_used*seg_size_bytes);
+      seg_bus_capacity_gbps := max_bus_speed_gbps * efficiency;
+      sum_gbps := sum_gbps + seg_bus_capacity_gbps;
+    end loop;
+    avg_gbps := sum_gbps / real(tx_config.num_tx_pkts);
+    return avg_gbps;
+  end function;
 
   --------------------------------------------
   --------------------------------------------
@@ -263,10 +298,16 @@ package body seg_bus_package is
     constant bits_per_seg           : natural := seg_bus_tx_if.data(0)'length;
     constant bytes_per_seg          : natural := bits_per_seg/8;
     constant num_segs_log           : natural := f_log2_ceil(seg_bus_tx_if.data'length);
+    variable current_tx_duration    : real;
+    variable tx_time_ns             : real;
     variable tx_en_i                : std_logic_vector(tx_config.tx_latency downto 1);
     variable seg_assignment         : natural;
-    variable seed1                  : integer;
-    variable seed2                  : integer;
+    variable new_pkt                : boolean;
+    variable sop_seg_assignment     : natural;
+    variable frame_len_seed1        : integer;
+    variable frame_len_seed2        : integer;
+    variable sop_seg_seed1          : integer;
+    variable sop_seg_seed2          : integer;
     variable last_frame_byte_len    : natural;
     variable current_frame_byte_len : natural;
     variable max_bytes_from_segs    : natural;
@@ -280,15 +321,16 @@ package body seg_bus_package is
     variable payload_byte_cnt       : natural;
     variable tx_stats_i             : tx_stats_record;
   begin
-    assert (tx_config.seg_bus_width<=max_data_path_width) report "seg_bus_package.vhd, seg_bus_tx(...): Max supported bus width is " & integer'image(max_data_path_width) severity failure;
-    assert (tx_config.num_segs<=max_num_segs) report "seg_bus_package.vhd, seg_bus_tx(...): Max supported number of segments is " & integer'image(max_num_segs) severity failure;
 
     -- seed1 and seed2 must be variables to be compatible with underlying usage of math_real.uniform
     -- reassign them here since there are no restrictions on tx_config
-    seed1 := tx_config.seed1;
-    seed2 := tx_config.seed2;
+    frame_len_seed1 := tx_config.seed1;
+    frame_len_seed2 := tx_config.seed2;
+    sop_seg_seed1   := tx_config.seed1;
+    sop_seg_seed2   := tx_config.seed2;
     current_frame_byte_len := tx_config.frame_len_min;
     last_word_full := true;
+    tx_time_ns := 0.0;
 
     -- The SOP indication for the seg_bus is inferred by the location of '0' and '1' on the inframe port
     -- Make sure there is at least one clock cycle of of all zeroes so the very first SOP can be detected
@@ -298,12 +340,12 @@ package body seg_bus_package is
     -- Segments can span any of the 16 8-byte words that make up the data
     seg_assignment := tx_config.num_segs-1;
 
-    seg_assignment := tx_config.num_segs-1;
     tx_stats_i := tx_stats_null;
     for pkt in 0 to tx_config.num_tx_pkts-1 loop
+      new_pkt := true;
       -- Get a new frame size based on the configured frame_len_mode
       last_frame_byte_len := current_frame_byte_len;
-      get_frame_byte_len(tx_config, seed1, seed2, last_frame_byte_len, current_frame_byte_len);
+      get_frame_byte_len(tx_config, frame_len_seed1, frame_len_seed2, last_frame_byte_len, current_frame_byte_len);
 
       if(ethernet_frame.trailer_present) then
         payload_byte_len := current_frame_byte_len - ethernet_frame.header_byte_len - ethernet_frame.trailer_byte_len;
@@ -316,11 +358,51 @@ package body seg_bus_package is
       max_bytes_from_segs := segs_rem * bytes_per_seg;
       byte_index := 0;
       payload_byte := to_unsigned(0,payload_byte'length);
-      -- Don't do shaping for now
 
-      if(pkt=tx_config.num_tx_pkts-1) then
-        null;
+      -- Only shape if there is a valid TX rate given
+      if(tx_config.tx_rate_gbps>0.0) then
+        while(real(to_integer(unsigned(now_ns)))<tx_time_ns) loop
+          wait until (seg_bus_clk'event and seg_bus_clk='1');
+        end loop;
+        -- If shaped at all, always close out the last word while waiting for the next available transmission time
+        last_word_full := true;
+        
+        if(tx_config.sop_seg_mode=0) then -- Optimal
+          -- Starting a new word here so go with the highest numbered segment
+          sop_seg_assignment := tx_config.num_segs-1;
+        elsif(tx_config.sop_seg_mode=1) then -- Random
+          -- Starting a new word here so pick a random segment to start on
+          -- (any are valid)
+          rand_int(0, tx_config.num_segs-1, sop_seg_seed1, sop_seg_seed2, sop_seg_assignment);
+        else
+          assert (false) report "seg_bus_package.vhd: Unsupported sop_seg_mode" severity failure;
+        end if;
+        -- Now we can transmit
+        current_tx_duration := real(current_frame_byte_len*8) / tx_config.tx_rate_gbps;
+        tx_time_ns := real(to_integer(unsigned(now_ns))) + current_tx_duration;
+      else -- No shaping
+        if(tx_config.sop_seg_mode=0) then -- Optimal
+          if(last_word_full) then
+            sop_seg_assignment := tx_config.num_segs-1;
+          else
+            -- Pick up where the word left off
+            sop_seg_assignment := seg_assignment;
+          end if;
+        elsif(tx_config.sop_seg_mode=1) then -- Random
+          if(last_word_full) then
+            -- Starting a new word here so pick a random segment to start on
+            -- (any are valid)
+            rand_int(0, tx_config.num_segs-1, sop_seg_seed1, sop_seg_seed2, sop_seg_assignment);
+          else
+            -- Pick up where the word left off
+            -- (any of the reamining are valid)
+            rand_int(0, seg_assignment, sop_seg_seed1, sop_seg_seed2, sop_seg_assignment);
+          end if;
+        else
+          assert (false) report "seg_bus_package.vhd: Unsupported sop_seg_mode" severity failure;
+        end if;
       end if;
+
 
       while(segs_rem>0) loop
         if(last_word_full) then
@@ -332,6 +414,22 @@ package body seg_bus_package is
             tx_en_i(1) := seg_bus_ready;
           end if;
         end if;
+
+        -- If the next packet starts on a different segment than it would have otherwise
+        -- clear out the segments in between the previous and next packet
+        if(new_pkt) then
+          new_pkt := false;
+          if(sop_seg_assignment/=seg_assignment) then
+            -- Clear out any inframes in between the start of the next packet
+            for seg in seg_assignment downto sop_seg_assignment+1 loop
+              seg_bus_tx_if.inframe(seg)   <= '0';
+              seg_bus_tx_if.eop_empty(seg) <= (seg_bus_tx_if.eop_empty(0)'range=>'0');
+              seg_bus_tx_if.data(seg)      <= (seg_bus_tx_if.data(0)'range=>'0');
+            end loop;
+            seg_assignment := sop_seg_assignment;
+          end if;
+        end if;
+
         if(tx_en_i(tx_config.tx_latency)='1') then
           seg_bus_tx_if.valid <= '1';
           if(segs_rem=1) then 
@@ -346,12 +444,10 @@ package body seg_bus_package is
             if(byte_index>ethernet_frame.header_byte_len-1 and
                payload_byte_cnt < payload_byte_len) then
               last_payload_byte := payload_byte;
-              get_payload_byte(tx_config, seed1, seed2, last_payload_byte, payload_byte);
-              --frag_data((byte+1)*8-1 downto byte*8) := std_logic_vector(payload_byte);
+              get_payload_byte(tx_config, frame_len_seed1, frame_len_seed2, last_payload_byte, payload_byte);
               seg_data((byte+1)*8-1 downto byte*8) := std_logic_vector(payload_byte);
               payload_byte_cnt := payload_byte_cnt + 1;
             else
-              --frag_data((byte+1)*8-1 downto byte*8) := ethernet_frame.data(byte_index);
               seg_data((byte+1)*8-1 downto byte*8) := ethernet_frame.data(byte_index);
               byte_index := byte_index + 1;
             end if;
@@ -372,6 +468,20 @@ package body seg_bus_package is
           seg_bus_tx_if.valid     <= '0';
         end if;
       end loop;
+
+      if(tx_config.tx_rate_gbps>0.0) then
+        -- Need to finish out this word when shaping
+        -- Make sure to clear out any stale fragment data leftover from the previous cycle
+        if(not last_word_full) then
+          for seg in seg_assignment downto 0 loop
+            seg_bus_tx_if.inframe(seg)   <= '0';
+            seg_bus_tx_if.eop_empty(seg) <= (seg_bus_tx_if.eop_empty(0)'range=>'0');
+            seg_bus_tx_if.data(seg)      <= (seg_bus_tx_if.data(0)'range=>'0');
+          end loop;
+        end if;
+        wait until (seg_bus_clk'event and seg_bus_clk='1');
+        seg_bus_if_null(seg_bus_tx_if);
+      end if;
 
       -- Update the TX stats per packet
       tx_stats_i.tx_bytes := tx_stats_i.tx_bytes + current_frame_byte_len;
@@ -429,8 +539,6 @@ package body seg_bus_package is
     variable final_byte_cnt         : natural;
     variable rx_stats_i             : rx_stats_record;
   begin
-    assert (rx_config.seg_bus_width<=max_data_path_width) report "seg_bus_package.vhd, seg_bus_rx(...): Max supported bus width is " & integer'image(max_data_path_width) severity failure;
-    assert (rx_config.num_segs<=max_num_segs) report "seg_bus_package.vhd, seg_bus_rx(...): Max supported number of segments is " & integer'image(max_num_segs) severity failure;
 
     rx_stats_i := rx_stats_null;
     credit := 0.0;
