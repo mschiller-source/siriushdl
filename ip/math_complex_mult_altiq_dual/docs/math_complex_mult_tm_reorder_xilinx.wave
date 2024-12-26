@@ -1,0 +1,20 @@
+{signal: [
+  {name: 'i_clk', wave: 'p........|........'},
+  {name: 'i_dataA(0)', wave: 'x.33x....|x55x.xxx', data: ['AI1', 'AQ1', 'AI3', 'AQ3']},
+  {name: 'i_dataB(0)', wave: 'x.33x....|x55x.xxx', data: ['BI1', 'BQ1', 'BI3', 'BQ3']},
+  {name: 'i_dataA(1)', wave: 'x.44x....|x==x.xxx', data: ['AI2', 'AQ2', 'AI4', 'AQ4']},
+  {name: 'i_dataB(1)', wave: 'x.44x....|x==x.xxx', data: ['BI2', 'BQ2', 'BI4', 'BQ4']},
+  {name: 'i_data_valid', wave: '0.1.0....|.1.0....'},
+  {name: 'i_time_mult_flag ', wave: '0..10....|..10....'},
+  {},
+  {name: 'MultIn_Stage', wave: '0.....10.|.....10.'},
+  {name: 'MultIn0A(0)', wave: 'x....34x.|xxxx5=xx', data: ['AI1', 'AI2', 'AI3', 'AI4']},
+  {name: 'MultIn0B(0)', wave: 'x....34x.|xxxx5=xx', data: ['BI1', 'BI2', 'BI3', 'BI4']},
+  {name: 'MultIn1A(0)', wave: 'x....34x.|xxxx5=xx', data: ['AQ1', 'AQ2', 'AQ3', 'AQ4']},
+  {name: 'MultIn1B(0)', wave: 'x....34x.|xxxx5=xx', data: ['BQ1', 'BQ2', 'BQ3', 'BQ4']},
+  {name: 'MultIn0A(1)', wave: 'x........|........', data: ['AI1', 'AI2', 'AI3', 'AI4']},
+  {name: 'MultIn0B(1)', wave: 'x........|........', data: ['BI1', 'BI2', 'BI3', 'BI4']},
+  {name: 'MultIn1A(1)', wave: 'x........|........', data: ['AQ1', 'AQ2', 'AQ3', 'AQ4']},
+  {name: 'MultIn1B(1)', wave: 'x........|........', data: ['BQ1', 'BQ2', 'BQ3', 'BQ4']},
+  
+]}

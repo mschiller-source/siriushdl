@@ -1,0 +1,82 @@
+#Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+memory-map:
+  bus: axi4-lite-32
+  name: clock_checker
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - reg:
+      name: PLLStatus
+      description: Indicates the current Status of Reset
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
+        port: reg
+      children:
+        - field:
+            name: DSPPLL
+            description: DSP PLL status
+            range: 0
+        - field:
+            name: JESDFPGAPLL
+            description: JESD PLL Status
+            range: 1
+        - field:
+            name: JESDXCVRPLLLOCKREF
+            description: JESD PLL Status lock ref
+            range: 2
+        - field:
+            name: JESDXCVRPLLLOCKDATA
+            description: JESD PLL Status lock data
+            range: 3
+        - field:
+            name: SYSLock
+            description: SYS PLL Lock
+            range: 4
+  - reg:
+      name: ClockCount_AXI
+      description: Counter on AXI Clock Domain
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
+  - reg:
+      name: ClockCount_DSP
+      description: Counter on DSP Clock Domain
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
+  - reg:
+      name: ClockCount_JESD_FRAME
+      description: Counter on JESD FRAME Clock Domain
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
+  - reg:
+      name: ClockCount_JESD_XCVR
+      description: Counter on JESD XCVR Clock Domain
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
+  - reg:
+      name: ClockCount_DDRA
+      description: Counter on DDRA Clock Domain
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
+  - reg:
+      name: ClockCount_DDRB
+      description: Counter on DDRB Clock Domain
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
+  - submap:
+      name: ClkCntReset
+      description: Bit0 = dsp clk,Bit1 = Frame Clock, Bit 2 = XCVR, bit 3 = DDRA, bit4 = DDRB
+      filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby

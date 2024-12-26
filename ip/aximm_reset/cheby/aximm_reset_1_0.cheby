@@ -1,0 +1,153 @@
+#Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+memory-map:
+  bus: axi4-lite-32
+  name: aximm_reset
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - reg:
+      name: ResetControl
+      description: Controls Reset for a Reset Domain.  Each bit indicates a different staged reset domain
+      width: 16
+      access: rw
+      x-hdl:
+        write-strobe: True
+        port: reg
+      children:
+        - field:
+            name: R0
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 0
+        - field:
+            name: R1
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 1
+        - field:
+            name: R2
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 2
+        - field:
+            name: R3
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 3
+        - field:
+            name: R4
+            description: RNegative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 4
+        - field:
+            name: R5
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 5
+        - field:
+            name: R6
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 6
+        - field:
+            name: R7
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 7
+        - field:
+            name: R8
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 8
+        - field:
+            name: R9
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 9
+        - field:
+            name: R10
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 10
+        - field:
+            name: R11
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 11
+        - field:
+            name: R12
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 12
+        - field:
+            name: R13
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 13
+        - field:
+            name: R14
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 14
+        - field:
+            name: R15
+            description: Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+            range: 15
+  - reg:
+      name: ResetStatus
+      description: Indicates the current Status of Reset
+      width: 16
+      access: ro
+      x-hdl:
+        type: wire
+        port: reg
+      children:
+        - field:
+            name: R0
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 0
+        - field:
+            name: R1
+            description: Postive Asserted Reset Status'1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 1
+        - field:
+            name: R2
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 2
+        - field:
+            name: R3
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 3
+        - field:
+            name: R4
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 4
+        - field:
+            name: R5
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 5
+        - field:
+            name: R6
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 6
+        - field:
+            name: R7
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 7
+        - field:
+            name: R8
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 8
+        - field:
+            name: R9
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 9
+        - field:
+            name: R10
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 10
+        - field:
+            name: R11
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 11
+        - field:
+            name: R12
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 12
+        - field:
+            name: R13
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 13
+        - field:
+            name: R14
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 14
+        - field:
+            name: R15
+            description: Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+            range: 15

@@ -1,0 +1,20 @@
+# Some folks use Sigasi to edit these files, don't check those into git
+.nfs*
+.metadata/
+.settings/
+vunit_out/
+__pycache__
+quartus.*
+*.backup
+*.backup
+# we should be able to manually add files even though this directory isn't added in it's entirety.
+ip/math_casper_wb_fft_axi/quartus_test_proj/*
+ip/dbe_input_processor/testbench/quartus_ip/*
+ip/dbe_input_processor/testbench/quartus_ip/sim/*
+nvc_sim.xml
+ip/jesd_ti_jmode30/testbench/transcript
+*.vstf
+ip/jesd_ti_jmode30/testbench/sim_build/*
+ip/jesd_ti_jmode30/testbench/results.xml
+ip/jesd_ti_jmode30/testbench/modelsim.ini
+ip/jesd_ti_jmode30/testbench/vsim.wlf

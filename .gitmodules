@@ -1,0 +1,14 @@
+[submodule "external_ip/casper_dspdevel"]
+	path = external_ip/casper_dspdevel
+	url = https://github.com/talonmyburgh/casper_dspdevel.git
+	branch = mschiller_ngvla_quartus
+        update = rebase
+[submodule "external_ip/wb2axip"]
+	path = external_ip/wb2axip
+	url = https://github.com/mschiller-nrao/wb2axip.git
+[submodule "external_ip/verilog-axi"]
+	path = external_ip/verilog-axi
+	url = https://github.com/alexforencich/verilog-axi.git
+[submodule "external_ip/verilog-axis"]
+	path = external_ip/verilog-axis
+	url = https://github.com/alexforencich/verilog-axis.git

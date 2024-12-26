@@ -1,0 +1,156 @@
+#Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+memory-map:
+  bus: axi4-lite-32
+  name: dbe_input_processor
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - submap:
+      name: DBEInputResetGen
+      description: Bit0 is Jesd204 Reset, Bit1 is DSP Clock Domain, Bit2 is JESDPLL Reset, Bit3 is JESD Reset
+      filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby
+  - reg:
+      name: JESDStatus
+      description: Status Registers from JESDCore
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
+      type: unsigned
+  - repeat:
+      name: iq_message_resizer
+      count: 5
+      align: False
+      children:
+      - reg:
+          name: MessageSize
+          description: Defines the number of samples in an output message, should be a multiple of 16
+          width: 32
+          access: rw
+          x-hdl:
+            write-strobe: True
+          type: unsigned
+      - reg:
+          name: InputMapping
+          description: 0 use input0 as real, 1 complex In0=I,In1=Q,2 In1=real, 3 swapped complex In1=I,In0=Q
+          width: 32
+          access: rw
+          x-hdl:
+            write-strobe: True
+          type: unsigned
+      - reg:
+          name: ResizeErrors
+          description: Error Flags for the Resize Block
+          width: 32
+          access: rw
+          x-hdl:
+            port: reg
+          children:
+          - field:
+              name: TimeLineOverlap
+              description: Indicates a Timeline overlap occured between the two input channels.
+              range: 0
+              type: unsigned
+              x-hdl:
+                type: or-clr
+          - field:
+              name: Samples_in_Packet_Mismatch
+              description: Samples in packet must match between both inputs to resize, '1' if they do not match
+              range: 1
+              x-hdl:
+                type: or-clr
+          - field:
+              name: Sample_Count_Mismatch
+              description: Indicates Sample counts do not match between inputs
+              range: 2
+              x-hdl:
+                type: or-clr
+          - field:
+              name: Epoch_Mismatch
+              description: Indicates Epock do not match between inputs
+              range: 3
+              x-hdl:
+                type: or-clr
+          - field:
+              name: input0_fifo_ovf
+              description: Indicates the Input Fifo 0 has overflown
+              range: 4
+              x-hdl:
+                type: or-clr
+          - field:
+              name: input0_fifo_uf
+              description: Indicates the Input Fifo 0 has underflown
+              range: 5
+              x-hdl:
+                type: or-clr  
+          - field:
+              name: input1_fifo_ovf
+              description: Indicates the Input Fifo 0 has overflown
+              range: 6
+              x-hdl:
+                type: or-clr
+          - field:
+              name: input1_fifo_uf
+              description: Indicates the Input Fifo 0 has underflown
+              range: 7
+              x-hdl:
+                type: or-clr
+          - field:
+              name: meta_fifo_ovf
+              description: Indicates the meta FIFO has overflown
+              range: 8
+              x-hdl:
+                type: or-clr
+          - field:
+              name: meta_fifo_uf
+              description: Indicates the meta FIFO has underflown
+              range: 9
+              x-hdl:
+                type: or-clr 
+          - field:
+              name: axis_meta_fifo_ovf
+              description: Indicates the AXIS meta FIFO has overflown
+              range: 10
+              x-hdl:
+                type: or-clr
+          - field:
+              name: axis_data_fifo_ovf
+              description: Indicates the AXIS data FIFO has overflown
+              range: 11
+              x-hdl:
+                type: or-clr  
+          - field:
+              name: axis_out_fifo_ovf
+              description: Indicates the AXIS out FIFO has overflown
+              range: 12
+              x-hdl:
+                type: or-clr
+          - field:
+              name: axis_data_fifo_uf
+              description: Indicates the AXIS data FIFO has underflown
+              range: 13
+              x-hdl:
+                type: or-clr 
+          - field:
+              name: axis_meta_fifo_uf
+              description: Indicates the AXIS meta FIFO has underflown
+              range: 14
+              x-hdl:
+                type: or-clr  
+  - repeat:
+      name: jesd_input_channels
+      count: 10
+      align: False
+      children:
+      - reg:
+          name: MuxControl
+          description: Selects which electronically programmable input channel to use, from up to 16.
+          width: 8
+          access: rw
+          x-hdl:
+            write-strobe: True
+          type: unsigned
+      - submap:
+          name: jesd_input_processor
+          description: Jesd Input Processor for each input ADC
+          filename: ./jesd_input_processor_with_aximm_1_0.cheby

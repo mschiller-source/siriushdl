@@ -1,0 +1,67 @@
+#Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+memory-map:
+  bus: axi4-lite-32
+  name: aximm_fifo_fpga_to_sw
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - submap:
+      name: InputReset
+      description: Bit0 is Resets input logic
+      filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby
+  - reg:
+      name: fifo_data
+      description: Reading This register pops one data word off the fifo
+      width: 32
+      access: ro
+      x-hdl:
+        read-strobe: True
+        read-ack: True
+  - reg:
+      name: fifo_flags
+      description: Contains flags from Register
+      width: 32
+      access: rw
+      children:
+        - field:
+            name: fifo_full
+            description: When '1', indicates Fifo Is Full
+            range: 0
+            x-hdl:
+              type: wire
+        - field:
+            name: fifo_empty
+            description: When '1', indicates Fifo Is Empty
+            range: 1
+            x-hdl:
+              type: wire
+        - field:
+            name: fifo_overflow
+            description: When '1', indicates FIFO has overflown, must be reset to restore normal operation
+            range: 2
+            x-hdl:
+              type: wire
+        - field:
+            name: fifo_underflow
+            description: When '1', indicates FIFO has underflown, must be reset to restore normal operation
+            range: 3
+            x-hdl:
+              type: wire
+        - field:
+            name: fifo_reset
+            description: When Written as a '1', will reset the fifo.
+            range: 31
+            x-hdl:
+              type: autoclear
+  - reg:
+      name: fifo_size
+      description: Informs software of the total depth of the fifo in 32-bit words
+      width: 32
+      access: ro
+      type: unsigned
+  - reg:
+      name: fifo_count
+      description: Contains the number of 32-bit words currently available
+      width: 32
+      access: ro
+      type: unsigned

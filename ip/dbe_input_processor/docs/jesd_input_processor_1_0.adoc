@@ -1,0 +1,78 @@
+= JESD Input Processor v1.0
+
+== Jesd Input Processor High Level Description
+The JESD Input Processor implements the following functions:
+
+* Demuxes data from Intel JESD204C IP cores into ADC samples
+* Associates 1pps with incoming data, with the expectation that 1pps is in a known frame of the incoming data (eg in frame 0 of a multiframe)
+** The assumption is the JESD204 SYSREF is phase aligned with the rising edge of 1pps at the ADC, which will gurantee a timing relationship between the multi-frame edge and 1pps as described in the link:https://aocalimapp.ad.nrao.edu/ALIM/Search/QuickLink.aspx?n=020.30.25.00.00-0007%3aDSN&t=3&d=Main%5cNRAOPROD&sc=Global&state=LatestRevision&i=view[ngVLA LO, IRD, and DBE Timestamping] memo.
+* Upon a software controlled command, initializes a sample counter to a software programmed start count time-aligned to a 1pps pulse
+* Transfers from the ADC/JESD IP extremely wide bus to a faster clock domain (and thus less wide bus)
+** With the TI ADC12DJ5200RF operating in JMODE 30 data arrives with 40 parallel samples at about 200Mhz (assumes 8GSPS), data departs at 500MSPS and 16 samples wide.
+** Given the 32 frame multi-frame length the TI adc uses, this gives us approximately 160ns wide window to sample 1pps correctly.
+* Outputs data as an AXI streaming Packetized data.  Each packet will have a sample count embedded for down stream use and a link valid bit in AXI's Tuser field
+* If input data stops, after initially being started, the block will insert 0's and keep data flowing internally to maintain sample count.
+
+## JESD Input Processor Block Description
+.JESD Input Processor Block Diagram
+image::jesd_input_processor_1_0.drawio.svg["JESD Input Processor Block Diagram",align=center]
+
+
+### Input Data Descpition
+
+The JESD204C input processor will be instantiated for each ADC channels.  The block assumes that the input data is from an Intel JESD204C IP core, which presents an entire 64/66 Frame of data together from each ADC high speed pair.  While the Intel Block does exclude tail bits that are not part of Analog to Digital Samples, it otherwise presents the frame data from all bonded links together as a very wide bus consisting of upto n*64 bits of adc data when n is the number of lanes/adc.  In addition a command channel is presented.  This command channel arrives every 32 frames which corresponds with multi-frame boundary (eg 32 frame words).
+
+### Pulse Per Second Delay Process
+
+To associate 1pps with the multiframe boundary as described in the link:https://aocalimapp.ad.nrao.edu/ALIM/Search/QuickLink.aspx?n=020.30.25.00.00-0007%3aDSN&t=3&d=Main%5cNRAOPROD&sc=Global&state=LatestRevision&i=view[ngVLA LO, IRD, and DBE Timestamping] memo, the block must either store data long enough to look in the past and future for the 1pps or move the 1pps back in time to gurantee that the 1pps arrives before the relevant data frame.  This block first samples the 1pps into the link frame clock (typically around 200MHz for the TI ADC12DJ5200RF).  This includes a small amount of ring protection, to ensure it doesn't double trigger if the signal integerity on the signal is poor.   The 1pps is then delayed for almost 1 second so that it arrives about 160ns before the multi-frame boundary, this delay will be adjusted to achieve setup and hold time on the 1pps such that it applies correctly to the correct multi-frame boundary.  In parallel to this process the block will also provide software monitoring to ensure 1pps is operating properly.
+
+### Expand Input Data Process
+
+After recovering 1pps, the block then assigns the 1pps to the first data sample of  the frame that is assigned as a multi-frame start (eg where there is a command start as well as a data word).   Since 1pps arrives before the multi-frame start, this means the 1pps is latched and the block waits for the multi-frame boundary before assigning the 1pps to a specific ADC sample. This block creates two additional bits for each data sample 1 bit is high for exactly 1 sample of data each second corresponding with the 1pps position.  The other bit is a control bit to indicate that the link data is valid.   Data can become invalid if the JESD link fails, in which case zeros will be inserted to keep data flowing.  The resulting data is converted into an AXIstreaming bus, though at this point Tready is not used.
+
+### Pre Buffer (AXIS Buffer 1.0)
+
+The wide data from the Expand Input Data Process is converted to a true AXI Streaming Bus and transitioned to a fast processing clock typically around 625 MHz by a standard AXIS Buffer
+
+### Width Adapt (AXIS Width Adapter 1.0)
+
+The SiriusHDL AXIS Width adapter converts from the wide bus used by the JESD204C Intel IP block (typically 40 ADC samples wide) to a smaller bus (typically 16 ADC Samples wide).
+
+### Create Tuser Process
+
+Because the AXIS Width adapter does not support Tuser changing on every data word, the two flags were added to the data.  This block converts them to Tuser flags and groups them together.
+
+### Rotate 1PPS and Packetize Process
+
+The output from this block is timestampped data packets.  This block packetizes data and replaces the 1pps with a packet based sample counter stored in Tuser, along with the flag indicating if the data is valid in this particular packet.  This sample counter is initialized to a software given value on a 1pps boundary.  The block guarantees that the first packet transmitted has the sample associated with 1 pps as the first sample of the next packet generated.  To help with that process, packets will stop processing if software attempts another synchronization (eg resets the sample counter later).
+
+### Output Buffer (AXIS Buffer 1.0)
+ 
+Finally data is buffered up, an entire packet is stored such that the Tuser (which is treated as packet header data) can reflect the entire packet.  This storage is necessary such that the link valid flag can be aggegrated into a single bit indciating all samples in the packet are valid.
+
+## Software Notes
+
+This block does not implement a software interface directly, but the higher level block will include AXI Registers.  However software as extensive responsibilities to make this block work.
+
+* To start a channel software will require:
+** To set the timing delay of 1pps such that the link frame has sufficient timing margin
+** Configure the 1pps Frequency by setting the number of cycles that define a second (this could change since the link frequency is based on the ADC sample rate which could change on ngVLA)
+** Set the Sample number for the initial (or resync) point
+*** Typically a channel will start at 0, but to align with other channels that might start at a different time, software may set the sample manually.
+** Set the initial (first) packet length (frame) and subsequent packet length
+** Send a Sync request (force sync) at the bottom of a second (eg 1/2 second before the next 1pps is expected)
+
+
+* Conitinous monitoring of error information
+** Error flags
+** Link frame margin (where in the multi-frame the 1pps arrives)
+** PPS error
+
+## HDL Notes
+
+The block assumes that both the Command and Data streaming channels from the JESD204 core are on the same clock domain.  This could cause timing issues as the JESD204C core expects two different clocks, though the way we are using the channels they are the same frequency.  During simulation it was also determined that the output block needed to be a higher frequency than was expected by the 40/25 ratio.  A 625MHz clock was used in simulation rather than 500MHz.  The problem is the efficiency of the AXI width adapter and AXI buffer is not sufficient to width adapt without extra clock cycles between packets.
+
+
+
+
+

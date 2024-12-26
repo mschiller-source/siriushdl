@@ -1,0 +1,39 @@
+#Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA.
+memory-map:
+  bus: axi4-lite-32
+  name: dbe_proto_top
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - submap:
+      name: jesd_mode30A
+      description: JESD interfaceA
+      filename: ../../jesd_ti_jmode30/cheby/jesd_ti_jmode30_1_0.cheby   
+  - submap:
+      name: jesd_mode30B
+      description: JESD interfaceA
+      filename: ../../jesd_ti_jmode30/cheby/jesd_ti_jmode30_1_0.cheby      
+  - submap:
+      name: dbe_input_processor
+      description: DBE input processor JESD and timestamping
+      filename: ../../dbe_input_processor/cheby/dbe_input_processor_1_0.cheby
+  - submap:
+      name: fft_processor
+      description: FFT processor control
+      filename: ../../math_casper_wb_fft_axi/cheby/math_casper_wb_fft_dbe_axi_1_0.cheby   
+  - submap:
+      name: nci_processor
+      description: NCI Spec Analzyer control
+      filename: ../../dsp_nci_spec_analyzer/cheby/dsp_nci_spec_analyzer_1_0.cheby   
+  - submap:
+      name: fpga_ver
+      description: FPGA Version Register
+      filename: ../../aximm_fpga_version/cheby/aximm_fpga_version_1_0.cheby   
+  - submap:
+      name: datacollector
+      description: Dual DDR Datacollector
+      filename: ../../aximm_datacollector_ddr/cheby/aximm_datacollector_ddr_1_0.cheby
+  - submap:
+      name: ClockCheck
+      description: Clock Checker
+      filename: ../../clock_checker/cheby/clock_checker_1_0.cheby

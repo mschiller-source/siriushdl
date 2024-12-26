@@ -1,0 +1,105 @@
+#Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+memory-map:
+  bus: axi4-lite-32
+  name: aximm_fpga_version
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - reg:
+      name: build_day_month_year
+      description: Contains the Build Date of the current build
+      width: 32
+      access: ro
+      children:
+        - field:
+            name: build_month
+            description: The Build Month 1=Jan, 12=Dec.
+            type: unsigned
+            range: 3-0
+        - field:
+            name: build_day
+            description: The Build day of month
+            type: unsigned
+            range: 12-8
+        - field:
+            name: build_year
+            description: The Build year
+            type: unsigned
+            range: 31-16
+  - reg:
+      name: build_hh_mm_ss
+      description: Contains the Build Date of the current build
+      width: 32
+      access: ro
+      children:
+        - field:
+            name: build_second
+            description: The Build Second (on the day indicated by build_day_month_year)
+            type: unsigned
+            range: 5-0
+        - field:
+            name: build_minute
+            description: The Build minute (on the day indicated by build_day_month_year)
+            type: unsigned
+            range: 13-8
+        - field:
+            name: build_hour
+            description: The Build Hour (on the day indicated by build_day_month_year)
+            type: unsigned
+            range: 20-16
+        - field:
+            name: AutoBuild
+            description: 1 = Indicates was built by Gitlab Build System; 0 = Manual Build
+            range: 24
+        - field:
+            name: Release_Build
+            description: 1 = Indicates was built by Gitlab from a Release build Branch
+            range: 25
+        - field:
+            name: Dev_Branch
+            description: 1 = Indicates was built by Gitlab from Dev Branch (not a release branch, not Main)
+            range: 26
+        - field:
+            name: Main_Branch
+            description: 1 = Indicates was built by Gitlab from the Main Branch
+            range: 27
+        - field:
+            name: Flag_Spare
+            description: Spare Flags for future Use
+            range: 31-28
+  - reg:
+      name: semantic_version
+      description: Contains the Semantic Version of the FPGA
+      width: 32
+      access: ro
+      children:
+        - field:
+            name: major_version
+            description: The Major Version Number of the FPGA
+            type: unsigned
+            range: 23-16
+        - field:
+            name: minor_version
+            description: The Minor Version Number of the FPGA
+            type: unsigned
+            range: 15-8
+        - field:
+            name: patch_version
+            description: The Patch Version Number of the FPGA
+            type: unsigned
+            range: 7-0
+  - reg:
+      name: Git_Hash
+      description: Contains the git hash has would be displayed in GitLab Web
+      width: 32
+      access: ro
+
+  - memory:
+      name: GitDescribeString
+      memsize: 1024
+      interface: avalon-lite-32
+      children:
+        - reg:
+            name: GitDescribeStringContents
+            access: ro
+            width: 32

@@ -1,0 +1,252 @@
+#Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA.
+memory-map:
+  bus: axi4-lite-32
+  name: dsp_nci_spec_analyzer
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - reg:
+      name: nci_mode
+      description: Mode for NCI block
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+        port: reg
+      children:
+        - field:
+            name: axis_enable
+            description: When '1', data will be sent to AXIS output
+            range: 15
+            x-hdl:
+              type: reg
+        - field:
+            name: aximm_enable
+            description: When '1', data will be sent to AXIS output
+            range: 14
+            x-hdl:
+              type: reg         
+        - field:
+            name: function_select
+            description: 0=Decimate, 1=NCI, 2=Maximum, 3=Minimum, others for future use.
+            range: 3-0
+            x-hdl:
+              type: reg
+        - field:
+            name: fft_frames_per_output
+            description: When '1', indicates Fifo Is Empty
+            range: 31-16
+            x-hdl:
+              type: reg
+  - reg:
+      name: offset
+      description: Offset to add to dB data U24.8 format
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+  - repeat:
+      name: engine_errors
+      count: 4
+      align: False
+      children:
+        - reg:
+            name: engine_errorN
+            access: rw
+            width: 32
+            x-hdl:
+              port: reg
+            children:
+              - field:
+                  name: eng_meta_fifo_overflowNp0
+                  description: when '1' the meta fifo has overflowed in Engine Np0
+                  range: 0
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_data_fifo_overflowNp0
+                  description: when '1' the meta fifo has overflowed in Engine Np0
+                  range: 1
+                  x-hdl:
+                    type: or-clr                
+              - field:
+                  name: eng_out_fifo_overflowNp0
+                  description: when '1' the out fifo has overflowed in Engine Np0
+                  range: 2
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_data_fifo_underflowNp0
+                  description: when '1' the data fifo has underflowed in Engine Np0
+                  range: 3
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_meta_fifo_underflowNp0
+                  description: when '1' the meta fifo has underflowed in Engine Np0
+                  range: 4
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_meta_fifo_overflowNp1
+                  description: when '1' the meta fifo has overflowed in Engine Np1
+                  range: 8
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_data_fifo_overflowNp1
+                  description: when '1' the meta fifo has overflowed in Engine Np1
+                  range: 9
+                  x-hdl:
+                    type: or-clr                
+              - field:
+                  name: eng_out_fifo_overflowNp1
+                  description: when '1' the out fifo has overflowed in Engine Np1
+                  range: 10
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_data_fifo_underflowNp1
+                  description: when '1' the data fifo has underflowed in Engine Np1
+                  range: 11
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_meta_fifo_underflowNp1
+                  description: when '1' the meta fifo has underflowed in Engine Np1
+                  range: 12
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_meta_fifo_overflowNp2
+                  description: when '1' the meta fifo has overflowed in Engine Np2
+                  range: 16
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_data_fifo_overflowNp2
+                  description: when '1' the meta fifo has overflowed in Engine Np2
+                  range: 17
+                  x-hdl:
+                    type: or-clr                
+              - field:
+                  name: eng_out_fifo_overflowNp2
+                  description: when '1' the out fifo has overflowed in Engine Np2
+                  range: 18
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_data_fifo_underflowNp2
+                  description: when '1' the data fifo has underflowed in Engine Np2
+                  range: 19
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_meta_fifo_underflowNp2
+                  description: when '1' the meta fifo has underflowed in Engine Np2
+                  range: 20
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_meta_fifo_overflowNp3
+                  description: when '1' the meta fifo has overflowed in Engine Np3
+                  range: 24
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_data_fifo_overflowNp3
+                  description: when '1' the meta fifo has overflowed in Engine Np3
+                  range: 25
+                  x-hdl:
+                    type: or-clr                
+              - field:
+                  name: eng_out_fifo_overflowNp3
+                  description: when '1' the out fifo has overflowed in Engine Np3
+                  range: 26
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_data_fifo_underflowNp3
+                  description: when '1' the data fifo has underflowed in Engine Np3
+                  range: 27
+                  x-hdl:
+                    type: or-clr
+              - field:
+                  name: eng_meta_fifo_underflowNp3
+                  description: when '1' the meta fifo has underflowed in Engine Np3
+                  range: 28
+                  x-hdl:
+                    type: or-clr
+  - reg:
+      name: outbuffererrors
+      description: Error Register for the output buffers
+      width: 32
+      access: rw
+      x-hdl:
+        port: reg
+      children:
+        - field:
+            name: meta_fifo_overflow_axisout
+            description: when '1' the meta fifo has overflown
+            range: 0
+            x-hdl:
+              type: or-clr
+        - field:
+            name: meta_fifo_underflow_axisout
+            description: when '1' the meta fifo has underflown
+            range: 1
+            x-hdl:
+              type: or-clr
+        - field:
+            name: data_fifo_overflow_axisout
+            description: when '1' the data fifo has overflown
+            range: 2
+            x-hdl:
+              type: or-clr
+        - field:
+            name: data_fifo_underflow_axisout
+            description: when '1' the data fifo has underflown
+            range: 3
+            x-hdl:
+              type: or-clr
+        - field:
+            name: out_fifo_overflow_axisout
+            description: when '1' the out fifo has overflown
+            range: 4
+            x-hdl:
+              type: or-clr
+        - field:
+            name: meta_fifo_overflow_swout
+            description: when '1' the meta fifo has overflown
+            range: 5
+            x-hdl:
+              type: or-clr
+        - field:
+            name: meta_fifo_underflow_swout
+            description: when '1' the meta fifo has underflown
+            range: 6
+            x-hdl:
+              type: or-clr
+        - field:
+            name: data_fifo_overflow_swout
+            description: when '1' the data fifo has overflown
+            range: 7
+            x-hdl:
+              type: or-clr
+        - field:
+            name: data_fifo_underflow_swout
+            description: when '1' the data fifo  has underflown
+            range: 8
+            x-hdl:
+              type: or-clr
+        - field:
+            name: out_fifo_overflow_swout
+            description: when '1' the out fifo  has overflown
+            range: 9
+            x-hdl:
+              type: or-clr
+  - submap:
+      name: nci_data_fifo
+      description: FIFO Contains the U24.8 data in dB
+      filename: ../../aximm_fifo_fpga_to_sw/cheby/aximm_fifo_fpga_to_sw_cheby_1_0.cheby

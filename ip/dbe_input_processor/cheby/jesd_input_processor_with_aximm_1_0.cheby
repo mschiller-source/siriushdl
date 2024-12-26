@@ -1,0 +1,202 @@
+#Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+memory-map:
+  bus: axi4-lite-32
+  name: jesd_input_processor_with_aximm
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - reg:
+      name: length_of_second
+      description: Length of A Second for this channel
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+  - reg:
+      name: second_delay_time
+      description: Amount to delay a 1pps to align properly with frame structure
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+  - reg:
+      name: stream_number
+      description: The VITA49 Stream Number for this channel
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+  - reg:
+      name: epoch_sec
+      description: The VITA49 Second reference set to +1 from the current time, and then use start channel Reg to "Set the time".
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+  - reg:
+      name: sync_sample_count
+      description: Initial Sample Count value on initial synchronization.
+      width: 64
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned  
+  - reg:
+      name: startchannel_reg
+      description: Fields necessary to start or end a channel and control sync
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      children:
+        - field:
+            name: fpga_channel_num
+            description: Channel Number to use internally on DBE
+            range: 7-0
+            type: unsigned
+            x-hdl:
+              type: reg
+        - field:
+            name: channel_changing_flag
+            description: set to '1' when channel is about to change, set to '0' (and set new channel number above) when channel change complete
+            range: 8
+            x-hdl:
+              type: reg
+        - field:
+            name: pps_sync_req
+            description: Request Synchronization to 1pps to '1' when a pps sync is request, must be set at the bottom of a sec, about 1/2 sec before 1pps is expected
+            range: 9
+            x-hdl:
+              type: reg
+        - field:
+            name: Enable_Input_Processor
+            description: Set to '1' by software to allow channels to start
+            range: 15
+            x-hdl:
+              type: reg
+        - field:
+            name: delay_mux_reg
+            description: Single cycle delays to data within framing, use to realign miss-synced ADCs, should be 0 if ADCs have delay matched SYSref lines
+            range: 31-24
+            x-hdl:
+              type: reg
+  - reg:
+      name: pps_error
+      description: Captured typically 1pps to indicate the error on the 1pps signal
+      width: 32
+      access: ro
+      x-hdl:
+        write-strobe: True
+      type: signed
+  - reg:
+      name: frame_error_cnt
+      description: Indicates the number of Frame Errors that have occured
+      width: 32
+      access: ro
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+  - reg:
+      name: multi_frames_counter
+      description: Indicates the number of multiframes processed
+      width: 32
+      access: ro
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+  - reg:
+      name: j204_Errors
+      description: Error Flags and status monitors
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+        port: reg
+      children:
+        - field:
+            name: pps_arrival_frame
+            description: Tuning indicator for pps delay, should always be between 6-10 in normal operation
+            range: 7-0
+            type: unsigned
+            x-hdl:
+              type: wire
+        - field:
+            name: pps_error_flag
+            description: Indicates an Error has occured on 1pps
+            range: 16
+            x-hdl:
+              type: or-clr
+        - field:
+            name: frame_to_long_error
+            description: Indicates a JESD Framining error has occurred
+            range: 17
+            x-hdl:
+              type: or-clr
+        - field:
+            name: channe_to_channel_frame_error
+            description: Indicates the JESD Pre AXI FIFO Overflow has occurred
+            range: 18
+            x-hdl:
+              type: or-clr
+        - field:
+            name: meta_fifo_ovf
+            description: Indicates the Packet Meta fifo has overflown
+            range: 19
+            x-hdl:
+              type: or-clr
+  - reg:
+      name: axi_buffer_errors
+      description: Captured typically 1pps to indicate the error on the 1pps signal
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+        port: reg
+      children:
+        - field:
+            name: preout_fifo_ovf
+            description: Indicates a width adaption error
+            range: 0
+            type: unsigned
+            x-hdl:
+              type: or-clr
+        - field:
+            name: predata_fifo_ovf
+            description: Indicates a preout fifo overflow
+            range: 1
+            x-hdl:
+              type: or-clr
+        - field:
+            name: predata_fifo_uf
+            description: Indicates a pre-data fifo underflow
+            range: 2
+            x-hdl:
+              type: or-clr
+        - field:
+            name: width_adapt_error
+            description: Width adapter output fifo overflow
+            range: 3
+            x-hdl:
+              type: or-clr
+        - field:
+            name: width_out_fifo_ovf
+            description: Width adapter data fifo underflow
+            range: 4
+            x-hdl:
+              type: or-clr
+        - field:
+            name: width_adapt_datafifo_underflow
+            description: Width adapter data fifo overflow
+            range: 5
+            x-hdl:
+              type: or-clr
+        - field:
+            name: width_adapt_datafifo_overflow
+            description: AXIS output meta fifo overflow
+            range: 6
+            x-hdl:
+              type: or-clr
