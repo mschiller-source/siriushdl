@@ -1,3 +1,17 @@
+--------------------------------------------------------------------------------
+-- NRAO ngVLA
+-- SiriusHDL Library
+-- 
+--------------------------------------------------------------------------------
+--
+-- Unit name:  tb_cc_bus_ack_sync_1_0
+-- Created by: Matthew Schiller
+-- Created on: September 27, 2023
+-- Description: Ack Based Clock Crossing Block Testbench
+
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA
+--------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

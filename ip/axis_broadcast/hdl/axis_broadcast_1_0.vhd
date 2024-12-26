@@ -9,7 +9,7 @@
 -- Created on: June 27, 2024
 -- Description: AXIS_Broadcast Block, takes 1 axi stream in broadcasts to N out axi streams
 --------------------------------------------------------------------------------
--- Copyright NRAO 6/27/2024
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

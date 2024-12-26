@@ -1,4 +1,13 @@
-# cocotb_jesd_ti_jmode30_1_0.py (extended)
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  cocotb_aximm_datacollector_ddr_1_0
+#-- Created by: Matthew Schiller
+#-- Description: CoCoTB Testbench for datacollector DDR
+#
+#--------------------------------------------------------------------------------
+#--Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+#-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+#--------------------------------------------------------------------------------
 import typing
 import cocotb
 from vcst.utils import set_top_level, parameterize_test

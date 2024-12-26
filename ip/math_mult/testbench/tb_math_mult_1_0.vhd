@@ -1,3 +1,17 @@
+--------------------------------------------------------------------------------
+-- NRAO ngVLA
+-- SiriusHDL Library
+-- 
+--------------------------------------------------------------------------------
+--
+-- Unit name:  math_mult_1_0
+-- Created by: Matthew Schiller
+-- Created on: October 6, 2023
+-- Description: Implements a Real multiplier Testbench
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

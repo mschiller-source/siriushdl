@@ -16,7 +16,8 @@
 -- Read data is then saved to a file for post processing in python
 -- Python implements an FFT and NCI model to verify the data
 --------------------------------------------------------------------------------
--- Copyright NRAO 2/29/2024
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

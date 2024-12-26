@@ -1,3 +1,18 @@
+--------------------------------------------------------------------------------
+-- NRAO ngVLA
+-- SiriusHDL Library
+-- 
+--------------------------------------------------------------------------------
+--
+-- Unit name:  tb_aximm_fpga_version_1_0
+-- Created by: Matthew Schiller
+-- Created on: March 4, 2024
+-- Description: Reusable Testbench procedures for aximm_fpga_Version
+--
+
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA
+--------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

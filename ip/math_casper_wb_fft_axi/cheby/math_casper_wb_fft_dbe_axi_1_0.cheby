@@ -1,3 +1,4 @@
+#Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA.
 memory-map:
   bus: axi4-lite-32
   name: math_casper_wb_fft_dbe_axi

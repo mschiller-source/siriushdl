@@ -12,7 +12,7 @@
 -- If Tlast occurs the the buffer will be flushed.
 --
 --------------------------------------------------------------------------------
--- Copyright NRAO 10/17/2023
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA
 --------------------------------------------------------------------------------
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;

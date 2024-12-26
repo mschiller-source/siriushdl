@@ -9,7 +9,8 @@
 -- Created on: July 9th, 2024
 -- Description: Wraps dbe_proto_top, to export ports (not VHDL structure) for instantiation in a verilog top file
 --------------------------------------------------------------------------------
--- Copyright NRAO 7/9/2024
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 --------------------------------------------------------------------------------
 
 library ieee;

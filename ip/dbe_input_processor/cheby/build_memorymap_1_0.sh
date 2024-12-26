@@ -1,4 +1,5 @@
 #!/bin/sh
+#Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
 set -e
 echo "Generating JESD input process"
 cheby --gen-hdl=../hdl/jesd_input_processor_with_aximm_cheby_1_0.vhd -i jesd_input_processor_with_aximm_1_0.cheby

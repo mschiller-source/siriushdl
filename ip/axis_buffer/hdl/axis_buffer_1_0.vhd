@@ -15,7 +15,7 @@
 -- In packet mode, the read side won't read a packet until the full packet is in the buffer
 
 --------------------------------------------------------------------------------
--- Copyright NRAO 9/26/2023
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA
 --------------------------------------------------------------------------------
 
 library IEEE;

@@ -1,3 +1,13 @@
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  tb_math_casper_wb_fft_axi_1_0.py
+#-- Created by: Matthew Schiller
+#-- Description: Vunit Testbench for wrapped casper fft
+#
+#--------------------------------------------------------------------------------
+#--Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+#-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+#--------------------------------------------------------------------------------
 from vunit import VUnit, VUnitCLI
 from vunit.sim_if.factory import SIMULATOR_FACTORY
 from os.path import join, abspath, split,realpath,dirname

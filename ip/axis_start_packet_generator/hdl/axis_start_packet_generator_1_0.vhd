@@ -1,22 +1,17 @@
-----------------------------------------------------------------------------------
--- Company: NRAO
--- Engineer: Sylas Ashton
+--------------------------------------------------------------------------------
+-- NRAO ngVLA
+-- SiriusHDL Library
 -- 
--- Create Date: 07/17/2023 09:35:58 AM
--- Design Name: 
--- Module Name: AXI_stream_start_packet_generator - Behavioral
--- Project Name: 
--- Target Devices: 
--- Tool Versions: 
--- Description: 
--- 
--- Dependencies: 
--- 
--- Revision:
--- Revision 0.01 - File Created
--- Additional Comments:
--- 
-----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+--
+-- Unit name:  tb_axis_start_packet_generator_1_0
+-- Created by: Sylas Ashton
+-- Created on: 07/18/2023
+-- Description: AXIS_start_packet_generator - Behavioral
+
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA
+--------------------------------------------------------------------------------
 
 
 library IEEE;

@@ -4,14 +4,15 @@
 -- 
 --------------------------------------------------------------------------------
 --
--- Unit name:  cc_toggle_sync
+-- Unit name:  cc_pulse_sync
 -- Created by: Matthew Schiller
 -- Created on: December 12, 2022
 -- Description: This block uses an acknowledge-based scheme to pass a signal from one clock domain to another
 -- It will require constaints on the underflying gc_sync block to be properly constrained.
 
 --------------------------------------------------------------------------------
--- Copyright NRAO 12/12/2022
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 --------------------------------------------------------------------------------
 --
 library ieee;

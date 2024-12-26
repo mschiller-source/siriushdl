@@ -8,7 +8,8 @@
 -- Designs that use the SiriusHDL library
 
 --------------------------------------------------------------------------------
--- Copyright NRAO 12/12/2022
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 --------------------------------------------------------------------------------
 --
 --

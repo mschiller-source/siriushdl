@@ -10,7 +10,7 @@
 -- Description: Wraps the Aximm_datacollector, generates clocks, and provides
 -- axi interfaces to allow cocotb testbenches
 --------------------------------------------------------------------------------
--- Copyright NRAO 6/25/2024
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

@@ -1,4 +1,5 @@
 #!/bin/sh
+#Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA.
 set -e
 echo "Generating math_casper_wb_fft_dbe_axi"
 cheby --gen-hdl=../hdl/math_casper_wb_fft_dbe_axi_cheby_1_0.vhd -i math_casper_wb_fft_dbe_axi_1_0.cheby

@@ -1,3 +1,16 @@
+#--------------------------------------------------------------------------------
+#-- NRAO ngVLA
+#-- SiriusHDL Library
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  cc_bus_ack_sync_1_0
+#-- Created by: Matthew Schiller
+#-- Created on: September 27, 2023
+#-- Description: Intel Constraints for cc_bus_ack_Sync_1_0 block
+#
+#--------------------------------------------------------------------------------
+#-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA
+#--------------------------------------------------------------------------------
 set srcA_ff [get_keepers -no_duplicates {cc_bus_ack_block.latched_data_clkA[*]*}]
 set srcB_ff [get_keepers -no_duplicates {cc_bus_ack_block.return_ack*}]
 set srcC_ff [get_keepers -no_duplicates {cc_bus_ack_block.reset_hold_clkB*}]

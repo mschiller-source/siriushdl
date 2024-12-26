@@ -1,4 +1,5 @@
 #!/bin/sh
+#Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
 set -e
 cheby --gen-hdl=../hdl/clock_checker_cheby_1_0.vhd -i clock_checker_1_0.cheby
 cheby --doc=md --gen-doc=../docs/clock_checker_cheby_1_0.adoc -i clock_checker_1_0.cheby

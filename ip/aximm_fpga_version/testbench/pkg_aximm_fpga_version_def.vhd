@@ -11,7 +11,7 @@
 --
 
 --------------------------------------------------------------------------------
--- Copyright NRAO 3/4/2024
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

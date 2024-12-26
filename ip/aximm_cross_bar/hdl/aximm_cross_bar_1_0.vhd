@@ -9,7 +9,8 @@
 -- Created on: June 20, 2024
 -- Description: Wraps the wb2axip axixbar.v file for easier VHDL use with structures etc, also uses the wrapped axixclk to do clock transitions.
 --------------------------------------------------------------------------------
--- Copyright NRAO 6/20/2024
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause 
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

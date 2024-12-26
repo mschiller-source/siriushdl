@@ -1,3 +1,14 @@
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  run.py
+#-- Created by: Matthew Schiller
+#-- Description: Vunit testbenches
+# Deprecated!  See run_vcst.py
+#
+#--------------------------------------------------------------------------------
+#--Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+#-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+#--------------------------------------------------------------------------------
 import os
 import sys
 from os.path import join, abspath, split,realpath,dirname
