@@ -35,7 +35,11 @@ package data_path_package_common is
   -- Functions
   --------------------------------------------
   --------------------------------------------
+  -- Returns an unsigned with length of f_log2_ceil(bytes_per_seg) fewer bits than the pkt_bytes unsigned input
   function bytes_to_segs(pkt_bytes : unsigned; bytes_per_seg : natural) return unsigned;
+  -- Returns an unsigned with length of f_log2_ceil(bytes_per_seg) more bits than the pkt_segs unsigned input
+  -- Note: segs_to_bytes(...) gives the max possible number of bytes represented by the provided segments
+  function segs_to_bytes(pkt_segs : unsigned; bytes_per_seg : natural) return unsigned;
 
   --------------------------------------------
   --------------------------------------------
@@ -54,15 +58,27 @@ package body data_path_package_common is
   -- Functions
   --------------------------------------------
   --------------------------------------------
+  -- Returns an unsigned with length of f_log2_ceil(bytes_per_seg) fewer bits than the pkt_bytes unsigned input
   function bytes_to_segs(pkt_bytes : unsigned; bytes_per_seg : natural) return unsigned is
     constant bytes_per_seg_log : natural := f_log2_ceil(bytes_per_seg);
+    variable pkt_segs          : unsigned(pkt_bytes'left-bytes_per_seg_log downto 0);
   begin
     if(pkt_bytes(bytes_per_seg_log-1 downto 0)/=to_unsigned(0,bytes_per_seg_log))then
-        return resize(pkt_bytes(pkt_bytes'left downto bytes_per_seg_log)+1,pkt_bytes'length);
+        pkt_segs := pkt_bytes(pkt_bytes'left downto bytes_per_seg_log)+1;
     else
-        return resize(pkt_bytes(pkt_bytes'left downto bytes_per_seg_log),pkt_bytes'length);
+        pkt_segs := pkt_bytes(pkt_bytes'left downto bytes_per_seg_log);
     end if;
+    return pkt_segs;
+  end function;
 
+  -- Returns an unsigned with length of f_log2_ceil(bytes_per_seg) more bits than the pkt_segs unsigned input
+  -- Note: segs_to_bytes(...) gives the max possible number of bytes represented by the provided segments
+  function segs_to_bytes(pkt_segs : unsigned; bytes_per_seg : natural) return unsigned is
+    constant bytes_per_seg_log : natural := f_log2_ceil(bytes_per_seg);
+    variable pkt_bytes         : unsigned(pkt_segs'left+bytes_per_seg_log downto 0);
+  begin
+    pkt_bytes := pkt_segs & resize("0",bytes_per_seg_log);
+    return pkt_bytes;
   end function;
 
   --------------------------------------------

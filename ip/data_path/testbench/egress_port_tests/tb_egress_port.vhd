@@ -1,7 +1,7 @@
 ---------------------------------------------------------------------------------
 -- NRAO ngVLA
 ---------------------------------------------------------------------------------
--- Segmented Bus BFM Test Bench using the Intel 400G Ethernet MAC Hard IP:
+-- Egress Port Test Bench:
 --
 -- In this Test Bench there are 5 processes, 4 of which are managed by the sequencer
 --  - Process 0: Sequencer
@@ -11,8 +11,11 @@
 --  - Process 4: Statis Monitor
 --  - The indexing on the process_flags_record follows the indexing shown here (i.e. process_flags(1) --> configurer)
 --
--- Segmented Bus BFM Test Bench:
 --  - Test cases iterate over all combinations of:
+--    - Clocking considerations
+--      - Write clock faster than read clock
+--      - Read clock faster than write clock
+--
 --    - Frame Len Mode:
 --      - Random
 --      - Incrementing
@@ -20,7 +23,6 @@
 --    - Tx Rate
 --      - Full bus capacity (tx_rate_gbps<0.0)
 --      - 1/2 bus capacity
---      - 1/4 bus capacity
 --
 --    - SOP Segment Mode:
 --      - Optimal
@@ -64,16 +66,16 @@ library work;
   use work.data_path_package.all;
   use work.random_package.rand_int;
 
-entity tb_packet_buffer is
+entity tb_egress_port is
   generic (
-    --tb_run_path     : string;
+    num_srcs        : natural;
     seg_bus_width   : natural range 64 to 1024;
     num_segs        : natural range 1 to 16;
     async           : boolean
   );
 end entity;
 
-architecture tb of tb_packet_buffer is
+architecture tb of tb_egress_port is
   --------------------------------------------
   --------------------------------------------
   -- Types
@@ -233,7 +235,7 @@ architecture tb of tb_packet_buffer is
   
   -- Generator
   signal tx_mac_seg_bus_tx_ready : std_logic;
-  signal seg_bus_tx_if : seg_bus_if_record(
+  signal seg_bus_tx_if : seg_bus_if_record_array(0 downto 0)(
                            data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
                            inframe(num_segs-1 downto 0),
                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
@@ -482,13 +484,13 @@ begin
         -- Grab the Ethernet frame from the config process and generate an Ethernet frame wrapper
         frame_wrapper := get_ethernet_frame(test_config.frame_config);
 
-        seg_bus_if_null(seg_bus_tx_if);
+        seg_bus_if_null(seg_bus_tx_if(0));
         seg_bus_tx(test_config.tx_config,
                    frame_wrapper,
                    now_ns,
                    wr_clk,
                    tx_mac_seg_bus_tx_ready,
-                   seg_bus_tx_if,
+                   seg_bus_tx_if(0),
                    tx_stats);
       
         -- Let the other processes know the generator has finished
@@ -583,121 +585,50 @@ begin
   -----------------------------
   tx_mac_seg_bus_tx_ready <= '1';
 
-  uut : entity work.packet_buffer(rtl)
+  uut : entity work.egress_port(rtl)
     generic map(
       arst0_srst1          => '0',
       rst_act_lvl          => rst_config.active_lvl,
+      num_srcs             => num_srcs,
       seg_bus_width        => seg_bus_width,
       num_segs             => num_segs,
-      depth_bytes          => 16384,
+      buffer_depth_bytes   => 16384,
       max_frame_size_bytes => 9600,
       min_frame_size_bytes => 128,
       async                => async
     )
     port map(
       ----------------------
-      -- Write Interface
+      -- Source Interfaces
       ----------------------
-      wr_clk                => wr_clk,
-      wr_rst                => wr_clk_arst,
+      src_clk                  => wr_clk,
+      src_rst                  => wr_clk_arst,
 
-      -- Wr Segmented Bus
-      wr_seg_bus_if         => seg_bus_tx_if,
-      wr_pkt_abort          => (others=>'0'),
+      -- Source Segmented Buses
+      src_seg_bus_if           => seg_bus_tx_if,
+      src_pkt_abort            => (others=>(others=>'0')),
 
-      -- Wr Status
-      wr_drop               => open,
-      wr_sop_err            => open,
-      wr_eop_err            => open,
-      wr_pkt_ram_overflow   => open,
-      wr_meta_fifo_overflow  => open,
+      -- Source Status
+      src_drop                 => open,
+      src_sop_err              => open,
+      src_eop_err              => open,
+      src_pkt_ram_overflow     => open,
+      src_pkt_ram_underflow    => open,
+      src_meta_fifo_overflow   => open,
+      src_meta_fifo_underflow  => open,
 
       ----------------------
-      -- Read Interface
+      -- Destination Interface
       ----------------------
-      rd_clk                => rd_clk,
-      rd_rst                => rd_clk_arst,
+      dest_clk                 => rd_clk,
+      dest_rst                 => rd_clk_arst,
 
-      -- Rd requests
-      rd_pkt_avail          => pb_rd_pkt_avail(0),
-      rd_pkt_blen           => pb_rd_pkt_blen(0),
-                            
-      rd_req                => pb_rd_req(0),
-      rd_sop_loc            => pb_rd_sop_loc,
-      rd_byte_length        => pb_rd_byte_length,
-      rd_pacing             => seg_bus_rx_ready,
-                            
-      -- Rd Segmented Bus   
-      rd_seg_bus_if         => rd_seg_bus_if(0),
-      rd_sop                => rd_sop(0),
-      rd_eop                => rd_eop(0),
+      -- Destination Segmented Bus   
+      dest_pacing              => seg_bus_rx_ready,
+      dest_seg_bus_if          => seg_bus_rx_if,
 
-      -- Rd Status
-      rd_pkt_ram_underflow  => open,
-      rd_meta_fifo_underflow => open
+      -- Destination Status
+      dest_mux_err             => open
     );
-
-  uut_rdr : entity work.egress_scheduler(rtl)
-    generic map(
-      arst0_srst1           => '0',
-      rst_act_lvl           => rst_config.active_lvl,
-      num_pbs               => 1,
-      seg_bus_width         => seg_bus_width,
-      num_segs              => num_segs,
-      depth_bytes           => 16384,
-      max_frame_size_bytes  => 9600,
-      min_frame_size_bytes  => 128
-    )
-    port map(
-      clk                       => rd_clk,
-      rst                       => rd_clk_arst,
-    
-      ----------------------
-      -- Config Interfaces
-      ----------------------
-      ram_sel                   => (others=>'0'),
-      ram_op_req                => '0',
-      ram_op_code               => (others=>'0'),
-      ram_op_addr               => (others=>'0'),
-      ram_op_wr_data            => (others=>'0'),
-    
-      ram_op_busy               => open,
-      ram_op_err                => open,
-      ram_op_rd_data            => open,
-    
-      ----------------------
-      -- Read Interfaces
-      ----------------------
-      -- Pacing
-      pacing                 => seg_bus_rx_ready,
-      
-      -- Packet Buffer Status
-      pb_rd_pkt_avail           => pb_rd_pkt_avail,
-      pb_rd_pkt_blen            => pb_rd_pkt_blen,
-                                
-      -- Rd Requests
-      pb_rd_req                 => pb_rd_req,
-      pb_rd_sop_loc             => pb_rd_sop_loc,
-      pb_rd_byte_length         => pb_rd_byte_length,
-                                
-      -- Rd Segmented Bus
-      rd_seg_bus_if             => rd_seg_bus_if,
-      rd_sop                    => rd_sop,
-      rd_eop                    => rd_eop,
-    
-      -- Status
-      pb_sched_fifo_overflow     => open,
-      pb_sched_fifo_underflow    => open,
-      port_sched_fifo_overflow   => open,
-      port_sched_fifo_underflow  => open,
-      port_sched_err             => open,
-
-      ----------------------
-      -- Egress Interface
-      ----------------------
-      egress_seg_bus_if          => seg_bus_rx_if
-    
-    );
-
 
 end architecture;

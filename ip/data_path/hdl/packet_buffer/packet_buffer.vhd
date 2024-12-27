@@ -3,16 +3,17 @@
 ---------------------------------------------------------------------------------
 -- Packet Buffer Features:
 --  - Segmented Bus
---  - Packet Length Inference
---      - Conveyed on the write side through segmented bus signaling
---      - Reported to the read side as byte length
---  - SOP and EOP can occur on any segment
+--    - SOP and EOP can occur on any segment
+--    - Packet length conveyed on the write side through segmented bus signaling + eop_empty
 --  - Error (e.g. FCS, runt, etc.) filtration via abort signal
 --  - Congestion managemenet (packet dropped if full packet cannot be written to buffer)
+--    - Specifically, it is safe to always write to this buffer 
 -- 
--- Errata:
---  - Does not currently support 2 SOPs on the same clock cycle (asserts wr_sop_err for one clock on wr_clk domain)
---  - Does not currently support 2 EOPs on the same clock cycle (asserts wr_eop_err for one clock on wr_clk domain)
+-- Limitations:
+--  - Does not support packets smaller than num_segs. Explicitly:
+--    - Does not support 2 packets on the same clock cycle
+--    - Does not currently support 2 SOPs on the same clock cycle (asserts wr_sop_err for one clock on wr_clk domain)
+--    - Does not currently support 2 EOPs on the same clock cycle (asserts wr_eop_err for one clock on wr_clk domain)
 --
 --
 ---------------------------------------------------------------------------------
@@ -68,16 +69,17 @@ entity packet_buffer is
 
     -- Rd requests
     rd_pkt_avail          : out std_logic;
-    rd_pkt_blen           : out std_logic_vector(15 downto 0);
+    rd_pkt_blen           : out std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
 
     rd_req                : in  std_logic;
     rd_sop_loc            : in  std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
-    rd_byte_length        : in  std_logic_vector(15 downto 0);
+    rd_byte_length        : in  std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
     rd_pacing             : in  std_logic;
 
     -- Rd Segmented Bus
     rd_seg_bus_if         : out seg_bus_if_record;
     rd_sop                : out std_logic_vector(num_segs-1 downto 0);
+    rd_seg_en             : out std_logic_vector(num_segs-1 downto 0);
     rd_eop                : out std_logic_vector(num_segs-1 downto 0);
 
     -- Rd Status
@@ -91,34 +93,34 @@ architecture rtl of packet_buffer is
   ----------------------
   -- Constants
   ----------------------
-  constant pkt_ram_depth             : natural := f_div_ceil(depth_bytes,seg_bus_width/8);
-  constant pkt_ram_depth_log2        : natural := f_log2_ceil(pkt_ram_depth);
+  constant pkt_ram_depth            : natural := f_div_ceil(depth_bytes,seg_bus_width/8);
+  constant pkt_ram_depth_log        : natural := f_log2_ceil(pkt_ram_depth);
   
-  constant max_frame_size_bytes_log2 : natural := f_log2_ceil(max_frame_size_bytes);
+  constant max_frame_size_bytes_log : natural := f_log2_ceil(max_frame_size_bytes);
 
-  constant max_pkts                  : natural := f_div_ceil(depth_bytes,min_frame_size_bytes);
+  constant max_pkts                 : natural := f_div_ceil(depth_bytes,min_frame_size_bytes);
 
   ----------------------
   -- Signals
   ----------------------
   -- Write
-  signal wr_rst_sync          : std_logic_vector(2 downto 0);
-  signal wr_srst              : std_logic;
-  signal pkt_ram_wr_en        : std_logic_vector(num_segs-1 downto 0);
-  signal pkt_ram_wr_addr      : slv_array(num_segs-1 downto 0)(pkt_ram_depth_log2-1 downto 0);
-  signal pkt_ram_wr_data      : slv_array(num_segs-1 downto 0)(seg_bus_width/num_segs-1 downto 0);
-  signal pkt_ram_rd_addr_min  : std_logic_vector(pkt_ram_depth_log2-1 downto 0);
+  signal wr_rst_sync           : std_logic_vector(2 downto 0);
+  signal wr_srst               : std_logic;
+  signal pkt_ram_wr_en         : std_logic_vector(num_segs-1 downto 0);
+  signal pkt_ram_wr_addr       : slv_array(num_segs-1 downto 0)(pkt_ram_depth_log-1 downto 0);
+  signal pkt_ram_wr_data       : slv_array(num_segs-1 downto 0)(seg_bus_width/num_segs-1 downto 0);
+  signal pkt_ram_rd_addr_min   : std_logic_vector(pkt_ram_depth_log-1 downto 0);
   signal meta_fifo_wr_en       : std_logic;
-  signal meta_fifo_pkt_wr_blen : std_logic_vector(max_frame_size_bytes_log2 downto 0);
+  signal meta_fifo_pkt_wr_blen : std_logic_vector(max_frame_size_bytes_log downto 0);
 
   -- Read
-  signal rd_rst_sync          : std_logic_vector(2 downto 0);
-  signal rd_srst              : std_logic;
-  signal pkt_ram_rd_addr      : slv_array(num_segs-1 downto 0)(pkt_ram_depth_log2-1 downto 0) := (others=>(others=>'0'));
-  signal pkt_ram_rd_data      : slv_array(num_segs-1 downto 0)(seg_bus_width/num_segs-1 downto 0);
+  signal rd_rst_sync           : std_logic_vector(2 downto 0);
+  signal rd_srst               : std_logic;
+  signal pkt_ram_rd_addr       : slv_array(num_segs-1 downto 0)(pkt_ram_depth_log-1 downto 0) := (others=>(others=>'0'));
+  signal pkt_ram_rd_data       : slv_array(num_segs-1 downto 0)(seg_bus_width/num_segs-1 downto 0);
   signal meta_fifo_rd_en       : std_logic;
   signal meta_fifo_rd_valid    : std_logic;
-  signal meta_fifo_pkt_rd_blen : std_logic_vector(max_frame_size_bytes_log2 downto 0);
+  signal meta_fifo_pkt_rd_blen : std_logic_vector(max_frame_size_bytes_log downto 0);
   signal meta_fifo_rd_count    : unsigned(f_log2_ceil(max_pkts) downto 0);
 
 begin
@@ -137,13 +139,12 @@ begin
 
   writer : entity work.packet_buffer_writer(rtl)
     generic map (
-      arst0_srst1               => arst0_srst1,
-      rst_act_lvl               => rst_act_lvl,
-      seg_bus_width             => seg_bus_width,
-      num_segs                  => num_segs,
-      pkt_ram_depth_log2        => pkt_ram_depth_log2,
-      max_frame_size_bytes      => max_frame_size_bytes,
-      max_frame_size_bytes_log2 => max_frame_size_bytes_log2
+      arst0_srst1              => arst0_srst1,
+      rst_act_lvl              => rst_act_lvl,
+      seg_bus_width            => seg_bus_width,
+      num_segs                 => num_segs,
+      pkt_ram_depth_log        => pkt_ram_depth_log,
+      max_frame_size_bytes     => max_frame_size_bytes
     )
     port map (
       ----------------------
@@ -172,8 +173,8 @@ begin
       ----------------------------
       -- Meta FIFO Write Interface
       ----------------------------
-      meta_fifo_wr_en        => meta_fifo_wr_en,
-      meta_fifo_pkt_blen     => meta_fifo_pkt_wr_blen
+      meta_fifo_wr_en      => meta_fifo_wr_en,
+      meta_fifo_pkt_blen   => meta_fifo_pkt_wr_blen
     );
 
   g_rams : for seg in num_segs-1 downto 0 generate
@@ -182,7 +183,7 @@ begin
       generic map(
         -- standard parameters
         g_data_width                => seg_bus_width/num_segs,
-        g_size                      => 2**pkt_ram_depth_log2,
+        g_size                      => 2**pkt_ram_depth_log,
         g_reg_inputs_clka           => false,
         g_reg_outputs_clka          => false,
         g_reg_inputs_clkb           => false,
@@ -220,7 +221,7 @@ begin
   begin
     pkt_blen_fifo : entity work.fifo_async_1_0(fifo_async_1_0_arch)
       generic map(
-        g_data_width              => max_frame_size_bytes_log2+1,
+        g_data_width              => max_frame_size_bytes_log+1,
         g_pipe_width              => 1,
         g_size                    => max_pkts,
         g_show_ahead              => false,
@@ -262,7 +263,7 @@ begin
 
     rd_addr_fifo : entity work.fifo_async_1_0(fifo_async_1_0_arch)
       generic map(
-        g_data_width              => pkt_ram_depth_log2,
+        g_data_width              => pkt_ram_depth_log,
         g_pipe_width              => 1,
         g_size                    => 8,
         g_show_ahead              => false,
@@ -334,14 +335,13 @@ begin
 
   reader : entity work.packet_buffer_reader(rtl)
     generic map (
-      arst0_srst1                => arst0_srst1,
-      rst_act_lvl                => rst_act_lvl,
-      seg_bus_width              => seg_bus_width,
-      num_segs                   => num_segs,
-      pkt_ram_depth_log2         => pkt_ram_depth_log2,
-      max_frame_size_bytes       => max_frame_size_bytes,
-      max_frame_size_bytes_log2  => max_frame_size_bytes_log2,
-      max_pkts                   => max_pkts
+      arst0_srst1               => arst0_srst1,
+      rst_act_lvl               => rst_act_lvl,
+      seg_bus_width             => seg_bus_width,
+      num_segs                  => num_segs,
+      pkt_ram_depth_log         => pkt_ram_depth_log,
+      max_frame_size_bytes      => max_frame_size_bytes,
+      max_pkts                  => max_pkts
     )
     port map(
       ----------------------------
@@ -356,12 +356,13 @@ begin
                                
       rd_req                => rd_req,
       rd_sop_loc            => rd_sop_loc,
-      rd_byte_length        => rd_byte_length(max_frame_size_bytes_log2 downto 0),
+      rd_byte_length        => rd_byte_length(max_frame_size_bytes_log downto 0),
       rd_pacing             => rd_pacing,
                                
       -- Rd Segmented Bus
       rd_seg_bus_if         => rd_seg_bus_if,
       rd_sop                => rd_sop,
+      rd_seg_en             => rd_seg_en,
       rd_eop                => rd_eop,
                                
       -- Rd Status
@@ -370,8 +371,8 @@ begin
       ----------------------------
       -- Pkt RAM Read Interface
       ----------------------------
-      pkt_ram_rd_addr      => pkt_ram_rd_addr,
-      pkt_ram_rd_data      => pkt_ram_rd_data,
+      pkt_ram_rd_addr       => pkt_ram_rd_addr,
+      pkt_ram_rd_data       => pkt_ram_rd_data,
 
       ----------------------------
       -- Meta FIFO Read Interface

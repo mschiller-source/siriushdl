@@ -22,13 +22,12 @@ library work;
 
 entity packet_buffer_writer is
   generic (
-    arst0_srst1               : std_logic;
-    rst_act_lvl               : std_logic;
-    seg_bus_width             : natural;
-    num_segs                  : natural;
-    pkt_ram_depth_log2        : natural;
-    max_frame_size_bytes      : natural;
-    max_frame_size_bytes_log2 : natural
+    arst0_srst1              : std_logic;
+    rst_act_lvl              : std_logic;
+    seg_bus_width            : natural;
+    num_segs                 : natural;
+    pkt_ram_depth_log        : natural;
+    max_frame_size_bytes     : natural
   );
   port (
     ----------------------------
@@ -50,15 +49,15 @@ entity packet_buffer_writer is
     -- Pkt RAM Write Interface
     ----------------------------
     pkt_ram_wr_en        : out std_logic_vector(num_segs-1 downto 0);
-    pkt_ram_wr_addr      : out slv_array(num_segs-1 downto 0)(pkt_ram_depth_log2-1 downto 0);
+    pkt_ram_wr_addr      : out slv_array(num_segs-1 downto 0)(pkt_ram_depth_log-1 downto 0);
     pkt_ram_wr_data      : out slv_array(num_segs-1 downto 0)(seg_bus_width/num_segs-1 downto 0);
-    pkt_ram_rd_addr_min  : in  std_logic_vector(pkt_ram_depth_log2-1 downto 0);
+    pkt_ram_rd_addr_min  : in  std_logic_vector(pkt_ram_depth_log-1 downto 0);
 
     ----------------------------
     -- Meta FIFO Write Interface
     ----------------------------
     meta_fifo_wr_en       : out std_logic;
-    meta_fifo_pkt_blen    : out std_logic_vector(max_frame_size_bytes_log2 downto 0)
+    meta_fifo_pkt_blen    : out std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0)
 
   );
 end entity;
@@ -68,17 +67,18 @@ architecture rtl of packet_buffer_writer is
   ---------------------------------------------------
   -- Constants
   ---------------------------------------------------
-  constant num_segs_log    : natural := f_log2_ceil(num_segs);
-  constant seg_width_bits  : natural := seg_bus_width/num_segs;
-  constant seg_width_bytes : natural := seg_width_bits/8;
-  constant seg_to_bytes_bits : natural := f_log2_ceil(seg_width_bytes);
+  constant num_segs_log             : natural := f_log2_ceil(num_segs);
+  constant seg_width_bits           : natural := seg_bus_width/num_segs;
+  constant seg_width_bytes          : natural := seg_width_bits/8;
+  constant seg_to_bytes_bits        : natural := f_log2_ceil(seg_width_bytes);
+  constant max_frame_size_bytes_log : natural := f_log2_ceil(max_frame_size_bytes);
 
   -- +1 to make sure there are enough bits to actually represent the number
   -- E.g. Representing 8 takes 4 bits but f_log2_ceil(8) = 3
   constant eop_empty_bits  : natural := f_log2_ceil((seg_width_bytes-1)+1);
 
-  constant max_frame_size_segs      : natural := f_div_ceil(max_frame_size_bytes,seg_width_bytes);
-  constant max_frame_size_segs_log2 : natural := f_log2_ceil(max_frame_size_segs);
+  constant max_frame_size_segs     : natural := f_div_ceil(max_frame_size_bytes,seg_width_bytes);
+  constant max_frame_size_segs_log : natural := f_log2_ceil(max_frame_size_segs);
 
   constant wr_pipe_lat : natural := 4;
 
@@ -115,24 +115,24 @@ architecture rtl of packet_buffer_writer is
 
   -- Assigned in Stage 2
   signal wr_state                         : wr_state_t;
-  signal seg_cnt                          : unsigned(max_frame_size_segs_log2 downto 0);
-  signal eop_seg_cnt                      : unsigned(max_frame_size_segs_log2 downto 0);
+  signal seg_cnt                          : unsigned(max_frame_size_segs_log downto 0);
+  signal eop_seg_cnt                      : unsigned(max_frame_size_segs_log downto 0);
   signal wr_offset                        : unsigned(num_segs_log-1 downto 0);
   signal sop_index                        : unsigned(num_segs_log-1 downto 0);
   signal tail_sop_index                   : unsigned(num_segs_log-1 downto 0);
   signal seg_en                           : std_logic_vector(num_segs-1 downto 0);
 
   -- Assigned in Stage 3
-  signal pkt_blen                         : std_logic_vector(max_frame_size_bytes_log2 downto 0);
+  signal pkt_blen                         : std_logic_vector(max_frame_size_bytes_log downto 0);
   signal wr_seg_bus_if_rotated_data       : slv_array(num_segs-1 downto 0)(seg_bus_width/num_segs-1 downto 0);
   signal wr_seg_bus_if_rotated_inframe    : std_logic_vector(num_segs-1 downto 0);
 
   -- Assigned in Stage 4
   signal pkt_ram_wr_en_i                  : std_logic_vector(num_segs-1 downto 0);
   signal pkt_ram_wr_data_i                : slv_array(num_segs-1 downto 0)(seg_bus_width/num_segs-1 downto 0);
-  signal current_pkt_ram_wr_addr          : unsigned_array(num_segs-1 downto 0)(pkt_ram_depth_log2-1 downto 0);
-  signal next_pkt_ram_wr_addr             : unsigned_array(num_segs-1 downto 0)(pkt_ram_depth_log2-1 downto 0);
-  signal tail_pkt_ram_wr_addr             : unsigned_array(num_segs-1 downto 0)(pkt_ram_depth_log2-1 downto 0);
+  signal current_pkt_ram_wr_addr          : unsigned_array(num_segs-1 downto 0)(pkt_ram_depth_log-1 downto 0);
+  signal next_pkt_ram_wr_addr             : unsigned_array(num_segs-1 downto 0)(pkt_ram_depth_log-1 downto 0);
+  signal tail_pkt_ram_wr_addr             : unsigned_array(num_segs-1 downto 0)(pkt_ram_depth_log-1 downto 0);
 
 begin
 
