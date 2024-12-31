@@ -90,10 +90,19 @@ architecture rtl of egress_scheduler is
   -- Types
   ---------------------------------------------------
 
-  type sched_state_t is (
-    idle,
-    req_burst
+  type pkt_rd_req_t is record
+    src   : std_logic_vector(num_srcs_log-1 downto 0);
+    blen  : std_logic_vector(max_frame_size_bytes_log downto 0);
+    slen  : unsigned(max_frame_size_segs_log downto 0);
+  end record;
+
+  constant pkt_rd_req_null : pkt_rd_req_t := (
+    src  => (others=>'0'),
+    blen => (others=>'0'),
+    slen => (others=>'0')
   );
+
+  type pkt_rd_req_queue_t is array(natural range <>) of pkt_rd_req_t;
 
   type read_state_t is (
     idle,
@@ -140,7 +149,7 @@ architecture rtl of egress_scheduler is
   ---------------------------------------------------
   -- Signals
   ---------------------------------------------------
-  -- src Scheduler
+  -- Source Scheduler
   signal src_sched_fifo_rd_en_pipe  : slv_array(num_srcs-1 downto 0)(sched_fifo_rd_lat-1 downto 0);
   signal src_sched_fifo_count       : unsigned_array(num_srcs-1 downto 0)(max_pkts_log downto 0);
   signal src_sched_fifo_rd_valid    : std_logic_vector(num_srcs-1 downto 0);
@@ -160,19 +169,18 @@ architecture rtl of egress_scheduler is
   signal port_sched_pkt_blen       : std_logic_vector(max_frame_size_bytes_log downto 0);
 
   -- Request Pipeline
-  signal wr_req_id                 : unsigned(req_queue_depth_log downto 0);
-  signal port_sched_pkt_src_reg    : slv_array(req_queue_depth-1 downto 0)(num_srcs_log-1 downto 0);
-  signal port_sched_pkt_blen_reg   : slv_array(req_queue_depth-1 downto 0)(max_frame_size_bytes_log downto 0);
+  signal wr_req_id                   : unsigned(req_queue_depth_log downto 0);
+  signal port_sched_pkt_rd_req_queue : pkt_rd_req_queue_t(req_queue_depth-1 downto 0);
 
   -- Read Packer
   signal read_state                : read_state_t;
   signal rd_req_id                 : unsigned(req_queue_depth_log downto 0);
   signal sop_word                  : std_logic;
-  signal src_rd_req_i               : std_logic_vector(num_srcs-1 downto 0);
-  signal sop_segs                  : unsigned(num_segs_log downto 0);
+  signal src_rd_req_i              : std_logic_vector(num_srcs-1 downto 0);
   signal wr_offset                 : unsigned(num_segs_log-1 downto 0);
   signal next_sop_segs             : unsigned(num_segs_log downto 0);
-  signal rd_segs                   : unsigned(max_frame_size_segs_log downto 0);
+  signal seg_cnt                   : unsigned(max_frame_size_segs_log downto 0);
+  signal next_sop_index            : unsigned(num_segs_log-1 downto 0);
 
 begin
 
@@ -258,34 +266,29 @@ begin
     procedure reset is
     begin
       -- src Scheduler
-      src_prio                  <= init_equal_src_prio;
-      src_sched_fifo_rd_en_pipe <= (others=>(others=>'0'));
-      port_pkt_avail           <= '0';
-      port_pkt_src             <= (others=>'0');
-      port_pkt_blen            <= (others=>'0');
+      src_prio                    <= init_equal_src_prio;
+      src_sched_fifo_rd_en_pipe   <= (others=>(others=>'0'));
+      port_pkt_avail              <= '0';
+      port_pkt_src                <= (others=>'0');
+      port_pkt_blen               <= (others=>'0');
       -- Port Scheduler
-      port_sched_fifo_rd_en_pipe <= (others=>'0');
+      port_sched_fifo_rd_en_pipe  <= (others=>'0');
       -- Request Pipeline
-      wr_req_id                <= (others=>'0');
-      port_sched_pkt_src_reg   <= (others=>(others=>'0'));
-      port_sched_pkt_blen_reg  <= (others=>(others=>'0'));
+      wr_req_id                   <= (others=>'0');
+      port_sched_pkt_rd_req_queue <= (others=>pkt_rd_req_null);
       -- Read Packer
-      read_state               <= idle;
-      rd_req_id                <= (others=>'0');
-      sop_word                 <= '0';
-      src_rd_sop_loc            <= (others=>'0');
-      src_rd_byte_length        <= (others=>'0');
-      src_rd_req_i              <= (others=>'0');
-      sop_segs                 <= to_unsigned(num_segs,sop_segs'length);
-      wr_offset                <= (others=>'0');
-      next_sop_segs            <= to_unsigned(num_segs,sop_segs'length);
-      rd_segs                  <= (others=>'0');
+      read_state                  <= idle;
+      rd_req_id                   <= (others=>'0');
+      sop_word                    <= '0';
+      src_rd_sop_loc              <= (others=>'0');
+      src_rd_byte_length          <= (others=>'0');
+      src_rd_req_i                <= (others=>'0');
+      wr_offset                   <= (others=>'0');
+      next_sop_segs               <= to_unsigned(num_segs,next_sop_segs'length);
+      seg_cnt                     <= (others=>'0');
     end procedure;
     variable v_req_queue_depth : unsigned(wr_req_id'range);
-    variable v_next_seg_cnt    : unsigned(rd_segs'range);
     variable v_next_sop_index  : unsigned(num_segs_log-1 downto 0);
-    variable v_next_sop_segs   : unsigned(num_segs_log downto 0);
-    variable v_next_wr_offset  : unsigned(num_segs_log-1 downto 0);
   begin
     if(arst0_srst1='0' and rst=rst_act_lvl) then
       reset;
@@ -349,8 +352,9 @@ begin
           wr_req_id <= wr_req_id + 1;
           for req in req_queue_depth-1 downto 0 loop
             if(wr_req_id(req_queue_depth_log-1 downto 0)=req) then
-              port_sched_pkt_src_reg(req) <= port_sched_pkt_src;
-              port_sched_pkt_blen_reg(req) <= port_sched_pkt_blen;
+              port_sched_pkt_rd_req_queue(req).src  <= port_sched_pkt_src;
+              port_sched_pkt_rd_req_queue(req).blen <= port_sched_pkt_blen;
+              port_sched_pkt_rd_req_queue(req).slen <= bytes_to_segs(unsigned(port_sched_pkt_blen),seg_width_bytes);
             end if;
           end loop;
         end if;
@@ -363,24 +367,39 @@ begin
             -- When coming from idle always use the optimal SOP location on the bus
             sop_word   <= '1';
             src_rd_sop_loc <= std_logic_vector(to_unsigned(num_segs-1,src_rd_sop_loc'length));
-            sop_segs <= to_unsigned(num_segs,sop_segs'length);
-            wr_offset <= to_unsigned(0,wr_offset'length);
 
-            -- Wait for a result to come back
+            -- Wait for a packet to become available
             src_rd_req_i <= (others=>'0'); -- DEFAULT
             if(rd_req_id/=wr_req_id) then
+              -- Set the request parameters and prepare to read
+              for req in req_queue_depth-1 downto 0 loop
+                if(rd_req_id(req_queue_depth_log-1 downto 0)=req) then
+                  src_rd_byte_length <= port_sched_pkt_rd_req_queue(req).blen;
+                  -- Subtract off the segments read the first cycle
+                  -- Note: When starting in idle, always able to read num_segs since the packet can be scheduled for the optimal starting location
+                  seg_cnt           <= port_sched_pkt_rd_req_queue(req).slen - to_unsigned(num_segs,seg_cnt'length);
+
+                  -- seg_cnt % num_segs --> number of remaining segments on the last cycle
+                  -- Note: wr_offset not taken into account here because the optimal SOP location is always used when starting from idle
+                  v_next_sop_index := (num_segs-1)-port_sched_pkt_rd_req_queue(req).slen(num_segs_log-1 downto 0);
+                  next_sop_index   <= v_next_sop_index;
+                  next_sop_segs    <= (resize("0",next_sop_segs'length-v_next_sop_index'length) & (v_next_sop_index)) + 1;
+
+                  -- Current wr_offset is always 0 when starting in idle
+                  -- Update wr_offset in case a back-to-back packet can be scheduled
+                  wr_offset        <= to_unsigned(0,wr_offset'length) + port_sched_pkt_rd_req_queue(req).slen(num_segs_log-1 downto 0);
+                end if;
+              end loop;
               
               -- Respect backpressure from the MAC
               if(pacing='1') then
                 rd_req_id <= rd_req_id + 1;
 
-                -- Set the request parameters and prepare to read
+                -- Make the request
                 for req in req_queue_depth-1 downto 0 loop
                   if(rd_req_id(req_queue_depth_log-1 downto 0)=req) then
-                    src_rd_byte_length <= port_sched_pkt_blen_reg(req);
-                    rd_segs    <= bytes_to_segs(unsigned(port_sched_pkt_blen_reg(req)),seg_width_bytes);
                     for src in num_srcs-1 downto 0 loop
-                      if(unsigned(port_sched_pkt_src_reg(req))=to_unsigned(src,port_sched_pkt_src'length)) then
+                      if(unsigned(port_sched_pkt_rd_req_queue(req).src)=to_unsigned(src,port_sched_pkt_src'length)) then
                         src_rd_req_i(src) <= '1';
                       end if;
                     end loop;
@@ -393,50 +412,41 @@ begin
           when read =>
             src_rd_req_i <= (others=>'0'); -- DEFAULT
             if(pacing='1') then
-              if(sop_word='1') then
-                -- First word/partial word
-                sop_word <= '0'; -- No longer SOP next cycle
-                -- rd_segs % num_segs --> number of remaining segments on the last cycle
-                -- Subtract off the segments being read out right now (sop_segs)
-                v_next_sop_index := (num_segs-1)-wr_offset-rd_segs(num_segs_log-1 downto 0);
-                v_next_sop_segs  := ("0" & (v_next_sop_index)) + 1;
-                --v_next_sop_segs := num_segs-(resize("0",sop_segs'length-wr_offset'length) & wr_offset)-((resize("0",sop_segs'length-src_rd_sop_loc'length) & rd_segs(num_segs_log-1 downto 0)));
-                v_next_wr_offset := wr_offset + rd_segs(num_segs_log-1 downto 0);
-                v_next_seg_cnt := rd_segs - sop_segs;
-              else
-                v_next_sop_segs := next_sop_segs;
-                v_next_wr_offset := wr_offset;
-                v_next_seg_cnt := rd_segs - num_segs;
-              end if;
-              next_sop_segs <= v_next_sop_segs;
-              wr_offset <= v_next_wr_offset;
-              rd_segs <= v_next_seg_cnt;
-
-              if(v_next_seg_cnt<=num_segs) then
-                -- Replicate Idle here
-                if(rd_req_id/=wr_req_id and v_next_seg_cnt/=num_segs) then
+              if(seg_cnt<=num_segs) then
+                -- See if the next request is available
+                if(rd_req_id/=wr_req_id and seg_cnt/=num_segs) then
                   rd_req_id <= rd_req_id + 1;
-                  -- Make the request for the packet
-                  sop_segs <= v_next_sop_segs;
-                  src_rd_sop_loc <= std_logic_vector(resize(v_next_sop_segs-1,num_segs_log));
+                  -- Set the request parameters and prepare to read
+                  src_rd_sop_loc <= std_logic_vector(next_sop_index);
                   -- Pull the request data from the request queue
                   for req in req_queue_depth-1 downto 0 loop
                     if(rd_req_id(req_queue_depth_log-1 downto 0)=req) then
-                      src_rd_byte_length <= port_sched_pkt_blen_reg(req);
-                      rd_segs    <= bytes_to_segs(unsigned(port_sched_pkt_blen_reg(req)),seg_width_bytes);
+                      src_rd_byte_length <= port_sched_pkt_rd_req_queue(req).blen;
+                      -- Subtract off the segments read the first cycle
+                      -- Note: When starting in idle, always able to read num_segs since the packet can be scheduled for the optimal starting location
+                      seg_cnt <= port_sched_pkt_rd_req_queue(req).slen - (resize("0",seg_cnt'length-next_sop_segs'length) & next_sop_segs);
+
+                      -- seg_cnt % num_segs --> number of remaining segments on the last cycle
+                      v_next_sop_index := (num_segs-1)-wr_offset-port_sched_pkt_rd_req_queue(req).slen(num_segs_log-1 downto 0);
+                      next_sop_index   <= v_next_sop_index;
+                      next_sop_segs    <= (resize("0",next_sop_segs'length-v_next_sop_index'length) & (v_next_sop_index)) + 1;
+
+                      -- Current wr_offset is always 0 when starting in idle
+                      -- Update wr_offset in case a back-to-back packet can be scheduled
+                      wr_offset        <= wr_offset + port_sched_pkt_rd_req_queue(req).slen(num_segs_log-1 downto 0);
                       for src in num_srcs-1 downto 0 loop
-                        if(unsigned(port_sched_pkt_src_reg(req))=to_unsigned(src,port_sched_pkt_src'length)) then
+                        if(unsigned(port_sched_pkt_rd_req_queue(req).src)=to_unsigned(src,port_sched_pkt_src'length)) then
                           src_rd_req_i(src) <= '1';
                         end if;
                       end loop;
                     end if;
                   end loop;
-                  -- Get ready to read
-                  sop_word   <= '1';
                   read_state <= read;
                 else
                   read_state <= idle;
                 end if;
+              else
+                seg_cnt <= seg_cnt - num_segs;
               end if;
             end if;
         end case;

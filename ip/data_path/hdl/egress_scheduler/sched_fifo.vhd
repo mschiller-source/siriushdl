@@ -77,14 +77,16 @@ begin
     procedure reset is
     begin
       -- Write
-      wr_ptr   <= (others=>'0');
+      wr_ptr    <= (others=>'0');
       -- Read
-      rd_ptr   <= (others=>'0');
-      rd_valid <= '0';
+      rd_ptr    <= (others=>'0');
+      rd_valid  <= '0';
       -- Status
-      full     <= '0';
-      empty    <= '1';
-      count    <= (others=>'0');
+      full      <= '0';
+      empty     <= '1';
+      count     <= (others=>'0');
+      overflow  <= '0';
+      underflow <= '0';
     end procedure;
   begin
     if(arst0_srst1='0' and rst=rst_act_lvl) then
@@ -105,6 +107,11 @@ begin
 
           rd_valid <= rd_en;
 
+          if(wr_en='1') then
+            overflow <= '1';
+            assert (false) report "sched_fifo.vhd: Overflow! Write to FIFO when full." severity error;
+          end if;
+
         elsif(empty='1') then
           -- Only writes allowed while empty
           if(wr_en='1') then
@@ -117,31 +124,31 @@ begin
 
           if(rd_en='1') then
             underflow <= '1';
+            assert (false) report "sched_fifo.vhd: Underflow! Read from FIFO when empty." severity error;
           end if;
         else
           if(wr_en='1') then
             wr_ptr <= wr_ptr + 1;
-            if(count=depth-1) then
-              full <= '1';
-            end if;
           end if;
 
           rd_valid <= rd_en;
 
           if(rd_en='1') then
             rd_ptr <= rd_ptr + 1;
-            if(count=1) then
-              empty <= '1';
-            end if;
           end if;
-
 
           if(wr_en='1' and rd_en='1') then
             count <= count;
           elsif(wr_en='1') then
             count <= count + 1;
+            if(count=depth-1) then
+              full <= '1';
+            end if;
           elsif(rd_en='1') then
             count <= count - 1;
+            if(count=1) then
+              empty <= '1';
+            end if;
           end if;
         end if;
       end if;

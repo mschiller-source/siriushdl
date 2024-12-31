@@ -409,8 +409,8 @@ begin
         -- Random
         num_tx_pkts := 1000;
         -- Use a small range of packet sizes during random tests to increase coverage of packet scenarios
-        frame_len_min := 129;
-        frame_len_max := 512;
+        frame_len_min := 1000;
+        frame_len_max := 2000;
 
         if(test_cases(test_select).wr_faster_than_rd) then
           config_wr_faster_than_rd <= '1';
@@ -612,6 +612,7 @@ begin
       src_drop                 => open,
       src_sop_err              => open,
       src_eop_err              => open,
+      src_req_overflow         => open,
       src_pkt_ram_overflow     => open,
       src_pkt_ram_underflow    => open,
       src_meta_fifo_overflow   => open,

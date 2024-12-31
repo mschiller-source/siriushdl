@@ -67,23 +67,26 @@ entity packet_buffer is
     rd_clk                : in  std_logic;
     rd_rst                : in  std_logic;
 
-    -- Rd requests
+    -- Available Packets
     rd_pkt_avail          : out std_logic;
     rd_pkt_blen           : out std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
 
+    -- Rd Requests
+    rd_pending_cnt        : out std_logic_vector(1 downto 0);
     rd_req                : in  std_logic;
     rd_sop_loc            : in  std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
     rd_byte_length        : in  std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
-    rd_pacing             : in  std_logic;
 
     -- Rd Segmented Bus
+    rd_pacing             : in  std_logic;
     rd_seg_bus_if         : out seg_bus_if_record;
     rd_sop                : out std_logic_vector(num_segs-1 downto 0);
     rd_seg_en             : out std_logic_vector(num_segs-1 downto 0);
     rd_eop                : out std_logic_vector(num_segs-1 downto 0);
 
     -- Rd Status
-    rd_pkt_ram_underflow  : out std_logic;
+    rd_req_overflow        : out std_logic;
+    rd_pkt_ram_underflow   : out std_logic;
     rd_meta_fifo_underflow : out std_logic
 
   );
@@ -366,7 +369,7 @@ begin
       rd_eop                => rd_eop,
                                
       -- Rd Status
-      rd_underflow          => rd_pkt_ram_underflow,
+      rd_req_overflow       => rd_req_overflow,
 
       ----------------------------
       -- Pkt RAM Read Interface

@@ -54,6 +54,7 @@ entity egress_port is
     src_drop                 : out std_logic_vector(num_srcs-1 downto 0);
     src_sop_err              : out std_logic_vector(num_srcs-1 downto 0);
     src_eop_err              : out std_logic_vector(num_srcs-1 downto 0);
+    src_req_overflow         : out std_logic_vector(num_srcs-1 downto 0);
     src_pkt_ram_overflow     : out std_logic_vector(num_srcs-1 downto 0);
     src_pkt_ram_underflow    : out std_logic_vector(num_srcs-1 downto 0);
     src_meta_fifo_overflow   : out std_logic_vector(num_srcs-1 downto 0);
@@ -135,6 +136,7 @@ begin
   end process;
 
   g_packet_buffers : for src in num_srcs-1 downto 0 generate
+    signal rd_req_overflow_i        : std_logic;
     signal rd_pkt_ram_underflow_i   : std_logic;
     signal rd_meta_fifo_underflow_i : std_logic;
   begin
@@ -189,11 +191,14 @@ begin
         rd_eop                => rd_eop(src),
 
         -- Rd Status
+        rd_req_overflow        => rd_req_overflow_i,
         rd_pkt_ram_underflow   => rd_pkt_ram_underflow_i,
         rd_meta_fifo_underflow => rd_meta_fifo_underflow_i
       );
 
       g_src_stats_async : if(async) generate
+        signal rd_req_overflow_lat              : std_logic;
+        signal rd_req_overflow_pulse_ack        : std_logic;
         signal rd_pkt_ram_underflow_lat         : std_logic;
         signal rd_pkt_ram_underflow_pulse_ack   : std_logic;
         signal rd_meta_fifo_underflow_lat       : std_logic;
@@ -202,6 +207,8 @@ begin
         p_stats_latch : process(dest_clk, dest_rst)
           procedure reset is
           begin
+            rd_req_overflow_lat              <= '0';
+            rd_req_overflow_pulse_ack        <= '0';
             rd_pkt_ram_underflow_lat         <= '0';
             rd_pkt_ram_underflow_pulse_ack   <= '0';
             rd_meta_fifo_underflow_lat       <= '0';
@@ -214,6 +221,10 @@ begin
             if(arst0_srst1='1' and dest_rst=rst_act_lvl) then
               reset;
             elsif(dest_clk'event and dest_clk='1') then
+              if(rd_req_overflow_pulse_ack='1') then
+                rd_req_overflow_lat <= rd_req_overflow_i;
+              end if;
+
               if(rd_pkt_ram_underflow_pulse_ack='1') then
                 rd_pkt_ram_underflow_lat <= rd_pkt_ram_underflow_i;
               end if;
@@ -225,6 +236,19 @@ begin
             end if;
           end if;
         end process;
+
+        req_overflow_pulse_sync : entity work.cc_pulse_sync_1_0(cc_pulse_sync_1_0_arch)
+          port map(
+            i_clkA                   => dest_clk,
+            i_clkA_reset             => dest_srst,
+            i_input_pulse_clkA       => rd_req_overflow_lat,
+            o_ready_for_pulse_clkA   => open,
+            o_pulse_ack_clkA         => rd_req_overflow_pulse_ack,
+
+            i_clkB                   => src_clk,
+            i_clkB_reset             => src_srst,
+            o_output_pulse_clkB      => src_req_overflow(src)
+          );
 
         pkt_ram_underflow_pulse_sync : entity work.cc_pulse_sync_1_0(cc_pulse_sync_1_0_arch)
           port map(
