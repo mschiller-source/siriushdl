@@ -85,6 +85,7 @@ package seg_bus_package is
   end record;
 
   type tx_stats_record is record
+    tx_pkts      : natural;
     tx_bytes     : natural;
     min_tx_frame : natural;
     max_tx_frame : natural;
@@ -130,6 +131,7 @@ package seg_bus_package is
   );
 
   constant tx_stats_null : tx_stats_record := (
+    tx_pkts      => 0,
     tx_bytes     => 0,
     min_tx_frame => 0,
     max_tx_frame => 0
@@ -484,6 +486,7 @@ package body seg_bus_package is
       end if;
 
       -- Update the TX stats per packet
+      tx_stats_i.tx_pkts  := tx_stats_i.tx_pkts  + 1;
       tx_stats_i.tx_bytes := tx_stats_i.tx_bytes + current_frame_byte_len;
       if(pkt=0) then
         tx_stats_i.min_tx_frame := current_frame_byte_len;

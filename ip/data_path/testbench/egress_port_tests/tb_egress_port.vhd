@@ -68,10 +68,11 @@ library work;
 
 entity tb_egress_port is
   generic (
-    num_srcs        : natural;
-    seg_bus_width   : natural range 64 to 1024;
-    num_segs        : natural range 1 to 16;
-    async           : boolean
+    num_srcs          : natural;
+    seg_bus_width     : natural range 64 to 1024;
+    num_segs          : natural range 1 to 16;
+    async             : boolean;
+    wr_faster_than_rd : boolean
   );
 end entity;
 
@@ -82,7 +83,6 @@ architecture tb of tb_egress_port is
   --------------------------------------------
   --------------------------------------------
   type test_case is record
-    wr_faster_than_rd : boolean;
     sop_seg_mode      : natural;
     tx_rate_gbps      : real;
     rx_rate_gbps      : real;
@@ -102,27 +102,22 @@ architecture tb of tb_egress_port is
   --------------------------------------------
   --------------------------------------------
 
-  function generate_test_cases(test_params_wr_faster_than_rd : boolean_array;
-                               test_params_sop_seg_mode      : natural_array;
+  function generate_test_cases(test_params_sop_seg_mode      : natural_array;
                                test_params_tx_rate_gbps      : real_array;
                                test_params_rx_rate_gbps      : real_array) return test_case_array is
-    constant num_test_cases : natural := test_params_wr_faster_than_rd'length *
-                                         test_params_sop_seg_mode'length *
+    constant num_test_cases : natural := test_params_sop_seg_mode'length *
                                          test_params_tx_rate_gbps'length *
                                          test_params_rx_rate_gbps'length;
     variable test_case_index : natural;
     variable test_cases : test_case_array(num_test_cases-1 downto 0);
   begin
-    for wr_faster_than_read_index in test_params_wr_faster_than_rd'range loop
-      for sop_seg_mode_index in test_params_sop_seg_mode'range loop
-        for tx_rate_gbps_index in test_params_tx_rate_gbps'range loop
-          for rx_rate_gbps_index in test_params_rx_rate_gbps'range loop
-            test_cases(test_case_index).wr_faster_than_rd := test_params_wr_faster_than_rd(wr_faster_than_read_index);
-            test_cases(test_case_index).sop_seg_mode := test_params_sop_seg_mode(sop_seg_mode_index);
-            test_cases(test_case_index).tx_rate_gbps := test_params_tx_rate_gbps(tx_rate_gbps_index);
-            test_cases(test_case_index).rx_rate_gbps := test_params_rx_rate_gbps(rx_rate_gbps_index);
-            test_case_index := test_case_index + 1;
-          end loop;
+    for sop_seg_mode_index in test_params_sop_seg_mode'range loop
+      for tx_rate_gbps_index in test_params_tx_rate_gbps'range loop
+        for rx_rate_gbps_index in test_params_rx_rate_gbps'range loop
+          test_cases(test_case_index).sop_seg_mode := test_params_sop_seg_mode(sop_seg_mode_index);
+          test_cases(test_case_index).tx_rate_gbps := test_params_tx_rate_gbps(tx_rate_gbps_index);
+          test_cases(test_case_index).rx_rate_gbps := test_params_rx_rate_gbps(rx_rate_gbps_index);
+          test_case_index := test_case_index + 1;
         end loop;
       end loop;
     end loop;
@@ -178,12 +173,6 @@ architecture tb of tb_egress_port is
     rx_config    => rx_config_null
   );
 
-  -- Test with different packet size arrival patterns
-  constant test_params_wr_faster_than_rd : boolean_array(1 downto 0) := (
-    0 => true, -- Write faster than read
-    1 => false -- Read faster than write
-  );
-
   constant test_params_sop_seg_mode : natural_array(1 downto 0) := (
     0 => 1, -- Random debug for now
     1 => 1  -- Random
@@ -199,13 +188,11 @@ architecture tb of tb_egress_port is
     1 => (real(seg_bus_width) * eth_mac_tx_clk_mhz)/1.0E3/4.0  -- 1/4 bus capacity
   );
 
-  constant num_test_cases : natural := test_params_wr_faster_than_rd'length *
-                                       test_params_sop_seg_mode'length *
+  constant num_test_cases : natural := test_params_sop_seg_mode'length *
                                        test_params_tx_rate_gbps'length *
                                        test_params_rx_rate_gbps'length;
   
-  constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_wr_faster_than_rd,
-                                                                                          test_params_sop_seg_mode,
+  constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_sop_seg_mode,
                                                                                           test_params_tx_rate_gbps,
                                                                                           test_params_rx_rate_gbps);
 
@@ -310,10 +297,19 @@ begin
 
   g_async_uut : if(async) generate
   begin
-    wr_clk      <= faster_clk      when config_wr_faster_than_rd ='1' else slower_clk;
-    wr_clk_arst <= faster_clk_arst when config_wr_faster_than_rd ='1' else slower_clk_arst;
-    rd_clk      <= slower_clk      when config_wr_faster_than_rd ='1' else faster_clk;
-    rd_clk_arst <= slower_clk_arst when config_wr_faster_than_rd ='1' else faster_clk_arst;
+    g_wr_faster_than_rd : if(wr_faster_than_rd) generate
+      wr_clk      <= faster_clk;
+      wr_clk_arst <= faster_clk_arst;
+      rd_clk      <= slower_clk;
+      rd_clk_arst <= slower_clk_arst;
+    end generate;
+
+    g_rd_faster_than_wr : if(not wr_faster_than_rd) generate
+      wr_clk      <= slower_clk;
+      wr_clk_arst <= slower_clk_arst;
+      rd_clk      <= faster_clk;
+      rd_clk_arst <= faster_clk_arst;
+    end generate;
   end generate;
 
   g_sync_uut : if(not async) generate
@@ -411,12 +407,6 @@ begin
         -- Use a small range of packet sizes during random tests to increase coverage of packet scenarios
         frame_len_min := 1000;
         frame_len_max := 2000;
-
-        if(test_cases(test_select).wr_faster_than_rd) then
-          config_wr_faster_than_rd <= '1';
-        else
-          config_wr_faster_than_rd <= '0';
-        end if;
 
         -- Configure the transmitter
         test_config_i.tx_config                   := tx_config_null; -- DEFAULT
@@ -625,7 +615,7 @@ begin
       dest_rst                 => rd_clk_arst,
 
       -- Destination Segmented Bus   
-      dest_pacing              => seg_bus_rx_ready,
+      dest_port_ready          => seg_bus_rx_ready,
       dest_seg_bus_if          => seg_bus_rx_if,
 
       -- Destination Status

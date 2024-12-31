@@ -43,20 +43,19 @@ entity packet_buffer_reader is
     rd_pkt_blen          : out std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
 
     -- Rd Requests
-    rd_pending_cnt       : out std_logic_vector(1 downto 0);
     rd_req               : in  std_logic;
     rd_sop_loc           : in  std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
     rd_byte_length       : in  std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
 
     -- Rd Segmented Bus
-    rd_pacing            : in  std_logic;
+    rd_en                : in  std_logic;
     rd_seg_bus_if        : out seg_bus_if_record;
     rd_sop               : out std_logic_vector(num_segs-1 downto 0);
     rd_seg_en            : out std_logic_vector(num_segs-1 downto 0);
     rd_eop               : out std_logic_vector(num_segs-1 downto 0);
 
     -- Rd Status
-    rd_req_overflow      : out std_logic;
+    rd_req_err           : out std_logic;
 
     ----------------------------
     -- Pkt RAM Read Interface
@@ -94,9 +93,6 @@ architecture rtl of packet_buffer_reader is
   constant max_frame_size_segs      : natural := f_div_ceil(max_frame_size_bytes,seg_width_bytes);
   constant max_frame_size_segs_log2 : natural := f_log2_ceil(max_frame_size_segs);
 
-  constant rd_req_queue_depth_log   : natural := rd_pending_cnt'length;
-  constant rd_req_queue_depth       : natural := 2**rd_req_queue_depth_log;
-
   constant meta_fifo_rd_lat         : natural := 4;
   constant meta_fifo_compare_bits   : natural := maxintarray((f_log2_ceil(meta_fifo_rd_lat), f_log2_ceil(max_pkts)+1));
 
@@ -119,8 +115,6 @@ architecture rtl of packet_buffer_reader is
     sop_segs => (others=>'0')
   );
 
-  type pkt_rd_req_queue_t is array(natural range <>) of pkt_rd_req_t;
-
   type read_state_t is (
     idle,
     read_wait,
@@ -136,13 +130,13 @@ architecture rtl of packet_buffer_reader is
   -- signals without _pipe are only available in the next state
   signal meta_fifo_rd_en_pipe    : std_logic_vector(meta_fifo_rd_lat-1 downto 0);
 
-  -- Request Queue
-  signal wr_req_id               : unsigned(rd_req_queue_depth_log-1 downto 0);
-  signal rd_req_queue            : pkt_rd_req_queue_t(2**rd_req_queue_depth_log-1 downto 0);
+  -- Read Request
+  signal rd_req_i                : std_logic;
+  signal rd_en_i                 : std_logic;
+  signal req_data                : pkt_rd_req_t;
 
   -- Assigned in Stage 0
   signal read_state              : read_state_t;
-  signal rd_req_id               : unsigned(rd_req_queue_depth_log-1 downto 0);
   signal rd_offset               : unsigned(num_segs_log-1 downto 0);
   signal next_rd_offset          : unsigned(num_segs_log-1 downto 0);
   signal sop_index_raw           : unsigned(num_segs_log-1 downto 0);
@@ -179,14 +173,12 @@ begin
     procedure reset is
     begin
       meta_fifo_rd_en_pipe <= (others=>'0');
-      -- Request Queue
-      wr_req_id                <= (others=>'0');
-      rd_req_queue             <= (others=>pkt_rd_req_null);
-      rd_pending_cnt           <= (others=>'0');
-      rd_req_overflow          <= '0';
+      -- Read Requests
+      rd_req_i                 <= '0';
+      rd_en_i                  <= '0';
+      req_data                 <= pkt_rd_req_null;
       -- Assigned in Stage 0
       read_state               <= idle;
-      rd_req_id                <= (others=>'0');
       rd_offset                <= to_unsigned(0,rd_offset'length);
       next_rd_offset           <= to_unsigned(0,rd_offset'length);
       sop_index_raw            <= to_unsigned(num_segs-1,sop_index_raw'length);
@@ -201,6 +193,7 @@ begin
       shift_index_pipe         <= (others=>(others=>(others=>'0')));
       rd_sop_raw_pipe          <= (others=>(others=>'0'));
       rd_eop_raw_pipe          <= (others=>(others=>'0'));
+      rd_req_err               <= '0';
       -- Assigned in Stage 1
       rd_en_shifted            <= (others=>'0');
       eop_empty_bytes_full     <= (others=>(others=>'0'));
@@ -213,7 +206,6 @@ begin
       rd_seg_en                <= (others=>'0');
       rd_eop                   <= (others=>'0');
     end procedure;
-    variable v_rd_pending_cnt     : unsigned(rd_pending_cnt'range);
     variable v_next_shift_index   : unsigned(num_segs_log-1 downto 0);
   begin
     if(arst0_srst1='0' and rd_rst=rst_act_lvl) then -- Async reset
@@ -247,30 +239,20 @@ begin
         end if;
 
         ------------------------------
-        -- Request Queue
+        -- Read Request
         ------------------------------
-        v_rd_pending_cnt := wr_req_id - rd_req_id;
-        rd_req_overflow <= '0'; -- DEFAULT
-        if(rd_req='1' and v_rd_pending_cnt=to_unsigned(rd_req_queue_depth-1,v_rd_pending_cnt'length)) then
-          rd_req_overflow <= '1';
-          assert (false) report "pakcet_buffer_reader.vhd: Read request made with a full request queue." severity failure;
-        end if;
-        rd_pending_cnt <= std_logic_vector(v_rd_pending_cnt);
-
         -- Store off the requests as they are made
         -- Pre-compute a few thing before handing off to the read state machine
+        rd_req_i <= '0'; -- DEFAULT
         if(rd_req='1') then
           -- Store the results in flops for easy access
-          wr_req_id <= wr_req_id + 1;
-          for req in rd_req_queue_depth-1 downto 0 loop
-            if(wr_req_id=to_unsigned(req,wr_req_id'length)) then
-              rd_req_queue(req).sop_loc  <= unsigned(rd_sop_loc);
-              rd_req_queue(req).blen     <= unsigned(rd_pkt_blen);
-              rd_req_queue(req).slen     <= bytes_to_segs(unsigned(rd_pkt_blen),seg_width_bytes);
-              rd_req_queue(req).sop_segs <= (resize("0",rd_req_queue(0).sop_segs'length-rd_sop_loc'length) & unsigned(rd_sop_loc))+1;
-            end if;
-          end loop;
+          rd_req_i          <= '1';
+          req_data.sop_loc  <= unsigned(rd_sop_loc);
+          req_data.blen     <= unsigned(rd_byte_length);
+          req_data.slen     <= bytes_to_segs(unsigned(rd_byte_length),seg_width_bytes);
+          req_data.sop_segs <= (resize("0",req_data.sop_segs'length-rd_sop_loc'length) & unsigned(rd_sop_loc))+1;
         end if;
+        rd_en_i <= rd_en;
 
         ------------------------------
         -- Stage 0
@@ -282,45 +264,40 @@ begin
             rd_en_raw_pipe(1) <= (others=>'0'); -- DEFAULT
             rd_valid_pipe(1)   <= '0'; -- DEFAULT
             rd_sop_raw_pipe(1) <= (others=>'0'); -- DEFAULT
-            if(wr_req_id/=rd_req_id) then
-              rd_req_id <= rd_req_id + 1;
-              for req in rd_req_queue_depth-1 downto 0 loop
-                if(rd_req_id = to_unsigned(req,rd_req_id'length)) then
-                  for seg in num_segs-1 downto 0 loop
-                    -- Generate the correct number of rd_ens here starting at the requested SOP location
-                    -- Shift them into place later to match the location of the rd_offset
-                    if(seg<=rd_req_queue(req).sop_loc) then
-                      rd_en_raw_pipe(1)(seg) <= '1';
-                    end if;
-                  end loop;
-
-                  for dst_seg in num_segs-1 downto 0 loop
-                    -- For each "destination" segment of the pkt_ram, generate source segments indices from the rd_en_raw (which is formatted based on rd_sop_loc).
-                    -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_raw needs to be applied to the read address of the dst_seg pkt RAM.
-                    -- For example if shift_index_pipe(1)(13)=3, rd_en_raw(3) should be applied to the read address of the pkt RAM for segment 13 (internal)
-                    shift_index_pipe(1)(dst_seg) <= dst_seg - (num_segs-1-rd_offset-rd_req_queue(req).sop_loc);
-                  end loop;
-
-                  -- Save off the byte length and seg length for 
-                  rd_byte_length_reg <= rd_req_queue(req).blen;
-                  rd_seg_length_reg  <= rd_req_queue(req).slen;
-
-                  -- rd_seg_length % num_segs --> number of remaining segments on the last cycle (assuming the packet starts on the first segment 15)
-                  -- sop_index_raw finds the location of the next packet possible packet on the bus (not the pkt RAM)
-                  -- sop_index_raw resets with every packet
-                  -- It is used to find the correct number of rd_en_raws on the EOP cycle of the current packet
-                  next_sop_index_raw <= rd_req_queue(req).sop_loc - rd_req_queue(req).slen(num_segs_log-1 downto 0);
-
-                  -- rd_offset finds the location of the next actual packet in the pkt RAM (not the location on the bus)
-                  -- rd_offset is cummulative until the buffer is reset
-                  next_rd_offset <= rd_offset + rd_req_queue(req).slen(num_segs_log-1 downto 0);
-            
-                  -- Subtract off the segments being read out right now (sop_segs)
-                  seg_cnt <= rd_req_queue(req).slen - rd_req_queue(req).sop_segs;
+            if(rd_req_i='1') then
+              for seg in num_segs-1 downto 0 loop
+                -- Generate the correct number of rd_ens here starting at the requested SOP location
+                -- Shift them into place later to match the location of the rd_offset
+                if(seg<=req_data.sop_loc) then
+                  rd_en_raw_pipe(1)(seg) <= '1';
                 end if;
               end loop;
 
-              if(rd_pacing='1') then
+              for dst_seg in num_segs-1 downto 0 loop
+                -- For each "destination" segment of the pkt_ram, generate source segments indices from the rd_en_raw (which is formatted based on rd_sop_loc).
+                -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_raw needs to be applied to the read address of the dst_seg pkt RAM.
+                -- For example if shift_index_pipe(1)(13)=3, rd_en_raw(3) should be applied to the read address of the pkt RAM for segment 13 (internal)
+                shift_index_pipe(1)(dst_seg) <= dst_seg - (num_segs-1-rd_offset-req_data.sop_loc);
+              end loop;
+
+              -- Save off the byte length and seg length for 
+              rd_byte_length_reg <= req_data.blen;
+              rd_seg_length_reg  <= req_data.slen;
+
+              -- rd_seg_length % num_segs --> number of remaining segments on the last cycle (assuming the packet starts on the first segment 15)
+              -- sop_index_raw finds the location of the next packet possible packet on the bus (not the pkt RAM)
+              -- sop_index_raw resets with every packet
+              -- It is used to find the correct number of rd_en_raws on the EOP cycle of the current packet
+              next_sop_index_raw <= req_data.sop_loc - req_data.slen(num_segs_log-1 downto 0);
+
+              -- rd_offset finds the location of the next actual packet in the pkt RAM (not the location on the bus)
+              -- rd_offset is cummulative until the buffer is reset
+              next_rd_offset <= rd_offset + req_data.slen(num_segs_log-1 downto 0);
+            
+              -- Subtract off the segments being read out right now (sop_segs)
+              seg_cnt <= req_data.slen - req_data.sop_segs;
+
+              if(rd_en_i='1') then
                 -- Format seg_bus_if and debug signals
                 rd_valid_pipe(1) <= '1';
                 for seg in num_segs-1 downto 0 loop
@@ -335,10 +312,16 @@ begin
             end if;
 
           when read_wait =>
+            rd_req_err <= '0'; -- DEFAULT
+            if(rd_req_i='1') then
+              rd_req_err <= '1';
+              assert (false) report "packet_buffer_reader.vhd: Got a read quest while still processing the last packet." severity failure;
+            end if;
+
             -- Waiting on MAC to release backpressure
             rd_valid_pipe(1)   <= '0'; -- DEFAULT
             rd_sop_raw_pipe(1) <= (others=>'0'); -- DEFAULT
-            if(rd_pacing='1') then
+            if(rd_en_i='1') then
               rd_valid_pipe(1) <= '1';
               -- Format an SOP signal
               for seg in num_segs-1 downto 0 loop
@@ -354,7 +337,8 @@ begin
             rd_en_raw_pipe(1)  <= (others=>'0'); -- DEFAULT
             rd_sop_raw_pipe(1) <=  (others=>'0'); -- DEFAULT
             rd_eop_raw_pipe(1) <= (others=>'0'); -- DEFAULT
-            if(rd_pacing='1') then
+            rd_req_err         <= '0'; -- DEFAULT
+            if(rd_en_i='1') then
               rd_valid_pipe(1) <= '1';
 
               if(seg_cnt<=num_segs) then
@@ -375,40 +359,36 @@ begin
                 segs_on_eop  <= rd_seg_length_reg;
 
                 -- Look for the next request starting this cycle too
-                if(wr_req_id/=rd_req_id and seg_cnt/=num_segs) then
-                  rd_req_id <= rd_req_id + 1;
+                if(rd_req_i='1' and seg_cnt/=num_segs) then
                   -- Continue on with the next packet immediately
                   rd_offset <= next_rd_offset;
-                  for req in rd_req_queue_depth-1 downto 0 loop
-                    if(rd_req_id=to_unsigned(req,rd_req_id'length)) then
-                      rd_byte_length_reg <= rd_req_queue(req).blen;
-                      rd_seg_length_reg  <= rd_req_queue(req).slen;
+                  rd_byte_length_reg <= req_data.blen;
+                  rd_seg_length_reg  <= req_data.slen;
 
-                      assert(next_sop_index_raw=rd_req_queue(req).sop_loc) report "packet_buffer_reader.vhd: Add support for back-to-back packets with offset SOP locations." severity failure;
+                  assert(next_sop_index_raw=req_data.sop_loc) report "packet_buffer_reader.vhd: Add support for back-to-back packets with offset SOP locations." severity failure;
 
-                      -- rd_seg_length % num_segs --> number of remaining segments on the last cycle (assuming the packet starts on the first segment 15)
-                      -- sop_index_raw finds the location of the next packet possible packet on the bus (not the pkt RAM)
-                      -- sop_index_raw resets with every packet
-                      -- It is used to find the correct number of rd_en_raws on the EOP cycle of the current packet
-                      next_sop_index_raw <= rd_req_queue(req).sop_loc - rd_req_queue(req).slen(num_segs_log-1 downto 0);
+                  -- rd_seg_length % num_segs --> number of remaining segments on the last cycle (assuming the packet starts on the first segment 15)
+                  -- sop_index_raw finds the location of the next packet possible packet on the bus (not the pkt RAM)
+                  -- sop_index_raw resets with every packet
+                  -- It is used to find the correct number of rd_en_raws on the EOP cycle of the current packet
+                  next_sop_index_raw <= req_data.sop_loc - req_data.slen(num_segs_log-1 downto 0);
 
-                      -- rd_offset finds the location of the next actual packet in the pkt RAM (not the location on the bus)
-                      -- rd_offset is cummulative until the buffer is reset
-                      next_rd_offset <= rd_offset + rd_req_queue(req).slen(num_segs_log-1 downto 0);
+                  -- rd_offset finds the location of the next actual packet in the pkt RAM (not the location on the bus)
+                  -- rd_offset is cummulative until the buffer is reset
+                  next_rd_offset <= next_rd_offset + req_data.slen(num_segs_log-1 downto 0);
 
-                      -- Subtract off the segments being read out right now (sop_segs)
-                      seg_cnt <= rd_req_queue(req).slen - rd_req_queue(req).sop_segs; -- OVERRIDE
+                  -- Subtract off the segments being read out right now (sop_segs)
+                  seg_cnt <= req_data.slen - req_data.sop_segs; -- OVERRIDE
 
-                      for dst_seg in num_segs-1 downto 0 loop
-                        -- For each "destination" segment of the pkt_ram, generate source segments indices from the rd_en_raw (which is formatted based on rd_sop_loc).
-                        -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_raw needs to be applied to the read address of the dst_seg pkt RAM.
-                        -- For example if shift_index_pipe(1)(13)=3, rd_en_raw(3) should be applied to the read address of the pkt RAM for segment 13 (internal)
-                        v_next_shift_index := dst_seg - (num_segs-1-next_rd_offset-rd_req_queue(req).sop_loc);
-                        assert (shift_index_pipe(1)(dst_seg)=v_next_shift_index) report "packet_buffer_reader.vhd: Unexpected v_next_shift_index." severity failure;
-                        shift_index_pipe(1)(dst_seg) <= v_next_shift_index;
-                      end loop;
-                    end if;
+                  for dst_seg in num_segs-1 downto 0 loop
+                    -- For each "destination" segment of the pkt_ram, generate source segments indices from the rd_en_raw (which is formatted based on rd_sop_loc).
+                    -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_raw needs to be applied to the read address of the dst_seg pkt RAM.
+                    -- For example if shift_index_pipe(1)(13)=3, rd_en_raw(3) should be applied to the read address of the pkt RAM for segment 13 (internal)
+                    v_next_shift_index := dst_seg - (num_segs-1-next_rd_offset-req_data.sop_loc);
+                    assert (shift_index_pipe(1)(dst_seg)=v_next_shift_index) report "packet_buffer_reader.vhd: Unexpected v_next_shift_index." severity failure;
+                    shift_index_pipe(1)(dst_seg) <= v_next_shift_index;
                   end loop;
+
                   -- Continue formatting seg_bus_if and debug signals
                   rd_en_raw_pipe(1)  <= (others=>'1'); -- OVERRIDE (Guaranteed to use all segments because we don't currently allow packets < 1 word)
                   for seg in num_segs-1 downto 0 loop
@@ -424,6 +404,10 @@ begin
                   read_state <= idle;
                 end if;
               else
+                if(rd_req_i='1') then
+                  rd_req_err <= '1';
+                  assert (false) report "packet_buffer_reader.vhd: Got a read quest while still processing the last packet." severity failure;
+                end if;
                 rd_en_raw_pipe(1)  <= (others=>'1');
                 seg_cnt            <= seg_cnt - num_segs;
               end if;

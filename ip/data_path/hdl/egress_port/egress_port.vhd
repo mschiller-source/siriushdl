@@ -67,7 +67,7 @@ entity egress_port is
     dest_rst                 : in  std_logic;
 
     -- Destination Segmented Bus
-    dest_pacing              : in  std_logic;
+    dest_port_ready          : in  std_logic;
     dest_seg_bus_if          : out seg_bus_if_record;
 
     -- Destination Status
@@ -100,6 +100,7 @@ architecture rtl of egress_port is
   signal rd_pkt_avail      : std_logic_vector(num_srcs-1 downto 0);
   signal rd_pkt_blen       : slv_array(num_srcs-1 downto 0)(max_frame_size_bytes_log downto 0);
   signal rd_req            : std_logic_vector(num_srcs-1 downto 0);
+  signal rd_en             : std_logic_vector(num_srcs-1 downto 0);
   signal rd_byte_length    : std_logic_vector(max_frame_size_bytes_log downto 0);
   signal rd_sop_loc        : std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
   signal rd_seg_bus_if     : seg_bus_if_record_array(num_srcs-1 downto 0)(
@@ -136,7 +137,7 @@ begin
   end process;
 
   g_packet_buffers : for src in num_srcs-1 downto 0 generate
-    signal rd_req_overflow_i        : std_logic;
+    signal rd_req_err_i             : std_logic;
     signal rd_pkt_ram_underflow_i   : std_logic;
     signal rd_meta_fifo_underflow_i : std_logic;
   begin
@@ -175,30 +176,31 @@ begin
         rd_clk                => dest_clk,
         rd_rst                => dest_rst,
 
-        -- Rd requests
+        -- Packets Available
         rd_pkt_avail          => rd_pkt_avail(src),
         rd_pkt_blen           => rd_pkt_blen(src),
                               
+        -- Rd Requests
         rd_req                => rd_req(src),
         rd_sop_loc            => rd_sop_loc,
         rd_byte_length        => rd_byte_length,
-        rd_pacing             => dest_pacing,
                               
         -- Rd Segmented Bus   
+        rd_en                 => rd_en(src),
         rd_seg_bus_if         => rd_seg_bus_if(src),
         rd_sop                => rd_sop(src),
         rd_seg_en             => rd_seg_en(src),
         rd_eop                => rd_eop(src),
 
         -- Rd Status
-        rd_req_overflow        => rd_req_overflow_i,
+        rd_req_err             => rd_req_err_i,
         rd_pkt_ram_underflow   => rd_pkt_ram_underflow_i,
         rd_meta_fifo_underflow => rd_meta_fifo_underflow_i
       );
 
       g_src_stats_async : if(async) generate
-        signal rd_req_overflow_lat              : std_logic;
-        signal rd_req_overflow_pulse_ack        : std_logic;
+        signal rd_req_err_lat                   : std_logic;
+        signal rd_req_err_pulse_ack             : std_logic;
         signal rd_pkt_ram_underflow_lat         : std_logic;
         signal rd_pkt_ram_underflow_pulse_ack   : std_logic;
         signal rd_meta_fifo_underflow_lat       : std_logic;
@@ -207,8 +209,8 @@ begin
         p_stats_latch : process(dest_clk, dest_rst)
           procedure reset is
           begin
-            rd_req_overflow_lat              <= '0';
-            rd_req_overflow_pulse_ack        <= '0';
+            rd_req_err_lat                   <= '0';
+            rd_req_err_pulse_ack             <= '0';
             rd_pkt_ram_underflow_lat         <= '0';
             rd_pkt_ram_underflow_pulse_ack   <= '0';
             rd_meta_fifo_underflow_lat       <= '0';
@@ -221,8 +223,8 @@ begin
             if(arst0_srst1='1' and dest_rst=rst_act_lvl) then
               reset;
             elsif(dest_clk'event and dest_clk='1') then
-              if(rd_req_overflow_pulse_ack='1') then
-                rd_req_overflow_lat <= rd_req_overflow_i;
+              if(rd_req_err_pulse_ack='1') then
+                rd_req_err_lat <= rd_req_err_i;
               end if;
 
               if(rd_pkt_ram_underflow_pulse_ack='1') then
@@ -241,9 +243,9 @@ begin
           port map(
             i_clkA                   => dest_clk,
             i_clkA_reset             => dest_srst,
-            i_input_pulse_clkA       => rd_req_overflow_lat,
+            i_input_pulse_clkA       => rd_req_err_lat,
             o_ready_for_pulse_clkA   => open,
-            o_pulse_ack_clkA         => rd_req_overflow_pulse_ack,
+            o_pulse_ack_clkA         => rd_req_err_pulse_ack,
 
             i_clkB                   => src_clk,
             i_clkB_reset             => src_srst,
@@ -373,8 +375,8 @@ begin
       clk                       => dest_clk,
       rst                       => dest_rst,
     
-      -- Pacing
-      pacing                    => dest_pacing,
+      -- Port Status
+      port_ready                => dest_port_ready,
       
       -- Source Buffer Status
       src_rd_pkt_avail          => rd_pkt_avail,
@@ -384,6 +386,9 @@ begin
       src_rd_req                => rd_req,
       src_rd_sop_loc            => rd_sop_loc,
       src_rd_byte_length        => rd_byte_length,
+
+      -- Rd Segmented Bus
+      src_rd_en                 => rd_en,
                                 
       -- Status
       src_sched_fifo_overflow   => open,
