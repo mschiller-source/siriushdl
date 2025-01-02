@@ -44,79 +44,79 @@ cgc.add_source_files("./external_ip/cern_general_cores/*.vhd",allow_empty=True)
 
 
 shdl = vu.add_library("siriushdl")
-shdl.add_source_files("./ip/pkg_siriushdl/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/cc_pulse_sync/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/cc_bus_ack_sync/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/cc_bus_ack_sync/testbench/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/dual_port_memory/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/dual_port_memory/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/pkg_siriushdl/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/cc_pulse_sync/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/cc_bus_ack_sync/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/cc_bus_ack_sync/testbench/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/dual_port_memory/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/dual_port_memory/testbench/*.vhd",allow_empty=True)
 sp.tb_dual_port_memory_1_0_setup(shdl)
-shdl.add_source_files("./ip/fifo_sync/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/fifo_sync/testbench/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/fifo_async/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/fifo_async/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/fifo_sync/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/fifo_sync/testbench/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/fifo_async/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/fifo_async/testbench/*.vhd",allow_empty=True)
 
 # Round Sat actually has a setup script
-shdl.add_source_files("./ip/math_round_sat/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/math_round_sat/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/math_round_sat/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/math_round_sat/testbench/*.vhd",allow_empty=True)
 #import_module("./ip/math_round_sat/testbench/tb_math_round_sat_1_0_setup.py")
 #math_round_sat.setup(shdl)
 sp.tb_math_round_sat_1_0_setup(shdl)
 
 # Mult
-shdl.add_source_files("./ip/math_mult/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/math_mult/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/math_mult/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/math_mult/testbench/*.vhd",allow_empty=True)
 
 # Complex mult
-shdl.add_source_files("./ip/math_complex_mult/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/math_complex_mult/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/math_complex_mult/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/math_complex_mult/testbench/*.vhd",allow_empty=True)
 sp.tb_math_complex_mult_1_0_setup(shdl)
 
 # Log10 mult
-shdl.add_source_files("./ip/math_log10/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/math_log10/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/math_log10/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/math_log10/testbench/*.vhd",allow_empty=True)
 
 # Dual time Multiplex CMult
-shdl.add_source_files("./ip/math_complex_mult_altiq_dual/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/math_complex_mult_altiq_dual/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/math_complex_mult_altiq_dual/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/math_complex_mult_altiq_dual/testbench/*.vhd",allow_empty=True)
 
 # AXImm_fpga_version
-shdl.add_source_files("./ip/aximm_fpga_version/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/aximm_fpga_version/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/aximm_fpga_version/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/aximm_fpga_version/testbench/*.vhd",allow_empty=True)
 
 
 # axi Start packet generator
-shdl.add_source_files("./ip/axis_start_packet_generator/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/axis_start_packet_generator/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/axis_start_packet_generator/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/axis_start_packet_generator/testbench/*.vhd",allow_empty=True)
 
 # axi reset
-shdl.add_source_files("./ip/aximm_reset/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/aximm_reset/hdl/*.vhd",allow_empty=True)
 
 # clock checker
-shdl.add_source_files("./ip/clock_checker/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/clock_checker/hdl/*.vhd",allow_empty=True)
 # axi Buffer
-shdl.add_source_files("./ip/axis_buffer/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/axis_buffer/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/axis_buffer/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/axis_buffer/testbench/*.vhd",allow_empty=True)
 if args.long:
   sp.tb_axis_buffer_1_0_setup(shdl,vu,0)
 else:
   sp.tb_axis_buffer_1_0_setup(shdl,vu,1)
 
 # AXI width adapter
-shdl.add_source_files("./ip/axis_width_adapter/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/axis_width_adapter/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/axis_width_adapter/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/axis_width_adapter/testbench/*.vhd",allow_empty=True)
 sp.tb_axis_width_adapter_1_0_setup(shdl,vu)
 
 
 # Compile the AXIMM Fifo FPGA to SW block
-shdl.add_source_files("./ip/aximm_fifo_fpga_to_sw/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/aximm_fifo_fpga_to_sw/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/aximm_fifo_fpga_to_sw/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/aximm_fifo_fpga_to_sw/testbench/*.vhd",allow_empty=True)
 sp.tb_aximm_fifo_fpga_to_sw_1_0_setup(shdl)
 
 
 # compile the dsp_nci_block
-shdl.add_source_files("./ip/dsp_nci_spec_analyzer/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/dsp_nci_spec_analyzer/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/dsp_nci_spec_analyzer/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/dsp_nci_spec_analyzer/testbench/*.vhd",allow_empty=True)
 if args.long:
   sp.tb_dsp_nci_spec_analyzer_1_0_setup(shdl,0)
 else:
@@ -149,16 +149,16 @@ if args.use_quartus_ip:
   shdl.add_source_files("./ip/dbe_input_processor/testbench/quartus_ip/test_jesd.vhd",allow_empty=True)
   shdl.add_source_files("./ip/dbe_input_processor/testbench/tb_test_jesd_loopback.vhd",allow_empty=True)
 # we don't use as many wild cards in this block, so we can exclude some testbenches if we don't have quartus IP compiled
-shdl.add_source_files("./ip/dbe_input_processor/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/dbe_input_processor/testbench/pkg_dbe_input_processor_def.vhd",allow_empty=True);
-shdl.add_source_files("./ip/dbe_input_processor/testbench/tb_dbe_input_processor_1_0.vhd",allow_empty=True);
+shdl.add_source_files("./ip/dbe_input_processor/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/dbe_input_processor/testbench/pkg_dbe_input_processor_def.vhd",allow_empty=True)
+shdl.add_source_files("./ip/dbe_input_processor/testbench/tb_dbe_input_processor_1_0.vhd",allow_empty=True)
 sp.tb_dbe_input_processor_1_0_setup(shdl)
 #sp.tb_jesd_input_processor_1_0_setup(shdl)
 
 
 # Add the Jesd Blocks
-shdl.add_source_files("./ip/jesd_ti_jmode30/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/jesd_ti_jmode30/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/jesd_ti_jmode30/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/jesd_ti_jmode30/testbench/*.vhd",allow_empty=True)
 # this has a cocotb testbench, but we add that manually from the sirirpus python script
 sp.tb_jesd_ti_jmode30_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
@@ -182,19 +182,24 @@ wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axisbroadcast.
 wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axixbar.v"))
 wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axixclk.v"))
 # Finally we can add the VHDL wrappers for those
-shdl.add_source_files("./ip/aximm_adapter/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/aximm_cc/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/aximm_cross_bar/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/aximm_adapter/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/aximm_cc/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/aximm_cross_bar/hdl/*.vhd",allow_empty=True)
 
 # this testbench isn't ready yet
-#shdl.add_source_files("./ip/aximm_cross_bar/testbench/*.vhd",allow_empty=True);
+#shdl.add_source_files("./ip/aximm_cross_bar/testbench/*.vhd",allow_empty=True)
 
-shdl.add_source_files("./ip/axis_to_aximm/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/aximm_datacollector_ddr/hdl/*.vhd",allow_empty=True);
-shdl.add_source_files("./ip/aximm_datacollector_ddr/testbench/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/axis_to_aximm/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/aximm_datacollector_ddr/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/aximm_datacollector_ddr/testbench/*.vhd",allow_empty=True)
 sp.tb_aximm_datacollector_ddr_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
-shdl.add_source_files("./ip/axis_broadcast/hdl/*.vhd",allow_empty=True);
+shdl.add_source_files("./ip/dbe_subband_generator/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/dbe_subband_generator/testbench/*.vhd",allow_empty=True)
+sp.tb_dbe_subband_generator_overlap_buffer_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
+
+
+shdl.add_source_files("./ip/axis_broadcast/hdl/*.vhd",allow_empty=True)
 # Compile Casper Libs
 lib_xpm = vu.add_library("xpm")
 lib_xpm.add_source_files(join(script_dir, "external_ip/casper_dspdevel/xilinx/xpm_vhdl/src/xpm/xpm_VCOMP.vhd"))

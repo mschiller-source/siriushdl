@@ -96,7 +96,7 @@ entity dbe_subband_generator_overlap_buffer_1_0 is
 end entity dbe_subband_generator_overlap_buffer_1_0;
 
 architecture dbe_subband_generator_overlap_buffer_1_0_arch of dbe_subband_generator_overlap_buffer_1_0 is
-constant c_message_data_width           : integer := g_samples_wide*g_bits_per_sample;
+constant c_message_data_width           : integer := 2*g_samples_wide*g_bits_per_sample;
 constant c_message_tstrb_length         : integer := integer(ceil(real(c_message_data_width)/8.0));
 constant c_sample_width_log2            : integer := f_log2_ceil(g_samples_wide);
 signal axis_in                          : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
@@ -140,6 +140,8 @@ signal first_packet_st_thresh           : unsigned(63-c_sample_width_log2 downto
 --signal first_packet_sample_num          : unsigned(63-c_sample_width_log2 downto 0);
 signal last_packet_sample_num           : unsigned(63-c_sample_width_log2 downto 0);
 signal next_packet_start                : unsigned(63-c_sample_width_log2 downto 0);
+signal cur_packet_start                 : unsigned(63-c_sample_width_log2 downto 0);
+signal cur_packet_end                   : unsigned(63-c_sample_width_log2 downto 0);
 signal packet_samples_acked             : unsigned(i_packet_samples_acked'length-1 downto 0);
 signal packet_size                      : unsigned(i_packet_samples_acked'length-1 downto 0);
 signal packet_size_m1                   : unsigned(i_packet_samples_acked'length-1 downto 0);
@@ -153,7 +155,7 @@ signal cmd_fifo_read                    : std_logic;
 
 signal packet_rdy                       : std_logic;
 signal next_packet_end                  : unsigned(63-c_sample_width_log2 downto 0);
-signal next_packet_end_m1               : unsigned(63-c_sample_width_log2 downto 0);
+signal cur_packet_end_m1                : unsigned(63-c_sample_width_log2 downto 0);
 signal cap_header                       : std_logic_vector(3 downto 0);
 signal header_end_address               : unsigned(c_header_data_depth_log2-1 downto 0);
 signal temp_header                      : t_dbe_subg_hdr;
@@ -313,7 +315,7 @@ sample_header_addr  <= unsigned(data_read_data(data_read_data'length-1 downto c_
 
 
 
-cmd_fifo_wr_data <= std_logic_vector(i_first_packet_sample_num & i_last_packet_sample_num & i_packet_size & i_packet_samples_acked);
+cmd_fifo_wr_data <= std_logic_vector(i_first_packet_sample_num) & std_logic_vector(i_last_packet_sample_num) & std_logic_vector(i_packet_size) & std_logic_vector(i_packet_samples_acked);
 
 cmd_fifo_inst : entity work.fifo_sync_1_0
   generic map(
@@ -365,6 +367,8 @@ read_buffer_proc : process(i_dsp_clk)
 -- C) Generate an output packet header
 -- D) Read/Generate output data
 -- E) Verify that we are still adequately fair ahead of the write side
+variable tmp_fp_sample_num  : unsigned(c_sample_num_length-1 downto 0);
+variable tmp_packet_size    : unsigned(c_packet_size_length-1 downto 0);
 
 begin
   if rising_edge(i_dsp_clk) then
@@ -373,22 +377,26 @@ begin
     o_header_error            <= header_error_d2;
     cmd_read_valid_d1         <= cmd_read_valid;
     if cmd_read_valid ='1' then
-      packet_size             <= unsigned(cmd_fifo_rd_data((2*c_packet_size_length)-1 downto c_packet_size_length)); -- units are g_samples_wide
+      tmp_packet_size         := unsigned(cmd_fifo_rd_data((2*c_packet_size_length)-1 downto c_packet_size_length));
+      packet_size             <= tmp_packet_size; -- units are g_samples_wide
       packet_size_m1          <= unsigned(cmd_fifo_rd_data((2*c_packet_size_length)-1 downto c_packet_size_length))-1; -- units are g_samples_wide
       packet_samples_acked    <= unsigned(cmd_fifo_rd_data(c_packet_size_length-1 downto 0)); -- units are g_samples_wide
-      --first_packet_sample_num <= i_first_packet_sample_num;
-      first_packet_st_thresh  <= unsigned(cmd_fifo_rd_data'length-1 downto cmd_fifo_rd_data'length-c_sample_num_length) + unsigned(cmd_fifo_rd_data((2*c_packet_size_length)-1 downto c_packet_size_length));
-      last_packet_sample_num  <= unsigned(cmd_fifo_rd_data'length-c_sample_num_length-1 downto cmd_fifo_rd_data'length-2*c_sample_num_length);
+      tmp_fp_sample_num       := unsigned(cmd_fifo_rd_data(cmd_fifo_rd_data'length-1 downto cmd_fifo_rd_data'length-c_sample_num_length));
+      first_packet_st_thresh  <= tmp_fp_sample_num + tmp_packet_size;
+      cur_packet_start        <= tmp_fp_sample_num;
+      last_packet_sample_num  <= unsigned(cmd_fifo_rd_data(cmd_fifo_rd_data'length-c_sample_num_length-1 downto cmd_fifo_rd_data'length-2*c_sample_num_length));
     end if;
 
-    if next_sample_to_write_d3(63 downto c_sample_width_log2) > next_packet_start then
+    if next_sample_to_write_d3(63 downto c_sample_width_log2) >= next_packet_start then
       packet_rdy              <= '1';
     else
       packet_rdy              <= '0';
     end if;
     
+    
+    cur_packet_end            <= cur_packet_start + packet_size_m1;
     next_packet_end           <= next_packet_start + packet_size_m1;
-    next_packet_end_m1        <= next_packet_end - 1;
+    cur_packet_end_m1         <= cur_packet_end - 1;
     cap_header                <= cap_header(2 downto 0) & '0';
     send_header               <= send_header(send_header'length-2 downto 0) & '0';
     send_last                 <= send_last(send_last'length-2 downto 0) & '0';
@@ -408,14 +416,14 @@ begin
       when wait_for_data =>
         if packet_rdy='1' then
           read_state          <= read_header_end_of_packet_addr;
-          data_read_address   <= next_packet_end(g_circular_buffer_depth_log2-1 downto 0);
+          data_read_address   <= cur_packet_end(g_circular_buffer_depth_log2-1 downto 0);
           cap_header          <= "0001";
         end if;
       when read_header_end_of_packet_addr =>
         if cap_header(3)='1' then
           header_end_address  <= sample_header_addr;
           read_state          <= read_header_start_of_packet_addr;
-          data_read_address   <= next_packet_start(g_circular_buffer_depth_log2-1 downto 0);
+          data_read_address   <= cur_packet_start(g_circular_buffer_depth_log2-1 downto 0);
           cap_header          <= "0001";
         end if;
       when read_header_start_of_packet_addr =>
@@ -428,10 +436,12 @@ begin
         if cap_header(3)='1' then
           temp_header           <= header_read_data_subg_hdr;
           header_error          <= '0';
-          if header_read_address<header_end_address then
+          if header_read_address/=header_end_address then
             read_state          <= read_header_cont;
             cap_header          <= "0001";
             header_read_address <= header_read_address + 1;
+          else
+            read_state          <= make_header;
           end if;
         end if;
       when read_header_cont =>
@@ -469,16 +479,17 @@ begin
       when make_header =>
         temp_header.samp_per_pckt         <= (others => '0');
         temp_header.sample_number         <= (others => '0');
-        temp_header.samp_per_pckt(temp_header.samp_per_pckt'length-1 downto f_log2_ceil(g_samples_wide)) <= packet_size;
-        temp_header.sample_number(temp_header.sample_number'length-1 downto f_log2_ceil(g_samples_wide)) <= next_packet_start;
+        temp_header.samp_per_pckt(temp_header.samp_per_pckt'length-1 downto f_log2_ceil(g_samples_wide)) <= resize(packet_size,temp_header.samp_per_pckt'length-f_log2_ceil(g_samples_wide));
+        temp_header.sample_number(temp_header.sample_number'length-1 downto f_log2_ceil(g_samples_wide)) <= cur_packet_start;
         if d_to_buffer_ready.tready='1' then
           send_header(0)                    <= '1';
-          data_read_address                 <= next_packet_start(g_circular_buffer_depth_log2-1 downto 0);
+          data_read_address                 <= cur_packet_start(g_circular_buffer_depth_log2-1 downto 0);
+          send_valid(0)                     <= '1';
           read_state                        <= read_data;
         end if;
       when read_data =>
         if d_to_buffer_ready.tready='1' then
-          if data_read_address=next_packet_end_m1(g_circular_buffer_depth_log2-1 downto 0) then
+          if data_read_address=cur_packet_end_m1(g_circular_buffer_depth_log2-1 downto 0) then
             send_last(0)                    <= '1';
             read_state                      <= update_counter;
           end if;
@@ -489,9 +500,10 @@ begin
         -- this packet is DONE (or will be after the pipeline) so let's configure
         -- for the next packet
         next_packet_start                   <= next_packet_start + packet_samples_acked;
+        cur_packet_start                    <= cur_packet_start + packet_samples_acked;
         read_state                          <= check_state;
       when check_state =>
-        if next_packet_start>last_packet_sample_num then
+        if cur_packet_start>=last_packet_sample_num then
           read_state                        <= idle;
         else
           -- more data in this command, let's loop
@@ -522,6 +534,14 @@ begin
         d_to_buffer.tlast                                   <= '1';
       end if;
     end if;
+    if i_dsp_reset='1' then
+      read_state                                            <= idle;
+      d_to_buffer.tvalid                                    <= '0';
+      packet_rdy                                            <= '0';
+      cmd_read_valid_d1                                     <= '0';
+    end if;
+
+
   end if;
 end process read_buffer_proc;
 
