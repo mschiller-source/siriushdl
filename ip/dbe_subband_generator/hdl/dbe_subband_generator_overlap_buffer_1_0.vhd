@@ -150,6 +150,7 @@ signal cmd_fifo_wr_data                 : std_logic_vector(2*c_sample_num_length
 signal cmd_fifo_rd_data                 : std_logic_vector(2*c_sample_num_length+2*c_packet_size_length-1 downto 0);
 signal cmd_read_valid                   : std_logic;
 signal cmd_read_valid_d1                : std_logic;
+signal cmd_read_valid_d2                : std_logic;
 signal cmd_fifo_empty                   : std_logic;
 signal cmd_fifo_read                    : std_logic;
 
@@ -376,6 +377,7 @@ begin
     header_error_d2           <= header_error_d1;
     o_header_error            <= header_error_d2;
     cmd_read_valid_d1         <= cmd_read_valid;
+    cmd_read_valid_d2         <= cmd_read_valid_d1;
     if cmd_read_valid ='1' then
       tmp_packet_size         := unsigned(cmd_fifo_rd_data((2*c_packet_size_length)-1 downto c_packet_size_length));
       packet_size             <= tmp_packet_size; -- units are g_samples_wide
@@ -411,6 +413,8 @@ begin
       when wait_for_cmd =>
         if cmd_read_valid_d1='1' then
           next_packet_start   <= first_packet_st_thresh;
+        end if;
+        if cmd_read_valid_d2='1' then         
           read_state          <= wait_for_data;
         end if;
       when wait_for_data =>

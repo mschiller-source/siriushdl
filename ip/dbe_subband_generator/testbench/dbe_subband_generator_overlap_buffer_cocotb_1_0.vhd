@@ -80,9 +80,9 @@ begin
   dsp_clk_gen : process
   begin
     dsp_clk <= '0';
-    wait for 800 ps;  --625MHz clock 
+    wait for 714.29 ps;  --700MHz clock 
     dsp_clk <= '1';
-    wait for 800 ps;
+    wait for 714.29 ps;
     if test_done='1' then
       wait;
     end if;
