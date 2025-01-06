@@ -21,7 +21,7 @@ import copy
 
 
 
-def gen_header_word(sample_count:int,samples_per_packet:int,link_valid:int,cc_flag:int,fpga_chn:list[int]=[0,1],txcvrid:list[int]=[2,4]):
+def gen_header_word(sample_count:int,samples_per_packet:int,link_valid:int,cc_flag:int,scale_schedule:int,fpga_chn:list[int]=[0,1],txcvrid:list[int]=[2,4]):
     #header word!  Generate a header
     header_word = 0xdeadbeef # set the 32-bit stream number to something fun
     header_word = header_word + ((0x12345678)<<32) # set the EPOCH to something fun as well
@@ -33,7 +33,9 @@ def gen_header_word(sample_count:int,samples_per_packet:int,link_valid:int,cc_fl
     header_word = header_word + ((samples_per_packet&0x3FFFFFFF)<<160)
     header_word = header_word + ((link_valid&0x1)<<190)
     header_word = header_word + ((cc_flag&0x1)<<191)
-
+    #print(f"Header word before scalesched: {header_word} = {header_word:#x}")
+    header_word = header_word + (scale_schedule<<192)
+    #print(f"Header word After scalesched: {header_word} = {header_word:#x} scale_sched={scale_schedule:#x}")
     return header_word
 
 async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
@@ -41,6 +43,7 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
     rx_packet_count = 0
     for dgrpidx in range(len(test_config.first_packet_sample_num)):
         dcount = test_config.first_packet_sample_num[dgrpidx]*test_config.samples_per_dword
+        scale_sched = test_config.fft_scale_sched[dgrpidx]
         
         while dcount<(test_config.last_packet_sample_num[dgrpidx]*test_config.samples_per_dword):
             if dcount<(test_config.init_sample_count+(21*test_config.input_packet_size*test_config.samples_per_dword)):
@@ -51,7 +54,7 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
                 link_valid=1
             else:
                 link_valid=0
-            expected_header_int = gen_header_word(sample_count=dcount,samples_per_packet=test_config.packet_size*test_config.samples_per_dword,link_valid=link_valid,cc_flag=cc_flag)
+            expected_header_int = gen_header_word(sample_count=dcount,samples_per_packet=test_config.packet_size*test_config.samples_per_dword,scale_schedule=scale_sched,link_valid=link_valid,cc_flag=cc_flag,)
             expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
             frame=await axis_sink.recv()
             rcved_header = frame.tdata[0:bytes_per_word]
@@ -84,17 +87,18 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params):
     link_valid = 0
     cc_flag = 1
     for confidx in range(len(test_config.first_packet_sample_num)):
-        await RisingEdge(dut.dsp_clk)
+        await RisingEdge(dut.aximm_clk)
         # Configure the block for two different configurations
         dut.conf_packet_size.value = test_config.packet_size
         dut.conf_packet_samples_acked.value = test_config.packet_samples_acked
         dut.conf_first_packet_sample_num.value = test_config.first_packet_sample_num[confidx]
         dut.conf_last_packet_sample_num.value = test_config.last_packet_sample_num[confidx]
+        dut.conf_fft_scale_sched.value = test_config.fft_scale_sched[confidx]
         dut.conf_new_config.value = 1
-        await RisingEdge(dut.dsp_clk)
+        await RisingEdge(dut.aximm_clk)
         dut.conf_new_config.value = 0
-        await RisingEdge(dut.dsp_clk)
-        await RisingEdge(dut.dsp_clk)
+        await RisingEdge(dut.aximm_clk)
+        await RisingEdge(dut.aximm_clk)
         await RisingEdge(dut.dsp_clk)
         await RisingEdge(dut.dsp_clk)
 
@@ -104,7 +108,7 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params):
         dut._log.info(f"Sending Packet {input_packet}")
         for widx in range(input_packet_size+1):
             if widx==0:
-                header = gen_header_word(sample_count=sample_count,samples_per_packet=input_packet_size*16,link_valid=link_valid,cc_flag=cc_flag)
+                header = gen_header_word(sample_count=sample_count,samples_per_packet=input_packet_size*16,link_valid=link_valid,cc_flag=cc_flag,scale_schedule=0)
                 dut._log.info(f"Sending Header {header:#x} = {header}")
                 dword=(header.to_bytes((samples_per_dword*3),'little'))
 
@@ -113,9 +117,9 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params):
                 word_to_send = 0
                 for sidx in range(samples_per_dword):
                     word_to_send = word_to_send + (((sample_count&0xFFFFFF)+sidx)<<(sidx*24))
-                dword = dword + word_to_send.to_bytes((samples_per_dword*3),'little')
+                dword = dword + word_to_send.to_bytes((samples_per_dword*3),'little') # type: ignore
                 sample_count = sample_count + 16
-        await axis_source.send(dword)
+        await axis_source.send(dword) # type: ignore
         await axis_source.wait()
         for waitidx in range(126): # 126.9973 clocks between packets should create darn near 8GSPS effective input at 700MHz clock, we'll simulate 126 to prove we have margin
             await RisingEdge(dut.dsp_clk)
@@ -131,7 +135,7 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params):
     raise TestSuccess("Test passed.")
 
 # The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
-basic_config = sg_ovbuff_params(512,[0x90000,0x190000],[0x100000,0x200000])
+basic_config = sg_ovbuff_params(512,[0x90000,0x190000],[0x100000,0x200000],[0x00DEAD,0x00BEEF])
 parameterize_test(sg_ovl_buffer_test,"BasicInput",basic_config)
 set_top_level(top_level="dbe_subband_generator_overlap_buffer_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")
 

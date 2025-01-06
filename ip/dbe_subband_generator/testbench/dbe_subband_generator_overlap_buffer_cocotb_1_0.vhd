@@ -31,6 +31,7 @@ entity dbe_subband_generator_overlap_buffer_cocotb_1_0 is
     
   );
   port(
+     
       dsp_reset                     : in std_logic;
       error                         : out std_logic_vector(8 downto 0);
       conf_packet_size              : in std_logic_vector(g_circular_buffer_depth_log2-1 downto 0);
@@ -38,7 +39,8 @@ entity dbe_subband_generator_overlap_buffer_cocotb_1_0 is
       conf_first_packet_sample_num  : in std_logic_vector(59 downto 0);
       conf_last_packet_sample_num   : in std_logic_vector(59 downto 0);
       conf_new_config               : in std_logic;
-      
+      conf_fft_scale_sched          : in std_logic_vector(31 downto 0);
+
       --dspclk domain
       input_message_tvalid          : in std_logic;
       input_message_tdata           : in std_logic_vector(383 downto 0);
@@ -70,6 +72,7 @@ end entity dbe_subband_generator_overlap_buffer_cocotb_1_0;
 architecture dbe_subband_generator_overlap_buffer_cocotb_1_0_arch of dbe_subband_generator_overlap_buffer_cocotb_1_0 is
 
 signal dsp_clk    : std_logic;
+signal aximm_clk  : std_logic;
 signal test_done  : std_logic := '0';  -- @suppress "Signal test_done is never written"
 
 signal input_message_tstart     : std_logic := '1';
@@ -88,6 +91,16 @@ begin
     end if;
   end process dsp_clk_gen;
 
+  aximm_clk_gen : process
+  begin
+    aximm_clk <= '0';
+    wait for 5 ns;
+    aximm_clk <= '1';
+    wait for 5 ns;
+    if test_done='1' then
+      wait;
+    end if;
+  end process aximm_clk_gen;
 
   input_message_tready <= input_message_tready_int;
   inp_message_start_gen : process (dsp_clk)
@@ -141,8 +154,11 @@ sb_inp_buffer : entity work.dbe_subband_generator_overlap_buffer_1_0
     o_outmessage_axis.tstart            => out_tstart,
     o_outmessage_axis.tstrb             => output_message_tstrb,
     o_outmessage_axis.tuser             => output_message_tuser,
-    i_outmessage_axis_tready.tready     => output_message_tready
+    i_outmessage_axis_tready.tready     => output_message_tready,
 
+    i_aximm_clock                       => aximm_clk,
+    i_aximm_reset                       => dsp_reset,
+    i_scale_schedule                    => conf_fft_scale_sched(23 downto 0)
   );
 
 

@@ -67,6 +67,17 @@ entity dbe_subband_generator_overlap_buffer_1_0 is
 
   );
   port(
+    i_aximm_clock                 : in std_logic;
+    i_aximm_reset                 : in std_logic;
+    -- Control Registers Used only on the read side of the circular buffer.
+    i_packet_size                 : in unsigned(g_circular_buffer_depth_log2-1 downto 0);
+    i_packet_samples_acked        : in unsigned(g_circular_buffer_depth_log2-1 downto 0);
+    i_first_packet_sample_num     : in unsigned(63-f_log2_ceil(g_samples_wide) downto 0);
+    i_last_packet_sample_num      : in unsigned(63-f_log2_ceil(g_samples_wide) downto 0);
+    i_scale_schedule              : in std_logic_vector(23 downto 0); -- ScaleSchedule to pass along to the FFT block.
+    i_new_config                  : in std_logic;
+    o_cmd_fifo_err                : out std_logic_vector(1 downto 0);
+
 
     i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 650MHz
     i_dsp_reset                   : in std_logic;
@@ -75,17 +86,11 @@ entity dbe_subband_generator_overlap_buffer_1_0 is
     i_inputmessage_axis           : in t_axi_s_c_to_w; 
     o_inputmessage_axis_tready    : out t_axi_s_w_to_c;
 
-    -- Control Registers Used only on the read side of the circular buffer.
-    i_packet_size                 : in unsigned(g_circular_buffer_depth_log2-1 downto 0);
-    i_packet_samples_acked        : in unsigned(g_circular_buffer_depth_log2-1 downto 0);
-    i_first_packet_sample_num     : in unsigned(63-f_log2_ceil(g_samples_wide) downto 0);
-    i_last_packet_sample_num      : in unsigned(63-f_log2_ceil(g_samples_wide) downto 0);
-    i_new_config                  : in std_logic;
 
     -- error bits to AXI Registers
     o_stream_write_error          : out std_logic;
     o_of_error                    : out std_logic_vector(4 downto 0);
-    o_cmd_fifo_err                : out std_logic_vector(1 downto 0);
+    
     o_header_error                : out std_logic;
 
     -- inputs are assumed to have tstart! and are on dspclk
@@ -146,16 +151,18 @@ signal packet_samples_acked             : unsigned(i_packet_samples_acked'length
 signal packet_size                      : unsigned(i_packet_samples_acked'length-1 downto 0);
 signal packet_size_m1                   : unsigned(i_packet_samples_acked'length-1 downto 0);
 
-signal cmd_fifo_wr_data                 : std_logic_vector(2*c_sample_num_length+2*c_packet_size_length-1 downto 0);
-signal cmd_fifo_rd_data                 : std_logic_vector(2*c_sample_num_length+2*c_packet_size_length-1 downto 0);
+signal cmd_fifo_wr_data                 : std_logic_vector(24+2*c_sample_num_length+2*c_packet_size_length-1 downto 0);
+signal cmd_fifo_uf_dspclk               : std_logic;
+signal cmd_fifo_rd_data                 : std_logic_vector(24+2*c_sample_num_length+2*c_packet_size_length-1 downto 0);
 signal cmd_read_valid                   : std_logic;
 signal cmd_read_valid_d1                : std_logic;
 signal cmd_read_valid_d2                : std_logic;
 signal cmd_fifo_empty                   : std_logic;
 signal cmd_fifo_read                    : std_logic;
+signal scale_schedule                   : std_logic_vector(23 downto 0);
 
 signal packet_rdy                       : std_logic;
-signal next_packet_end                  : unsigned(63-c_sample_width_log2 downto 0);
+--signal next_packet_end                  : unsigned(63-c_sample_width_log2 downto 0);
 signal cur_packet_end_m1                : unsigned(63-c_sample_width_log2 downto 0);
 signal cap_header                       : std_logic_vector(3 downto 0);
 signal header_end_address               : unsigned(c_header_data_depth_log2-1 downto 0);
@@ -251,7 +258,7 @@ end process write_buffer_proc;
 header_data_to_write            <= subg_hdr_to_slv(dbe_subg_header_to_write);
 header_circular_buffer_inst : entity siriushdl.dual_port_memory_1_0
   generic map(
-    g_data_width               => header_data_to_write'length,
+    g_data_width               => c_dbe_subg_hdr_channel_change_flag+1,  --we deliberately don't include the params in the upper 192 bits.
     g_size                     => 2**c_header_data_depth_log2,
     g_reg_inputs_clka          => true,
     g_reg_outputs_clka         => true,
@@ -269,7 +276,7 @@ header_circular_buffer_inst : entity siriushdl.dual_port_memory_1_0
     i_byte_write_enable_clkA => (others => '1'),
     i_write_enable_clkA      => header_write_enable,
     i_address_clkA           => header_write_address,
-    i_wr_data_clkA           => header_data_to_write,
+    i_wr_data_clkA           => header_data_to_write(c_dbe_subg_hdr_channel_change_flag downto 0),
     o_rd_data_clkA           => open,
     i_clkB                   => i_dsp_clk,
     i_resetB                 => i_dsp_reset,
@@ -277,8 +284,9 @@ header_circular_buffer_inst : entity siriushdl.dual_port_memory_1_0
     i_write_enable_clkB      => '0',
     i_address_clkB           => header_read_address,
     i_wr_data_clkB           => (others => '0'),
-    o_rd_data_clkB           => header_read_data
+    o_rd_data_clkB           => header_read_data(c_dbe_subg_hdr_channel_change_flag downto 0)
   );
+  header_read_data(header_read_data'length-1 downto c_dbe_subg_hdr_channel_change_flag+1) <= (others => '0');
 header_read_data_subg_hdr <= slv_to_subg_hdr(header_read_data);
 
 data_circular_buffer_inst : entity siriushdl.dual_port_memory_1_0
@@ -315,10 +323,8 @@ sample_data         <= data_read_data(c_message_data_width-1 downto 0);
 sample_header_addr  <= unsigned(data_read_data(data_read_data'length-1 downto c_message_data_width));
 
 
-
-cmd_fifo_wr_data <= std_logic_vector(i_first_packet_sample_num) & std_logic_vector(i_last_packet_sample_num) & std_logic_vector(i_packet_size) & std_logic_vector(i_packet_samples_acked);
-
-cmd_fifo_inst : entity work.fifo_sync_1_0
+cmd_fifo_wr_data <= i_scale_schedule & std_logic_vector(i_first_packet_sample_num) & std_logic_vector(i_last_packet_sample_num) & std_logic_vector(i_packet_size) & std_logic_vector(i_packet_samples_acked);
+cmd_fifo_inst : entity work.fifo_async_1_0
   generic map(
     g_data_width             => cmd_fifo_wr_data'length,
     g_pipe_width             => 1,
@@ -328,22 +334,37 @@ cmd_fifo_inst : entity work.fifo_sync_1_0
     g_almost_full_threshold  => 8
   )
   port map(
-    i_clk                   => i_dsp_clk,
-    i_reset                 => i_dsp_reset,
-    i_wr_data               => cmd_fifo_wr_data,
-    i_wren                  => i_new_config,
-    i_rden                  => cmd_fifo_read,
-    i_rd_pipe               => "0",
-    o_rd_data               => cmd_fifo_rd_data,
-    o_rddata_valid          => cmd_read_valid,
-    o_rd_pipe               => open,
-    o_empty                 => cmd_fifo_empty,
-    o_full                  => open,
-    o_almost_empty          => open,
-    o_almost_full           => open,
-    o_count                 => open,
-    o_fifo_overflow         => o_cmd_fifo_err(0),
-    o_fifo_underflow        => o_cmd_fifo_err(1)
+    i_wrclk               => i_aximm_clock,
+    i_wrreset             => i_aximm_reset,
+    i_wr_data             => cmd_fifo_wr_data,
+    i_wren                => i_new_config,
+    o_full_wrclk          => open,
+    o_almost_full_wrclk   => open,
+    o_count_wrclk         => open,
+    o_fifo_overflow_wrclk => o_cmd_fifo_err(0),
+    i_rdclk               => i_dsp_clk,
+    i_rdreset             => i_dsp_reset,
+    i_rden                => cmd_fifo_read,
+    i_rd_pipe             => "0",
+    o_rd_data             => cmd_fifo_rd_data,
+    o_rddata_valid        => cmd_read_valid,
+    o_rd_pipe             => open,
+    o_empty_rdclk         => cmd_fifo_empty,
+    o_almost_empty_rdclk  => open,
+    o_count_rdclk         => open,
+    o_fifo_underflow      => cmd_fifo_uf_dspclk
+  );
+
+uf_clock_cross_inst : entity work.cc_pulse_sync_1_0
+  port map(
+    i_clkA                 => i_dsp_clk,
+    i_clkA_reset           => i_dsp_reset,
+    i_input_pulse_clkA     => cmd_fifo_uf_dspclk,
+    o_ready_for_pulse_clkA => open,
+    o_pulse_ack_clkA       => open,
+    i_clkB                 => i_aximm_clock,
+    i_clkB_reset           => i_aximm_reset,
+    o_output_pulse_clkB    => o_cmd_fifo_err(1)
   );
 
 
@@ -383,10 +404,11 @@ begin
       packet_size             <= tmp_packet_size; -- units are g_samples_wide
       packet_size_m1          <= unsigned(cmd_fifo_rd_data((2*c_packet_size_length)-1 downto c_packet_size_length))-1; -- units are g_samples_wide
       packet_samples_acked    <= unsigned(cmd_fifo_rd_data(c_packet_size_length-1 downto 0)); -- units are g_samples_wide
-      tmp_fp_sample_num       := unsigned(cmd_fifo_rd_data(cmd_fifo_rd_data'length-1 downto cmd_fifo_rd_data'length-c_sample_num_length));
+      tmp_fp_sample_num       := unsigned(cmd_fifo_rd_data(cmd_fifo_rd_data'length-25 downto cmd_fifo_rd_data'length-24-c_sample_num_length));
       first_packet_st_thresh  <= tmp_fp_sample_num + tmp_packet_size;
       cur_packet_start        <= tmp_fp_sample_num;
-      last_packet_sample_num  <= unsigned(cmd_fifo_rd_data(cmd_fifo_rd_data'length-c_sample_num_length-1 downto cmd_fifo_rd_data'length-2*c_sample_num_length));
+      last_packet_sample_num  <= unsigned(cmd_fifo_rd_data(cmd_fifo_rd_data'length-c_sample_num_length-25 downto cmd_fifo_rd_data'length-24-2*c_sample_num_length));
+      scale_schedule          <= cmd_fifo_rd_data(cmd_fifo_rd_data'length-1 downto cmd_fifo_rd_data'length-24);
     end if;
 
     if next_sample_to_write_d3(63 downto c_sample_width_log2) >= next_packet_start then
@@ -397,7 +419,7 @@ begin
     
     
     cur_packet_end            <= cur_packet_start + packet_size_m1;
-    next_packet_end           <= next_packet_start + packet_size_m1;
+    --next_packet_end           <= next_packet_start + packet_size_m1;
     cur_packet_end_m1         <= cur_packet_end - 1;
     cap_header                <= cap_header(2 downto 0) & '0';
     send_header               <= send_header(send_header'length-2 downto 0) & '0';
@@ -485,6 +507,8 @@ begin
         temp_header.sample_number         <= (others => '0');
         temp_header.samp_per_pckt(temp_header.samp_per_pckt'length-1 downto f_log2_ceil(g_samples_wide)) <= resize(packet_size,temp_header.samp_per_pckt'length-f_log2_ceil(g_samples_wide));
         temp_header.sample_number(temp_header.sample_number'length-1 downto f_log2_ceil(g_samples_wide)) <= cur_packet_start;
+        temp_header.fft_scale_schedule    <= scale_schedule;
+        temp_header.ifft_scale_schedule   <= (others => '0');
         if d_to_buffer_ready.tready='1' then
           send_header(0)                    <= '1';
           data_read_address                 <= cur_packet_start(g_circular_buffer_depth_log2-1 downto 0);

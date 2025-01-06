@@ -41,9 +41,10 @@ class sg_ovbuff_params:
     init_sample_count : int
     first_packet_sample_num:list[int]
     last_packet_sample_num:list[int]
+    fft_scale_sched:list[int]
     def copy(self):
         return copy.deepcopy(self)
-    def __init__(self,packets_to_sim:int,first_packet_sample_num:list[int],last_packet_sample_num:list[int],packet_samples_acked:int=6144,samples_per_dword:int=16,packet_size:int=8192,input_packet_size:int=320,init_sample_count:int=0x80000):
+    def __init__(self,packets_to_sim:int,first_packet_sample_num:list[int],last_packet_sample_num:list[int],fft_scale_sched:list[int],packet_samples_acked:int=6144,samples_per_dword:int=16,packet_size:int=8192,input_packet_size:int=320,init_sample_count:int=0x80000):
        self.packets_to_sim = packets_to_sim
        self.packet_samples_acked=packet_samples_acked//samples_per_dword
        self.input_packet_size = input_packet_size
@@ -52,6 +53,7 @@ class sg_ovbuff_params:
        self.first_packet_sample_num = [x // samples_per_dword for x in first_packet_sample_num]
        self.last_packet_sample_num = [x // samples_per_dword for x in last_packet_sample_num]
        self.init_sample_count = init_sample_count
+       self.fft_scale_sched = fft_scale_sched
 
 async def reset_dut(resetsig,clksig,duration_ns) -> None:
     resetsig._log.debug("Reset Asserted")
