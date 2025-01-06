@@ -41,7 +41,9 @@ entity packet_buffer_writer is
     wr_pkt_abort         : in  std_logic_vector(num_segs-1 downto 0);
 
     -- Wr Status
-    wr_drop              : out std_logic;
+    wr_buf_depth         : out std_logic_vector(pkt_ram_depth_log-1 downto 0);
+    wr_drop_event        : out std_logic;
+    wr_drop_cnt          : out std_logic_vector(1 downto 0);
     wr_sop_err           : out std_logic;
     wr_overflow          : out std_logic;
 
@@ -121,6 +123,7 @@ architecture rtl of packet_buffer_writer is
   signal sop_index                        : unsigned(num_segs_log-1 downto 0);
   signal tail_sop_index                   : unsigned(num_segs_log-1 downto 0);
   signal seg_en                           : std_logic_vector(num_segs-1 downto 0);
+  signal reset_addrs_pipe                 : std_logic_vector(wr_pipe_lat downto 2);
 
   -- Assigned in Stage 3
   signal pkt_blen                         : std_logic_vector(max_frame_size_bytes_log downto 0);
@@ -139,6 +142,7 @@ begin
   p_wr : process(wr_clk, wr_rst)
     procedure reset is
     begin
+      -- Stage 0
       for stage in 1 to wr_pipe_lat loop
         wr_seg_bus_if_pipe(stage).data(wr_seg_bus_if.data'range)           <= (wr_seg_bus_if.data'range=>(wr_seg_bus_if.data(0)'range=>'0'));
         wr_seg_bus_if_pipe(stage).valid                                    <= '0';
@@ -150,27 +154,36 @@ begin
       wr_seg_bus_eop_pipe            <= (others=>(others=>'0'));
       wr_seg_bus_sop_any_pipe        <= (others=>'0');
       wr_seg_bus_eop_any_pipe        <= (others=>'0');
+      -- Stage 1
       wr_sop_err                     <= '0';
       any_abort_pipe                 <= (others=>'0');
       abort_before_sop               <= '0';
       abort_on_or_after_sop          <= '0';
       eop_after_sop                  <= '0';
+      -- Stage 2
       wr_state                       <= idle;
+      wr_drop_event                  <= '0';
+      wr_drop_cnt                    <= "00";
       seg_cnt                        <= (others=>'0');
       eop_seg_cnt                    <= (others=>'0');
       wr_offset                      <= (others=>'0');
       sop_index                      <= to_unsigned(num_segs-1, sop_index'length);
       tail_sop_index                 <= to_unsigned(num_segs-1, tail_sop_index'length);
       seg_en                         <= (others=>'0');
+      reset_addrs_pipe               <= (others=>'0');
+      -- Stage 3
       meta_fifo_wr_en                <= '0';
       meta_fifo_pkt_blen             <= (others=>'0');
       wr_seg_bus_if_rotated_data     <= (others=>(others=>'0'));
       wr_seg_bus_if_rotated_inframe  <= (others=>'0');
+      -- Stage 4
       pkt_ram_wr_en_i                <= (others=>'0');
       pkt_ram_wr_data_i              <= (others=>(others=>'0'));
-      current_pkt_ram_wr_addr        <= (others=>(others=>'0'));
+      current_pkt_ram_wr_addr        <= (others=>(others=>'1'));
       next_pkt_ram_wr_addr           <= (others=>(others=>'0'));
       tail_pkt_ram_wr_addr           <= (others=>(others=>'0'));
+      wr_overflow                    <= '0';
+      wr_buf_depth                   <= (others=>'0');
     end procedure;
     variable v_inframe_sum : unsigned(num_segs_log downto 0);
   begin
@@ -183,13 +196,14 @@ begin
         ------------------------------
         -- Pipelines
         ------------------------------
-        wr_seg_bus_if_pipe(wr_pipe_lat downto 1) <= wr_seg_bus_if_pipe(wr_pipe_lat-1 downto 1) & wr_seg_bus_if; -- DEFAULT
-        wr_pkt_abort_pipe(wr_pipe_lat downto 1) <= wr_pkt_abort_pipe(wr_pipe_lat-1 downto 1) & wr_pkt_abort;
+        wr_seg_bus_if_pipe(wr_pipe_lat downto 1) <= wr_seg_bus_if_pipe(wr_pipe_lat-1 downto 1) & wr_seg_bus_if;
+        wr_pkt_abort_pipe(wr_pipe_lat downto 2) <= wr_pkt_abort_pipe(wr_pipe_lat-1 downto 1);
         any_abort_pipe(wr_pipe_lat downto 2) <= any_abort_pipe(wr_pipe_lat-1 downto 1);
         wr_seg_bus_sop_pipe(wr_pipe_lat downto 2) <= wr_seg_bus_sop_pipe(wr_pipe_lat-1 downto 1);
         wr_seg_bus_eop_pipe(wr_pipe_lat downto 2) <= wr_seg_bus_eop_pipe(wr_pipe_lat-1 downto 1);
         wr_seg_bus_sop_any_pipe(wr_pipe_lat downto 2) <= wr_seg_bus_sop_any_pipe(wr_pipe_lat-1 downto 1);
         wr_seg_bus_eop_any_pipe(wr_pipe_lat downto 2) <= wr_seg_bus_eop_any_pipe(wr_pipe_lat-1 downto 1);
+        reset_addrs_pipe(wr_pipe_lat downto 4) <= reset_addrs_pipe(wr_pipe_lat-1 downto 3);
 
         ------------------------------
         -- Stage 0
@@ -199,6 +213,8 @@ begin
         wr_seg_bus_sop_any_pipe(1) <= '0'; -- DEFAULT
         wr_seg_bus_eop_pipe(1)     <= (others=>'0'); -- DEFAULT
         wr_seg_bus_eop_any_pipe(1) <= '0'; -- DEFAULT
+        any_abort_pipe(1)          <= '0'; -- DEFAULT
+        wr_pkt_abort_pipe(1)       <= (others=>'0'); -- DEFAULT
         -- Need to give highest order segment prio (i.e. put it last in the for loop)
         -- because we want to find the FIRST instance of an SOP/EOP in the word
         for seg in 0 to num_segs-1 loop
@@ -226,8 +242,13 @@ begin
               wr_seg_bus_eop_any_pipe(1)  <= '1';
             end if;
           end if;
+          
+          if(next_pkt_ram_wr_addr(seg)-unsigned(pkt_ram_rd_addr_min)>=(2**pkt_ram_depth_log-1-wr_pipe_lat) or -- About to overflow
+            wr_pkt_abort(seg)='1') then -- Client aborted the packet
+            any_abort_pipe(1) <= '1';
+            wr_pkt_abort_pipe(1)(seg) <= '1';
+          end if;
         end loop;
-        any_abort_pipe(1) <= or_reduce(wr_pkt_abort);
 
         ------------------------------
         -- Stage 1
@@ -250,14 +271,14 @@ begin
           end if;
 
           -- Used to assess if the first of two active packets on a given clock cycle was aborted
-          -- Can delineate an error strictly from wr_pkt_abort signal if there is only one packet active on a given clock cycle
+          -- Can distinguish an error strictly from wr_pkt_abort signal if there is only one packet active on a given clock cycle
           abort_before_sop <= '0'; -- DEFAULT
           for seg in num_segs-1 downto 0  loop
             if(seg=num_segs-1) then
-              -- Can't have an abort before the SOP if the SOP is on the very last segment
+              -- Can't have an abort before the SOP if the SOP is on the first segment
               abort_before_sop <= '0';
             else
-              -- Don't include the seg location
+              -- Don't include the SOP seg location since this is an abort BEFORE the SOP
               if(wr_seg_bus_sop_pipe(1)(seg)='1' and or_reduce(wr_pkt_abort_pipe(1)(num_segs-1 downto seg+1))='1') then
                 abort_before_sop <='1';
               end if;
@@ -265,16 +286,11 @@ begin
           end loop;
 
           -- Used to assess if the second of two active packets on a given clock cycle was aborted
-          -- Can delineate an error strictly from wr_pkt_abort signal if there is only one packet active on a given clock cycle
+          -- Can distinguish an error strictly from wr_pkt_abort signal if there is only one packet active on a given clock cycle
           abort_on_or_after_sop <= '0'; -- DEFAULT
           for seg in num_segs-1 downto 0  loop
-            if(seg=num_segs-1) then
-              -- Can't have an abort on_or_after the SOP if the SOP is on the very last segment
-              abort_on_or_after_sop <= '0';
-            else
-              if(wr_seg_bus_sop_pipe(1)(seg)='1' and or_reduce(wr_pkt_abort_pipe(1)(seg downto 0))='1') then
-                abort_on_or_after_sop <='1';
-              end if;
+            if(wr_seg_bus_sop_pipe(1)(seg)='1' and or_reduce(wr_pkt_abort_pipe(1)(seg downto 0))='1') then
+              abort_on_or_after_sop <='1';
             end if;
           end loop;
 
@@ -282,8 +298,8 @@ begin
           -- This is used later to find out if a packet is completed in one cycle
           eop_after_sop<='0'; -- DEFAULT
           for seg in num_segs-1 downto 0 loop
-            if(seg=num_segs-1) then
-              -- Can't have an EOP after the seg if the SOP is on the very last segment
+            if(seg=0) then
+              -- Can't have an EOP after the SOP if the SOP is on the very last segment
               eop_after_sop<='0';
             else
               if(wr_seg_bus_sop_pipe(1)(seg)='1' and or_reduce(wr_seg_bus_eop_pipe(1)(seg-1 downto 0))='1') then
@@ -291,6 +307,7 @@ begin
               end if;
             end if;
           end loop;
+
         end if;
 
         ------------------------------
@@ -298,13 +315,21 @@ begin
         ------------------------------
         case(wr_state) is
           when idle =>
+            -- Don't need to reset addresses for aborts from idle since the packet never starts
+            reset_addrs_pipe(3) <= '0';
+
             seg_en <= (others=>'0'); -- DEFAULT
+            wr_drop_event <= '0'; -- DEFAULT
+            wr_drop_cnt   <= (others=>'0'); -- DEFAULT
             if(wr_seg_bus_if_pipe(2).valid='1') then
-              if(wr_seg_bus_sop_any_pipe(2)='1') then
+              -- Note: Could be in idle with valid='1' if aborting a packet
+              --       Just ignore them and wait for the next SOP
+              if(wr_seg_bus_sop_any_pipe(2)='1' and abort_on_or_after_sop='0') then
                 if(eop_after_sop='1') then
                   -- EOP after an SOP on the same cycle means a packet finished in one clock cycle
                   assert (false) report "packet_buffer.vhd: Implement packet completion in 1 clock cycle" severity failure;
                 else
+                  -- Packet starting that wasn't aborted on the SOP word
                   wr_state <= in_packet;
                   seg_en <= wr_seg_bus_if_pipe(2).inframe;
                   v_inframe_sum := to_unsigned(f_sum_slv(wr_seg_bus_if_pipe(2).inframe),v_inframe_sum'length); -- Get rid of the to_unsigned truncated vector warning
@@ -319,13 +344,21 @@ begin
                   end loop;
                 end if;
               end if;
+
+              if(wr_seg_bus_sop_any_pipe(2)='1' and abort_on_or_after_sop='1') then
+                wr_drop_event <= '1';
+                wr_drop_cnt   <= "01";
+              end if;
             end if;
 
           when in_packet =>
+            reset_addrs_pipe(3) <= '0'; -- DEFAULT
             if(wr_seg_bus_if_pipe(2).valid='1') then
               seg_cnt <= seg_cnt + to_unsigned(num_segs,seg_cnt'length); -- DEFAULT
               seg_en <= wr_seg_bus_if_pipe(2).inframe; -- DEFAULT
               if(any_abort_pipe(2)='1') then
+                reset_addrs_pipe(3) <= '1';
+                wr_drop_event <= '1';
                 -- Clean up of some sort to do
                 -- 5 Options:
                 --    1. Packet was aborted on the EOP cycle and a second packet has started (not aborted yet) and completes
@@ -339,10 +372,12 @@ begin
                   if(abort_on_or_after_sop='1') then
                     -- Second packet was aborted as well
                     -- Just squash all seg_ens, reset offsets, and return to idle
+                    wr_drop_cnt   <= "10";
                     wr_state <= idle;
                     seg_en <= (others=>'0');
                     sop_index <= tail_sop_index;
                   else
+                    wr_drop_cnt   <= "01";
                     -- Second packet has not been aborted yet
                     -- Continue with the packet
                     -- Restart from offset saved off at the beginning of the aborted packet
@@ -371,6 +406,7 @@ begin
                 else
                   -- No second packet to deal with
                   -- Just squash all seg_ens, reset offsets, and return to idle
+                  wr_drop_cnt   <= "01";
                   wr_state <= idle;
                   seg_en <= (others=>'0');
                   sop_index <= tail_sop_index;
@@ -431,7 +467,7 @@ begin
         -- Write the blen the meta data FIFO for the read side
         meta_fifo_wr_en <= '0'; -- DEFAULT
         for seg in num_segs-1 downto 0 loop
-          if(wr_seg_bus_eop_pipe(3)(seg)='1') then
+          if(seg_en(seg)='1' and wr_seg_bus_eop_pipe(3)(seg)='1') then
             meta_fifo_wr_en <= '1';
             -- eop_seg_cnt will contain the same number of bits as meta_fifo_pkt_blen or fewer
             meta_fifo_pkt_blen <= std_logic_vector(resize(eop_seg_cnt & to_unsigned(0,seg_to_bytes_bits),meta_fifo_pkt_blen'length) - resize(unsigned(wr_seg_bus_if_pipe(3).eop_empty(seg)),meta_fifo_pkt_blen'length));
@@ -446,23 +482,33 @@ begin
         -- pkt_ram_en_i is always correct (masked off when pkt is aborted)
         pkt_ram_wr_en_i <= wr_seg_bus_if_pipe(4).valid and wr_seg_bus_if_rotated_inframe;
 
-        if(wr_seg_bus_if_pipe(4).valid='1') then
-          for seg in num_segs-1 downto 0 loop
-            if(any_abort_pipe(4)='1') then
-              -- Packet was aborted doesn't matter how many or what kind
-              -- Restart from offset saved off at the beginning of the aborted packet
-              -- FIFO tail data doesn't update since the last packet was aborted
-              current_pkt_ram_wr_addr(seg) <= tail_pkt_ram_wr_addr(seg);
-              next_pkt_ram_wr_addr(seg)    <= tail_pkt_ram_wr_addr(seg) + wr_seg_bus_if_rotated_inframe(seg);
-            else
-              current_pkt_ram_wr_addr(seg) <= next_pkt_ram_wr_addr(seg);
-              next_pkt_ram_wr_addr(seg)    <= next_pkt_ram_wr_addr(seg) + wr_seg_bus_if_rotated_inframe(seg);
-              if(wr_seg_bus_sop_any_pipe(4)='1') then
-                tail_pkt_ram_wr_addr(seg) <= next_pkt_ram_wr_addr(seg); -- Save off what current_pkt_ram_wr_addr(seg) would've been
-              end if;
+        for seg in num_segs-1 downto 0 loop
+          if(reset_addrs_pipe(4)='1') then
+            -- Packet was aborted doesn't matter how many or what kind
+            -- Restart from offset saved off at the beginning of the aborted packet
+            -- FIFO tail data doesn't update since the last packet was aborted
+            current_pkt_ram_wr_addr(seg) <= tail_pkt_ram_wr_addr(seg);
+            next_pkt_ram_wr_addr(seg)    <= tail_pkt_ram_wr_addr(seg) + wr_seg_bus_if_rotated_inframe(seg);
+          else
+            current_pkt_ram_wr_addr(seg) <= next_pkt_ram_wr_addr(seg);
+            next_pkt_ram_wr_addr(seg)    <= next_pkt_ram_wr_addr(seg) + wr_seg_bus_if_rotated_inframe(seg);
+            if(wr_seg_bus_sop_any_pipe(4)='1') then
+              tail_pkt_ram_wr_addr(seg) <= next_pkt_ram_wr_addr(seg); -- Save off where to restart if this packet is aborted
             end if;
-          end loop;
-        end if;
+          end if;
+        end loop;
+
+        wr_overflow <= '0'; -- DEFAULT
+        for seg in num_segs-1 downto 0 loop
+          -- Use the pkt_ram_rd_addr_min - 1 as the write boundary to distinguish empty (wr_addr=rd_addr)
+          -- from full (writing to wr_addr=rd_addr-1 which leads to wr_addr=rd_addr --> empty)
+          if(pkt_ram_wr_en_i(seg)='1' and current_pkt_ram_wr_addr(seg)=unsigned(pkt_ram_rd_addr_min)-1) then
+            assert (false) report "packet_buffer_writer.vhd: Overflow! Exceeded write boundary." severity failure;
+            wr_overflow <= '1';
+          end if;
+        end loop;
+
+        wr_buf_depth <= std_logic_vector(next_pkt_ram_wr_addr(num_segs-1) - unsigned(pkt_ram_rd_addr_min));
       end if;
     end if;
   end process;

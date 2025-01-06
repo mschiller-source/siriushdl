@@ -160,7 +160,6 @@ architecture rtl of packet_buffer_reader is
   signal eop_empty_bytes_full    : unsigned_array(num_segs-1 downto 0)(max_frame_size_bytes_log downto 0);
 
   -- Assigned in Stage 2
-  signal current_pkt_ram_rd_addr : slv_array(num_segs-1 downto 0)(pkt_ram_depth_log-1 downto 0);
   signal next_pkt_ram_rd_addr    : unsigned_array(num_segs-1 downto 0)(pkt_ram_depth_log-1 downto 0);
   signal eop_empty_bytes_trunc   : unsigned_array(num_segs-1 downto 0)(eop_empty_bits-1 downto 0);
 begin
@@ -198,7 +197,6 @@ begin
       rd_en_shifted            <= (others=>'0');
       eop_empty_bytes_full     <= (others=>(others=>'0'));
       -- Assigned in Stage 2
-      current_pkt_ram_rd_addr  <= (others=>(others=>'0'));
       next_pkt_ram_rd_addr     <= (others=>(others=>'0'));
       seg_bus_if_null(rd_seg_bus_if);
       eop_empty_bytes_trunc    <= (others=>(others=>'0'));
@@ -355,13 +353,13 @@ begin
                     rd_en_raw_pipe(1)(seg) <= '0';
                   end if;
                 end loop;
+                rd_offset <= next_rd_offset;
                 bytes_on_eop <= unsigned(rd_byte_length_reg);
                 segs_on_eop  <= rd_seg_length_reg;
 
                 -- Look for the next request starting this cycle too
                 if(rd_req_i='1' and seg_cnt/=num_segs) then
                   -- Continue on with the next packet immediately
-                  rd_offset <= next_rd_offset;
                   rd_byte_length_reg <= req_data.blen;
                   rd_seg_length_reg  <= req_data.slen;
 

@@ -55,11 +55,12 @@ entity packet_buffer is
     wr_pkt_abort          : in  std_logic_vector(num_segs-1 downto 0);
 
     -- Wr Status
-    wr_drop               : out std_logic;
+    wr_drop_event         : out std_logic;
+    wr_drop_cnt           : out std_logic_vector(1 downto 0);
     wr_sop_err            : out std_logic;
     wr_eop_err            : out std_logic;
     wr_pkt_ram_overflow   : out std_logic;
-    wr_meta_fifo_overflow  : out std_logic;
+    wr_meta_fifo_overflow : out std_logic;
 
     ----------------------
     -- Read Interface
@@ -161,7 +162,9 @@ begin
       wr_pkt_abort         => wr_pkt_abort ,
                               
       -- Wr Status
-      wr_drop              => wr_drop,
+      wr_buf_depth         => open, -- Debug only for now
+      wr_drop_event        => wr_drop_event,
+      wr_drop_cnt          => wr_drop_cnt,
       wr_sop_err           => wr_sop_err,
       wr_overflow          => wr_pkt_ram_overflow,
 

@@ -84,6 +84,8 @@ package seg_bus_package is
     payload_byte      : std_logic_vector(7 downto 0);
   end record;
 
+  type tx_config_record_array is array (natural range <>) of tx_config_record;
+
   type tx_stats_record is record
     tx_pkts      : natural;
     tx_bytes     : natural;
@@ -91,13 +93,29 @@ package seg_bus_package is
     max_tx_frame : natural;
   end record;
 
+  type tx_stats_record_array is array (natural range <>) of tx_stats_record;
+
+  -- bp_mode (back pressure):
+  --  0 - Backpressure is never asserted (seg_bus_ready='1')
+  --  
+  --  1 - Backpressure is applied for a random number of clock cycles from a uniform distrubtion Uniform(bp_min_on, bp_max_on)
+  --      Backpressure is then released for a random number of clock cycles from a uniform distrubtioff Uniform(bp_min_off, bp_max_off)
   type rx_config_record is record
     seg_bus_width                : natural;
     num_segs                     : natural;
     actual_seg_bus_clk_mhz       : real;
     target_avg_seg_bus_clk_mhz   : real;
     num_rx_pkts                  : natural;
+    seed1                        : integer;
+    seed2                        : integer;
+    bp_mode                      : natural;
+    bp_min_on                    : natural;
+    bp_max_on                    : natural;
+    bp_min_off                   : natural;
+    bp_max_off                   : natural;
   end record;
+
+  type rx_config_record_array is array (natural range <>) of rx_config_record;
   
   type rx_stats_record is record
     last_rx_byte_len : natural;
@@ -107,6 +125,14 @@ package seg_bus_package is
     min_rx_frame     : natural;
     max_rx_frame     : natural;
     bus_errs         : natural;
+  end record;
+
+  type rx_stats_record_array is array (natural range <>) of rx_stats_record;
+
+  type backpressure_state_record is record
+    on0_off1         : std_logic;
+    on_off_cnt       : natural;
+    on_off_target    : natural;
   end record;
   --------------------------------------------
   --------------------------------------------
@@ -142,7 +168,14 @@ package seg_bus_package is
     num_segs                    => 0,
     actual_seg_bus_clk_mhz      => 0.0,
     target_avg_seg_bus_clk_mhz  => 0.0,
-    num_rx_pkts                 => 0
+    num_rx_pkts                 => 0,
+    seed1                       => 0,
+    seed2                       => 0,
+    bp_mode                     => 0,
+    bp_min_on                   => 0,
+    bp_max_on                   => 0,
+    bp_min_off                  => 0,
+    bp_max_off                  => 0
   );
   
   constant rx_stats_null : rx_stats_record := (
@@ -155,6 +188,11 @@ package seg_bus_package is
     bus_errs         => 0
   );
 
+  constant backpressure_state_null : backpressure_state_record := (
+    on0_off1         => '0',
+    on_off_cnt       => 0,
+    on_off_target    => 0
+  );
 
   --------------------------------------------
   --------------------------------------------
@@ -189,6 +227,13 @@ package seg_bus_package is
                        signal seg_bus_tx_if   : out seg_bus_if_record;
                        signal tx_stats        : out tx_stats_record);
 
+  procedure get_backpressure(         rx_config          : in    rx_config_record;
+                             variable seed1              : inout integer;
+                             variable seed2              : inout integer;
+                             variable backpressure_state : inout backpressure_state_record;
+                             signal   ready              : out   std_logic);
+
+
   -- seg_bus_rx receives Ethernet frames over-and-over using expectations provided by the rx_config
   procedure seg_bus_rx(       rx_config     : in  rx_config_record;
                        signal now_ns        : in  std_logic_vector(31 downto 0);
@@ -206,6 +251,11 @@ package body seg_bus_package is
   -- Functions
   --------------------------------------------
   --------------------------------------------
+  -- Provides an upper bound on the L2 transmission rate in Gbps based on the tx_config
+  -- Example scenarios where the rate at the destination port may be reduced from the upper bound provided here:
+  --   - Backpressure from the destination port will reduce the L2 received rate 
+  --   - If the destination port is running on a slower clock domain than the transmission domain,
+  --     the buffer will the bottleneck and drop packets
   function get_seg_bus_capacity(tx_config : tx_config_record) return real is
     constant max_bus_speed_gbps     : real := real(tx_config.seg_bus_width) * tx_config.bus_clk_mhz / 1.0E3;
     constant seg_size_bytes         : natural := tx_config.seg_bus_width/8/tx_config.num_segs;
@@ -514,6 +564,54 @@ package body seg_bus_package is
     seg_bus_if_null(seg_bus_tx_if);
   end procedure;
 
+  procedure get_backpressure(         rx_config          : in    rx_config_record;
+                             variable seed1              : inout integer;
+                             variable seed2              : inout integer;
+                             variable backpressure_state : inout backpressure_state_record;
+                             signal   ready              : out   std_logic) is
+  begin
+      ready <= '1'; -- DEFAULT
+      if(rx_config.bp_mode=0) then
+        -- No backpressure
+        ready <= '1';
+
+      elsif(rx_config.bp_mode=1) then
+        -- Random
+        if(backpressure_state.on_off_cnt<backpressure_state.on_off_target) then
+          if(backpressure_state.on0_off1='0') then
+            ready <= '0';
+          else
+            ready <= '1';
+          end if;
+          backpressure_state.on_off_cnt := backpressure_state.on_off_cnt + 1;
+        end if;
+        
+        -- If the current backpressure cycle (on/off) satisfies the target
+        -- Swap to off/on for the next iteration
+        if(backpressure_state.on_off_cnt=backpressure_state.on_off_target) then
+          backpressure_state.on_off_cnt := 0;
+          if(backpressure_state.on0_off1='0') then
+            backpressure_state.on0_off1 := '1';
+            rand_int(rx_config.bp_min_off, rx_config.bp_max_off, seed1, seed2, backpressure_state.on_off_target);
+          else
+            backpressure_state.on0_off1 := '0';
+            rand_int(rx_config.bp_min_on, rx_config.bp_max_on, seed1, seed2, backpressure_state.on_off_target);
+          end if;
+        end if;
+
+      else
+        --credit := credit + rx_config.target_avg_seg_bus_clk_mhz;
+        --if(credit > rx_config.target_avg_seg_bus_clk_mhz) then
+        --  seg_bus_ready <= '1';
+        --  credit := credit - rx_config.actual_seg_bus_clk_mhz;
+        --else
+        --  seg_bus_ready <= '0';
+        --end if;
+        ready <= '1';
+        assert (false) report "seg_bus_package.vhd: Provided bp_mode not supported. Defaulting to no backpressure" severity error;
+      end if;
+  end procedure;
+
   procedure seg_bus_rx(       rx_config     : in  rx_config_record;
                        signal now_ns        : in  std_logic_vector(31 downto 0);
                        signal seg_bus_clk   : in  std_logic;
@@ -525,7 +623,8 @@ package body seg_bus_package is
     constant bits_per_seg           : natural := rx_config.seg_bus_width/rx_config.num_segs;
     constant bytes_per_seg          : natural := bits_per_seg/8;
     constant num_segs_log           : natural := f_log2_ceil(rx_config.num_segs);
-    variable credit                 : real;
+    variable seed1, seed2           : integer;
+    variable backpressure_state     : backpressure_state_record := backpressure_state_null;
     variable now_ns_sop_first_pkt   : natural;
     variable now_ns_sop_last_pkt    : natural;
     variable pkt_cnt                : natural;
@@ -544,7 +643,8 @@ package body seg_bus_package is
   begin
 
     rx_stats_i := rx_stats_null;
-    credit := 0.0;
+    seed1      := rx_config.seed1;
+    seed2      := rx_config.seed2;
 
     -- The SOP indication for the seg_bus is inferred by the location of '0' and '1' on the inframe port
     -- Seed the delayed copies to detect SOP/EOP right away
@@ -556,13 +656,7 @@ package body seg_bus_package is
     pkt_cnt := 0;
     while(pkt_cnt<rx_config.num_rx_pkts) loop
       wait until (seg_bus_clk'event and seg_bus_clk='1');
-      credit := credit + rx_config.target_avg_seg_bus_clk_mhz;
-      if(credit > rx_config.target_avg_seg_bus_clk_mhz) then
-        seg_bus_ready <= '1';
-        credit := credit - rx_config.actual_seg_bus_clk_mhz;
-      else
-        seg_bus_ready <= '0';
-      end if;
+      get_backpressure(rx_config, seed1, seed2, backpressure_state, seg_bus_ready);
       if(seg_bus_rx_if.valid='1') then
         for seg in rx_config.num_segs-1 downto 0 loop
 

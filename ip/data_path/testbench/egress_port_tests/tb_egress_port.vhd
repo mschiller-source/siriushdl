@@ -83,9 +83,9 @@ architecture tb of tb_egress_port is
   --------------------------------------------
   --------------------------------------------
   type test_case is record
+    bp_mode           : natural;
     sop_seg_mode      : natural;
     tx_rate_gbps      : real;
-    rx_rate_gbps      : real;
   end record;
 
   type test_case_array is array (natural range <>) of test_case;
@@ -104,20 +104,20 @@ architecture tb of tb_egress_port is
 
   function generate_test_cases(test_params_sop_seg_mode      : natural_array;
                                test_params_tx_rate_gbps      : real_array;
-                               test_params_rx_rate_gbps      : real_array) return test_case_array is
+                               test_params_bp_mode           : natural_array) return test_case_array is
     constant num_test_cases : natural := test_params_sop_seg_mode'length *
                                          test_params_tx_rate_gbps'length *
-                                         test_params_rx_rate_gbps'length;
+                                         test_params_bp_mode'length;
     variable test_case_index : natural;
     variable test_cases : test_case_array(num_test_cases-1 downto 0);
   begin
-    for sop_seg_mode_index in test_params_sop_seg_mode'range loop
-      for tx_rate_gbps_index in test_params_tx_rate_gbps'range loop
-        for rx_rate_gbps_index in test_params_rx_rate_gbps'range loop
-          test_cases(test_case_index).sop_seg_mode := test_params_sop_seg_mode(sop_seg_mode_index);
-          test_cases(test_case_index).tx_rate_gbps := test_params_tx_rate_gbps(tx_rate_gbps_index);
-          test_cases(test_case_index).rx_rate_gbps := test_params_rx_rate_gbps(rx_rate_gbps_index);
-          test_case_index := test_case_index + 1;
+    for bp_mode_index in test_params_bp_mode'range loop
+      for sop_seg_mode_index in test_params_sop_seg_mode'range loop
+        for tx_rate_gbps_index in test_params_tx_rate_gbps'range loop
+            test_cases(test_case_index).sop_seg_mode := test_params_sop_seg_mode(sop_seg_mode_index);
+            test_cases(test_case_index).tx_rate_gbps := test_params_tx_rate_gbps(tx_rate_gbps_index);
+            test_cases(test_case_index).bp_mode      := test_params_bp_mode(bp_mode_index);
+            test_case_index := test_case_index + 1;
         end loop;
       end loop;
     end loop;
@@ -137,11 +137,12 @@ architecture tb of tb_egress_port is
   -- E.g. Representing 8 takes 4 bits but f_log2_ceil(8) = 3
   constant eop_empty_bits  : natural := f_log2_ceil((seg_width_bytes-1)+1);
 
-  constant num_processes  : natural := 4;
-  constant p_0_sequencer  : natural := 0;
-  constant p_1_config     : natural := 1;
-  constant p_2_gen        : natural := 2;
-  constant p_3_ana        : natural := 3;
+  constant num_processes      : natural := 5;
+  constant p_0_sequencer      : natural := 0;
+  constant p_1_config         : natural := 1;
+  constant p_2_gen            : natural := 2;
+  constant p_3_ana            : natural := 3;
+  constant p_4_src_stats_mon  : natural := 4;
 
   constant num_clks : natural := 2;
 
@@ -173,9 +174,9 @@ architecture tb of tb_egress_port is
     rx_config    => rx_config_null
   );
 
-  constant test_params_sop_seg_mode : natural_array(1 downto 0) := (
-    0 => 1, -- Random debug for now
-    1 => 1  -- Random
+  constant test_params_sop_seg_mode : natural_array(0 downto 0) := (
+    0 => 0 -- Optimal
+    --1 => 1  -- Random
   );
 
   constant test_params_tx_rate_gbps : real_array(1 downto 0) := (
@@ -183,18 +184,18 @@ architecture tb of tb_egress_port is
     1 => (real(seg_bus_width) * eth_mac_tx_clk_mhz)/1.0E3/4.0  -- 1/4 bus capacity
   );
 
-  constant test_params_rx_rate_gbps : real_array(1 downto 0) := (
-    0 => -1.0,                                                 -- Full bus capacity w/ optimal packing
-    1 => (real(seg_bus_width) * eth_mac_tx_clk_mhz)/1.0E3/4.0  -- 1/4 bus capacity
+  constant test_params_bp_mode : natural_array(1 downto 0) := (
+    0 => 0, -- No backpressure
+    1 => 1  -- Random backpressure
   );
 
   constant num_test_cases : natural := test_params_sop_seg_mode'length *
                                        test_params_tx_rate_gbps'length *
-                                       test_params_rx_rate_gbps'length;
+                                       test_params_bp_mode'length;
   
   constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_sop_seg_mode,
                                                                                           test_params_tx_rate_gbps,
-                                                                                          test_params_rx_rate_gbps);
+                                                                                          test_params_bp_mode);
 
   constant num_tests : natural := test_cases'length;
   constant run_test : run_test_array(num_tests-1 downto 0) := (others=>true);
@@ -230,39 +231,41 @@ architecture tb of tb_egress_port is
   signal tx_stats      : tx_stats_record;
   
   -- Clocks/Resets
-  signal faster_clk        : std_logic;
-  signal faster_clk_arst   : std_logic;
-  signal slower_clk        : std_logic;
-  signal slower_clk_arst   : std_logic;
-  signal wr_clk            : std_logic;
-  signal wr_clk_arst       : std_logic;
-  signal rd_clk            : std_logic;
-  signal rd_clk_arst       : std_logic;
+  signal faster_clk               : std_logic;
+  signal faster_clk_arst          : std_logic;
+  signal slower_clk               : std_logic;
+  signal slower_clk_arst          : std_logic;
+  signal wr_clk                   : std_logic;
+  signal wr_clk_arst              : std_logic;
+  signal rd_clk                   : std_logic;
+  signal rd_clk_arst              : std_logic;
 
   -- Receiever
-  signal seg_bus_rx_ready  : std_logic;
-  signal seg_bus_rx_if     : seg_bus_if_record(
-                               data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                               inframe(num_segs-1 downto 0),
-                               eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
-                             );
-  signal rx_frame_valid    : std_logic;
-  signal rx_frame_raw      : ethernet_frame_raw;
-  signal rx_stats          : rx_stats_record;
+  signal seg_bus_rx_ready         : std_logic;
+  signal seg_bus_rx_if            : seg_bus_if_record(
+                                      data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                                      inframe(num_segs-1 downto 0),
+                                      eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                                    );
+  signal rx_frame_valid           : std_logic;
+  signal rx_frame_raw             : ethernet_frame_raw;
+  signal rx_stats                 : rx_stats_record;
+
+  -- Wr Stats Monitor
+  signal tx_drop_cnt              : natural_array(num_srcs-1 downto 0);
+  signal recal_rx_config          : rx_config_record_array(num_srcs-1 downto 0) := (others=>rx_config_null);
   
   -- UUT
-  signal pb_rd_pkt_avail   : std_logic_vector(0 downto 0);
-  signal pb_rd_pkt_blen    : slv_array(0 downto 0)(15 downto 0);
-  signal pb_rd_req         : std_logic_vector(0 downto 0);
-  signal pb_rd_byte_length : std_logic_vector(15 downto 0);
-  signal pb_rd_sop_loc     : std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
-  signal rd_seg_bus_if     : seg_bus_if_record_array(0 downto 0)(
-                               data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                               inframe(num_segs-1 downto 0),
-                               eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
-                             );
-  signal rd_sop            : slv_array(0 downto 0)(num_segs-1 downto 0);
-  signal rd_eop            : slv_array(0 downto 0)(num_segs-1 downto 0);
+  -- Src IF
+  signal src_drop_event           : std_logic_vector(num_srcs-1 downto 0);
+  signal src_drop_cnt             : slv_array(num_srcs-1 downto 0)(1 downto 0);
+  signal src_sop_err              : std_logic_vector(num_srcs-1 downto 0);
+  signal src_eop_err              : std_logic_vector(num_srcs-1 downto 0);
+  signal src_req_overflow         : std_logic_vector(num_srcs-1 downto 0);
+  signal src_pkt_ram_overflow     : std_logic_vector(num_srcs-1 downto 0);
+  signal src_pkt_ram_underflow    : std_logic_vector(num_srcs-1 downto 0);
+  signal src_meta_fifo_overflow   : std_logic_vector(num_srcs-1 downto 0);
+  signal src_meta_fifo_underflow  : std_logic_vector(num_srcs-1 downto 0);
 
 begin
   -----------------------------
@@ -352,12 +355,17 @@ begin
         -- Reset
         async_reset(rst_config, arst);
 
+        -- Start the Source Stats Monitor first to ensure that there is a valid
+        -- recalibrated rx_config before the analyzer attempts to start
+        start_process(p_4_src_stats_mon, process_flags);
+
         -- Start the test generator/analyzer
         start_selected_processes((p_2_gen, p_3_ana), process_flags);
 
         -- Wait for the test case to complete
         wait_for_process_to_finish(p_2_gen, process_flags);
         wait_for_process_to_finish(p_3_ana, process_flags);
+        wait_for_process_to_finish(p_4_src_stats_mon, process_flags);
 
         -- Check for errors
         check_test_results(test_select, process_flags, test_flags);
@@ -424,12 +432,17 @@ begin
         test_config_i.tx_config.payload_fill_mode := 1; -- 1 = incrementing
 
         -- Configure the receiver
-        test_config_i.rx_config                            := rx_config_null; -- DEFAULT
-        test_config_i.rx_config.seg_bus_width              := seg_bus_width;
-        test_config_i.rx_config.num_segs                   := num_segs;
-        test_config_i.rx_config.actual_seg_bus_clk_mhz     := mac_pll_clk_mhz;
-        test_config_i.rx_config.target_avg_seg_bus_clk_mhz := eth_mac_tx_clk_mhz;
-        test_config_i.rx_config.num_rx_pkts                := num_tx_pkts;	
+        test_config_i.rx_config                   := rx_config_null; -- DEFAULT
+        test_config_i.rx_config.seg_bus_width     := seg_bus_width;
+        test_config_i.rx_config.num_segs          := num_segs;
+        test_config_i.rx_config.num_rx_pkts       := num_tx_pkts;	
+        test_config_i.rx_config.seed1             := 1;
+        test_config_i.rx_config.seed2             := 2;
+        test_config_i.rx_config.bp_mode           := test_cases(test_select).bp_mode;
+        test_config_i.rx_config.bp_min_on         := 0;
+        test_config_i.rx_config.bp_max_on         := 10;
+        test_config_i.rx_config.bp_min_off        := 0;
+        test_config_i.rx_config.bp_max_off        := 20;
 
         -- Format a generic Ethernet frame to set expectations between TX and RX
         test_config_i.frame_config                                       := ethernet_frame_def_null; -- DEFAULT
@@ -515,7 +528,7 @@ begin
         -- seg_bus_package.vhd defines a maximum fragment size (64 bits)
         -- As the bus_width test parameter decreases in size, the size of a segment can't be smaller than the fragment
         -- Skip num_segs test parameters that would cause a bus_width to produce segments smaller than a fragment
-        seg_bus_rx(test_config.rx_config,
+        seg_bus_rx(recal_rx_config(0),
                    now_ns,
                    rd_clk,
                    seg_bus_rx_ready,
@@ -569,6 +582,86 @@ begin
     wait;
   end process;
 
+  -----------------------------
+  -- Stats Monitor
+  -----------------------------
+  p_src_stats_mon : process
+  begin
+    -- Start setup and control sequence here
+    init_process_status_flags(p_4_src_stats_mon, process_flags);
+
+    for test_select in 0 to num_tests-1 loop
+      if(run_test(test_select)) then
+        -- Let the sequencer tell the stats monitor when to start
+        wait_for_process_start(p_4_src_stats_mon, process_flags);
+        recal_rx_config <= (others=>test_config.rx_config);
+
+        -- Watch for status indicating an error
+        while(process_flags(p_3_ana).done='0') loop
+          wait until wr_clk'event and wr_clk='1';
+          
+          for src in num_srcs-1 downto 0 loop
+            -- Update analyzer expectations based on the number of dropped packets so that it doesn't constantly block waiting to receive all packets
+            recal_rx_config(src).num_rx_pkts <= test_config.rx_config.num_rx_pkts - tx_drop_cnt(src);
+
+            if(src_drop_event(src)='1') then
+              tx_drop_cnt(src) <= tx_drop_cnt(src) + to_integer(unsigned(src_drop_cnt(src)));
+            end if;
+
+            if(src_sop_err(src)='1') then
+              assert (false) report "tb_packet_buffer.vhd: Source Status Monitor detected an SOP error." severity error;
+              process_error(p_4_src_stats_mon, process_flags);
+            end if;
+
+            if(src_eop_err(src)='1') then
+              assert (false) report "tb_packet_buffer.vhd: Source Status Monitor detected an EOP error." severity error;
+              process_error(p_4_src_stats_mon, process_flags);
+            end if;
+
+            if(src_req_overflow(src)='1') then
+              assert (false) report "tb_packet_buffer.vhd: Source Status Monitor detected an request overflow." severity error;
+              process_error(p_4_src_stats_mon, process_flags);
+            end if;
+
+            if(src_pkt_ram_overflow(src)='1') then
+              assert (false) report "tb_packet_buffer.vhd: Source Status Monitor detected a packet RAM overflow." severity error;
+              process_error(p_4_src_stats_mon, process_flags);
+            end if;
+
+            if(src_pkt_ram_underflow(src)='1') then
+              assert (false) report "tb_packet_buffer.vhd: Source Status Monitor detected a packet RAM underflow." severity error;
+              process_error(p_4_src_stats_mon, process_flags);
+            end if;
+
+            if(src_meta_fifo_overflow(src)='1') then
+              assert (false) report "tb_packet_buffer.vhd: Source Status Monitor detected metadata FIFO overflow." severity error;
+              process_error(p_4_src_stats_mon, process_flags);
+            end if;
+
+            if(src_meta_fifo_underflow(src)='1') then
+              assert (false) report "tb_packet_buffer.vhd: Source Status Monitor detected metadata FIFO underflow." severity error;
+              process_error(p_4_src_stats_mon, process_flags);
+            end if;
+
+          end loop;
+        end loop;
+
+        -- Let the other processes know the stats monitor has finished
+        process_done(p_4_src_stats_mon, process_flags);
+
+        -- Now wait for all remaining components of the test to finish
+        wait_for_test_to_complete(test_select, test_flags);
+
+        -- Clear the process status and wrap up for this test
+        init_process_status_flags(p_4_src_stats_mon, process_flags);
+      end if;
+    end loop;
+
+    -- Final wait to end process
+    wait;
+  end process;
+
+
 
   -----------------------------
   -- UUT
@@ -599,14 +692,15 @@ begin
       src_pkt_abort            => (others=>(others=>'0')),
 
       -- Source Status
-      src_drop                 => open,
-      src_sop_err              => open,
-      src_eop_err              => open,
-      src_req_overflow         => open,
-      src_pkt_ram_overflow     => open,
-      src_pkt_ram_underflow    => open,
-      src_meta_fifo_overflow   => open,
-      src_meta_fifo_underflow  => open,
+      src_drop_event           => src_drop_event,
+      src_drop_cnt             => src_drop_cnt,
+      src_sop_err              => src_sop_err,
+      src_eop_err              => src_eop_err,
+      src_req_overflow         => src_req_overflow,
+      src_pkt_ram_overflow     => src_pkt_ram_overflow,
+      src_pkt_ram_underflow    => src_pkt_ram_underflow,
+      src_meta_fifo_overflow   => src_meta_fifo_overflow,
+      src_meta_fifo_underflow  => src_meta_fifo_underflow,
 
       ----------------------
       -- Destination Interface
