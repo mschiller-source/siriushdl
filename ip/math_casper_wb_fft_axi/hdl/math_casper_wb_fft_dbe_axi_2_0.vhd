@@ -150,7 +150,7 @@ tready_int            <= axis_to_prebuf_tready.tready;
 o_fft_axis_in.tready  <= tready_int;
 
 assert i_fft_axis_in.tdata'length>=c_dbe_subg_header_width report "math_casper_wb_fft_dbe_axi_2_0_arch: Data must be at least as wide as a subband generator header" severity Failure;
-
+assert c_out_data_width>=c_dbe_subg_header_width report "math_casper_wb_fft_dbe_axi_2_0_arch: Output Data must be at least as wide as a subband generator header" severity Failure;
 axi_restructure_proc : process(i_in_clk)
 --variable input_header : t_dbe_subg_hdr;
 
@@ -331,12 +331,6 @@ begin
   end if;
 end process regen_packet_format_proc;
 
-
-header_capture        <= i_fft_axis_in.tdata(c_dbe_subg_header_width-1 downto c_dbe_subg_hdr_fpga_chn_num_0_lsb) & i_fft_axis_in.tdata(c_dbe_subg_hdr_epoch_msb downto c_dbe_subg_hdr_stream_number_lsb);
-axis_to_prebuf.tvalid <= '0'; -- don't ever pass this word
---tstart_pending        <= '1';
-else
-axis_to_prebuf.tuser  <= header_capture & scale_sched_inclk & std_logic_vector(timestamp_count);
 
 post_buffer : entity siriushdl.axis_buffer_1_0
 generic map(

@@ -35,23 +35,24 @@ from scipy.io import savemat
 class sg_ovbuff_params:
     packet_samples_acked:int
     packet_size:int # units samples_per_dword
+    packets_to_check:int
     samples_per_dword:int
     packets_to_sim:int
     input_packet_size : int
     init_sample_count : int
     first_packet_sample_num:list[int]
-    last_packet_sample_num:list[int]
+
     fft_scale_sched:list[int]
     def copy(self):
         return copy.deepcopy(self)
-    def __init__(self,packets_to_sim:int,first_packet_sample_num:list[int],last_packet_sample_num:list[int],fft_scale_sched:list[int],packet_samples_acked:int=6144,samples_per_dword:int=16,packet_size:int=8192,input_packet_size:int=320,init_sample_count:int=0x80000):
+    def __init__(self,packets_to_sim:int,packets_to_check:int,first_packet_sample_num:list[int],fft_scale_sched:list[int],packet_samples_acked:int=6144,samples_per_dword:int=16,packet_size:int=8192,input_packet_size:int=320,init_sample_count:int=0x80000):
        self.packets_to_sim = packets_to_sim
+       self.packets_to_check = packets_to_check
        self.packet_samples_acked=packet_samples_acked//samples_per_dword
        self.input_packet_size = input_packet_size
        self.packet_size=packet_size//samples_per_dword
        self.samples_per_dword = samples_per_dword
        self.first_packet_sample_num = [x // samples_per_dword for x in first_packet_sample_num]
-       self.last_packet_sample_num = [x // samples_per_dword for x in last_packet_sample_num]
        self.init_sample_count = init_sample_count
        self.fft_scale_sched = fft_scale_sched
 

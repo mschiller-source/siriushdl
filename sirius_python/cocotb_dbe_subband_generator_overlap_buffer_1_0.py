@@ -41,34 +41,38 @@ def gen_header_word(sample_count:int,samples_per_packet:int,link_valid:int,cc_fl
 async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
     bytes_per_word = test_config.samples_per_dword*3
     rx_packet_count = 0
-    for dgrpidx in range(len(test_config.first_packet_sample_num)):
-        dcount = test_config.first_packet_sample_num[dgrpidx]*test_config.samples_per_dword
-        scale_sched = test_config.fft_scale_sched[dgrpidx]
+    dcount = test_config.first_packet_sample_num[0]*test_config.samples_per_dword
+    dgrpidx =0
+    while rx_packet_count<test_config.packets_to_check:
         
-        while dcount<(test_config.last_packet_sample_num[dgrpidx]*test_config.samples_per_dword):
-            if dcount<(test_config.init_sample_count+(21*test_config.input_packet_size*test_config.samples_per_dword)):
-                cc_flag=1
-            else:
-                cc_flag=0
-            if dcount>(test_config.init_sample_count+(26*test_config.input_packet_size*test_config.samples_per_dword)):
-                link_valid=1
-            else:
-                link_valid=0
-            expected_header_int = gen_header_word(sample_count=dcount,samples_per_packet=test_config.packet_size*test_config.samples_per_dword,scale_schedule=scale_sched,link_valid=link_valid,cc_flag=cc_flag,)
-            expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
-            frame=await axis_sink.recv()
-            rcved_header = frame.tdata[0:bytes_per_word]
-            rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
-            print(f"Packet num {rx_packet_count} dgrpidx={dgrpidx}\n")
-            print(f"length frame {len(frame)} length header {len(rcved_header)}\n")
-            print(f"ExpectedHeader {expected_header_int:#x}\n      RxHeader {rcved_header_int:#x}")
-            print(f"Dcount={dcount:#x} ccthresh={test_config.init_sample_count+(21*test_config.input_packet_size*test_config.samples_per_dword):#x} link_thresh={(test_config.init_sample_count+(26*test_config.input_packet_size*test_config.samples_per_dword)):#x}")
+        scale_sched = test_config.fft_scale_sched[dgrpidx]
 
-            assert expected_header_int==rcved_header_int,f"Packet {rx_packet_count} Header incorrect.  expected {expected_header_int:#x} received{rcved_header_int:#x}"
-            message_data = frame.tdata[bytes_per_word:]
-            # we should check data... But let's skip that for the moment.
-            dcount = dcount + test_config.packet_samples_acked*test_config.samples_per_dword
-            rx_packet_count = rx_packet_count + 1
+        if dcount<(test_config.init_sample_count+(21*test_config.input_packet_size*test_config.samples_per_dword)):
+            cc_flag=1
+        else:
+            cc_flag=0
+        if dcount>(test_config.init_sample_count+(26*test_config.input_packet_size*test_config.samples_per_dword)):
+            link_valid=1
+        else:
+            link_valid=0
+        expected_header_int = gen_header_word(sample_count=dcount,samples_per_packet=test_config.packet_size*test_config.samples_per_dword,scale_schedule=scale_sched,link_valid=link_valid,cc_flag=cc_flag,)
+        expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
+        frame=await axis_sink.recv()
+        rcved_header = frame.tdata[0:bytes_per_word]
+        rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
+        print(f"Packet num {rx_packet_count} dgrpidx={dgrpidx} first_packet_sample_num={test_config.first_packet_sample_num}\n")
+        print(f"length frame {len(frame)} length header {len(rcved_header)}\n")
+        print(f"ExpectedHeader {expected_header_int:#x}\n      RxHeader {rcved_header_int:#x}")
+        print(f"Dcount={dcount:#x} ccthresh={test_config.init_sample_count+(21*test_config.input_packet_size*test_config.samples_per_dword):#x} link_thresh={(test_config.init_sample_count+(26*test_config.input_packet_size*test_config.samples_per_dword)):#x}")
+
+        assert expected_header_int==rcved_header_int,f"Packet {rx_packet_count} Header incorrect.  expected {expected_header_int:#x} received{rcved_header_int:#x}"
+        message_data = frame.tdata[bytes_per_word:]
+        # we should check data... But let's skip that for the moment.
+        dcount = dcount + test_config.packet_samples_acked*test_config.samples_per_dword
+        if len(test_config.fft_scale_sched)>(dgrpidx+1):
+            if dcount>=(test_config.first_packet_sample_num[dgrpidx+1]*test_config.samples_per_dword):
+                dgrpidx = dgrpidx + 1
+        rx_packet_count = rx_packet_count + 1
     return rx_packet_count
     
 
@@ -92,7 +96,6 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params):
         dut.conf_packet_size.value = test_config.packet_size
         dut.conf_packet_samples_acked.value = test_config.packet_samples_acked
         dut.conf_first_packet_sample_num.value = test_config.first_packet_sample_num[confidx]
-        dut.conf_last_packet_sample_num.value = test_config.last_packet_sample_num[confidx]
         dut.conf_fft_scale_sched.value = test_config.fft_scale_sched[confidx]
         dut.conf_new_config.value = 1
         await RisingEdge(dut.aximm_clk)
@@ -129,13 +132,14 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params):
         if input_packet>25:
             link_valid=1
     packets_processed=await with_timeout(trigger=checkdata_ss,timeout_time=5000,timeout_unit='ns')
+    assert packets_processed==test_config.packets_to_check,"Not enough packets received"
     #wait Timer(time=Decimal(value=5000), units="ns")
     dut._log.info(f"Received {packets_processed} Packets Successfully")        
     #raise TestFailure(f"Counter value did not reset to 0.")
     raise TestSuccess("Test passed.")
 
 # The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
-basic_config = sg_ovbuff_params(512,[0x90000,0x190000],[0x100000,0x200000],[0x00DEAD,0x00BEEF])
+basic_config = sg_ovbuff_params(512,400,[0x90000,0x190000],[0x00DEAD,0x00BEEF])
 parameterize_test(sg_ovl_buffer_test,"BasicInput",basic_config)
 set_top_level(top_level="dbe_subband_generator_overlap_buffer_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")
 

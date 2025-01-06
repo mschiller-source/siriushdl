@@ -37,7 +37,6 @@ entity dbe_subband_generator_overlap_buffer_cocotb_1_0 is
       conf_packet_size              : in std_logic_vector(g_circular_buffer_depth_log2-1 downto 0);
       conf_packet_samples_acked     : in std_logic_vector(g_circular_buffer_depth_log2-1 downto 0);
       conf_first_packet_sample_num  : in std_logic_vector(59 downto 0);
-      conf_last_packet_sample_num   : in std_logic_vector(59 downto 0);
       conf_new_config               : in std_logic;
       conf_fft_scale_sched          : in std_logic_vector(31 downto 0);
 
@@ -139,7 +138,7 @@ sb_inp_buffer : entity work.dbe_subband_generator_overlap_buffer_1_0
     i_packet_size                       => unsigned(conf_packet_size),
     i_packet_samples_acked              => unsigned(conf_packet_samples_acked),
     i_first_packet_sample_num           => unsigned(conf_first_packet_sample_num),
-    i_last_packet_sample_num            => unsigned(conf_last_packet_sample_num),
+    --i_last_packet_sample_num            => unsigned(conf_last_packet_sample_num),
     i_new_config                        => conf_new_config,
     o_stream_write_error                => error(0),
     o_of_error                          => error(5 downto 1),
