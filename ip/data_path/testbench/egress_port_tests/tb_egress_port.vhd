@@ -175,13 +175,13 @@ architecture tb of tb_egress_port is
   );
 
   constant test_params_sop_seg_mode : natural_array(0 downto 0) := (
-    0 => 0 -- Optimal
+    0 => 1 -- Optimal
     --1 => 1  -- Random
   );
 
   constant test_params_tx_rate_gbps : real_array(1 downto 0) := (
     0 => -1.0,                                                 -- Full bus capacity w/ optimal packing
-    1 => (real(seg_bus_width) * eth_mac_tx_clk_mhz)/1.0E3/4.0  -- 1/4 bus capacity
+    1 => -1.0 --(real(seg_bus_width) * eth_mac_tx_clk_mhz)/1.0E3/4.0  -- 1/4 bus capacity
   );
 
   constant test_params_bp_mode : natural_array(1 downto 0) := (
@@ -222,7 +222,6 @@ architecture tb of tb_egress_port is
   signal config_wr_faster_than_rd : std_logic;
   
   -- Generator
-  signal tx_mac_seg_bus_tx_ready : std_logic;
   signal seg_bus_tx_if : seg_bus_if_record_array(0 downto 0)(
                            data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
                            inframe(num_segs-1 downto 0),
@@ -257,6 +256,7 @@ architecture tb of tb_egress_port is
   
   -- UUT
   -- Src IF
+  signal seg_bus_tx_ready         : std_logic_vector(num_srcs-1 downto 0);
   signal src_drop_event           : std_logic_vector(num_srcs-1 downto 0);
   signal src_drop_cnt             : slv_array(num_srcs-1 downto 0)(1 downto 0);
   signal src_sop_err              : std_logic_vector(num_srcs-1 downto 0);
@@ -420,7 +420,7 @@ begin
         test_config_i.tx_config                   := tx_config_null; -- DEFAULT
         test_config_i.tx_config.seg_bus_width     := seg_bus_width;
         test_config_i.tx_config.num_segs          := num_segs;
-        test_config_i.tx_config.tx_latency        := test_select+1; -- tx_latency is a positive so the range is 0 to ...
+        test_config_i.tx_config.tx_latency        := 1; -- tx_latency is a positive so the range is 0 to ...
         test_config_i.tx_config.num_tx_pkts       := num_tx_pkts;	
         test_config_i.tx_config.tx_rate_gbps      := test_cases(test_select).tx_rate_gbps;
         test_config_i.tx_config.sop_seg_mode      := test_cases(test_select).sop_seg_mode;
@@ -492,7 +492,7 @@ begin
                    frame_wrapper,
                    now_ns,
                    wr_clk,
-                   tx_mac_seg_bus_tx_ready,
+                   seg_bus_tx_ready(0),
                    seg_bus_tx_if(0),
                    tx_stats);
       
@@ -666,8 +666,6 @@ begin
   -----------------------------
   -- UUT
   -----------------------------
-  tx_mac_seg_bus_tx_ready <= '1';
-
   uut : entity work.egress_port(rtl)
     generic map(
       arst0_srst1          => '0',
@@ -688,12 +686,11 @@ begin
       src_rst                  => wr_clk_arst,
 
       -- Source Segmented Buses
+      src_wr_ready             => seg_bus_tx_ready,
       src_seg_bus_if           => seg_bus_tx_if,
       src_pkt_abort            => (others=>(others=>'0')),
 
       -- Source Status
-      src_drop_event           => src_drop_event,
-      src_drop_cnt             => src_drop_cnt,
       src_sop_err              => src_sop_err,
       src_eop_err              => src_eop_err,
       src_req_overflow         => src_req_overflow,

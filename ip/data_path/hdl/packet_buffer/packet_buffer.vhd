@@ -51,12 +51,11 @@ entity packet_buffer is
     wr_rst                : in  std_logic;
     
     -- Wr Segmented Bus
+    wr_ready              : out std_logic;
     wr_seg_bus_if         : in  seg_bus_if_record;
     wr_pkt_abort          : in  std_logic_vector(num_segs-1 downto 0);
 
     -- Wr Status
-    wr_drop_event         : out std_logic;
-    wr_drop_cnt           : out std_logic_vector(1 downto 0);
     wr_sop_err            : out std_logic;
     wr_eop_err            : out std_logic;
     wr_pkt_ram_overflow   : out std_logic;
@@ -158,13 +157,12 @@ begin
       wr_rst               => wr_rst,
 
       -- Wr Segmented Bus
+      wr_ready             => wr_ready,
       wr_seg_bus_if        => wr_seg_bus_if,
       wr_pkt_abort         => wr_pkt_abort ,
                               
       -- Wr Status
       wr_buf_depth         => open, -- Debug only for now
-      wr_drop_event        => wr_drop_event,
-      wr_drop_cnt          => wr_drop_cnt,
       wr_sop_err           => wr_sop_err,
       wr_overflow          => wr_pkt_ram_overflow,
 

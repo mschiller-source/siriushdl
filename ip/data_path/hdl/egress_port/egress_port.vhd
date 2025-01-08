@@ -47,12 +47,11 @@ entity egress_port is
     src_rst                  : in  std_logic;
     
     -- Source Segmented Buses
+    src_wr_ready             : out std_logic_vector(num_srcs-1 downto 0);
     src_seg_bus_if           : in  seg_bus_if_record_array(num_srcs-1 downto 0);
     src_pkt_abort            : in  slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
 
     -- Source Status
-    src_drop_event           : out std_logic_vector(num_srcs-1 downto 0);
-    src_drop_cnt             : out slv_array(num_srcs-1 downto 0)(1 downto 0);
     src_sop_err              : out std_logic_vector(num_srcs-1 downto 0);
     src_eop_err              : out std_logic_vector(num_srcs-1 downto 0);
     src_req_overflow         : out std_logic_vector(num_srcs-1 downto 0);
@@ -161,12 +160,11 @@ begin
         wr_rst                => src_rst,
 
         -- Wr Segmented Bus
+        wr_ready              => src_wr_ready(src),
         wr_seg_bus_if         => src_seg_bus_if(src),
         wr_pkt_abort          => src_pkt_abort(src),
 
         -- Wr Status
-        wr_drop_event         => src_drop_event(src),
-        wr_drop_cnt           => src_drop_cnt(src),
         wr_sop_err            => src_sop_err(src),
         wr_eop_err            => src_eop_err(src),
         wr_pkt_ram_overflow   => src_pkt_ram_overflow(src),
