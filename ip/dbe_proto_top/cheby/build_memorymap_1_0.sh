@@ -1,4 +1,5 @@
 #!/bin/sh
+#Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA.
 set -e
 echo "Generating DBE Top"
 cheby --gen-hdl=../hdl/dbe_proto_top_cheby_1_0.vhd -i dbe_proto_top_1_0.cheby

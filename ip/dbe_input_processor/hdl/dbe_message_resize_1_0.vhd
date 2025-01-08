@@ -11,7 +11,7 @@
 -- Message size, can optionally line up two messages to allow I/Q data to be multiplexed
 -- Recreates Headers for the output message from the available input messages
 --------------------------------------------------------------------------------
--- Copyright NRAO 2/14/2024
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

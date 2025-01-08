@@ -1,3 +1,13 @@
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  tb_aximm_fifo_fpga_to_sw_1_0.py
+#-- Created by: Matthew Schiller
+#-- Description: Vunit Testbench for Fifo to sw block
+#
+#--------------------------------------------------------------------------------
+#--Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+#-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+#--------------------------------------------------------------------------------
 from vunit import VUnit
 def tb_aximm_fifo_fpga_to_sw_1_0_setup(ui):
   testbench=ui.test_bench("tb_aximm_fifo_fpga_to_sw_1_0")

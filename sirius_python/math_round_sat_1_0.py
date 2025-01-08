@@ -1,3 +1,13 @@
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  math_round_sat_1_0.py
+#-- Created by: Matthew Schiller
+#-- Description: Fixed point model for Roundsat block
+#
+#--------------------------------------------------------------------------------
+#--Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+#-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+#--------------------------------------------------------------------------------
 import numpy as np
 def roundsat(data,signednum,integer_bits,fractional_bits,g_do_rounding,g_do_saturation,print_saturation):
     if (integer_bits+fractional_bits)==0:

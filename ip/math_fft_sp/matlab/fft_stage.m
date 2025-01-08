@@ -1,3 +1,4 @@
+%Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA.
 function [stage_out] = fft_stage(stage_in,fft_size_log2,g_twiddle_width,g_do_rounding,g_do_saturation,g_output_width,g_bits_to_round_off,g_do_dif)
 %FFT_STAGE Summary of this function goes here
 %   Detailed explanation goes here

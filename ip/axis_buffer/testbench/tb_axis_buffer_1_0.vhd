@@ -10,7 +10,7 @@
 -- Description: Vunit Bus Model based testbench for axis_buffer
 
 --------------------------------------------------------------------------------
--- Copyright NRAO 9/28/2023
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA
 --------------------------------------------------------------------------------
 
 library ieee;

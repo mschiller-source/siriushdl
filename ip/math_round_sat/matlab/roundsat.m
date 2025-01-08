@@ -1,3 +1,4 @@
+%Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA.
 function [rounded_data] = roundsat(data,signed,integerbits,fractionalbits,g_do_round,g_do_saturation)
 %ROUNDSAT Implement Fixed bit rounding/saturation
 %   Uses Round nearest even technique

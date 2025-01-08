@@ -1,3 +1,13 @@
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  dsp_nci_spec_analyzer_1_0
+#-- Created by: Matthew Schiller
+#-- Description: Fixed point model for NCO spec analyzer
+#
+#--------------------------------------------------------------------------------
+#--Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+#-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+#--------------------------------------------------------------------------------
 import numpy as np
 #import matplotlib.pyplot as plt
 #import sys

@@ -17,7 +17,8 @@
 -- fraction_bits = log2(1+input/<2**g_residual_bits>)*<2**c_ram_fractional_bits>
 -- 
 --------------------------------------------------------------------------------
--- Copyright NRAO 10/06/2023
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 --------------------------------------------------------------------------------
 
 

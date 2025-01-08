@@ -1,3 +1,4 @@
+%Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA.
 function [ya,yb] = fft_butterfly(xa,xb,twiddle,g_do_rounding,g_do_saturation,g_output_width,g_bits_to_round_off,g_do_dif)
 %FFT_BUTTERFLY Summary of this function goes here
 %   Detailed explanation goes here

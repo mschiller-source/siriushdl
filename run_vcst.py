@@ -1,3 +1,13 @@
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  run_vcst.py
+#-- Created by: Matthew Schiller
+#-- Description: VCST (vunit AND cocotb combined) Top level testbench config
+#
+#--------------------------------------------------------------------------------
+#--Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+#-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+#--------------------------------------------------------------------------------
 import os
 import sys
 from os.path import join, abspath, split,realpath,dirname

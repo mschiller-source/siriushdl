@@ -1,3 +1,13 @@
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  tb_dsp_nci_spec_analyzer.py
+#-- Created by: Matthew Schiller
+#-- Description: Vunit Testbench for nci spec analyzer
+#
+#--------------------------------------------------------------------------------
+#--Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+#-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+#--------------------------------------------------------------------------------
 from vunit import VUnit
 import numpy as np
 import sys

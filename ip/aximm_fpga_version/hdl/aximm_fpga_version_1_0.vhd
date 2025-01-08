@@ -11,7 +11,7 @@
 -- Uses Generics from a python or TCL build system for regsiters and a ram initialization file
 -- a GIT "Describe" block that contains additional information.
 --------------------------------------------------------------------------------
--- Copyright NRAO 9/26/2023
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

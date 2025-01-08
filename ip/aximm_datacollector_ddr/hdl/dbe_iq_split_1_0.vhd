@@ -12,7 +12,7 @@
 -- Converts to AXI streaming 512, and finally transitions to what will be the DDR4 memory clock domain
 
 --------------------------------------------------------------------------------
--- Copyright NRAO 6/18/2024
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, g_use_meta_fifo
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

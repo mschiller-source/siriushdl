@@ -12,7 +12,8 @@
 -- Assumption: AXI Message length is already the FFT size! (eg via dbe_message_resize_1_0 inside the dbe_input_processor_1_0)
 
 --------------------------------------------------------------------------------
--- Copyright NRAO 2/27/2024
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

@@ -1,3 +1,13 @@
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  jesd_mode30_bfm
+#-- Created by: Matthew Schiller
+#-- Description: BFM for TI JESD mode 30 on ADC12DJ5200RF
+#
+#--------------------------------------------------------------------------------
+#--Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+#-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+#--------------------------------------------------------------------------------
 import numpy as np
 import sys
 import jesd_mode30_bfm_1_0 as jesd

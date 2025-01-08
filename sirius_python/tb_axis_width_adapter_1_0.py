@@ -1,3 +1,13 @@
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  tb_axis_width_adapter_1_0.py
+#-- Created by: Matthew Schiller
+#-- Description: Vunit Testbench for AXIS width adapter
+#
+#--------------------------------------------------------------------------------
+#--Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+#-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+#--------------------------------------------------------------------------------
 from vunit import VUnit
 def tb_axis_width_adapter_1_0_setup(ui,vu):
   random_packets_to_generate = 250

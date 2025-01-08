@@ -10,7 +10,7 @@
 -- Description: Provides staged reset outputs on the target clock domain
 -- Software controls reset staging from the AXI register
 --------------------------------------------------------------------------------
--- Copyright NRAO 3/1/2024
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

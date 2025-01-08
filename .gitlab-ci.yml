@@ -1,3 +1,12 @@
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  .gitlab-ci.yml
+#-- Created by: Matthew Schiller
+#-- Description: CI testbenches for SiriusHDL
+#
+#--------------------------------------------------------------------------------
+#-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA.
+#--------------------------------------------------------------------------------
 image: fpga_vol:vcst
 variables:
   GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_JOB_ID/$CI_CONCURRENT_PROJECT_ID/$CI_JOB_ID/$CI_PROJECT_NAME
