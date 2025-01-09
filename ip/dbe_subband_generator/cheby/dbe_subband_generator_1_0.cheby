@@ -6,11 +6,11 @@ memory-map:
     name-suffix: _cheby_1_0
   children:
   - submap:
-      name: DBEISubbandGenratorResetGen
+      name: DBESubbandGenResetGen
       description: TBD
       filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby
   - reg:
-      name: SubbandGenatorScheduleTimestamp
+      name: SubbandGenScheduleTimestamp
       description: Timestamp To apply subband config change at
       width: 64
       access: rw

@@ -27,7 +27,7 @@ use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 use work.dbe_subband_generator_pkg_1_0.all;
 
-entity dbe_subband_scheduler_1_0 is
+entity dbe_subband_generator_scheduler_1_0 is
   generic(
     g_samples_wide                    : integer range 8 to 32 := 16;
     g_bits_per_sample                 : integer range 8 to 24 := 18;
@@ -44,13 +44,13 @@ entity dbe_subband_scheduler_1_0 is
     i_new_bank_timestamp_axireg       : in  std_logic;
 
     -- errors to higher level
-    o_tstamp_fifo_ovf                 : out std_logic;
+    o_error                           : out std_logic_vector((4*g_num_ifft_blocks) downto 0);
 
     -- Scale Schedule Config RAM Interface from AXI (converted to Avalon for interface simplicity by the cheby block at the higher level)
     i_subbandconfig_ram_address       : in  std_logic_vector(11 downto 2);  
     o_subbandconfig_ram_readdata      : out std_logic_vector(31 downto 0);
     i_subbandconfig_ram_writedata     : in  std_logic_vector(31 downto 0);
-    i_subbandconfig_ram_byteenable    : in  std_logic_vector(3 downto 0); -- @suppress "Unused port: i_subbandconfig_ram_byteenable is not used in siriushdl.dbe_subband_scheduler_1_0(dbe_subband_scheduler_1_0_arch)"
+    i_subbandconfig_ram_byteenable    : in  std_logic_vector(3 downto 0);  -- @suppress "Unused port: i_subbandconfig_ram_byteenable is not used in siriushdl.dbe_subband_generator_scheduler_1_0(dbe_subband_generator_scheduler_1_0_arch)"
     i_subbandconfig_ram_read          : in  std_logic;
     i_subbandconfig_ram_write         : in  std_logic;
     o_subbandconfig_ram_readdatavalid : out std_logic;
@@ -70,9 +70,9 @@ entity dbe_subband_scheduler_1_0 is
     i_outmessage_axis_tready      : in t_array_axi_s_w_to_c(g_num_ifft_blocks-1 downto 0)
 
   );
-end entity dbe_subband_scheduler_1_0;
+end entity dbe_subband_generator_scheduler_1_0;
 
-architecture dbe_subband_scheduler_1_0_arch of dbe_subband_scheduler_1_0 is
+architecture dbe_subband_generator_scheduler_1_0_arch of dbe_subband_generator_scheduler_1_0 is
 
 
 constant c_scheduler_ram_32bit_words  : integer := 1024;
@@ -114,7 +114,6 @@ signal fifo_ready                     : std_logic_vector(g_num_ifft_blocks-1 dow
 
 constant c_message_data_width         : integer := 2*g_samples_wide*g_bits_per_sample;
 constant c_message_tstrb_length       : integer := integer(ceil(real(c_message_data_width)/8.0));
-constant c_sample_width_log2          : integer := f_log2_ceil(g_samples_wide);
 
 signal message_in                     : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal cur_msg_hdr                    : t_dbe_subg_hdr;
@@ -149,6 +148,34 @@ signal ofifo_err                      : std_logic_vector(3*g_num_ifft_blocks-1 d
 begin
 
 
+sub_parse_error_cc_gen : for idx in subband_parse_error'length-1 downto 0 generate
+begin
+  sbe_cc_pulse_sync_1_0_inst : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_dsp_clk,
+      i_clkA_reset           => i_dsp_reset,
+      i_input_pulse_clkA     => subband_parse_error(idx),
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_aximm_clock,
+      i_clkB_reset           => i_aximm_reset,
+      o_output_pulse_clkB    => o_error(idx)
+    );
+end generate;
+ofifo_error_cc_gen : for idx in ofifo_err'length-1 downto 0 generate
+begin
+  fiferr_cc_pulse_sync_1_0_inst : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_dsp_clk,
+      i_clkA_reset           => i_dsp_reset,
+      i_input_pulse_clkA     => ofifo_err(idx),
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_aximm_clock,
+      i_clkB_reset           => i_aximm_reset,
+      o_output_pulse_clkB    => o_error(idx+g_num_ifft_blocks)
+    );
+end generate;
 
 avalon_address_int              <= to_integer(avalon_address_unsigned);
 o_subbandconfig_ram_waitrequest <= '0';
@@ -211,7 +238,7 @@ timestamp_fifo_inst : entity siriushdl.fifo_async_1_0
     o_full_wrclk              => open,
     o_almost_full_wrclk       => open,
     o_count_wrclk             => open,
-    o_fifo_overflow_wrclk     => o_tstamp_fifo_ovf,
+    o_fifo_overflow_wrclk     => o_error(o_error'length-1),
     i_rdclk                   => i_dsp_clk,
     i_rdreset                 => i_dsp_reset,
     i_rden                    => ack_timestamp,
@@ -378,7 +405,6 @@ ifft_message_gen : for ifft_idx in 0 to g_num_ifft_blocks-1 generate
 signal cur_config       : t_dbe_subg_config;
 signal next_config      : t_dbe_subg_config;
 
-signal ready_to_start   : std_logic;
 signal subband_start    : unsigned(15 downto 0);
 signal subband_start_m1 : unsigned(15 downto 0);
 signal subband_end_p1   : unsigned(15 downto 0);
@@ -574,5 +600,5 @@ end generate;
 
 
 
-end architecture dbe_subband_scheduler_1_0_arch;
+end architecture dbe_subband_generator_scheduler_1_0_arch;
 

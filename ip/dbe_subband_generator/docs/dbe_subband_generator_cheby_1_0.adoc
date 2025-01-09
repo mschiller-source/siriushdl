@@ -6,23 +6,23 @@
 
 |0x0000-0x0007
 |SUBMAP
-|DBEISubbandGenratorResetGen
-|DBEISubbandGenratorResetGen
+|DBESubbandGenResetGen
+|DBESubbandGenResetGen
 
 |0x0000
 |REG
-|DBEISubbandGenratorResetGen.ResetControl
-|DBEISubbandGenratorResetGen_ResetControl
+|DBESubbandGenResetGen.ResetControl
+|DBESubbandGenResetGen_ResetControl
 
 |0x0004
 |REG
-|DBEISubbandGenratorResetGen.ResetStatus
-|DBEISubbandGenratorResetGen_ResetStatus
+|DBESubbandGenResetGen.ResetStatus
+|DBESubbandGenResetGen_ResetStatus
 
 |0x0008
 |REG
-|SubbandGenatorScheduleTimestamp
-|SubbandGenatorScheduleTimestamp
+|SubbandGenScheduleTimestamp
+|SubbandGenScheduleTimestamp
 
 |0x1000-0x1fff
 |SUBMAP
@@ -5796,9 +5796,9 @@
 |===
 
 == Registers description
-=== DBEISubbandGenratorResetGen.ResetControl
+=== DBESubbandGenResetGen.ResetControl
 [horizontal]
-HDL name:: DBEISubbandGenratorResetGen_ResetControl
+HDL name:: DBESubbandGenResetGen_ResetControl
 address:: 0x0
 block offset:: 0x0
 access mode:: rw
@@ -5878,9 +5878,9 @@ Negative asserted Reset, set to '0' to reset a domain, set to '1' to release res
 R15::
 Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
 
-=== DBEISubbandGenratorResetGen.ResetStatus
+=== DBESubbandGenResetGen.ResetStatus
 [horizontal]
-HDL name:: DBEISubbandGenratorResetGen_ResetStatus
+HDL name:: DBESubbandGenResetGen_ResetStatus
 address:: 0x4
 block offset:: 0x4
 access mode:: ro
@@ -5960,9 +5960,9 @@ Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates res
 R15::
 Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
 
-=== SubbandGenatorScheduleTimestamp
+=== SubbandGenScheduleTimestamp
 [horizontal]
-HDL name:: SubbandGenatorScheduleTimestamp
+HDL name:: SubbandGenScheduleTimestamp
 address:: 0x8
 block offset:: 0x8
 access mode:: rw
