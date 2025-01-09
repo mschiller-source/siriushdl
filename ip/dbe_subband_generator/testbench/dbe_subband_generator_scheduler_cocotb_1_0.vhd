@@ -68,9 +68,9 @@ entity dbe_subband_generator_scheduler_cocotb_1_0 is
       output_messageA_tready         : in std_logic;
 
       output_messageB_tvalid         : out std_logic;
-      output_messageB_tdata          : out std_logic_vector(383 downto 0);
-      output_messageB_tstrb          : out std_logic_vector(47 downto 0);
-      output_messageB_tkeep          : out std_logic_vector(47 downto 0);
+      output_messageB_tdata          : out std_logic_vector(575 downto 0);
+      output_messageB_tstrb          : out std_logic_vector(71 downto 0);
+      output_messageB_tkeep          : out std_logic_vector(71 downto 0);
       --output_message_tstart         : out std_logic;
       output_messageB_tlast          : out std_logic;
       output_messageB_tid            : out std_logic_vector(0 downto 0);
@@ -79,9 +79,9 @@ entity dbe_subband_generator_scheduler_cocotb_1_0 is
       output_messageB_tready         : in std_logic;
 
       output_messageC_tvalid         : out std_logic;
-      output_messageC_tdata          : out std_logic_vector(383 downto 0);
-      output_messageC_tstrb          : out std_logic_vector(47 downto 0);
-      output_messageC_tkeep          : out std_logic_vector(47 downto 0);
+      output_messageC_tdata          : out std_logic_vector(575 downto 0);
+      output_messageC_tstrb          : out std_logic_vector(71 downto 0);
+      output_messageC_tkeep          : out std_logic_vector(71 downto 0);
       --output_message_tstart         : out std_logic;
       output_messageC_tlast          : out std_logic;
       output_messageC_tid            : out std_logic_vector(0 downto 0);
@@ -90,9 +90,9 @@ entity dbe_subband_generator_scheduler_cocotb_1_0 is
       output_messageC_tready         : in std_logic;
 
       output_messageD_tvalid         : out std_logic;
-      output_messageD_tdata          : out std_logic_vector(383 downto 0);
-      output_messageD_tstrb          : out std_logic_vector(47 downto 0);
-      output_messageD_tkeep          : out std_logic_vector(47 downto 0);
+      output_messageD_tdata          : out std_logic_vector(575 downto 0);
+      output_messageD_tstrb          : out std_logic_vector(71 downto 0);
+      output_messageD_tkeep          : out std_logic_vector(71 downto 0);
       --output_message_tstart         : out std_logic;
       output_messageD_tlast          : out std_logic;
       output_messageD_tid            : out std_logic_vector(0 downto 0);
