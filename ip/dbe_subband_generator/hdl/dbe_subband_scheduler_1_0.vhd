@@ -225,7 +225,7 @@ timestamp_fifo_inst : entity siriushdl.fifo_async_1_0
     o_fifo_underflow          => open
   );
   tstamp_fifo_rd_data_bankID  <= unsigned(tstamp_fifo_rd_data(tstamp_fifo_rd_data'length-1 downto tstamp_fifo_rd_data'length-4));
-  tstamp_fifo_rd_data_Tstamp  <= unsigned(tstamp_fifo_rd_data(i_schedule_timestamp_axireg'length-1 downto 0) & "0000");
+  tstamp_fifo_rd_data_Tstamp  <= unsigned(tstamp_fifo_rd_data(i_schedule_timestamp_axireg'length-1 downto 0)) & to_unsigned(0,4);
 
   validated_tvalid                  <= i_inputmessage_axis.tvalid and tready_out_int;
   o_inputmessage_axis_tready.tready <= tready_out_int;
@@ -412,7 +412,7 @@ begin
 
       -- calculate necessary values in a pipeline.
       ifft_size                   <= (others => '0');
-      ifft_size(integer(cur_config.ifft_size)) <= '1';  -- convert to 2** by setting '1' to the appropriate bit.
+      ifft_size(to_integer(cur_config.ifft_size)) <= '1';  -- convert to 2** by setting '1' to the appropriate bit.
       if ifft_size=1 then
         subband_start             <= resize(cur_config.subband_center_idx,subband_start'length);
         subband_end               <= resize(cur_config.subband_center_idx,subband_start'length);

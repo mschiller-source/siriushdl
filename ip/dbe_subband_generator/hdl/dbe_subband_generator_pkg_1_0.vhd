@@ -238,8 +238,8 @@ package body dbe_subband_generator_pkg_1_0 is
       subg_cfg.postifft_dec        := unsigned(datain(c_dbe_subg_config_postifft_dec_msb downto c_dbe_subg_config_postifft_dec_lsb));
       subg_cfg.subband_enable      := datain(c_dbe_subg_config_enable);
       subg_cfg.post_ifft_gain      := unsigned(datain(c_dbe_subg_config_postifftgain_msb downto c_dbe_subg_config_postifftgain_lsb));
-      subg_cfg.nco_freq            := signed(datain(c_dbe_subg_config_ncofreqmsw_msb downto c_dbe_subg_config_ncofreqmsw_lsb) & datain(c_dbe_subg_config_ncofreqlsw_msb downto c_dbe_subg_config_ncofreqlsw_lsb));
-      subg_cfg.nco_phase           := signed(datain(c_dbe_subg_config_ncophasemsw_msb downto c_dbe_subg_config_ncophasemsw_lsb) & datain(c_dbe_subg_config_ncophaselsw_msb downto c_dbe_subg_config_ncophaselsw_lsb));
+      subg_cfg.nco_freq            := signed(datain(c_dbe_subg_config_ncofreqmsw_msb downto c_dbe_subg_config_ncofreqmsw_lsb)) & signed(datain(c_dbe_subg_config_ncofreqlsw_msb downto c_dbe_subg_config_ncofreqlsw_lsb));
+      subg_cfg.nco_phase           := signed(datain(c_dbe_subg_config_ncophasemsw_msb downto c_dbe_subg_config_ncophasemsw_lsb)) & signed(datain(c_dbe_subg_config_ncophaselsw_msb downto c_dbe_subg_config_ncophaselsw_lsb));
       subg_cfg.nco_dither          := unsigned(datain(c_dbe_subg_config_ncophaselsw_msb downto c_dbe_subg_config_ncodither_lsb));
       subg_cfg.subband_center_idx  := unsigned(datain(c_dbe_subg_config_suboffset_msb downto c_dbe_subg_config_suboffset_lsb));
       subg_cfg.subband_overlap     := unsigned(datain(c_dbe_subg_config_suboverlap_msb downto c_dbe_subg_config_suboverlap_lsb));
