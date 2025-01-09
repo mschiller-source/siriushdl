@@ -17,4 +17,5 @@ wget -O memory_loader_pkg.vhd https://ohwr.org/project/general-cores/raw/master/
 wget -O generic_dpram_split.vhd https://ohwr.org/project/general-cores/raw/master/modules/genrams/xilinx/generic_dpram_split.vhd?inline=false
 wget -O generic_dpram_sameclock.vhd https://ohwr.org/project/general-cores/raw/master/modules/genrams/xilinx/generic_dpram_sameclock.vhd?inline=false
 wget -O generic_dpram_dualclock.vhd https://ohwr.org/project/general-cores/raw/master/modules/genrams/xilinx/generic_dpram_dualclock.vhd?inline=false
-
+wget -O cheby_pkg.vhd https://ohwr.org/project/general-cores/-/raw/master/modules/genrams/cheby/cheby_pkg.vhd?ref_type=heads&inline=false
+wget -O cheby_dpssram.vhd https://ohwr.org/project/general-cores/-/raw/master/modules/genrams/cheby/cheby_dpssram.vhd?ref_type=heads&inline=false

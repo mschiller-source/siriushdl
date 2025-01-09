@@ -1,0 +1,136 @@
+#Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+memory-map:
+  bus: avalon-lite-32
+  name: dbe_subband_generator_config_ram
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+    - repeat:
+        name: SubbandConfigRAMDesc
+        count: 128
+        align: True
+        children:
+          - reg:
+              name: SubbandModeConfig
+              description: Configuration for Subband Scheduler
+              width: 32
+              access: rw
+              children:
+              - field:
+                  name: StreamNumber
+                  description: Bit 11:0 of the Stream number, replaced stream number bit 11:0 from the Input Processor
+                  range: 11-0
+              - field:
+                  name: IFFT_SCALE_SCHEDULE
+                  description: IFFT Scale Schedule,  Bit for each stage of the IFFT indicating if a divide by 2 should occur
+                  range: 24-16
+              - field:
+                  name: IFFTSize
+                  description: 2**(N), eg "1001" = 512 IFFT (max supported as of 1/7/2025)
+                  range: 28-25
+              - field:
+                  name: PostIFFTDecimations
+                  description: Post IFFT Decimation  "00" = /1, "01" = /2, "10"=/3, "11"=/4
+                  range: 30-29
+              - field:
+                  name:  SubbandEnable
+                  description: if set '0' the subband will not be skipped.  Set to '1' for enabled subband
+                  range: 31
+          - reg:
+              name: PostIFFTGain
+              description: Gain to Apply Post IFFT S1.16
+              width: 32
+              access: rw
+          - reg:
+              name: NCOFreq
+              description: NCOFreq(35 downto 4) NCO Freq is a 36 bit Integer, bits 3:0 are in the NCOControl Register
+              width: 32
+              access: rw  
+          - reg:
+              name: NCOPhase
+              description: NCOPhase(35 downto 4) NCO Phase is a 36 bit Integer, bits 3:0 are in the NCOControl Register
+              width: 32
+              access: rw
+          - reg:
+              name: NCOControl
+              description: Control Register for the NCO
+              width: 32
+              access: rw
+              children:
+                - field:
+                    name: NCODither
+                    description: Bits of Dither to apply
+                    range: 7-0
+                - field:
+                    name: NCOFreqLSB
+                    description: NCO Freq bits(3 downto 0)
+                    range: 11-8     
+                - field:
+                    name: NCOPhaseLSB
+                    description: NCO Phase bits(3 downto 0)
+                    range: 15-12           
+          - reg:
+              name: SubbandOffsets
+              description: Subband Offsets
+              width: 32
+              access: rw
+              children:
+                - field:
+                    name: SubbandCenterIdx
+                    description: Center cell in frequency to center subband on.
+                    range: 15-0
+                - field:
+                    name: SubbandOverlap
+                    description: Cells to remove after IFFT to account for overlap
+                    range: 31-16     
+          - reg:
+              name: OutputGain
+              description: Gain to Apply Post IFFT/NCO S1.16
+              width: 32
+              access: rw
+          - reg:
+              name: Spare
+              description: Spare Register
+              width: 32
+              access: rw 
+#
+#
+#
+#
+#            - memory:
+#      name: SubbandConfigRam
+#      memsize: 2048
+#      #interface: avalon-lite-32
+#      children:
+#        - reg:
+#            name: StreamConfig
+#            description: |
+#              The Stream Configuration RAM is divided into 64 Subband Configs each consisting of 32 Bytes of configuration data
+#              The Top address bits are used as follows:
+#              11:10 - BankID  Software will use the SubbandGenatorScheduleTimestamp to indicate when a Bank of configs should begin.  Software will use this to pre-program the next mode of operation
+#              09:08 - IFFT Processor number, each Subband Processor has upto 4 IFFT processors allowing subbands to partially overlap.  Software will distribute subband configs over the 4 processors in such a way to prevent overlaps within one processors
+#              07:05 - Each IFFT Processor can process upto 8 non-overlapping subbands as indicated by a subband_seq_num in these address bits
+#              04:00 - Each Subband is configured via 32 subband configuration as defined below:
+#
+#              
+#              0x0   -  31       Subband Enable, if set '0' the subband will not be skipped.  Set to '1' for enabled subband
+#                       30:29    Post IFFT Decimation  "00" = /1, "01" = /2, "10"=/3, "11"=/4
+#                       28:25    IFFTsize 2**(N), eg "1001" = 512 IFFT (max supported as of 1/7/2025)
+#                       24:16    IFFT Scale Schedule,  Bit for each stage of the IFFT indicating if a divide by 2 should occur
+#                       15:12    SPARE
+#                       11:00    StreamNumber.  The Scheduler replaces bits 11:00 of the stream number as it generates unique subband streams. The upper 20 bits are generated by the DBE Input Processor
+#              0x4   -  31:18    SPARE
+#                       17:00    PostIFFTGain (signed INT18)
+#              0x8   -  31:00    NCOFreq(35 downto 4) NCO Freq is a 36 bit Integer, bits 3:0 are at address 0x10
+#              0xC   -  31:00    NCOPhase(35 downto 4) NCO Freq is a 36 bit Integer, bits 3:0 are at address 0x10
+#              0x10  -  31:16    SPARE
+#                       15:12    NCO Phase(3 downto 0)
+#                       11:08    NCO Freq(3 downto 0)
+#                       07:00    NCO Dither(7 downto 0)
+#              0x14  -  31:16    SubbandOverlap(15 downto 0)
+#                       15:00    SubbandCenterIdx(15 downto 0)
+#              0x18  -  31:18    SPARE
+#                       17:00    FinalGain(17 downto 00)
+#              0x1C  -  31:00    SPARE
+#            access: rw
+#            width: 32
