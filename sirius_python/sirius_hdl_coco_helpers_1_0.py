@@ -32,6 +32,23 @@ from scipy.io import savemat
 # ctb_HOSTBUSADDRESSI_addr
 # ctb_HOSTBUSADDRESSQ_addr
 
+
+class sg_sched_params:
+    packets_to_sim      :int
+    packets_to_check    :list[int]
+    init_sample_count   : int
+    
+    packet_size         : int
+    samples_per_dword   : int
+    def copy(self):
+        return copy.deepcopy(self)
+    def __init__(self,packets_to_sim:int,packets_to_check:list[int],samples_per_dword:int=16,packet_size:int=8192,init_sample_count:int=0x80000):
+       self.packets_to_sim = packets_to_sim
+       self.packets_to_check = packets_to_check
+       self.packet_size=packet_size//samples_per_dword
+       self.samples_per_dword = samples_per_dword
+       self.init_sample_count = init_sample_count
+
 class sg_ovbuff_params:
     packet_samples_acked:int
     packet_size:int # units samples_per_dword

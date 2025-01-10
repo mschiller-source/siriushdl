@@ -261,13 +261,15 @@ assert c_message_data_width>=c_dbe_subg_header_width report "The configured Inpu
 
 timestampinit_proc : process (i_dsp_clk)
 variable config_grant : unsigned(g_num_ifft_blocks-1 downto 0);
+variable cur_msg_hdrv : t_dbe_subg_hdr;
 begin
   if rising_edge(i_dsp_clk) then
     tready_out_int    <= and(fifo_ready);
     message_in        <= i_inputmessage_axis;
     message_in.tvalid <= validated_tvalid; -- replace tvalid with validated tvalid because from here we aren't AXI complaint.
     if message_in.tvalid='1' and message_in.tstart='1' then
-      cur_msg_hdr       <= slv_to_subg_hdr(message_in.tdata(c_dbe_subg_header_width-1 downto 0));
+      cur_msg_hdrv      := slv_to_subg_hdr(message_in.tdata(c_dbe_subg_header_width-1 downto 0));
+      cur_msg_hdr       <= cur_msg_hdrv;
       cur_msg_hdr_valid <= '1';
       cur_sample_count  <= cur_msg_hdr.sample_number;
       sample_in_fft     <= to_unsigned(0,sample_in_fft'length);
@@ -378,7 +380,8 @@ begin
       cur_msg_hdr_valid           <= '0';
       cur_sample_count            <= (others => '0');
       sample_in_fft               <= (others => '0');
-      tstamp_fifo_rd_data_Tstamp  <= (others => '0');
+      time_stamp_reached          <= '0';
+      time_stamp_reached_d1       <= '0';
       old_time_stamp_valid        <= '0';
       timestamp_valid             <= '0';
     end if;
@@ -524,6 +527,7 @@ begin
           header_temp.subband_center_idx  := cur_config.subband_center_idx;
           header_temp.subband_overlap     := cur_config.subband_overlap;
           header_temp.postifft_dec        := cur_config.postifft_dec;
+          header_temp.ifft_size           := cur_config.ifft_size;
           data_to_buffer.tdata                                                <= (others => '0');
           data_to_buffer.tdata(c_dbe_subg_header_width-1 downto 0)            <= subg_hdr_to_slv(header_temp);
           data_to_buffer.tstart                                               <= '1';
@@ -567,8 +571,8 @@ begin
     generic map(
       g_data_buffsize           => 32,
       g_meta_buffsize           => 8,
-      g_data_almost_full_thresh => 28,
-      g_meta_almost_full_thresh => 6,
+      g_data_almost_full_thresh => 8,
+      g_meta_almost_full_thresh => 4,
       g_axi_mode_input          => false,
       g_tstart_exists           => true,
       g_packet_mode             => false,

@@ -18,8 +18,7 @@ from cocotbext.axi import AxiStreamBus,AxiStreamSource,AxiStreamSink,AxiStreamFr
 from decimal import Decimal
 from sirius_hdl_coco_helpers_1_0 import reset_dut,sg_ovbuff_params
 from cocotb_subband_generator_helpers import gen_header_word
-import copy
-
+import logging
 
 async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
     bytes_per_word = test_config.samples_per_dword*3
@@ -65,6 +64,7 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
 
 @cocotb.coroutine
 async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params):
+    dut._log.setLevel(logging.WARN)
     packets_to_sim = test_config.packets_to_sim
     samples_per_dword = test_config.samples_per_dword  # sample size of 12bits is assumed in python
     input_packet_size = test_config.input_packet_size # 320 groups of 16 samples, or 5120 total samples
@@ -130,6 +130,7 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params):
     raise TestSuccess("Test passed.")
 
 # The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
+
 basic_config = sg_ovbuff_params(512,400,[0x90000,0x190000],[0x00DEAD,0x00BEEF])
 parameterize_test(sg_ovl_buffer_test,"BasicInput",basic_config)
 set_top_level(top_level="dbe_subband_generator_overlap_buffer_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")

@@ -17,10 +17,9 @@ from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout
 from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame
 from decimal import Decimal
 from sirius_hdl_coco_helpers_1_0 import reset_dut,sg_sched_params,release_axi_reset
-from cocotb_subband_generator_helpers import gen_header_word,subband_config_write
-import copy
+from cocotb_subband_generator_helpers import gen_header_word,subband_config_write,start_scheduler
 import dbe_proto_top_consts as dbe_mm
-
+import logging
 
 async def check_sg_sched_data(dut,axis_sink,test_config:sg_sched_params,sinkid:int):
     idx:int = 0
@@ -54,7 +53,7 @@ async def gen_sg_scheduler_data(dut,axis_source,test_config:sg_sched_params):
               word_to_send = 0
               for sidx in range(samples_per_dword):
                   word_to_send = word_to_send + (((sample_count&0xFFFFFFFFF)+sidx)<<(sidx*36))
-              dword = dword + word_to_send.to_bytes((samples_per_dword*3),'little') # type: ignore
+              dword = dword + word_to_send.to_bytes(((samples_per_dword*36)//8),'little') # type: ignore
               sample_count = sample_count + samples_per_dword
       await axis_source.send(dword) # type: ignore
       await axis_source.wait()
@@ -69,6 +68,7 @@ async def gen_sg_scheduler_data(dut,axis_source,test_config:sg_sched_params):
 
 @cocotb.coroutine
 async def sg_scheduler_test(dut,test_config:sg_sched_params):
+    
     packets_to_sim = test_config.packets_to_sim
     samples_per_dword = test_config.samples_per_dword  # sample size of 12bits is assumed in python
 
@@ -80,7 +80,7 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params):
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximm"),
                                 dut.aximm_clk,
                                 dut.aximm_reset)
-    cocotb.start_soon(reset_dut(resetsig=dut.aximm_reset,clksig=dut.aximm_clk, duration_ns=500))
+    await reset_dut(resetsig=dut.aximm_reset,clksig=dut.aximm_clk, duration_ns=500)
     dut._log.info(f"Releasing AXI Resets")
     await release_axi_reset(axil_master,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_DBESUBBANDGENRESETGEN,dut)
  
@@ -100,6 +100,7 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params):
                                subband_overlap=[100,101,102],
                                outputgain=[0x9000,0x9001,0x9002],
                                postifftdecimations=[0,1,2])
+
     await subband_config_write(axil_master=axil_master,
                                dut=dut,
                                baseaddr=0,
@@ -148,6 +149,12 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params):
                                subband_overlap=[100,101,102],
                                outputgain=[0x9000,0x9001,0x9002],
                                postifftdecimations=[0,1,2])    
+    await start_scheduler(axil_master=axil_master,
+                          dut=dut,
+                          baseaddr=0,
+                          bankid=0,
+                          timestamp=test_config.init_sample_count)
+    await Timer(time=Decimal(value=1000), units="ns")
     sinka_task = cocotb.start_soon(check_sg_sched_data(dut,axis_sinkA,test_config,0))
     sinkb_task = cocotb.start_soon(check_sg_sched_data(dut,axis_sinkB,test_config,1))
     sinkc_task = cocotb.start_soon(check_sg_sched_data(dut,axis_sinkC,test_config,2))
@@ -164,6 +171,7 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params):
     raise TestSuccess("Test passed.")
 
 # The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
+logging.basicConfig(level=logging.WARN)
 basic_config = sg_sched_params(512,[512,512,512,512])
 parameterize_test(sg_scheduler_test,"BasicInput",basic_config)
 set_top_level(top_level="dbe_subband_generator_scheduler_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")

@@ -25,7 +25,7 @@ entity dbe_subband_generator_scheduler_cocotb_1_0 is
       aximm_reset          : in std_logic;
       aximm_awvalid        : in    std_logic;
       aximm_awready        : out   std_logic;
-      aximm_awaddr         : in    std_logic_vector(12 downto 2);
+      aximm_awaddr         : in    std_logic_vector(12 downto 0);
       aximm_awprot         : in    std_logic_vector(2 downto 0);
       aximm_wvalid         : in    std_logic;
       aximm_wready         : out   std_logic;
@@ -36,7 +36,7 @@ entity dbe_subband_generator_scheduler_cocotb_1_0 is
       aximm_bresp          : out   std_logic_vector(1 downto 0);
       aximm_arvalid        : in    std_logic;
       aximm_arready        : out   std_logic;
-      aximm_araddr         : in    std_logic_vector(12 downto 2);
+      aximm_araddr         : in    std_logic_vector(12 downto 0);
       aximm_arprot         : in    std_logic_vector(2 downto 0);
       aximm_rvalid         : out   std_logic;
       aximm_rready         : in    std_logic;
@@ -189,7 +189,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     areset_n                                    => not(aximm_reset),
     awvalid                                     => aximm_awvalid,
     awready                                     => aximm_awready,
-    awaddr                                      => aximm_awaddr,
+    awaddr                                      => aximm_awaddr(aximm_awaddr'length-1 downto 2),
     awprot                                      => aximm_awprot,
     wvalid                                      => aximm_wvalid,
     wready                                      => aximm_wready,
@@ -200,7 +200,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     bresp                                       => aximm_bresp,
     arvalid                                     => aximm_arvalid,
     arready                                     => aximm_arready,
-    araddr                                      => aximm_araddr,
+    araddr                                      => aximm_araddr(aximm_araddr'length-1 downto 2),
     arprot                                      => aximm_arprot,
     rvalid                                      => aximm_rvalid,
     rready                                      => aximm_rready,
@@ -239,8 +239,15 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     SubbandConfigRam_waitrequest_i              => SubbandConfigRam_waitrequest
   );
 
-assert unsigned(error)=0 report" Unexpected Error" severity failure;
+check_error : process(aximm_clk)
 
+begin
+  if rising_edge(aximm_clk) then
+    if aximm_reset='0' then
+      assert unsigned(error)=0 report" Unexpected Error Asserted 0x" & to_hstring(error) severity failure;
+    end if;
+  end if;
+end process check_error;
 
 dbe_subband_scheduler_1_0_inst : entity work.dbe_subband_generator_scheduler_1_0
   generic map(

@@ -197,7 +197,7 @@ sp.tb_aximm_datacollector_ddr_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).pa
 shdl.add_source_files("./ip/dbe_subband_generator/hdl/*.vhd",allow_empty=True)
 shdl.add_source_files("./ip/dbe_subband_generator/testbench/*.vhd",allow_empty=True)
 sp.tb_dbe_subband_generator_overlap_buffer_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
-
+sp.tb_dbe_subband_generator_scheduler_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
 shdl.add_source_files("./ip/axis_broadcast/hdl/*.vhd",allow_empty=True)
 # Compile Casper Libs
@@ -248,7 +248,7 @@ common_components_lib.add_source_files(join(script_dir, "external_ip/casper_dspd
 # COMMON PACKAGE Library
 common_pkg_lib = vu.add_library("common_pkg_lib")
 common_pkg_lib.add_source_files(join(script_dir, "external_ip/casper_dspdevel/common_pkg/fixed_float_types_c.vhd"))
-if SIMULATOR_FACTORY.select_simulator().name == "ghdl" or SIMULATOR_FACTORY.select_simulator().name == "nvc":
+if SIMULATOR_FACTORY.select_simulator().name == "ghdl" or SIMULATOR_FACTORY.select_simulator().name == "nvc": # type: ignore
     common_pkg_lib.add_source_files(join(script_dir, "external_ip/casper_dspdevel/common_pkg/fixed_generic_pkg_2008redirect.vhdl"))
     common_pkg_lib.add_source_files(join(script_dir, "external_ip/casper_dspdevel/common_pkg/float_generic_pkg_2008redirect.vhdl"))
     common_pkg_lib.add_source_files(join(script_dir, "external_ip/casper_dspdevel/common_pkg/float_pkg_c_2008redirect.vhdl"))
@@ -379,14 +379,14 @@ shdl.set_sim_option("disable_ieee_warnings",1)
 # Don't optimize in GUI mode
 shdl.set_sim_option("modelsim.vsim_flags.gui",["-voptargs=+acc","-suppress 14408"])
 shdl.set_sim_option("modelsim.vsim_flags",["-suppress 14408"])
-vu.set_sim_option("ghdl.sim_flags",["--max-stack-alloc=8192"])
-vu.set_compile_option("ghdl.a_flags", ["-frelaxed","-fsynopsys","-fexplicit","-Wno-hide"])
-vu.set_sim_option("ghdl.elab_flags", ["-frelaxed","-fsynopsys","-fexplicit","--syn-binding"])
+vu.set_sim_option("ghdl.sim_flags",["--max-stack-alloc=8192"]) # type: ignore
+vu.set_compile_option("ghdl.a_flags", ["-frelaxed","-fsynopsys","-fexplicit","-Wno-hide"]) # type: ignore
+vu.set_sim_option("ghdl.elab_flags", ["-frelaxed","-fsynopsys","-fexplicit","--syn-binding"]) # type: ignore
 #vu.set_sim_option("nvc.heap_size", "512m")
 #vu.set_sim_option("nvc.global_flags", ["-M512m"])
 if args.use_quartus_ip:
   # this inherrently assumes that testjesd is always instantiated in the top level testbench as test_jesd_inst
-  vu.set_sim_option("modelsim.vsim_flags", [elab_option,"-suppress 14408"])
+  vu.set_sim_option("modelsim.vsim_flags", [elab_option,"-suppress 14408"]) # type: ignore
 
 vu.main()
  # type: ignore

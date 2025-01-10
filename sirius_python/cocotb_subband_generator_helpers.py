@@ -25,8 +25,9 @@ async def subband_config_write(axil_master,dut,baseaddr,bankid,ifftprocnum,strea
     # Calculate the baseaddr for this specific IFFT processnumber/bankid/etc
     
     for idx,stmnum in enumerate(stream_num):
-        dut._log.info(f"Writing Subband Config for bank={bankid},ifft={ifftprocnum},subband={idx}\n")
+        
         baddr = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_SUBBANDCONFIGRAM + ((bankid&0x3)<<10) + ((ifftprocnum&0x3)<<8) + idx*32
+        dut._log.info(f"Writing Subband Config for bank={bankid},ifft={ifftprocnum},subband={idx} at baddr={baddr:#x}\n")
         wordtemp = ((stream_num[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_STREAMNUMBER_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_STREAMNUMBER)
         wordtemp = wordtemp + ((ifft_scale_sched[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFT_SCALE_SCHEDULE_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFT_SCALE_SCHEDULE)
         wordtemp = wordtemp + ((ifft_size[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFTSIZE_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFTSIZE)
@@ -71,28 +72,6 @@ async def subband_config_write(axil_master,dut,baseaddr,bankid,ifftprocnum,strea
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDOFFSETS,wordtemp)
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_OUTPUTGAIN,wordtemp)
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SPARE,wordtemp)
-    
-            
-
-
-        
-
-
-                              
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 def gen_header_word(sample_count:int,
                     samples_per_packet:int,
