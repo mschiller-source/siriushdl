@@ -523,6 +523,7 @@ begin
           header_temp.samp_per_pckt       := resize(cur_config.ifft_size,header_temp.samp_per_pckt'length);
           header_temp.subband_center_idx  := cur_config.subband_center_idx;
           header_temp.subband_overlap     := cur_config.subband_overlap;
+          header_temp.postifft_dec        := cur_config.postifft_dec;
           data_to_buffer.tdata                                                <= (others => '0');
           data_to_buffer.tdata(c_dbe_subg_header_width-1 downto 0)            <= subg_hdr_to_slv(header_temp);
           data_to_buffer.tstart                                               <= '1';

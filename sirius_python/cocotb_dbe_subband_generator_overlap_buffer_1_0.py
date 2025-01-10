@@ -17,26 +17,9 @@ from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout
 from cocotbext.axi import AxiStreamBus,AxiStreamSource,AxiStreamSink,AxiStreamFrame
 from decimal import Decimal
 from sirius_hdl_coco_helpers_1_0 import reset_dut,sg_ovbuff_params
+from cocotb_subband_generator_helpers import gen_header_word
 import copy
 
-
-
-def gen_header_word(sample_count:int,samples_per_packet:int,link_valid:int,cc_flag:int,scale_schedule:int,fpga_chn:list[int]=[0,1],txcvrid:list[int]=[2,4]):
-    #header word!  Generate a header
-    header_word = 0xdeadbeef # set the 32-bit stream number to something fun
-    header_word = header_word + ((0x12345678)<<32) # set the EPOCH to something fun as well
-    header_word = header_word + ((sample_count&0xFFFFFFFFFFFFFFFF)<<64)
-    header_word = header_word + ((fpga_chn[0]&0xFF)<<128)
-    header_word = header_word + ((txcvrid[0]&0xFF)<<136)
-    header_word = header_word + ((fpga_chn[1]&0xFF)<<144)
-    header_word = header_word + ((txcvrid[1]&0xFF)<<152)
-    header_word = header_word + ((samples_per_packet&0x3FFFFFFF)<<160)
-    header_word = header_word + ((link_valid&0x1)<<190)
-    header_word = header_word + ((cc_flag&0x1)<<191)
-    #print(f"Header word before scalesched: {header_word} = {header_word:#x}")
-    header_word = header_word + (scale_schedule<<192)
-    #print(f"Header word After scalesched: {header_word} = {header_word:#x} scale_sched={scale_schedule:#x}")
-    return header_word
 
 async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
     bytes_per_word = test_config.samples_per_dword*3
@@ -55,7 +38,11 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
             link_valid=1
         else:
             link_valid=0
-        expected_header_int = gen_header_word(sample_count=dcount,samples_per_packet=test_config.packet_size*test_config.samples_per_dword,scale_schedule=scale_sched,link_valid=link_valid,cc_flag=cc_flag,)
+        expected_header_int = gen_header_word( sample_count=dcount,
+                                                    samples_per_packet=test_config.packet_size*test_config.samples_per_dword,
+                                                    fft_scale_schedule=scale_sched,
+                                                    link_valid=link_valid,
+                                                    cc_flag=cc_flag,)
         expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
         frame=await axis_sink.recv()
         rcved_header = frame.tdata[0:bytes_per_word]
@@ -111,7 +98,11 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params):
         dut._log.info(f"Sending Packet {input_packet}")
         for widx in range(input_packet_size+1):
             if widx==0:
-                header = gen_header_word(sample_count=sample_count,samples_per_packet=input_packet_size*16,link_valid=link_valid,cc_flag=cc_flag,scale_schedule=0)
+                header = gen_header_word(  sample_count=sample_count,
+                                                samples_per_packet=input_packet_size*16,
+                                                link_valid=link_valid,
+                                                cc_flag=cc_flag,
+                                                fft_scale_schedule=0)
                 dut._log.info(f"Sending Header {header:#x} = {header}")
                 dword=(header.to_bytes((samples_per_dword*3),'little'))
 
@@ -121,7 +112,7 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params):
                 for sidx in range(samples_per_dword):
                     word_to_send = word_to_send + (((sample_count&0xFFFFFF)+sidx)<<(sidx*24))
                 dword = dword + word_to_send.to_bytes((samples_per_dword*3),'little') # type: ignore
-                sample_count = sample_count + 16
+                sample_count = sample_count + samples_per_dword
         await axis_source.send(dword) # type: ignore
         await axis_source.wait()
         for waitidx in range(126): # 126.9973 clocks between packets should create darn near 8GSPS effective input at 700MHz clock, we'll simulate 126 to prove we have margin

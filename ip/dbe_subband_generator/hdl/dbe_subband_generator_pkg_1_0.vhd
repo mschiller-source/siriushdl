@@ -51,7 +51,7 @@ package dbe_subband_generator_pkg_1_0 is
   -- 63:32   - SW Provided Epoch Second
   -- 31:00   - StreamNumber of the first data sample in packet (could be changing mid packet bit channel_change_n is '0')
                      -- Bits 11 downto 00 are replaced by the subband generator scheduler block!
-  constant c_dbe_subg_header_width            : integer := 380;
+  constant c_dbe_subg_header_width            : integer := 382;
   constant c_dbe_subg_hdr_stream_number_lsb   : integer := 0;
   constant c_dbe_subg_hdr_stream_number_msb   : integer := 31;
   constant c_dbe_subg_hdr_epoch_lsb           : integer := 32;
@@ -73,7 +73,9 @@ package dbe_subband_generator_pkg_1_0 is
   constant c_dbe_subg_hdr_fft_scale_sched_lsb : integer := 192;
   constant c_dbe_subg_hdr_fft_scale_sched_msb : integer := 215;
   constant c_dbe_subg_hdr_ifft_scale_sched_lsb: integer := 216;
-  constant c_dbe_subg_hdr_ifft_scale_sched_msb: integer := 231;
+  constant c_dbe_subg_hdr_ifft_scale_sched_msb: integer := 227;
+  constant c_dbe_subg_hdr_ifft_size_lsb       : integer := 228;
+  constant c_dbe_subg_hdr_ifft_size_msb       : integer := 231;
   constant c_dbe_subg_hdr_postifft_gain_lsb   : integer := 232;
   constant c_dbe_subg_hdr_postifft_gain_msb   : integer := 249;
   constant c_dbe_subg_hdr_nco_freq_lsb        : integer := 250;
@@ -88,6 +90,8 @@ package dbe_subband_generator_pkg_1_0 is
   constant c_dbe_subg_hdr_subband_overlap_msb : integer := 361;
   constant c_dbe_subg_hdr_final_gain_lsb      : integer := 362;
   constant c_dbe_subg_hdr_final_gain_msb      : integer := 379;
+  constant c_dbe_subg_hdr_postifftdec_lsb     : integer := 380;
+  constant c_dbe_subg_hdr_postifftdec_msb     : integer := 381;
   
 
   type t_dbe_subg_hdr is record
@@ -102,7 +106,8 @@ package dbe_subband_generator_pkg_1_0 is
     jesd_link_valid     : std_logic;
     channel_change_flag : std_logic;
     fft_scale_schedule  : std_logic_vector(23 downto 0);
-    ifft_scale_schedule : std_logic_vector(15 downto 0);
+    ifft_scale_schedule : std_logic_vector(11 downto 0);
+    ifft_size           : unsigned(3 downto 0);
     post_ifft_gain      : unsigned(17 downto 0);
     nco_freq            : signed(35 downto 0);
     nco_phase           : signed(35 downto 0);
@@ -110,6 +115,7 @@ package dbe_subband_generator_pkg_1_0 is
     subband_center_idx  : unsigned(15 downto 0);
     subband_overlap     : unsigned(15 downto 0);
     FinalGain           : unsigned(17 downto 0);
+    postifft_dec        : unsigned(1 downto 0);
   end record t_dbe_subg_hdr;
 
   function slv_to_subg_hdr(datain : std_logic_vector(c_dbe_subg_header_width-1 downto 0)) return t_dbe_subg_hdr;
@@ -193,6 +199,7 @@ package body dbe_subband_generator_pkg_1_0 is
     subg_hdr.channel_change_flag  := datain(c_dbe_subg_hdr_channel_change_flag);
     subg_hdr.fft_scale_schedule   := datain(c_dbe_subg_hdr_fft_scale_sched_msb downto c_dbe_subg_hdr_fft_scale_sched_lsb);
     subg_hdr.ifft_scale_schedule  := datain(c_dbe_subg_hdr_ifft_scale_sched_msb downto c_dbe_subg_hdr_ifft_scale_sched_lsb);
+    subg_hdr.ifft_size            := unsigned(datain(c_dbe_subg_hdr_ifft_size_msb downto c_dbe_subg_hdr_ifft_size_lsb));
     subg_hdr.post_ifft_gain       := unsigned(datain(c_dbe_subg_hdr_postifft_gain_msb downto c_dbe_subg_hdr_postifft_gain_lsb));
     subg_hdr.nco_freq             := signed(datain(c_dbe_subg_hdr_nco_freq_msb downto c_dbe_subg_hdr_nco_freq_lsb));
     subg_hdr.nco_phase            := signed(datain(c_dbe_subg_hdr_nco_phase_msb downto c_dbe_subg_hdr_nco_phase_lsb));
@@ -200,6 +207,7 @@ package body dbe_subband_generator_pkg_1_0 is
     subg_hdr.subband_center_idx   := unsigned(datain(c_dbe_subg_hdr_subband_center_msb downto c_dbe_subg_hdr_subband_center_lsb));
     subg_hdr.subband_overlap      := unsigned(datain(c_dbe_subg_hdr_subband_overlap_msb downto c_dbe_subg_hdr_subband_overlap_lsb));
     subg_hdr.FinalGain            := unsigned(datain(c_dbe_subg_hdr_final_gain_msb downto c_dbe_subg_hdr_final_gain_lsb));
+    subg_hdr.postifft_dec         := unsigned(datain(c_dbe_subg_hdr_postifftdec_msb downto c_dbe_subg_hdr_postifftdec_lsb));
     return subg_hdr;
   end function slv_to_subg_hdr;
   function subg_hdr_to_slv(subg_hdr : t_dbe_subg_hdr) return std_logic_vector is
@@ -218,6 +226,7 @@ package body dbe_subband_generator_pkg_1_0 is
       data(c_dbe_subg_hdr_channel_change_flag)                                            := subg_hdr.channel_change_flag;
       data(c_dbe_subg_hdr_fft_scale_sched_msb downto c_dbe_subg_hdr_fft_scale_sched_lsb)  := subg_hdr.fft_scale_schedule;
       data(c_dbe_subg_hdr_ifft_scale_sched_msb downto c_dbe_subg_hdr_ifft_scale_sched_lsb):= subg_hdr.ifft_scale_schedule;
+      data(c_dbe_subg_hdr_ifft_size_msb downto c_dbe_subg_hdr_ifft_size_lsb)              := std_logic_vector(subg_hdr.ifft_size);
       data(c_dbe_subg_hdr_postifft_gain_msb downto c_dbe_subg_hdr_postifft_gain_lsb)      := std_logic_vector(subg_hdr.post_ifft_gain);
       data(c_dbe_subg_hdr_nco_freq_msb downto c_dbe_subg_hdr_nco_freq_lsb)                := std_logic_vector(subg_hdr.nco_freq);
       data(c_dbe_subg_hdr_nco_phase_msb downto c_dbe_subg_hdr_nco_phase_lsb)              := std_logic_vector(subg_hdr.nco_phase);
@@ -225,6 +234,7 @@ package body dbe_subband_generator_pkg_1_0 is
       data(c_dbe_subg_hdr_subband_center_msb downto c_dbe_subg_hdr_subband_center_lsb)    := std_logic_vector(subg_hdr.subband_center_idx);
       data(c_dbe_subg_hdr_subband_overlap_msb downto c_dbe_subg_hdr_subband_overlap_lsb)  := std_logic_vector(subg_hdr.subband_overlap);
       data(c_dbe_subg_hdr_final_gain_msb downto c_dbe_subg_hdr_final_gain_lsb)            := std_logic_vector(subg_hdr.FinalGain);
+      data(c_dbe_subg_hdr_postifftdec_msb downto c_dbe_subg_hdr_postifftdec_lsb)          := std_logic_vector(subg_hdr.postifft_dec);
       return data;
     end function subg_hdr_to_slv;
 

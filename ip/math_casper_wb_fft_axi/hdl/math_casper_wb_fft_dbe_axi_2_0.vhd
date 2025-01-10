@@ -171,9 +171,9 @@ begin
         -- initialize timestamp counter to message sample_count
         timestamp_count       <= unsigned(i_fft_axis_in.tdata(c_dbe_subg_hdr_sampnum_msb downto c_dbe_subg_hdr_sampnum_lsb));
         if g_do_fft then
-          scale_sched_inclk   <= x"00" & i_fft_axis_in.tdata(c_dbe_subg_hdr_fft_scale_sched_msb downto c_dbe_subg_hdr_fft_scale_sched_lsb);
+          scale_sched_inclk   <= std_logic_vector(resize(unsigned(i_fft_axis_in.tdata(c_dbe_subg_hdr_fft_scale_sched_msb downto c_dbe_subg_hdr_fft_scale_sched_lsb)),32));
         else
-          scale_sched_inclk   <= x"0000" & i_fft_axis_in.tdata(c_dbe_subg_hdr_ifft_scale_sched_msb downto c_dbe_subg_hdr_ifft_scale_sched_lsb);
+          scale_sched_inclk   <= std_logic_vector(resize(unsigned(i_fft_axis_in.tdata(c_dbe_subg_hdr_ifft_scale_sched_msb downto c_dbe_subg_hdr_ifft_scale_sched_lsb)),32));
         end if;
         header_capture        <= i_fft_axis_in.tdata(c_dbe_subg_header_width-1 downto c_dbe_subg_hdr_fpga_chn_num_0_lsb) & i_fft_axis_in.tdata(c_dbe_subg_hdr_epoch_msb downto c_dbe_subg_hdr_stream_number_lsb);
         axis_to_prebuf.tvalid <= '0'; -- don't ever pass this word
