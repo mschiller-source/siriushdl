@@ -62,6 +62,18 @@ entity dbe_subband_generator_scheduler_1_0 is
     i_dsp_reset                   : in std_logic;
 
     -- inputs are assumed to have tstart! and are on dspclk
+    -- Data arrives "wide" and is assumed to packed in this order:
+    --    575  540 539  501       71   36   35   00
+    -- W0 S15--S15 S14--S14  ... S01--S01  S00--S00
+    -- W1 S31--S31 S30--S30  ... S17--S17  S16--S16
+    --
+    -- Depending on the programmed start cell, this block may need to shift things for output data
+    -- Eg if the starting cell is S01 for an IFFT outputs will need to be repacked:
+    --    575  540 539  501       71   36   35   00
+    -- W0 S16--S16 S15--S15  ... S02--S02  S01--S01
+    -- W1 S32--S32 S31--S31  ... S18--S18  S17--S17
+
+
     i_inputmessage_axis           : in t_axi_s_c_to_w; 
     o_inputmessage_axis_tready    : out t_axi_s_w_to_c;
 
@@ -81,6 +93,7 @@ signal scheduler_ram                  : slv_array(c_scheduler_ram_32bit_words-1 
 signal avalon_address_unsigned        : unsigned(9 downto 0);
 signal avalon_address_int             : integer range 0 to 1023;
 signal avalon_writedata               : std_logic_vector(31 downto 0);
+signal avalon_write_enable            : std_logic;
 signal avalon_readdata                : std_logic_vector(31 downto 0);
 signal avalon_read_req                : std_logic;
 signal avalon_readdata_valid          : std_logic;
@@ -111,7 +124,7 @@ signal validated_tvalid               : std_logic;
 signal tready_out_int                 : std_logic;
 signal fifo_ready                     : std_logic_vector(g_num_ifft_blocks-1 downto 0);
 
-
+constant c_samples_wide_log2          : integer := f_log2_ceil(g_samples_wide);
 constant c_message_data_width         : integer := 2*g_samples_wide*g_bits_per_sample;
 constant c_message_tstrb_length       : integer := integer(ceil(real(c_message_data_width)/8.0));
 
@@ -131,7 +144,12 @@ signal timestamp_valid                : std_logic;
 signal message_in_d2                  : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal sample_in_fft_d2               : unsigned(15 downto 0);
 signal message_in_d3                  : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal message_in_d4                  : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal message_in_d5                  : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+
 signal sample_in_fft_d3               : unsigned(15 downto 0);
+signal sample_in_fft_d4               : unsigned(15 downto 0);
+signal sample_in_fft_d5               : unsigned(15 downto 0);
 --signal cur_bank_d3                    : unsigned(3 downto 0);
 
 type t_timestamp_init_sm  is (idle,check_init_time_pre,check_init_time,process_packet);
@@ -185,7 +203,8 @@ begin
     avalon_address_unsigned                                         <= unsigned(i_subbandconfig_ram_address);
     avalon_read_req                                                 <= i_subbandconfig_ram_read;
     avalon_writedata                                                <= i_subbandconfig_ram_writedata;
-    if i_subbandconfig_ram_write='1' then
+    avalon_write_enable                                             <= i_subbandconfig_ram_write;
+    if avalon_write_enable='1' then
       scheduler_ram(avalon_address_int)                             <= avalon_writedata;
     end if;
     avalon_readdata                                                 <= scheduler_ram(avalon_address_int);
@@ -271,7 +290,7 @@ begin
       cur_msg_hdrv      := slv_to_subg_hdr(message_in.tdata(c_dbe_subg_header_width-1 downto 0));
       cur_msg_hdr       <= cur_msg_hdrv;
       cur_msg_hdr_valid <= '1';
-      cur_sample_count  <= cur_msg_hdr.sample_number;
+      cur_sample_count  <= cur_msg_hdrv.sample_number;
       sample_in_fft     <= to_unsigned(0,sample_in_fft'length);
     end if;
     
@@ -286,10 +305,15 @@ begin
     sample_in_fft_d2      <= sample_in_fft_d1;
 
     message_in_d3         <= message_in_d2;
-    message_in_d3.tvalid  <= message_in_d2.tvalid and timestamp_valid;
+    --message_in_d3.tvalid  <= message_in_d2.tvalid and timestamp_valid;
     sample_in_fft_d3      <= sample_in_fft_d2;
     --cur_bank_d3           <= cur_bank;
-    
+    message_in_d4         <= message_in_d3;
+    sample_in_fft_d4      <= sample_in_fft_d3;
+    message_in_d5         <= message_in_d4;
+    sample_in_fft_d5      <= sample_in_fft_d4;
+    message_in_d5.tvalid  <= message_in_d4.tvalid and timestamp_valid;
+
     if cur_sample_count>=tstamp_fifo_rd_data_Tstamp then
       time_stamp_reached <= '1';
     else
@@ -352,6 +376,19 @@ begin
     config_ack                    <= (others => '0');
     config_valid                  <= (others => '0');
     for idx in 0 to g_num_ifft_blocks-1 loop
+      if config_grant(idx)='1' then
+        -- read all the words before dropping the grant
+        if scheduler_address(2 downto 0)/="111" then
+          scheduler_address       <= scheduler_address + 1;
+          scheduler_read_req      <= '1';
+        else
+          -- last read is complete, return data and drop config_grant.
+          if scheduler_read_data_slv_valid='1' then
+            config_valid(idx)     <= '1';
+            config_grant(idx)     := '0';
+          end if;
+        end if;
+      end if;
       if config_req(idx)='1' then
         if config_grant=0 then
           config_grant(idx)       := '1';
@@ -360,19 +397,7 @@ begin
           scheduler_read_req      <= '1';
         end if;
       end if;
-      if config_grant(idx)='1' then
-        -- read all the words before dropping the grant
-        if scheduler_address(2 downto 0)/="111" then
-          scheduler_address       <= scheduler_address + 1;
-          scheduler_read_req      <= '1';
-        else
-          -- last read it complete
-          if scheduler_read_data_slv_valid='1' then
-            config_valid(idx)     <= '1';
-            config_grant(idx)     := '0';
-          end if;
-        end if;
-      end if;
+
     end loop;
 
     if i_dsp_reset then
@@ -384,6 +409,7 @@ begin
       time_stamp_reached_d1       <= '0';
       old_time_stamp_valid        <= '0';
       timestamp_valid             <= '0';
+      config_grant                := (others => '0');
     end if;
   end if;
 end process timestampinit_proc;
@@ -409,16 +435,17 @@ signal cur_config       : t_dbe_subg_config;
 signal next_config      : t_dbe_subg_config;
 
 signal subband_start    : unsigned(15 downto 0);
-signal subband_start_m1 : unsigned(15 downto 0);
+--signal subband_start_m1 : unsigned(15 downto 0);
 signal subband_end_p1   : unsigned(15 downto 0);
 signal subband_end      : unsigned(15 downto 0);
+signal subband_end_pck  : unsigned(15 downto 0);
 signal ifft_size        : unsigned(15 downto 0);
 signal wait_for_config  : std_logic_vector(2 downto 0);
 signal data_to_buffer   : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal db_tready        : t_axi_s_w_to_c;
 signal wait_for_config_next : std_logic;
 signal next_config_valid: std_logic;
-
+signal header_tempsig   : t_dbe_subg_hdr;
 type t_packet_header_sm is (idle,wait_for_init_config,check_config,process_header,process_data,wait_for_next);
 signal packet_header_sm : t_packet_header_sm;
 begin
@@ -426,6 +453,10 @@ begin
 
   ifft_message_proc : process (i_dsp_clk)
   variable header_temp : t_dbe_subg_hdr;
+  variable subband_startV     : unsigned(15 downto 0);
+  variable subband_endV       : unsigned(15 downto 0);
+  variable stored_tdata       : std_logic_vector((2*c_message_data_width)-1 downto 0);
+  variable int_offset         : integer range 0 to g_samples_wide-1;
   begin
     if rising_edge(i_dsp_clk) then
       -- This logic to start the pipeline ASSUMES that no subbands exist at the zero cell.
@@ -443,8 +474,8 @@ begin
       ifft_size                   <= (others => '0');
       ifft_size(to_integer(cur_config.ifft_size)) <= '1';  -- convert to 2** by setting '1' to the appropriate bit.
       if ifft_size=1 then
-        subband_start             <= resize(cur_config.subband_center_idx,subband_start'length);
-        subband_end               <= resize(cur_config.subband_center_idx,subband_start'length);
+        subband_startV            := resize(cur_config.subband_center_idx,subband_start'length);
+        subband_endV              := resize(cur_config.subband_center_idx,subband_start'length);
       else
         -- since the center frequency is listed
         -- IFFTsize=2 and center_freq was 1024 this becomes:
@@ -457,16 +488,43 @@ begin
         -- and finally IFFTsize=512 (typical) this would be
         -- start = 768
         -- end   = 1279
-        subband_start             <= resize(cur_config.subband_center_idx,subband_start'length)-(ifft_size/2);
+        subband_startV            := resize(cur_config.subband_center_idx,subband_start'length)-(ifft_size/2);
         subband_end_p1            <= resize(cur_config.subband_center_idx,subband_start'length)+((ifft_size/2));
+        subband_endV              := subband_end_p1-1;
       end if;
-      subband_start_m1            <= subband_start-1;
-      subband_end                 <= subband_end_p1-1;
-      data_to_buffer              <= message_in_d3;
+      -- These are the true start/end freqs (inconclusive on both sides)
+      subband_start               <= subband_startV;
+      subband_end                 <= subband_endV;
+      if subband_start(c_samples_wide_log2-1 downto 0)=0 then
+        subband_end_pck           <= subband_end_p1;
+      else
+        subband_end_pck           <= subband_end; -- it spills into the next cell grab somemore => 
+      end if;
+
+
+      -- But here's the gotcha, we need to operate on packet boundaries
+      -- so we generate a packet start that is the cycle before we truely start
+      --subband_start_m1            <= subband_start-g_samples_wide;
+      if message_in_d5.tvalid='1' then
+        int_offset                := to_integer(subband_start(c_samples_wide_log2-1 downto 0));
+        -- note if subband_start(3 downto 0)>"0000", then we pass through some of the current word instead of introducing a pipe delay here. to get access to the missing words not in the current word.
+        stored_tdata              := message_in_d5.tdata & stored_tdata(stored_tdata'length-1 downto c_message_data_width);
+        -- chose bits to pass based on the int_offset (lsbits of subband_start)
+        data_to_buffer.tdata      <= stored_tdata((((int_offset+g_samples_wide)*(2*g_bits_per_sample))-1) downto int_offset*(2*g_bits_per_sample));     
+      end if;  
+      --form tdata
+      
+      if message_in_d5.tvalid='1' and message_in_d5.tstart='1' then
+        data_to_buffer.tkeep        <= message_in_d5.tkeep;
+        data_to_buffer.tdest        <= message_in_d5.tdest;
+        data_to_buffer.tstrb        <= message_in_d5.tstrb;
+        data_to_buffer.tid          <= message_in_d5.tid;
+        data_to_buffer.tuser        <= message_in_d5.tuser;
+      end if;
       data_to_buffer.tvalid       <= '0';
       data_to_buffer.tstart       <= '0';
       data_to_buffer.tlast        <= '0';
-      if data_to_buffer.tstart='1' then
+      if data_to_buffer.tstart='1' and data_to_buffer.tvalid='1' then
         -- we should read the next config
         if config_address(ifft_idx)/="111" then
           config_address(ifft_idx)  <= config_address(ifft_idx)+1;
@@ -485,7 +543,7 @@ begin
       case packet_header_sm is
         when idle =>
           -- We have no valid configs, wait for a config!
-          if message_in_d3.tvalid='1' and message_in_d3.tstart='1' then
+          if message_in_d4.tvalid='1' and message_in_d4.tstart='1' then
             config_address(ifft_idx)  <= (others => '0');
             config_req(ifft_idx)      <= '1';
             packet_header_sm          <= wait_for_init_config;
@@ -509,7 +567,7 @@ begin
             end if;
           end if;
         when process_header =>
-          if sample_in_fft_d3>subband_start_m1  then
+          if sample_in_fft_d5(sample_in_fft_d5'length-1 downto c_samples_wide_log2)>subband_start(subband_start'length-1 downto c_samples_wide_log2)  then
             --RED Alert Can't process subband did not get values intime.
             subband_parse_error(ifft_idx)  <= '1';
             packet_header_sm          <= idle; -- we just aren't going to process anything more...
@@ -523,20 +581,22 @@ begin
           header_temp.nco_freq            := cur_config.nco_freq;
           header_temp.nco_phase           := cur_config.nco_phase;
           header_temp.post_ifft_gain      := cur_config.post_ifft_gain;
-          header_temp.samp_per_pckt       := resize(cur_config.ifft_size,header_temp.samp_per_pckt'length);
+          header_temp.samp_per_pckt       := resize(ifft_size,header_temp.samp_per_pckt'length);
           header_temp.subband_center_idx  := cur_config.subband_center_idx;
           header_temp.subband_overlap     := cur_config.subband_overlap;
           header_temp.postifft_dec        := cur_config.postifft_dec;
           header_temp.ifft_size           := cur_config.ifft_size;
+          header_tempsig                                                      <= header_temp;
           data_to_buffer.tdata                                                <= (others => '0');
           data_to_buffer.tdata(c_dbe_subg_header_width-1 downto 0)            <= subg_hdr_to_slv(header_temp);
           data_to_buffer.tstart                                               <= '1';
-          if sample_in_fft_d3=subband_start_m1 and message_in_d3.tvalid='1' then
+          
+          if sample_in_fft_d5(sample_in_fft_d5'length-1 downto c_samples_wide_log2)=subband_start(subband_start'length-1 downto c_samples_wide_log2) and message_in_d5.tvalid='1' then
             data_to_buffer.tvalid                                             <= '1';
             packet_header_sm                                                  <= process_data;
           end if;
         when process_data =>
-          if message_in_d3.tvalid='1' and sample_in_fft_d3=subband_end then
+          if message_in_d5.tvalid='1' and sample_in_fft_d5(sample_in_fft_d5'length-1 downto c_samples_wide_log2)=subband_end_pck(subband_end'length-1 downto c_samples_wide_log2) then
             data_to_buffer.tlast                                              <= '1';
             if next_config_valid='1' then
               cur_config                                                      <= next_config;
@@ -547,7 +607,7 @@ begin
               packet_header_sm                                                <= wait_for_next;
             end if;
           end if;
-          data_to_buffer.tvalid                                               <= message_in_d3.tvalid;
+          data_to_buffer.tvalid                                               <= message_in_d5.tvalid;
         when wait_for_next =>
           if next_config_valid='1' then
             cur_config                                                      <= next_config;
@@ -562,6 +622,7 @@ begin
         config_req(ifft_idx)                                                <= '0';
         subband_parse_error(ifft_idx)                                       <= '0';
         wait_for_config                                                     <= (others => '0');
+        wait_for_config_next                                                <= '0';
       end if;
 
     end if;

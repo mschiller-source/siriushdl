@@ -169,7 +169,7 @@ type t_dbe_subg_config is record
   post_ifft_gain      : unsigned(c_dbe_subg_config_postifftgain_width-1 downto 0);
   nco_freq            : signed((32+(c_dbe_subg_config_ncofreqlsw_msb-c_dbe_subg_config_ncofreqlsw_lsb)) downto 0);
   nco_phase           : signed((32+(c_dbe_subg_config_ncophaselsw_msb-c_dbe_subg_config_ncophaselsw_lsb)) downto 0);
-  nco_dither          : unsigned((c_dbe_subg_config_ncophaselsw_msb-c_dbe_subg_config_ncodither_lsb) downto 0);
+  nco_dither          : unsigned((c_dbe_subg_config_ncodither_msb-c_dbe_subg_config_ncodither_lsb) downto 0);
   subband_center_idx  : unsigned((c_dbe_subg_config_suboffset_msb-c_dbe_subg_config_suboffset_lsb) downto 0);
   subband_overlap     : unsigned((c_dbe_subg_config_suboverlap_msb-c_dbe_subg_config_suboverlap_lsb) downto 0);
   FinalGain           : unsigned(c_dbe_subg_config_outputgain_width-1 downto 0);
@@ -250,7 +250,7 @@ package body dbe_subband_generator_pkg_1_0 is
       subg_cfg.post_ifft_gain      := unsigned(datain(c_dbe_subg_config_postifftgain_msb downto c_dbe_subg_config_postifftgain_lsb));
       subg_cfg.nco_freq            := signed(datain(c_dbe_subg_config_ncofreqmsw_msb downto c_dbe_subg_config_ncofreqmsw_lsb)) & signed(datain(c_dbe_subg_config_ncofreqlsw_msb downto c_dbe_subg_config_ncofreqlsw_lsb));
       subg_cfg.nco_phase           := signed(datain(c_dbe_subg_config_ncophasemsw_msb downto c_dbe_subg_config_ncophasemsw_lsb)) & signed(datain(c_dbe_subg_config_ncophaselsw_msb downto c_dbe_subg_config_ncophaselsw_lsb));
-      subg_cfg.nco_dither          := unsigned(datain(c_dbe_subg_config_ncophaselsw_msb downto c_dbe_subg_config_ncodither_lsb));
+      subg_cfg.nco_dither          := unsigned(datain(c_dbe_subg_config_ncodither_msb downto c_dbe_subg_config_ncodither_lsb));
       subg_cfg.subband_center_idx  := unsigned(datain(c_dbe_subg_config_suboffset_msb downto c_dbe_subg_config_suboffset_lsb));
       subg_cfg.subband_overlap     := unsigned(datain(c_dbe_subg_config_suboverlap_msb downto c_dbe_subg_config_suboverlap_lsb));
       subg_cfg.FinalGain           := unsigned(datain(c_dbe_subg_config_outputgain_msb downto c_dbe_subg_config_outputgain_lsb));
@@ -271,6 +271,7 @@ package body dbe_subband_generator_pkg_1_0 is
       data(c_dbe_subg_config_ncofreqlsw_msb downto c_dbe_subg_config_ncofreqlsw_lsb)                  := std_logic_vector(subg_cfg.nco_freq((c_dbe_subg_config_ncofreqlsw_msb-c_dbe_subg_config_ncofreqlsw_lsb) downto 0));
       data(c_dbe_subg_config_ncophasemsw_msb downto c_dbe_subg_config_ncophasemsw_lsb)                := std_logic_vector(subg_cfg.nco_phase((32+(c_dbe_subg_config_ncophaselsw_msb-c_dbe_subg_config_ncophaselsw_lsb)) downto (c_dbe_subg_config_ncophaselsw_msb-c_dbe_subg_config_ncophaselsw_lsb+1)));
       data(c_dbe_subg_config_ncophaselsw_msb downto c_dbe_subg_config_ncophaselsw_lsb)                := std_logic_vector(subg_cfg.nco_phase((c_dbe_subg_config_ncophaselsw_msb-c_dbe_subg_config_ncophaselsw_lsb) downto 0));
+      data(c_dbe_subg_config_ncodither_msb downto c_dbe_subg_config_ncodither_lsb)                    := std_logic_vector(subg_cfg.nco_dither);
       data(c_dbe_subg_config_suboffset_msb downto c_dbe_subg_config_suboffset_lsb)                    := std_logic_vector(subg_cfg.subband_center_idx);
       data(c_dbe_subg_config_suboverlap_msb downto c_dbe_subg_config_suboverlap_lsb)                  := std_logic_vector(subg_cfg.subband_overlap);
       data(c_dbe_subg_config_outputgain_msb downto c_dbe_subg_config_outputgain_lsb)                  := std_logic_vector(subg_cfg.FinalGain);

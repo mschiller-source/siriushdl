@@ -16,17 +16,69 @@ from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout
 from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame
 from decimal import Decimal
-from sirius_hdl_coco_helpers_1_0 import reset_dut,sg_sched_params,release_axi_reset
+from sirius_hdl_coco_helpers_1_0 import reset_dut,sg_sched_params,release_axi_reset,sg_sched_subband_config
 from cocotb_subband_generator_helpers import gen_header_word,subband_config_write,start_scheduler
 import dbe_proto_top_consts as dbe_mm
 import logging
 
 async def check_sg_sched_data(dut,axis_sink,test_config:sg_sched_params,sinkid:int):
     idx:int = 0
+    # We expect more packets
+    packetidx:int = 0
+    sample_count = test_config.init_sample_count # initialize the sample count to a non-zero value, that is a multiple of 16.
+    input_packet_size = test_config.packet_size * test_config.samples_per_dword 
+    link_valid = 0
+    cc_flag = 1
+    bytes_per_word = (test_config.samples_per_dword * 36)//8
     for idx in range(test_config.packets_to_check[sinkid]):
-        frame=await axis_sink.recv()
-        dut._log.info(f"Receiving a Packet {idx} of {test_config.packets_to_check[sinkid]} from {sinkid} Not checking contents!!!")
-    return idx
+        # This loop loops over input packets, each subband should be a subset of the larger frame.
+        for sbidx in range(len(test_config.subbandconfig_ifft[0][sinkid].stream_num)):
+            frame=await axis_sink.recv()
+            # stream number replaces the lowest 12-bits
+            sb_stream_num =  test_config.subbandconfig_ifft[0][sinkid].stream_num[sbidx]
+            stream_number = (3735928559&0xFFFFF000) + (sb_stream_num&0xFFF)
+            expected_header_int = gen_header_word( sample_count=sample_count,
+                                            samples_per_packet=2**(test_config.subbandconfig_ifft[0][sinkid].ifft_size[sbidx]),
+                                            fft_scale_schedule=0,
+                                            link_valid=link_valid,
+                                            cc_flag=cc_flag,
+                                            stream_number=stream_number,
+                                            ifft_scale_sched=test_config.subbandconfig_ifft[0][sinkid].ifft_scale_sched[sbidx],
+                                            ifft_size=test_config.subbandconfig_ifft[0][sinkid].ifft_size[sbidx],
+                                            postifft_gain=test_config.subbandconfig_ifft[0][sinkid].postifftgain[sbidx],
+                                            nco_freq=test_config.subbandconfig_ifft[0][sinkid].ncofreq[sbidx],
+                                            nco_phase=test_config.subbandconfig_ifft[0][sinkid].ncophase[sbidx],
+                                            nco_dither=test_config.subbandconfig_ifft[0][sinkid].nco_dither[sbidx],
+                                            subband_center=test_config.subbandconfig_ifft[0][sinkid].subband_center[sbidx],
+                                            subband_overlap=test_config.subbandconfig_ifft[0][sinkid].subband_overlap[sbidx],
+                                            final_gain=test_config.subbandconfig_ifft[0][sinkid].outputgain[sbidx],
+                                            postifftdec=test_config.subbandconfig_ifft[0][sinkid].postifftdecimation[sbidx])
+            expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
+            message = frame.tdata
+            rcved_header = message[0:bytes_per_word]
+            rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
+            subband_start = test_config.subbandconfig_ifft[0][sinkid].subband_center[sbidx] - ((2**(test_config.subbandconfig_ifft[0][sinkid].ifft_size[sbidx]))//2)
+            assert rcved_header==expected_header_bytes,f"pckidx = {packetidx} sbidx={sbidx} Sinkid={sinkid} sb_stream_num={sb_stream_num:#x} stream_number={stream_number:#x} Header not expected\n received {rcved_header_int:#x}\n expected {expected_header_int:#x}"
+
+            # now we need to verify the data.   The data is a counting pattern with each counter 36 bits wide
+            check_count = sample_count + subband_start
+            for widx in range((2**(test_config.subbandconfig_ifft[0][sinkid].ifft_size[sbidx]))//test_config.samples_per_dword):
+                expected_word_int:int = 0
+                hex_to_check = message[(widx+1)*bytes_per_word:(widx+2)*bytes_per_word]
+                int_to_check = int.from_bytes(hex_to_check,'little',)
+                for sidx in range(test_config.samples_per_dword):
+                    expected_word_int = expected_word_int + (((sidx+check_count)&0xFFFFFFFFF)<<(sidx*36))
+                check_count = check_count + test_config.samples_per_dword
+                assert int_to_check==expected_word_int,f"pckidx = {packetidx} sbidx={sbidx} Sinkid={sinkid} Data word {widx} not as expected. Expected={expected_word_int:#x} Received={int_to_check:#x}"
+                              
+            dut._log.info(f"Receiving a Packet {packetidx} of {test_config.packets_to_check[sinkid]*len(test_config.subbandconfig_ifft[0][sinkid].stream_num)} from {sinkid}")
+            packetidx = packetidx + 1
+        if idx>20:
+          cc_flag=0
+        if idx>25:
+          link_valid=1
+        sample_count = sample_count + input_packet_size
+    return packetidx
 
 
 
@@ -47,7 +99,7 @@ async def gen_sg_scheduler_data(dut,axis_source,test_config:sg_sched_params):
                                               cc_flag=cc_flag,
                                               fft_scale_schedule=0)
               dut._log.info(f"Sending Header {header:#x} = {header}")
-              dword=(header.to_bytes((samples_per_dword*3),'little'))
+              dword=(header.to_bytes(((samples_per_dword*36)//8),'little'))
           else:
               # Data word
               word_to_send = 0
@@ -83,72 +135,16 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params):
     await reset_dut(resetsig=dut.aximm_reset,clksig=dut.aximm_clk, duration_ns=500)
     dut._log.info(f"Releasing AXI Resets")
     await release_axi_reset(axil_master,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_DBESUBBANDGENRESETGEN,dut)
- 
-    await subband_config_write(axil_master=axil_master,
-                               dut=dut,
-                               baseaddr=0,
-                               bankid=0,
-                               ifftprocnum=0,
-                               stream_num=[0,1,2],
-                               ifft_scale_sched=[0xde,0xad,0xbe],
-                               ifft_size=[9,9,9],
-                               postifftgain=[0x8002,0x8001,0x8000],
-                               ncofreq=[0x123456789,0x234567890,0x345678901],
-                               ncophase=[0x456789012,0x567890123,0x678901234],
-                               nco_dither=[0x10,0x12,0x14],
-                               subband_center=[1000,1896,2792],
-                               subband_overlap=[100,101,102],
-                               outputgain=[0x9000,0x9001,0x9002],
-                               postifftdecimations=[0,1,2])
+    for bankidx in range(len(test_config.subbandconfig_ifft)):
+        for ifftidx in range(len(test_config.subbandconfig_ifft[0])):
+            await subband_config_write(axil_master=axil_master,
+                                    dut=dut,
+                                    baseaddr=0,
+                                    bankid=bankidx,
+                                    ifftprocnum=ifftidx,
+                                    config=test_config.subbandconfig_ifft[bankidx][ifftidx])
 
-    await subband_config_write(axil_master=axil_master,
-                               dut=dut,
-                               baseaddr=0,
-                               bankid=0,
-                               ifftprocnum=1,
-                               stream_num=[0,1,2],
-                               ifft_scale_sched=[0xde,0xad,0xbe],
-                               ifft_size=[9,9,9],
-                               postifftgain=[0x8005,0x8004,0x8003],
-                               ncofreq=[0x123456789,0x234567890,0x345678901],
-                               ncophase=[0x456789012,0x567890123,0x678901234],
-                               nco_dither=[0x10,0x12,0x14],
-                               subband_center=[1224,2120,3016],
-                               subband_overlap=[100,101,102],
-                               outputgain=[0x9000,0x9001,0x9002],
-                               postifftdecimations=[0,1,2])
-    await subband_config_write(axil_master=axil_master,
-                               dut=dut,
-                               baseaddr=0,
-                               bankid=0,
-                               ifftprocnum=2,
-                               stream_num=[0,1,2],
-                               ifft_scale_sched=[0xde,0xad,0xbe],
-                               ifft_size=[9,9,9],
-                               postifftgain=[0x8008,0x8007,0x8006],
-                               ncofreq=[0x123456789,0x234567890,0x345678901],
-                               ncophase=[0x456789012,0x567890123,0x678901234],
-                               nco_dither=[0x10,0x12,0x14],
-                               subband_center=[1448,2344,3240],
-                               subband_overlap=[100,101,102],
-                               outputgain=[0x9000,0x9001,0x9002],
-                               postifftdecimations=[0,1,2])
-    await subband_config_write(axil_master=axil_master,
-                               dut=dut,
-                               baseaddr=0,
-                               bankid=0,
-                               ifftprocnum=3,
-                               stream_num=[0,1,2],
-                               ifft_scale_sched=[0xde,0xad,0xbe],
-                               ifft_size=[9,9,9],
-                               postifftgain=[0x800B,0x800A,0x8009],
-                               ncofreq=[0x123456789,0x234567890,0x345678901],
-                               ncophase=[0x456789012,0x567890123,0x678901234],
-                               nco_dither=[0x10,0x12,0x14],
-                               subband_center=[1672,2568,3464],
-                               subband_overlap=[100,101,102],
-                               outputgain=[0x9000,0x9001,0x9002],
-                               postifftdecimations=[0,1,2])    
+
     await start_scheduler(axil_master=axil_master,
                           dut=dut,
                           baseaddr=0,
@@ -172,7 +168,55 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params):
 
 # The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
 logging.basicConfig(level=logging.WARN)
-basic_config = sg_sched_params(512,[512,512,512,512])
+# to test the parsing at different shifts we shift subband_center by 225
+# since 225 mod 16 = 1, that causes all possible 16 shifts to be tested at least once
+subband_configifft0 = sg_sched_subband_config(stream_num=[0x0,0x4,0x8,0xc],
+                                              ifft_scale_sched=[0xde,0xad,0xbe,0xef],
+                                              ifft_size=[9,9,9,9],
+                                              postifftgain=[0x8003,0x8002,0x8001,0x8000],
+                                              ncofreq=[0x123456789,0x234567890,0x345678901,0x456789012],
+                                              ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
+                                              nco_dither=[0x10,0x12,0x13,0x14],
+                                              subband_center=[1000,1900,2800,3700],
+                                              subband_overlap=[100,101,102,103],
+                                              outputgain=[0x9000,0x9001,0x9002,0x9003],
+                                              postifftdecimation=[0,1,2,4])
+subband_configifft1 = sg_sched_subband_config(stream_num=[0x1,0x5,0x9,0xd],
+                                              ifft_scale_sched=[0xde,0xad,0xbe,0xef],
+                                              ifft_size=[9,9,9,9],
+                                              postifftgain=[0x8003,0x8002,0x8001,0x8000],
+                                              ncofreq=[0x123456789,0x234567890,0x345678901,0x456789012],
+                                              ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
+                                              nco_dither=[0x10,0x12,0x13,0x14],
+                                              subband_center=[1225,2125,3025,3925],
+                                              subband_overlap=[100,101,102,103],
+                                              outputgain=[0x9000,0x9001,0x9002,0x9003],
+                                              postifftdecimation=[0,1,2,4])
+subband_configifft2 = sg_sched_subband_config(stream_num=[0x2,0x6,0xA,0xe],
+                                              ifft_scale_sched=[0xde,0xad,0xbe,0xef],
+                                              ifft_size=[9,9,9,9],
+                                              postifftgain=[0x8003,0x8002,0x8001,0x8000],
+                                              ncofreq=[0x123456789,0x234567890,0x345678901,0x456789012],
+                                              ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
+                                              nco_dither=[0x10,0x12,0x13,0x14],
+                                              subband_center=[1450,2350,3250,4150],
+                                              subband_overlap=[100,101,102,103],
+                                              outputgain=[0x9000,0x9001,0x9002,0x9003],
+                                              postifftdecimation=[0,1,2,4])
+subband_configifft3 = sg_sched_subband_config(stream_num=[0x3,0x7,0xb,0xf],
+                                              ifft_scale_sched=[0xde,0xad,0xbe,0xef],
+                                              ifft_size=[9,9,9,9],
+                                              postifftgain=[0x8003,0x8002,0x8001,0x8000],
+                                              ncofreq=[0x123456789,0x234567890,0x345678901,0x456789012],
+                                              ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
+                                              nco_dither=[0x10,0x12,0x13,0x14],
+                                              subband_center=[1675,2575,3475,4375],
+                                              subband_overlap=[100,101,102,103],
+                                              outputgain=[0x9000,0x9001,0x9002,0x9003],
+                                              postifftdecimation=[0,1,2,4])
+# For basic config we only test a single bank
+subbandconfig_ifft =[[subband_configifft0,subband_configifft1,subband_configifft2,subband_configifft3]]
+basic_config = sg_sched_params(512,[512,512,512,512],subbandconfig_ifft)
 parameterize_test(sg_scheduler_test,"BasicInput",basic_config)
 set_top_level(top_level="dbe_subband_generator_scheduler_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")
 

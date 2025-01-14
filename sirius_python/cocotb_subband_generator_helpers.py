@@ -21,47 +21,48 @@ async def start_scheduler(axil_master,dut,baseaddr,bankid,timestamp):
 
                      
 
-async def subband_config_write(axil_master,dut,baseaddr,bankid,ifftprocnum,stream_num:list[int],ifft_scale_sched:list[int],ifft_size:list[int],postifftgain:list[int],ncofreq:list[int],ncophase:list[int],nco_dither:list[int],subband_center:list[int],subband_overlap:list[int],outputgain:list[int],postifftdecimations:list[int]):
+async def subband_config_write(axil_master,dut,baseaddr,bankid,ifftprocnum,config:coco_helpers.sg_sched_subband_config):
+                               #stream_num:list[int],ifft_scale_sched:list[int],ifft_size:list[int],postifftgain:list[int],ncofreq:list[int],ncophase:list[int],nco_dither:list[int],subband_center:list[int],subband_overlap:list[int],outputgain:list[int],postifftdecimations:list[int]):
     # Calculate the baseaddr for this specific IFFT processnumber/bankid/etc
     
-    for idx,stmnum in enumerate(stream_num):
+    for idx,stmnum in enumerate(config.stream_num):
         
         baddr = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_SUBBANDCONFIGRAM + ((bankid&0x3)<<10) + ((ifftprocnum&0x3)<<8) + idx*32
         dut._log.info(f"Writing Subband Config for bank={bankid},ifft={ifftprocnum},subband={idx} at baddr={baddr:#x}\n")
-        wordtemp = ((stream_num[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_STREAMNUMBER_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_STREAMNUMBER)
-        wordtemp = wordtemp + ((ifft_scale_sched[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFT_SCALE_SCHEDULE_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFT_SCALE_SCHEDULE)
-        wordtemp = wordtemp + ((ifft_size[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFTSIZE_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFTSIZE)
-        wordtemp = wordtemp + ((postifftdecimations[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_POSTIFFTDECIMATIONS_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_POSTIFFTDECIMATIONS)
+        wordtemp = ((config.stream_num[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_STREAMNUMBER_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_STREAMNUMBER)
+        wordtemp = wordtemp + ((config.ifft_scale_sched[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFT_SCALE_SCHEDULE_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFT_SCALE_SCHEDULE)
+        wordtemp = wordtemp + ((config.ifft_size[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFTSIZE_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFTSIZE)
+        wordtemp = wordtemp + ((config.postifftdecimation[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_POSTIFFTDECIMATIONS_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_POSTIFFTDECIMATIONS)
         # Set the Subband Enable for all of these that we have settings for.
         wordtemp = wordtemp + ((1<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_SUBBANDENABLE_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_SUBBANDENABLE)
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG,wordtemp)
         # Form word4, which is just IFFTgain
-        wordtemp = postifftgain[idx]
+        wordtemp = config.postifftgain[idx]
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_POSTIFFTGAIN,wordtemp)
         # Form word8, which is the upper 32 bits of NCOFreq
-        wordtemp = (ncofreq[idx]>>dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCOFREQLSB_WIDTH)
+        wordtemp = (config.ncofreq[idx]>>dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCOFREQLSB_WIDTH)
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOFREQ,wordtemp)
         # Form wordC, which is the upper 32 bits of NCOPhase
-        wordtemp = (ncophase[idx]>>dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCOPHASELSB_WIDTH)
+        wordtemp = (config.ncophase[idx]>>dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCOPHASELSB_WIDTH)
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOPHASE,wordtemp)
         # Form Word 0x10
-        wordtemp = ((nco_dither[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCODITHER_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCODITHER)
-        wordtemp = wordtemp + ((ncofreq[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCOFREQLSB_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCOFREQLSB)
-        wordtemp = wordtemp + ((ncophase[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCOPHASELSB_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCOPHASELSB)
+        wordtemp = ((config.nco_dither[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCODITHER_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCODITHER)
+        wordtemp = wordtemp + ((config.ncofreq[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCOFREQLSB_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCOFREQLSB)
+        wordtemp = wordtemp + ((config.ncophase[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCOPHASELSB_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCOPHASELSB)
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCODITHER,wordtemp)
         # Form word 0x14
-        wordtemp = ((subband_center[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDOFFSETS_SUBBANDCENTERIDX_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDOFFSETS_SUBBANDCENTERIDX)
-        wordtemp = wordtemp + ((subband_overlap[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDOFFSETS_SUBBANDOVERLAP_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDOFFSETS_SUBBANDOVERLAP)
+        wordtemp = ((config.subband_center[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDOFFSETS_SUBBANDCENTERIDX_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDOFFSETS_SUBBANDCENTERIDX)
+        wordtemp = wordtemp + ((config.subband_overlap[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDOFFSETS_SUBBANDOVERLAP_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDOFFSETS_SUBBANDOVERLAP)
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDOFFSETS,wordtemp)
         # Form word 0x18
-        wordtemp = outputgain[idx]
+        wordtemp = config.outputgain[idx]
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_OUTPUTGAIN,wordtemp)
         # Form word 0x1C, which is a spare so write 0.
         wordtemp = 0
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SPARE,wordtemp)
-    if len(stream_num)<8:
-        dut._log.info(f"Writing Disabled Subband Config for bank={bankid},ifft={ifftprocnum},subband={len(stream_num)}\n")
-        baddr = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_SUBBANDCONFIGRAM + ((bankid&0x3)<<10) + ((ifftprocnum&0x3)<<8) + len(stream_num)*32
+    if len(config.stream_num)<8:
+        dut._log.info(f"Writing Disabled Subband Config for bank={bankid},ifft={ifftprocnum},subband={len(config.stream_num)}\n")
+        baddr = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_SUBBANDCONFIGRAM + ((bankid&0x3)<<10) + ((ifftprocnum&0x3)<<8) + len(config.stream_num)*32
         # we need to write a disabled subband
         wordtemp = 0
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG,wordtemp)
@@ -104,18 +105,27 @@ def gen_header_word(sample_count:int,
     header_word = header_word + ((samples_per_packet&0x3FFFFFFF)<<160)
     header_word = header_word + ((link_valid&0x1)<<190)
     header_word = header_word + ((cc_flag&0x1)<<191)
-    #print(f"Header word before scalesched: {header_word} = {header_word:#x}")
+    #print(f"Header word before A: {header_word} = {header_word:#x}")
     header_word = header_word + ((fft_scale_schedule&0xFFFFFF)<<192)
+    #print(f"Header word before B: {header_word} = {header_word:#x}")
     header_word = header_word + ((ifft_scale_sched&0xFFF)<<216)
-    header_word = header_word + ((ifft_size&0xF)<228)
+    #print(f"Header word before C: {header_word} = {header_word:#x}")
+    header_word = header_word + ((ifft_size&0xF)<<228)
+    #print(f"Header word before D: {header_word} = {header_word:#x}")
     header_word = header_word + ((postifft_gain&0x3FFFF)<<232)
-    header_word = header_word + ((nco_freq&0x3FFFFFFFF)<<250)
-    header_word = header_word + ((nco_phase&0x3FFFFFFFF)<<286)
+    #print(f"Header word before E: {header_word} = {header_word:#x}")
+    header_word = header_word + ((nco_freq&0xFFFFFFFFF)<<250)
+    #print(f"Header word before F: {header_word} = {header_word:#x}")
+    header_word = header_word + ((nco_phase&0xFFFFFFFFF)<<286)
+    #print(f"Header word before G: {header_word} = {header_word:#x}")
     header_word = header_word + ((nco_dither&0xFF)<<322)
+    #print(f"Header word before H: {header_word} = {header_word:#x}")
     header_word = header_word + ((subband_center&0xFFFF)<<330)
+    #print(f"Header word before I: {header_word} = {header_word:#x}")
     header_word = header_word + ((subband_overlap&0xFFFF)<<346)
+    #print(f"Header word before J: {header_word} = {header_word:#x}")
     header_word = header_word + ((final_gain&0x3FFFF)<<362)
+    #print(f"Header word before K: {header_word} = {header_word:#x}")
     header_word = header_word + ((postifftdec&0x3)<<380)
-
-    #print(f"Header word After scalesched: {header_word} = {header_word:#x} scale_sched={scale_schedule:#x}")
+    #print(f"Header word before L: {header_word} = {header_word:#x}")
     return header_word
