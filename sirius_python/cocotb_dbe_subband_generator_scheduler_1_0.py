@@ -20,6 +20,7 @@ from sirius_hdl_coco_helpers_1_0 import reset_dut,sg_sched_params,release_axi_re
 from cocotb_subband_generator_helpers import gen_header_word,subband_config_write,start_scheduler
 import dbe_proto_top_consts as dbe_mm
 import logging
+import itertools
 
 async def check_sg_sched_data(dut,axis_sink,test_config:sg_sched_params,sinkid:int):
     idx:int = 0
@@ -119,7 +120,7 @@ async def gen_sg_scheduler_data(dut,axis_source,test_config:sg_sched_params):
     return packets_to_sim
 
 @cocotb.coroutine
-async def sg_scheduler_test(dut,test_config:sg_sched_params):
+async def sg_scheduler_test(dut,test_config:sg_sched_params,idle_inserter=None,backpressure_inserter=None):
     
     packets_to_sim = test_config.packets_to_sim
     samples_per_dword = test_config.samples_per_dword  # sample size of 12bits is assumed in python
@@ -132,6 +133,14 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params):
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximm"),
                                 dut.aximm_clk,
                                 dut.aximm_reset)
+    if idle_inserter is not None:
+        axis_source.set_pause_generator(idle_inserter())
+    if backpressure_inserter is not None:
+        axis_sinkA.set_pause_generator(backpressure_inserter[0]())
+        axis_sinkB.set_pause_generator(backpressure_inserter[1]())
+        axis_sinkC.set_pause_generator(backpressure_inserter[2]())
+        axis_sinkD.set_pause_generator(backpressure_inserter[3]())
+
     await reset_dut(resetsig=dut.aximm_reset,clksig=dut.aximm_clk, duration_ns=500)
     dut._log.info(f"Releasing AXI Resets")
     await release_axi_reset(axil_master,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_DBESUBBANDGENRESETGEN,dut)
@@ -217,7 +226,17 @@ subband_configifft3 = sg_sched_subband_config(stream_num=[0x3,0x7,0xb,0xf],
 # For basic config we only test a single bank
 subbandconfig_ifft =[[subband_configifft0,subband_configifft1,subband_configifft2,subband_configifft3]]
 basic_config = sg_sched_params(512,[512,512,512,512],subbandconfig_ifft)
-parameterize_test(sg_scheduler_test,"BasicInput",basic_config)
+
+def cycle_pause_16():
+    return itertools.cycle([1,0,0,0,
+                            0,0,0,0,
+                            0,0,0,0,
+                            0,0,0,0])
+
+
+parameterize_test(sg_scheduler_test,"SchedulerNoWait",basic_config,None,None)
+parameterize_test(sg_scheduler_test,"SchedulerPauseInput16",basic_config,cycle_pause_16,None)
+parameterize_test(sg_scheduler_test,"SchedulerPauseoutput16",basic_config,None,[cycle_pause_16,cycle_pause_16,cycle_pause_16,cycle_pause_16])
 set_top_level(top_level="dbe_subband_generator_scheduler_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")
 
 

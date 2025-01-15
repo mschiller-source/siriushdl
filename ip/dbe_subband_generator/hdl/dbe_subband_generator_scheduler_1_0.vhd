@@ -543,7 +543,7 @@ begin
       case packet_header_sm is
         when idle =>
           -- We have no valid configs, wait for a config!
-          if message_in_d4.tvalid='1' and message_in_d4.tstart='1' then
+          if message_in_d4.tvalid='1' and message_in_d4.tstart='1' and timestamp_valid='1' then
             config_address(ifft_idx)  <= (others => '0');
             config_req(ifft_idx)      <= '1';
             packet_header_sm          <= wait_for_init_config;
