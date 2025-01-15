@@ -116,7 +116,7 @@ questa_fpga_edition_nojesdti:   # This job runs in the test stage.
     - export VUNIT_SIMULATOR=modelsim
     - export VUNIT_MODELSIM_PATH=/tools/quartus/2024.3/questa_fe/bin
     #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
-    - export LM_LICENSE_FILE=29000@aocflexservera.ad.nrao.edu
+    - export LM_LICENSE_FILE=29000@146.88.9.29
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /tools/quartus/spin_intelqsim.sh
@@ -145,7 +145,7 @@ questa_fpga_edition_jesdti:   # This job runs in the test stage.
     - export VUNIT_SIMULATOR=modelsim
     - export VUNIT_MODELSIM_PATH=/tools/quartus/2024.3/questa_fe/bin
     #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
-    - export LM_LICENSE_FILE=29000@aocflexservera.ad.nrao.edu
+    - export LM_LICENSE_FILE=29000@146.88.9.29
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
     - /tools/quartus/spin_intelqsim.sh
@@ -180,7 +180,7 @@ questa_fpga_edition_toplevel:   # This job runs in the test stage.
     - export VUNIT_SIMULATOR=modelsim
     - export VUNIT_MODELSIM_PATH=/tools/quartus/2024.3/questa_fe/bin
     #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
-    - export LM_LICENSE_FILE=29000@aocflexservera.ad.nrao.edu
+    - export LM_LICENSE_FILE=29000@146.88.9.29
     - cd $GIT_CLONE_PATH
     - /tools/quartus/spin_intelqsim.sh
     - echo Starting Vunit in python3
