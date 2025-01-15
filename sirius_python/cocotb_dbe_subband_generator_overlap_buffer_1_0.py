@@ -64,12 +64,14 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
 
 @cocotb.coroutine
 async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params):
-    dut._log.setLevel(logging.WARN)
+    #dut._log.setLevel(logging.WARN)
     packets_to_sim = test_config.packets_to_sim
     samples_per_dword = test_config.samples_per_dword  # sample size of 12bits is assumed in python
     input_packet_size = test_config.input_packet_size # 320 groups of 16 samples, or 5120 total samples
     axis_source = AxiStreamSource(bus=AxiStreamBus.from_prefix(dut, prefix="input_message"), clock=dut.dsp_clk, reset=dut.dsp_reset)
+    axis_source.log.setLevel(logging.WARN)
     axis_sink = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="output_message"),clock=dut.dsp_clk, reset=dut.dsp_reset)
+    axis_sink.log.setLevel(logging.WARN)
     cocotb.start_soon(reset_dut(resetsig=dut.dsp_reset,clksig=dut.dsp_clk, duration_ns=500))
     checkdata_ss = cocotb.start_soon(coro=check_ovbuff_data(axis_sink,test_config))
     await Timer(time=Decimal(value=1000), units="ns")

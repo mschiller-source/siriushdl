@@ -270,7 +270,8 @@ timestamp_fifo_inst : entity siriushdl.fifo_async_1_0
     o_count_rdclk             => open,
     o_fifo_underflow          => open
   );
-  tstamp_fifo_rd_data_bankID  <= unsigned(tstamp_fifo_rd_data(tstamp_fifo_rd_data'length-1 downto tstamp_fifo_rd_data'length-4));
+  tstamp_fifo_rd_data_bankID(3 downto 2)  <= "00";
+  tstamp_fifo_rd_data_bankID(1 downto 0)  <= unsigned(tstamp_fifo_rd_data(tstamp_fifo_rd_data'length-1 downto i_schedule_timestamp_axireg'length));
   tstamp_fifo_rd_data_Tstamp  <= unsigned(tstamp_fifo_rd_data(i_schedule_timestamp_axireg'length-1 downto 0)) & to_unsigned(0,4);
 
   validated_tvalid                  <= i_inputmessage_axis.tvalid and tready_out_int;

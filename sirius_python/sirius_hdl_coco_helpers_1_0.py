@@ -79,6 +79,8 @@ class sg_sched_params:
     packets_to_sim      :int
     packets_to_check    :list[int]
     init_sample_count   : int
+    bank_timeswap       : list[int]
+    bank_id             : list[int]
     
     packet_size         : int
     samples_per_dword   : int
@@ -86,13 +88,15 @@ class sg_sched_params:
 
     def copy(self):
         return copy.deepcopy(self)
-    def __init__(self,packets_to_sim:int,packets_to_check:list[int],subbandconfig_ifft:list[list[sg_sched_subband_config]],samples_per_dword:int=16,packet_size:int=8192,init_sample_count:int=0x80000):
+    def __init__(self,packets_to_sim:int,packets_to_check:list[int],bank_timeswap:list[int],bank_id:list[int],subbandconfig_ifft:list[list[sg_sched_subband_config]],samples_per_dword:int=16,packet_size:int=8192,init_sample_count:int=0x80000):
        self.packets_to_sim = packets_to_sim
        self.packets_to_check = packets_to_check
        self.packet_size=packet_size//samples_per_dword
        self.samples_per_dword = samples_per_dword
        self.init_sample_count = init_sample_count
        self.subbandconfig_ifft = subbandconfig_ifft
+       self.bank_timeswap      = bank_timeswap
+       self.bank_id = bank_id
 
 class sg_ovbuff_params:
     packet_samples_acked:int
