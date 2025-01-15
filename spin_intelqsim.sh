@@ -4,6 +4,7 @@ licenses_available=0
 iteration=0
 #sudo apt-get update -y
 #sudo apt-get install -y iputils-ping
+ifconfig
 while [ $licenses_available -eq 0 ]
 do
   #ping -c 4 146.88.9.29
