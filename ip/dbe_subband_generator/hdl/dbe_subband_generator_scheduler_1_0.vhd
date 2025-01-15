@@ -632,7 +632,7 @@ begin
     generic map(
       g_data_buffsize           => 32,
       g_meta_buffsize           => 8,
-      g_data_almost_full_thresh => 8,
+      g_data_almost_full_thresh => 16,
       g_meta_almost_full_thresh => 4,
       g_axi_mode_input          => false,
       g_tstart_exists           => true,
