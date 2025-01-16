@@ -156,11 +156,17 @@ def cycle_pause_16():
                             1,1,1,1,
                             1,1,1,1,
                             1,1,1,1])
-
-def cycle_pause_16alt():
-    return itertools.cycle([1,1,1,1,
+def cycle_pause_14():
+    return itertools.cycle([0,1,1,1,
                             1,1,1,1,
-                            1,1,0,1,
+                            1,1,1,1,
+                            1,1])
+def cycle_pause_24():
+    return itertools.cycle([0,1,1,1,
+                            1,1,1,1,
+                            1,1,1,1,
+                            1,1,1,1,
+                            1,1,1,1,
                             1,1,1,1])
 
 
@@ -171,9 +177,9 @@ def cycle_pause_everyother():
                             0,1,0,1,
                             0,1,0,1])
 
-def cycle_pause50duty():
+def cycle_pauseduty():
     return itertools.cycle([0,0,0,0,
-                            0,0,0,0,
+                            1,1,1,1,
                             1,1,1,1,
                             1,1,1,1])    
 
@@ -183,9 +189,9 @@ parameterize_test(sg_ovl_buffer_test,"BasicInput_wait16",basic_config,cycle_paus
 # in this block the tready back int to axisource can't be asserted (jesd source)
 # Therefore by design the input and output data must be compable rates
 # to simulate that we use an equivalent, but different pause cycle on the input when testing tready
-parameterize_test(sg_ovl_buffer_test,"BasicInput_tready16",basic_config,cycle_pause_16alt,cycle_pause_16)
+parameterize_test(sg_ovl_buffer_test,"BasicInput_tready16",basic_config,cycle_pause_24,cycle_pause_14)
 parameterize_test(sg_ovl_buffer_test,"BasicInput_waiteo",basic_config,cycle_pause_everyother,None)
-parameterize_test(sg_ovl_buffer_test,"BasicInput_treadyeo",basic_config,cycle_pause50duty,cycle_pause_everyother)
+parameterize_test(sg_ovl_buffer_test,"BasicInput_treadyeo",basic_config,cycle_pauseduty,cycle_pause_everyother)
 
 set_top_level(top_level="dbe_subband_generator_overlap_buffer_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")
 
