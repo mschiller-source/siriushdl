@@ -51,6 +51,7 @@ package seg_bus_package is
   --    0 --> Fixed (use frame_len_min)
   --    1 --> Incrementing (starting from frame_len_min)
   --    2 --> Random (~Uniform(frame_len_min, frame_len_max))
+  --    3 --> Sequence (Repeats contents of frame_len_seq)
   --
   -- payload_fill_mode:
   --    0 --> Fixed (use frame_len_min)
@@ -80,6 +81,7 @@ package seg_bus_package is
     frame_len_mode    : natural;
     frame_len_min     : natural;
     frame_len_max     : natural;
+    frame_len_seq     : natural_array(31 downto 0);
     payload_fill_mode : natural;
     payload_byte      : std_logic_vector(7 downto 0);
   end record;
@@ -152,6 +154,7 @@ package seg_bus_package is
     frame_len_mode    => 0,
     frame_len_min     => 0,
     frame_len_max     => 0,
+    frame_len_seq     => (others=>0),
     payload_fill_mode => 0,
     payload_byte      => x"00"
   );
@@ -210,7 +213,9 @@ package seg_bus_package is
                                variable seed1               : inout integer;
                                variable seed2               : inout integer;
                                variable last_frame_byte_len : in    natural;
-                               variable next_frame_byte_len : out   natural);
+                               variable last_frame_index    : in    natural;
+                               variable next_frame_byte_len : out   natural;
+                               variable next_frame_index    : out   natural);
 
   procedure get_payload_byte(         tx_config         : in    tx_config_record;
                              variable seed1             : inout integer;
@@ -261,7 +266,9 @@ package body seg_bus_package is
     constant seg_size_bytes         : natural := tx_config.seg_bus_width/8/tx_config.num_segs;
     variable seed1, seed2           : integer;
     variable last_frame_byte_len    : natural;
+    variable last_frame_index       : natural;
     variable current_frame_byte_len : natural;
+    variable current_frame_index    : natural;
     variable segments_used          : natural;
     variable efficiency             : real;
     variable seg_bus_capacity_gbps  : real;
@@ -271,10 +278,12 @@ package body seg_bus_package is
     sum_gbps := 0.0;
     seed1 := tx_config.seed1;
     seed2 := tx_config.seed2;
-    current_frame_byte_len := tx_config.frame_len_min;
+    current_frame_byte_len := tx_config.frame_len_max;
+    current_frame_index    := tx_config.frame_len_seq'length-1;
     for pkt in 0 to tx_config.num_tx_pkts-1 loop
       last_frame_byte_len := current_frame_byte_len;
-      get_frame_byte_len(tx_config, seed1, seed2, last_frame_byte_len, current_frame_byte_len);
+      last_frame_index    := current_frame_index;
+      get_frame_byte_len(tx_config, seed1, seed2, last_frame_byte_len, last_frame_index, current_frame_byte_len, current_frame_index);
       segments_used := f_div_ceil(current_frame_byte_len,seg_size_bytes);
       efficiency := real(current_frame_byte_len) / real(segments_used*seg_size_bytes);
       seg_bus_capacity_gbps := max_bus_speed_gbps * efficiency;
@@ -293,9 +302,12 @@ package body seg_bus_package is
                                variable seed1               : inout integer;
                                variable seed2               : inout integer;
                                variable last_frame_byte_len : in    natural;
-                               variable next_frame_byte_len : out   natural) is
+                               variable last_frame_index    : in    natural;
+                               variable next_frame_byte_len : out   natural;
+                               variable next_frame_index    : out   natural) is
     constant seg1_min_frame_bytes : natural := tx_config.seg_bus_width/8+1;
   begin
+    next_frame_index := 0;
     if(tx_config.frame_len_mode=0) then
       -- Fixed
       next_frame_byte_len := tx_config.frame_len_min;
@@ -306,9 +318,20 @@ package body seg_bus_package is
       else
         next_frame_byte_len := last_frame_byte_len + 1;
       end if;
-    else
+    elsif(tx_config.frame_len_mode=2) then
       -- Random
       rand_int(tx_config.frame_len_min, tx_config.frame_len_max, seed1, seed2, next_frame_byte_len);
+    elsif(tx_config.frame_len_mode=3) then
+      -- Sequence
+      if(last_frame_index=tx_config.frame_len_seq'length-1) then
+        next_frame_byte_len := tx_config.frame_len_seq(0);
+        next_frame_index := 0;
+      else
+        next_frame_byte_len := tx_config.frame_len_seq(last_frame_index+1);
+        next_frame_index := last_frame_index+1;
+      end if;
+    else
+      assert (false) report "seg_bus_package.vhd, get_frame_byte_len(...): Provided an invalid frame_len_mode." severity failure;
     end if;
 
     if(tx_config.num_segs=1) then
@@ -361,7 +384,9 @@ package body seg_bus_package is
     variable sop_seg_seed1          : integer;
     variable sop_seg_seed2          : integer;
     variable last_frame_byte_len    : natural;
+    variable last_frame_index       : natural;
     variable current_frame_byte_len : natural;
+    variable current_frame_index    : natural;
     variable max_bytes_from_segs    : natural;
     variable last_word_full         : boolean;
     variable segs_rem               : natural;
@@ -380,7 +405,8 @@ package body seg_bus_package is
     frame_len_seed2 := tx_config.seed2;
     sop_seg_seed1   := tx_config.seed1;
     sop_seg_seed2   := tx_config.seed2;
-    current_frame_byte_len := tx_config.frame_len_min;
+    current_frame_byte_len := tx_config.frame_len_max;
+    current_frame_index    := tx_config.frame_len_seq'length-1;
     last_word_full := true;
     tx_time_ns := 0.0;
 
@@ -397,7 +423,8 @@ package body seg_bus_package is
       new_pkt := true;
       -- Get a new frame size based on the configured frame_len_mode
       last_frame_byte_len := current_frame_byte_len;
-      get_frame_byte_len(tx_config, frame_len_seed1, frame_len_seed2, last_frame_byte_len, current_frame_byte_len);
+      last_frame_index    := current_frame_index;
+      get_frame_byte_len(tx_config, frame_len_seed1, frame_len_seed2, last_frame_byte_len, last_frame_index, current_frame_byte_len, current_frame_index);
 
       if(ethernet_frame.trailer_present) then
         payload_byte_len := current_frame_byte_len - ethernet_frame.header_byte_len - ethernet_frame.trailer_byte_len;

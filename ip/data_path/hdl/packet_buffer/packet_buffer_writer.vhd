@@ -230,11 +230,9 @@ begin
         wr_seg_bus_eop_any_pipe(1) <= '0'; -- DEFAULT
         any_abort_pipe(1)          <= '0'; -- DEFAULT
         wr_pkt_abort_pipe(1)       <= (others=>'0'); -- DEFAULT
-        -- Need to give highest order segment prio (i.e. put it last in the for loop)
-        -- because we want to find the FIRST instance of an SOP/EOP in the word
         for seg in 0 to num_segs-1 loop
           if(seg=num_segs-1) then
-            -- If looking at segment 0, need to check the last segment of the previous cycle to infer SOP/EOP
+            -- If looking at the most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
             -- SOP segments
             if(wr_seg_bus_if.inframe(seg)='1' and wr_seg_bus_if_pipe(1).inframe(0)='0') then
               wr_seg_bus_sop_pipe(1)(seg) <= '1';
@@ -323,16 +321,12 @@ begin
           end loop;
 
           -- Find out if there is an EOP after an SOP (on the same clock cycle)
+          -- Note: Can't have an EOP after the SOP if the SOP is on the very last segment
           -- This is used later to find out if a packet is completed in one cycle
           eop_after_sop<='0'; -- DEFAULT
-          for seg in num_segs-1 downto 0 loop
-            if(seg=0) then
-              -- Can't have an EOP after the SOP if the SOP is on the very last segment
-              eop_after_sop<='0';
-            else
-              if(wr_seg_bus_sop_pipe(1)(seg)='1' and or_reduce(wr_seg_bus_eop_pipe(1)(seg-1 downto 0))='1') then
-                eop_after_sop<='1';
-              end if;
+          for seg in num_segs-1 downto 1 loop
+            if(wr_seg_bus_sop_pipe(1)(seg)='1' and or_reduce(wr_seg_bus_eop_pipe(1)(seg-1 downto 0))='1') then
+              eop_after_sop<='1';
             end if;
           end loop;
 

@@ -8,7 +8,7 @@
 --  - Process 1: Configurer
 --  - Process 2: Generator
 --  - Process 3: Analyzer
---  - Process 4: Statis Monitor
+--  - Process 4: Status Monitor
 --  - The indexing on the process_flags_record follows the indexing shown here (i.e. process_flags(1) --> configurer)
 --
 --  - Test cases iterate over all combinations of:
@@ -595,6 +595,7 @@ begin
         -- Let the sequencer tell the stats monitor when to start
         wait_for_process_start(p_4_src_stats_mon, process_flags);
         recal_rx_config <= (others=>test_config.rx_config);
+        tx_drop_cnt <= (others=>0);
 
         -- Watch for status indicating an error
         while(process_flags(p_3_ana).done='0') loop

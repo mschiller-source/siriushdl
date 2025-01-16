@@ -56,6 +56,7 @@ package ethernet_package is
 
     type ethernet_frame_def is record
       ethernet_frame_header : ethernet_frame_header_def;
+      include_fcs           : boolean;
       fcs                   : fcs_def;
     end record;
 
@@ -95,6 +96,7 @@ package ethernet_package is
 
     constant ethernet_frame_def_null : ethernet_frame_def := (
       ethernet_frame_header => ethernet_frame_header_null,
+      include_fcs           => true,
       fcs                   => (others=>'0')
     );
 
@@ -196,7 +198,7 @@ package body ethernet_package is
       byte_index := 0;
       -- Get the Ethernet header first
       if(frame_config.ethernet_frame_header.vlan1_tag_valid='0') then
-        assert (frame_config.ethernet_frame_header.vlan2_tag_valid='0') report "vrt_49_2_package.vhd: Ignoring VLAN2 since vlan1_tag_valid=0" severity warning;
+        assert (frame_config.ethernet_frame_header.vlan2_tag_valid='0') report "ethernet_package.vhd: Ignoring VLAN2 since vlan1_tag_valid=0" severity warning;
         wrapper.data(byte_index+ethernet_header_0_vlan_tags_byte_len-1 downto byte_index) := get_ethernet_header_as_bytes(frame_config.ethernet_frame_header);
         byte_index := byte_index + ethernet_header_0_vlan_tags_byte_len;
       else
@@ -214,9 +216,11 @@ package body ethernet_package is
       -- The transmission interface is responsible for filling in payload data
 
       -- Finally add the FCS
-      wrapper.trailer_present  := true;
-      wrapper.trailer_byte_len := 4;
-      wrapper.data(byte_index+3 downto byte_index)   := get_fcs_as_bytes(frame_config.fcs);
+      wrapper.trailer_present  := frame_config.include_fcs;
+      if(frame_config.include_fcs) then
+        wrapper.trailer_byte_len := 4;
+        wrapper.data(byte_index+3 downto byte_index)   := get_fcs_as_bytes(frame_config.fcs);
+      end if;
       
       return wrapper;
     end function;
