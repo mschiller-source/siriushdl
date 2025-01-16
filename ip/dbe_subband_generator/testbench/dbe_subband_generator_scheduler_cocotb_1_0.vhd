@@ -282,6 +282,8 @@ dbe_subband_scheduler_1_0_inst : entity work.dbe_subband_generator_scheduler_1_0
     i_inputmessage_axis.tstrb         => input_message_tstrb,
     i_inputmessage_axis.tuser         => input_message_tuser,
     o_inputmessage_axis_tready.tready => input_message_tready_int,
+    i_live_overflow_flag              => '0', -- these aren't simulated yet, but "should work"
+    i_live_sample_lost                => '0',
     o_outmessage_axis(0).tvalid          => output_messageA_tvalid,
     o_outmessage_axis(0).tdata           => output_messageA_tdata,
     o_outmessage_axis(0).tdest           => output_messageA_tdest,

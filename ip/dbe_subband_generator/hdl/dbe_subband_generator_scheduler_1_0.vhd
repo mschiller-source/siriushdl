@@ -76,7 +76,8 @@ entity dbe_subband_generator_scheduler_1_0 is
 
     i_inputmessage_axis           : in t_axi_s_c_to_w; 
     o_inputmessage_axis_tready    : out t_axi_s_w_to_c;
-
+    i_live_overflow_flag          : in std_logic;
+    i_live_sample_lost            : in std_logic;
     -- Outputs to IFFT Blocks
     o_outmessage_axis             : out t_array_axi_s_c_to_w(g_num_ifft_blocks-1 downto 0); 
     i_outmessage_axis_tready      : in t_array_axi_s_w_to_c(g_num_ifft_blocks-1 downto 0)
@@ -162,6 +163,7 @@ signal config_address                 : unsigned_array(g_num_ifft_blocks-1 downt
 
 signal subband_parse_error            : std_logic_vector(g_num_ifft_blocks-1 downto 0);
 signal ofifo_err                      : std_logic_vector(3*g_num_ifft_blocks-1 downto 0);
+signal trailer_fft                    : std_logic_vector(1 downto 0); -- the fft trailer arrives seperately so we can get the best approximation of what the packet trailer would've had
 
 begin
 
@@ -285,6 +287,7 @@ variable cur_msg_hdrv : t_dbe_subg_hdr;
 begin
   if rising_edge(i_dsp_clk) then
     tready_out_int    <= and(fifo_ready);
+    trailer_fft       <= i_live_sample_lost & i_live_overflow_flag;
     message_in        <= i_inputmessage_axis;
     message_in.tvalid <= validated_tvalid; -- replace tvalid with validated tvalid because from here we aren't AXI complaint.
     if message_in.tvalid='1' and message_in.tstart='1' then
@@ -449,6 +452,7 @@ signal next_config_valid: std_logic;
 signal header_tempsig   : t_dbe_subg_hdr;
 type t_packet_header_sm is (idle,wait_for_init_config,check_config,process_header,process_data,wait_for_next);
 signal packet_header_sm : t_packet_header_sm;
+signal send_trailer     : std_logic;
 begin
   fifo_ready(ifft_idx)  <= db_tready.tready;
 
@@ -598,7 +602,8 @@ begin
           end if;
         when process_data =>
           if message_in_d5.tvalid='1' and sample_in_fft_d5(sample_in_fft_d5'length-1 downto c_samples_wide_log2)=subband_end_pck(subband_end'length-1 downto c_samples_wide_log2) then
-            data_to_buffer.tlast                                              <= '1';
+            --data_to_buffer.tlast                                              <= '1';
+            send_trailer                                                      <= '1';
             if next_config_valid='1' then
               cur_config                                                      <= next_config;
               next_config_valid                                               <= '0';
@@ -617,6 +622,15 @@ begin
             packet_header_sm                                                <= check_config;
           end if;            
       end case;
+      if send_trailer='1' then
+        data_to_buffer.tdata                                                <= (others => '0');
+
+        -- Note this block doesn't forward incoming message tailers, but uses the "live" output from the FFT block to approximate the FFT state
+        data_to_buffer.tdata(c_dbe_subg_ftr_fft_sampleloss downto c_dbe_subg_ftr_fft_mathoverflow) <= trailer_fft;
+        data_to_buffer.tlast                                                <= '1';
+        data_to_buffer.tvalid                                               <= '1';
+        send_trailer                                                        <= '0';
+      end if;
       if i_dsp_reset='1' then
         packet_header_sm                                                    <= idle;
         next_config_valid                                                   <= '0';

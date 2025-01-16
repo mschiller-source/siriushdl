@@ -19,12 +19,13 @@ from decimal import Decimal
 from sirius_hdl_coco_helpers_1_0 import reset_dut,sg_ovbuff_params
 from cocotb_subband_generator_helpers import gen_header_word
 import logging
-
+import itertools
 async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
     bytes_per_word = test_config.samples_per_dword*3
     rx_packet_count = 0
     dcount = test_config.first_packet_sample_num[0]*test_config.samples_per_dword
     dgrpidx =0
+    check_count = test_config.first_packet_sample_num[0]*test_config.samples_per_dword
     while rx_packet_count<test_config.packets_to_check:
         
         scale_sched = test_config.fft_scale_sched[dgrpidx]
@@ -44,6 +45,7 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
                                                     cc_flag=cc_flag,)
         expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
         frame=await axis_sink.recv()
+        assert len(frame)==(test_config.packet_size+2)*bytes_per_word,f"Expected Packet len={(test_config.packet_size+2)*bytes_per_word} received len={len(frame)}"
         rcved_header = frame.tdata[0:bytes_per_word]
         rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
         print(f"Packet num {rx_packet_count} dgrpidx={dgrpidx} first_packet_sample_num={test_config.first_packet_sample_num}\n")
@@ -52,18 +54,30 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
         print(f"Dcount={dcount:#x} ccthresh={test_config.init_sample_count+(21*test_config.input_packet_size*test_config.samples_per_dword):#x} link_thresh={(test_config.init_sample_count+(26*test_config.input_packet_size*test_config.samples_per_dword)):#x}")
 
         assert expected_header_int==rcved_header_int,f"Packet {rx_packet_count} Header incorrect.  expected {expected_header_int:#x} received{rcved_header_int:#x}"
-        message_data = frame.tdata[bytes_per_word:]
+        #message_data = frame.tdata[bytes_per_word:]
         # we should check data... But let's skip that for the moment.
         dcount = dcount + test_config.packet_samples_acked*test_config.samples_per_dword
         if len(test_config.fft_scale_sched)>(dgrpidx+1):
             if dcount>=(test_config.first_packet_sample_num[dgrpidx+1]*test_config.samples_per_dword):
                 dgrpidx = dgrpidx + 1
+        for widx in range(test_config.packet_size+1):
+            
+            expected_word_int:int = 0
+            hex_to_check = frame.tdata[(widx+1)*bytes_per_word:(widx+2)*bytes_per_word]
+            int_to_check = int.from_bytes(hex_to_check,'little',)
+            if widx<test_config.packet_size: # the footer is always zero but other "data" should be a counting pattern
+                for sidx in range(test_config.samples_per_dword):
+                    expected_word_int = expected_word_int + (((widx*test_config.samples_per_dword+sidx+check_count)&0xFFFFFF)<<(sidx*24))
+            
+            assert int_to_check==expected_word_int,f"pckidx = {rx_packet_count} Data word {widx} not as expected. Expected={expected_word_int:#x} Received={int_to_check:#x}"
+        
+        check_count = check_count + test_config.packet_samples_acked*test_config.samples_per_dword
         rx_packet_count = rx_packet_count + 1
     return rx_packet_count
     
 
 @cocotb.coroutine
-async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params):
+async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params,idle_inserter=None,backpressure_inserter=None):
     #dut._log.setLevel(logging.WARN)
     packets_to_sim = test_config.packets_to_sim
     samples_per_dword = test_config.samples_per_dword  # sample size of 12bits is assumed in python
@@ -72,6 +86,11 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params):
     axis_source.log.setLevel(logging.WARN)
     axis_sink = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="output_message"),clock=dut.dsp_clk, reset=dut.dsp_reset)
     axis_sink.log.setLevel(logging.WARN)
+    if idle_inserter is not None:
+        axis_source.set_pause_generator(idle_inserter())
+    if backpressure_inserter is not None:
+        axis_sink.set_pause_generator(backpressure_inserter())
+
     cocotb.start_soon(reset_dut(resetsig=dut.dsp_reset,clksig=dut.dsp_clk, duration_ns=500))
     checkdata_ss = cocotb.start_soon(coro=check_ovbuff_data(axis_sink,test_config))
     await Timer(time=Decimal(value=1000), units="ns")
@@ -132,9 +151,42 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params):
     raise TestSuccess("Test passed.")
 
 # The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
+def cycle_pause_16():
+    return itertools.cycle([0,1,1,1,
+                            1,1,1,1,
+                            1,1,1,1,
+                            1,1,1,1])
+
+def cycle_pause_16alt():
+    return itertools.cycle([1,1,1,1,
+                            1,1,1,1,
+                            1,1,0,1,
+                            1,1,1,1])
+
+
+
+def cycle_pause_everyother():
+    return itertools.cycle([0,1,0,1,
+                            0,1,0,1,
+                            0,1,0,1,
+                            0,1,0,1])
+
+def cycle_pause50duty():
+    return itertools.cycle([0,0,0,0,
+                            0,0,0,0,
+                            1,1,1,1,
+                            1,1,1,1])    
 
 basic_config = sg_ovbuff_params(512,400,[0x90000,0x190000],[0x00DEAD,0x00BEEF])
-parameterize_test(sg_ovl_buffer_test,"BasicInput",basic_config)
+parameterize_test(sg_ovl_buffer_test,"BasicInput_nowait",basic_config,None,None)
+parameterize_test(sg_ovl_buffer_test,"BasicInput_wait16",basic_config,cycle_pause_16,None)
+# in this block the tready back int to axisource can't be asserted (jesd source)
+# Therefore by design the input and output data must be compable rates
+# to simulate that we use an equivalent, but different pause cycle on the input when testing tready
+parameterize_test(sg_ovl_buffer_test,"BasicInput_tready16",basic_config,cycle_pause_16alt,cycle_pause_16)
+parameterize_test(sg_ovl_buffer_test,"BasicInput_waiteo",basic_config,cycle_pause_everyother,None)
+parameterize_test(sg_ovl_buffer_test,"BasicInput_treadyeo",basic_config,cycle_pause50duty,cycle_pause_everyother)
+
 set_top_level(top_level="dbe_subband_generator_overlap_buffer_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")
 
 

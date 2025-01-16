@@ -62,6 +62,7 @@ async def check_sg_sched_data(dut,axis_sink,test_config:sg_sched_params,sinkid:i
                                             postifftdec=test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx])
             expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
             message = frame.tdata
+            assert len(message)==bytes_per_word*(2+((2**(test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_size[sbidx]))//test_config.samples_per_dword)),f" Packet {packetidx} from {sinkid} using bankid {bnk_id} unexpected length"
             rcved_header = message[0:bytes_per_word]
             rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
             subband_start = test_config.subbandconfig_ifft[bnk_id][sinkid].subband_center[sbidx] - ((2**(test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_size[sbidx]))//2)
@@ -69,12 +70,13 @@ async def check_sg_sched_data(dut,axis_sink,test_config:sg_sched_params,sinkid:i
 
             # now we need to verify the data.   The data is a counting pattern with each counter 36 bits wide
             check_count = sample_count + subband_start
-            for widx in range((2**(test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_size[sbidx]))//test_config.samples_per_dword):
+            for widx in range(1+((2**(test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_size[sbidx]))//test_config.samples_per_dword)):
                 expected_word_int:int = 0
                 hex_to_check = message[(widx+1)*bytes_per_word:(widx+2)*bytes_per_word]
                 int_to_check = int.from_bytes(hex_to_check,'little',)
-                for sidx in range(test_config.samples_per_dword):
-                    expected_word_int = expected_word_int + (((sidx+check_count)&0xFFFFFFFFF)<<(sidx*36))
+                if widx<((2**(test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_size[sbidx]))//test_config.samples_per_dword):
+                    for sidx in range(test_config.samples_per_dword):
+                        expected_word_int = expected_word_int + (((sidx+check_count)&0xFFFFFFFFF)<<(sidx*36))
                 check_count = check_count + test_config.samples_per_dword
                 assert int_to_check==expected_word_int,f"pckidx = {packetidx} sbidx={sbidx} Sinkid={sinkid} Data word {widx} not as expected. Expected={expected_word_int:#x} Received={int_to_check:#x}"
                               

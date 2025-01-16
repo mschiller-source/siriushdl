@@ -186,7 +186,7 @@ signal next_scale_schedule              : std_logic_vector(23 downto 0);
 signal next_scale_start                 : unsigned(63-c_sample_width_log2 downto 0);
 signal next_scale_start_valid           : std_logic;
 
-
+signal send_trailer                     : std_logic;
 begin
 assert c_message_data_width>=c_dbe_subg_header_width report "Must have c_dbe_subg_header_width wide inputs! check g_samples_wide and g_bits_per_sample" severity FAILURE;
 assert (g_samples_wide=8 or g_samples_wide=16 or g_samples_wide=32) report "Sample width must by 8, 16, or 32" severity FAILURE;
@@ -562,7 +562,13 @@ begin
     d_to_buffer.tkeep                                       <= (others => '1');
     d_to_buffer.tstrb                                       <= (others => '1');
     d_to_buffer.tuser                                       <= (others => '0');
-    if send_header(send_header'length-2)='1' then
+    if send_trailer='1' then
+      -- generate a trailer word
+      d_to_buffer.tdata                                     <= (others => '0');
+      d_to_buffer.tlast                                     <= '1';
+      d_to_buffer.tvalid                                    <= '1';
+      send_trailer                                          <= '0';
+    elsif send_header(send_header'length-2)='1' then
       d_to_buffer.tdata                                     <= (others => '0');
       d_to_buffer.tdata(c_dbe_subg_header_width-1 downto 0) <= subg_hdr_to_slv(temp_header);
       d_to_buffer.tstart                                    <= '1';
@@ -571,7 +577,8 @@ begin
       d_to_buffer.tvalid                                    <= '1';
       d_to_buffer.tdata                                     <= sample_data;
       if send_last(send_last'length-1)='1' then
-        d_to_buffer.tlast                                   <= '1';
+        send_trailer                                        <= '1';
+        --d_to_buffer.tlast                                   <= '1';
       end if;
     end if;
     if i_dsp_reset='1' then
@@ -580,6 +587,7 @@ begin
       packet_rdy                                            <= '0';
       cmd_read_valid_d1                                     <= '0';
       next_scale_start_valid                                <= '0';
+      send_trailer                                          <= '0';
     end if;
 
 

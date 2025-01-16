@@ -94,6 +94,15 @@ package dbe_subband_generator_pkg_1_0 is
   constant c_dbe_subg_hdr_postifftdec_msb     : integer := 381;
   
 
+-- The Trailer word passes Math Overflow and Fifo Overflow information downstream
+  constant c_dbe_subg_footer_width            : integer := 4;
+  constant c_dbe_subg_ftr_fft_mathoverflow    : integer := 0;  --BIT0 = MathOverflow, BIT1=SampleLoss
+  constant c_dbe_subg_ftr_fft_sampleloss      : integer := 1;
+  constant c_dbe_subg_ftr_ifft_mathoverflow   : integer := 2;  --BIT0 = MathOverflow, BIT1=SampleLoss
+  constant c_dbe_subg_ftr_ifft_sampleloss     : integer := 3;
+
+
+
   type t_dbe_subg_hdr is record
     stream_number       : unsigned((c_dbe_subg_hdr_stream_number_msb-c_dbe_subg_hdr_stream_number_lsb) downto 0);
     epoch               : unsigned((c_dbe_subg_hdr_epoch_msb-c_dbe_subg_hdr_epoch_lsb) downto 0);  
