@@ -1,0 +1,14 @@
+casper_r2sdf_fft==0.0.6
+cocotb==1.9.2
+cocotb-bus==0.2.1
+cocotbext-axi==0.1.24
+colorama==0.4.6
+find_libpython==0.4.0
+logging==0.4.9.6
+numpy==2.2.2
+pathlib==1.0.1
+scipy==1.15.1
+tk==0.1.0
+./external_ip/vcst
+vunit_hdl==4.6.2
+wheel==0.45.1

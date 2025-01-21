@@ -1,4 +1,5 @@
 # Some folks use Sigasi to edit these files, don't check those into git
+.venv
 .nfs*
 .metadata/
 .settings/
