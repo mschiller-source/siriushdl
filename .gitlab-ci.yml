@@ -107,7 +107,7 @@ questa_fpga_edition_nojesdti:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_IMAGE
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 2h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - questa
   script:
@@ -136,7 +136,7 @@ questa_fpga_edition_jesdti:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_IMAGE
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 2h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - questa
   script:
@@ -170,7 +170,7 @@ questa_fpga_edition_toplevel:   # This job runs in the test stage.
     - when: manual
       allow_failure: true
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 10h
+    RUNNER_SCRIPT_TIMEOUT: 16h
   tags:
     - questa
   script:
