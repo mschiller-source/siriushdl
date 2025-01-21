@@ -47,6 +47,7 @@ library work;
   use work.data_path_package_common.all;
   use work.data_path_package.all;
   use work.random_package.rand_int;
+  use work.protocol_package.all;
 
 entity tb_packet_filter is
 end entity;
@@ -624,8 +625,6 @@ architecture tb of tb_packet_filter is
                                       inframe(num_segs-1 downto 0),
                                       eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                                     );
-  signal rx_frame_valid           : std_logic;
-  signal rx_frame_raw             : ethernet_frame_raw;
   signal rx_stats                 : rx_stats_record;
 
   -- Wr Stats Monitor
@@ -774,7 +773,8 @@ begin
         test_config_i.tx_config.frame_len_seq     := test_cases(test_select).frame_len_seq; 
         test_config_i.tx_config.seed1             := 1;
         test_config_i.tx_config.seed2             := 2;
-        test_config_i.tx_config.payload_fill_mode := 1; -- 1 = incrementing
+        test_config_i.tx_config.payload_fill_mode := 2; -- 2 = Random
+        test_config_i.tx_config.add_fcs           := false; -- Don't include FCS in calculations
 
         -- Configure the receiver
         test_config_i.rx_config                   := rx_config_null; -- DEFAULT
@@ -796,7 +796,6 @@ begin
         test_config_i.frame_config.ethernet_frame_header.vlan1_tag_valid := '0';
         test_config_i.frame_config.ethernet_frame_header.vlan2_tag_valid := '0';
         test_config_i.frame_config.ethernet_frame_header.ether_type      := x"86DD"; -- IPv6 (but no header yet)
-        test_config_i.frame_config.include_fcs                           := false; -- Don't include FCS in calculations
 
         test_config <= test_config_i;
 
@@ -819,7 +818,7 @@ begin
   -- Packet Transmitter
   -----------------------------
   p_gen : process
-    variable frame_wrapper     : ethernet_frame_wrapper := ethernet_frame_wrapper_null;
+    variable protocol_wrapper : protocol_wrapper_record := null_protocol_wrapper;
   begin
     -- Start setup and control sequence here
     init_process_status_flags(p_2_gen, process_flags);
@@ -831,11 +830,11 @@ begin
 
         -- Generator stimulus
         -- Grab the Ethernet frame from the config process and generate an Ethernet frame wrapper
-        frame_wrapper := get_ethernet_frame(test_config.frame_config);
+        protocol_wrapper := get_ethernet_protocol_wrapper(test_config.frame_config);
 
         seg_bus_if_null(seg_bus_tx_if);
         seg_bus_tx(test_config.tx_config,
-                   frame_wrapper,
+                   protocol_wrapper,
                    now_ns,
                    src_clk,
                    seg_bus_tx_ready,
@@ -880,8 +879,6 @@ begin
                    src_clk,
                    seg_bus_rx_ready,
                    seg_bus_rx_if,
-                   rx_frame_valid,
-                   rx_frame_raw,
                    rx_stats);
 
         -- Wait for the final signal assignments on the rx_stats output to avoid a delta delay issue

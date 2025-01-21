@@ -53,6 +53,7 @@ library work;
   -- Fill in libraries as needed
   use work.data_path_package_common.all;
   use work.common_tb_package.all;
+  use work.protocol_package.all;
   use work.ethernet_package.all;
   use work.seg_bus_package.all;
 
@@ -71,9 +72,10 @@ architecture tb of tb_seg_bus_bfm is
   --------------------------------------------
   --------------------------------------------
   type test_case is record
-    frame_len_mode : natural;
-    tx_rate_gbps   : real;
-    sop_seg_mode   : natural;
+    frame_len_mode  : natural;
+    tx_rate_gbps    : real;
+    sop_seg_mode    : natural;
+    err_inject_mode : natural;
   end record;
 
   type test_case_array is array (natural range <>) of test_case;
@@ -90,20 +92,25 @@ architecture tb of tb_seg_bus_bfm is
   --------------------------------------------
   --------------------------------------------
 
-  function generate_test_cases(test_params_frame_len_mode : natural_array;
-                               test_params_tx_rate_gpbs   : real_array;
-                               test_params_sop_seg_mode   : natural_array) return test_case_array is
-    constant num_test_cases : natural := test_params_frame_len_mode'length * test_params_tx_rate_gpbs'length * test_params_sop_seg_mode'length;
+  function generate_test_cases(test_params_frame_len_mode  : natural_array;
+                               test_params_tx_rate_gpbs    : real_array;
+                               test_params_sop_seg_mode    : natural_array;
+                               test_params_err_inject_mode : natural_array) return test_case_array is
+    constant num_test_cases : natural := test_params_frame_len_mode'length * test_params_tx_rate_gpbs'length *
+                                         test_params_sop_seg_mode'length * test_params_err_inject_mode'length;
     variable test_case_index : natural;
     variable test_cases : test_case_array(num_test_cases-1 downto 0);
   begin
     for frame_len_mode_index in test_params_frame_len_mode'range loop
       for tx_rate_gbps_index in test_params_tx_rate_gpbs'range loop
         for sop_seg_mode_index in test_params_sop_seg_mode'range loop
-          test_cases(test_case_index).frame_len_mode := test_params_frame_len_mode(frame_len_mode_index);
-          test_cases(test_case_index).tx_rate_gbps   := test_params_tx_rate_gpbs(tx_rate_gbps_index);
-          test_cases(test_case_index).sop_seg_mode   := test_params_sop_seg_mode(sop_seg_mode_index);
-          test_case_index := test_case_index + 1;
+          for err_inject_mode_index in test_params_err_inject_mode'range loop
+            test_cases(test_case_index).frame_len_mode  := test_params_frame_len_mode(frame_len_mode_index);
+            test_cases(test_case_index).tx_rate_gbps    := test_params_tx_rate_gpbs(tx_rate_gbps_index);
+            test_cases(test_case_index).sop_seg_mode    := test_params_sop_seg_mode(sop_seg_mode_index);
+            test_cases(test_case_index).err_inject_mode := test_params_err_inject_mode(err_inject_mode_index);
+            test_case_index := test_case_index + 1;
+          end loop;
         end loop;
       end loop;
     end loop;
@@ -155,8 +162,8 @@ architecture tb of tb_seg_bus_bfm is
 
   -- Test with different packet size arrival patterns
   constant test_params_frame_len_mode : natural_array(1 downto 0) := (
-    0 => 1, -- Incrementing packet size
-    1 => 2  -- Random packet sizes
+    0 => 2, -- Random packet sizes
+    1 => 1  -- Incrementing packet size
   );
 
   constant test_params_tx_rate_gpbs : real_array(2 downto 0) := (
@@ -170,11 +177,18 @@ architecture tb of tb_seg_bus_bfm is
     1 => 1  -- Random
   );
 
-  constant num_test_cases : natural := test_params_frame_len_mode'length * test_params_tx_rate_gpbs'length * test_params_sop_seg_mode'length;
+  constant test_params_err_inject_mode : natural_array(1 downto 0) := (
+    0 => 0, -- No errors
+    1 => 1  -- Fixed number of errored packets
+  );
+
+  constant num_test_cases : natural := test_params_frame_len_mode'length * test_params_tx_rate_gpbs'length *
+                                       test_params_sop_seg_mode'length * test_params_err_inject_mode'length;
   
   constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_frame_len_mode,
                                                                                           test_params_tx_rate_gpbs,
-                                                                                          test_params_sop_seg_mode);
+                                                                                          test_params_sop_seg_mode,
+                                                                                          test_params_err_inject_mode);
 
   constant num_tests : natural := test_cases'length;
   constant run_test : run_test_array(num_tests-1 downto 0) := (others=>true);
@@ -209,8 +223,6 @@ architecture tb of tb_seg_bus_bfm is
                             inframe(num_segs-1 downto 0),
                             eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                           );
-  signal rx_frame_valid : std_logic;
-  signal rx_frame_raw   : ethernet_frame_raw;
   signal rx_stats       : rx_stats_record;
 begin
   -----------------------------
@@ -340,9 +352,12 @@ begin
         test_config_i.tx_config.frame_len_mode    := test_cases(test_select).frame_len_mode;
         test_config_i.tx_config.frame_len_min     := min_frame_bytes;
         test_config_i.tx_config.frame_len_max     := max_frame_bytes;
-        test_config_i.tx_config.seed1             := 1;
-        test_config_i.tx_config.seed2             := 2;
-        test_config_i.tx_config.payload_fill_mode := 1; -- 1 = incrementing
+        test_config_i.tx_config.seed1             := 1 + test_select;
+        test_config_i.tx_config.seed2             := 2 + test_select;
+        test_config_i.tx_config.payload_fill_mode := 2; --2 = random
+        test_config_i.tx_config.add_fcs           := true;
+        test_config_i.tx_config.err_inject_mode   := test_cases(test_select).err_inject_mode;
+        test_config_i.tx_config.err_inject_cnt    := 100;
 
         -- Configure the receiver
         test_config_i.rx_config                            := rx_config_null; -- DEFAULT
@@ -359,6 +374,7 @@ begin
         test_config_i.frame_config.ethernet_frame_header.vlan1_tag_valid := '0';
         test_config_i.frame_config.ethernet_frame_header.vlan2_tag_valid := '0';
         test_config_i.frame_config.ethernet_frame_header.ether_type      := x"86DD"; -- IPv6 (but no header yet)
+        test_config_i.frame_config.use_provided_fcs                      := false; -- Let the generator produce an FCS
 
         test_config <= test_config_i;
 
@@ -381,7 +397,7 @@ begin
   -- Generator
   -----------------------------
   p_gen : process
-    variable frame_wrapper     : ethernet_frame_wrapper := ethernet_frame_wrapper_null;
+    variable protocol_wrapper : protocol_wrapper_record := null_protocol_wrapper;
   begin
     -- Start setup and control sequence here
     init_process_status_flags(p_2_gen, process_flags);
@@ -393,11 +409,11 @@ begin
 
         -- Generator stimulus
         -- Grab the Ethernet frame from the config process and generate an Ethernet frame wrapper
-        frame_wrapper := get_ethernet_frame(test_config.frame_config);
+        protocol_wrapper := get_ethernet_protocol_wrapper(test_config.frame_config);
 
         seg_bus_if_null(seg_bus_tx_if);
         seg_bus_tx(test_config.tx_config,
-                   frame_wrapper,
+                   protocol_wrapper,
                    now_ns,
                    clk_slv(0),
                    seg_bus_ready,
@@ -441,8 +457,6 @@ begin
                    clk_slv(0),
                    seg_bus_ready,
                    seg_bus_rx_if,
-                   rx_frame_valid,
-                   rx_frame_raw,
                    rx_stats);
 
         -- Wait for the final signal assignments on the rx_stats output to avoid a delta delay issue
@@ -494,6 +508,23 @@ begin
             assert (false) report "tb_seg_bus_bfm.vhd: Analyzer receive rate outside of spec." severity error;
             process_error(p_3_ana, process_flags);
           end if;
+        end if;
+
+        -- Update as the test_params_err_inject_mode increases to include new modes
+        if(test_config.tx_config.err_inject_mode=0) then
+          if(rx_stats.fcs_errs /= 0) then
+            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received at least one FCS error." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+
+        elsif(test_config.tx_config.err_inject_mode=1) then
+          if(rx_stats.fcs_errs /= test_config.tx_config.err_inject_cnt) then
+            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of FCS errors." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+        else
+          assert (false) report "tb_seg_bus_bfm.vhd: Unexpected err_inject_mode." severity error;
+          process_error(p_3_ana, process_flags);
         end if;
         -- Let the other processes know the analyzer has finished
         process_done(p_3_ana, process_flags);
