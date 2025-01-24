@@ -14,7 +14,7 @@ library siriushdl;
 library work;
   use work.data_path_package_common.all;
   use work.protocol_package.all;
-  use work.ethernet_package.add_fcs_to_frame;
+  use work.ethernet_package.update_fcs;
   use work.random_package.rand_int;
 
 package seg_bus_package is
@@ -54,10 +54,11 @@ package seg_bus_package is
   --    2 --> Random (~Uniform(frame_len_min, frame_len_max))
   --    3 --> Sequence (Repeats contents of frame_len_seq)
   --
-  -- payload_fill_mode:
-  --    0 --> Fixed (use frame_len_min)
-  --    1 --> Incrementing (starting from frame_len_min)
-  --    2 --> Random (~Uniform(frame_len_min, frame_len_max))
+  -- payload_fill_mode (see protocol_package.vhd):
+  --    - Sets the payload a byte at a time
+  --    0 --> Fixed (use payload_byte)
+  --    1 --> Incrementing (starting from 0)
+  --    2 --> Random (~Uniform(0, 255))
   --
   -- sop_seg_mode:
   --    0 --> Optimal
@@ -73,10 +74,10 @@ package seg_bus_package is
   --    0 --> No errors injected
   --
   --    1 --> Fixed number of errored packets
-  --          err_inject_cnt packets out of the num_tx_pkts containing single bit error in a random location in the packet
-  --          The probability of a packet containing a bit error updates as packets are transmitted
-  --          Probability = (err_inject_cnt-injected)/(num_tx_pkts-transmitted)
-  --          This allows for a random distribution of errored packets while still guaranteeing a specific number of errored packets
+  --      err_inject_cnt packets out of the num_tx_pkts containing single bit error in a random location in the packet
+  --      The probability of a packet containing a bit error updates as packets are transmitted
+  --      Probability = (err_inject_cnt-injected)/(num_tx_pkts-transmitted)
+  --      This allows for a random distribution of errored packets while still guaranteeing a specific number of errored packets
   --
 
   type tx_config_record is record
@@ -105,6 +106,7 @@ package seg_bus_package is
   type tx_stats_record is record
     tx_pkts      : natural;
     tx_bytes     : natural;
+    tx_rate_gbps : real;
     min_tx_frame : natural;
     max_tx_frame : natural;
   end record;
@@ -181,6 +183,7 @@ package seg_bus_package is
   constant tx_stats_null : tx_stats_record := (
     tx_pkts      => 0,
     tx_bytes     => 0,
+    tx_rate_gbps => 0.0,
     min_tx_frame => 0,
     max_tx_frame => 0
   );
@@ -383,7 +386,7 @@ package body seg_bus_package is
     variable payload_byte_len       : natural;
     variable payload_config         : payload_config_record;
     variable payload_state          : payload_state_record;
-    variable raw_frame              : protocol_frame_record;
+    variable inject_err             : boolean;
     variable injected_cnt           : natural;
     variable err_seed1              : integer;
     variable err_seed2              : integer;
@@ -396,15 +399,16 @@ package body seg_bus_package is
     variable seg_assignment         : natural;
     variable new_pkt                : boolean;
     variable max_bytes_from_segs    : natural;
+    -- Payload/FCS
     variable last_word_full         : boolean;
     variable segs_rem               : natural;
+    variable frame_byte             : slv_array(0 to 0)(7 downto 0);
+    variable fcs_remainder          : std_logic_vector(31 downto 0);
     variable seg_data               : std_logic_vector(bits_per_seg-1 downto 0);
     variable byte_index             : natural;
-    -- Payload/FCS
-    variable fcs_word_cnt           : natural;
-    variable fcs_word               : std_logic_vector(31 downto 0);
-    variable fcs_remainder          : std_logic_vector(31 downto 0);
     -- Stats
+    variable now_ns_sop_first_pkt   : natural;
+    variable now_ns_sop_last_pkt    : natural;
     variable tx_stats_i             : tx_stats_record;
   begin
 
@@ -439,9 +443,12 @@ package body seg_bus_package is
     tx_stats_i := tx_stats_null;
     for pkt in 0 to tx_config.num_tx_pkts-1 loop
       ---------------------------------------
-      -- Generate the frame first
+      -- Settle on a frame length
       ---------------------------------------
       new_pkt := true;
+      -- By setting the initial remainder of the FCS calculation to all '1's, this inverts the first 32 bits of the message as required by Ethernet
+      -- The remainder of each FCS update is first subtracted from the initial data (up to the first 32 bits)
+      fcs_remainder := (others=>'1');
 
       -- Get a new frame size based on the configured frame_len_mode
       last_frame_byte_len := current_frame_byte_len;
@@ -464,38 +471,34 @@ package body seg_bus_package is
         payload_byte_len := current_frame_byte_len - frame_wrapper.header_byte_len - frame_wrapper.trailer_byte_len;
       end if;
 
-      -- Use the information provided to generate the full frame
       payload_config.payload_byte_len  := payload_byte_len;
-      generate_protocol_frame(frame_wrapper, payload_config, payload_state, raw_frame);
-      
-      -- Add the FCS if requested
-      if(tx_config.add_fcs) then
-        raw_frame := add_fcs_to_frame(raw_frame);
-      end if;
 
       if(tx_config.err_inject_mode=1) then
         assert(tx_config.err_inject_cnt/=0) report "seg_bus_package.vhd: Ambiguous tx_config for injecting errors." severity failure;
         err_prob := real((tx_config.err_inject_cnt-injected_cnt))/real((tx_config.num_tx_pkts-pkt));
         uniform(err_seed1, err_seed2, random_scalar);
         if(random_scalar<=err_prob or err_prob>=1.0) then
+          inject_err := true;
           -- Generate an errored packet with an error in a random location byte/bit
-          rand_int(0, raw_frame.frame_byte_len-1, err_seed1, err_seed2, err_loc_byte);
+          rand_int(0, current_frame_byte_len-1, err_seed1, err_seed2, err_loc_byte);
           rand_int(0, 7, err_seed1, err_seed2, err_loc_bit);
-          -- Flip the bit at the error location
-          raw_frame.frame_data(err_loc_byte)(err_loc_bit) := not(raw_frame.frame_data(err_loc_byte)(err_loc_bit));
           injected_cnt := injected_cnt + 1;
+        else
+          inject_err := false;
         end if;
+      else
+        inject_err := false;
       end if;
       ---------------------------------------
       -- Reset counts to prepare for transmission
       ---------------------------------------
-      segs_rem   := f_div_ceil(raw_frame.frame_byte_len*8,bits_per_seg);
+      segs_rem   := f_div_ceil(current_frame_byte_len*8,bits_per_seg);
       max_bytes_from_segs := segs_rem * bytes_per_seg;
       byte_index := 0;
 
       ---------------------------------------
       -- Shape as needed
-      -- Handle starting SOP segment
+      -- Handle starting SOP location
       ---------------------------------------
       -- Only shape if there is a valid TX rate given
       if(tx_config.tx_rate_gbps>0.0) then
@@ -541,6 +544,7 @@ package body seg_bus_package is
         end if;
       end if;
 
+
       ---------------------------------------
       -- Transmit the frame
       ---------------------------------------
@@ -568,6 +572,11 @@ package body seg_bus_package is
             end loop;
             seg_assignment := sop_seg_assignment;
           end if;
+          if(pkt=0) then
+            now_ns_sop_first_pkt := to_integer(unsigned(now_ns));
+          else
+            now_ns_sop_last_pkt := to_integer(unsigned(now_ns));
+          end if;
         end if;
 
         if(tx_en_i(tx_config.tx_latency)='1') then
@@ -580,8 +589,62 @@ package body seg_bus_package is
             seg_bus_tx_if.inframe(seg_assignment) <= '1';
           end if;
 
+          ---------------------------------------
+          -- Manage Frame Data
+          ---------------------------------------
           for byte in bytes_per_seg-1 downto 0 loop
-            seg_data((byte+1)*8-1 downto byte*8) := raw_frame.frame_data(byte_index);
+            if(byte_index<=frame_wrapper.header_byte_len-1) then
+              -- Header
+              frame_byte(0) := frame_wrapper.header_data(byte_index);
+              if(tx_config.add_fcs) then
+                fcs_remainder := update_fcs(fcs_remainder, frame_byte(0));
+              end if;
+
+            elsif(byte_index>=frame_wrapper.header_byte_len and
+                  byte_index<=(frame_wrapper.header_byte_len+payload_byte_len)-1) then
+              -- Payload
+              get_payload_byte(payload_config, payload_state);
+              frame_byte(0) := std_logic_vector(payload_state.payload_byte);
+              if(tx_config.add_fcs) then
+                fcs_remainder := update_fcs(fcs_remainder, frame_byte(0));
+              end if;
+
+            elsif(byte_index>=(frame_wrapper.header_byte_len+payload_byte_len) and
+                  byte_index<=(frame_wrapper.header_byte_len+payload_byte_len+frame_wrapper.trailer_byte_len)-1) then
+              -- Trailer
+              frame_byte(0) := frame_wrapper.trailer_data(byte_index-frame_wrapper.header_byte_len-payload_byte_len);
+              if(tx_config.add_fcs) then
+                fcs_remainder := update_fcs(fcs_remainder, frame_byte(0));
+              end if;
+
+            elsif(byte_index>=(frame_wrapper.header_byte_len+payload_byte_len+frame_wrapper.trailer_byte_len) and
+                  byte_index<=(frame_wrapper.header_byte_len+payload_byte_len+frame_wrapper.trailer_byte_len+4)-1) then
+              -- FCS
+              if(byte_index=current_frame_byte_len-4) then
+                -- The remainder of the CRC calculation is inverted and placed in the FCS field of the frame
+                fcs_remainder := not(fcs_remainder);
+                frame_byte(0) := fcs_remainder(31 downto 24);
+              elsif(byte_index=current_frame_byte_len-3) then
+                frame_byte(0) := fcs_remainder(23 downto 16);
+              elsif(byte_index=current_frame_byte_len-2) then
+                frame_byte(0) := fcs_remainder(15 downto 8);
+              elsif(byte_index=current_frame_byte_len-1) then
+                frame_byte(0) := fcs_remainder(7 downto 0);
+              end if;
+            else
+              frame_byte(0) := (others=>'0');
+            end if;
+
+            -- Inject 1 bit error at the correct location if this frame has been selected for an error
+            if(inject_err) then
+              if(byte_index=err_loc_byte) then
+                -- Flip the bit at the error location
+                frame_byte(0)(err_loc_bit) := not(frame_byte(0)(err_loc_bit));
+                inject_err := false;
+              end if;
+            end if;
+
+            seg_data((byte+1)*8-1 downto byte*8) := frame_byte(0);
             byte_index := byte_index + 1;
           end loop;
           seg_bus_tx_if.data(seg_assignment) <= seg_data;
@@ -621,7 +684,17 @@ package body seg_bus_package is
       ---------------------------------------
       -- TX Stats
       ---------------------------------------
-      -- Update the TX stats per packet
+      -- Calculate TX rate first so tx_bytes wont't updated first
+      -- Need to calculate the TX rate using the bytes of the previous back / sop-to-sop time
+      if(pkt/=0) then
+        -- It is possible to receive 2 SOPs on the same clock cycle on the very first word being analyzed
+        -- in which case now_ns will be the same for both SOPs.
+        -- In this scenario, just delay the computation of the RX rate to avoid a divide by 0 problem
+        if(now_ns_sop_last_pkt/=now_ns_sop_first_pkt) then
+          tx_stats_i.tx_rate_gbps := real(tx_stats_i.tx_bytes*8)/real(now_ns_sop_last_pkt-now_ns_sop_first_pkt);
+        end if;
+      end if;
+
       tx_stats_i.tx_pkts  := tx_stats_i.tx_pkts  + 1;
       tx_stats_i.tx_bytes := tx_stats_i.tx_bytes + current_frame_byte_len;
       if(pkt=0) then
@@ -636,6 +709,8 @@ package body seg_bus_package is
           tx_stats_i.max_tx_frame := current_frame_byte_len;
         end if;
       end if;
+
+
       tx_stats <= tx_stats_i;
     end loop;
 
@@ -716,9 +791,8 @@ package body seg_bus_package is
     variable backpressure_state     : backpressure_state_record := backpressure_state_null;
     variable pkt_cnt                : natural;
     variable seg_data               : std_logic_vector(seg_bus_rx_if.data(0)'range);
-    variable protocol_frame         : protocol_frame_record;
-    variable rx_fcs                 : slv_array(0 to 3)(7 downto 0);
-    variable computed_fcs           : slv_array(0 to 3)(7 downto 0);
+    variable frame_byte             : slv_array(0 to 0)(7 downto 0);
+    variable fcs_remainder          : std_logic_vector(31 downto 0);
     variable seg_in_frame           : std_logic_vector(seg_bus_rx_if.data'range);
     variable seg_in_frame_d         : std_logic_vector(seg_bus_rx_if.data'range);
     variable seg_eop_empty          : natural_array(seg_bus_rx_if.data'range);
@@ -735,6 +809,9 @@ package body seg_bus_package is
     variable rx_stats_i             : rx_stats_record;
   begin
 
+    ---------------------------------------
+    -- Initialize a few things
+    ---------------------------------------
     rx_stats_i := rx_stats_null;
     seed1      := rx_config.seed1;
     seed2      := rx_config.seed2;
@@ -748,7 +825,12 @@ package body seg_bus_package is
     seg_cnt := 0;
     pkt_cnt := 0;
     byte_index := 0;
+    fcs_remainder := (others=>'1');
+
     while(pkt_cnt<rx_config.num_rx_pkts) loop
+      ---------------------------------------
+      -- Manage Backpressure and Process Frame
+      ---------------------------------------
       wait until (seg_bus_clk'event and seg_bus_clk='1');
       get_backpressure(rx_config, seed1, seed2, backpressure_state, seg_bus_ready);
       if(seg_bus_rx_if.valid='1') then
@@ -798,15 +880,8 @@ package body seg_bus_package is
             end if;
           end if;
 
-          -- Assign len/data to the raw Ethernet frame
           if(in_frame='1') then
             seg_cnt := seg_cnt + 1;
-
-            -- Put data into the protocol_frame_record
-            for byte in bytes_per_seg-1 downto 0 loop
-              protocol_frame.frame_data(byte_index) := seg_data((byte+1)*8-1 downto byte*8);
-              byte_index := byte_index + 1;
-            end loop;
 
             if(sop='1') then
               if(pkt_cnt=0) then
@@ -820,8 +895,30 @@ package body seg_bus_package is
                   rx_stats_i.rx_rate_gbps := real(rx_stats_i.rx_bytes*8)/real(now_ns_sop_last_pkt-now_ns_sop_first_pkt);
                 end if;
               end if;
+
+              -- Update the FCS
+              for byte in bytes_per_seg-1 downto 0 loop
+                frame_byte(0) := seg_data((byte+1)*8-1 downto byte*8);
+                if(rx_config.check_fcs) then
+                  fcs_remainder := update_fcs(fcs_remainder,frame_byte(0));
+                end if;
+                byte_index := byte_index + 1;
+              end loop;
             elsif(eop='1') then
               final_byte_cnt := seg_cnt*bytes_per_seg - seg_eop_empty(seg);
+
+              -- Update the FCS
+              for byte in bytes_per_seg-1 downto 0 loop
+                frame_byte(0) := seg_data((byte+1)*8-1 downto byte*8);
+                if(rx_config.check_fcs) then
+                  fcs_remainder := update_fcs(fcs_remainder,frame_byte(0));
+                end if;
+                byte_index := byte_index + 1;
+                if(byte_index=final_byte_cnt) then
+                  exit;
+                end if;
+              end loop;
+
               -- Update rx_stats
               rx_stats_i.rx_pkts := rx_stats_i.rx_pkts + 1;
               rx_stats_i.rx_bytes := rx_stats_i.rx_bytes + final_byte_cnt;
@@ -838,33 +935,31 @@ package body seg_bus_package is
                   rx_stats_i.max_rx_frame := final_byte_cnt;
                 end if;
               end if;
-              -- Can now reset seg_cnt after calculating the final blen
-              seg_cnt := 0;
-              -- Can now increment packet count after initializing min/max
-              pkt_cnt := pkt_cnt + 1;
-              byte_index := 0;
 
               -- Check the FCS
-              protocol_frame.frame_byte_len := final_byte_cnt;
               if(rx_config.check_fcs) then
-                -- Check the FCS by stripping the received FCS and recomputing it for the received packet
-                rx_fcs := protocol_frame.frame_data(protocol_frame.frame_byte_len-4 to protocol_frame.frame_byte_len-1);
-
-                -- Can strip the FCS from the protocol frame by changing frame_byte_len
-                protocol_frame.frame_byte_len := protocol_frame.frame_byte_len - 4;
-          
-                -- Recompute the FCS
-                protocol_frame := add_fcs_to_frame(protocol_frame);
-                computed_fcs := protocol_frame.frame_data(protocol_frame.frame_byte_len-4 to protocol_frame.frame_byte_len-1);
-
-                -- Compare RX'd vs. computed
-                if(rx_fcs(0) /= computed_fcs(0) or
-                   rx_fcs(1) /= computed_fcs(1) or
-                   rx_fcs(2) /= computed_fcs(2) or
-                   rx_fcs(3) /= computed_fcs(3)) then
+                -- Compare RX'd residue vs. expected residue
+                if(fcs_remainder /= x"C704DD7B") then
                    rx_stats_i.fcs_errs := rx_stats_i.fcs_errs + 1;
                 end if;
               end if;
+
+              ---------------------------------------
+              -- Clean Up
+              ---------------------------------------
+              seg_cnt := 0;
+              pkt_cnt := pkt_cnt + 1;
+              byte_index := 0;
+              fcs_remainder := (others=>'1');
+            else
+              -- Update the FCS
+              for byte in bytes_per_seg-1 downto 0 loop
+                frame_byte(0) := seg_data((byte+1)*8-1 downto byte*8);
+                if(rx_config.check_fcs) then
+                  fcs_remainder := update_fcs(fcs_remainder,frame_byte(0));
+                end if;
+                byte_index := byte_index + 1;
+              end loop;
             end if;
           end if;
 
