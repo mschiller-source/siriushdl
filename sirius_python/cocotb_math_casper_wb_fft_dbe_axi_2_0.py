@@ -1,0 +1,220 @@
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  cocotb_math_casper_wb_fft_dbe_axi_2_0
+#-- Created by: Matthew Schiller
+#-- Created on: Jan 21, 2025
+#-- Description: CoCoTB Testbench for FFT/IFFT Wrapper
+#
+#--------------------------------------------------------------------------------
+#--Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+#-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+#--------------------------------------------------------------------------------
+import typing
+import cocotb
+from vcst.utils import set_top_level,parameterize_test
+from cocotb.result import TestSuccess, TestFailure
+from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout
+from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame
+from decimal import Decimal
+from sirius_hdl_coco_helpers_1_0 import reset_dut,sg_sched_params,release_axi_reset,sg_sched_subband_config
+from cocotb_subband_generator_helpers import gen_header_word,subband_config_write,start_scheduler
+import dbe_proto_top_consts as dbe_mm
+import logging
+import itertools
+import numpy as np
+import math
+from casper_r2sdf_fft import twiddle_gen,pfft,roundsat
+from scipy import io
+
+
+async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sched):
+    fftsize = dut.g_fft_size.value
+    #fftsize_log2 = np.log2(fftsize)
+    fftsize_log2 = int(math.log2(fftsize))
+    dout_width = dut.g_output_width.value
+    samp_mask = (2**dout_width)-1
+    samples_per_dword = dut.g_wb_factor.value
+    bytes_per_word =  (dout_width*samples_per_dword*2)//8
+    input_packet_size = (fftsize//samples_per_dword)  # does not include header/footer
+    sample_count = int(0xdeadbe00)
+    sample_idx = 0
+    do_fft = dut.g_do_fft.value
+    assert fftsize<=65536,"FFTSize over 65536 not implemented in testbench"
+ 
+    vhdl_cdata = np.zeros([packets_to_expect,fftsize],np.complex64)
+    for packetidx in range(packets_to_expect):
+        expected_header_int = gen_header_word(  sample_count=sample_count,
+                                        samples_per_packet=int(input_packet_size*samples_per_dword),
+                                        link_valid=1,
+                                        cc_flag=1,
+                                        fft_scale_schedule=int(scale_sched),
+                                        ifft_scale_sched=int(scale_sched),
+                                        ifft_size=int(fftsize_log2))
+        expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
+        frame=await axis_sink.recv()
+        dut._log.info(f"Processing output Packet {packetidx} of {packets_to_expect}")
+        message = frame.tdata
+        assert len(message)==bytes_per_word*(input_packet_size+2),f" Packet {packetidx} has unexpected length"
+        rcved_header = message[0:bytes_per_word]
+        rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
+        assert rcved_header==expected_header_bytes,f"pckidx = {packetidx} Header not expected\n received {rcved_header_int:#x}\n expected {expected_header_int:#x}"
+        # To check data we first need to parse the byte stream
+        # and convert to a list of ints (Which we can then convert to numpy array)
+        #vhdli = []
+        #vhdlq = []
+        for widx in range(input_packet_size):
+            expected_word_int:int = 0
+            # skip the header word in our indexing.
+            hex_to_check = message[(widx+1)*bytes_per_word:(widx+2)*bytes_per_word]
+            int_to_check = int.from_bytes(hex_to_check,'little',)
+            # now we need to convert to dout_width samples and store it as a variable
+            for sidx in range(samples_per_dword):
+                vhdli = (int_to_check>>((sidx*(dout_width*2))+dout_width))&(samp_mask)
+                vhdlq = (int_to_check>>((sidx*(dout_width*2))))&(samp_mask)
+                vhdl_cdata[packetidx,sidx+widx*samples_per_dword]=vhdli + 1j*vhdlq
+        matdict = {}
+        matdict['vhdl_cdata'] = vhdl_cdata
+        #matdict['stagedebug'] = stagedebug
+        #matdict['vhdl_cdata'] = vhdl_cdata
+        #matdict['stage_data'] = stage_data
+        matdict['input_cdata'] = data_in_to_fft
+        io.savemat('fft_test.mat', matdict)
+                
+
+
+        # But we need to figure out the full path to the Twiddle ram before we do that.
+        sample_count = sample_count + fftsize
+    return packetidx # type: ignore
+
+
+
+async def gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,data_to_send):
+    fftsize = dut.g_fft_size.value
+    #fftsize_log2 = np.log2(fftsize)
+    fftsize_log2 = int(math.log2(fftsize))
+    din_width = dut.g_input_width.value
+    samples_per_dword = dut.g_wb_factor.value
+    bytes_per_word =  (din_width*samples_per_dword*2)//8
+    input_packet_size = (fftsize//samples_per_dword)  # does not include header/footer
+    sample_count = 0xdeadbe00
+    sample_idx = 0
+    # convert to from signed 12-bit to unsigned 12-bit
+    data_to_send = np.where(data_to_send<0,data_to_send+(2**din_width),data_to_send)
+    for input_packet in range(packets_to_send):
+      dut._log.info(f"Sending Input Packet {input_packet} of {packets_to_send} ")
+      
+      for widx in range(input_packet_size+2):
+          if widx==0:
+              header = gen_header_word(  sample_count=int(sample_count),
+                                              samples_per_packet=input_packet_size*samples_per_dword,
+                                              link_valid=1,
+                                              cc_flag=1,
+                                              fft_scale_schedule=int(scale_sched),
+                                              ifft_scale_sched=int(scale_sched),
+                                              ifft_size=fftsize_log2)
+              dut._log.info(f"Sending Header {header:#x} = {header}")
+              dword=(header.to_bytes(bytes_per_word,'little'))
+          elif widx==input_packet_size+1:
+              #footer word send as zero
+              word_to_send = 0
+              dword = dword + word_to_send.to_bytes(bytes_per_word,'little') # type: ignore
+          else:
+              # Data word
+              word_to_send = 0
+              for sidx in range(samples_per_dword):
+                  data_to_send_i = int(np.real(data_to_send[sample_idx]).astype(int))
+                  data_to_send_q = int(np.imag(data_to_send[sample_idx]).astype(int))
+                  #print(f"sidx={sidx} i={data_to_send_i:#x} q={data_to_send_q:#x} i={data_to_send_i} q={data_to_send_q} orig values ds={data_to_send[sample_idx]}")
+                  sample_idx = sample_idx + 1
+                  data_to_send_iq = (data_to_send_i<<din_width) + data_to_send_q
+                  #print(f"type {type(data_to_send_iq)} content {data_to_send_iq} content hex {data_to_send_iq:#x} to_sendi type {type(data_to_send_i)} to_sendiq type {type(data_to_send_iq)}")
+                  word_to_send = word_to_send + (data_to_send_iq<<(sidx*(din_width*2)))
+                  #print(f"data_to_send_iq={data_to_send_iq:#x} word_to_send={word_to_send:#x}")
+              dword = dword + word_to_send.to_bytes(bytes_per_word,'little') # type: ignore
+              sample_count = sample_count + samples_per_dword
+      await axis_source.send(dword) # type: ignore
+      await axis_source.wait()
+      for waitidx in range(24): # 24clocks between packets should create darn near 8GSPS*1.3333 = 10.667GSPS at 700MHz.
+          await RisingEdge(dut.dsp_clk)
+    return packets_to_send
+
+@cocotb.coroutine
+async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_inserter=None):
+    
+    packets_to_sim = packets_to_send
+    
+    axis_source = AxiStreamSource(bus=AxiStreamBus.from_prefix(dut, prefix="input_message"), clock=dut.dsp_clk, reset=dut.dsp_reset)
+    axis_source.log.setLevel(logging.WARN)
+    axis_sink = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="output_message"),clock=dut.dsp_clk, reset=dut.dsp_reset)
+    axis_sink.log.setLevel(logging.WARN)
+
+
+    if idle_inserter is not None:
+        axis_source.set_pause_generator(idle_inserter())
+    if backpressure_inserter is not None:
+        axis_sink.set_pause_generator(backpressure_inserter())
+
+    await reset_dut(resetsig=dut.aximm_reset,clksig=dut.aximm_clk, duration_ns=500)
+    dut._log.info(f"Releasing AXI/DSP Resets")
+    await reset_dut(resetsig=dut.dsp_reset,clksig=dut.dsp_clk, duration_ns=500)
+
+    await Timer(time=Decimal(value=1000), units="ns")
+
+    
+   
+
+    fftsize = dut.g_fft_size.value
+    fftsize_log2 = np.log2(fftsize)
+    fftsize_log2 = fftsize_log2.astype(int)
+
+    # Next we probably want to start sending packets.
+    scale_sched = 0
+    for stage in range(0,fftsize_log2):
+        if (stage % 2)==1:
+            scale_sched = scale_sched + 2**stage
+        # scale at Stage 0
+        if stage==0:
+            scale_sched = scale_sched + 2**stage
+        if stage==2:
+            scale_sched = scale_sched + 2**stage
+    
+
+    d_indices = np.arange(0,packets_to_send*(2**fftsize_log2))
+    # Generate a near full scale cw with 12-bits
+    data = 500*np.exp(1.0j * 2*np.pi * d_indices*(250e6/8e9))
+    noise = np.random.normal(0, 5.5, size=(data.shape[0]))
+    data = data + noise
+    data = roundsat(data,1,dut.g_input_width.value,0,1,1,1)
+
+    sink_task = cocotb.start_soon(check_fft_data(dut,axis_sink,packets_to_send-1,data,scale_sched))
+    datagen_result=await gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,data)
+    sink_result=await with_timeout(trigger=sink_task,timeout_time=15000,timeout_unit='ns')
+
+
+    dut._log.info(f"Sent {datagen_result} packets Received {sink_result} Packets Successfully")       
+    raise TestSuccess("Test passed.")
+
+# The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
+logging.basicConfig(level=logging.WARN)
+
+def cycle_pause_16():
+    return itertools.cycle([0,1,1,1,
+                            1,1,1,1,
+                            1,1,1,1,
+                            1,1,1,1])
+
+def cycle_pause_everyother():
+    return itertools.cycle([0,1,0,1,
+                            0,1,0,1,
+                            0,1,0,1,
+                            0,1,0,1])
+packets_to_send =8
+parameterize_test(fft_message_test,"FFTNoWait",packets_to_send,None,None)
+parameterize_test(fft_message_test,"FFTPauseInput16",packets_to_send,cycle_pause_16,None)
+parameterize_test(fft_message_test,"FFTPauseOutput16",packets_to_send,None,cycle_pause_16)
+parameterize_test(fft_message_test,"FFTPauseInputEveryOther",packets_to_send,cycle_pause_everyother,None)
+parameterize_test(fft_message_test,"FFTPauseoutputEveryOther",packets_to_send,None,cycle_pause_everyother)
+
+set_top_level(top_level="math_casper_wb_fft_dbe_axi_cocotb_2_0", top_level_type="entity", top_level_library="siriushdl")
+
+

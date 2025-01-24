@@ -200,6 +200,7 @@ sp.tb_dbe_subband_generator_overlap_buffer_1_0(shdl,vu,Path(os.path.abspath(Path
 sp.tb_dbe_subband_generator_scheduler_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
 shdl.add_source_files("./ip/axis_broadcast/hdl/*.vhd",allow_empty=True)
+
 # Compile Casper Libs
 lib_xpm = vu.add_library("xpm")
 lib_xpm.add_source_files(join(script_dir, "external_ip/casper_dspdevel/xilinx/xpm_vhdl/src/xpm/xpm_VCOMP.vhd"))
@@ -355,7 +356,7 @@ wb_fft_lib.add_source_file(join(script_dir,"external_ip/casper_dspdevel/casper_w
 shdl.add_source_files("./ip/math_casper_wb_fft_axi/hdl/*.vhd",allow_empty=True)
 shdl.add_source_files("./ip/math_casper_wb_fft_axi/testbench/*.vhd",allow_empty=True)
 sp.tb_math_casper_wb_fft_axi_setup_1_0(shdl)
-
+sp.tb_math_casper_wb_fft_dbe_axi_2_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
 # compile the DBE proto top
 shdl.add_source_files("./ip/dbe_proto_top/hdl/*.vhd",allow_empty=True)
@@ -386,7 +387,7 @@ vu.set_sim_option("ghdl.elab_flags", ["-frelaxed","-fsynopsys","-fexplicit","--s
 #vu.set_sim_option("nvc.global_flags", ["-M512m"])
 if args.use_quartus_ip:
   # this inherrently assumes that testjesd is always instantiated in the top level testbench as test_jesd_inst
-  vu.set_sim_option("modelsim.vsim_flags", [elab_option,"-suppress 14408"]) # type: ignore
+  vu.set_sim_option("modelsim.vsim_flags", [elab_option,"-suppress 14408,16154"]) # type: ignore
 
 vu.main()
  # type: ignore
