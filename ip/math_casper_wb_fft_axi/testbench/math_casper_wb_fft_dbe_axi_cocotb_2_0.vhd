@@ -151,8 +151,11 @@ architecture math_casper_wb_fft_dbe_axi_cocotb_2_0_arch of math_casper_wb_fft_db
     end process twid_genproc;
   end generate twid_gen;
 
-
-
+  time_check_proc : process
+  begin
+    report "TimeCheck" severity note;
+    wait for 500 ns;
+  end process time_check_proc;
 
 
   error_check_dsp : process (dsp_clk)
