@@ -45,7 +45,7 @@
 		<link>
 			<name>Common Libraries/vhdl</name>
 			<type>2</type>
-			<location>/tools/vunit/vunit/vhdl</location>
+			<location>./.venv/lib/python3.12/site-packages/vunit/vhdl</location>
 		</link>
 	</linkedResources>
 </projectDescription>

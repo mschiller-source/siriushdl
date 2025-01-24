@@ -181,9 +181,10 @@ async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_i
 
     d_indices = np.arange(0,packets_to_send*(2**fftsize_log2))
     # Generate a near full scale cw with 12-bits
-    data = 500*np.exp(1.0j * 2*np.pi * d_indices*(250e6/8e9))
-    noise = np.random.normal(0, 5.5, size=(data.shape[0]))
-    data = data + noise
+    data1 = 500*np.exp(1.0j * 2*np.pi * d_indices*(250e6/8e9))
+    data2 = 100*np.exp(1.0j * 2*np.pi * d_indices*(-400e6/8e9))
+    noise = np.random.normal(0, 5.5, size=(data1.shape[0]))
+    data = data1 + data2 + noise
     data = roundsat(data,1,dut.g_input_width.value,0,1,1,1)
 
     sink_task = cocotb.start_soon(check_fft_data(dut,axis_sink,packets_to_send-1,data,scale_sched))
