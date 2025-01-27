@@ -2,24 +2,28 @@
 <com.sigasi.hdt.shared.librarymapping.model:LibraryMappings xmlns:com.sigasi.hdt.shared.librarymapping.model="com.sigasi.hdt.vhdl.scoping.librarymapping" Version="2">
   <Mappings Location="Common Libraries/altera_mf" Library="altera_mf"/>
   <Mappings Location="external_ip/casper_dspdevel/intel/altera_mf" Library="altera_mf"/>
-  <Mappings Location="external_ip/casper_dspdevel/casper_accumulators" Library="casper_accumulator_lib"/>
+  <Mappings Location="external_ip/casper_dspdevel/casper_accumulators" Library="casper_accumulators_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_adder" Library="casper_adder_lib"/>
+  <Mappings Location="external_ip/casper_dspdevel/casper_bus" Library="casper_bus_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_counter" Library="casper_counter_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_delay" Library="casper_delay_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_diagnostics" Library="casper_diagnostics_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_fifo" Library="casper_fifo_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_filter" Library="casper_filter_lib"/>
+  <Mappings Location="external_ip/casper_dspdevel/casper_flow_control" Library="casper_flow_control_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/misc" Library="casper_misc_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_mm" Library="casper_mm_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_multiplexer" Library="casper_multiplexer_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_multiplier" Library="casper_multiplier_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_pipeline" Library="casper_pipeline_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_ram" Library="casper_ram_lib"/>
+  <Mappings Location="external_ip/casper_dspdevel/casper_reorder" Library="casper_reorder_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_requantize" Library="casper_requantize_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_sim_tools" Library="casper_sim_tools_lib"/>
   <Mappings Location="external_ip/cern_general_cores" Library="cern_general_cores"/>
   <Mappings Location="external_ip/casper_dspdevel/common_components" Library="common_components_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/common_pkg" Library="common_pkg_lib"/>
+  <Mappings Location="external_ip/casper_dspdevel/common_slv_arr_pkg" Library="common_slv_arr_pkg_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_dp_components" Library="dp_components_lib"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_dp_pkg" Library="dp_pkg_lib"/>
   <Mappings Location="Common Libraries/IEEE" Library="ieee"/>
@@ -32,6 +36,8 @@
   <Mappings Location="external_ip/casper_dspdevel/ip_xpm/ram" Library="ip_xpm_ram_lib"/>
   <Mappings Location="Common Libraries/vhdl/JSON-for-VHDL" Library="json"/>
   <Mappings Location="Common Libraries/lpm" Library="lpm"/>
+  <Mappings Location=".venv" Library="not mapped"/>
+  <Mappings Location=".venv/lib/python3.12/site-packages/vunit/vhdl/check/test/tb_deprecated.vhd" Library="not mapped"/>
   <Mappings Location="Common Libraries" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_accumulators/dsp48e_bram_vacc.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_accumulators/tb_dsp48e_bram_vacc.vhd" Library="not mapped"/>
@@ -70,6 +76,10 @@
   <Mappings Location="external_ip/casper_dspdevel/casper_wbpfb/wbpfb_gnrcs_intrfcs_pkg.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wbpfb/wbpfb_unit_dev.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wbpfb/wbpfb_vivproj" Library="not mapped"/>
+  <Mappings Location="external_ip/casper_dspdevel/docs" Library="not mapped"/>
+  <Mappings Location="external_ip/casper_dspdevel/doxygendocs" Library="not mapped"/>
+  <Mappings Location="external_ip/casper_dspdevel/wrappers" Library="not mapped"/>
+  <Mappings Location="external_ip/vcst" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axi/.github" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axi/syn" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axi/tb" Library="not mapped"/>
@@ -81,12 +91,14 @@
   <Mappings Location="ip/dbe_input_processor/testbench/quartus_ip/sandboxes" Library="not mapped"/>
   <Mappings Location="ip/math_casper_wb_fft/quartus_test_proj" Library="not mapped"/>
   <Mappings Location="ip/math_casper_wb_fft_axi/quartus_test_proj" Library="not mapped"/>
+  <Mappings Location=".venv/lib/python3.12/site-packages/vunit/vhdl/osvvm" Library="osvvm"/>
   <Mappings Location="Common Libraries/vhdl/osvvm" Library="osvvm"/>
   <Mappings Location="external_ip/casper_dspdevel/r2sdf_fft" Library="r2sdf_fft_lib"/>
   <Mappings Location="ip" Library="siriushdl"/>
   <Mappings Location="Common Libraries/STD" Library="std"/>
   <Mappings Location="external_ip/casper_dspdevel/technology" Library="technology_lib"/>
   <Mappings Location="external_ip/verilog-axi" Library="verilog_axi"/>
+  <Mappings Location=".venv/lib/python3.12/site-packages/vunit/vhdl" Library="vunit_lib"/>
   <Mappings Location="Common Libraries/vhdl" Library="vunit_lib"/>
   <Mappings Location="external_ip/wb2axip/rtl" Library="wb2axip"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wb_fft" Library="wb_fft_lib"/>

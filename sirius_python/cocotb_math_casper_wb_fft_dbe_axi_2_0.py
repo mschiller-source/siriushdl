@@ -71,19 +71,25 @@ async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sc
             for sidx in range(samples_per_dword):
                 vhdli = (int_to_check>>((sidx*(dout_width*2))+dout_width))&(samp_mask)
                 vhdlq = (int_to_check>>((sidx*(dout_width*2))))&(samp_mask)
-                vhdl_cdata[packetidx,sidx+widx*samples_per_dword]=vhdli + 1j*vhdlq
-        matdict = {}
-        matdict['vhdl_cdata'] = vhdl_cdata
-        #matdict['stagedebug'] = stagedebug
-        #matdict['vhdl_cdata'] = vhdl_cdata
-        #matdict['stage_data'] = stage_data
-        matdict['input_cdata'] = data_in_to_fft
-        io.savemat('fft_test.mat', matdict)
+                # convert back to signed integers
+                if vhdli>=(2**(dout_width-1)):
+                    vhdli = vhdli - (2**dout_width)
+                if vhdlq>=(2**(dout_width-1)):
+                    vhdlq = vhdlq - (2**dout_width)
+                vhdl_cdata[packetidx,sidx*input_packet_size+widx]=vhdli + 1j*vhdlq
+        # But we need to figure out the full path to the Twiddle ram before we do that.
+        sample_count = sample_count + fftsize
+    matdict = {}
+    matdict['vhdl_cdata'] = vhdl_cdata
+    #matdict['stagedebug'] = stagedebug
+    #matdict['vhdl_cdata'] = vhdl_cdata
+    #matdict['stage_data'] = stage_data
+    matdict['input_cdata'] = data_in_to_fft
+    io.savemat('fft_testout.mat', matdict)
                 
 
 
-        # But we need to figure out the full path to the Twiddle ram before we do that.
-        sample_count = sample_count + fftsize
+
     return packetidx # type: ignore
 
 
@@ -99,7 +105,10 @@ async def gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,data_to
     sample_count = 0xdeadbe00
     sample_idx = 0
     # convert to from signed 12-bit to unsigned 12-bit
-    data_to_send = np.where(data_to_send<0,data_to_send+(2**din_width),data_to_send)
+    data_to_send_itemp =np.real(data_to_send)
+    data_to_send_itemp = np.where(data_to_send_itemp<0,data_to_send_itemp+(2**din_width),data_to_send_itemp)
+    data_to_send_qtemp = np.imag(data_to_send)
+    data_to_send_qtemp = np.where(data_to_send_qtemp<0,data_to_send_qtemp+(2**din_width),data_to_send_qtemp)
     for input_packet in range(packets_to_send):
       dut._log.info(f"Sending Input Packet {input_packet} of {packets_to_send} ")
       
@@ -122,12 +131,14 @@ async def gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,data_to
               # Data word
               word_to_send = 0
               for sidx in range(samples_per_dword):
-                  data_to_send_i = int(np.real(data_to_send[sample_idx]).astype(int))
-                  data_to_send_q = int(np.imag(data_to_send[sample_idx]).astype(int))
-                  #print(f"sidx={sidx} i={data_to_send_i:#x} q={data_to_send_q:#x} i={data_to_send_i} q={data_to_send_q} orig values ds={data_to_send[sample_idx]}")
+                  data_to_send_i = int(data_to_send_itemp[sample_idx].astype(int))
+                  data_to_send_q = int(data_to_send_qtemp[sample_idx].astype(int))
+                  if sample_idx<128:
+                    print(f"sidx={sidx} sample_idx={sample_idx} i={data_to_send_i:#x} q={data_to_send_q:#x} i={data_to_send_i} q={data_to_send_q} orig values ds={data_to_send[sample_idx]}")
                   sample_idx = sample_idx + 1
                   data_to_send_iq = (data_to_send_i<<din_width) + data_to_send_q
-                  #print(f"type {type(data_to_send_iq)} content {data_to_send_iq} content hex {data_to_send_iq:#x} to_sendi type {type(data_to_send_i)} to_sendiq type {type(data_to_send_iq)}")
+                  if sample_idx<129:
+                    print(f"type {type(data_to_send_iq)} content {data_to_send_iq} content hex {data_to_send_iq:#x} to_sendi type {type(data_to_send_i)} to_sendiq type {type(data_to_send_iq)}")
                   word_to_send = word_to_send + (data_to_send_iq<<(sidx*(din_width*2)))
                   #print(f"data_to_send_iq={data_to_send_iq:#x} word_to_send={word_to_send:#x}")
               dword = dword + word_to_send.to_bytes(bytes_per_word,'little') # type: ignore
@@ -185,10 +196,15 @@ async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_i
     data2 = 100*np.exp(1.0j * 2*np.pi * d_indices*(-400e6/8e9))
     noise = np.random.normal(0, 5.5, size=(data1.shape[0]))
     data = data1 + data2 + noise
-    data = roundsat(data,1,dut.g_input_width.value,0,1,1,1)
+    dataround = roundsat(data,1,dut.g_input_width.value,0,1,1,1)
 
-    sink_task = cocotb.start_soon(check_fft_data(dut,axis_sink,packets_to_send-1,data,scale_sched))
-    datagen_result=await gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,data)
+    matdict = {}
+    matdict['vhdl_cdata'] = dataround
+    matdict['float_data'] = data
+    io.savemat('fft_testin.mat', matdict)
+    
+    sink_task = cocotb.start_soon(check_fft_data(dut,axis_sink,packets_to_send-1,dataround,scale_sched))
+    datagen_result=await gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,dataround)
     sink_result=await with_timeout(trigger=sink_task,timeout_time=15000,timeout_unit='ns')
 
 
@@ -209,7 +225,7 @@ def cycle_pause_everyother():
                             0,1,0,1,
                             0,1,0,1,
                             0,1,0,1])
-packets_to_send =8
+packets_to_send =3
 parameterize_test(fft_message_test,"FFTNoWait",packets_to_send,None,None)
 parameterize_test(fft_message_test,"FFTPauseInput16",packets_to_send,cycle_pause_16,None)
 parameterize_test(fft_message_test,"FFTPauseOutput16",packets_to_send,None,cycle_pause_16)

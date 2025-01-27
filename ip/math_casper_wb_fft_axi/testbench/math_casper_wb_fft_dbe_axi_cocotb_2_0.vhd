@@ -27,8 +27,13 @@ entity math_casper_wb_fft_dbe_axi_cocotb_2_0 is
     g_do_fft                        : boolean := true;  --set to false to execute an IFFT
     g_do_dif                        : boolean := true;  --WHen True = do Decimation in Frequency, when False = Do Decimation in Time.
     g_get_twiddle_files             : boolean := false;
-    g_bitrevoutput                  : boolean := true;  -- set to true to apply bit-revorder on output
-    g_use_fftshift                  : boolean := false; -- when true outputs will be equivalent to matlab fftshift(fft())
+    g_bitrevoutput                  : boolean := true;  -- set to true to output in "block normal order", set to false to output in bitrev order
+                                                        -- Block Normal works in this way:
+                                                        --  # W0 - FFTcell 0-511
+                                                        --  # W1 - FFTcell 512-1023
+                                                        --  # etc, Where W0 is words within the wb output packet word.
+                                                        -- said a different way, when true: # So the first "Wide" word of a packet contains fftcells 0,512,1024,1536,2048,etc.
+    g_use_fftshift                  : boolean := true; -- when true outputs will be equivalent to matlab fftshift(fft())
     g_use_seperate                  : boolean := false;
     g_input_msb_order               : boolean := false;  -- When true inputs are S0S1S2S3 packed (eg oldest samples is highest bits), when false inputs are S3S2S1S0 packed (latest sample is in highest bit)
     g_output_msb_order              : boolean := false;  -- When true outputs are S0S1S2S3 packed (eg oldest samples is highest bits), when false inputs are S3S2S1S0 packed (latest sample is in highest bit)
