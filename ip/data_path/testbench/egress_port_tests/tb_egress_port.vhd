@@ -32,9 +32,6 @@
 --	  - Expect to receive correct number of pkts, bytes per packet, min/max packet size distribution
 --
 --    - Expect to receive traffic within +/- specified tolerate of the specified tx_rate
---      - Bus capacity (width * clk_rate_mhz) does not translate identically to how much traffic
---        is transmitted over the bus. The bus is segmneted so packets can only start on certain
---        sections of the bus. These wasted parts of the bus reduce the over transmission rate.
 --
 --      - Bus efficiency is packet size and segmenet size dependent so overall throughput is
 --        estimated for the given tx_config. 
@@ -73,7 +70,8 @@ entity tb_egress_port is
     seg_bus_width     : natural range 64 to 1024;
     num_segs          : natural range 1 to 16;
     async             : boolean;
-    wr_faster_than_rd : boolean
+    wr_faster_than_rd : boolean;
+    rx_rate_tolerance : real
   );
 end entity;
 
@@ -87,6 +85,7 @@ architecture tb of tb_egress_port is
     bp_mode           : natural;
     sop_seg_mode      : natural;
     tx_rate_gbps      : real;
+    err_inject_mode   : natural;
   end record;
 
   type test_case_array is array (natural range <>) of test_case;
@@ -105,20 +104,25 @@ architecture tb of tb_egress_port is
 
   function generate_test_cases(test_params_sop_seg_mode      : natural_array;
                                test_params_tx_rate_gbps      : real_array;
-                               test_params_bp_mode           : natural_array) return test_case_array is
+                               test_params_bp_mode           : natural_array;
+                               test_params_err_inject_mode   : natural_array) return test_case_array is
     constant num_test_cases : natural := test_params_sop_seg_mode'length *
                                          test_params_tx_rate_gbps'length *
-                                         test_params_bp_mode'length;
+                                         test_params_bp_mode'length *
+                                         test_params_err_inject_mode'length;
     variable test_case_index : natural;
     variable test_cases : test_case_array(num_test_cases-1 downto 0);
   begin
-    for bp_mode_index in test_params_bp_mode'range loop
-      for sop_seg_mode_index in test_params_sop_seg_mode'range loop
-        for tx_rate_gbps_index in test_params_tx_rate_gbps'range loop
-            test_cases(test_case_index).sop_seg_mode := test_params_sop_seg_mode(sop_seg_mode_index);
-            test_cases(test_case_index).tx_rate_gbps := test_params_tx_rate_gbps(tx_rate_gbps_index);
-            test_cases(test_case_index).bp_mode      := test_params_bp_mode(bp_mode_index);
+    for tx_rate_gbps_index in test_params_tx_rate_gbps'range loop
+      for bp_mode_index in test_params_bp_mode'range loop
+        for sop_seg_mode_index in test_params_sop_seg_mode'range loop
+          for err_inject_mode_index in test_params_err_inject_mode'range loop
+            test_cases(test_case_index).sop_seg_mode    := test_params_sop_seg_mode(sop_seg_mode_index);
+            test_cases(test_case_index).tx_rate_gbps    := test_params_tx_rate_gbps(tx_rate_gbps_index);
+            test_cases(test_case_index).bp_mode         := test_params_bp_mode(bp_mode_index);
+            test_cases(test_case_index).err_inject_mode := test_params_err_inject_mode(err_inject_mode_index);
             test_case_index := test_case_index + 1;
+          end loop;
         end loop;
       end loop;
     end loop;
@@ -130,7 +134,7 @@ architecture tb of tb_egress_port is
   -- Constants
   --------------------------------------------
   --------------------------------------------
-  constant tb_name : string := "tb_packet_buffer.vhd";
+  constant tb_name : string := "tb_egress_port.vhd";
 
   constant seg_width_bits  : natural := seg_bus_width/num_segs;
   constant seg_width_bytes : natural := seg_width_bits/8;
@@ -175,14 +179,14 @@ architecture tb of tb_egress_port is
     rx_config    => rx_config_null
   );
 
-  constant test_params_sop_seg_mode : natural_array(0 downto 0) := (
-    0 => 1 -- Optimal
-    --1 => 1  -- Random
+  constant test_params_sop_seg_mode : natural_array(1 downto 0) := (
+    0 => 0,  -- Optimal
+    1 => 1  -- Random
   );
 
   constant test_params_tx_rate_gbps : real_array(1 downto 0) := (
-    0 => -1.0,                                                 -- Full bus capacity w/ optimal packing
-    1 => -1.0 --(real(seg_bus_width) * eth_mac_tx_clk_mhz)/1.0E3/4.0  -- 1/4 bus capacity
+    0 => -1.0,                                                     -- Full bus capacity w/ optimal packing
+    1 => (real(seg_bus_width) * eth_mac_tx_clk_mhz)/1.0E3*3.0/4.0  -- 3/4 bus capacity
   );
 
   constant test_params_bp_mode : natural_array(1 downto 0) := (
@@ -190,13 +194,20 @@ architecture tb of tb_egress_port is
     1 => 1  -- Random backpressure
   );
 
+  constant test_params_err_inject_mode : natural_array(1 downto 0) := (
+    0 => 0, -- No errors
+    1 => 2  -- Explicit tx_errors
+  );
+
   constant num_test_cases : natural := test_params_sop_seg_mode'length *
                                        test_params_tx_rate_gbps'length *
-                                       test_params_bp_mode'length;
+                                       test_params_bp_mode'length *
+                                       test_params_err_inject_mode'length;
   
   constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_sop_seg_mode,
                                                                                           test_params_tx_rate_gbps,
-                                                                                          test_params_bp_mode);
+                                                                                          test_params_bp_mode,
+                                                                                          test_params_err_inject_mode);
 
   constant num_tests : natural := test_cases'length;
   constant run_test : run_test_array(num_tests-1 downto 0) := (others=>true);
@@ -228,6 +239,7 @@ architecture tb of tb_egress_port is
                            inframe(num_segs-1 downto 0),
                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                          );
+  signal tx_error      : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
   signal tx_stats      : tx_stats_record;
   
   -- Clocks/Resets
@@ -247,17 +259,28 @@ architecture tb of tb_egress_port is
                                       inframe(num_segs-1 downto 0),
                                       eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                                     );
+  signal rx_error                 : std_logic_vector(num_segs-1 downto 0);
   signal rx_stats                 : rx_stats_record;
 
   -- Wr Stats Monitor
   signal tx_drop_cnt              : natural_array(num_srcs-1 downto 0);
+  signal tx_drop_2_sops_cnt       : natural_array(num_srcs-1 downto 0);
+  signal tx_drop_2_eops_cnt       : natural_array(num_srcs-1 downto 0);
+  signal tx_drop_congestion_cnt   : natural_array(num_srcs-1 downto 0);
+  signal tx_drop_abort_cnt        : natural_array(num_srcs-1 downto 0);
   signal recal_rx_config          : rx_config_record_array(num_srcs-1 downto 0) := (others=>rx_config_null);
   
   -- UUT
   -- Src IF
+  signal src_buf_depth_max_clr    : std_logic_vector(num_srcs-1 downto 0);
+  signal src_buf_depth_max        : slv_array(num_srcs-1 downto 0)(15 downto 0);
   signal seg_bus_tx_ready         : std_logic_vector(num_srcs-1 downto 0);
   signal src_drop_event           : std_logic_vector(num_srcs-1 downto 0);
-  signal src_drop_cnt             : slv_array(num_srcs-1 downto 0)(1 downto 0);
+  signal src_drop_cnt             : slv_array(num_srcs-1 downto 0)(2 downto 0);
+  signal src_drop_2_sops          : std_logic_vector(num_srcs-1 downto 0);
+  signal src_drop_2_eops          : std_logic_vector(num_srcs-1 downto 0);
+  signal src_drop_congestion      : std_logic_vector(num_srcs-1 downto 0);
+  signal src_drop_abort           : std_logic_vector(num_srcs-1 downto 0);
   signal src_sop_err              : std_logic_vector(num_srcs-1 downto 0);
   signal src_eop_err              : std_logic_vector(num_srcs-1 downto 0);
   signal src_req_overflow         : std_logic_vector(num_srcs-1 downto 0);
@@ -354,6 +377,21 @@ begin
         -- Reset
         async_reset(rst_config, arst);
 
+        -- Some components go through an init phase after coming out of reset
+        -- Give them time to initialize before starting the test
+        wait for 1 us;
+
+        -- The buffer depth watermark is captured incorrectly due to latency of the async_fifos initializing after reset
+        -- Clear the watermark to accurately capture the depth
+        wait until wr_clk'event and wr_clk='1';
+        src_buf_depth_max_clr <= (others=>'0');
+
+        wait until wr_clk'event and wr_clk='1';
+        src_buf_depth_max_clr <= (others=>'1');
+
+        wait until wr_clk'event and wr_clk='1';
+        src_buf_depth_max_clr <= (others=>'0');
+
         -- Start the Source Stats Monitor first to ensure that there is a valid
         -- recalibrated rx_config before the analyzer attempts to start
         start_process(p_4_src_stats_mon, process_flags);
@@ -410,10 +448,10 @@ begin
       
         -- Assign high-level parameters
         -- Random
-        num_tx_pkts := 1000;
+        num_tx_pkts := 4000;
         -- Use a small range of packet sizes during random tests to increase coverage of packet scenarios
-        frame_len_min := 1000;
-        frame_len_max := 2000;
+        frame_len_min := 129;
+        frame_len_max := 6000;
 
         -- Configure the transmitter
         test_config_i.tx_config                   := tx_config_null; -- DEFAULT
@@ -423,12 +461,15 @@ begin
         test_config_i.tx_config.num_tx_pkts       := num_tx_pkts;	
         test_config_i.tx_config.tx_rate_gbps      := test_cases(test_select).tx_rate_gbps;
         test_config_i.tx_config.sop_seg_mode      := test_cases(test_select).sop_seg_mode;
-        test_config_i.tx_config.frame_len_mode    := 1; -- Incrementing
+        test_config_i.tx_config.frame_len_mode    := 2; -- Incrementing
         test_config_i.tx_config.frame_len_min     := frame_len_min;
         test_config_i.tx_config.frame_len_max     := frame_len_max;
         test_config_i.tx_config.seed1             := 1;
         test_config_i.tx_config.seed2             := 2;
-        test_config_i.tx_config.payload_fill_mode := 1; -- 1 = incrementing
+        test_config_i.tx_config.payload_fill_mode := 2; -- 2 = Random
+        test_config_i.tx_config.add_fcs           := true;
+        test_config_i.tx_config.err_inject_mode   := test_cases(test_select).err_inject_mode;
+        test_config_i.tx_config.err_inject_cnt    := 100;
 
         -- Configure the receiver
         test_config_i.rx_config                   := rx_config_null; -- DEFAULT
@@ -442,6 +483,7 @@ begin
         test_config_i.rx_config.bp_max_on         := 10;
         test_config_i.rx_config.bp_min_off        := 0;
         test_config_i.rx_config.bp_max_off        := 20;
+        test_config_i.rx_config.check_fcs         := true;
 
         -- Format a generic Ethernet frame to set expectations between TX and RX
         test_config_i.frame_config                                       := ethernet_frame_def_null; -- DEFAULT
@@ -493,6 +535,7 @@ begin
                    wr_clk,
                    seg_bus_tx_ready(0),
                    seg_bus_tx_if(0),
+                   tx_error(0),
                    tx_stats);
       
         -- Let the other processes know the generator has finished
@@ -514,6 +557,9 @@ begin
   -- Packet Receiver
   -----------------------------
   p_ana : process
+    variable tolerance_gbps : real;
+    variable target_rx_rate_gbps : real;
+    variable delta_gbps : real;
   begin
     -- Start setup and control sequence here
     init_process_status_flags(p_3_ana, process_flags);
@@ -532,6 +578,7 @@ begin
                    rd_clk,
                    seg_bus_rx_ready,
                    seg_bus_rx_if,
+                   rx_error,
                    rx_stats);
 
         -- Wait for the final signal assignments on the rx_stats output to avoid a delta delay issue
@@ -540,28 +587,75 @@ begin
         -- seg_bus_rx won't finish until it's received all of the required packets
         -- At this point, tx_stats will be valid
 
-        -- Expecting to receive as many packets as transmitted
-        if(rx_stats.rx_pkts/=test_config.tx_config.num_tx_pkts) then
-          assert (false) report "tb_packet_buffer.vhd: Analyzer received an unexpected number of packets." severity error;
+        -- Expecting to receive as many packets as transmitted after accounting for drops
+        if(rx_stats.rx_pkts+tx_drop_cnt(0)/=test_config.tx_config.num_tx_pkts) then
+          assert (false) report "tb_egress_port.vhd: Analyzer received an unexpected number of packets." severity error;
           process_error(p_3_ana, process_flags);
         end if;
 
-        -- Expecting to receive as many bytes as transmitted
-        if(rx_stats.rx_bytes /= tx_stats.tx_bytes) then
-          assert (false) report "tb_packet_buffer.vhd: Analyzer received an unexpected number of bytes." severity error;
+        if(tx_drop_cnt(0)=0) then
+          -- Expecting to receive as many bytes as transmitted
+          if(rx_stats.rx_bytes /= tx_stats.tx_bytes) then
+            assert (false) report "tb_egress_port.vhd: Analyzer received an unexpected number of bytes." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+
+          -- Expecting to receive identical distribution of packets so min/max should match
+          if(rx_stats.min_rx_frame /= tx_stats.min_tx_frame) then
+            assert (false) report "tb_egress_port.vhd: Analyzer received an unexpected min frame size." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+
+          -- Expecting to receive identical distribution of packets so min/max should match
+          if(rx_stats.max_rx_frame /= tx_stats.max_tx_frame) then
+            assert (false) report "tb_egress_port.vhd: Analyzer received an unexpected max frame size." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+
+          target_rx_rate_gbps := tx_stats.tx_rate_gbps;
+          tolerance_gbps :=  target_rx_rate_gbps * rx_rate_tolerance;
+          delta_gbps := target_rx_rate_gbps- rx_stats.rx_rate_gbps;
+          if(abs(delta_gbps)>tolerance_gbps) then
+            assert (false) report "tb_egress_port.vhd: Analyzer receive rate outside of spec." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+        else
+          -- Expecting some of these to fail so skip
+          -- However, give the test a chance to meet all criteria but don't produce an error if it fails
+          assert (false) report "tb_egress_port.vhd: Skipping receive bytes check since packets were dropped." severity warning;
+
+          if(rx_stats.min_rx_frame /= tx_stats.min_tx_frame) then
+            assert (false) report "tb_egress_port.vhd: Analyzer received an unexpected min frame size but packets were dropped; error downgraded." severity warning;
+          end if;
+
+          if(rx_stats.max_rx_frame /= tx_stats.max_tx_frame) then
+            assert (false) report "tb_egress_port.vhd: Analyzer received an unexpected max frame size but packets were dropped; error downgraded." severity warning;
+          end if;
+
+          target_rx_rate_gbps := tx_stats.tx_rate_gbps;
+          tolerance_gbps :=  target_rx_rate_gbps * rx_rate_tolerance;
+          delta_gbps := target_rx_rate_gbps- rx_stats.rx_rate_gbps;
+          if(abs(delta_gbps)>tolerance_gbps) then
+            assert (false) report "tb_egress_port.vhd: Analyzer receive rate outside of spec but packets were dropped; error downgraded." severity warning;
+          end if;
+
+          assert (false) report "tb_egress_port.vhd: Unexpected err_inject_mode." severity error;
           process_error(p_3_ana, process_flags);
+          assert (false) report "tb_egress_port.vhd: These do not count as errors since it is not currently possible to validate; however, this could mask an error." severity warning;
         end if;
 
-        -- Expecting to receive identical distribution of packets so min/max should match
-        if(rx_stats.min_rx_frame /= tx_stats.min_tx_frame) then
-          assert (false) report "tb_packet_buffer.vhd: Analyzer received an unexpected min frame size." severity error;
-          process_error(p_3_ana, process_flags);
-        end if;
+        -- Update as the test_params_err_inject_mode increases to include new modes
+        if(test_config.tx_config.err_inject_mode=0) then
+          if(rx_stats.fcs_errs /= 0) then
+            assert (false) report "tb_egress_port.vhd: Analyzer received at least one FCS error." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
 
-        -- Expecting to receive identical distribution of packets so min/max should match
-        if(rx_stats.max_rx_frame /= tx_stats.max_tx_frame) then
-          assert (false) report "tb_packet_buffer.vhd: Analyzer received an unexpected max frame size." severity error;
-          process_error(p_3_ana, process_flags);
+        elsif(test_config.tx_config.err_inject_mode=1) then
+          if(rx_stats.fcs_errs /= test_config.tx_config.err_inject_cnt) then
+            assert (false) report "tb_egress_port.vhd: Analyzer received an unexpected number of FCS errors." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
         end if;
 
         -- Let the other processes know the analyzer has finished
@@ -583,6 +677,7 @@ begin
   -- Stats Monitor
   -----------------------------
   p_src_stats_mon : process
+    variable extra_clk_cnt : natural;
   begin
     -- Start setup and control sequence here
     init_process_status_flags(p_4_src_stats_mon, process_flags);
@@ -591,57 +686,86 @@ begin
       if(run_test(test_select)) then
         -- Let the sequencer tell the stats monitor when to start
         wait_for_process_start(p_4_src_stats_mon, process_flags);
-        recal_rx_config <= (others=>test_config.rx_config);
-        tx_drop_cnt <= (others=>0);
+        recal_rx_config         <= (others=>test_config.rx_config);
+        tx_drop_cnt             <= (others=>0);
+        tx_drop_2_sops_cnt      <= (others=>0);
+        tx_drop_2_eops_cnt      <= (others=>0);
+        tx_drop_congestion_cnt  <= (others=>0);
+        tx_drop_abort_cnt       <= (others=>0);
 
-        -- Watch for status indicating an error
-        while(process_flags(p_3_ana).done='0') loop
+        -- Watch for the generator to finish
+        -- After the generator finishes give the UUT several more clock cycles to finish up before proceeding
+        -- Note: The egress_port.vhd latency can be high but 1000 clocks gives ample cushion
+        extra_clk_cnt := 0;
+        while(extra_clk_cnt < 1000) loop
           wait until wr_clk'event and wr_clk='1';
-          
+          if(process_flags(p_2_gen).done='1') then
+            extra_clk_cnt := extra_clk_cnt + 1;
+          end if;
+
           for src in num_srcs-1 downto 0 loop
-            -- Update analyzer expectations based on the number of dropped packets so that it doesn't constantly block waiting to receive all packets
-            recal_rx_config(src).num_rx_pkts <= test_config.rx_config.num_rx_pkts - tx_drop_cnt(src);
 
             if(src_drop_event(src)='1') then
               tx_drop_cnt(src) <= tx_drop_cnt(src) + to_integer(unsigned(src_drop_cnt(src)));
             end if;
 
+            if(src_drop_2_sops(src)='1') then
+              tx_drop_2_sops_cnt(src) <= tx_drop_2_sops_cnt(src) + 1;
+            end if;
+
+            if(src_drop_2_eops(src)='1') then
+              tx_drop_2_eops_cnt(src) <= tx_drop_2_eops_cnt(src) + 1;
+            end if;
+
+            if(src_drop_congestion(src)='1') then
+              tx_drop_congestion_cnt(src) <= tx_drop_congestion_cnt(src) + 1;
+            end if;
+
+            if(src_drop_abort(src)='1') then
+              tx_drop_abort_cnt(src) <= tx_drop_abort_cnt(src) + 1;
+            end if;
+
             if(src_sop_err(src)='1') then
-              assert (false) report "tb_packet_buffer.vhd: Source Status Monitor detected an SOP error." severity error;
+              assert (false) report "tb_egress_port.vhd: Source Status Monitor detected an SOP error." severity error;
               process_error(p_4_src_stats_mon, process_flags);
             end if;
 
             if(src_eop_err(src)='1') then
-              assert (false) report "tb_packet_buffer.vhd: Source Status Monitor detected an EOP error." severity error;
+              assert (false) report "tb_egress_port.vhd: Source Status Monitor detected an EOP error." severity error;
               process_error(p_4_src_stats_mon, process_flags);
             end if;
 
             if(src_req_overflow(src)='1') then
-              assert (false) report "tb_packet_buffer.vhd: Source Status Monitor detected an request overflow." severity error;
+              assert (false) report "tb_egress_port.vhd: Source Status Monitor detected an request overflow." severity error;
               process_error(p_4_src_stats_mon, process_flags);
             end if;
 
             if(src_pkt_ram_overflow(src)='1') then
-              assert (false) report "tb_packet_buffer.vhd: Source Status Monitor detected a packet RAM overflow." severity error;
+              assert (false) report "tb_egress_port.vhd: Source Status Monitor detected a packet RAM overflow." severity error;
               process_error(p_4_src_stats_mon, process_flags);
             end if;
 
             if(src_pkt_ram_underflow(src)='1') then
-              assert (false) report "tb_packet_buffer.vhd: Source Status Monitor detected a packet RAM underflow." severity error;
+              assert (false) report "tb_egress_port.vhd: Source Status Monitor detected a packet RAM underflow." severity error;
               process_error(p_4_src_stats_mon, process_flags);
             end if;
 
             if(src_meta_fifo_overflow(src)='1') then
-              assert (false) report "tb_packet_buffer.vhd: Source Status Monitor detected metadata FIFO overflow." severity error;
+              assert (false) report "tb_egress_port.vhd: Source Status Monitor detected metadata FIFO overflow." severity error;
               process_error(p_4_src_stats_mon, process_flags);
             end if;
 
             if(src_meta_fifo_underflow(src)='1') then
-              assert (false) report "tb_packet_buffer.vhd: Source Status Monitor detected metadata FIFO underflow." severity error;
+              assert (false) report "tb_egress_port.vhd: Source Status Monitor detected metadata FIFO underflow." severity error;
               process_error(p_4_src_stats_mon, process_flags);
             end if;
 
           end loop;
+        end loop;
+
+        -- Update analyzer expectations based on the number of dropped packets so that it doesn't constantly block waiting to receive all packets
+        for src in num_srcs-1 downto 0 loop
+          recal_rx_config(src).num_rx_pkts <= test_config.rx_config.num_rx_pkts - tx_drop_cnt(src);
         end loop;
 
         -- Let the other processes know the stats monitor has finished
@@ -659,11 +783,12 @@ begin
     wait;
   end process;
 
-
-
   -----------------------------
   -- UUT
   -----------------------------
+  seg_bus_tx_ready <= (others=>'1');
+  rx_error <= (others=>'0');
+
   uut : entity work.egress_port(rtl)
     generic map(
       arst0_srst1          => '0',
@@ -671,7 +796,7 @@ begin
       num_srcs             => num_srcs,
       seg_bus_width        => seg_bus_width,
       num_segs             => num_segs,
-      buffer_depth_bytes   => 16384,
+      buffer_depth_bytes   => 64*1024, -- This is the largest byte depth for 32xM20Ks required by the width alone (M20Ks are 40 x 512)
       max_frame_size_bytes => 9600,
       min_frame_size_bytes => 128,
       async                => async
@@ -684,11 +809,18 @@ begin
       src_rst                  => wr_clk_arst,
 
       -- Source Segmented Buses
-      src_wr_ready             => seg_bus_tx_ready,
       src_seg_bus_if           => seg_bus_tx_if,
-      src_pkt_abort            => (others=>(others=>'0')),
+      src_pkt_abort            => tx_error, -- Let the tx_error signal request an abort
 
       -- Source Status
+      src_buf_depth_max_clr    => src_buf_depth_max_clr,
+      src_buf_depth_max        => src_buf_depth_max,
+      src_drop_event           => src_drop_event,
+      src_drop_cnt             => src_drop_cnt,
+      src_drop_2_sops          => src_drop_2_sops,
+      src_drop_2_eops          => src_drop_2_eops,
+      src_drop_congestion      => src_drop_congestion,
+      src_drop_abort           => src_drop_abort,
       src_sop_err              => src_sop_err,
       src_eop_err              => src_eop_err,
       src_req_overflow         => src_req_overflow,

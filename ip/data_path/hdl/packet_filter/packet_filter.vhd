@@ -74,8 +74,8 @@ entity packet_filter is
     dest_port_ready          : in  std_logic;
     dest_seg_bus_if          : out seg_bus_if_record;
     dest_pkt_abort           : out std_logic_vector(num_segs-1 downto 0);
-    dest_sop                 : out std_logic_vector(num_segs-1 downto 0);
-    dest_eop                 : out std_logic_vector(num_segs-1 downto 0)
+    dest_sop                 : out std_logic_vector(num_segs-1 downto 0); -- DEBUG only
+    dest_eop                 : out std_logic_vector(num_segs-1 downto 0)  -- DEBUG only
 
   );
 end entity;
@@ -539,7 +539,7 @@ begin
   src_drop_slv(0)     <= src_drop_congestion_i;
 
   -- Assign outputs from the end of the pipeline
-  dest_seg_bus_if  <= src_seg_bus_if_pipe(7);
-  dest_pkt_abort   <= src_pkt_abort_pipe(7);
+  dest_seg_bus_if  <= src_seg_bus_if_pipe(6);
+  dest_pkt_abort   <= src_pkt_abort_pipe(6);
 
 end architecture;

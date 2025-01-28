@@ -56,6 +56,10 @@ entity packet_buffer is
     wr_pkt_abort          : in  std_logic_vector(num_segs-1 downto 0);
 
     -- Wr Status
+    wr_buf_depth_max_clr  : in  std_logic;
+    wr_buf_depth_max      : out std_logic_vector(15 downto 0);
+    wr_drop_event         : out std_logic;
+    wr_drop_cnt           : out std_logic_vector(1 downto 0);
     wr_sop_err            : out std_logic;
     wr_eop_err            : out std_logic;
     wr_pkt_ram_overflow   : out std_logic;
@@ -69,11 +73,12 @@ entity packet_buffer is
 
     -- Available Packets
     rd_pkt_avail          : out std_logic;
+    rd_pkt_abort          : out std_logic;
     rd_pkt_blen           : out std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
 
     -- Rd Requests
-    rd_pending_cnt        : out std_logic_vector(1 downto 0);
     rd_req                : in  std_logic;
+    rd_abort              : in  std_logic;
     rd_sop_loc            : in  std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
     rd_byte_length        : in  std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
 
@@ -96,7 +101,7 @@ architecture rtl of packet_buffer is
   ----------------------
   -- Constants
   ----------------------
-  constant pkt_ram_depth            : natural := f_div_ceil(depth_bytes,seg_bus_width/8);
+  constant pkt_ram_depth            : natural := f_div_ceil(depth_bytes*8,seg_bus_width);
   constant pkt_ram_depth_log        : natural := f_log2_ceil(pkt_ram_depth);
   
   constant max_frame_size_bytes_log : natural := f_log2_ceil(max_frame_size_bytes);
@@ -114,7 +119,10 @@ architecture rtl of packet_buffer is
   signal pkt_ram_wr_data       : slv_array(num_segs-1 downto 0)(seg_bus_width/num_segs-1 downto 0);
   signal pkt_ram_rd_addr_min   : std_logic_vector(pkt_ram_depth_log-1 downto 0);
   signal meta_fifo_wr_en       : std_logic;
+  signal meta_fifo_pkt_wr_abort: std_logic;
   signal meta_fifo_pkt_wr_blen : std_logic_vector(max_frame_size_bytes_log downto 0);
+  signal wr_buf_depth          : std_logic_vector(pkt_ram_depth_log-1 downto 0);
+  signal wr_buf_depth_max_i    : unsigned(pkt_ram_depth_log-1 downto 0);
 
   -- Read
   signal rd_rst_sync           : std_logic_vector(2 downto 0);
@@ -123,6 +131,7 @@ architecture rtl of packet_buffer is
   signal pkt_ram_rd_data       : slv_array(num_segs-1 downto 0)(seg_bus_width/num_segs-1 downto 0);
   signal meta_fifo_rd_en       : std_logic;
   signal meta_fifo_rd_valid    : std_logic;
+  signal meta_fifo_pkt_rd_abort: std_logic;
   signal meta_fifo_pkt_rd_blen : std_logic_vector(max_frame_size_bytes_log downto 0);
   signal meta_fifo_rd_count    : unsigned(f_log2_ceil(max_pkts) downto 0);
 
@@ -139,6 +148,28 @@ begin
       end if;
     end if;
   end process;
+
+  p_wr_stats : process(wr_clk,wr_rst)
+    procedure reset is
+    begin
+      wr_buf_depth_max_i <= (others=>'0');
+    end procedure;
+  begin
+    if(arst0_srst1='0' and wr_rst=rst_act_lvl) then
+      reset;
+    elsif(wr_clk'event and wr_clk='1') then
+      if(arst0_srst1='1' and wr_rst=rst_act_lvl) then
+        reset;
+      else
+        if(wr_buf_depth_max_clr='1') then
+          wr_buf_depth_max_i <= (others=>'0');
+        elsif(unsigned(wr_buf_depth)>wr_buf_depth_max_i) then
+          wr_buf_depth_max_i <= unsigned(wr_buf_depth);
+        end if;
+      end if;
+    end if;
+  end process;
+  wr_buf_depth_max <= std_logic_vector(resize(wr_buf_depth_max_i,wr_buf_depth_max'length));
 
   writer : entity work.packet_buffer_writer(rtl)
     generic map (
@@ -162,7 +193,9 @@ begin
       wr_pkt_abort         => wr_pkt_abort ,
                               
       -- Wr Status
-      wr_buf_depth         => open, -- Debug only for now
+      wr_buf_depth         => wr_buf_depth, -- Debug only for now
+      wr_drop_event        => wr_drop_event,
+      wr_drop_cnt          => wr_drop_cnt,
       wr_sop_err           => wr_sop_err,
       wr_overflow          => wr_pkt_ram_overflow,
 
@@ -178,6 +211,7 @@ begin
       -- Meta FIFO Write Interface
       ----------------------------
       meta_fifo_wr_en      => meta_fifo_wr_en,
+      meta_fifo_pkt_abort  => meta_fifo_pkt_wr_abort,
       meta_fifo_pkt_blen   => meta_fifo_pkt_wr_blen
     );
 
@@ -219,13 +253,32 @@ begin
       );
   end generate;
 
+  g_sync_cc: if(not async) generate
+  begin
+    -- Use data from write/read side directly since wr_clk/rd_clk are synchronous
+
+     -- meta_fifo_rd_en is unused since there isn't a FIFO to read from
+     meta_fifo_rd_valid    <= meta_fifo_wr_en;
+     meta_fifo_pkt_rd_blen <= meta_fifo_pkt_wr_blen;
+     meta_fifo_rd_count    <= (others=>'0');
+
+    pkt_ram_rd_addr_min <= pkt_ram_rd_addr(0);
+  end generate;
+
   g_async_cc: if(async) generate
+    signal meta_fifo_wr_data  : std_logic_vector((max_frame_size_bytes_log+1) downto 0);
+    signal meta_fifo_rd_data  : std_logic_vector((max_frame_size_bytes_log+1) downto 0);
     signal rd_addr_fifo_rd_en : std_logic;
     signal rd_addr_fifo_empty : std_logic;
   begin
+    -- Use async FIFOs to pass data from write/read side since wr_clk/rd_clk are asynchronous
+
+    meta_fifo_wr_data(max_frame_size_bytes_log+1)        <= meta_fifo_pkt_wr_abort;
+    meta_fifo_wr_data(max_frame_size_bytes_log downto 0) <= meta_fifo_pkt_wr_blen;
+
     pkt_blen_fifo : entity work.fifo_async_1_0(fifo_async_1_0_arch)
       generic map(
-        g_data_width              => max_frame_size_bytes_log+1,
+        g_data_width              => (max_frame_size_bytes_log+1)+1,
         g_pipe_width              => 1,
         g_size                    => max_pkts,
         g_show_ahead              => false,
@@ -236,7 +289,7 @@ begin
         i_wrclk                   => wr_clk,
         i_wrreset                 => wr_srst,
 
-        i_wr_data                 => meta_fifo_pkt_wr_blen,
+        i_wr_data                 => meta_fifo_wr_data,
         i_wren                    => meta_fifo_wr_en,
         o_full_wrclk              => open,
         o_almost_full_wrclk       => open,
@@ -252,7 +305,7 @@ begin
         -- rd pipe allows data to be passed with equal pipe delay as the rden to rddata output
         -- This is sometimes useful for start and last flags for example.
         i_rd_pipe                 => "0",
-        o_rd_data                 => meta_fifo_pkt_rd_blen,
+        o_rd_data                 => meta_fifo_rd_data,
         o_rddata_valid            => meta_fifo_rd_valid,
         o_rd_pipe                 => open,
 
@@ -264,6 +317,9 @@ begin
         -- RD Error Flags
         o_fifo_underflow          => rd_meta_fifo_underflow
       );
+
+    meta_fifo_pkt_rd_abort <= meta_fifo_rd_data(max_frame_size_bytes_log+1);
+    meta_fifo_pkt_rd_blen  <= meta_fifo_rd_data(max_frame_size_bytes_log downto 0);
 
     rd_addr_fifo : entity work.fifo_async_1_0(fifo_async_1_0_arch)
       generic map(
@@ -345,7 +401,8 @@ begin
       num_segs                  => num_segs,
       pkt_ram_depth_log         => pkt_ram_depth_log,
       max_frame_size_bytes      => max_frame_size_bytes,
-      max_pkts                  => max_pkts
+      max_pkts                  => max_pkts,
+      async                     => async
     )
     port map(
       ----------------------------
@@ -356,10 +413,12 @@ begin
                                
       -- Packets Available
       rd_pkt_avail          => rd_pkt_avail,
+      rd_pkt_abort          => rd_pkt_abort,
       rd_pkt_blen           => rd_pkt_blen, 
                                
       -- Rd Requests
       rd_req                => rd_req,
+      rd_abort              => rd_abort,
       rd_sop_loc            => rd_sop_loc,
       rd_byte_length        => rd_byte_length(max_frame_size_bytes_log downto 0),
                                
@@ -385,6 +444,7 @@ begin
       meta_fifo_rd_count    => std_logic_vector(meta_fifo_rd_count),
       meta_fifo_rd_en       => meta_fifo_rd_en,
       meta_fifo_rd_valid    => meta_fifo_rd_valid,
+      meta_fifo_rd_abort    => meta_fifo_pkt_rd_abort,
       meta_fifo_rd_blen     => meta_fifo_pkt_rd_blen
     );
 

@@ -29,7 +29,8 @@ entity packet_buffer_reader is
     num_segs             : natural;
     pkt_ram_depth_log    : natural;
     max_frame_size_bytes : natural;
-    max_pkts             : natural
+    max_pkts             : natural;
+    async                : boolean
   );
   port (
     ----------------------------
@@ -40,10 +41,12 @@ entity packet_buffer_reader is
 
     -- Available Packets
     rd_pkt_avail         : out std_logic;
+    rd_pkt_abort         : out std_logic;
     rd_pkt_blen          : out std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
 
     -- Rd Requests
     rd_req               : in  std_logic;
+    rd_abort             : in  std_logic;
     rd_sop_loc           : in  std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
     rd_byte_length       : in  std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
 
@@ -69,6 +72,7 @@ entity packet_buffer_reader is
     meta_fifo_rd_count   : in  std_logic_vector(f_log2_ceil(max_pkts) downto 0);
     meta_fifo_rd_en      : out std_logic;
     meta_fifo_rd_valid   : in  std_logic;
+    meta_fifo_rd_abort   : in  std_logic;
     meta_fifo_rd_blen    : in  std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0)
   );
 end entity;
@@ -102,6 +106,7 @@ architecture rtl of packet_buffer_reader is
   -- Types
   ---------------------------------------------------
   type pkt_rd_req_t is record
+    abort    : std_logic;
     sop_loc  : unsigned(num_segs_log-1 downto 0);
     blen     : unsigned(max_frame_size_bytes_log downto 0);
     slen     : unsigned(max_frame_size_segs_log downto 0);
@@ -109,6 +114,7 @@ architecture rtl of packet_buffer_reader is
   end record;
 
   constant pkt_rd_req_null : pkt_rd_req_t := (
+    abort    => '0',
     sop_loc  => (others=>'0'),
     blen     => (others=>'0'),
     slen     => (others=>'0'),
@@ -142,6 +148,7 @@ architecture rtl of packet_buffer_reader is
   signal sop_index_raw           : unsigned(num_segs_log-1 downto 0);
   signal next_sop_index_raw      : unsigned(num_segs_log-1 downto 0);
   signal rd_sop_loc_reg          : std_logic_vector(num_segs_log-1 downto 0);
+  signal rd_abort_reg            : std_logic;
   signal rd_byte_length_reg      : unsigned(max_frame_size_bytes_log downto 0);
   signal rd_seg_length_reg       : unsigned(max_frame_size_segs_log downto 0);
  -- Make seg_cnt the same size as rd_byte_length since bytes_to_segs returns an SLV the same length as the input
@@ -150,6 +157,8 @@ architecture rtl of packet_buffer_reader is
   signal bytes_on_eop            : unsigned(max_frame_size_bytes_log downto 0);
   signal segs_on_eop             : unsigned(max_frame_size_segs_log downto 0);
   signal rd_en_raw_pipe          : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
+  signal eop_abort_mask_pipe     : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
+  signal abort_mask_pipe         : std_logic_vector(rd_lat-1 downto 1);
   signal rd_valid_pipe           : std_logic_vector(rd_lat-1 downto 1);
   signal shift_index_pipe        : unsigned_array_pipe(rd_lat-1 downto 1)(num_segs-1 downto 0)(num_segs_log-1 downto 0);
   signal rd_sop_raw_pipe         : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
@@ -166,6 +175,7 @@ begin
 
   meta_fifo_rd_en  <= meta_fifo_rd_en_pipe(0);
   rd_pkt_avail     <= meta_fifo_rd_valid;
+  rd_pkt_abort     <= meta_fifo_rd_abort;
   rd_pkt_blen      <= meta_fifo_rd_blen;
 
   p_rd : process(rd_clk, rd_rst)
@@ -182,6 +192,7 @@ begin
       next_rd_offset           <= to_unsigned(0,rd_offset'length);
       sop_index_raw            <= to_unsigned(num_segs-1,sop_index_raw'length);
       rd_sop_loc_reg           <= (others=>'0');
+      rd_abort_reg             <= '0';
       rd_byte_length_reg       <= (others=>'0');
       seg_cnt                  <= (others=>'0');
       rd_segs                  <= (others=>'0');
@@ -189,6 +200,8 @@ begin
       segs_on_eop              <= (others=>'0');
       rd_valid_pipe            <= (others=>'0');
       rd_en_raw_pipe           <= (others=>(others=>'0'));
+      abort_mask_pipe          <= (others=>'0');
+      eop_abort_mask_pipe      <= (others=>(others=>'0'));
       shift_index_pipe         <= (others=>(others=>(others=>'0')));
       rd_sop_raw_pipe          <= (others=>(others=>'0'));
       rd_eop_raw_pipe          <= (others=>(others=>'0'));
@@ -213,28 +226,37 @@ begin
         reset;
       else
         ------------------------------
-        -- Pipelines
-        ------------------------------
-        -- Valid from Stage 0
-        meta_fifo_rd_en_pipe(meta_fifo_rd_lat-1 downto 1) <= meta_fifo_rd_en_pipe(meta_fifo_rd_lat-2 downto 0);
-
-        -- Valid from Stage 1
-        rd_en_raw_pipe(rd_lat-1 downto 2)   <= rd_en_raw_pipe(rd_lat-2 downto 1);
-        shift_index_pipe(rd_lat-1 downto 2) <= shift_index_pipe(rd_lat-2 downto 1);
-        rd_valid_pipe(rd_lat-1 downto 2)    <= rd_valid_pipe(rd_lat-2 downto 1);
-        rd_sop_raw_pipe(rd_lat-1 downto 2)  <= rd_sop_raw_pipe(rd_lat-2 downto 1);
-        rd_eop_raw_pipe(rd_lat-1 downto 2)  <= rd_eop_raw_pipe(rd_lat-2 downto 1);
-
-        ------------------------------
         -- Meta FIFO Reader
         ------------------------------
-        -- Note: Count/empty only valid while not being read
-        --       There is significant delay between the rd_en and the fifo count/empty update
-        --       Make sure the total rd_en count over the pipe latency doesn't exceed the reported depth
-        meta_fifo_rd_en_pipe(0) <= '0'; -- DEFAULT
-        if(to_unsigned(f_sum_slv(meta_fifo_rd_en_pipe),meta_fifo_compare_bits)<resize(unsigned(meta_fifo_rd_count),meta_fifo_compare_bits)) then
-          meta_fifo_rd_en_pipe(0) <= '1';
+        if(async) then
+          -- The metadata FIFO is only needed for async mode
+          meta_fifo_rd_en_pipe(meta_fifo_rd_lat-1 downto 1) <= meta_fifo_rd_en_pipe(meta_fifo_rd_lat-2 downto 0);
+
+          -- Note: Count/empty only valid while not being read
+          --       There is significant delay between the rd_en and the fifo count/empty update
+          --       Make sure the total rd_en count over the pipe latency doesn't exceed the reported depth
+          meta_fifo_rd_en_pipe(0) <= '0'; -- DEFAULT
+          if(to_unsigned(f_sum_slv(meta_fifo_rd_en_pipe),meta_fifo_compare_bits)<resize(unsigned(meta_fifo_rd_count),meta_fifo_compare_bits)) then
+            meta_fifo_rd_en_pipe(0) <= '1';
+          end if;
+        else
+          -- The metadata FIFO isn't necessary in synchronous mode
+          -- Metadata is passed directly from the write side to the read side
+          meta_fifo_rd_en_pipe <= (others=>'0');
         end if;
+        ------------------------------
+        -- Pipelines
+        ------------------------------
+
+        -- Valid from Stage 1
+        rd_en_raw_pipe(rd_lat-1 downto 2)      <= rd_en_raw_pipe(rd_lat-2 downto 1);
+        abort_mask_pipe(rd_lat-1 downto 2)     <= abort_mask_pipe(rd_lat-2 downto 1);
+        eop_abort_mask_pipe(rd_lat-1 downto 2) <= eop_abort_mask_pipe(rd_lat-2 downto 1);
+        shift_index_pipe(rd_lat-1 downto 2)    <= shift_index_pipe(rd_lat-2 downto 1);
+        rd_valid_pipe(rd_lat-1 downto 2)       <= rd_valid_pipe(rd_lat-2 downto 1);
+        rd_sop_raw_pipe(rd_lat-1 downto 2)     <= rd_sop_raw_pipe(rd_lat-2 downto 1);
+        rd_eop_raw_pipe(rd_lat-1 downto 2)     <= rd_eop_raw_pipe(rd_lat-2 downto 1);
+
 
         ------------------------------
         -- Read Request
@@ -245,6 +267,7 @@ begin
         if(rd_req='1') then
           -- Store the results in flops for easy access
           rd_req_i          <= '1';
+          req_data.abort    <= rd_abort;
           req_data.sop_loc  <= unsigned(rd_sop_loc);
           req_data.blen     <= unsigned(rd_byte_length);
           req_data.slen     <= bytes_to_segs(unsigned(rd_byte_length),seg_width_bytes);
@@ -258,8 +281,9 @@ begin
         case(read_state) is
           when idle =>
             rd_eop_raw_pipe(1) <= (others=>'0');
+            eop_abort_mask_pipe(1) <= (others=>'0');
 
-            rd_en_raw_pipe(1) <= (others=>'0'); -- DEFAULT
+            rd_en_raw_pipe(1)  <= (others=>'0'); -- DEFAULT
             rd_valid_pipe(1)   <= '0'; -- DEFAULT
             rd_sop_raw_pipe(1) <= (others=>'0'); -- DEFAULT
             if(rd_req_i='1') then
@@ -279,6 +303,7 @@ begin
               end loop;
 
               -- Save off the byte length and seg length for 
+              rd_abort_reg       <= req_data.abort;
               rd_byte_length_reg <= req_data.blen;
               rd_seg_length_reg  <= req_data.slen;
 
@@ -298,6 +323,7 @@ begin
               if(rd_en_i='1') then
                 -- Format seg_bus_if and debug signals
                 rd_valid_pipe(1) <= '1';
+                abort_mask_pipe(1) <= req_data.abort;
                 for seg in num_segs-1 downto 0 loop
                   if(seg=unsigned(rd_sop_loc)) then
                     rd_sop_raw_pipe(1)(seg) <= '1';
@@ -321,6 +347,7 @@ begin
             rd_sop_raw_pipe(1) <= (others=>'0'); -- DEFAULT
             if(rd_en_i='1') then
               rd_valid_pipe(1) <= '1';
+              abort_mask_pipe(1) <= rd_abort_reg;
               -- Format an SOP signal
               for seg in num_segs-1 downto 0 loop
                 if(seg=unsigned(rd_sop_loc)) then
@@ -331,6 +358,7 @@ begin
             end if;
 
           when read =>
+            abort_mask_pipe(1) <= rd_abort_reg; -- DEFAULT
             rd_valid_pipe(1)   <= '0'; -- DEFAULT
             rd_en_raw_pipe(1)  <= (others=>'0'); -- DEFAULT
             rd_sop_raw_pipe(1) <=  (others=>'0'); -- DEFAULT
@@ -349,6 +377,7 @@ begin
                   --       Still need the rd_en_raw for segment 0 so need an additional criterion to catch it
                   if(to_unsigned(seg,next_sop_index_raw'length)>next_sop_index_raw or seg_cnt=num_segs) then
                     rd_en_raw_pipe(1)(seg) <= '1';
+                    eop_abort_mask_pipe(1)(seg) <= rd_abort_reg;
                   else
                     rd_en_raw_pipe(1)(seg) <= '0';
                   end if;
@@ -360,6 +389,14 @@ begin
                 -- Look for the next request starting this cycle too
                 if(rd_req_i='1' and seg_cnt/=num_segs) then
                   -- Continue on with the next packet immediately
+                  if(rd_abort_reg='0' or req_data.abort='0') then
+                    -- Even if the new packet is aborted, the previous one must be finished (rd_abort_reg='0')
+                    -- Even if the previous packet is aborted, the new one must be started (req_data.abort='0')
+                    abort_mask_pipe(1) <= '0';
+                  else -- rd_abort_reg='1' and req_data.abort='1'
+                    abort_mask_pipe(1) <= '1';
+                  end if;
+                  rd_abort_reg       <= req_data.abort;
                   rd_byte_length_reg <= req_data.blen;
                   rd_seg_length_reg  <= req_data.slen;
 
@@ -399,6 +436,7 @@ begin
 
                   read_state <= read;
                 else
+                  abort_mask_pipe(1) <= rd_abort_reg;
                   read_state <= idle;
                 end if;
               else
@@ -406,6 +444,8 @@ begin
                   rd_req_err <= '1';
                   assert (false) report "packet_buffer_reader.vhd: Got a read quest while still processing the last packet." severity failure;
                 end if;
+                rd_valid_pipe(1)   <= '1';
+                abort_mask_pipe(1) <= rd_abort_reg;
                 rd_en_raw_pipe(1)  <= (others=>'1');
                 seg_cnt            <= seg_cnt - num_segs;
               end if;
@@ -441,7 +481,7 @@ begin
         ------------------------------
         -- Stage 3
         ------------------------------
-        rd_seg_bus_if.valid <= rd_valid_pipe(3);
+        rd_seg_bus_if.valid <= rd_valid_pipe(3) and not abort_mask_pipe(3);
         rd_sop    <= rd_sop_raw_pipe(3);
         rd_seg_en <= rd_en_raw_pipe(3);
         rd_eop    <= rd_eop_raw_pipe(3);
@@ -455,7 +495,7 @@ begin
               rd_seg_bus_if.inframe(dst_seg) <= '0';
               rd_seg_bus_if.eop_empty(dst_seg) <= std_logic_vector(eop_empty_bytes_trunc(dst_seg));
             else
-              rd_seg_bus_if.inframe(dst_seg) <= '1';
+              rd_seg_bus_if.inframe(dst_seg) <= '1' and not eop_abort_mask_pipe(3)(dst_seg); -- IF aborting, only need to zero out asserted segments on the EOP
               rd_seg_bus_if.eop_empty(dst_seg) <= (rd_seg_bus_if.eop_empty(0)'range=>'0');
             end if;
             -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_raw was applied to the address of the dst_seg pkt RAM.

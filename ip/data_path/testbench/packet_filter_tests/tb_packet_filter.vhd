@@ -136,6 +136,7 @@ architecture tb of tb_packet_filter is
   constant test_cases : test_case_array(30 downto 0) := (
     -----------------------------------------------------------------------------------------------------
     -- Every packet size (1 SOP/1 EOP) per clock cycle (optimal SOP location and random SOP location)
+    -- Also generates random tx_errors to pass through to the filtered interface
     -----------------------------------------------------------------------------------------------------
     0 => (bp_mode        => 0,  -- No backpressure
           sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
@@ -575,8 +576,8 @@ architecture tb of tb_packet_filter is
           tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
           num_tx_pkts    => 10000,
           frame_len_mode => 2,  -- Random frame len
-          frame_len_min  => 64,
-          frame_len_max  => 256,
+          frame_len_min  => 128,
+          frame_len_max  => 512,
           frame_len_seq  => (others=>0)) -- Unused in this test
     
   );
@@ -612,6 +613,7 @@ architecture tb of tb_packet_filter is
                            inframe(num_segs-1 downto 0),
                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                          );
+  signal tx_error      : std_logic_vector(num_segs-1 downto 0);
   signal tx_stats      : tx_stats_record;
   
   -- Clocks/Resets
@@ -625,6 +627,7 @@ architecture tb of tb_packet_filter is
                                       inframe(num_segs-1 downto 0),
                                       eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                                     );
+  signal rx_error                 : std_logic_vector(num_segs-1 downto 0);
   signal rx_stats                 : rx_stats_record;
 
   -- Wr Stats Monitor
@@ -774,7 +777,25 @@ begin
         test_config_i.tx_config.seed1             := 1;
         test_config_i.tx_config.seed2             := 2;
         test_config_i.tx_config.payload_fill_mode := 2; -- 2 = Random
-        test_config_i.tx_config.add_fcs           := false; -- Don't include FCS in calculations
+        if(test_select=0 or test_select=1 or test_select=30) then
+          -- These tests use normal frame sizes so an FCS should be used
+          test_config_i.tx_config.add_fcs         := true;
+        else
+          -- Tests 2 - 29 require a very small frame that is not possible if FCS is included
+          -- Don't add an FCS to ensure the smallest frame possible is generated
+          test_config_i.tx_config.add_fcs         := false;
+        end if;
+
+        if(test_select=0 or test_select=1) then
+          -- Test for abort signal pass through
+          test_config_i.tx_config.err_inject_mode := 2; -- Explicit tx_errors
+          test_config_i.tx_config.err_inject_cnt  := 100;
+        else
+          -- Tests 2 - 30 drop packets which makes it difficult to know how many abort/rx_error signals to expect
+          -- Not testing for abort signal pass through on these tests
+          test_config_i.tx_config.err_inject_mode := 0;
+          test_config_i.tx_config.err_inject_cnt  := 0;
+        end if;
 
         -- Configure the receiver
         test_config_i.rx_config                   := rx_config_null; -- DEFAULT
@@ -788,6 +809,14 @@ begin
         test_config_i.rx_config.bp_max_on         := 10;
         test_config_i.rx_config.bp_min_off        := 0;
         test_config_i.rx_config.bp_max_off        := 20;
+        if(test_select>=2 and test_select<=29) then
+          -- These tests require a very small frame that is not possible if FCS is included
+          -- An FCS is not added so don't attempt to check it
+          test_config_i.rx_config.check_fcs       := false;
+        else
+          -- These tests use normal frame sizes so an FCS should be used
+          test_config_i.rx_config.check_fcs       := true;
+        end if;
 
         -- Format a generic Ethernet frame to set expectations between TX and RX
         test_config_i.frame_config                                       := ethernet_frame_def_null; -- DEFAULT
@@ -839,6 +868,7 @@ begin
                    src_clk,
                    seg_bus_tx_ready,
                    seg_bus_tx_if,
+                   tx_error,
                    tx_stats);
       
         -- Let the other processes know the generator has finished
@@ -879,6 +909,7 @@ begin
                    src_clk,
                    seg_bus_rx_ready,
                    seg_bus_rx_if,
+                   rx_error,
                    rx_stats);
 
         -- Wait for the final signal assignments on the rx_stats output to avoid a delta delay issue
@@ -916,6 +947,18 @@ begin
             process_error(p_3_ana, process_flags);
           end if;
 
+          -- Expecting to receive some RX errors
+          if(rx_stats.rx_errs /= test_config.tx_config.err_inject_cnt) then
+            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX frames." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+
+          -- No bit errors are injected so FCS errors must be 0
+          if(rx_stats.fcs_errs /= 0) then
+            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of FCS errors." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+
         -----------------------------------------------------------------------------------------------------
         -- Combinations of 2 SOPs per clock cycle
         -- Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
@@ -942,6 +985,12 @@ begin
           -- Expecting to receive identical distribution of packets so min/max should match
           if(rx_stats.max_rx_frame /= min_frame_size_bytes) then
             assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected max frame size." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+
+          -- Expecting to receive 0 RX errors
+          if(rx_stats.rx_errs /= test_config.tx_config.err_inject_cnt) then
+            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX frames." severity error;
             process_error(p_3_ana, process_flags);
           end if;
 
@@ -978,6 +1027,12 @@ begin
             process_error(p_3_ana, process_flags);
           end if;
 
+          -- Expecting to receive 0 RX errors
+          if(rx_stats.rx_errs /= test_config.tx_config.err_inject_cnt) then
+            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX frames." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+
         -----------------------------------------------------------------------------------------------------
         -- Random backpressure via port_dest_ready
         -- Expect received packet count + drop packet count = transmitted packet count
@@ -986,7 +1041,18 @@ begin
           -- Random backpressure is applied so the drop count is not readily calculatable
           -- Instead, make sure the tx count is the sum of the rx count and the drop count
           -- This is handled in the p_stats_mon process
-          null;
+
+          -- Expecting to receive 0 RX errors
+          if(rx_stats.rx_errs /= test_config.tx_config.err_inject_cnt) then
+            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX frames." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+
+          -- No bit errors are injected so FCS errors must be 0
+          if(rx_stats.fcs_errs /= 0) then
+            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of FCS errors." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
         else
           assert (false) report "tb_packet_filter.vhd: Unexpected number of test cases" severity error;
           process_error(p_3_ana, process_flags);
@@ -1028,33 +1094,13 @@ begin
 
         -- Watch for the generator to finish
         -- After the generator finishes give the UUT several more clock cycles to finish up before proceeding
-        while(process_flags(p_2_gen).done='0') loop
-          wait until src_clk'event and src_clk='1';
-
-          if(src_drop_event='1') then
-            tx_drop_cnt <= tx_drop_cnt + to_integer(unsigned(src_drop_cnt));
-          end if;
-
-          if(src_drop_2_sops='1') then
-            tx_drop_2_sops_cnt <= tx_drop_2_sops_cnt + 1;
-          end if;
-
-          if(src_drop_2_eops='1') then
-            tx_drop_2_eops_cnt <= tx_drop_2_eops_cnt + 1;
-          end if;
-
-          if(src_drop_congestion='1') then
-            tx_drop_congestion_cnt <= tx_drop_congestion_cnt + 1;
-          end if;
-
-        end loop;
-
-        -- Give the UUT another 100 clock cycles to finish
-        -- Note: The packet_filter.vhd latency is 7 clocks but this gives ample cushion
+        -- Note: The packet_filter.vhd latency is 6 clocks but this gives ample cushion
         extra_clk_cnt := 0;
         while(extra_clk_cnt < 100) loop
           wait until src_clk'event and src_clk='1';
-          extra_clk_cnt := extra_clk_cnt + 1;
+          if(process_flags(p_2_gen).done='1') then
+            extra_clk_cnt := extra_clk_cnt + 1;
+          end if;
 
           if(src_drop_event='1') then
             tx_drop_cnt <= tx_drop_cnt + to_integer(unsigned(src_drop_cnt));
@@ -1213,7 +1259,7 @@ begin
 
       -- Source Segmented Buses
       src_seg_bus_if            => seg_bus_tx_if,
-      src_pkt_abort             => (others=>'0'),
+      src_pkt_abort             => tx_error, -- Let the error signal drive requests to abort packets
 
       -- Source Status
       src_drop_event            => src_drop_event,
@@ -1228,7 +1274,7 @@ begin
       -- Destination Segmented Bus
       dest_port_ready           => seg_bus_rx_ready,
       dest_seg_bus_if           => seg_bus_rx_if,
-      dest_pkt_abort            => open
+      dest_pkt_abort            => rx_error
     );
 
 end architecture;

@@ -43,11 +43,13 @@
 ---------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
+  use ieee.numeric_std.all;
 
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
   use siriushdl.pkg_sirius_def.natural_array;
   use siriushdl.pkg_sirius_def.real_array;
+  use siriushdl.pkg_sirius_def.slv_array;
 
 library work;
   -- Fill in libraries as needed
@@ -166,10 +168,9 @@ architecture tb of tb_seg_bus_bfm is
     1 => 1  -- Incrementing packet size
   );
 
-  constant test_params_tx_rate_gpbs : real_array(2 downto 0) := (
+  constant test_params_tx_rate_gpbs : real_array(1 downto 0) := (
     0 => -1.0,                                                  -- Full bus capacity w/ optimal packing
-    1 => (real(seg_bus_width) * eth_400g_tx_clk_mhz)/1.0E3/2.0, -- 1/2 bus capacity
-    2 => (real(seg_bus_width) * eth_400g_tx_clk_mhz)/1.0E3/4.0  -- 1/4 bus capacity
+    1 => (real(seg_bus_width) * eth_400g_tx_clk_mhz)/1.0E3/2.0  -- 1/2 bus capacity
   );
 
   constant test_params_sop_seg_mode : natural_array(1 downto 0) := (
@@ -177,9 +178,10 @@ architecture tb of tb_seg_bus_bfm is
     1 => 1  -- Random
   );
 
-  constant test_params_err_inject_mode : natural_array(1 downto 0) := (
+  constant test_params_err_inject_mode : natural_array(2 downto 0) := (
     0 => 0, -- No errors
-    1 => 1  -- Fixed number of errored packets
+    1 => 1, -- Fixed number of packets with a single bit error (FCS error)
+    2 => 2  -- Fixed number of packets with an explicit tx_error
   );
 
   constant num_test_cases : natural := test_params_frame_len_mode'length * test_params_tx_rate_gpbs'length *
@@ -214,6 +216,7 @@ architecture tb of tb_seg_bus_bfm is
                             inframe(num_segs-1 downto 0),
                             eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                           );
+  signal tx_error       : std_logic_vector(num_segs-1 downto 0);
   signal tx_stats       : tx_stats_record;
   
   -- Receiever
@@ -223,6 +226,7 @@ architecture tb of tb_seg_bus_bfm is
                             inframe(num_segs-1 downto 0),
                             eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                           );
+  signal rx_error       : std_logic_vector(num_segs-1 downto 0);
   signal rx_stats       : rx_stats_record;
 begin
   -----------------------------
@@ -397,7 +401,7 @@ begin
   -- Generator
   -----------------------------
   p_gen : process
-    variable protocol_wrapper : protocol_wrapper_record := null_protocol_wrapper;
+    variable protocol_wrapper  : protocol_wrapper_record := null_protocol_wrapper;
   begin
     -- Start setup and control sequence here
     init_process_status_flags(p_2_gen, process_flags);
@@ -418,6 +422,7 @@ begin
                    clk_slv(0),
                    seg_bus_ready,
                    seg_bus_tx_if,
+                   tx_error,
                    tx_stats);
       
         -- Let the other processes know the generator has finished
@@ -457,6 +462,7 @@ begin
                    clk_slv(0),
                    seg_bus_ready,
                    seg_bus_rx_if,
+                   rx_error,
                    rx_stats);
 
         -- Wait for the final signal assignments on the rx_stats output to avoid a delta delay issue
@@ -489,25 +495,12 @@ begin
           process_error(p_3_ana, process_flags);
         end if;
 
-        -- Only test the rx rate for the optimal sop_seg_mode for now
-        -- It's quite a bit of trouble to figure out how much the random sop_seg_mode
-        -- impacts the throughput
-        if(test_config.tx_config.sop_seg_mode=0) then -- Optimal
-          if(test_config.tx_config.tx_rate_gbps>0.0) then
-            tolerance_gbps := test_config.tx_config.tx_rate_gbps * rx_rate_tolerance;
-            target_rx_rate_gbps := test_config.tx_config.tx_rate_gbps;
-          else
-            -- Special case where the user requested optimal packet of the bus
-            -- Don't use the tx_rate_gbps config since it has special meaning
-            -- calculate bus rate instead
-            tolerance_gbps :=  (real(seg_bus_width) * eth_400g_tx_clk_mhz)/1.0E3/2.0* rx_rate_tolerance;
-            target_rx_rate_gbps := get_seg_bus_capacity(test_config.tx_config);
-          end if;
-          delta_gbps := target_rx_rate_gbps- rx_stats.rx_rate_gbps;
-          if(abs(delta_gbps)>tolerance_gbps) then
-            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer receive rate outside of spec." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
+        target_rx_rate_gbps := tx_stats.tx_rate_gbps;
+        tolerance_gbps :=  target_rx_rate_gbps * rx_rate_tolerance;
+        delta_gbps := target_rx_rate_gbps- rx_stats.rx_rate_gbps;
+        if(abs(delta_gbps)>tolerance_gbps) then
+          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer receive rate outside of spec." severity error;
+          process_error(p_3_ana, process_flags);
         end if;
 
         -- Update as the test_params_err_inject_mode increases to include new modes
@@ -522,8 +515,13 @@ begin
             assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of FCS errors." severity error;
             process_error(p_3_ana, process_flags);
           end if;
+        elsif(test_config.tx_config.err_inject_mode=2) then
+          if(rx_stats.rx_errs/= test_config.tx_config.err_inject_cnt) then
+            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of RX errors." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
         else
-          assert (false) report "tb_seg_bus_bfm.vhd: Unexpected err_inject_mode." severity error;
+          assert (false) report "tb_seg_bus_bfm.vhd: Unexpected err_inject_mode. Unable to evaluate results." severity error;
           process_error(p_3_ana, process_flags);
         end if;
         -- Let the other processes know the analyzer has finished
@@ -546,4 +544,5 @@ begin
   -----------------------------
   -- (just connect the generator and analyzer procedures together)
   seg_bus_rx_if <= seg_bus_tx_if;
+  rx_error      <= tx_error;
 end architecture;

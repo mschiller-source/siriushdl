@@ -23,6 +23,7 @@
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
+  use ieee.std_logic_misc.or_reduce;
 
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
@@ -99,7 +100,8 @@ architecture tb of tb_eth_mac_ip_shim is
   --------------------------------------------
   --------------------------------------------
   type test_case is record
-    frame_len_mode : natural;
+    frame_len_mode  : natural;
+    err_inject_mode : natural;
   end record;
 
   type test_case_array is array (natural range <>) of test_case;
@@ -116,14 +118,18 @@ architecture tb of tb_eth_mac_ip_shim is
   --------------------------------------------
   --------------------------------------------
 
-  function generate_test_cases(test_params_frame_len_mode : natural_array) return test_case_array is
-    constant num_test_cases : natural := test_params_frame_len_mode'length;
+  function generate_test_cases(test_params_frame_len_mode  : natural_array;
+                               test_params_err_inject_mode : natural_array) return test_case_array is
+    constant num_test_cases : natural := test_params_frame_len_mode'length * test_params_err_inject_mode'length;
     variable test_case_index : natural;
     variable test_cases : test_case_array(num_test_cases-1 downto 0);
   begin
     for frame_len_mode_index in test_params_frame_len_mode'range loop
-      test_cases(test_case_index).frame_len_mode := test_params_frame_len_mode(frame_len_mode_index);
-      test_case_index := test_case_index + 1;
+      for err_inject_mode_index in test_params_err_inject_mode'range loop
+        test_cases(test_case_index).frame_len_mode  := test_params_frame_len_mode(frame_len_mode_index);
+        test_cases(test_case_index).err_inject_mode := test_params_err_inject_mode(err_inject_mode_index);
+        test_case_index := test_case_index + 1;
+      end loop;
     end loop;
     return test_cases;
   end function;
@@ -147,9 +153,15 @@ architecture tb of tb_eth_mac_ip_shim is
     1 => 2  -- Random packet sizes
   );
 
-  constant num_test_cases : natural := test_params_frame_len_mode'length;
+  -- Test with different error modes to validate the IP shim can pass error signals
+  constant test_params_err_inject_mode : natural_array(1 downto 0) := (
+    0 => 0, -- No errors
+    1 => 2  -- Explicit tx_errors (interpretted as either FCS errors or RX errors at random)
+  );
+
+  constant num_test_cases : natural := test_params_frame_len_mode'length * test_params_err_inject_mode'length;
   
-  constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_frame_len_mode);
+  constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_frame_len_mode, test_params_err_inject_mode);
 
   constant num_processes  : natural := 4;
   constant p_0_sequencer  : natural := 0;
@@ -217,6 +229,7 @@ architecture tb of tb_eth_mac_ip_shim is
                            inframe(num_segs-1 downto 0),
                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                          );
+  signal tx_error      : std_logic_vector(num_segs-1 downto 0);
   signal tx_stats      : tx_stats_record;
   
   -- Clocks/Resets
@@ -236,6 +249,7 @@ architecture tb of tb_eth_mac_ip_shim is
                               inframe(num_segs-1 downto 0),
                               eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                             );
+  signal rx_error         : std_logic_vector(num_segs-1 downto 0);
   signal rx_stats         : rx_stats_record;
   
   -- Fake IP
@@ -464,7 +478,10 @@ begin
         test_config_i.tx_config.frame_len_max     := max_frame_bytes;
         test_config_i.tx_config.seed1             := 1;
         test_config_i.tx_config.seed2             := 2;
-        test_config_i.tx_config.payload_fill_mode := 1; -- 1 = incrementing
+        test_config_i.tx_config.payload_fill_mode := 2; -- 2 = Random
+        test_config_i.tx_config.add_fcs           := true;
+        test_config_i.tx_config.err_inject_mode   := test_cases(test_select).err_inject_mode;
+        test_config_i.tx_config.err_inject_cnt    := 100;
 
         -- Configure the receiver
         test_config_i.rx_config                            := rx_config_null; -- DEFAULT
@@ -473,6 +490,7 @@ begin
         test_config_i.rx_config.actual_seg_bus_clk_mhz     := mac_pll_clk_mhz;
         test_config_i.rx_config.target_avg_seg_bus_clk_mhz := eth_mac_tx_clk_mhz;
         test_config_i.rx_config.num_rx_pkts                := num_tx_pkts;	
+        test_config_i.rx_config.check_fcs                  := true;
 
         -- Format a generic Ethernet frame to set expectations between TX and RX
         test_config_i.frame_config                                       := ethernet_frame_def_null; -- DEFAULT
@@ -524,6 +542,7 @@ begin
                    tx_clk,
                    tx_mac_seg_bus_tx_ready,
                    seg_bus_tx_if,
+                   tx_error,
                    tx_stats);
       
         -- Let the other processes know the generator has finished
@@ -563,6 +582,7 @@ begin
                    rx_clk,
                    seg_bus_rx_ready, -- unused
                    seg_bus_rx_if,
+                   rx_error,
                    rx_stats);
 
         -- Wait for the final signal assignments on the rx_stats output to avoid a delta delay issue
@@ -592,6 +612,28 @@ begin
         -- Expecting to receive identical distribution of packets so min/max should match
         if(rx_stats.max_rx_frame /= tx_stats.max_tx_frame) then
           assert (false) report "tb_eth_mac_ip_shim.vhd: Analyzer received an unexpected max frame size." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        -- Expecting no FCS errors
+        if(rx_stats.fcs_errs /= 0) then
+          assert (false) report "tb_eth_mac_ip_shim.vhd: Analyzer received an unexpected number of FCS errors." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        -- Expecting to receive some number of errors based on the err_inject mode
+        if(test_config.tx_config.err_inject_mode=0) then
+          if(rx_stats.rx_errs /= 0) then
+            assert (false) report "tb_eth_mac_ip_shim.vhd: Analyzer received an unexpected number of RX errors." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+        elsif(test_config.tx_config.err_inject_mode=2) then
+          if(rx_stats.rx_errs /= test_config.tx_config.err_inject_cnt) then
+            assert (false) report "tb_eth_mac_ip_shim.vhd: Analyzer received an unexpected number of RX errors." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+        else
+          assert (false) report "tb_eth_mac_ip_shim.vhd: Unexpected err_inject_mode. Unable to evaluate results." severity warning;
           process_error(p_3_ana, process_flags);
         end if;
 
@@ -784,12 +826,23 @@ begin
         fake_ip_o_rx_mac_valid     <=  fake_ip_i_tx_mac_valid;
         fake_ip_o_rx_mac_inframe   <=  fake_ip_i_tx_mac_inframe;
         fake_ip_o_rx_mac_eop_empty <=  fake_ip_i_tx_mac_eop_empty;
-        fake_ip_o_rx_mac_fcs_error <=  not(fake_ip_i_tx_mac_skip_crc);
         for seg in 0 to num_segs-1 loop
           if(fake_ip_i_tx_mac_error(seg)='1') then
-            rand_int(1,3, seed1, seed2, rand_err);
-            fake_ip_o_rx_mac_error((seg+1)*2-1 downto seg*2) <=  std_logic_vector(to_unsigned(rand_err,2));
+            -- Randomly select if this should be an RX error or an FCS error (to improve test coverage)
+            rand_int(0,1, seed1, seed2, rand_err);
+            if(rand_err=0) then
+              -- RX Error (which has 2 bits per segment)
+              -- Produce a random error (i.e. "01" "10" or "11")
+              rand_int(1,3, seed1, seed2, rand_err);
+              fake_ip_o_rx_mac_fcs_error(seg) <= '0';
+              fake_ip_o_rx_mac_error((seg+1)*2-1 downto seg*2) <=  std_logic_vector(to_unsigned(rand_err,2));
+            else
+              -- FCS Error (1 bit per segment
+              fake_ip_o_rx_mac_fcs_error(seg) <= '1';
+              fake_ip_o_rx_mac_error((seg+1)*2-1 downto seg*2) <=  std_logic_vector(to_unsigned(0,2));
+            end if;
           else
+            fake_ip_o_rx_mac_fcs_error(seg) <= '0';
             fake_ip_o_rx_mac_error((seg+1)*2-1 downto seg*2) <=  std_logic_vector(to_unsigned(0,2));
           end if;
         end loop;
@@ -883,10 +936,14 @@ begin
   -- UUT
   -----------------------------
   tx_mac_seg_bus_if.seg_bus  <= seg_bus_tx_if;
-  tx_mac_seg_bus_if.error    <= (others=>'0');
+  tx_mac_seg_bus_if.error    <= tx_error;
   tx_mac_seg_bus_if.skip_crc <= (others=>'0');
 
   seg_bus_rx_if              <= rx_mac_seg_bus_if.seg_bus;
+  g_rx_error : for seg in num_segs-1 downto 0 generate
+  begin
+    rx_error(seg) <= or_reduce(rx_mac_seg_bus_if.error(seg)) or rx_mac_seg_bus_if.fcs_error(seg);
+  end generate;
 
   uut : entity work.eth_mac_ip_shim(rtl)
     generic map (

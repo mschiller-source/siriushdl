@@ -7,6 +7,7 @@ library ieee;
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
   use siriushdl.pkg_sirius_def.f_div_ceil;
+  use siriushdl.pkg_sirius_def.f_sum_slv;
   use siriushdl.pkg_sirius_def.integer_array;
   use siriushdl.pkg_sirius_def.slv_array;
   use siriushdl.pkg_sirius_def.natural_array;
@@ -73,9 +74,13 @@ package seg_bus_package is
   -- err_inject_mode:
   --    0 --> No errors injected
   --
-  --    1 --> Fixed number of errored packets
-  --      err_inject_cnt packets out of the num_tx_pkts containing single bit error in a random location in the packet
-  --      The probability of a packet containing a bit error updates as packets are transmitted
+  --    1 --> Fixed number of packets with a single bit error
+  --
+  --    2 --> Fixed number of packets with one segment producing an explicit tx_error
+  --
+  --    Comment on error probability (for applicable modes):
+  --      err_inject_cnt packets out of the num_tx_pkts contain an error of some kind in a random location in the packet
+  --      The probability of a packet containing an error updates as packets are transmitted
   --      Probability = (err_inject_cnt-injected)/(num_tx_pkts-transmitted)
   --      This allows for a random distribution of errored packets while still guaranteeing a specific number of errored packets
   --
@@ -109,6 +114,7 @@ package seg_bus_package is
     tx_rate_gbps : real;
     min_tx_frame : natural;
     max_tx_frame : natural;
+    tx_errs      : natural;
   end record;
 
   type tx_stats_record_array is array (natural range <>) of tx_stats_record;
@@ -143,7 +149,7 @@ package seg_bus_package is
     rx_rate_gbps     : real;
     min_rx_frame     : natural;
     max_rx_frame     : natural;
-    bus_errs         : natural;
+    rx_errs          : natural;
     fcs_errs         : natural;
   end record;
 
@@ -185,7 +191,8 @@ package seg_bus_package is
     tx_bytes     => 0,
     tx_rate_gbps => 0.0,
     min_tx_frame => 0,
-    max_tx_frame => 0
+    max_tx_frame => 0,
+    tx_errs      => 0
   );
 
   constant rx_config_null : rx_config_record := (
@@ -211,7 +218,7 @@ package seg_bus_package is
     rx_rate_gbps     => 0.0,
     min_rx_frame     => 0,
     max_rx_frame     => 0,
-    bus_errs         => 0,
+    rx_errs          => 0,
     fcs_errs         => 0
   );
 
@@ -248,6 +255,7 @@ package seg_bus_package is
                        signal seg_bus_clk     : in  std_logic;
                        signal seg_bus_ready   : in  std_logic;
                        signal seg_bus_tx_if   : out seg_bus_if_record;
+                       signal tx_error        : out std_logic_vector;
                        signal tx_stats        : out tx_stats_record);
 
   procedure get_backpressure(         rx_config          : in    rx_config_record;
@@ -263,6 +271,7 @@ package seg_bus_package is
                        signal seg_bus_clk   : in  std_logic;
                        signal seg_bus_ready : out std_logic;
                        signal seg_bus_rx_if : in  seg_bus_if_record;
+                       signal rx_error      : in  std_logic_vector;
                        signal rx_stats      : out rx_stats_record);
 end package;
 
@@ -365,6 +374,7 @@ package body seg_bus_package is
                        signal seg_bus_clk     : in std_logic;
                        signal seg_bus_ready   : in  std_logic;
                        signal seg_bus_tx_if   : out seg_bus_if_record;
+                       signal tx_error        : out std_logic_vector;
                        signal tx_stats        : out tx_stats_record) is
     constant bits_per_seg           : natural := seg_bus_tx_if.data(0)'length;
     constant bytes_per_seg          : natural := bits_per_seg/8;
@@ -381,6 +391,7 @@ package body seg_bus_package is
     variable frame_len_seed2        : integer;
     variable last_frame_byte_len    : natural;
     variable last_frame_index       : natural;
+    variable current_frame_seg_len  : natural;
     variable current_frame_byte_len : natural;
     variable current_frame_index    : natural;
     variable payload_byte_len       : natural;
@@ -392,6 +403,7 @@ package body seg_bus_package is
     variable err_seed2              : integer;
     variable err_prob               : real;
     variable random_scalar          : real;
+    variable err_loc_seg            : natural;
     variable err_loc_byte           : natural;
     variable err_loc_bit            : natural;
     -- Signaling
@@ -421,6 +433,7 @@ package body seg_bus_package is
     sop_seg_seed2   := tx_config.seed2;
     frame_len_seed1 := tx_config.seed1;
     frame_len_seed2 := tx_config.seed2;
+    current_frame_seg_len  := f_div_ceil(tx_config.frame_len_max, bytes_per_seg);
     current_frame_byte_len := tx_config.frame_len_max;
     current_frame_index    := tx_config.frame_len_seq'length-1;
     last_word_full := true;
@@ -438,6 +451,7 @@ package body seg_bus_package is
     -- Make sure there is at least one clock cycle of of all zeroes so the very first SOP can be detected
     wait until (seg_bus_clk'event and seg_bus_clk='1');
     seg_bus_if_null(seg_bus_tx_if);
+    tx_error <= (tx_config.num_segs-1 downto 0 =>'0');
 
     seg_assignment := tx_config.num_segs-1;
     tx_stats_i := tx_stats_null;
@@ -470,10 +484,12 @@ package body seg_bus_package is
 
         payload_byte_len := current_frame_byte_len - frame_wrapper.header_byte_len - frame_wrapper.trailer_byte_len;
       end if;
+      current_frame_seg_len := f_div_ceil(current_frame_byte_len,bytes_per_seg);
 
       payload_config.payload_byte_len  := payload_byte_len;
 
       if(tx_config.err_inject_mode=1) then
+        -- Packets with single bit errors
         assert(tx_config.err_inject_cnt/=0) report "seg_bus_package.vhd: Ambiguous tx_config for injecting errors." severity failure;
         err_prob := real((tx_config.err_inject_cnt-injected_cnt))/real((tx_config.num_tx_pkts-pkt));
         uniform(err_seed1, err_seed2, random_scalar);
@@ -486,13 +502,28 @@ package body seg_bus_package is
         else
           inject_err := false;
         end if;
+      elsif(tx_config.err_inject_mode=2) then
+        -- Packets with a single segment producing an explicit tx_error
+        assert(tx_config.err_inject_cnt/=0) report "seg_bus_package.vhd: Ambiguous tx_config for injecting errors." severity failure;
+        err_prob := real((tx_config.err_inject_cnt-injected_cnt))/real((tx_config.num_tx_pkts-pkt));
+        uniform(err_seed1, err_seed2, random_scalar);
+        if(random_scalar<=err_prob or err_prob>=1.0) then
+          inject_err := true;
+          -- Generate an errored packet with an error in a random location byte/bit
+          -- Note: err_loc_seg is in reference to a specific segs_rem count value
+          -- Generate a random segs_rem count which ranges from 1 to current_frame_seg_len
+          rand_int(1, current_frame_seg_len, err_seed1, err_seed2, err_loc_seg);
+          injected_cnt := injected_cnt + 1;
+        else
+          inject_err := false;
+        end if;
       else
         inject_err := false;
       end if;
       ---------------------------------------
       -- Reset counts to prepare for transmission
       ---------------------------------------
-      segs_rem   := f_div_ceil(current_frame_byte_len*8,bits_per_seg);
+      segs_rem   := current_frame_seg_len;
       max_bytes_from_segs := segs_rem * bytes_per_seg;
       byte_index := 0;
 
@@ -552,6 +583,8 @@ package body seg_bus_package is
         if(last_word_full) then
           -- Only wait for the next word if the last word was full
           wait until (seg_bus_clk'event and seg_bus_clk='1');
+          -- Clear out the tx_error signal in case an errored packet was requested
+          tx_error <= (tx_config.num_segs-1 downto 0 =>'0');
           if(tx_config.tx_latency>1) then
             tx_en_i(tx_en_i'left downto 1) := tx_en_i(tx_en_i'left-1 downto 1) & seg_bus_ready;
           else
@@ -617,19 +650,21 @@ package body seg_bus_package is
                 fcs_remainder := update_fcs(fcs_remainder, frame_byte(0));
               end if;
 
-            elsif(byte_index>=(frame_wrapper.header_byte_len+payload_byte_len+frame_wrapper.trailer_byte_len) and
-                  byte_index<=(frame_wrapper.header_byte_len+payload_byte_len+frame_wrapper.trailer_byte_len+4)-1) then
-              -- FCS
-              if(byte_index=current_frame_byte_len-4) then
-                -- The remainder of the CRC calculation is inverted and placed in the FCS field of the frame
-                fcs_remainder := not(fcs_remainder);
-                frame_byte(0) := fcs_remainder(31 downto 24);
-              elsif(byte_index=current_frame_byte_len-3) then
-                frame_byte(0) := fcs_remainder(23 downto 16);
-              elsif(byte_index=current_frame_byte_len-2) then
-                frame_byte(0) := fcs_remainder(15 downto 8);
-              elsif(byte_index=current_frame_byte_len-1) then
-                frame_byte(0) := fcs_remainder(7 downto 0);
+            elsif(tx_config.add_fcs) then
+              if(byte_index>=(frame_wrapper.header_byte_len+payload_byte_len+frame_wrapper.trailer_byte_len) and
+                    byte_index<=(frame_wrapper.header_byte_len+payload_byte_len+frame_wrapper.trailer_byte_len+4)-1) then
+                -- FCS
+                if(byte_index=current_frame_byte_len-4) then
+                  -- The remainder of the CRC calculation is inverted and placed in the FCS field of the frame
+                  fcs_remainder := not(fcs_remainder);
+                  frame_byte(0) := fcs_remainder(31 downto 24);
+                elsif(byte_index=current_frame_byte_len-3) then
+                  frame_byte(0) := fcs_remainder(23 downto 16);
+                elsif(byte_index=current_frame_byte_len-2) then
+                  frame_byte(0) := fcs_remainder(15 downto 8);
+                elsif(byte_index=current_frame_byte_len-1) then
+                  frame_byte(0) := fcs_remainder(7 downto 0);
+                end if;
               end if;
             else
               frame_byte(0) := (others=>'0');
@@ -637,10 +672,21 @@ package body seg_bus_package is
 
             -- Inject 1 bit error at the correct location if this frame has been selected for an error
             if(inject_err) then
-              if(byte_index=err_loc_byte) then
-                -- Flip the bit at the error location
-                frame_byte(0)(err_loc_bit) := not(frame_byte(0)(err_loc_bit));
-                inject_err := false;
+              if(tx_config.err_inject_mode=1) then
+                -- Packets with single bit errors
+                if(byte_index=err_loc_byte) then
+                  -- Flip the bit at the error location
+                  frame_byte(0)(err_loc_bit) := not(frame_byte(0)(err_loc_bit));
+                  tx_stats_i.tx_errs := tx_stats_i.tx_errs + 1;
+                  inject_err := false;
+                end if;
+              elsif(tx_config.err_inject_mode=2) then
+                -- Packets with a single segment producing an explicit tx_error
+                if(segs_rem=err_loc_seg) then
+                  tx_error(seg_assignment) <= '1';
+                  tx_stats_i.tx_errs := tx_stats_i.tx_errs + 1;
+                  inject_err := false;
+                end if;
               end if;
             end if;
 
@@ -679,6 +725,8 @@ package body seg_bus_package is
         end if;
         wait until (seg_bus_clk'event and seg_bus_clk='1');
         seg_bus_if_null(seg_bus_tx_if);
+        -- Clear out the tx_error signal in case an errored packet was requested
+        tx_error <= (tx_config.num_segs-1 downto 0=>'0');
       end if;
 
       ---------------------------------------
@@ -710,7 +758,6 @@ package body seg_bus_package is
         end if;
       end if;
 
-
       tx_stats <= tx_stats_i;
     end loop;
 
@@ -727,6 +774,7 @@ package body seg_bus_package is
     end if;
     wait until (seg_bus_clk'event and seg_bus_clk='1');
     seg_bus_if_null(seg_bus_tx_if);
+    tx_error <= (tx_config.num_segs-1 downto 0 =>'0');
   end procedure;
 
   procedure get_backpressure(         rx_config          : in    rx_config_record;
@@ -782,6 +830,7 @@ package body seg_bus_package is
                        signal seg_bus_clk   : in  std_logic;
                        signal seg_bus_ready : out std_logic;
                        signal seg_bus_rx_if : in  seg_bus_if_record;
+                       signal rx_error      : in  std_logic_vector;
                        signal rx_stats      : out rx_stats_record) is
     constant bits_per_seg           : natural := rx_config.seg_bus_width/rx_config.num_segs;
     constant bytes_per_seg          : natural := bits_per_seg/8;
@@ -834,8 +883,10 @@ package body seg_bus_package is
       wait until (seg_bus_clk'event and seg_bus_clk='1');
       get_backpressure(rx_config, seed1, seed2, backpressure_state, seg_bus_ready);
       if(seg_bus_rx_if.valid='1') then
-        for seg in rx_config.num_segs-1 downto 0 loop
+        -- Count up any RX errors (only once per valid word)
+        rx_stats_i.rx_errs := rx_stats_i.rx_errs + f_sum_slv(rx_error);
 
+        for seg in rx_config.num_segs-1 downto 0 loop
           -- Assign to variables for consistency with nomenclature below
           seg_in_frame(seg)  := seg_bus_rx_if.inframe(seg);
           seg_eop_empty(seg) := to_integer(unsigned(seg_bus_rx_if.eop_empty(seg)));

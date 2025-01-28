@@ -40,10 +40,12 @@ entity egress_scheduler is
 
     -- Source Buffer Status
     src_rd_pkt_avail          : in  std_logic_vector(num_srcs-1 downto 0);
+    src_rd_pkt_abort          : in  std_logic_vector(num_srcs-1 downto 0);
     src_rd_pkt_blen           : in  slv_array(num_srcs-1 downto 0)(f_log2_ceil(max_frame_size_bytes) downto 0);
 
     -- Rd Requests
     src_rd_req                : out std_logic_vector(num_srcs-1 downto 0);
+    src_rd_abort              : out std_logic;
     src_rd_byte_length        : out std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
     src_rd_sop_loc            : out std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
 
@@ -94,15 +96,17 @@ architecture rtl of egress_scheduler is
   ---------------------------------------------------
 
   type pkt_rd_req_t is record
+    abort : std_logic;
     src   : unsigned(num_srcs_log-1 downto 0);
     blen  : std_logic_vector(max_frame_size_bytes_log downto 0);
     slen  : unsigned(max_frame_size_segs_log downto 0);
   end record;
 
   constant pkt_rd_req_null : pkt_rd_req_t := (
-    src  => (others=>'0'),
-    blen => (others=>'0'),
-    slen => (others=>'0')
+    abort => '0',
+    src   => (others=>'0'),
+    blen  => (others=>'0'),
+    slen  => (others=>'0')
   );
 
   type pkt_rd_req_queue_t is array(natural range <>) of pkt_rd_req_t;
@@ -156,11 +160,13 @@ architecture rtl of egress_scheduler is
   signal src_sched_fifo_rd_en_pipe  : slv_array(num_srcs-1 downto 0)(sched_fifo_rd_lat-1 downto 0);
   signal src_sched_fifo_count       : unsigned_array(num_srcs-1 downto 0)(max_pkts_log downto 0);
   signal src_sched_fifo_rd_valid    : std_logic_vector(num_srcs-1 downto 0);
+  signal src_sched_pkt_abort        : std_logic_vector(num_srcs-1 downto 0);
   signal src_sched_pkt_src          : slv_array(num_srcs-1 downto 0)(num_srcs_log-1 downto 0);
   signal src_sched_pkt_blen         : slv_array(num_srcs-1 downto 0)(max_frame_size_bytes_log downto 0);
 
   signal src_prio                   : unsigned_array(num_srcs-1 downto 0)(num_srcs_log-1 downto 0);
   signal port_pkt_avail            : std_logic;
+  signal port_pkt_abort            : std_logic;
   signal port_pkt_src              : std_logic_vector(num_srcs_log-1 downto 0);
   signal port_pkt_blen             : std_logic_vector(max_frame_size_bytes_log downto 0);
 
@@ -168,6 +174,7 @@ architecture rtl of egress_scheduler is
   signal port_sched_fifo_rd_en_pipe: std_logic_vector(sched_fifo_rd_lat-1 downto 0);
   signal port_sched_fifo_count     : unsigned(max_pkts_log downto 0);
   signal port_sched_fifo_rd_valid  : std_logic;
+  signal port_sched_pkt_abort      : std_logic;
   signal port_sched_pkt_src        : std_logic_vector(num_srcs_log-1 downto 0);
   signal port_sched_pkt_blen       : std_logic_vector(max_frame_size_bytes_log downto 0);
 
@@ -182,7 +189,7 @@ architecture rtl of egress_scheduler is
   signal rd_req_id                 : unsigned(req_queue_depth_log downto 0);
   signal sop_word                  : std_logic;
   signal src_rd_req_i              : std_logic_vector(num_srcs-1 downto 0);
-  signal next_wr_offset                 : unsigned(num_segs_log-1 downto 0);
+  signal next_wr_offset            : unsigned(num_segs_log-1 downto 0);
   signal next_sop_segs             : unsigned(num_segs_log downto 0);
   signal seg_cnt                   : unsigned(max_frame_size_segs_log downto 0);
   signal next_sop_index            : unsigned(num_segs_log-1 downto 0);
@@ -190,9 +197,10 @@ architecture rtl of egress_scheduler is
 begin
 
   g_src_sched_fifos : for src in num_srcs-1 downto 0 generate
-    signal src_sched_fifo_wr_data : std_logic_vector(num_srcs_log+src_rd_pkt_blen(0)'length-1 downto 0);
-    signal src_sched_fifo_rd_data : std_logic_vector(num_srcs_log+src_rd_pkt_blen(0)'length-1 downto 0);
+    signal src_sched_fifo_wr_data : std_logic_vector(num_srcs_log+src_rd_pkt_blen(0)'length downto 0);
+    signal src_sched_fifo_rd_data : std_logic_vector(num_srcs_log+src_rd_pkt_blen(0)'length downto 0);
   begin
+    src_sched_fifo_wr_data(num_srcs_log+src_rd_pkt_blen(src)'length) <= src_rd_pkt_abort(src);
     src_sched_fifo_wr_data(num_srcs_log+src_rd_pkt_blen(src)'length-1 downto src_rd_pkt_blen(src)'length) <= std_logic_vector(to_unsigned(src,num_srcs_log));
     src_sched_fifo_wr_data(src_rd_pkt_blen(src)'length-1 downto 0) <= src_rd_pkt_blen(src);
 
@@ -200,7 +208,7 @@ begin
       generic map(
         arst0_srst1              => arst0_srst1,
         rst_act_lvl              => rst_act_lvl,
-        data_width               => num_srcs_log+src_rd_pkt_blen(src)'length,
+        data_width               => src_sched_fifo_wr_data'length,
         depth                    => max_pkts
       )
       port map(
@@ -224,14 +232,16 @@ begin
         underflow                => src_sched_fifo_underflow(src)
       );
 
+    src_sched_pkt_abort(src) <= src_sched_fifo_rd_data(num_srcs_log+src_rd_pkt_blen(src)'length);
     src_sched_pkt_src(src) <= src_sched_fifo_rd_data(num_srcs_log+src_rd_pkt_blen(src)'length-1 downto src_rd_pkt_blen(src)'length);
     src_sched_pkt_blen(src) <= src_sched_fifo_rd_data(src_rd_pkt_blen(src)'length-1 downto 0);
   end generate;
 
   g_port_sched_fifos : if(true) generate
-    signal port_sched_fifo_wr_data : std_logic_vector(num_srcs_log+port_pkt_blen'length-1 downto 0);
-    signal port_sched_fifo_rd_data : std_logic_vector(num_srcs_log+port_pkt_blen'length-1 downto 0);
+    signal port_sched_fifo_wr_data : std_logic_vector(num_srcs_log+port_pkt_blen'length downto 0);
+    signal port_sched_fifo_rd_data : std_logic_vector(num_srcs_log+port_pkt_blen'length downto 0);
   begin
+    port_sched_fifo_wr_data(num_srcs_log+port_pkt_blen'length) <= port_pkt_abort;
     port_sched_fifo_wr_data(num_srcs_log+port_pkt_blen'length-1 downto port_pkt_blen'length) <= port_pkt_src;
     port_sched_fifo_wr_data(port_pkt_blen'length-1 downto 0) <= port_pkt_blen;
 
@@ -239,8 +249,8 @@ begin
       generic map(
         arst0_srst1              => arst0_srst1,
         rst_act_lvl              => rst_act_lvl,
-        data_width               => num_srcs_log+port_pkt_blen'length,
-        depth                    => max_pkts
+        data_width               => port_sched_fifo_wr_data'length,
+        depth                    => num_srcs*max_pkts
       )
       port map(
         clk                      => clk,
@@ -263,8 +273,9 @@ begin
         underflow                => port_sched_fifo_underflow
       );
 
-    port_sched_pkt_src <= port_sched_fifo_rd_data(num_srcs_log+port_pkt_blen'length-1 downto port_pkt_blen'length);
-    port_sched_pkt_blen <= port_sched_fifo_rd_data(port_pkt_blen'length-1 downto 0);
+    port_sched_pkt_abort <= port_sched_fifo_rd_data(num_srcs_log+port_pkt_blen'length);
+    port_sched_pkt_src   <= port_sched_fifo_rd_data(num_srcs_log+port_pkt_blen'length-1 downto port_pkt_blen'length);
+    port_sched_pkt_blen  <= port_sched_fifo_rd_data(port_pkt_blen'length-1 downto 0);
   end generate;
 
   p_scheduling : process(clk, rst)
@@ -274,6 +285,7 @@ begin
       src_prio                    <= init_equal_src_prio;
       src_sched_fifo_rd_en_pipe   <= (others=>(others=>'0'));
       port_pkt_avail              <= '0';
+      port_pkt_abort              <= '0';
       port_pkt_src                <= (others=>'0');
       port_pkt_blen               <= (others=>'0');
       -- Port Scheduler
@@ -290,7 +302,8 @@ begin
       src_rd_sop_loc              <= (others=>'0');
       src_rd_byte_length          <= (others=>'0');
       src_rd_req_i                <= (others=>'0');
-      next_wr_offset                   <= (others=>'0');
+      src_rd_abort                <= '0';
+      next_wr_offset              <= (others=>'0');
       next_sop_segs               <= to_unsigned(num_segs,next_sop_segs'length);
       seg_cnt                     <= (others=>'0');
     end procedure;
@@ -331,8 +344,9 @@ begin
         for src in num_srcs-1 downto 0 loop
           if(src_sched_fifo_rd_valid(src)='1') then
             port_pkt_avail <= '1';
-            port_pkt_src  <= src_sched_pkt_src(src);
-            port_pkt_blen <= src_sched_pkt_blen(src);
+            port_pkt_abort <= src_sched_pkt_abort(src);
+            port_pkt_src   <= src_sched_pkt_src(src);
+            port_pkt_blen  <= src_sched_pkt_blen(src);
           end if;
         end loop;
 
@@ -360,9 +374,10 @@ begin
           wr_req_id_valid <= wr_req_id_valid + 1;
           for req in req_queue_depth-1 downto 0 loop
             if(wr_req_id_valid(req_queue_depth_log-1 downto 0)=req) then
-              port_sched_pkt_rd_req_queue(req).src  <= unsigned(port_sched_pkt_src);
-              port_sched_pkt_rd_req_queue(req).blen <= port_sched_pkt_blen;
-              port_sched_pkt_rd_req_queue(req).slen <= bytes_to_segs(unsigned(port_sched_pkt_blen),seg_width_bytes);
+              port_sched_pkt_rd_req_queue(req).abort <= port_sched_pkt_abort;
+              port_sched_pkt_rd_req_queue(req).src   <= unsigned(port_sched_pkt_src);
+              port_sched_pkt_rd_req_queue(req).blen  <= port_sched_pkt_blen;
+              port_sched_pkt_rd_req_queue(req).slen  <= bytes_to_segs(unsigned(port_sched_pkt_blen),seg_width_bytes);
             end if;
           end loop;
         end if;
@@ -378,13 +393,15 @@ begin
 
             -- Wait for a packet to become available
             src_rd_req_i <= (others=>'0'); -- DEFAULT
+            src_rd_abort <= '0'; -- DEFAULT
             src_rd_en    <= (others=>'0'); -- DEFAULT
             if(rd_req_id/=wr_req_id_valid) then
               -- Set the request parameters and prepare to read
               for req in req_queue_depth-1 downto 0 loop
                 if(rd_req_id(req_queue_depth_log-1 downto 0)=req) then
-                  rd_src_reg <= port_sched_pkt_rd_req_queue(req).src;
+                  rd_src_reg         <= port_sched_pkt_rd_req_queue(req).src;
                   src_rd_byte_length <= port_sched_pkt_rd_req_queue(req).blen;
+                  src_rd_abort       <= port_sched_pkt_rd_req_queue(req).abort;
                   -- Subtract off the segments read the first cycle
                   -- Note: When starting in idle, always able to read num_segs since the packet can be scheduled for the optimal starting location
                   seg_cnt           <= port_sched_pkt_rd_req_queue(req).slen - to_unsigned(num_segs,seg_cnt'length);
@@ -441,6 +458,7 @@ begin
                     if(rd_req_id(req_queue_depth_log-1 downto 0)=req) then
                       rd_src_reg         <= port_sched_pkt_rd_req_queue(req).src;
                       src_rd_byte_length <= port_sched_pkt_rd_req_queue(req).blen;
+                      src_rd_abort       <= port_sched_pkt_rd_req_queue(req).abort;
 
                       -- Subtract off the segments read the first cycle
                       -- Note: When starting in idle, always able to read num_segs since the packet can be scheduled for the optimal starting location
