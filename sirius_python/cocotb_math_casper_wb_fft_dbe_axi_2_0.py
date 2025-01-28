@@ -41,7 +41,7 @@ async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sc
     do_fft = dut.g_do_fft.value
     assert fftsize<=65536,"FFTSize over 65536 not implemented in testbench"
  
-    vhdl_cdata = np.zeros([packets_to_expect,fftsize],np.complex64)
+    vhdl_cdata = np.zeros([packets_to_expect,fftsize],np.complex128)
     for packetidx in range(packets_to_expect):
         expected_header_int = gen_header_word(  sample_count=sample_count,
                                         samples_per_packet=int(input_packet_size*samples_per_dword),
@@ -87,16 +87,31 @@ async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sc
                     # For  bitrev, the data comes out as you'd expect (in need of bitrevorder fixing later)
                     # with adjacent cell being together
                     vhdl_cdata[packetidx,sidx+widx*samples_per_dword]=vhdli + 1j*vhdlq
+                    
+        g_bits_to_round_off = np.zeros(fftsize_log2)
+        g_output_width = dout_width * np.ones(fftsize_log2)
+        for bit_idx in range(0,fftsize_log2):
+            bit = (scale_sched >> bit_idx) & 1
+            if bit==1:
+                g_bits_to_round_off[bit_idx]=1
+            else:
+                g_bits_to_round_off[bit_idx]=0
+        
+        expected_cdata,stagedebug=pfft(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize],fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,False,"./")
+        matdict = {}
+        matdict['vhdl_cdata'] = vhdl_cdata
+        matdict['stagedebug'] = stagedebug
+        #matdict['vhdl_cdata'] = vhdl_cdata
+        matdict['expected_cdata'] = expected_cdata
+        matdict['input_cdata'] = data_in_to_fft
+        io.savemat('fft_testout.mat', matdict)
+                
+        assert  np.array_equal(np.squeeze(np.fft.fftshift(expected_cdata)),np.squeeze(vhdl_cdata[packetidx,:])),f"Packet {packetidx} Data did not match as expected expected_cdata shape{expected_cdata.shape} vhdl_cdata shape{vhdl_cdata.shape}"
+
+
         # But we need to figure out the full path to the Twiddle ram before we do that.
         sample_count = sample_count + fftsize
-    matdict = {}
-    matdict['vhdl_cdata'] = vhdl_cdata
-    #matdict['stagedebug'] = stagedebug
-    #matdict['vhdl_cdata'] = vhdl_cdata
-    #matdict['stage_data'] = stage_data
-    matdict['input_cdata'] = data_in_to_fft
-    io.savemat('fft_testout.mat', matdict)
-                
+
 
 
 

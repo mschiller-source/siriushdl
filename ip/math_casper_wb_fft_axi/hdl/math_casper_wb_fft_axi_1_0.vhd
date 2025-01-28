@@ -200,7 +200,7 @@ begin
 
 -- the Casper block does not support DIT or IFFT yet, we need to add those...
 assert g_do_dif report "Casper FFT does not yet support DIT mode" severity failure;
-assert g_do_fft report "Casper FFT does not yet support IFFT mode" severity failure;
+--assert g_do_fft report "Casper FFT does not yet support IFFT mode" severity failure;
 assert g_fft_cell_to_capture_ts < g_fft_size report "Timestamp Capture point must be in FFTsize" severity failure;
 -- Insert a Tstart if tstart isn't already present
 tstart_gen : if g_input_has_tstart generate
@@ -313,7 +313,7 @@ end process wb_fft_input_interface_proc;
 wb_fft_inst : entity wb_fft_lib.fft_r2_wide
   generic map(
     g_fft             => c_fft_mode,
-    g_do_ifft         => FALSE,
+    g_do_ifft         => not(g_do_fft),
     g_pft_pipeline    => c_fft_pipeline,
     g_fft_pipeline    => c_fft_pipeline,
     g_alt_output      => true,
