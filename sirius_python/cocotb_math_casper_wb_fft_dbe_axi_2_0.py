@@ -97,7 +97,7 @@ async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sc
             else:
                 g_bits_to_round_off[bit_idx]=0
         
-        expected_cdata,stagedebug=pfft(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize],fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,False,"./")
+        expected_cdata,stagedebug=pfft(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize],fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,not(do_fft),"./")
         matdict = {}
         matdict['vhdl_cdata'] = vhdl_cdata
         matdict['stagedebug'] = stagedebug
