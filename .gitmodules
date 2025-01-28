@@ -12,3 +12,6 @@
 [submodule "external_ip/vcst"]
 	path = external_ip/vcst
 	url = https://github.com/mschiller-nrao/vcst.git
+[submodule "external_ip/verilog-axis"]
+	path = external_ip/verilog-axis
+	url = https://github.com/mschiller-nrao/verilog-axis.git
