@@ -37,7 +37,12 @@
   <Mappings Location="Common Libraries/vhdl/JSON-for-VHDL" Library="json"/>
   <Mappings Location="Common Libraries/lpm" Library="lpm"/>
   <Mappings Location=".venv" Library="not mapped"/>
-  <Mappings Location=".venv/lib/python3.12/site-packages/vunit/vhdl/check/test/tb_deprecated.vhd" Library="not mapped"/>
+  <Mappings Location=".venv/lib/python3.13/site-packages/vunit/vhdl/JSON-for-VHDL" Library="not mapped"/>
+  <Mappings Location=".venv/lib/python3.13/site-packages/vunit/vhdl/check/test/tb_deprecated.vhd" Library="not mapped"/>
+  <Mappings Location=".venv/lib/python3.13/site-packages/vunit/vhdl/com/test/tb_com_codec.vhd" Library="not mapped"/>
+  <Mappings Location=".venv/lib/python3.13/site-packages/vunit/vhdl/logging/src/location_pkg-body-2019p.vhd" Library="not mapped"/>
+  <Mappings Location=".venv/lib/python3.13/site-packages/vunit/vhdl/logging/test" Library="not mapped"/>
+  <Mappings Location=".venv/lib/python3.13/site-packages/vunit/vhdl/osvvm/VendorCovApiPkg_Aldec.vhd" Library="not mapped"/>
   <Mappings Location="Common Libraries" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_accumulators/dsp48e_bram_vacc.vhd" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_accumulators/tb_dsp48e_bram_vacc.vhd" Library="not mapped"/>
@@ -83,6 +88,7 @@
   <Mappings Location="external_ip/verilog-axi/.github" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axi/syn" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axi/tb" Library="not mapped"/>
+  <Mappings Location="external_ip/verilog-axis/rtl/axis_frame_length_adjust_fifo.v" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axis/tb" Library="not mapped"/>
   <Mappings Location="external_ip/wb2axip" Library="not mapped"/>
   <Mappings Location="ip/dbe_input_processor/testbench/quartus_ip/jesd_core" Library="not mapped"/>
@@ -91,14 +97,15 @@
   <Mappings Location="ip/dbe_input_processor/testbench/quartus_ip/sandboxes" Library="not mapped"/>
   <Mappings Location="ip/math_casper_wb_fft/quartus_test_proj" Library="not mapped"/>
   <Mappings Location="ip/math_casper_wb_fft_axi/quartus_test_proj" Library="not mapped"/>
-  <Mappings Location=".venv/lib/python3.12/site-packages/vunit/vhdl/osvvm" Library="osvvm"/>
+  <Mappings Location=".venv/lib/python3.13/site-packages/vunit/vhdl/osvvm" Library="osvvm"/>
   <Mappings Location="Common Libraries/vhdl/osvvm" Library="osvvm"/>
   <Mappings Location="external_ip/casper_dspdevel/r2sdf_fft" Library="r2sdf_fft_lib"/>
   <Mappings Location="ip" Library="siriushdl"/>
   <Mappings Location="Common Libraries/STD" Library="std"/>
   <Mappings Location="external_ip/casper_dspdevel/technology" Library="technology_lib"/>
   <Mappings Location="external_ip/verilog-axi" Library="verilog_axi"/>
-  <Mappings Location=".venv/lib/python3.12/site-packages/vunit/vhdl" Library="vunit_lib"/>
+  <Mappings Location="external_ip/verilog-axis/rtl/axis_cobs_encode.v" Library="verilog_axi"/>
+  <Mappings Location=".venv/lib/python3.13/site-packages/vunit/vhdl" Library="vunit_lib"/>
   <Mappings Location="Common Libraries/vhdl" Library="vunit_lib"/>
   <Mappings Location="external_ip/wb2axip/rtl" Library="wb2axip"/>
   <Mappings Location="external_ip/casper_dspdevel/casper_wb_fft" Library="wb_fft_lib"/>

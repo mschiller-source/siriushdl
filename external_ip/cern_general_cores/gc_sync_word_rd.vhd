@@ -64,7 +64,7 @@ architecture arch of gc_sync_word_rd is
 
   attribute keep of gc_sync_word_data : signal is "true";
 
-  signal d_ready : std_logic; -- @suppress "signal d_ready is never read"
+  signal d_ready : std_logic; -- @suppress "signal d_ready is never read" -- @suppress "Signal d_ready is never read"
   signal wr_in   : std_logic;
   signal rd_out  : std_logic;
 

@@ -52,8 +52,8 @@ entity cheby_dpssram is
     bwsel_a_i : in std_logic_vector((g_data_width+7)/8-1 downto 0);
     bwsel_b_i : in std_logic_vector((g_data_width+7)/8-1 downto 0);
 
-    rd_a_i : in std_logic;
-    rd_b_i : in std_logic;
+    rd_a_i : in std_logic; -- @suppress "Unused port: rd_a_i is not used in cern_general_cores.cheby_dpssram(syn)"
+    rd_b_i : in std_logic; -- @suppress "Unused port: rd_b_i is not used in cern_general_cores.cheby_dpssram(syn)"
 
     wr_a_i : in std_logic;
     wr_b_i : in std_logic
@@ -64,7 +64,7 @@ end cheby_dpssram;
 architecture syn of cheby_dpssram is
 begin
   wrapped_dpram: entity work.generic_dpram
-    generic map (
+    generic map ( -- @suppress "Generic map uses default values. Missing optional actuals: g_addr_conflict_resolution, g_init_file, and 2 more"
       g_data_width               => g_data_width,
       g_size                     => g_size,
       g_with_byte_enable         => g_use_bwsel = '1',

@@ -76,7 +76,17 @@ async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sc
                     vhdli = vhdli - (2**dout_width)
                 if vhdlq>=(2**(dout_width-1)):
                     vhdlq = vhdlq - (2**dout_width)
-                vhdl_cdata[packetidx,sidx*input_packet_size+widx]=vhdli + 1j*vhdlq
+                if dut.g_bitrevoutput.value:
+                    # when in g_bitrevoutput=true the fft data comes out as "blocks" of normal order eg for 8192 mode
+                    # W0 - FFTcell 0-511
+                    # W1 - FFTcell 512-1023
+                    # etc.
+                    # So the first word of a packet is fftcells 0,512,1024,1536,2048,etc.
+                    vhdl_cdata[packetidx,sidx*input_packet_size+widx]=vhdli + 1j*vhdlq
+                else:
+                    # For  bitrev, the data comes out as you'd expect (in need of bitrevorder fixing later)
+                    # with adjacent cell being together
+                    vhdl_cdata[packetidx,sidx+widx*samples_per_dword]=vhdli + 1j*vhdlq
         # But we need to figure out the full path to the Twiddle ram before we do that.
         sample_count = sample_count + fftsize
     matdict = {}
