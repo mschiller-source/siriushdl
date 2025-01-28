@@ -19,3 +19,5 @@ ip/jesd_ti_jmode30/testbench/sim_build/*
 ip/jesd_ti_jmode30/testbench/results.xml
 ip/jesd_ti_jmode30/testbench/modelsim.ini
 ip/jesd_ti_jmode30/testbench/vsim.wlf
+.vunit_hdl
+

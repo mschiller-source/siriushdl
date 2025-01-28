@@ -75,7 +75,7 @@ constant c_lane_count             : integer := 8; -- the parsing logic for JMode
 signal frame_data                 : slv_array(c_lane_count-1 downto 0)(63 downto 0);
 signal frame_data_unswapped       : slv_array(c_lane_count-1 downto 0)(63 downto 0);
 signal frame_start                : std_logic;
-signal frame_end                  : std_logic; -- @suppress "signal frame_end is never read"
+signal frame_end                  : std_logic; -- @suppress "Signal frame_end is never read"
 signal frame_data_valid           : std_logic;
 signal frame_ready                : std_logic;
 signal sys_ref_noclk_d1           : std_logic;
@@ -121,7 +121,6 @@ signal data_from_phy_valid_d      : slv_array(15 downto 0)(7 downto 0);
 signal data_from_phy_d            : slv_array(15 downto 0)(255 downto 0);
 signal data_from_phy              : std_logic_vector(255 downto 0);
 signal data_from_phy_valid        : std_logic_vector(7 downto 0);
-signal delay_data                 : std_logic;
 begin
 
 -- clock in the signal we'll need to set special timing constraints on
@@ -287,6 +286,7 @@ axi_reg_inst : entity siriushdl.jesd_ti_jmode30_cheby_1_0
   lanelock_cc_inst : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => lane_lock_phyclk'length
   )
   port map(
@@ -295,6 +295,7 @@ axi_reg_inst : entity siriushdl.jesd_ti_jmode30_cheby_1_0
     i_data_clkA               => lane_lock_phyclk,
     i_data_valid_clkA         => lane_cc_ready,
     o_data_ready_clkA         => lane_cc_ready,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => lane_lock_axiclk(lane_lock_phyclk'length-1 downto 0),
@@ -303,6 +304,7 @@ axi_reg_inst : entity siriushdl.jesd_ti_jmode30_cheby_1_0
   framelock_cc_inst : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => frame_lock_phyclk'length
   )
   port map(
@@ -311,6 +313,7 @@ axi_reg_inst : entity siriushdl.jesd_ti_jmode30_cheby_1_0
     i_data_clkA               => frame_lock_phyclk,
     i_data_valid_clkA         => frame_cc_ready,
     o_data_ready_clkA         => frame_cc_ready,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => frame_lock_axiclk(frame_lock_phyclk'length-1 downto 0),
@@ -323,6 +326,7 @@ begin
   fifocount_cc_inst : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => (f_log2_ceil(g_lane_fifo_size)+1)
   )
   port map(
@@ -331,6 +335,7 @@ begin
     i_data_clkA               => std_logic_vector(lane_fifo_count_phyclk(lanenum)),
     i_data_valid_clkA         => cc_ready,
     o_data_ready_clkA         => cc_ready,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => lane_fifo_count_axiclk(lanenum)(f_log2_ceil(g_lane_fifo_size) downto 0),
@@ -431,6 +436,7 @@ end generate jesd_error_gen;
 jesdcontrol_ccphy_inst : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => jesd_control_axiclk'length
   )
   port map(
@@ -449,6 +455,7 @@ jesdcontrol_ccphy_inst : entity siriushdl.cc_bus_ack_sync_1_0
 jesdcontrol_cc_inst : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => jesd_control_axiclk'length
   )
   port map(

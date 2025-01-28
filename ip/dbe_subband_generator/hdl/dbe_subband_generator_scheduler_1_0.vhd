@@ -449,7 +449,7 @@ signal data_to_buffer   : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),
 signal db_tready        : t_axi_s_w_to_c;
 signal wait_for_config_next : std_logic;
 signal next_config_valid: std_logic;
-signal header_tempsig   : t_dbe_subg_hdr;
+signal header_tempsig   : t_dbe_subg_hdr; -- @suppress "Signal header_tempsig is never read"
 type t_packet_header_sm is (idle,wait_for_init_config,check_config,process_header,process_data,wait_for_next);
 signal packet_header_sm : t_packet_header_sm;
 signal send_trailer     : std_logic;

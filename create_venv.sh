@@ -18,3 +18,6 @@ $PYTHONBIN -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 pip install --upgrade pip
+python_name=`find .venv/lib/ -depth -maxdepth 1 -type d -name py*`
+echo pyt=$python_name
+ln -s $python_name/site-packages/vunit/vhdl .vunit_hdl

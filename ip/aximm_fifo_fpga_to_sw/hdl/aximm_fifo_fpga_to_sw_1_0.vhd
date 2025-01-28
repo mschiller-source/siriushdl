@@ -188,6 +188,7 @@ fifo_full_axi_clk <= '1' when fifo_count_axi_clk=g_fifo_depth else '0';
 
 data_double_reg : entity cern_general_cores.gc_sync_register
   generic map(
+    g_no_timing => FALSE,
     g_width   => 1
   ) 
   port map(
@@ -198,6 +199,7 @@ data_double_reg : entity cern_general_cores.gc_sync_register
   ) ;
 flagready_double_reg : entity cern_general_cores.gc_sync_register
   generic map(
+    g_no_timing => FALSE,
     g_width   => 1
   ) 
   port map(

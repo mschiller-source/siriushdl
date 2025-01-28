@@ -67,13 +67,13 @@ signal temp_m_axi_araddr    : std_logic_vector(c_axiaddr_width-1 downto 0);
 signal temp_m_axi_arlen     : std_logic_vector(7 downto 0);
 signal temp_m_axi_arsize    : std_logic_vector(2 downto 0);
 
-signal nc_s_axi_buser       : std_logic_vector(0 downto 0);
-signal nc_s_axi_ruser       : std_logic_vector(0 downto 0);
-signal nc_m_axi_awregion    : std_logic_vector(3 downto 0);
-signal nc_m_axi_awuser      : std_logic_vector(0 downto 0);
-signal nc_m_axi_wuser       : std_logic_vector(0 downto 0);
-signal nc_m_axi_arregion    : std_logic_vector(3 downto 0);
-signal nc_m_axi_aruser      : std_logic_vector(0 downto 0);
+signal nc_s_axi_buser       : std_logic_vector(0 downto 0); -- @suppress "Signal nc_s_axi_buser is never read"
+signal nc_s_axi_ruser       : std_logic_vector(0 downto 0); -- @suppress "Signal nc_s_axi_ruser is never read"
+signal nc_m_axi_awregion    : std_logic_vector(3 downto 0); -- @suppress "Signal nc_m_axi_awregion is never read"
+signal nc_m_axi_awuser      : std_logic_vector(0 downto 0); -- @suppress "Signal nc_m_axi_awuser is never read"
+signal nc_m_axi_wuser       : std_logic_vector(0 downto 0); -- @suppress "Signal nc_m_axi_wuser is never read"
+signal nc_m_axi_arregion    : std_logic_vector(3 downto 0); -- @suppress "Signal nc_m_axi_arregion is never read"
+signal nc_m_axi_aruser      : std_logic_vector(0 downto 0); -- @suppress "Signal nc_m_axi_aruser is never read"
 
 component axi_adapter
 	generic(

@@ -78,7 +78,7 @@ signal data_cnt_aximm       : integer;
 
 signal speca_tready         : t_axi_s_w_to_c;
 signal speca_out            : t_axi_s_c_to_w(tdata(31 downto 0),tstrb(3 downto 0),tkeep(3 downto 0),tid(c_tid_length-1 downto 0),tuser(c_tuser_length-1 downto 0),tdest(c_tdest_length-1 downto 0));
-signal num_words_to_read_sig  : integer; -- @suppress "signal num_words_to_read_sig is never read"
+signal num_words_to_read_sig  : integer; -- @suppress "Signal num_words_to_read_sig is never read"
 signal word_in_packet : integer;
 signal clk_div3       : std_logic;
 begin

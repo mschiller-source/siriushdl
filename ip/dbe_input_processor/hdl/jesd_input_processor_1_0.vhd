@@ -215,6 +215,7 @@ o_j204c_rx_avst_ready   <= '1';
 
 pps_double_reg : entity cern_general_cores.gc_sync_register
   generic map(
+    g_no_timing => FALSE,
     g_width   => 1
   ) 
   port map(

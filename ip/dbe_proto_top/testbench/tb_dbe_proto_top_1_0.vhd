@@ -93,12 +93,12 @@ signal ddrb_c_to_w              : t_axi_mm_full_c_to_w(awaddr(c_ddr_address_widt
 signal ddrb_w_to_c              : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
 
 
-signal j204_phy_data            : slv_array(1 downto 0)(255 downto 0);
-signal j204_phy_data_ready      : slv_array(1 downto 0)(7 downto 0) := (others => (others => '1'));
-signal j204_status              : std_logic_vector(31 downto 0);
-signal j204_phy_reset           : std_logic;
-signal jesd_pllreset            : std_logic;
-signal j204_sys_ref             : std_logic;
+signal j204_phy_data            : slv_array(1 downto 0)(255 downto 0); -- @suppress "Signal j204_phy_data is never written"
+signal j204_phy_data_ready      : slv_array(1 downto 0)(7 downto 0) := (others => (others => '1')); -- @suppress "Signal j204_phy_data_ready is never written"
+signal j204_status              : std_logic_vector(31 downto 0); -- @suppress "Signal j204_status is never written"
+signal j204_phy_reset           : std_logic; -- @suppress "Signal j204_phy_reset is never read"
+signal jesd_pllreset            : std_logic; -- @suppress "Signal jesd_pllreset is never read"
+signal j204_sys_ref             : std_logic; -- @suppress "Signal j204_sys_ref is never written"
 signal oclk_div2                : std_logic;
 signal oclk_div3                : std_logic;
 

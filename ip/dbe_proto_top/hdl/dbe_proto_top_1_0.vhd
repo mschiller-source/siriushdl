@@ -165,15 +165,15 @@ signal j204c_rx_cmd_valid               : std_logic_vector(1 downto 0);
 signal validated_pps                    : std_logic_vector(1 downto 0); -- @suppress "Signal validated_pps is never read"
 
 
-signal fft_in_data                      : std_logic_vector(c_jesd_out_dlen-1 downto 0);
-signal fft_in_tvalid                    : std_logic;
-signal fft_in_tready                    : std_logic;
-signal fft_in_tstart                    : std_logic;
+signal fft_in_data                      : std_logic_vector(c_jesd_out_dlen-1 downto 0); -- @suppress "Signal fft_in_data is never read"
+signal fft_in_tvalid                    : std_logic; -- @suppress "Signal fft_in_tvalid is never read"
+signal fft_in_tready                    : std_logic; -- @suppress "Signal fft_in_tready is never read"
+signal fft_in_tstart                    : std_logic; -- @suppress "Signal fft_in_tstart is never read"
 
-signal fft_out_data                     : std_logic_vector(c_fftout_data_width-1 downto 0);
-signal fft_out_tvalid                   : std_logic;
-signal fft_out_tready                   : std_logic;
-signal fft_out_tstart                    : std_logic;
+signal fft_out_data                     : std_logic_vector(c_fftout_data_width-1 downto 0); -- @suppress "Signal fft_out_data is never read"
+signal fft_out_tvalid                   : std_logic; -- @suppress "Signal fft_out_tvalid is never read"
+signal fft_out_tready                   : std_logic; -- @suppress "Signal fft_out_tready is never read"
+signal fft_out_tstart                    : std_logic; -- @suppress "Signal fft_out_tstart is never read"
 begin
 assert c_jesd_count=1 report "Only 2 JESD channels are supported in this version of dbe_proto_top!" severity failure;
 
@@ -255,6 +255,7 @@ jesd_broadcast_gen : for idx in 0 to (c_jesd_count-1) generate
       g_data_buffersize         => (0=>64,1=>64),
       g_meta_buffersize         => (0=>32,1=>32),
       g_num_ctrl_ports          => 2,
+      g_change_encont_on_tstart => True,
       g_max_packet_size         => 8192,
       g_use_tid                 => false,
       g_use_tuser               => false,
@@ -265,6 +266,7 @@ jesd_broadcast_gen : for idx in 0 to (c_jesd_count-1) generate
       i_reset                   => dsp_reset,
       i_worker_axis_c_to_w      => jesd_axis(idx),
       o_worker_axis_w_to_c      => jesd_axis_tready(idx),
+      i_enable_controller       => (others => '1'),
       o_ctrl_axis_c_to_w(0)     => jesd_axis_to_fft(idx),
       o_ctrl_axis_c_to_w(1)     => jesd_axis_to_dc(idx),
       i_ctrl_axis_w_to_c(0)     => jesd_axis_to_fft_tready(idx),
@@ -474,6 +476,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     jesd_mode30B_wvalid_o                   => jesd_mode30_aximm_c_to_w(1).wvalid,
     jesd_mode30B_wready_i                   => jesd_mode30_aximm_w_to_c(1).wready,
     jesd_mode30B_wdata_o                    => jesd_mode30_aximm_c_to_w(1).wdata,
+    jesd_mode30B_wstrb_o                    => open,
     jesd_mode30B_bvalid_i                   => jesd_mode30_aximm_w_to_c(1).bvalid,
     jesd_mode30B_bready_o                   => jesd_mode30_aximm_c_to_w(1).bready,
     jesd_mode30B_bresp_i                    => jesd_mode30_aximm_w_to_c(1).bresp,

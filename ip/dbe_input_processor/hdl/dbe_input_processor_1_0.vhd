@@ -139,6 +139,7 @@ begin
     mux_control_cc_inst : entity siriushdl.cc_bus_ack_sync_1_0
       generic map(
         g_delay_valid_clkb_cycles => 2,
+        g_extra_pipe_regs         => 0,
         g_data_width              => 4
       )
       port map(
@@ -147,6 +148,7 @@ begin
         i_data_clkA       => jesd_mux_control_aximm(channelidx)(3 downto 0), -- grab only 4 bits, not the full 8.
         i_data_valid_clkA => jesd_mux_control_wr_aximm(channelidx),
         o_data_ready_clkA => open,
+        o_data_ack_clkA   => open,
         i_clkB            => i_j204_rx_clk,
         i_reset_clkB      => j204_rx_rst,
         o_data            => jesd_mux_control_j204_clk(channelidx),
@@ -245,6 +247,7 @@ end generate dbe_message_resize_gen;
 
 reset_gen : entity siriushdl.aximm_reset_1_0
   generic map(
+    g_pipereset         => (others => 0),
     g_num_reset_outputs => 5
   )
   port map(
@@ -276,6 +279,7 @@ end process reg_reset_delay;
 jesd_status_cc : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs => 0,
     g_data_width              => i_jesd_status'length
   )
   port map(
@@ -284,6 +288,7 @@ jesd_status_cc : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => std_logic_vector(i_jesd_status),
     i_data_valid_clkA         => jesd_status_cc_ready,
     o_data_ready_clkA         => jesd_status_cc_ready,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => jesd_status_aximm,

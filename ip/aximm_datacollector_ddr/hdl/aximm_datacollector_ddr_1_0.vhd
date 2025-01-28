@@ -656,6 +656,8 @@ ddrQ_xbar_inst : entity siriushdl.aximm_cross_bar_1_0
     g_axi_addr_width                    => 64,
     g_axi_data_width                    => 512,
     g_axi_id_width                      => 4,
+    g_linger_cycles                     => 8,
+    g_max_burst_log2                    => 3,
     g_worker_address                    => (0=> x"0000000000000000"),
     g_worker_mask                       => (0=> x"FFFFFFFE00000000"),
     g_worker_clk_is_async               => "01",

@@ -313,6 +313,7 @@ end process wb_fft_input_interface_proc;
 wb_fft_inst : entity wb_fft_lib.fft_r2_wide
   generic map(
     g_fft             => c_fft_mode,
+    g_do_ifft         => FALSE,
     g_pft_pipeline    => c_fft_pipeline,
     g_fft_pipeline    => c_fft_pipeline,
     g_alt_output      => true,

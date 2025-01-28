@@ -14,7 +14,7 @@ entity math_casper_wb_fft_dbe_axi_cheby_1_0 is
     awvalid              : in    std_logic;
     awready              : out   std_logic;
     awaddr               : in    std_logic_vector(4 downto 2);
-    awprot               : in    std_logic_vector(2 downto 0);
+    awprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: awprot is not used in siriushdl.math_casper_wb_fft_dbe_axi_cheby_1_0(syn)"
     wvalid               : in    std_logic;
     wready               : out   std_logic;
     wdata                : in    std_logic_vector(31 downto 0);
@@ -25,7 +25,7 @@ entity math_casper_wb_fft_dbe_axi_cheby_1_0 is
     arvalid              : in    std_logic;
     arready              : out   std_logic;
     araddr               : in    std_logic_vector(4 downto 2);
-    arprot               : in    std_logic_vector(2 downto 0);
+    arprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: arprot is not used in siriushdl.math_casper_wb_fft_dbe_axi_cheby_1_0(syn)"
     rvalid               : out   std_logic;
     rready               : in    std_logic;
     rdata                : out   std_logic_vector(31 downto 0);
@@ -42,7 +42,7 @@ entity math_casper_wb_fft_dbe_axi_cheby_1_0 is
     FFTReset_wstrb_o     : out   std_logic_vector(3 downto 0);
     FFTReset_bvalid_i    : in    std_logic;
     FFTReset_bready_o    : out   std_logic;
-    FFTReset_bresp_i     : in    std_logic_vector(1 downto 0);
+    FFTReset_bresp_i     : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: FFTReset_bresp_i is not used in siriushdl.math_casper_wb_fft_dbe_axi_cheby_1_0(syn)"
     FFTReset_arvalid_o   : out   std_logic;
     FFTReset_arready_i   : in    std_logic;
     FFTReset_araddr_o    : out   std_logic_vector(2 downto 2);
@@ -50,7 +50,7 @@ entity math_casper_wb_fft_dbe_axi_cheby_1_0 is
     FFTReset_rvalid_i    : in    std_logic;
     FFTReset_rready_o    : out   std_logic;
     FFTReset_rdata_i     : in    std_logic_vector(31 downto 0);
-    FFTReset_rresp_i     : in    std_logic_vector(1 downto 0);
+    FFTReset_rresp_i     : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: FFTReset_rresp_i is not used in siriushdl.math_casper_wb_fft_dbe_axi_cheby_1_0(syn)"
 
     -- Defines the Scale Schedule for the FFT
     ScaleSched_o         : out   std_logic_vector(31 downto 0);
@@ -120,7 +120,7 @@ begin
   bvalid <= axi_wdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for registers 'wr_addr', 'wr_data', 'wr_sel'"
         wr_req <= '0';
         axi_awset <= '0';
         axi_wset <= '0';
@@ -159,7 +159,7 @@ begin
   rvalid <= axi_rdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for register 'rd_addr'"
         rd_req <= '0';
         axi_arset <= '0';
         axi_rdone <= '0';

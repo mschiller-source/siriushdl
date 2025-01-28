@@ -213,6 +213,7 @@ end generate;
 stchan_enable_cc : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => 1
   )
   port map(
@@ -221,6 +222,7 @@ stchan_enable_cc : entity work.cc_bus_ack_sync_1_0
     i_data_clkA(0)            => i_startchannel_pair,
     i_data_valid_clkA         => start_channel_ready,
     o_data_ready_clkA         => start_channel_ready,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_j204_rx_clk,
     i_reset_clkB              => i_j204_rx_rst,
     o_data(0)                 => start_channel_enable_jclk,
@@ -232,6 +234,7 @@ stchan_enable_cc : entity work.cc_bus_ack_sync_1_0
 pps_arrival_frame_cc : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => pps_arrival_frame_j204_clk'length
   )
   port map(
@@ -240,6 +243,7 @@ pps_arrival_frame_cc : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => std_logic_vector(pps_arrival_frame_j204_clk),
     i_data_valid_clkA         => new_pps_arrival_frame_j204_clk,
     o_data_ready_clkA         => open,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => pps_arrival_frame_aximm_clk,
@@ -249,6 +253,7 @@ pps_arrival_frame_cc : entity work.cc_bus_ack_sync_1_0
 pps_error_cc_inst : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => pps_error_j204_clk'length
   )
   port map(
@@ -257,6 +262,7 @@ pps_error_cc_inst : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => std_logic_vector(pps_error_j204_clk),
     i_data_valid_clkA         => pps_error_cc_ready,
     o_data_ready_clkA         => pps_error_cc_ready,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => pps_error_aximm_clk,
@@ -265,6 +271,7 @@ pps_error_cc_inst : entity work.cc_bus_ack_sync_1_0
 frame_errcnt_cc_inst : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => pps_error_j204_clk'length
   )
   port map(
@@ -273,6 +280,7 @@ frame_errcnt_cc_inst : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => std_logic_vector(frame_error_cnt_j204_clk),
     i_data_valid_clkA         => frame_error_cc_ready,
     o_data_ready_clkA         => frame_error_cc_ready,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => frame_error_cnt_aximm_clk,
@@ -281,6 +289,7 @@ frame_errcnt_cc_inst : entity work.cc_bus_ack_sync_1_0
 mult_frame_cnt_cc_inst : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => pps_error_j204_clk'length
   )
   port map(
@@ -289,6 +298,7 @@ mult_frame_cnt_cc_inst : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => std_logic_vector(multi_frames_counter_j204_clk),
     i_data_valid_clkA         => multi_frames_cc_ready,
     o_data_ready_clkA         => multi_frames_cc_ready,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => multi_frames_counter_aximm_clk,
@@ -298,6 +308,7 @@ mult_frame_cnt_cc_inst : entity work.cc_bus_ack_sync_1_0
 length_of_second_cc_inst : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => length_of_second_aximm_clk'length
   )
   port map(
@@ -306,6 +317,7 @@ length_of_second_cc_inst : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => length_of_second_aximm_clk,
     i_data_valid_clkA         => new_length_of_second_aximm_clk,
     o_data_ready_clkA         => open,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_j204_rx_clk,
     i_reset_clkB              => i_j204_rx_rst,
     o_data                    => length_of_second_j204_clk,
@@ -314,6 +326,7 @@ length_of_second_cc_inst : entity work.cc_bus_ack_sync_1_0
 second_delay_cc_inst : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => second_delay_aximm_clk'length
   )
   port map(
@@ -322,6 +335,7 @@ second_delay_cc_inst : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => second_delay_aximm_clk,
     i_data_valid_clkA         => new_second_delay_aximm_clk,
     o_data_ready_clkA         => open,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_j204_rx_clk,
     i_reset_clkB              => i_j204_rx_rst,
     o_data                    => second_delay_j204_clk,
@@ -342,6 +356,7 @@ sync_sample_cc_inst : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => sync_sample_count_aximm(g_sample_cnt_width-1 downto 0),
     i_data_valid_clkA         => or(new_sync_sample_count_aximm),
     o_data_ready_clkA         => open,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_output_clk_div3,
     i_reset_clkB              => i_out_reset,
     o_data                    => sync_sample_count_oclkd3,
@@ -371,6 +386,7 @@ epoch_cc_inst : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => epoch_sec_reg_aximm_clk,
     i_data_valid_clkA         => epoch_sec_wr_aximm_clk,
     o_data_ready_clkA         => open,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_output_clk_div3,
     i_reset_clkB              => i_out_reset,
     o_data                    => epoch_sec_reg_div3_clk,
@@ -379,6 +395,7 @@ epoch_cc_inst : entity work.cc_bus_ack_sync_1_0
 stream_num_cc_inst : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => stream_number_reg_aximm_clk'length
   )
   port map(
@@ -387,6 +404,7 @@ stream_num_cc_inst : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => stream_number_reg_aximm_clk,
     i_data_valid_clkA         => new_stream_number_reg_aximm_clk,
     o_data_ready_clkA         => open,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_j204_rx_clk,
     i_reset_clkB              => i_j204_rx_rst,
     o_data                    => stream_number_reg_j204_clk,
@@ -409,6 +427,7 @@ pps_sync_request_reg_aximm_clk <= raw_pps_sync_request_aximm_clk and start_chann
 fpga_chan_cc_inst : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => fpga_chan_num_j204_clk'length
   )
   port map(
@@ -417,6 +436,7 @@ fpga_chan_cc_inst : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => fpga_channel_num_aximm,
     i_data_valid_clkA         => start_channel_wr,
     o_data_ready_clkA         => open,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_j204_rx_clk,
     i_reset_clkB              => i_j204_rx_rst,
     unsigned(o_data)          => fpga_chan_num_j204_clk,
@@ -425,6 +445,7 @@ fpga_chan_cc_inst : entity work.cc_bus_ack_sync_1_0
 delay_mux_cc_inst : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => delay_mux_reg_aximm_clk'length
   )
   port map(
@@ -433,6 +454,7 @@ delay_mux_cc_inst : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => delay_mux_reg_aximm_clk,
     i_data_valid_clkA         => start_channel_wr,
     o_data_ready_clkA         => open,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_j204_rx_clk,
     i_reset_clkB              => i_j204_rx_rst,
     unsigned(o_data)          => delay_mux_reg_j204_clk,
