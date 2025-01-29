@@ -231,7 +231,7 @@ async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_i
     matdict['float_data'] = data
     io.savemat('fft_testin.mat', matdict)
     
-    sink_task = cocotb.start_soon(check_fft_data(dut,axis_sink,packets_to_send-1,dataround,scale_sched))
+    sink_task = cocotb.start_soon(check_fft_data(dut,axis_sink,packets_to_send-3,dataround,scale_sched))
     datagen_result=await gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,dataround)
     sink_result=await with_timeout(trigger=sink_task,timeout_time=15000,timeout_unit='ns')
 
@@ -253,7 +253,7 @@ def cycle_pause_everyother():
                             0,1,0,1,
                             0,1,0,1,
                             0,1,0,1])
-packets_to_send =3
+packets_to_send =8
 parameterize_test(fft_message_test,"FFTNoWait",packets_to_send,None,None)
 parameterize_test(fft_message_test,"FFTPauseInput16",packets_to_send,cycle_pause_16,None)
 parameterize_test(fft_message_test,"FFTPauseOutput16",packets_to_send,None,cycle_pause_16)
