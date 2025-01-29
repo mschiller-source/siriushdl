@@ -17,7 +17,7 @@ def tb_math_casper_wb_fft_dbe_axi_2_0(lib,ui,root):
     print(f"tb_math_casper_wb_fft_dbe_axi_2_0 Root = {root}")
     testbench = ui.add_cocotb_testbench(root / "sirius_python/cocotb_math_casper_wb_fft_dbe_axi_2_0")
     #testbench.set_attribute(".noquestafree","true")  # these tests for have issues in free questa, so only run them in other tools
-    #testbench.set_attribute(".licquestaonly","true")
+    testbench.set_attribute(".subbandgen","true")
 
     c_do_fft = True
     c_bitrevoutput = True

@@ -105,8 +105,11 @@ async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sc
         matdict['expected_cdata'] = expected_cdata
         matdict['input_cdata'] = data_in_to_fft
         io.savemat('fft_testout.mat', matdict)
-                
-        assert  np.array_equal(np.squeeze(np.fft.fftshift(expected_cdata)),np.squeeze(vhdl_cdata[packetidx,:])),f"Packet {packetidx} Data did not match as expected expected_cdata shape{expected_cdata.shape} vhdl_cdata shape{vhdl_cdata.shape}"
+
+        if dut.g_use_fftshift.value and dut.g_bitrevoutput.value:        
+            assert  np.array_equal(np.squeeze(np.fft.fftshift(expected_cdata)),np.squeeze(vhdl_cdata[packetidx,:])),f"Packet {packetidx} (fftshift) Data did not match as expected expected_cdata shape{expected_cdata.shape} vhdl_cdata shape{vhdl_cdata.shape}"    
+        else:
+            assert  np.array_equal(np.squeeze(expected_cdata),np.squeeze(vhdl_cdata[packetidx,:])),f"Packet {packetidx} Data did not match as expected expected_cdata shape{expected_cdata.shape} vhdl_cdata shape{vhdl_cdata.shape}"
 
 
         # But we need to figure out the full path to the Twiddle ram before we do that.
@@ -176,7 +179,7 @@ async def gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,data_to
 
 @cocotb.coroutine
 async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_inserter=None):
-    
+    dut._log.info(f"FFTShift = {dut.g_use_fftshift.value} Revorder = {dut.g_bitrevoutput.value}")
     packets_to_sim = packets_to_send
     
     axis_source = AxiStreamSource(bus=AxiStreamBus.from_prefix(dut, prefix="input_message"), clock=dut.dsp_clk, reset=dut.dsp_reset)
