@@ -11,13 +11,13 @@
 #--------------------------------------------------------------------------------
 #-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA
 #--------------------------------------------------------------------------------
-set srcA_ff [get_keepers -no_duplicates {cc_bus_ack_block.latched_data_clkA[*]*}]
-set srcB_ff [get_keepers -no_duplicates {cc_bus_ack_block.return_ack*}]
+set srcA_ff [get_keepers -no_duplicates {*cc_bus_ack_block.latched_data_clkA[*]*}]
+set srcB_ff [get_keepers -no_duplicates {*cc_bus_ack_block.return_ack*}]
 set srcC_ff [get_keepers -no_duplicates {cc_bus_ack_block.reset_hold_clkB*}]
 
-set dstA_ff [get_keepers -no_duplicates {cc_bus_ack_block.latched_data_clkB_p1[*]*}]
-set dstB_ff [get_keepers -no_duplicates {cc_bus_ack_block.return_ack_clkA_p1*}]
-set dstC_ff [get_keepers -no_duplicates {cc_bus_ack_block.reset_hold_clkA_p1*}]
+set dstA_ff [get_keepers -no_duplicates {*cc_bus_ack_block.latched_data_clkB_p1[*]*}]
+set dstB_ff [get_keepers -no_duplicates {*cc_bus_ack_block.return_ack_clkA_p1*}]
+set dstC_ff [get_keepers -no_duplicates {*cc_bus_ack_block.reset_hold_clkA_p1*}]
 
 #because this is a gray code, we need very little constraint here
 

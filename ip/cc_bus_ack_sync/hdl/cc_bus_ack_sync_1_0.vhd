@@ -58,10 +58,10 @@ signal return_ack_clkA            : std_logic;
 signal data_reg                   : slv_array(g_extra_pipe_regs+1 downto 0)(g_data_width-1 downto 0);
 signal data_valid_reg             : std_logic_vector(g_extra_pipe_regs+1 downto 0);
 signal d_ready                    : std_logic;
-signal reset_hold_clkA_p1 : std_logic;
+
 signal reset_hold_clkA_p2 : std_logic;
 signal reset_hold_clkA : std_logic;
-signal reset_hold_clkB : std_logic;
+
 
 begin
 
@@ -72,6 +72,8 @@ cc_bus_ack_block : block
   signal latched_data_clkB_p1       : std_logic_vector(g_data_width downto 0);
   signal return_ack                 : std_logic;
   signal return_ack_clkA_p1         : std_logic; 
+  signal reset_hold_clkA_p1 			: std_logic;
+  signal reset_hold_clkB 				: std_logic;
 begin
 
 
