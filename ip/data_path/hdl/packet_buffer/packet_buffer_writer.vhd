@@ -351,30 +351,30 @@ begin
           end loop;
 
           -- Used to determine when to pick up new wr_dest
-          sop_word      <= (others=>'0'); -- DEFAULT
-          next_sop_word <= (others=>'0'); -- DEFAULT
-          if(wr_seg_bus_sop_pipe(1)(num_segs-1)='1') then
-            -- Can finish the sop word in one cycle
-            sop_word <= (others=>'1');
-          else
-            -- Handle the initial part of the SOP word
-            for seg in num_segs-2 downto 0 loop
-              if(wr_seg_bus_eop_pipe(1)(seg)='1' and or_reduce(wr_seg_bus_sop_pipe(1)(seg-1 downto 0))='1') then
-                -- SOP after an EOP
-                next_sop_word(seg-1 downto 0) <= (seg-1 downto 0 => '1');
-              elsif(wr_seg_bus_sop_pipe(1)(seg)='1') then
-                sop_word(seg downto 0) <= (seg downto 0 => '1');
-              end if;
-            end loop;
+          -- 1. sop_word is used to handle setting wr_dest when there is SOP in isolation
+          -- 2. next_sop_word only covers the very first portion of the SOP word of a packet after an EOP on the same cycle
+          --    sop_word takes over for the second portion of the word
+          -- Note: next_sop_word gets priority in wr_dest assignment
 
-            -- Handle the second part of the SOP word
-            -- No need to maintain next_sop_word since it is safe to assign it as sop_word now
-            for seg in num_segs-1 downto 0 loop
-              if(wr_seg_bus_sop_pipe(2)(seg)='1') then
-                sop_word(num_segs-1 downto seg+1) <= (num_segs-1 downto seg+1 => '1');
-              end if;
-            end loop;
-          end if;
+          -- Handle the first/second part of the SOP word
+          -- No need to maintain next_sop_word since it is safe to assign it as sop_word now
+          sop_word      <= (others=>'0'); -- DEFAULT
+          for seg in num_segs-1 downto 0 loop
+            if(wr_seg_bus_sop_pipe(2)(seg)='1') then
+              sop_word(num_segs-1 downto seg+1) <= (num_segs-1 downto seg+1 => '1');
+            elsif(wr_seg_bus_sop_pipe(1)(seg)='1') then
+              sop_word(seg downto 0) <= (seg downto 0 => '1');
+            end if;
+          end loop;
+
+          -- Handle the initial part of the SOP word after an EOP
+          next_sop_word <= (others=>'0'); -- DEFAULT
+          for seg in num_segs-1 downto 0 loop
+            if(wr_seg_bus_eop_pipe(1)(seg)='1' and or_reduce(wr_seg_bus_sop_pipe(1)(seg-1 downto 0))='1') then
+              -- SOP after an EOP
+              next_sop_word(seg-1 downto 0) <= (seg-1 downto 0 => '1');
+            end if;
+          end loop;
 
           eop_sum_pipe(2) <= (others=>'0'); -- DEFAULT
           for seg in num_segs-1 downto 0 loop
@@ -417,7 +417,9 @@ begin
               elsif(wr_seg_bus_sop_any_pipe(2)='1') then
                 if(eop_after_sop='1') then
                   -- EOP after an SOP on the same cycle means a packet finished in one clock cycle
-                  assert (false) report "packet_buffer.vhd: Implement packet completion in 1 clock cycle" severity failure;
+                  seg_en <= wr_seg_bus_if_pipe(2).inframe;
+                  wr_offset <= wr_offset + to_unsigned(f_sum_slv(wr_seg_bus_if_pipe(2).inframe),wr_offset'length);
+                  -- Don't leave idle
                 else
                   -- Packet starting that wasn't aborted on the SOP word
                   wr_state <= in_packet;
@@ -491,7 +493,7 @@ begin
                   -- Replicate idle state logic here
                   if(eop_after_sop='1') then
                     -- EOP after an SOP on the same cycle means a packet finished in one clock cycle
-                    assert (false) report "packet_buffer.vhd: Implement packet completion in 1 clock cycle" severity failure;
+                    assert (false) report "packet_buffer.vhd: 2 EOPs per clock not allowed" severity failure;
                   else
                     wr_state <= in_packet;
                     sop_loc_reg <= sop_loc;

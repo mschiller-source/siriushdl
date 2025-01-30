@@ -79,6 +79,7 @@ entity packet_buffer is
     -- Rd Requests
     rd_req                : in  std_logic;
     rd_abort              : in  std_logic;
+    rd_short              : in  std_logic;
     rd_sop_loc            : in  std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
     rd_byte_length        : in  std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
 
@@ -419,6 +420,7 @@ begin
       -- Rd Requests
       rd_req                => rd_req,
       rd_abort              => rd_abort,
+      rd_short              => rd_short,
       rd_sop_loc            => rd_sop_loc,
       rd_byte_length        => rd_byte_length(max_frame_size_bytes_log downto 0),
                                

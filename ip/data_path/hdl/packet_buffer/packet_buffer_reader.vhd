@@ -47,6 +47,7 @@ entity packet_buffer_reader is
     -- Rd Requests
     rd_req               : in  std_logic;
     rd_abort             : in  std_logic;
+    rd_short             : in  std_logic;
     rd_sop_loc           : in  std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
     rd_byte_length       : in  std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
 
@@ -106,19 +107,23 @@ architecture rtl of packet_buffer_reader is
   -- Types
   ---------------------------------------------------
   type pkt_rd_req_t is record
-    abort    : std_logic;
-    sop_loc  : unsigned(num_segs_log-1 downto 0);
-    blen     : unsigned(max_frame_size_bytes_log downto 0);
-    slen     : unsigned(max_frame_size_segs_log downto 0);
-    sop_segs : unsigned(max_frame_size_segs_log downto 0);
+    abort        : std_logic;
+    short        : std_logic;
+    sop_loc      : unsigned(num_segs_log-1 downto 0);
+    next_sop_loc : unsigned(num_segs_log-1 downto 0);
+    blen         : unsigned(max_frame_size_bytes_log downto 0);
+    slen         : unsigned(max_frame_size_segs_log downto 0);
+    sop_segs     : unsigned(max_frame_size_segs_log downto 0);
   end record;
 
   constant pkt_rd_req_null : pkt_rd_req_t := (
-    abort    => '0',
-    sop_loc  => (others=>'0'),
-    blen     => (others=>'0'),
-    slen     => (others=>'0'),
-    sop_segs => (others=>'0')
+    abort        => '0',
+    short        => '0',
+    sop_loc      => (others=>'0'),
+    next_sop_loc => (others=>'0'),
+    blen         => (others=>'0'),
+    slen         => (others=>'0'),
+    sop_segs     => (others=>'0')
   );
 
   type read_state_t is (
@@ -149,6 +154,7 @@ architecture rtl of packet_buffer_reader is
   signal next_sop_index_raw      : unsigned(num_segs_log-1 downto 0);
   signal rd_sop_loc_reg          : std_logic_vector(num_segs_log-1 downto 0);
   signal rd_abort_reg            : std_logic;
+  signal rd_short_reg            : std_logic;
   signal rd_byte_length_reg      : unsigned(max_frame_size_bytes_log downto 0);
   signal rd_seg_length_reg       : unsigned(max_frame_size_segs_log downto 0);
  -- Make seg_cnt the same size as rd_byte_length since bytes_to_segs returns an SLV the same length as the input
@@ -158,6 +164,9 @@ architecture rtl of packet_buffer_reader is
   signal segs_on_eop             : unsigned(max_frame_size_segs_log downto 0);
   signal rd_en_raw_pipe          : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
   signal eop_abort_mask_pipe     : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
+  signal use_eop_abort_mask_pipe : std_logic_vector(rd_lat-1 downto 1);
+  signal sop_abort_mask_pipe     : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
+  signal use_sop_abort_mask_pipe : std_logic_vector(rd_lat-1 downto 1);
   signal abort_mask_pipe         : std_logic_vector(rd_lat-1 downto 1);
   signal rd_valid_pipe           : std_logic_vector(rd_lat-1 downto 1);
   signal shift_index_pipe        : unsigned_array_pipe(rd_lat-1 downto 1)(num_segs-1 downto 0)(num_segs_log-1 downto 0);
@@ -193,6 +202,7 @@ begin
       sop_index_raw            <= to_unsigned(num_segs-1,sop_index_raw'length);
       rd_sop_loc_reg           <= (others=>'0');
       rd_abort_reg             <= '0';
+      rd_short_reg             <= '0';
       rd_byte_length_reg       <= (others=>'0');
       seg_cnt                  <= (others=>'0');
       rd_segs                  <= (others=>'0');
@@ -202,6 +212,9 @@ begin
       rd_en_raw_pipe           <= (others=>(others=>'0'));
       abort_mask_pipe          <= (others=>'0');
       eop_abort_mask_pipe      <= (others=>(others=>'0'));
+      use_eop_abort_mask_pipe  <= (others=>'0');
+      sop_abort_mask_pipe      <= (others=>(others=>'0'));
+      use_sop_abort_mask_pipe  <= (others=>'0');
       shift_index_pipe         <= (others=>(others=>(others=>'0')));
       rd_sop_raw_pipe          <= (others=>(others=>'0'));
       rd_eop_raw_pipe          <= (others=>(others=>'0'));
@@ -249,13 +262,16 @@ begin
         ------------------------------
 
         -- Valid from Stage 1
-        rd_en_raw_pipe(rd_lat-1 downto 2)      <= rd_en_raw_pipe(rd_lat-2 downto 1);
-        abort_mask_pipe(rd_lat-1 downto 2)     <= abort_mask_pipe(rd_lat-2 downto 1);
-        eop_abort_mask_pipe(rd_lat-1 downto 2) <= eop_abort_mask_pipe(rd_lat-2 downto 1);
-        shift_index_pipe(rd_lat-1 downto 2)    <= shift_index_pipe(rd_lat-2 downto 1);
-        rd_valid_pipe(rd_lat-1 downto 2)       <= rd_valid_pipe(rd_lat-2 downto 1);
-        rd_sop_raw_pipe(rd_lat-1 downto 2)     <= rd_sop_raw_pipe(rd_lat-2 downto 1);
-        rd_eop_raw_pipe(rd_lat-1 downto 2)     <= rd_eop_raw_pipe(rd_lat-2 downto 1);
+        rd_en_raw_pipe(rd_lat-1 downto 2)          <= rd_en_raw_pipe(rd_lat-2 downto 1);
+        abort_mask_pipe(rd_lat-1 downto 2)         <= abort_mask_pipe(rd_lat-2 downto 1);
+        eop_abort_mask_pipe(rd_lat-1 downto 2)     <= eop_abort_mask_pipe(rd_lat-2 downto 1);
+        use_eop_abort_mask_pipe(rd_lat-1 downto 2) <= use_eop_abort_mask_pipe(rd_lat-2 downto 1);
+        sop_abort_mask_pipe(rd_lat-1 downto 2)     <= sop_abort_mask_pipe(rd_lat-2 downto 1);
+        use_sop_abort_mask_pipe(rd_lat-1 downto 2) <= use_sop_abort_mask_pipe(rd_lat-2 downto 1);
+        shift_index_pipe(rd_lat-1 downto 2)        <= shift_index_pipe(rd_lat-2 downto 1);
+        rd_valid_pipe(rd_lat-1 downto 2)           <= rd_valid_pipe(rd_lat-2 downto 1);
+        rd_sop_raw_pipe(rd_lat-1 downto 2)         <= rd_sop_raw_pipe(rd_lat-2 downto 1);
+        rd_eop_raw_pipe(rd_lat-1 downto 2)         <= rd_eop_raw_pipe(rd_lat-2 downto 1);
 
 
         ------------------------------
@@ -266,12 +282,18 @@ begin
         rd_req_i <= '0'; -- DEFAULT
         if(rd_req='1') then
           -- Store the results in flops for easy access
-          rd_req_i          <= '1';
-          req_data.abort    <= rd_abort;
-          req_data.sop_loc  <= unsigned(rd_sop_loc);
-          req_data.blen     <= unsigned(rd_byte_length);
-          req_data.slen     <= bytes_to_segs(unsigned(rd_byte_length),seg_width_bytes);
-          req_data.sop_segs <= (resize("0",req_data.sop_segs'length-rd_sop_loc'length) & unsigned(rd_sop_loc))+1;
+          rd_req_i              <= '1';
+          req_data.abort        <= rd_abort;
+          req_data.short        <= rd_short;
+          req_data.sop_loc      <= unsigned(rd_sop_loc);
+          -- rd_seg_length % num_segs --> number of remaining segments on the last cycle (assuming the packet starts on the first segment 15)
+          -- next_sop_loc finds the location of the next packet possible packet on the bus (not the pkt RAM)
+          -- next_sop_loc resets with every packet
+          -- It is used to find the correct number of rd_en_raws on the EOP cycle of the current packet
+          req_data.next_sop_loc <= unsigned(rd_sop_loc) - bytes_to_segs(unsigned(rd_byte_length),seg_width_bytes)(num_segs_log-1 downto 0);
+          req_data.blen         <= unsigned(rd_byte_length);
+          req_data.slen         <= bytes_to_segs(unsigned(rd_byte_length),seg_width_bytes);
+          req_data.sop_segs     <= (resize("0",req_data.sop_segs'length-rd_sop_loc'length) & unsigned(rd_sop_loc))+1;
         end if;
         rd_en_i <= rd_en;
 
@@ -282,6 +304,9 @@ begin
           when idle =>
             rd_eop_raw_pipe(1) <= (others=>'0');
             eop_abort_mask_pipe(1) <= (others=>'0');
+            use_eop_abort_mask_pipe(1) <= '0';
+            sop_abort_mask_pipe(1) <= (others=>'0');
+            use_sop_abort_mask_pipe(1) <= '0';
 
             rd_en_raw_pipe(1)  <= (others=>'0'); -- DEFAULT
             rd_valid_pipe(1)   <= '0'; -- DEFAULT
@@ -290,10 +315,40 @@ begin
               for seg in num_segs-1 downto 0 loop
                 -- Generate the correct number of rd_ens here starting at the requested SOP location
                 -- Shift them into place later to match the location of the rd_offset
-                if(seg<=req_data.sop_loc) then
-                  rd_en_raw_pipe(1)(seg) <= '1';
+                if(req_data.short='0') then
+                  -- Guaranteed to take more than one cycle
+                  if(seg<=req_data.sop_loc) then
+                    rd_en_raw_pipe(1)(seg) <= '1';
+                  end if;
+                else
+                  -- Guaranteed to finish this cycle (which means next_sop_loc is applicable)
+                  -- If next_sop_loc is not taken into account, the buffer will underflow
+                  if(seg<=req_data.sop_loc and seg>req_data.next_sop_loc) then
+                    rd_en_raw_pipe(1)(seg) <= '1';
+                    use_eop_abort_mask_pipe(1) <= '1';
+                    eop_abort_mask_pipe(1)(seg) <= req_data.abort;
+                  end if;
+                  if(seg=req_data.next_sop_loc+1) then
+                    rd_eop_raw_pipe(1)(seg) <= '1';
+                  end if;
                 end if;
               end loop;
+
+              if(req_data.short='0') then
+                bytes_on_eop <= (others=>'0');
+                segs_on_eop  <= (others=>'0');
+                -- rd_offset finds the location of the next actual packet in the pkt RAM (not the location on the bus)
+                -- rd_offset is cummulative until the buffer is reset
+                next_rd_offset <= rd_offset + req_data.slen(num_segs_log-1 downto 0);
+              else
+                -- Finish up current packet
+                -- rd_offset finds the location of the next actual packet in the pkt RAM (not the location on the bus)
+                -- rd_offset is cummulative until the buffer is reset
+                -- Update rd_offset directly
+                rd_offset <= rd_offset + req_data.slen(num_segs_log-1 downto 0);
+                bytes_on_eop <= req_data.blen;
+                segs_on_eop  <= req_data.slen;
+              end if;
 
               for dst_seg in num_segs-1 downto 0 loop
                 -- For each "destination" segment of the pkt_ram, generate source segments indices from the rd_en_raw (which is formatted based on rd_sop_loc).
@@ -304,6 +359,7 @@ begin
 
               -- Save off the byte length and seg length for 
               rd_abort_reg       <= req_data.abort;
+              rd_short_reg       <= req_data.short;
               rd_byte_length_reg <= req_data.blen;
               rd_seg_length_reg  <= req_data.slen;
 
@@ -311,11 +367,9 @@ begin
               -- sop_index_raw finds the location of the next packet possible packet on the bus (not the pkt RAM)
               -- sop_index_raw resets with every packet
               -- It is used to find the correct number of rd_en_raws on the EOP cycle of the current packet
-              next_sop_index_raw <= req_data.sop_loc - req_data.slen(num_segs_log-1 downto 0);
+              --next_sop_index_raw <= req_data.sop_loc - req_data.slen(num_segs_log-1 downto 0);
+              next_sop_index_raw <= req_data.next_sop_loc;
 
-              -- rd_offset finds the location of the next actual packet in the pkt RAM (not the location on the bus)
-              -- rd_offset is cummulative until the buffer is reset
-              next_rd_offset <= rd_offset + req_data.slen(num_segs_log-1 downto 0);
             
               -- Subtract off the segments being read out right now (sop_segs)
               seg_cnt <= req_data.slen - req_data.sop_segs;
@@ -329,7 +383,13 @@ begin
                     rd_sop_raw_pipe(1)(seg) <= '1';
                   end if;
                 end loop;
-                read_state <= read;
+                if(req_data.short='0') then
+                 -- Packet cannot be finished in one clock; go to read
+                  read_state <= read;
+                else
+                 -- Packet can be finished in one clock; never leave idle
+                  read_state <= idle;
+                end if;
               else
                 read_state <= read_wait;
               end if;
@@ -354,11 +414,21 @@ begin
                   rd_sop_raw_pipe(1)(seg) <= '1';
                 end if;
               end loop;
-              read_state <= read;
+              if(rd_short_reg='0') then
+               -- Packet cannot be finished in one clock; go to read
+                read_state <= read;
+              else
+               -- Packet can be finished in one clock; never leave idle
+                read_state <= idle;
+              end if;
             end if;
 
           when read =>
             abort_mask_pipe(1) <= rd_abort_reg; -- DEFAULT
+            eop_abort_mask_pipe(1) <= (others=>'0'); -- DEFAULT
+            use_eop_abort_mask_pipe(1) <= '0'; -- DEFAULT
+            sop_abort_mask_pipe(1) <= (others=>'0'); -- DEFAULT
+            use_sop_abort_mask_pipe(1) <= '0'; -- DEFAULT
             rd_valid_pipe(1)   <= '0'; -- DEFAULT
             rd_en_raw_pipe(1)  <= (others=>'0'); -- DEFAULT
             rd_sop_raw_pipe(1) <=  (others=>'0'); -- DEFAULT
@@ -369,6 +439,7 @@ begin
 
               if(seg_cnt<=num_segs) then
                 -- Finish up current packet
+                use_eop_abort_mask_pipe(1) <= rd_abort_reg;
                 for seg in num_segs-1 downto 0 loop
                   if(seg=next_sop_index_raw+1) then
                     rd_eop_raw_pipe(1)(seg) <= '1';
@@ -383,7 +454,7 @@ begin
                   end if;
                 end loop;
                 rd_offset <= next_rd_offset;
-                bytes_on_eop <= unsigned(rd_byte_length_reg);
+                bytes_on_eop <= rd_byte_length_reg;
                 segs_on_eop  <= rd_seg_length_reg;
 
                 -- Look for the next request starting this cycle too
@@ -396,6 +467,14 @@ begin
                   else -- rd_abort_reg='1' and req_data.abort='1'
                     abort_mask_pipe(1) <= '1';
                   end if;
+                  if(req_data.abort='1') then
+                    for seg in num_segs-1 downto 0 loop
+                      if(to_unsigned(seg,next_sop_index_raw'length)<=next_sop_index_raw) then
+                        sop_abort_mask_pipe(1)(seg) <= '1';
+                      end if;
+                    end loop;
+                  end if;
+                  use_sop_abort_mask_pipe(1) <= req_data.abort;
                   rd_abort_reg       <= req_data.abort;
                   rd_byte_length_reg <= req_data.blen;
                   rd_seg_length_reg  <= req_data.slen;
@@ -406,7 +485,8 @@ begin
                   -- sop_index_raw finds the location of the next packet possible packet on the bus (not the pkt RAM)
                   -- sop_index_raw resets with every packet
                   -- It is used to find the correct number of rd_en_raws on the EOP cycle of the current packet
-                  next_sop_index_raw <= req_data.sop_loc - req_data.slen(num_segs_log-1 downto 0);
+                  ---next_sop_index_raw <= req_data.sop_loc - req_data.slen(num_segs_log-1 downto 0);
+                  next_sop_index_raw <= req_data.next_sop_loc;
 
                   -- rd_offset finds the location of the next actual packet in the pkt RAM (not the location on the bus)
                   -- rd_offset is cummulative until the buffer is reset
@@ -495,7 +575,11 @@ begin
               rd_seg_bus_if.inframe(dst_seg) <= '0';
               rd_seg_bus_if.eop_empty(dst_seg) <= std_logic_vector(eop_empty_bytes_trunc(dst_seg));
             else
-              rd_seg_bus_if.inframe(dst_seg) <= '1' and not eop_abort_mask_pipe(3)(dst_seg); -- IF aborting, only need to zero out asserted segments on the EOP
+              if(use_sop_abort_mask_pipe(3)='1') then
+                rd_seg_bus_if.inframe(dst_seg) <= '1' and not sop_abort_mask_pipe(3)(dst_seg); -- IF aborting, to zero out asserted segments on the SOP cycle (it could be sharing valid with an unerrored packet that is ending)
+              else
+                rd_seg_bus_if.inframe(dst_seg) <= '1' and not eop_abort_mask_pipe(3)(dst_seg); -- IF aborting, zero out asserted segments on the EOP cycle (it could be sharing valid with an unerrored packet that is starting)
+              end if;
               rd_seg_bus_if.eop_empty(dst_seg) <= (rd_seg_bus_if.eop_empty(0)'range=>'0');
             end if;
             -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_raw was applied to the address of the dst_seg pkt RAM.

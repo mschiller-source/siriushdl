@@ -122,6 +122,7 @@ architecture rtl of egress_port is
   signal rd_pkt_blen         : slv_array(num_srcs-1 downto 0)(max_frame_size_bytes_log downto 0);
   signal rd_req              : std_logic_vector(num_srcs-1 downto 0);
   signal rd_abort            : std_logic;
+  signal rd_short            : std_logic;
   signal rd_en               : std_logic_vector(num_srcs-1 downto 0);
   signal rd_byte_length      : std_logic_vector(max_frame_size_bytes_log downto 0);
   signal rd_sop_loc          : std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
@@ -279,6 +280,7 @@ begin
         -- Rd Requests
         rd_req                => rd_req(src),
         rd_abort              => rd_abort,
+        rd_short              => rd_short,
         rd_sop_loc            => rd_sop_loc,
         rd_byte_length        => rd_byte_length,
                               
@@ -485,6 +487,7 @@ begin
       -- Rd Requests
       src_rd_req                => rd_req,
       src_rd_abort              => rd_abort,
+      src_rd_short              => rd_short,
       src_rd_sop_loc            => rd_sop_loc,
       src_rd_byte_length        => rd_byte_length,
 

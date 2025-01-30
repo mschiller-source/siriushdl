@@ -46,6 +46,7 @@ entity egress_scheduler is
     -- Rd Requests
     src_rd_req                : out std_logic_vector(num_srcs-1 downto 0);
     src_rd_abort              : out std_logic;
+    src_rd_short              : out std_logic;
     src_rd_byte_length        : out std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
     src_rd_sop_loc            : out std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
 
@@ -96,15 +97,17 @@ architecture rtl of egress_scheduler is
   ---------------------------------------------------
 
   type pkt_rd_req_t is record
-    abort : std_logic;
     src   : unsigned(num_srcs_log-1 downto 0);
+    abort : std_logic;
+    short : std_logic;
     blen  : std_logic_vector(max_frame_size_bytes_log downto 0);
     slen  : unsigned(max_frame_size_segs_log downto 0);
   end record;
 
   constant pkt_rd_req_null : pkt_rd_req_t := (
-    abort => '0',
     src   => (others=>'0'),
+    abort => '0',
+    short => '0',
     blen  => (others=>'0'),
     slen  => (others=>'0')
   );
@@ -165,10 +168,10 @@ architecture rtl of egress_scheduler is
   signal src_sched_pkt_blen         : slv_array(num_srcs-1 downto 0)(max_frame_size_bytes_log downto 0);
 
   signal src_prio                   : unsigned_array(num_srcs-1 downto 0)(num_srcs_log-1 downto 0);
-  signal port_pkt_avail            : std_logic;
-  signal port_pkt_abort            : std_logic;
-  signal port_pkt_src              : std_logic_vector(num_srcs_log-1 downto 0);
-  signal port_pkt_blen             : std_logic_vector(max_frame_size_bytes_log downto 0);
+  signal port_pkt_avail             : std_logic;
+  signal port_pkt_abort             : std_logic;
+  signal port_pkt_src               : std_logic_vector(num_srcs_log-1 downto 0);
+  signal port_pkt_blen              : std_logic_vector(max_frame_size_bytes_log downto 0);
 
   -- Port Scheduler
   signal port_sched_fifo_rd_en_pipe: std_logic_vector(sched_fifo_rd_lat-1 downto 0);
@@ -303,6 +306,7 @@ begin
       src_rd_byte_length          <= (others=>'0');
       src_rd_req_i                <= (others=>'0');
       src_rd_abort                <= '0';
+      src_rd_short                <= '0';
       next_wr_offset              <= (others=>'0');
       next_sop_segs               <= to_unsigned(num_segs,next_sop_segs'length);
       seg_cnt                     <= (others=>'0');
@@ -344,8 +348,8 @@ begin
         for src in num_srcs-1 downto 0 loop
           if(src_sched_fifo_rd_valid(src)='1') then
             port_pkt_avail <= '1';
-            port_pkt_abort <= src_sched_pkt_abort(src);
             port_pkt_src   <= src_sched_pkt_src(src);
+            port_pkt_abort <= src_sched_pkt_abort(src);
             port_pkt_blen  <= src_sched_pkt_blen(src);
           end if;
         end loop;
@@ -374,8 +378,11 @@ begin
           wr_req_id_valid <= wr_req_id_valid + 1;
           for req in req_queue_depth-1 downto 0 loop
             if(wr_req_id_valid(req_queue_depth_log-1 downto 0)=req) then
-              port_sched_pkt_rd_req_queue(req).abort <= port_sched_pkt_abort;
               port_sched_pkt_rd_req_queue(req).src   <= unsigned(port_sched_pkt_src);
+              port_sched_pkt_rd_req_queue(req).abort <= port_sched_pkt_abort;
+              -- Attempt to optimize away unecessary code by settting short to a constant '0';
+              -- The packet_filter should pad+request an abort of packets that are shorter than allowed
+              port_sched_pkt_rd_req_queue(req).short <= '0';
               port_sched_pkt_rd_req_queue(req).blen  <= port_sched_pkt_blen;
               port_sched_pkt_rd_req_queue(req).slen  <= bytes_to_segs(unsigned(port_sched_pkt_blen),seg_width_bytes);
             end if;
@@ -394,6 +401,7 @@ begin
             -- Wait for a packet to become available
             src_rd_req_i <= (others=>'0'); -- DEFAULT
             src_rd_abort <= '0'; -- DEFAULT
+            src_rd_short <= '0'; -- DEFAULT
             src_rd_en    <= (others=>'0'); -- DEFAULT
             if(rd_req_id/=wr_req_id_valid) then
               -- Set the request parameters and prepare to read
@@ -402,6 +410,7 @@ begin
                   rd_src_reg         <= port_sched_pkt_rd_req_queue(req).src;
                   src_rd_byte_length <= port_sched_pkt_rd_req_queue(req).blen;
                   src_rd_abort       <= port_sched_pkt_rd_req_queue(req).abort;
+                  src_rd_short       <= port_sched_pkt_rd_req_queue(req).short;
                   -- Subtract off the segments read the first cycle
                   -- Note: When starting in idle, always able to read num_segs since the packet can be scheduled for the optimal starting location
                   seg_cnt           <= port_sched_pkt_rd_req_queue(req).slen - to_unsigned(num_segs,seg_cnt'length);
@@ -415,26 +424,28 @@ begin
                   -- Current wr_offset is always 0 when starting in idle
                   -- Update next_wr_offset in case a back-to-back packet can be scheduled
                   next_wr_offset <= port_sched_pkt_rd_req_queue(req).slen(num_segs_log-1 downto 0); -- Effectively 0 + (slen % num_segs)
-                end if;
-              end loop;
-              
-              -- Respect backpressure from the MAC
-              if(port_ready='1') then
-                rd_req_id <= rd_req_id + 1;
 
-                -- Make the request
-                for req in req_queue_depth-1 downto 0 loop
-                  if(rd_req_id(req_queue_depth_log-1 downto 0)=req) then
+                  -- Respect backpressure from the MAC
+                  if(port_ready='1') then
+                    rd_req_id <= rd_req_id + 1;
+                    -- Make the request
                     for src in num_srcs-1 downto 0 loop
                       if(port_sched_pkt_rd_req_queue(req).src=to_unsigned(src,port_sched_pkt_src'length)) then
                         src_rd_req_i(src) <= '1';
                         src_rd_en(src) <= '1';
                       end if;
                     end loop;
+
+                    if(port_sched_pkt_rd_req_queue(req).short) then
+                      -- Packet can be be finished in one clock; never leave idle
+                      read_state <= idle;
+                    else
+                      -- Packet cannot be finished in one clock; go to read
+                      read_state <= read;
+                    end if;
                   end if;
-                end loop;
-                read_state <= read;
-              end if;
+                end if;
+              end loop;
             end if;
 
           when read =>
@@ -450,36 +461,41 @@ begin
               if(seg_cnt<=num_segs) then
                 -- See if the next request is available
                 if(rd_req_id/=wr_req_id_valid and seg_cnt/=num_segs) then
-                  rd_req_id <= rd_req_id + 1;
-                  -- Set the request parameters and prepare to read
-                  src_rd_sop_loc <= std_logic_vector(next_sop_index);
-                  -- Pull the request data from the request queue
                   for req in req_queue_depth-1 downto 0 loop
                     if(rd_req_id(req_queue_depth_log-1 downto 0)=req) then
-                      rd_src_reg         <= port_sched_pkt_rd_req_queue(req).src;
-                      src_rd_byte_length <= port_sched_pkt_rd_req_queue(req).blen;
-                      src_rd_abort       <= port_sched_pkt_rd_req_queue(req).abort;
+                      if(port_sched_pkt_rd_req_queue(req).short='0') then
+                        -- Pull the request data from the request queue
+                        rd_req_id <= rd_req_id + 1;
+                        -- Set the request parameters and prepare to read
+                        src_rd_sop_loc     <= std_logic_vector(next_sop_index);
+                        rd_src_reg         <= port_sched_pkt_rd_req_queue(req).src;
+                        src_rd_byte_length <= port_sched_pkt_rd_req_queue(req).blen;
+                        src_rd_abort       <= port_sched_pkt_rd_req_queue(req).abort;
+                        src_rd_short       <= port_sched_pkt_rd_req_queue(req).short;
 
-                      -- Subtract off the segments read the first cycle
-                      -- Note: When starting in idle, always able to read num_segs since the packet can be scheduled for the optimal starting location
-                      seg_cnt <= port_sched_pkt_rd_req_queue(req).slen - (resize("0",seg_cnt'length-next_sop_segs'length) & next_sop_segs);
+                        -- Subtract off the segments read the first cycle
+                        -- Note: When starting in idle, always able to read num_segs since the packet can be scheduled for the optimal starting location
+                        seg_cnt <= port_sched_pkt_rd_req_queue(req).slen - (resize("0",seg_cnt'length-next_sop_segs'length) & next_sop_segs);
 
-                      -- seg_cnt % num_segs --> number of remaining segments on the last cycle
-                      v_next_sop_index := (num_segs-1)-next_wr_offset-port_sched_pkt_rd_req_queue(req).slen(num_segs_log-1 downto 0);
-                      next_sop_index   <= v_next_sop_index;
-                      next_sop_segs    <= (resize("0",next_sop_segs'length-v_next_sop_index'length) & (v_next_sop_index)) + 1;
+                        -- seg_cnt % num_segs --> number of remaining segments on the last cycle
+                        v_next_sop_index := (num_segs-1)-next_wr_offset-port_sched_pkt_rd_req_queue(req).slen(num_segs_log-1 downto 0);
+                        next_sop_index   <= v_next_sop_index;
+                        next_sop_segs    <= (resize("0",next_sop_segs'length-v_next_sop_index'length) & (v_next_sop_index)) + 1;
 
-                      -- Update next_wr_offset in case a back-to-back packet can be scheduled
-                      next_wr_offset  <= next_wr_offset + port_sched_pkt_rd_req_queue(req).slen(num_segs_log-1 downto 0);
-                      for src in num_srcs-1 downto 0 loop
-                        if(port_sched_pkt_rd_req_queue(req).src=to_unsigned(src,port_sched_pkt_src'length)) then
-                          src_rd_req_i(src) <= '1';
-                          src_rd_en(src) <= '1';
-                        end if;
-                      end loop;
+                        -- Update next_wr_offset in case a back-to-back packet can be scheduled
+                        next_wr_offset  <= next_wr_offset + port_sched_pkt_rd_req_queue(req).slen(num_segs_log-1 downto 0);
+                        for src in num_srcs-1 downto 0 loop
+                          if(port_sched_pkt_rd_req_queue(req).src=to_unsigned(src,port_sched_pkt_src'length)) then
+                            src_rd_req_i(src) <= '1';
+                            src_rd_en(src) <= '1';
+                          end if;
+                        end loop;
+                        read_state <= read;
+                      else
+                        read_state <= idle;
+                      end if;
                     end if;
                   end loop;
-                  read_state <= read;
                 else
                   read_state <= idle;
                 end if;
