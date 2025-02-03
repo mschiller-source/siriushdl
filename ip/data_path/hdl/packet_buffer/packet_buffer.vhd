@@ -28,9 +28,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.f_div_ceil;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
   use siriushdl.pkg_sirius_def.slv_array;
-
-library work;
-  use work.data_path_package_common.all;
+  use siriushdl.data_path_package_common.all;
 
 entity packet_buffer is
   generic (
@@ -172,7 +170,7 @@ begin
   end process;
   wr_buf_depth_max <= std_logic_vector(resize(wr_buf_depth_max_i,wr_buf_depth_max'length));
 
-  writer : entity work.packet_buffer_writer(rtl)
+  writer : entity siriushdl.packet_buffer_writer(rtl)
     generic map (
       arst0_srst1              => arst0_srst1,
       rst_act_lvl              => rst_act_lvl,
@@ -218,7 +216,7 @@ begin
 
   g_rams : for seg in num_segs-1 downto 0 generate
   begin
-    ram : entity work.dual_port_memory_1_0(dual_port_memory_1_0_arch)
+    ram : entity siriushdl.dual_port_memory_1_0(dual_port_memory_1_0_arch)
       generic map(
         -- standard parameters
         g_data_width                => seg_bus_width/num_segs,
@@ -277,7 +275,7 @@ begin
     meta_fifo_wr_data(max_frame_size_bytes_log+1)        <= meta_fifo_pkt_wr_abort;
     meta_fifo_wr_data(max_frame_size_bytes_log downto 0) <= meta_fifo_pkt_wr_blen;
 
-    pkt_blen_fifo : entity work.fifo_async_1_0(fifo_async_1_0_arch)
+    pkt_blen_fifo : entity siriushdl.fifo_async_1_0(fifo_async_1_0_arch)
       generic map(
         g_data_width              => (max_frame_size_bytes_log+1)+1,
         g_pipe_width              => 1,
@@ -322,7 +320,7 @@ begin
     meta_fifo_pkt_rd_abort <= meta_fifo_rd_data(max_frame_size_bytes_log+1);
     meta_fifo_pkt_rd_blen  <= meta_fifo_rd_data(max_frame_size_bytes_log downto 0);
 
-    rd_addr_fifo : entity work.fifo_async_1_0(fifo_async_1_0_arch)
+    rd_addr_fifo : entity siriushdl.fifo_async_1_0(fifo_async_1_0_arch)
       generic map(
         g_data_width              => pkt_ram_depth_log,
         g_pipe_width              => 1,
@@ -394,7 +392,7 @@ begin
     end if;
   end process;
 
-  reader : entity work.packet_buffer_reader(rtl)
+  reader : entity siriushdl.packet_buffer_reader(rtl)
     generic map (
       arst0_srst1               => arst0_srst1,
       rst_act_lvl               => rst_act_lvl,

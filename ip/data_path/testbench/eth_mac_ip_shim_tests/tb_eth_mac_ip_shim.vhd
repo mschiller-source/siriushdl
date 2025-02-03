@@ -28,15 +28,13 @@ library ieee;
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
   use siriushdl.pkg_sirius_def.natural_array;
-
-library work;
-  use work.common_tb_package.all;
-  use work.ethernet_package.all;
-  use work.seg_bus_package.all;
-  use work.data_path_package_common.all;
-  use work.data_path_package.all;
-  use work.random_package.rand_int;
-  use work.protocol_package.all;
+  use siriushdl.common_tb_package.all;
+  use siriushdl.ethernet_package.all;
+  use siriushdl.seg_bus_package.all;
+  use siriushdl.data_path_package_common.all;
+  use siriushdl.data_path_package.all;
+  use siriushdl.random_package.rand_int;
+  use siriushdl.protocol_package.all;
 
 entity tb_eth_mac_ip_shim is
   generic (
@@ -945,7 +943,7 @@ begin
     rx_error(seg) <= or_reduce(rx_mac_seg_bus_if.error(seg)) or rx_mac_seg_bus_if.fcs_error(seg);
   end generate;
 
-  uut : entity work.eth_mac_ip_shim(rtl)
+  uut : entity siriushdl.eth_mac_ip_shim(rtl)
     generic map (
       seg_bus_width => seg_bus_width,
       num_segs      => num_segs

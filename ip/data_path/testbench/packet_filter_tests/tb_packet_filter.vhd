@@ -38,16 +38,13 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.boolean_array;
   use siriushdl.pkg_sirius_def.real_array;
   use siriushdl.pkg_sirius_def.slv_array;
-
-
-library work;
-  use work.common_tb_package.all;
-  use work.ethernet_package.all;
-  use work.seg_bus_package.all;
-  use work.data_path_package_common.all;
-  use work.data_path_package.all;
-  use work.random_package.rand_int;
-  use work.protocol_package.all;
+  use siriushdl.common_tb_package.all;
+  use siriushdl.ethernet_package.all;
+  use siriushdl.seg_bus_package.all;
+  use siriushdl.data_path_package_common.all;
+  use siriushdl.data_path_package.all;
+  use siriushdl.random_package.rand_int;
+  use siriushdl.protocol_package.all;
 
 entity tb_packet_filter is
 end entity;
@@ -1241,7 +1238,7 @@ begin
   -- It will squash packets that arrive when the destination port can't accept another packet
   seg_bus_tx_ready <= '1';
 
-  uut : entity work.packet_filter(rtl)
+  uut : entity siriushdl.packet_filter(rtl)
     generic map(
       arst0_srst1          => '0',
       rst_act_lvl          => rst_config.active_lvl,

@@ -17,8 +17,8 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.slv_array;
   use siriushdl.pkg_sirius_def.unsigned_array;
 
-library work;
-  use work.data_path_package_common.all;
+library siriushdl;
+  use siriushdl.data_path_package_common.all;
 
 entity packet_buffer_writer is
   generic (

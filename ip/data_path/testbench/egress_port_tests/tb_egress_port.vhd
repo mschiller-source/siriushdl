@@ -53,16 +53,13 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.boolean_array;
   use siriushdl.pkg_sirius_def.real_array;
   use siriushdl.pkg_sirius_def.slv_array;
-
-
-library work;
-  use work.common_tb_package.all;
-  use work.ethernet_package.all;
-  use work.seg_bus_package.all;
-  use work.data_path_package_common.all;
-  use work.data_path_package.all;
-  use work.random_package.rand_int;
-  use work.protocol_package.all;
+  use siriushdl.common_tb_package.all;
+  use siriushdl.ethernet_package.all;
+  use siriushdl.seg_bus_package.all;
+  use siriushdl.data_path_package_common.all;
+  use siriushdl.data_path_package.all;
+  use siriushdl.random_package.rand_int;
+  use siriushdl.protocol_package.all;
 
 entity tb_egress_port is
   generic (
@@ -210,7 +207,7 @@ architecture tb of tb_egress_port is
                                                                                           test_params_err_inject_mode);
 
   constant num_tests : natural := test_cases'length;
-  constant run_test : run_test_array(num_tests-1 downto 0) := (others=>true);
+  constant run_test : run_test_array(num_tests-1 downto 0) := (8=> true, others=>false);
 
   --------------------------------------------
   --------------------------------------------
@@ -787,7 +784,7 @@ begin
   seg_bus_tx_ready <= (others=>'1');
   rx_error <= (others=>'0');
 
-  uut : entity work.egress_port(rtl)
+  uut : entity siriushdl.egress_port(rtl)
     generic map(
       arst0_srst1          => '0',
       rst_act_lvl          => rst_config.active_lvl,

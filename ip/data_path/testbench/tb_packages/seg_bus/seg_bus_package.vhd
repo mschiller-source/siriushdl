@@ -11,12 +11,10 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.integer_array;
   use siriushdl.pkg_sirius_def.slv_array;
   use siriushdl.pkg_sirius_def.natural_array;
-
-library work;
-  use work.data_path_package_common.all;
-  use work.protocol_package.all;
-  use work.ethernet_package.update_fcs;
-  use work.random_package.rand_int;
+  use siriushdl.data_path_package_common.all;
+  use siriushdl.protocol_package.all;
+  use siriushdl.ethernet_package.update_fcs;
+  use siriushdl.random_package.rand_int;
 
 package seg_bus_package is
 

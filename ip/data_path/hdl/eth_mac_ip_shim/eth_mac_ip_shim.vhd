@@ -15,9 +15,7 @@ library ieee;
 
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
-
-library work;
-  use work.data_path_package.all;
+  use siriushdl.data_path_package.all;
 
 entity eth_mac_ip_shim is
   generic (

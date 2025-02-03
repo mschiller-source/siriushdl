@@ -50,14 +50,11 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.natural_array;
   use siriushdl.pkg_sirius_def.real_array;
   use siriushdl.pkg_sirius_def.slv_array;
-
-library work;
-  -- Fill in libraries as needed
-  use work.data_path_package_common.all;
-  use work.common_tb_package.all;
-  use work.protocol_package.all;
-  use work.ethernet_package.all;
-  use work.seg_bus_package.all;
+  use siriushdl.data_path_package_common.all;
+  use siriushdl.common_tb_package.all;
+  use siriushdl.protocol_package.all;
+  use siriushdl.ethernet_package.all;
+  use siriushdl.seg_bus_package.all;
 
 entity tb_seg_bus_bfm is
   generic(

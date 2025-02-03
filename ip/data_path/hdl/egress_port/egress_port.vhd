@@ -23,9 +23,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
   use siriushdl.pkg_sirius_def.f_sum_slv;
   use siriushdl.pkg_sirius_def.slv_array;
-
-library work;
-  use work.data_path_package_common.all;
+  use siriushdl.data_path_package_common.all;
 
 entity egress_port is
   generic (
@@ -195,7 +193,7 @@ begin
     signal rd_pkt_ram_underflow_i   : std_logic;
     signal rd_meta_fifo_underflow_i : std_logic;
   begin
-    src_filt : entity work.packet_filter(rtl)
+    src_filt : entity siriushdl.packet_filter(rtl)
       generic map(
         arst0_srst1           => arst0_srst1,
         rst_act_lvl           => rst_act_lvl,
@@ -233,7 +231,7 @@ begin
         dest_eop                  => open
       );
 
-    src_pb : entity work.packet_buffer(rtl)
+    src_pb : entity siriushdl.packet_buffer(rtl)
       generic map(
         arst0_srst1          => arst0_srst1,
         rst_act_lvl          => rst_act_lvl,
@@ -340,7 +338,7 @@ begin
           end if;
         end process;
 
-        req_overflow_pulse_sync : entity work.cc_pulse_sync_1_0(cc_pulse_sync_1_0_arch)
+        req_overflow_pulse_sync : entity siriushdl.cc_pulse_sync_1_0(cc_pulse_sync_1_0_arch)
           port map(
             i_clkA                   => dest_clk,
             i_clkA_reset             => dest_srst,
@@ -353,7 +351,7 @@ begin
             o_output_pulse_clkB      => src_req_overflow(src)
           );
 
-        pkt_ram_underflow_pulse_sync : entity work.cc_pulse_sync_1_0(cc_pulse_sync_1_0_arch)
+        pkt_ram_underflow_pulse_sync : entity siriushdl.cc_pulse_sync_1_0(cc_pulse_sync_1_0_arch)
           port map(
             i_clkA                   => dest_clk,
             i_clkA_reset             => dest_srst,
@@ -366,7 +364,7 @@ begin
             o_output_pulse_clkB      => src_pkt_ram_underflow(src)
           );
 
-        meta_fifo_underflow_pulse_sync : entity work.cc_pulse_sync_1_0(cc_pulse_sync_1_0_arch)
+        meta_fifo_underflow_pulse_sync : entity siriushdl.cc_pulse_sync_1_0(cc_pulse_sync_1_0_arch)
           port map(
             i_clkA                   => dest_clk,
             i_clkA_reset             => dest_srst,
@@ -461,7 +459,7 @@ begin
     end if;
   end process;
 
-  sched : entity work.egress_scheduler(rtl)
+  sched : entity siriushdl.egress_scheduler(rtl)
     generic map(
       arst0_srst1           => arst0_srst1,
       rst_act_lvl           => rst_act_lvl,

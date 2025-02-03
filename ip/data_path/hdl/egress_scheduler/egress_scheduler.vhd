@@ -16,9 +16,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.f_sum_slv;
   use siriushdl.pkg_sirius_def.slv_array;
   use siriushdl.pkg_sirius_def.unsigned_array;
-
-library work;
-  use work.data_path_package_common.all;
+  use siriushdl.data_path_package_common.all;
 
 entity egress_scheduler is
   generic (
@@ -207,7 +205,7 @@ begin
     src_sched_fifo_wr_data(num_srcs_log+src_rd_pkt_blen(src)'length-1 downto src_rd_pkt_blen(src)'length) <= std_logic_vector(to_unsigned(src,num_srcs_log));
     src_sched_fifo_wr_data(src_rd_pkt_blen(src)'length-1 downto 0) <= src_rd_pkt_blen(src);
 
-    src_sched_fifo : entity work.sched_fifo(rtl)
+    src_sched_fifo : entity siriushdl.sched_fifo(rtl)
       generic map(
         arst0_srst1              => arst0_srst1,
         rst_act_lvl              => rst_act_lvl,
@@ -248,7 +246,7 @@ begin
     port_sched_fifo_wr_data(num_srcs_log+port_pkt_blen'length-1 downto port_pkt_blen'length) <= port_pkt_src;
     port_sched_fifo_wr_data(port_pkt_blen'length-1 downto 0) <= port_pkt_blen;
 
-    port_sched_fifo : entity work.sched_fifo(rtl)
+    port_sched_fifo : entity siriushdl.sched_fifo(rtl)
       generic map(
         arst0_srst1              => arst0_srst1,
         rst_act_lvl              => rst_act_lvl,

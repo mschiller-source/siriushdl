@@ -12,9 +12,7 @@ library ieee;
 library siriushdl;
     use siriushdl.pkg_sirius_def.f_log2_ceil;
     use siriushdl.pkg_sirius_def.slv_array;
-
-library work;
-    use work.data_path_package_common.all;
+    use siriushdl.data_path_package_common.all;
 
 package data_path_package is
   --------------------------------------------
@@ -24,6 +22,15 @@ package data_path_package is
   --------------------------------------------
   constant min_frame_size_bytes     : natural := 64;
   constant max_frame_size_bytes     : natural := 9600;
+
+  constant num_segs                 : natural := 16;
+  constant seg_bus_width            : natural := 1024;
+
+  constant seg_width_bits           : natural := seg_bus_width/num_segs;
+  constant seg_width_bytes          : natural := seg_width_bits/8;
+  -- +1 to make sure there are enough bits to actually represent the number
+  -- E.g. Representing 8 takes 4 bits but f_log2_ceil(8) = 3
+  constant eop_empty_bits           : natural := f_log2_ceil((seg_width_bytes-1)+1);
 
   --------------------------------------------
   --------------------------------------------
