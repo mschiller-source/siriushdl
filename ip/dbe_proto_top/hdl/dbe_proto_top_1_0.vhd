@@ -25,6 +25,8 @@ library cern_general_cores;
 library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
+use siriushdl.data_path_package_common.all;
+use siriushdl.data_path_package.all;
 
 entity dbe_proto_top_1_0 is
   generic (     
@@ -84,6 +86,27 @@ entity dbe_proto_top_1_0 is
       --i_dsp_reset                   : in std_logic
 
 
+      --------------------
+      -- 400G Eth MAC 0
+      --------------------
+      -- Clock/Reset (shared amongst all Ethernet MACs)
+      eth_mac_400g_0_if_clk            : in  std_logic;
+      eth_mac_400g_0_if_clk_arst       : in  std_logic;
+      eth_mac_400g_0_sys_clk           : in  std_logic;
+      eth_mac_400g_0_sys_clk_arst      : in  std_logic;
+
+      eth_mac_400g_0_tx_mac_ready      : in  std_logic;
+      eth_mac_400g_0_seg_bus_tx_if     : out seg_bus_if_record;
+      eth_mac_400g_0_seg_bus_rx_if     : in  seg_bus_if_record;
+      eth_mac_400g_0_seg_bus_rx_abort  : in  std_logic_vector;
+
+      --------------------
+      -- 400G Eth MAC 1
+      --------------------
+      eth_mac_400g_1_tx_mac_ready      : in  std_logic;
+      eth_mac_400g_1_seg_bus_tx_if     : out seg_bus_if_record;
+      eth_mac_400g_1_seg_bus_rx_if     : in  seg_bus_if_record;
+      eth_mac_400g_1_seg_bus_rx_abort  : in  std_logic_vector;
 
 
       -- Controller Ports (to/from downstream Workers)
@@ -164,6 +187,19 @@ signal j204c_rx_cmd_valid               : std_logic_vector(1 downto 0);
 
 signal validated_pps                    : std_logic_vector(1 downto 0); -- @suppress "Signal validated_pps is never read"
 
+signal egress_port_0_to_1_src_seg_bus_if: seg_bus_if_record_array(0 downto 0)(
+                                            data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                                            inframe(num_segs-1 downto 0),
+                                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                                          );
+signal egress_port_0_to_1_src_seg_bus_abort : slv_array(0 downto 0)(num_segs-1 downto 0);
+
+signal egress_port_1_to_0_src_seg_bus_if: seg_bus_if_record_array(0 downto 0)(
+                                            data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                                            inframe(num_segs-1 downto 0),
+                                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                                          );
+signal egress_port_1_to_0_src_seg_bus_abort : slv_array(0 downto 0)(num_segs-1 downto 0);
 
 signal fft_in_data                      : std_logic_vector(c_jesd_out_dlen-1 downto 0);
 signal fft_in_tvalid                    : std_logic;
@@ -303,48 +339,48 @@ dc_inst : entity siriushdl.aximm_datacollector_ddr_1_0
   );
 
 
-fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
-  generic map(
-    g_do_fft                  => true,
-    g_do_dif                  => true,
-    g_input_has_tstart        => true,
-    g_bitrevoutput            => false,
-    g_use_fftshift            => false,
-    g_use_seperate            => false,
-    g_output_msb_order        => false,
-    g_wb_factor               => c_output_samples_wide,
-    g_fft_size                => g_fft_size,
-    g_input_width             => c_sample_width,
-    g_output_width            => c_fftout_sample_width,
-    g_guard_w                 => 0,
-    g_twiddle_width           => 18,
-    g_stage_dat_w             => 18,
-    g_ovflw_behav             => "SATURATE",
-    g_use_round               => "ROUND",
-    g_use_mult_round          => "ROUND",
-    g_meta_fifo_depth         => 16,
-    g_data_buffsize           => 1024,
-    g_data_almost_full_thresh => 768,
-    g_async_fifo              => false,
-    g_use_tid                 => false,
-    g_use_tdest               => false,
-    g_use_tuser               => true,
-    g_fft_cell_to_capture_ts  => 0
-  )
-  port map(
-    i_aximm_clk               => i_aximm_clk,
-    i_aximm_reset             => i_aximm_reset,
-    i_aximm_c_to_w            => fft_processor_aximm_c_to_w,
-    o_aximm_w_to_c            => fft_processor_aximm_w_to_c,
-    i_in_clk                  => i_dsp_clk,
-    i_in_reset                => dsp_reset,
-    i_fft_axis_in             => jesd_axis_to_fft(0),
-    o_fft_axis_in             => jesd_axis_to_fft_tready(0),
-    i_out_clk                 => i_dsp_clk,
-    --i_out_reset               => i_dsp_reset,
-    o_fft_axis_out            => fft_out_axis,
-    i_fft_axis_out            => fft_out_axis_tr
-  );
+--fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
+--  generic map(
+--    g_do_fft                  => true,
+--    g_do_dif                  => true,
+--    g_input_has_tstart        => true,
+--    g_bitrevoutput            => false,
+--    g_use_fftshift            => false,
+--    g_use_seperate            => false,
+--    g_output_msb_order        => false,
+--    g_wb_factor               => c_output_samples_wide,
+--    g_fft_size                => g_fft_size,
+--    g_input_width             => c_sample_width,
+--    g_output_width            => c_fftout_sample_width,
+--    g_guard_w                 => 0,
+--    g_twiddle_width           => 18,
+--    g_stage_dat_w             => 18,
+--    g_ovflw_behav             => "SATURATE",
+--    g_use_round               => "ROUND",
+--    g_use_mult_round          => "ROUND",
+--    g_meta_fifo_depth         => 16,
+--    g_data_buffsize           => 1024,
+--    g_data_almost_full_thresh => 768,
+--    g_async_fifo              => false,
+--    g_use_tid                 => false,
+--    g_use_tdest               => false,
+--    g_use_tuser               => true,
+--    g_fft_cell_to_capture_ts  => 0
+--  )
+--  port map(
+--    i_aximm_clk               => i_aximm_clk,
+--    i_aximm_reset             => i_aximm_reset,
+--    i_aximm_c_to_w            => fft_processor_aximm_c_to_w,
+--    o_aximm_w_to_c            => fft_processor_aximm_w_to_c,
+--    i_in_clk                  => i_dsp_clk,
+--    i_in_reset                => dsp_reset,
+--    i_fft_axis_in             => jesd_axis_to_fft(0),
+--    o_fft_axis_in             => jesd_axis_to_fft_tready(0),
+--    i_out_clk                 => i_dsp_clk,
+--    --i_out_reset               => i_dsp_reset,
+--    o_fft_axis_out            => fft_out_axis,
+--    i_fft_axis_out            => fft_out_axis_tr
+--  );
 
 -- Test signals for Testbench, not used
 
@@ -422,6 +458,121 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
     i_ddrb_clk            => i_ddrb_clock
   );
 
+-- Create a vector to hold multiple sources for the egress port (in this test example there is only one source)
+egress_port_0_to_1_src_seg_bus_if(0)    <= eth_mac_400g_0_seg_bus_rx_if;
+egress_port_0_to_1_src_seg_bus_abort(0) <= eth_mac_400g_0_seg_bus_rx_abort;
+
+switch_test_port_0_to_1 : entity siriushdl.egress_port(rtl)
+  generic map (
+    arst0_srst1          => '0',
+    rst_act_lvl          => '1',
+    num_srcs             => 1,
+    seg_bus_width        => seg_bus_width,
+    num_segs             => num_segs,
+    buffer_depth_bytes   => 64*1024, -- This is the largest byte depth for 32xM20Ks required by the width alone (M20Ks are 40 x 512)
+    max_frame_size_bytes => max_frame_size_bytes,
+    min_frame_size_bytes => min_frame_size_bytes,
+    async                => true
+  )
+  port map(
+    ----------------------
+    -- Source Interfaces
+    ----------------------
+    src_clk                  => eth_mac_400g_0_if_clk,
+    src_rst                  => eth_mac_400g_0_if_clk_arst,
+    
+    -- Source Segmented Buses
+    src_seg_bus_if           => egress_port_0_to_1_src_seg_bus_if,
+    src_pkt_abort            => egress_port_0_to_1_src_seg_bus_abort,
+
+    -- Source Status
+    src_buf_depth_max_clr    => open,
+    src_buf_depth_max        => open,
+    src_drop_event           => open,
+    src_drop_cnt             => open,
+    src_drop_2_sops          => open,
+    src_drop_2_eops          => open,
+    src_drop_congestion      => open,
+    src_drop_abort           => open,
+    src_sop_err              => open,
+    src_eop_err              => open,
+    src_req_overflow         => open,
+    src_pkt_ram_overflow     => open,
+    src_pkt_ram_underflow    => open,
+    src_meta_fifo_overflow   => open,
+    src_meta_fifo_underflow  => open,
+
+    ----------------------
+    -- Destination Interface
+    ----------------------
+    dest_clk                 => eth_mac_400g_0_if_clk,
+    dest_rst                 => eth_mac_400g_0_if_clk_arst,
+
+    -- Destination Segmented Bus
+    dest_port_ready          => eth_mac_400g_1_tx_mac_ready,
+    dest_seg_bus_if          => eth_mac_400g_1_seg_bus_tx_if,
+
+    -- Destination Status
+    dest_mux_err             => open
+  );
+
+-- Create a vector to hold multiple sources for the egress port (in this test example there is only one source)
+egress_port_1_to_0_src_seg_bus_if(0)    <= eth_mac_400g_1_seg_bus_rx_if;
+egress_port_1_to_0_src_seg_bus_abort(0) <= eth_mac_400g_1_seg_bus_rx_abort;
+
+switch_test_port_1_to_0 : entity siriushdl.egress_port(rtl)
+  generic map (
+    arst0_srst1          => '0',
+    rst_act_lvl          => '1',
+    num_srcs             => 1,
+    seg_bus_width        => seg_bus_width,
+    num_segs             => num_segs,
+    buffer_depth_bytes   => 64*1024, -- This is the largest byte depth for 32xM20Ks required by the width alone (M20Ks are 40 x 512)
+    max_frame_size_bytes => max_frame_size_bytes,
+    min_frame_size_bytes => min_frame_size_bytes,
+    async                => true
+  )
+  port map(
+    ----------------------
+    -- Source Interfaces
+    ----------------------
+    src_clk                  => eth_mac_400g_0_if_clk,
+    src_rst                  => eth_mac_400g_0_if_clk_arst,
+    
+    -- Source Segmented Buses
+    src_seg_bus_if           => egress_port_1_to_0_src_seg_bus_if,
+    src_pkt_abort            => egress_port_1_to_0_src_seg_bus_abort,
+
+    -- Source Status
+    src_buf_depth_max_clr    => open,
+    src_buf_depth_max        => open,
+    src_drop_event           => open,
+    src_drop_cnt             => open,
+    src_drop_2_sops          => open,
+    src_drop_2_eops          => open,
+    src_drop_congestion      => open,
+    src_drop_abort           => open,
+    src_sop_err              => open,
+    src_eop_err              => open,
+    src_req_overflow         => open,
+    src_pkt_ram_overflow     => open,
+    src_pkt_ram_underflow    => open,
+    src_meta_fifo_overflow   => open,
+    src_meta_fifo_underflow  => open,
+
+    ----------------------
+    -- Destination Interface
+    ----------------------
+    dest_clk                 => eth_mac_400g_0_if_clk,
+    dest_rst                 => eth_mac_400g_0_if_clk_arst,
+
+    -- Destination Segmented Bus
+    dest_port_ready          => eth_mac_400g_0_tx_mac_ready,
+    dest_seg_bus_if          => eth_mac_400g_0_seg_bus_tx_if,
+
+    -- Destination Status
+    dest_mux_err             => open
+  );
 
 dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
   port map(
