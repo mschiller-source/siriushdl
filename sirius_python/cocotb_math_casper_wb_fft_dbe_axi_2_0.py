@@ -76,17 +76,17 @@ async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sc
                     vhdli = vhdli - (2**dout_width)
                 if vhdlq>=(2**(dout_width-1)):
                     vhdlq = vhdlq - (2**dout_width)
-                if dut.g_bitrevoutput.value:
-                    # when in g_bitrevoutput=true the fft data comes out as "blocks" of normal order eg for 8192 mode
-                    # W0 - FFTcell 0-511
-                    # W1 - FFTcell 512-1023
-                    # etc.
-                    # So the first word of a packet is fftcells 0,512,1024,1536,2048,etc.
-                    vhdl_cdata[packetidx,sidx*input_packet_size+widx]=vhdli + 1j*vhdlq
-                else:
-                    # For  bitrev, the data comes out as you'd expect (in need of bitrevorder fixing later)
-                    # with adjacent cell being together
-                    vhdl_cdata[packetidx,sidx+widx*samples_per_dword]=vhdli + 1j*vhdlq
+                #if dut.g_bitrevoutput.value:
+                #    # when in g_bitrevoutput=true the fft data comes out as "blocks" of normal order eg for 8192 mode
+                #    # W0 - FFTcell 0-511
+                #    # W1 - FFTcell 512-1023
+                #    # etc.
+                #    # So the first word of a packet is fftcells 0,512,1024,1536,2048,etc.
+                #    vhdl_cdata[packetidx,sidx*input_packet_size+widx]=vhdli + 1j*vhdlq
+                #else:
+                #    # For  bitrev, the data comes out as you'd expect (in need of bitrevorder fixing later)
+                #    # with adjacent cell being together
+                vhdl_cdata[packetidx,sidx+widx*samples_per_dword]=vhdli + 1j*vhdlq
                     
         g_bits_to_round_off = np.zeros(fftsize_log2)
         g_output_width = dout_width * np.ones(fftsize_log2)
@@ -99,10 +99,13 @@ async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sc
         
         expected_cdata,stagedebug=pfft(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize],fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,not(do_fft),"./")
         matdict = {}
-        matdict['vhdl_cdata'] = vhdl_cdata
+        matdict['vhdl_cdata'] = np.squeeze(vhdl_cdata[packetidx,:])
         matdict['stagedebug'] = stagedebug
         #matdict['vhdl_cdata'] = vhdl_cdata
-        matdict['expected_cdata'] = expected_cdata
+        if dut.g_use_fftshift.value and dut.g_bitrevoutput.value:
+            matdict['expected_cdata'] = np.squeeze(np.fft.fftshift(expected_cdata))
+        else:
+            matdict['expected_cdata'] = np.squeeze(expected_cdata)
         matdict['input_cdata'] = data_in_to_fft
         io.savemat('fft_testout.mat', matdict)
 
@@ -161,12 +164,12 @@ async def gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,data_to
               for sidx in range(samples_per_dword):
                   data_to_send_i = int(data_to_send_itemp[sample_idx].astype(int))
                   data_to_send_q = int(data_to_send_qtemp[sample_idx].astype(int))
-                  if sample_idx<128:
-                    print(f"sidx={sidx} sample_idx={sample_idx} i={data_to_send_i:#x} q={data_to_send_q:#x} i={data_to_send_i} q={data_to_send_q} orig values ds={data_to_send[sample_idx]}")
+                  #if sample_idx<128:
+                  #  print(f"sidx={sidx} sample_idx={sample_idx} i={data_to_send_i:#x} q={data_to_send_q:#x} i={data_to_send_i} q={data_to_send_q} orig values ds={data_to_send[sample_idx]}")
                   sample_idx = sample_idx + 1
                   data_to_send_iq = (data_to_send_i<<din_width) + data_to_send_q
-                  if sample_idx<129:
-                    print(f"type {type(data_to_send_iq)} content {data_to_send_iq} content hex {data_to_send_iq:#x} to_sendi type {type(data_to_send_i)} to_sendiq type {type(data_to_send_iq)}")
+                  #if sample_idx<129:
+                  #  print(f"type {type(data_to_send_iq)} content {data_to_send_iq} content hex {data_to_send_iq:#x} to_sendi type {type(data_to_send_i)} to_sendiq type {type(data_to_send_iq)}")
                   word_to_send = word_to_send + (data_to_send_iq<<(sidx*(din_width*2)))
                   #print(f"data_to_send_iq={data_to_send_iq:#x} word_to_send={word_to_send:#x}")
               dword = dword + word_to_send.to_bytes(bytes_per_word,'little') # type: ignore

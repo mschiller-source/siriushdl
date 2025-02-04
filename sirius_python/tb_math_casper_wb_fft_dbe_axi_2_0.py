@@ -26,11 +26,11 @@ def tb_math_casper_wb_fft_dbe_axi_2_0(lib,ui,root):
         name=f"FFT_test_normal_order",
         generics=dict(g_do_fft=c_do_fft,g_bitrevoutput=c_bitrevoutput))
     
-    c_do_fft = True
-    c_bitrevoutput = False    
-    testbench.add_config(
-        name=f"FFT_test_bitrev_order",
-        generics=dict(g_do_fft=c_do_fft,g_bitrevoutput=c_bitrevoutput))       
+    #c_do_fft = True
+    #c_bitrevoutput = False    
+    #testbench.add_config(
+    #    name=f"FFT_test_bitrev_order",
+    #    generics=dict(g_do_fft=c_do_fft,g_bitrevoutput=c_bitrevoutput))       
 
     c_do_fft = False
     c_bitrevoutput = True    
@@ -38,8 +38,8 @@ def tb_math_casper_wb_fft_dbe_axi_2_0(lib,ui,root):
         name=f"IFFT_test_normal_order",
         generics=dict(g_do_fft=c_do_fft,g_bitrevoutput=c_bitrevoutput))       
 
-    c_do_fft = False
-    c_bitrevoutput = False    
-    testbench.add_config(
-        name=f"IFFT_test_bitrev_order",
-        generics=dict(g_do_fft=c_do_fft,g_bitrevoutput=c_bitrevoutput))     
+    #c_do_fft = False
+    #c_bitrevoutput = False    
+    #testbench.add_config(
+    #    name=f"IFFT_test_bitrev_order",
+    #    generics=dict(g_do_fft=c_do_fft,g_bitrevoutput=c_bitrevoutput))     

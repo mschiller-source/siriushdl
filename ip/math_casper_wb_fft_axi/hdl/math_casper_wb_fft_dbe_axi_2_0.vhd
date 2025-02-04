@@ -154,11 +154,12 @@ o_fft_errors_axi_clk              <= fft_errors;
 
 tready_int            <= axis_to_prebuf_tready.tready;
 o_fft_axis_in.tready  <= tready_int;
-
+assert g_bitrevoutput report  "AXI block does not support bitrevourder yet, must enable bitrevoutput to get normal mode" severity Failure;
 assert i_fft_axis_in.tdata'length>=c_dbe_subg_header_width report "math_casper_wb_fft_dbe_axi_2_0_arch: Data must be at least as wide as a subband generator header" severity Failure;
 assert c_out_data_width>=c_dbe_subg_header_width report "math_casper_wb_fft_dbe_axi_2_0_arch: Output Data must be at least as wide as a subband generator header" severity Failure;
 axi_restructure_proc : process(i_in_clk)
 --variable input_header : t_dbe_subg_hdr;
+
 
 begin
   if rising_edge(i_in_clk) then
@@ -264,12 +265,12 @@ pre_buffer : entity siriushdl.axis_buffer_1_0
     i_read_packet             => '1'
   );
 
-fft_inst : entity work.math_casper_wb_fft_axi_1_0
+fft_inst : entity work.math_casper_wb_fft_axi_2_0
   generic map(
     g_do_fft                  => g_do_fft,
     g_do_dif                  => g_do_dif,
     g_input_has_tstart        => g_input_has_tstart,
-    g_bitrevoutput            => g_bitrevoutput,
+    --g_bitrevoutput            => g_bitrevoutput,
     g_use_fftshift            => g_use_fftshift,
     g_use_seperate            => g_use_seperate,
     g_input_msb_order         => g_input_msb_order,
