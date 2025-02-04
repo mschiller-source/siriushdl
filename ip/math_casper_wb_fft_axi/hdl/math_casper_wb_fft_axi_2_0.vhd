@@ -472,9 +472,9 @@ begin
 
     for idx in 0 to g_wb_factor-1 loop
       dfromidx            := fft_out_ro_cnt(ceil_log2(g_wb_factor)-1 downto 0) - idx;  -- should automatically do a mod, since dfromidx is defined as ceil_log2(g_wb_factor)-1 downto 0 wide
-      if(valid_data_d1='1' or unsigned(ram_write_en(g_wb_factor-2 downto 0))>0) and fft_out_ro_cnt>=510 then
-        report "fft_out_ro_cnt=0x" & to_hstring(fft_out_ro_cnt) & "Grabbing data from idx=" & integer'image(idx) & " dfromidx=" & integer'image(to_integer(dfromidx)) severity note;
-      end if;
+      --if(valid_data_d1='1' or unsigned(ram_write_en(g_wb_factor-2 downto 0))>0) and fft_out_ro_cnt>=510 then
+      --  report "fft_out_ro_cnt=0x" & to_hstring(fft_out_ro_cnt) & "Grabbing data from idx=" & integer'image(idx) & " dfromidx=" & integer'image(to_integer(dfromidx)) severity note;
+      --end if;
       delayed_ram_muxI    := ram_shift_arrayI(to_integer(dfromidx));
       delayed_ram_muxQ    := ram_shift_arrayQ(to_integer(dfromidx));
       -- Here's where things get interesting
