@@ -214,6 +214,8 @@ signal meta_rd_pipe_in                  : std_logic_vector(1 downto 0);
 signal meta_rd_pipe_out                 : std_logic_vector(1 downto 0);
 signal meta_reset                       : std_logic;
 signal ping_pong_rd                     : std_logic;
+signal clear_pipeline                   : std_logic;
+signal start_holdoff                    : std_logic;
 --signal meta_reseth                      : std_logic;
 begin
 
@@ -242,7 +244,7 @@ end generate tstart_gen;
 
 in_data_axis_tr.tready  <= tready;
 in_data_valid           <= in_data_axis.tvalid and tready;
-tready                  <= (not(wb_fft_in_sync) and not(wait_for_data) and not(meta_almost_full)) and tready_from_axis_buffer.tready; -- we are not ready if we are syncing.
+tready                  <= (not(wb_fft_in_sync) and not(wait_for_data) and not(meta_almost_full)) and tready_from_axis_buffer.tready and not(start_holdoff); -- we are not ready if we are syncing.
 
 wb_fft_input_interface_proc : process(i_in_clk)
 variable temp_dword : std_logic_vector((g_input_width*2)-1 downto 0);
@@ -275,8 +277,10 @@ begin
     
     if in_data_axis.tlast='1' and in_data_valid='1' then
       -- last data word according to AXI.
+      
       if input_cell_count=((g_fft_size/g_wb_factor)-1) then
         input_cell_count                          <= 0;
+        start_holdoff                             <= '1';
         meta_data_fifo_wrdata                     <= tuser_cap & tid_cap & tdest_cap;
         meta_data_fifo_wren                       <= '1';
       else
@@ -285,6 +289,16 @@ begin
         -- This is bad, the FFTsize didn't match set the error bit, and let resyncing happen on the next cycle
       end if;
     end if;
+
+    if start_holdoff='1' then
+      if input_cell_count<g_wb_factor then
+        input_cell_count                          <= input_cell_count + 1;
+      else
+        start_holdoff                             <= '0';
+        input_cell_count                          <= 0;
+      end if;
+    end if;
+
     if in_data_axis.tstart='1' and in_data_valid='1' then
       if g_use_tuser and i_fft_axis_in.tuser'length>96 then
         tuser_cap(tuser_cap'length-1 downto 96)   <= in_data_axis.tuser(in_data_axis.tuser'length-1 downto 96);
@@ -322,6 +336,7 @@ begin
       wait_for_data         <= '0';
       input_cell_count      <= 0;
       force_sync            <= '0';
+      start_holdoff         <= '0';
 		--tuser_cap				 <= (others => '0');
     end if;
   end if;
@@ -417,22 +432,35 @@ begin
       first_start_after_sync  <= '0';
     end if;
     valid_data_d1       <= '0';
+
     if wb_fft_out_sync='0' and wb_fft_out_val='1' then
       -- it's valid data and not syncing
-      if fft_out_ro_cnt=((g_fft_size/g_wb_factor)-1) then
-        fft_out_ro_cnt  <= to_unsigned(0, fft_out_ro_cnt'length);
-        ping_pong       <= not ping_pong;
+      first_start_after_sync    <= '1';
+      valid_data_d1             <= '1';
+      if fft_out_ro_cnt=((g_fft_size/g_wb_factor)-2) then
+        --fft_out_ro_cnt  <= to_unsigned(0, fft_out_ro_cnt'length);
+        fft_out_ro_cnt          <= fft_out_ro_cnt + 1;
         first_start_after_sync  <= '0'; -- reset this to be sure we get 0th cell out.
+        clear_pipeline          <= '1'; -- this might not be needed if more data arrives immediately, but for logic simplicity we will enforce a g_wb_factor break between fifos.
+        ping_pong               <= not ping_pong; -- even though we flip this here, it won't take effect until fft_out_ro_cnt==0.
       else
         if first_start_after_sync='1' then
           -- if this is
-          fft_out_ro_cnt<= fft_out_ro_cnt + 1;
+          fft_out_ro_cnt        <= fft_out_ro_cnt + 1;
         end if;
       end if;
-      valid_data_d1           <= '1';
-      first_start_after_sync  <= '1';
+      
+      
     end if;
     
+    if clear_pipeline='1' then
+      fft_out_ro_cnt    <= fft_out_ro_cnt + 1;
+      if fft_out_ro_cnt=((g_fft_size/g_wb_factor)+g_wb_factor-1) then
+        clear_pipeline  <= '0';
+        fft_out_ro_cnt  <= (others => '0');
+      end if;
+    end if;
+
     -- fill the first state of the ram_shift_array
     for idx in 0 to g_wb_factor-1 loop
       ram_shift_arrayI(0)(idx) <= signed(wb_fft_out_re_arr(idx)(g_output_width-1 downto 0));
@@ -444,9 +472,9 @@ begin
 
     for idx in 0 to g_wb_factor-1 loop
       dfromidx            := fft_out_ro_cnt(ceil_log2(g_wb_factor)-1 downto 0) - idx;  -- should automatically do a mod, since dfromidx is defined as ceil_log2(g_wb_factor)-1 downto 0 wide
-      --if valid_data_d1='1' then
-      --  report "fft_out_ro_cnt=0x" & to_hstring(fft_out_ro_cnt) & "Grabbing data from idx=" & integer'image(idx) & " dfromidx=" & integer'image(to_integer(dfromidx)) severity note;
-      --end if;
+      if(valid_data_d1='1' or unsigned(ram_write_en(g_wb_factor-2 downto 0))>0) and fft_out_ro_cnt>=510 then
+        report "fft_out_ro_cnt=0x" & to_hstring(fft_out_ro_cnt) & "Grabbing data from idx=" & integer'image(idx) & " dfromidx=" & integer'image(to_integer(dfromidx)) severity note;
+      end if;
       delayed_ram_muxI    := ram_shift_arrayI(to_integer(dfromidx));
       delayed_ram_muxQ    := ram_shift_arrayQ(to_integer(dfromidx));
       -- Here's where things get interesting
@@ -472,6 +500,7 @@ begin
       valid_data_d1   <= '0';
       ram_write_en    <= (others => '0');
       first_start_after_sync <= '0';
+      clear_pipeline  <= '0';
     end if;
       
   end if;
