@@ -241,8 +241,8 @@ dbe_fft_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_2_0
     g_use_round               => "ROUND",
     g_use_mult_round          => "ROUND",
     g_meta_fifo_depth         => 16,
-    g_data_buffsize           => 1024,
-    g_data_almost_full_thresh => 768,
+    g_data_buffsize           => 2048,
+    g_data_almost_full_thresh => 1024,
     g_use_tid                 => False,
     g_use_tdest               => False,
     g_fft_cell_to_capture_ts  => 0
