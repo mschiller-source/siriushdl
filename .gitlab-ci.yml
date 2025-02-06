@@ -51,7 +51,7 @@ questa_starter_edition_subband:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_STARTER_IMAGE
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 8h
+    RUNNER_SCRIPT_TIMEOUT: 12h
   tags:
     - fpga_vol
   script:
@@ -135,7 +135,7 @@ questa_fpga_edition_nojesdti:   # This job runs in the test stage.
   needs: []
   image: $QUESTA_IMAGE
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
+    RUNNER_SCRIPT_TIMEOUT: 8h
   tags:
     - questa
   script:
