@@ -7,15 +7,15 @@
 #--------------------------------------------------------------------------------
 #-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA.
 #--------------------------------------------------------------------------------
-image: fpga_vol:vcst
+image: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
 variables:
   GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_JOB_ID/$CI_CONCURRENT_PROJECT_ID/$CI_JOB_ID/$CI_PROJECT_NAME
   GIT_SUBMODULE_STRATEGY: recursive
-  GHDL_IMAGE: fpga_vol:vcst
-  NVC_IMAGE: fpga_vol:vcst
-  QUESTA_IMAGE: fpga_vol:vcst
-  RIVIERA_IMAGE: fpga_vol:vcst
-  QUESTA_STARTER_IMAGE: fpga_vol:vcst
+  GHDL_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
+  NVC_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
+  QUESTA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
+  RIVIERA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
+  QUESTA_STARTER_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
 
 stages:          # List of stages for jobs, and their order of execution
   #- GHDLSim

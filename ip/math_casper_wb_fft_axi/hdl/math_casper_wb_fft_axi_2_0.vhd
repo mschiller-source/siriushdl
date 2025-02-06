@@ -589,7 +589,7 @@ begin
     packet_start        <= '0';
     packet_end          <= '0';
     packet_data_valid   <= '0';
-    if reading_data>0 then
+    if reading_data>0 and tready_from_axis_buffer.tready='1' then
       packet_data_valid <= '1'; --once we start reading, we don't stop
       if fft_out_cnt=0 then
         packet_start    <= '1';
