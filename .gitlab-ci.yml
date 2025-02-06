@@ -11,40 +11,43 @@ image: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
 variables:
   GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_JOB_ID/$CI_CONCURRENT_PROJECT_ID/$CI_JOB_ID/$CI_PROJECT_NAME
   GIT_SUBMODULE_STRATEGY: recursive
-  GHDL_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
+  GHDL_IMAGE: ghdl/vunit:llvm
   NVC_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
   QUESTA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
   RIVIERA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
   QUESTA_STARTER_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
 
 stages:          # List of stages for jobs, and their order of execution
-  #- GHDLSim
+  - GHDLSim
   #- NVCSim
   - QuestaSim
   - SimTop
   #- RivieraSim
 
-#ghdl_simulation:   
-#  stage: GHDLSim    
-#  image: $GHDL_IMAGE
-#  variables:
-#    RUNNER_SCRIPT_TIMEOUT: 4h
-#  tags:
-#    - fpga_vol
-#  script:
-#    - echo Attempting to start Vunit Tests
-#    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
-#    - cd $GIT_CLONE_PATH
-#    - echo Starting Vunit in python3
-#    - /usr/bin/python3 run.py --without-attribute .noghdl --xunit-xml ./ghdl_sim_results.xml  --num-threads 28
-#  artifacts:
-#    when: always
-#    paths:
-#      - $GIT_CLONE_PATH/ghdl_sim_results.xml
-#      - $GIT_CLONE_PATH/vunit_out/**/output.txt
-#    expire_in: 1 week
-#    reports:
-#      junit: $GIT_CLONE_PATH/ghdl_sim_results.xml
+ghdl_simulation:   
+  stage: GHDLSim    
+  image: $GHDL_IMAGE
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 4h
+  tags:
+    - fpga_vol
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - pip3 install scipy
+    - pip3 install tk
+    - pip3 install casper_r2sdf_fft
+    - /usr/bin/python3 run.py --without-attribute .noghdl --xunit-xml ./ghdl_sim_results.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/ghdl_sim_results.xml
+      - $GIT_CLONE_PATH/vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: $GIT_CLONE_PATH/ghdl_sim_results.xml
 
 questa_starter_edition_subband:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
