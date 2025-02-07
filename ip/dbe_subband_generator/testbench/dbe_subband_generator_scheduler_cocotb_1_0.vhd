@@ -117,17 +117,17 @@ signal outA_tstart                            : std_logic; -- @suppress "Signal 
 signal outB_tstart                            : std_logic; -- @suppress "Signal outB_tstart is never read"
 signal outC_tstart                            : std_logic; -- @suppress "Signal outC_tstart is never read"
 signal outD_tstart                            : std_logic; -- @suppress "Signal outD_tstart is never read"
-constant c_message_data_width                 : integer := 2*g_samples_wide*g_bits_per_sample;
+constant c_message_data_width                 : integer := 576;
 constant c_message_tstrb_length               : integer := c_message_data_width/8;
 
 
 
 
 
-siganl outmessageA_tready                     : t_axi_s_w_to_c;
-siganl outmessageB_tready                     : t_axi_s_w_to_c;
-siganl outmessageC_tready                     : t_axi_s_w_to_c;
-siganl outmessageD_tready                     : t_axi_s_w_to_c;
+signal outmessageA_tready                     : t_axi_s_w_to_c;
+signal outmessageB_tready                     : t_axi_s_w_to_c;
+signal outmessageC_tready                     : t_axi_s_w_to_c;
+signal outmessageD_tready                     : t_axi_s_w_to_c;
 signal outmessageA                            : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal outmessageB                            : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal outmessageC                            : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));

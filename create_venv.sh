@@ -33,5 +33,5 @@ pip install casper_r2sdf_fft
 pip install external_ip/vunit/.
 python_name=`find .venv_vunit/lib/ -depth -maxdepth 1 -type d -name py*`
 echo pyt=$python_name
-ln -s $python_name/site-packages/vunit/vhdl .vunit_hdl
+ln -sf $python_name/site-packages/vunit/vhdl .vunit_hdl
 exit
