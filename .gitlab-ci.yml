@@ -40,6 +40,8 @@ ghdl_simulation:
     - apt-get upgrade -y
     - apt-get install -y ghdl-llvm
     - export GHDL_BACKEND=llvm
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
+    - pip3 install --upgrade pip
     - pip3 install --root-user-action=ignore vunit-hdl
     - pip3 install --root-user-action=ignore numpy
     - pip3 install --root-user-action=ignore scipy
