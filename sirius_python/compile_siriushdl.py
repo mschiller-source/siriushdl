@@ -53,9 +53,5 @@ def compile_siriushdl(vu,script_dir,args):
   shdl.add_source_files(join(script_dir,"ip/math_casper_wb_fft_axi/hdl/*.vhd"),allow_empty=True)
   shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
   shdl.add_compile_option("nvc.a_flags",["--relaxed"])
-  shdl.set_sim_option("ghdl.elab_flags",["-frelaxed","-Wshared"])
-  shdl.set_sim_option("disable_ieee_warnings",1)
-  # Don't optimize in GUI mode
-  shdl.set_sim_option("modelsim.vsim_flags.gui",["-voptargs=+acc","-suppress 14408"])
-  shdl.set_sim_option("modelsim.vsim_flags",["-suppress 14408"])
+
   return shdl
