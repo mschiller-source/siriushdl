@@ -354,7 +354,7 @@ begin
     ctid                      := (others => '0');
     ctkeep                    := (others => '1');
     ctstrb                    := (others => '1');
-    if running_test_case="length1 packet 2000" then
+    if running_test_case="length1_packet_2000" then
 
       packets_to_verify := 2000;
       for pkt_idx in 1 to packets_to_verify loop
@@ -417,7 +417,7 @@ begin
       end loop;
       wait for 500 ns;
       data_received <= '1';         
-    elsif running_test_case="4packet test" then
+    elsif running_test_case="4packet_test" then
       -- This is a simple 4 packet test
       -- the test bench will send 4 8 word long packets and verify that 4 packets are received
       packets_to_verify := 4;
@@ -484,7 +484,7 @@ begin
       end loop;
       wait for 500 ns;
       data_received <= '1';
-    elsif running_test_case="Random Packet Test" then
+    elsif running_test_case="Random_Packet_Test" then
 
       packets_to_verify := c_num_random_packets;
       for pkt_idx in 1 to packets_to_verify loop
