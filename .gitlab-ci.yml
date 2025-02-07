@@ -19,7 +19,7 @@ variables:
 
 stages:          # List of stages for jobs, and their order of execution
   - GHDLSim
-  #- NVCSim
+  - NVCSim
   - QuestaSim
   - SimTop
   #- RivieraSim
