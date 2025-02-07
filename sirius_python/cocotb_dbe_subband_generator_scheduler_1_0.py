@@ -289,6 +289,7 @@ subbandconfig_ifft_basic =[[subband_configifft0,subband_configifft1,subband_conf
 subbandconfig_ifft_swapping =[[subband_configifft0,subband_configifft1,subband_configifft2,subband_configifft3],[subband_configifft4,subband_configifft5,subband_configifft6,subband_configifft7]]
 
 basic_config = sg_sched_params(512,[512,512,512,512],[524288],[0],subbandconfig_ifft_basic)
+basic_config_div2 = sg_sched_params(256,[256,256,256,256],[262144],[0],subbandconfig_ifft_basic) # use this to save sim time
 swapping_config = sg_sched_params(512,[512,512,512,512],[524288,524288+50*8192],[0,1],subbandconfig_ifft_swapping)
 def cycle_pause_16():
     return itertools.cycle([0,1,1,1,
@@ -303,7 +304,7 @@ def cycle_pause_everyother():
                             0,1,0,1])
 
 parameterize_test(sg_scheduler_test,"SchedulerNoWait",basic_config,None,None)
-parameterize_test(sg_scheduler_test,"SchedulerPauseInput16",basic_config,cycle_pause_16,None)
+parameterize_test(sg_scheduler_test,"SchedulerPauseInput16",basic_config_div2,cycle_pause_16,None)
 parameterize_test(sg_scheduler_test,"SchedulerPauseOutput16",basic_config,None,[cycle_pause_16,cycle_pause_16,cycle_pause_16,cycle_pause_16])
 parameterize_test(sg_scheduler_test,"SchedulerPauseInputEveryOther",basic_config,cycle_pause_everyother,None)
 parameterize_test(sg_scheduler_test,"SchedulerPauseoutputEveryOther",basic_config,None,[cycle_pause_everyother,cycle_pause_everyother,cycle_pause_everyother,cycle_pause_everyother])
