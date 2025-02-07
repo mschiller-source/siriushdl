@@ -39,11 +39,11 @@ vu.add_verification_components()
 script_dir,_ = split(abspath(__file__))
 
 # Compile Casper
-sp.compile_casper_func(vu,script_dir,args)
+sp.compile_casper(vu,script_dir,args)
 # Compile Cern General Cores
-cgc=sp.compile_cgc_func(vu,script_dir,args)
+cgc=sp.compile_cern_general_cores(vu,script_dir,args)
 # compile Siriushdl (no testbenches)
-shdl = sp.compile_shdl_func(vu,script_dir,args)
+shdl = sp.compile_siriushdl(vu,script_dir,args)
 
 #shdl.add_source_files("./ip/cc_bus_ack_sync/testbench/*.vhd",allow_empty=True)
 #shdl.add_source_files("./ip/dual_port_memory/testbench/*.vhd",allow_empty=True)

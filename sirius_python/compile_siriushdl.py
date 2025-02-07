@@ -1,5 +1,5 @@
 from os.path import join
-def compile_shdl_func(vu,script_dir,args):
+def compile_siriushdl(vu,script_dir,args):
   shdl = vu.add_library("siriushdl")
   shdl.add_source_files(join(script_dir,"ip/pkg_siriushdl/hdl/*.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/cc_pulse_sync/hdl/*.vhd"),allow_empty=True)

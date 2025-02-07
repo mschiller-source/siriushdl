@@ -1,5 +1,5 @@
 from os.path import join
-def compile_casper_func(vu,script_dir,args):
+def compile_casper(vu,script_dir,args):
   lib_altera_mf = vu.add_library("altera_mf")
   lib_altera_mf.add_source_file(join(script_dir, "external_ip/casper_dspdevel/intel/altera_mf/altera_mf_components.vhd"))
   altera_mf_source_file = lib_altera_mf.add_source_file(join(script_dir, "external_ip/casper_dspdevel/intel/altera_mf/altera_mf.vhd"))
