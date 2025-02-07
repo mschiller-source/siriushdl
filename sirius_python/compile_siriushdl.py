@@ -1,0 +1,60 @@
+from os.path import join
+def compile_shdl_func(vu,script_dir,args):
+  shdl = vu.add_library("siriushdl")
+  shdl.add_source_files(join(script_dir,"ip/pkg_siriushdl/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/cc_pulse_sync/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/cc_bus_ack_sync/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/dual_port_memory/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/fifo_sync/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/fifo_async/hdl/*.vhd"),allow_empty=True)
+
+  # Round Sat actually has a setup script
+  shdl.add_source_files(join(script_dir,"ip/math_round_sat/hdl/*.vhd"),allow_empty=True)
+
+  # Mult
+  shdl.add_source_files(join(script_dir,"ip/math_mult/hdl/*.vhd"),allow_empty=True)
+
+  shdl.add_source_files(join(script_dir,"ip/math_complex_mult/hdl/*.vhd"),allow_empty=True)
+
+  shdl.add_source_files(join(script_dir,"ip/math_log10/hdl/*.vhd"),allow_empty=True)
+
+  # Dual time Multiplex CMult
+  shdl.add_source_files(join(script_dir,"ip/math_complex_mult_altiq_dual/hdl/*.vhd"),allow_empty=True)
+
+  # AXImm_fpga_version
+  shdl.add_source_files(join(script_dir,"ip/aximm_fpga_version/hdl/*.vhd"),allow_empty=True)
+
+
+  # axi Start packet generator
+  shdl.add_source_files(join(script_dir,"ip/axis_start_packet_generator/hdl/*.vhd"),allow_empty=True)
+
+  # axi reset
+  shdl.add_source_files(join(script_dir,"ip/aximm_reset/hdl/*.vhd"),allow_empty=True)
+
+  # clock checker
+  shdl.add_source_files(join(script_dir,"ip/clock_checker/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/axis_buffer/hdl/*.vhd"),allow_empty=True)
+
+  # AXI width adapter
+  shdl.add_source_files(join(script_dir,"ip/axis_width_adapter/hdl/*.vhd"),allow_empty=True)
+
+
+  # Compile the AXIMM Fifo FPGA to SW block
+  shdl.add_source_files(join(script_dir,"ip/aximm_fifo_fpga_to_sw/hdl/*.vhd"),allow_empty=True)
+  # compile the dsp_nci_block
+  shdl.add_source_files(join(script_dir,"ip/dsp_nci_spec_analyzer/hdl/*.vhd"),allow_empty=True)
+
+  shdl.add_source_files(join(script_dir,"ip/dbe_input_processor/hdl/*.vhd"),allow_empty=True)
+  # Add the Jesd Blocks
+  shdl.add_source_files(join(script_dir,"ip/jesd_ti_jmode30/hdl/jesd204c_descrambler64_1_0.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/jesd_ti_jmode30/hdl/jesd204c_crc12_1_0.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/dbe_subband_generator/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/math_casper_wb_fft_axi/hdl/*.vhd"),allow_empty=True)
+  shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
+  shdl.add_compile_option("nvc.a_flags",["--relaxed"])
+  shdl.set_sim_option("ghdl.elab_flags",["-frelaxed","-Wshared"])
+  shdl.set_sim_option("disable_ieee_warnings",1)
+  # Don't optimize in GUI mode
+  shdl.set_sim_option("modelsim.vsim_flags.gui",["-voptargs=+acc","-suppress 14408"])
+  shdl.set_sim_option("modelsim.vsim_flags",["-suppress 14408"])
+  return shdl
