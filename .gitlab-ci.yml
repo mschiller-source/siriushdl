@@ -36,7 +36,9 @@ ghdl_simulation:
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - apt install python3.12 python3.12-venv
+    - apt-get update
+    - apt-get upgrade -y
+    - apt-get install -y python3.12 python3.12-venv
     - /usr/bin/python3.12 -m venv pyvenv
     - source pyvenv/bin/activate
     - pip3 install vunit-hdl
