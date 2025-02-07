@@ -76,7 +76,8 @@ shdl = sp.compile_siriushdl(vu,script_dir,args)
 #shdl.add_source_files("./ip/axis_start_packet_generator/testbench/*.vhd",allow_empty=True)
 
 # axi Buffer
-shdl.add_source_files("./ip/axis_buffer/testbench/*.vhd",allow_empty=True)
+print("Trying to add axis buffer testbench")
+shdl.add_source_files(join(script_dir,"ip/axis_buffer/testbench/*.vhd"),allow_empty=True)
 if args.long:
   sp.tb_axis_buffer_1_0_setup(shdl,vu,0)
 else:
