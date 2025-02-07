@@ -36,6 +36,8 @@ ghdl_simulation:
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
+    - apt-get update
+    - apt install -y wget
     - wget -qO- https://pascalroeleven.nl/deb-pascalroeleven.gpg | tee /etc/apt/keyrings/deb-pascalroeleven.gpg
     - cp pascalroeleven.sources /etc/apt/sources.list.d
     - apt-get update
