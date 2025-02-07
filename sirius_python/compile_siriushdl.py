@@ -1,6 +1,8 @@
 from os.path import join
 from vunit.sim_if.factory import SIMULATOR_FACTORY
 def compile_siriushdl(vu,script_dir,args):
+  # note this version exclude verilog files, any module that relies on a verilog file is not compiled here!
+  # use compile_siriushdl_mixedlang to compile both verilog and VHDL modules
   shdl = vu.add_library("siriushdl")
   shdl.add_source_files(join(script_dir,"ip/pkg_siriushdl/hdl/*.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/cc_pulse_sync/hdl/*.vhd"),allow_empty=True)
