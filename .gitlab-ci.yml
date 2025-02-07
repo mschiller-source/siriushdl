@@ -47,6 +47,52 @@ ghdl_axi_buffer:
     reports:
       junit: $GIT_CLONE_PATH/ghdl_axis_buffer.xml
 
+ghdl_axi_width_adapter:   
+  stage: GHDLSim    
+  image: $GHDL_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 4h
+  tags:
+    - fpga_vol
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - python3 run_axis_width_adapter.py --xunit-xml ./ghdl_axi_width_adapter.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/ghdl_axi_width_adapter.xml
+      - $GIT_CLONE_PATH/vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: $GIT_CLONE_PATH/ghdl_axi_width_adapter.xml
+
+ghdl_sirius_hdl_alg:   
+  stage: GHDLSim    
+  image: $GHDL_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 4h
+  tags:
+    - fpga_vol
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - python3 run_sirius_hdl_alg.py --xunit-xml ./ghdl_sirius_hdl_alg.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - $GIT_CLONE_PATH/ghdl_sirius_hdl_alg.xml
+      - $GIT_CLONE_PATH/vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: $GIT_CLONE_PATH/ghdl_sirius_hdl_alg.xml
+
 ghdl_sirius_hdl_misc:   
   stage: GHDLSim    
   image: $GHDL_IMAGE
