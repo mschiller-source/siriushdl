@@ -453,6 +453,8 @@ signal header_tempsig   : t_dbe_subg_hdr; -- @suppress "Signal header_tempsig is
 type t_packet_header_sm is (idle,wait_for_init_config,check_config,process_header,process_data,wait_for_next);
 signal packet_header_sm : t_packet_header_sm;
 signal send_trailer     : std_logic;
+signal temp_out         : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal tready_temp_in   : t_axi_s_w_to_c;
 begin
   fifo_ready(ifft_idx)  <= db_tready.tready;
 
@@ -668,13 +670,15 @@ begin
       o_data_fifo_ovf => ofifo_err(3*ifft_idx),
       i_axis_cclk     => i_dsp_clk,
       i_axis_creset   => i_dsp_reset,
-      o_c00_axis      => o_outmessage_axis(ifft_idx),
-      i_c00_axis      => i_outmessage_axis_tready(ifft_idx),
+      o_c00_axis      => temp_out,
+      i_c00_axis      => tready_temp_in,
       o_out_fifo_ovf  => ofifo_err(3*ifft_idx+1),
       o_data_fifo_uf  => ofifo_err(3*ifft_idx+2),
       o_meta_fifo_uf  => open,
       i_read_packet   => '1'
     );
+    tready_temp_in <= i_outmessage_axis_tready(ifft_idx);
+    o_outmessage_axis(ifft_idx) <= temp_out;
 end generate;
 
 

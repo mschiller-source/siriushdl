@@ -117,6 +117,23 @@ signal outA_tstart                            : std_logic; -- @suppress "Signal 
 signal outB_tstart                            : std_logic; -- @suppress "Signal outB_tstart is never read"
 signal outC_tstart                            : std_logic; -- @suppress "Signal outC_tstart is never read"
 signal outD_tstart                            : std_logic; -- @suppress "Signal outD_tstart is never read"
+constant c_message_data_width                 : integer := 2*g_samples_wide*g_bits_per_sample;
+constant c_message_tstrb_length               : integer := c_message_data_width/8;
+
+
+
+
+
+siganl outmessageA_tready                     : t_axi_s_w_to_c;
+siganl outmessageB_tready                     : t_axi_s_w_to_c;
+siganl outmessageC_tready                     : t_axi_s_w_to_c;
+siganl outmessageD_tready                     : t_axi_s_w_to_c;
+signal outmessageA                            : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal outmessageB                            : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal outmessageC                            : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal outmessageD                            : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+
+
 
 signal SubbandGenScheduleTimestamp_Timestamp  : std_logic_vector(59 downto 0);
 signal SubbandGenScheduleTimestamp_BankID     : std_logic_vector(3 downto 0);
@@ -284,50 +301,60 @@ dbe_subband_scheduler_1_0_inst : entity work.dbe_subband_generator_scheduler_1_0
     o_inputmessage_axis_tready.tready => input_message_tready_int,
     i_live_overflow_flag              => '0', -- these aren't simulated yet, but "should work"
     i_live_sample_lost                => '0',
-    o_outmessage_axis(0).tvalid          => output_messageA_tvalid,
-    o_outmessage_axis(0).tdata           => output_messageA_tdata,
-    o_outmessage_axis(0).tdest           => output_messageA_tdest,
-    o_outmessage_axis(0).tid             => output_messageA_tid,
-    o_outmessage_axis(0).tkeep           => output_messageA_tkeep,
-    o_outmessage_axis(0).tlast           => output_messageA_tlast,
-    o_outmessage_axis(0).tstart          => outA_tstart,
-    o_outmessage_axis(0).tstrb           => output_messageA_tstrb,
-    o_outmessage_axis(0).tuser           => output_messageA_tuser,
-    o_outmessage_axis(1).tvalid          => output_messageB_tvalid,
-    o_outmessage_axis(1).tdata           => output_messageB_tdata,
-    o_outmessage_axis(1).tdest           => output_messageB_tdest,
-    o_outmessage_axis(1).tid             => output_messageB_tid,
-    o_outmessage_axis(1).tkeep           => output_messageB_tkeep,
-    o_outmessage_axis(1).tlast           => output_messageB_tlast,
-    o_outmessage_axis(1).tstart          => outB_tstart,
-    o_outmessage_axis(1).tstrb           => output_messageB_tstrb,
-    o_outmessage_axis(1).tuser           => output_messageB_tuser,
-    o_outmessage_axis(2).tvalid          => output_messageC_tvalid,
-    o_outmessage_axis(2).tdata           => output_messageC_tdata,
-    o_outmessage_axis(2).tdest           => output_messageC_tdest,
-    o_outmessage_axis(2).tid             => output_messageC_tid,
-    o_outmessage_axis(2).tkeep           => output_messageC_tkeep,
-    o_outmessage_axis(2).tlast           => output_messageC_tlast,
-    o_outmessage_axis(2).tstart          => outC_tstart,
-    o_outmessage_axis(2).tstrb           => output_messageC_tstrb,
-    o_outmessage_axis(2).tuser           => output_messageC_tuser,
-    o_outmessage_axis(3).tvalid          => output_messageD_tvalid,
-    o_outmessage_axis(3).tdata           => output_messageD_tdata,
-    o_outmessage_axis(3).tdest           => output_messageD_tdest,
-    o_outmessage_axis(3).tid             => output_messageD_tid,
-    o_outmessage_axis(3).tkeep           => output_messageD_tkeep,
-    o_outmessage_axis(3).tlast           => output_messageD_tlast,
-    o_outmessage_axis(3).tstart          => outD_tstart,
-    o_outmessage_axis(3).tstrb           => output_messageD_tstrb,
-    o_outmessage_axis(3).tuser           => output_messageD_tuser,
-    i_outmessage_axis_tready(0).tready   => output_messageA_tready,
-    i_outmessage_axis_tready(1).tready   => output_messageB_tready,
-    i_outmessage_axis_tready(2).tready   => output_messageC_tready,
-    i_outmessage_axis_tready(3).tready   => output_messageD_tready
+    o_outmessage_axis(0)              => outmessageA,
+    o_outmessage_axis(1)              => outmessageB,
+    o_outmessage_axis(2)              => outmessageC,
+    o_outmessage_axis(3)              => outmessageD,
+    i_outmessage_axis_tready(0)       => outmessageA_tready,
+    i_outmessage_axis_tready(1)       => outmessageB_tready,
+    i_outmessage_axis_tready(2)       => outmessageC_tready,
+    i_outmessage_axis_tready(3)       => outmessageD_tready
+
   );
 
+  output_messageA_tvalid  <= outmessageA.tvalid;
+  output_messageA_tdata   <= outmessageA.tdata;
+  output_messageA_tdest   <= outmessageA.tdest;
+  output_messageA_tid     <= outmessageA.tid;
+  output_messageA_tkeep   <= outmessageA.tkeep;
+  output_messageA_tlast   <= outmessageA.tlast;
+  outA_tstart             <= outmessageA.tstart;
+  output_messageA_tstrb   <= outmessageA.tstrb;
+  output_messageA_tuser   <= outmessageA.tuser;
 
+  output_messageB_tvalid  <= outmessageB.tvalid;
+  output_messageB_tdata   <= outmessageB.tdata;
+  output_messageB_tdest   <= outmessageB.tdest;
+  output_messageB_tid     <= outmessageB.tid;
+  output_messageB_tkeep   <= outmessageB.tkeep;
+  output_messageB_tlast   <= outmessageB.tlast;
+  outB_tstart             <= outmessageB.tstart;
+  output_messageB_tstrb   <= outmessageB.tstrb;
+  output_messageB_tuser   <= outmessageB.tuser;
 
+  output_messageC_tvalid  <= outmessageC.tvalid;
+  output_messageC_tdata   <= outmessageC.tdata;
+  output_messageC_tdest   <= outmessageC.tdest;
+  output_messageC_tid     <= outmessageC.tid;
+  output_messageC_tkeep   <= outmessageC.tkeep;
+  output_messageC_tlast   <= outmessageC.tlast;
+  outC_tstart             <= outmessageC.tstart;
+  output_messageC_tstrb   <= outmessageC.tstrb;
+  output_messageC_tuser   <= outmessageC.tuser;
+
+  output_messageD_tvalid  <= outmessageD.tvalid;
+  output_messageD_tdata   <= outmessageD.tdata;
+  output_messageD_tdest   <= outmessageD.tdest;
+  output_messageD_tid     <= outmessageD.tid;
+  output_messageD_tkeep   <= outmessageD.tkeep;
+  output_messageD_tlast   <= outmessageD.tlast;
+  outD_tstart             <= outmessageD.tstart;
+  output_messageD_tstrb   <= outmessageD.tstrb;
+  output_messageD_tuser   <= outmessageD.tuser;
+  outmessageA_tready.tready <= output_messageA_tready;
+  outmessageB_tready.tready <= output_messageB_tready;
+  outmessageC_tready.tready <= output_messageC_tready;
+  outmessageD_tready.tready <= output_messageD_tready;
 
 end architecture dbe_subband_generator_scheduler_cocotb_1_0_arch;
 
