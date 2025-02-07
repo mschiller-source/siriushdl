@@ -28,12 +28,12 @@ from scipy import io
 
 
 async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sched):
-    fftsize = dut.g_fft_size.value
+    fftsize = int(dut.g_fft_size.value)
     #fftsize_log2 = np.log2(fftsize)
     fftsize_log2 = int(math.log2(fftsize))
-    dout_width = dut.g_output_width.value
+    dout_width = int(dut.g_output_width.value)
     samp_mask = (2**dout_width)-1
-    samples_per_dword = dut.g_wb_factor.value
+    samples_per_dword = int(dut.g_wb_factor.value)
     bytes_per_word =  (dout_width*samples_per_dword*2)//8
     input_packet_size = (fftsize//samples_per_dword)  # does not include header/footer
     sample_count = int(0xdeadbe00)
@@ -126,11 +126,11 @@ async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sc
 
 
 async def gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,data_to_send):
-    fftsize = dut.g_fft_size.value
+    fftsize = int(dut.g_fft_size.value)
     #fftsize_log2 = np.log2(fftsize)
     fftsize_log2 = int(math.log2(fftsize))
-    din_width = dut.g_input_width.value
-    samples_per_dword = dut.g_wb_factor.value
+    din_width = int(dut.g_input_width.value)
+    samples_per_dword = int(dut.g_wb_factor.value)
     bytes_per_word =  (din_width*samples_per_dword*2)//8
     input_packet_size = (fftsize//samples_per_dword)  # does not include header/footer
     sample_count = 0xdeadbe00
@@ -205,7 +205,8 @@ async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_i
     
    
 
-    fftsize = dut.g_fft_size.value
+    fftsize = int(dut.g_fft_size.value)
+
     fftsize_log2 = np.log2(fftsize)
     fftsize_log2 = fftsize_log2.astype(int)
 
@@ -227,7 +228,7 @@ async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_i
     data2 = 100*np.exp(1.0j * 2*np.pi * d_indices*(-400e6/8e9))
     noise = np.random.normal(0, 5.5, size=(data1.shape[0]))
     data = data1 + data2 + noise
-    dataround = roundsat(data,1,dut.g_input_width.value,0,1,1,1)
+    dataround = roundsat(data,1,int(dut.g_input_width.value),0,1,1,1)
 
     matdict = {}
     matdict['vhdl_cdata'] = dataround
