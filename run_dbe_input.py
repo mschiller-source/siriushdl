@@ -145,7 +145,7 @@ sp.tb_dbe_input_processor_1_0_setup(shdl)
 
 
 # Run vunit function
-shdl.set_sim_option("nvc.a_flags",["--relaxed"])
+#shdl.set_sim_option("nvc.a_flags",["--relaxed"])
 #shdl.set_sim_option("ghdl.sim_flags",["-frelaxed","-Wshared"])
 
 
