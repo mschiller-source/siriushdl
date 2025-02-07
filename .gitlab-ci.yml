@@ -36,7 +36,7 @@ ghdl_simulation:
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run.py --without-attribute .noghdl --xunit-xml ./ghdl_sim_results.xml  --num-threads `nproc`
+    - python3 run.py --without-attribute .noghdl --xunit-xml ./ghdl_sim_results.xml  --num-threads `nproc`
   artifacts:
     when: always
     paths:
