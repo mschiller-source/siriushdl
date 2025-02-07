@@ -322,8 +322,7 @@ shdl.add_source_files("./ip/math_casper_wb_fft_axi/testbench/*.vhd",allow_empty=
 sp.tb_math_casper_wb_fft_axi_setup_1_0(shdl)
 
 
-# compile the dsp_nci_block
-shdl.add_source_files("./ip/dbe_proto_top/hdl/*.vhd",allow_empty=True)
+#shdl.add_source_files("./ip/dbe_proto_top/hdl/*.vhd",allow_empty=True)
 #shdl.add_source_files("./ip/dbe_proto_top/testbench/*.vhd",allow_empty=True)
 #sp.tb_dbe_proto_top_setup_1_0(shdl)
 
