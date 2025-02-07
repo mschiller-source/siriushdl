@@ -38,7 +38,7 @@ ghdl_simulation:
     - echo Starting Vunit in python3
     - apt-get update
     - apt install -y wget
-    - wget -qO- https://pascalroeleven.nl/deb-pascalroeleven.gpg | tee /etc/apt/keyrings/deb-pascalroeleven.gpg
+    - wget -qO- https://pascalroeleven.nl/deb-pascalroeleven.gpg > /etc/apt/keyrings/deb-pascalroeleven.gpg
     - cp pascalroeleven.sources /etc/apt/sources.list.d
     - apt-get update
     - apt-get upgrade -y
