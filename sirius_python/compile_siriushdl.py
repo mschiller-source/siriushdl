@@ -1,4 +1,5 @@
 from os.path import join
+from vunit.sim_if.factory import SIMULATOR_FACTORY
 def compile_siriushdl(vu,script_dir,args):
   shdl = vu.add_library("siriushdl")
   shdl.add_source_files(join(script_dir,"ip/pkg_siriushdl/hdl/*.vhd"),allow_empty=True)
