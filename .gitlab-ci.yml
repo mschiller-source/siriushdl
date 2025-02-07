@@ -108,8 +108,6 @@ nvc_dbe_input:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
   needs: []
   image: $NVC_IMAGE
-  tags:
-    - fpga_vol
   variables:
     RUNNER_SCRIPT_TIMEOUT: 4h
   script:
