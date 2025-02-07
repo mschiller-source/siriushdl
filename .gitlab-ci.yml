@@ -12,7 +12,7 @@ variables:
   GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_JOB_ID/$CI_CONCURRENT_PROJECT_ID/$CI_JOB_ID/$CI_PROJECT_NAME
   GIT_SUBMODULE_STRATEGY: recursive
   GHDL_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_ghdl:latest
-  NVC_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
+  NVC_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_ghdl:latest
   QUESTA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
   RIVIERA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
   QUESTA_STARTER_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
@@ -115,6 +115,29 @@ ghdl_sirius_hdl_misc:
     expire_in: 1 week
     reports:
       junit: $GIT_CLONE_PATH/ghdl_sirius_hdl_misc.xml
+
+nvc_dbe_input:   # This job runs in the test stage.
+  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
+  image: $NVC_IMAGE
+  tags:
+    - fpga_vol
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 4h
+  script:
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Attempting to start Vunit Tests
+    - cd $GIT_CLONE_PATH
+    - echo Starting Vunit in python3
+    - /usr/bin/python3 run_dbe_input.py --xunit-xml ./nvc_sim.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - ./nvc_sim.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./nvc_sim.xml
 #questa_starter_edition_subband:   # This job runs in the test stage.
 #  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
 #  needs: []
