@@ -11,7 +11,7 @@ image: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
 variables:
   GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_JOB_ID/$CI_CONCURRENT_PROJECT_ID/$CI_JOB_ID/$CI_PROJECT_NAME
   GIT_SUBMODULE_STRATEGY: recursive
-  GHDL_IMAGE: python:3.13-bookworm
+  GHDL_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_ghdl:latest
   NVC_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
   QUESTA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
   RIVIERA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
@@ -36,20 +36,7 @@ ghdl_simulation:
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - apt-get update
-    - apt-get upgrade -y
-    - apt-get install -y ghdl-llvm
-    - export GHDL_BACKEND=llvm
-    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - pip3 install --upgrade pip
-    - pip3 install --root-user-action=ignore pytest
-    - pip3 install --root-user-action=ignore vunit-hdl
-    - pip3 install --root-user-action=ignore numpy
-    - pip3 install --root-user-action=ignore scipy
-    - pip3 install --root-user-action=ignore tk
-    - pip3 install --root-user-action=ignore casper_r2sdf_fft
-    - ghdl -v
-    - python run.py --without-attribute .noghdl --xunit-xml ./ghdl_sim_results.xml  --num-threads `nproc`
+    - /usr/bin/python3 run.py --without-attribute .noghdl --xunit-xml ./ghdl_sim_results.xml  --num-threads `nproc`
   artifacts:
     when: always
     paths:
