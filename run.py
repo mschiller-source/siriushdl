@@ -160,6 +160,9 @@ sp.tb_dbe_input_processor_1_0_setup(shdl)
 shdl.add_source_files("./ip/jesd_ti_jmode30/hdl/jesd204c_descrambler64_1_0.vhd",allow_empty=True)
 shdl.add_source_files("./ip/jesd_ti_jmode30/hdl/jesd204c_crc12_1_0.vhd",allow_empty=True)
 shdl.add_source_files("./ip/jesd_ti_jmode30/testbench/tb_jesd204c_descrambler64_1_0.vhd",allow_empty=True)
+shdl.add_source_files("./ip/dbe_subband_generator/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files("./ip/dbe_subband_generator/testbench/*.vhd",allow_empty=True)
+
 shdl.add_source_files("./ip/jesd_ti_jmode30/testbench/tb_jesd204c_crc12_1_0.vhd",allow_empty=True)
 
 # Compile Casper Libs

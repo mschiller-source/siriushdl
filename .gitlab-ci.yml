@@ -47,6 +47,7 @@ ghdl_simulation:
     - pip3 install --root-user-action=ignore scipy
     - pip3 install --root-user-action=ignore tk
     - pip3 install --root-user-action=ignore casper_r2sdf_fft
+    - ghdl -V
     - python run.py --without-attribute .noghdl --xunit-xml ./ghdl_sim_results.xml  --num-threads `nproc`
   artifacts:
     when: always
