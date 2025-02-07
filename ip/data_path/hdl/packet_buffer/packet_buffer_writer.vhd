@@ -1,9 +1,13 @@
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 -- NRAO ngVLA
----------------------------------------------------------------------------------
----------------------------------------------------------------------------------
--- Copyright NRAO 11/25/2024
----------------------------------------------------------------------------------
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
+-- Manages write side of the packet buffer.
+-- See comments in packet_buffer.vhd for more details.
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
@@ -410,11 +414,11 @@ begin
             wr_drop_cnt   <= "00"; -- DEFAULT
             seg_en <= (others=>'0'); -- DEFAULT
             if(wr_seg_bus_if_pipe(2).valid='1') then
-              if(abort_on_or_after_sop='1') then
-                -- Possible to safely drop this packet without actually committing it to the buffer
-                wr_drop_event <= '1';
-                wr_drop_cnt   <= "01";
-              elsif(wr_seg_bus_sop_any_pipe(2)='1') then
+              --if(abort_on_or_after_sop='1') then
+              --  -- Possible to safely drop this packet without actually committing it to the buffer
+              --  wr_drop_event <= '1';
+              --  wr_drop_cnt   <= "01";
+              if(wr_seg_bus_sop_any_pipe(2)='1') then
                 if(eop_after_sop='1') then
                   -- EOP after an SOP on the same cycle means a packet finished in one clock cycle
                   seg_en <= wr_seg_bus_if_pipe(2).inframe;
@@ -469,26 +473,28 @@ begin
                 -- If the new packet is aborted as well, the sop_abort_seg_en_mask + returning to idle takes care of it
                 if(any_abort_reg='1' or abort_on_or_before_eop='1') then
                   abort_req <= '1';
-                end if;
-
-                -- Find out how many drops (if any)
-                if((any_abort_reg='1' or abort_on_or_before_eop='1') and abort_on_or_after_sop='1') then
-                  -- Previous packet aborted and newly starting packt abort
-                  wr_drop_event <= '1';
-                  wr_drop_cnt <= "10";
-                elsif((any_abort_reg='1' or abort_on_or_before_eop='1') or abort_on_or_after_sop='1') then
-                  -- Either previous packet aborted or newly starting packt abort (but not both)
                   wr_drop_event <= '1';
                   wr_drop_cnt <= "01";
                 end if;
 
-                if(abort_on_or_after_sop='1') then
-                  -- Possible to safely drop this packet without actually committing it to the buffer
-                  -- Mask off the inframes from the packet being aborted
-                  -- No need to update abort_req since going back to idle
-                  seg_en   <= wr_seg_bus_if_pipe(2).inframe and not sop_abort_seg_en_mask;
-                  wr_state <= idle;
-                elsif(wr_seg_bus_sop_any_pipe(2)='1') then
+                -- Find out how many drops (if any)
+                --if((any_abort_reg='1' or abort_on_or_before_eop='1') and abort_on_or_after_sop='1') then
+                --  -- Previous packet aborted and newly starting packt abort
+                --  wr_drop_event <= '1';
+                --  wr_drop_cnt <= "10";
+                --elsif((any_abort_reg='1' or abort_on_or_before_eop='1') or abort_on_or_after_sop='1') then
+                --  -- Either previous packet aborted or newly starting packt abort (but not both)
+                --  wr_drop_event <= '1';
+                --  wr_drop_cnt <= "01";
+                --end if;
+
+                --if(abort_on_or_after_sop='1') then
+                --  -- Possible to safely drop this packet without actually committing it to the buffer
+                --  -- Mask off the inframes from the packet being aborted
+                --  -- No need to update abort_req since going back to idle
+                --  seg_en   <= wr_seg_bus_if_pipe(2).inframe and not sop_abort_seg_en_mask;
+                --  wr_state <= idle;
+                if(wr_seg_bus_sop_any_pipe(2)='1') then
                   -- The SOP is from the next packet
                   -- Replicate idle state logic here
                   if(eop_after_sop='1') then
