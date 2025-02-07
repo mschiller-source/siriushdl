@@ -1,19 +1,40 @@
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 -- NRAO ngVLA
----------------------------------------------------------------------------------
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
 -- Egress Port Features:
---  - Supports a configurable number of sources, bus widths, and number of bus segments
+--  - Async/Sync modes of operations
+--
+--  - Configurable bus width and number of segments
+--    - Number of segments must be a power-of-2
+--    - bus width must be evenly divisible by the number of segments
+--    - Note that the seg_bus_if signaling format does not support a packet smaller than 2 segments;
+--      It is impossible to delineate SOP/EOP using this format with only 1 segment.
+--      If num_segs=1, this increases the minimum packet size to 2 words.
+--
+--  - Segmented bus for improved throughput at a given bus width and clock frequency
+--    - SOP and EOP can occur on any segment (including non-optimally packed packets) on the write side
+--    - SOP and EOP are optimally packed on the read side as packet availbility allows
+--    - Packet length conveyed through segmented bus signaling + eop_empty
+--
+--  - Error (e.g. FCS, byte length out of spec., etc.) filtration via abort signal
+--    - Errored packets are transported to the read side and supressed instead of
+--      resetting buffer state upon reception of an error
 -- 
 -- Limitations:
---  - Does not support packets smaller than num_segs. Explicitly:
---    - Does not support 2 packets on the same clock cycle
---    - Does not currently support 2 SOPs on the same clock cycle (asserts wr_sop_err for one clock on wr_clk domain)
---    - Does not currently support 2 EOPs on the same clock cycle (asserts wr_eop_err for one clock on wr_clk domain)
+--  - Does not support the following packets:
+--    - Single-cycle packets (i.e. packets with a seg_len <= num_segs)
+--    - 2 SOPs on the same clock cycle (first packet dropped)
+--    - 2 EOPs on the same clock cycle (second packet dropped)
 --
---
----------------------------------------------------------------------------------
--- Copyright NRAO 12/26/2024
----------------------------------------------------------------------------------
+--  - Unsupported scenarios and packets with an abort request are
+--    dropped and accounted for on the src_drop_event/cnt interface.
+--    The remaining src_droc_* ports only exist to classify the reason for the src_drop_event/cnt;
+--    these additional ports are not additional counts of dropped packets.
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;

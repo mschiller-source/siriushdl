@@ -1,6 +1,7 @@
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 -- NRAO ngVLA
----------------------------------------------------------------------------------
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
 -- In this Test Bench there are 4 processes, 3 of which are managed by the sequencer
 --  - Process 0: Sequencer
 --  - Process 1: Configurer
@@ -17,30 +18,25 @@
 --    - Tx Rate
 --      - Full bus capacity (tx_rate_gbps<0.0)
 --      - 1/2 bus capacity
---      - 1/4 bus capacity
 --
 --    - SOP Segment Mode:
 --      - Optimal
 --      - Random
 --
+--    - TX Errors
+--      - None
+--      - FCS Error
+--      - Explicit TX Error
+--
 --  Expectations:
---	  - Expect to receive correct number of pkts, bytes per packet, min/max packet size distribution
+--      - Correct accounting of all packets (RX = TX; TX Errors = RX Errors)
+--      - Correct number of bytes per packet, min/max packet size distribution
+--      - Recieved traffic within +/- specified tolerate of the specified tx_rate
 --
---    - Expect to receive traffic within +/- specified tolerate of the specified tx_rate
---      - Bus capacity (width * clk_rate_mhz) does not translate identically to how much traffic
---        is transmitted over the bus. The bus is segmneted so packets can only start on certain
---        sections of the bus. These wasted parts of the bus reduce the over transmission rate.
---
---      - Bus efficiency is packet size and segmenet size dependent so overall throughput is
---        estimated for the given tx_config. 
---
---      - The random SOP segment mode further reduces the efficiency of the bus. It is difficult
---        to estimate these efficiency reductions. For now, tx_rate is not validated when using
---        the random SOP Segment Mode.
-
----------------------------------------------------------------------------------
--- Copyright NRAO 11/12/2024
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;

@@ -1,24 +1,92 @@
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 -- NRAO ngVLA
----------------------------------------------------------------------------------
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
 -- Packet Buffer Features:
+--
+--  - Async/Sync modes of operations
+--
+--  - Segmented bus for improved throughput at a given bus width and clock frequency
+--
+--  - Configurable bus width and number of segments
+--    - Number of segments must be a power-of-2
+--    - bus width must be evenly divisible by the number of segments
+--    - Note that the seg_bus_if signaling format does not support a packet fewer than 2 segments;
+--      It is impossible to delineate SOP/EOP using this format with only 1 segment.
+--      If num_segs=1, this increases the minimum packet size to 2 words.
+--
+-- Write Interface:
+--
 --  - Segmented Bus
---    - SOP and EOP can occur on any segment
---    - Packet length conveyed on the write side through segmented bus signaling + eop_empty
---  - Error (e.g. FCS, runt, etc.) filtration via abort signal
---  - Congestion managemenet (packet dropped if full packet cannot be written to buffer)
---    - Specifically, it is safe to always write to this buffer 
+--    - SOP and EOP can occur on any segment (including non-optimally packed packets)
+--    - Packet length conveyed through segmented bus signaling + eop_empty
+--
+--  - Error (e.g. FCS, byte length out of spec., etc.) filtration via abort signal
+--    - Errored packets are transported to the read side and supressed instead of
+--      resetting buffer state upon reception of an error
 -- 
--- Limitations:
---  - Does not support packets smaller than num_segs. Explicitly:
---    - Does not support 2 packets on the same clock cycle
---    - Does not currently support 2 SOPs on the same clock cycle (asserts wr_sop_err for one clock on wr_clk domain)
---    - Does not currently support 2 EOPs on the same clock cycle (asserts wr_eop_err for one clock on wr_clk domain)
+--  - Limitations:
+--    - Does not support the following packets:
+--      - Single-cycle packets (i.e. packets with a seg_len <= num_segs)
+--      - 2 SOPs on the same clock cycle (asserts wr_sop_err for one clock on wr_clk domain)
+--      - 2 EOPs on the same clock cycle (asserts wr_eop_err for one clock on wr_clk domain)
 --
+--    - Unsupported scenarios must be pre-filtered such that the asssociated signaling is never exercised
 --
----------------------------------------------------------------------------------
--- Copyright NRAO 11/25/2024
----------------------------------------------------------------------------------
+--  Read Interface:
+--
+--    - Outputs packet availability information as it becomes available.
+--      This information must be stored or consumed immediately by the buffer's client
+--      since the buffer does track packet metadata separately. Instead, the requested number
+--      of bytes (to the corresponding segment boundary) are output at the requested location.
+--
+--    - Read requests are made by the client. The client is responsible for requesting enough bytes
+--      to dequeue full packets and dequeue them at the correct rate.
+--
+--    - Read requests to the buffer can only be made at a time when a valid SOP can be placed on the output bus.
+--      Think of the read request as the SOP indication of the packet on a virtual segmented bus.
+--      The actual output bus is a time delayed version of what was requested earlier
+--      Read requests made at an unsupported time are ignored and generate a rd_req_err.
+--
+--                                           _______                                     _______
+--      rd_req                            __|       |___________________________________|       |____
+--                                           _______                                     _______ 
+--      sop_loc                             X___3___X                                   X___0___X
+--                                           _________________________________________________________
+--      virtual_rd_seg_bus_if.inframe[3]  __|                                                   
+--                                           _________________________________________________________
+--      virtual_rd_seg_bus_if.inframe[2]  __|                                                   
+--                                           ____________________________________________        _____
+--      virtual_rd_seg_bus_if.inframe[1]  __|                                            |______|
+--                                           _________________________________________________________
+--      virtual_rd_seg_bus_if.inframe[0]  __|                                                   
+--
+--      The output from the buffer is delayed relative to the rd_requst
+--
+--                                                 ----> output delay of 5 clock cycles
+--                                                      _________________________________________________________
+--      rd_seg_bus_if.inframe[3]                     __|                                                   
+--                                                      _________________________________________________________
+--      rd_seg_bus_if.inframe[2]                     __|                                                   
+--                                           ...        ____________________________________________        _____
+--      rd_seg_bus_if.inframe[1]                     __|                                            |______|
+--                                                      _________________________________________________________
+--      rd_seg_bus_if.inframe[0]                     __|                                                   
+--
+--    - Any starting SOP location can be requested subject to constraints.
+--      - If there is not an EOP on the virtual output bus, any SOP location can be requested.
+--      - If there is an EOP on the virtual output bus, only optimal SOP locations for the next packet are considered.
+--        All other requests are ignored and the optimal starting location is used instead.
+--
+--    - Limitations:
+--      - The read state machine does not handle packets that can finish in one clock cycle.
+--        These packets should be filtered out such that they are never committed to the buffer on the write side.
+--    
+--
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;

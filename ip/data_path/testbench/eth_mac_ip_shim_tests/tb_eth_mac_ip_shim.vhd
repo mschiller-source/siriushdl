@@ -1,6 +1,7 @@
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 -- NRAO ngVLA
----------------------------------------------------------------------------------
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
 -- Segmented Bus BFM Test Bench using the Intel 400G Ethernet MAC Hard IP:
 --
 -- In this Test Bench there are 5 processes, 4 of which are managed by the sequencer
@@ -8,18 +9,27 @@
 --  - Process 1: Configurer
 --  - Process 2: Generator
 --  - Process 3: Analyzer
---  - Process 4: Statis Monitor
+--  - Process 4: Status Monitor
 --  - The indexing on the process_flags_record follows the indexing shown here (i.e. process_flags(1) --> configurer)
 --
---  Test 0:
---	  - Test bus widths {256, 512, 1024}
---		- Tests {1, 2, 4, 8, 16} segments per bus-width
---		- Transmit every valid packet size in 1-byte increments
---		- Expect to receive correct number of pkts and bytes per packet
---					
----------------------------------------------------------------------------------
--- Copyright NRAO 2024
----------------------------------------------------------------------------------
+--  - Test cases iterate over all combinations of:
+--
+--    - Frame Length Mode:
+--      - Incrementing (64 - 9600)
+--      - Random
+--
+--    - TX Errors
+--      - None
+--      - Random
+--
+--  Expectations:
+--    - Correct accounting of all packets (RX = TX; RX Errors = TX Errors)
+--    - Correct number of bytes per packet, min/max packet size distribution
+--
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;

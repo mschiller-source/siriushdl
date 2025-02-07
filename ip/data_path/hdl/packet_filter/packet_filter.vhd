@@ -1,15 +1,16 @@
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 -- NRAO ngVLA
----------------------------------------------------------------------------------
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
 -- Filters the following packets:
 --  - 1st packet of a clock cycle where there are 2 SOPs.
 --    Give preference to a potentially larger packet (i.e. the 2nd packet).
---    Even if the second packet is also EOP'd on the same clock cycle (2 complete packets in a single clock).
---    the first packet is squashed.
 --
 --  - 2nd packet of a clock cycle where there are 2 EOPs.
 --
 --  - If dest_port_ready='0' at the start of a packet, the packet is filtered.
+--
+--  - Single cycle packets
 --
 -- Limitations:
 --  - Packets smaller than the min_frame_size_bytes are not filtered or aborted.
@@ -18,12 +19,11 @@
 --  - Packets larger than the max_frame_size_bytes are not filtered or aborted.
 --    This block relies on the MAC to either filter or truncate+abort packets larger than the max frame size.
 --
---  - Does not filter aborted packets
---    Simply passes along the abort status
---
----------------------------------------------------------------------------------
--- Copyright NRAO 2025
----------------------------------------------------------------------------------
+--  - Does not filter aborted packets; simply passes along the abort status
+--------------------------------------------------------------------------------
+-- Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;

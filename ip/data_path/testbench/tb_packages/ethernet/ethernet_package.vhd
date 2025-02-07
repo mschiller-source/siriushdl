@@ -1,3 +1,28 @@
+--------------------------------------------------------------------------------
+-- NRAO ngVLA
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
+-- Ethernet protocol package utilizing the protocol_package.vhd framework.
+-- Provides a record for easily defining the Ethernet header.
+-- The record abstracts the header formatting which is done later by internal functions.
+--
+-- Also provides functions for generating FCS using two different methods:
+--
+--  1. update_fcs(...) will update the remainder via polynomial long division for
+--     a single byte of an Ethernet frame. Note: that this leaves other portions
+--     of the FCS algorithm up to implementers. Ethernet requires the first 32 bits
+--     of the frame to be complemented. Additionally, Ethernet requires the final
+--     remainder (32 bits) to be complemented prior to use as the FCS. This function
+--     notably does NOT implement this functionality.
+--
+--  2. add_fcs_to_frame(...) will append a valid FCS to a protocol_frame_record making
+--     use of updatea_fcs(...) to accomplish this. This function complements the first
+--     32 bits of the message and 32 bits of the final remainder prior to appending
+--     the remainder as the FCS.
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.math_real.uniform;

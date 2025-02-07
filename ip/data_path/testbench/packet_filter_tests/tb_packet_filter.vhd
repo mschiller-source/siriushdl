@@ -1,6 +1,7 @@
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 -- NRAO ngVLA
----------------------------------------------------------------------------------
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
 -- Egress Port Test Bench:
 --
 -- In this Test Bench there are 5 processes, 4 of which are managed by the sequencer
@@ -16,18 +17,27 @@
 --      Expect to receive correct number of pkts (all transmitted packets), bytes per packet, min/max packet size distribution, and drop count (0)
 
 --    - Combinations of 2 SOPs per clock cycle
---      Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
+--      - Expect to receive correct number of pkts (half of transmitted packets)
+--      - Packet size expectations match the size of the packet passed through (the second packet)
+--      - Packet size distribution matches the size of the packet passed through (the second packet)
 
 --    - Combinations of 2 EOPs per clock cycle
---      Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
+--      - Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
+--      - Packet size expectations match the size of the packet passed through (the first packet)
+--      - Packet size distribution matches the size of the packet passed through (the first packet)
 --
 --    - Random backpressure via port_dest_ready
---      Expect received packet count + drop packet count = transmitted packet count
+--      - Correct accounting of all packets (RX + drop = TX)
+--      - Expects the requested number of TX errors to be passed through to the RX side
+--      - Still checks for:
+--          - Min/max packet size distribution
+--          - Recieved traffic within +/- specified tolerate of the specified tx_rate
+--        but any errors are demoted to warnings.
 --
-
----------------------------------------------------------------------------------
--- Copyright NRAO 11/18/2024
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+-- Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;

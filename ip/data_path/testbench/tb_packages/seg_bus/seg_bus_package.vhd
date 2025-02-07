@@ -1,3 +1,13 @@
+--------------------------------------------------------------------------------
+-- NRAO ngVLA
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
+-- Package that provides constants, types, functions, and procedures for
+-- defining the transmission and reception of Ethernet frames via segmented bus interface.
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
@@ -231,7 +241,6 @@ package seg_bus_package is
   -- Functions
   --------------------------------------------
   --------------------------------------------
-  function get_seg_bus_capacity(tx_config : tx_config_record) return real;
 
   --------------------------------------------
   --------------------------------------------
@@ -279,42 +288,6 @@ package body seg_bus_package is
   -- Functions
   --------------------------------------------
   --------------------------------------------
-  -- Provides an upper bound on the L2 transmission rate in Gbps based on the tx_config
-  -- Example scenarios where the rate at the destination port may be reduced from the upper bound provided here:
-  --   - Backpressure from the destination port will reduce the L2 received rate 
-  --   - If the destination port is running on a slower clock domain than the transmission domain,
-  --     the buffer will the bottleneck and drop packets
-  function get_seg_bus_capacity(tx_config : tx_config_record) return real is
-    constant max_bus_speed_gbps     : real := real(tx_config.seg_bus_width) * tx_config.bus_clk_mhz / 1.0E3;
-    constant seg_size_bytes         : natural := tx_config.seg_bus_width/8/tx_config.num_segs;
-    variable seed1, seed2           : integer;
-    variable last_frame_byte_len    : natural;
-    variable last_frame_index       : natural;
-    variable current_frame_byte_len : natural;
-    variable current_frame_index    : natural;
-    variable segments_used          : natural;
-    variable efficiency             : real;
-    variable seg_bus_capacity_gbps  : real;
-    variable sum_gbps               : real;
-    variable avg_gbps               : real;
-  begin
-    sum_gbps := 0.0;
-    seed1 := tx_config.seed1;
-    seed2 := tx_config.seed2;
-    current_frame_byte_len := tx_config.frame_len_max;
-    current_frame_index    := tx_config.frame_len_seq'length-1;
-    for pkt in 0 to tx_config.num_tx_pkts-1 loop
-      last_frame_byte_len := current_frame_byte_len;
-      last_frame_index    := current_frame_index;
-      get_frame_byte_len(tx_config, seed1, seed2, last_frame_byte_len, last_frame_index, current_frame_byte_len, current_frame_index);
-      segments_used := f_div_ceil(current_frame_byte_len,seg_size_bytes);
-      efficiency := real(current_frame_byte_len) / real(segments_used*seg_size_bytes);
-      seg_bus_capacity_gbps := max_bus_speed_gbps * efficiency;
-      sum_gbps := sum_gbps + seg_bus_capacity_gbps;
-    end loop;
-    avg_gbps := sum_gbps / real(tx_config.num_tx_pkts);
-    return avg_gbps;
-  end function;
 
   --------------------------------------------
   --------------------------------------------

@@ -1,9 +1,33 @@
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 -- NRAO ngVLA
----------------------------------------------------------------------------------
----------------------------------------------------------------------------------
--- Copyright NRAO 12/10/2024
----------------------------------------------------------------------------------
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
+-- Keeps track of outstanding packets in the source packet buffers and sequences requests to them
+--
+-- Implements a modified round-robin priority algorithm to maintain dequeue fairness across the source buffers
+-- while maximizing throughput to the destination port.
+--    - A source buffer with the highest priority that also has a packet available is always selected next.
+--
+--    - Scheduling a packet demotes the corresponding source buffer to the lowest priority.
+--      All source buffers with lower prio than the just-scheduled source buffer are promoted in priority.
+--
+--    - If a source buffer with the highest priority does not have a packet available for dequeue,
+--      it is not demoted to lowest priority. Instead, its priority is preserved until it has a packet to dequeue.
+--
+--    - In summary, the algorithm implements round-robin amongst source buffers with a packet available
+--      at any given instant.
+-- 
+-- Monitors for backpressure from the destination port and pauses packet read-out when appropriate
+--
+-- Optimally packs data from the source buffers onto the destination segemented bus
+-- regardless of which source buffer is scheduled next.
+--    - If there is room for a new packet to start at the end of the previous packet,
+--      the starting location of the next packet is requested such that all segments
+--      of the bus are utilized.
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;

@@ -1,9 +1,14 @@
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 -- NRAO ngVLA
----------------------------------------------------------------------------------
----------------------------------------------------------------------------------
--- Copyright NRAO 2025
----------------------------------------------------------------------------------
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
+-- UDP protocol package utilizing the protocol_package.vhd framework.
+-- Provides a record for easily defining the UDP header.
+-- The record abstracts the header formatting which is done later by internal functions.
+--------------------------------------------------------------------------------
+-- Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
 

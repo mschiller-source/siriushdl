@@ -1,3 +1,13 @@
+################################################################################
+# NRAO ngVLA
+# SiriusHDL Library
+#################################################################################
+# Visualization of various data path parameters needed to maximize the number of
+# sub-bands supported by the ngVLA under a wide range of operating conditions
+#################################################################################
+# Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+# Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+#################################################################################
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator
 import numpy as np

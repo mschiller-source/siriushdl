@@ -1,21 +1,43 @@
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 -- NRAO ngVLA
----------------------------------------------------------------------------------
--- A common package for managing all protocol data.
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
+-- An extensible framework for creating and managing protocols
 --
 -- The protocol_wrapper_record is a common data structure for housing:
 --  1. The header (anything prior to the payload)
 --  2. The trailer(anything after the payload)
 --
+-- Any protocol that intends to use this framework is required to return its header and trailer as a protocol_wrapper_record.
+-- See ethernet_package.vhd get_ethernet_protocol_wrapper(...) procedure for an example.
+--
 -- The protocol_wrapper_record is not responsible for housing the actual payload because
 -- the payload may change on a per-packet basis (random payloads) at time of packet generation (not frame definition).
+-- Since all protocols using this framework use the protocol_wrapper_record, there is a limitation on the
+-- total size of the header stack and trailer stack of 512 bytes each. As the protocols are encapsulated,
+-- the headers are concatenated into a yet another protocol_wrapper_record which is still limited to
+-- 512 bytes of header and trailer each.
 --
--- As protocols are encapsulated (e.g. Ethernet >>> IPv6 >>> UDP >>> payload <<< <<< FCS <<< )
--- Since all protocols use the protocol_wrapper_record, there is a limitation on the
--- total size of the header/trailer stack of 512 bytes
----------------------------------------------------------------------------------
--- Copyright NRAO 2025
----------------------------------------------------------------------------------
+--    For each subsequent encapsulation, the size of the header and trailer grow.
+--
+--      udp_wrapper:      UDP Header      >>> [inner protocol] <<<
+--      ipv6_wrapper:     IPv6 Header     >>> [inner protocol] <<<
+--      ethernet_wrapper: Ethernet Header >>> [inner protocol] <<< FCS
+--
+--      1. new_wrapper := encapsulate_protocol(ipv6_wrapper, udp_wrapper);
+--          new_wrapper:  IPv6 Header & UDP Header >>> [inner protocol] <<< 
+--
+--      2. new_wrapper:= encapsulate_protocol(ethernet_wrapper, new_wrapper);
+--          Ethernet Header & IPv6 Header & UDP Header >>> [inner protocol] <<< FCS
+--      
+-- Supporting packages (e.g. seg_bus_if_package.vhd) may convert the protocol_wrapper_record and corresponding payload
+-- into a protocol_frame_record which is a raw representation of that frame to be transmitted. Doing so requires
+-- attention to RAM utilization since a protocol_frame_record requires a minimum of 16384 bytes per instance.
+--
+--------------------------------------------------------------------------------
+-- Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;

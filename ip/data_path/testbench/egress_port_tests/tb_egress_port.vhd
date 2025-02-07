@@ -1,6 +1,7 @@
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 -- NRAO ngVLA
----------------------------------------------------------------------------------
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
 -- Egress Port Test Bench:
 --
 -- In this Test Bench there are 5 processes, 4 of which are managed by the sequencer
@@ -12,37 +13,41 @@
 --  - The indexing on the process_flags_record follows the indexing shown here (i.e. process_flags(1) --> configurer)
 --
 --  - Test cases iterate over all combinations of:
---    - Clocking considerations
---      - Write clock faster than read clock
---      - Read clock faster than write clock
 --
---    - Frame Len Mode:
+--    - Backpressure Mode:
+--      - None
 --      - Random
---      - Incrementing
 --
 --    - Tx Rate
---      - Full bus capacity (tx_rate_gbps<0.0)
+--      - Full bus capacity
 --      - 1/2 bus capacity
 --
 --    - SOP Segment Mode:
 --      - Optimal
 --      - Random
 --
+--    - Abort requests:
+--      - None
+--      - Random
+--
 --  Expectations:
---	  - Expect to receive correct number of pkts, bytes per packet, min/max packet size distribution
+--	  - If no packets are dropped (due to backpressure mode) expecting:
+--      - Correct accounting of all packets (RX + drop = TX)
+--      - Correct number of bytes per packet, min/max packet size distribution
+--      - Recieved traffic within +/- specified tolerate of the specified tx_rate
 --
---    - Expect to receive traffic within +/- specified tolerate of the specified tx_rate
+--	  - If packets are dropped (due to backpressure mode) expecting:
+--      - Correct accounting of all packets (RX + drop = TX)
+--      - Still checks for:
+--          - Min/max packet size distribution
+--          - Recieved traffic within +/- specified tolerate of the specified tx_rate
+--        but any errors are demoted to warnings.
 --
---      - Bus efficiency is packet size and segmenet size dependent so overall throughput is
---        estimated for the given tx_config. 
---
---      - The random SOP segment mode further reduces the efficiency of the bus. It is difficult
---        to estimate these efficiency reductions. For now, tx_rate is not validated when using
---        the random SOP Segment Mode.
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 
----------------------------------------------------------------------------------
--- Copyright NRAO 11/18/2024
----------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
@@ -207,7 +212,7 @@ architecture tb of tb_egress_port is
                                                                                           test_params_err_inject_mode);
 
   constant num_tests : natural := test_cases'length;
-  constant run_test : run_test_array(num_tests-1 downto 0) := (8=> true, others=>false);
+  constant run_test : run_test_array(num_tests-1 downto 0) := (others=> true);
 
   --------------------------------------------
   --------------------------------------------
@@ -445,7 +450,7 @@ begin
       
         -- Assign high-level parameters
         -- Random
-        num_tx_pkts := 4000;
+        num_tx_pkts := 100000;
         -- Use a small range of packet sizes during random tests to increase coverage of packet scenarios
         frame_len_min := 64;
         frame_len_max := 512;

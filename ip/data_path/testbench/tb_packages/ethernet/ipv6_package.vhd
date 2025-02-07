@@ -1,3 +1,14 @@
+--------------------------------------------------------------------------------
+-- NRAO ngVLA
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
+-- IPv6 protocol package utilizing the protocol_package.vhd framework.
+-- Provides a record for easily defining the IPv6 header.
+-- The record abstracts the header formatting which is done later by internal functions.
+--------------------------------------------------------------------------------
+-- Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;

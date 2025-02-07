@@ -1,14 +1,15 @@
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 -- NRAO ngVLA
----------------------------------------------------------------------------------
--- Presentation layer for Intel Ethernet MAC Hard IP
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
+-- Abstraction layer for Intel Ethernet MAC Hard IP
 --  - Works for any bus width and number of segments supported by the Intel Ethernet MAC Hard IP
 --  - Manages resets and high-level status
---  - Converts from internal segmented bus format to Altera segmeneted bus format
---					
----------------------------------------------------------------------------------
--- Copyright NRAO 11/18/2024
----------------------------------------------------------------------------------
+--  - Converts from internal segmented bus format to Intel segmeneted bus format
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;

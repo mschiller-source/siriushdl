@@ -1,7 +1,8 @@
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 -- NRAO ngVLA
----------------------------------------------------------------------------------
--- Test Bench Template
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
+-- A test bench template for quickly deploying a unit test.
 --
 -- Features:
 --  - Provides a common framework for sequencing, controlling, and evaluating disparate test bench elements
@@ -18,9 +19,10 @@
 --  - Process 3: Analyzer
 --  - The indexing on the process_flags_record follows the indexing shown here (i.e. process_flags(1) --> configurer)
 --					
----------------------------------------------------------------------------------
--- Copyright NRAO 11/25/2024
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
 
