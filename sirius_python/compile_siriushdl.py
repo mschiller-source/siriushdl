@@ -54,6 +54,6 @@ def compile_siriushdl(vu,script_dir,args):
   shdl.add_source_files(join(script_dir,"ip/dbe_subband_generator/hdl/*.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/math_casper_wb_fft_axi/hdl/*.vhd"),allow_empty=True)
   shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
-  shdl.add_compile_option("nvc.a_flags",["--relaxed"])
+  #shdl.add_compile_option("nvc.a_flags",["--relaxed"])
 
   return shdl

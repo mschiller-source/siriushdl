@@ -12,6 +12,7 @@ variables:
   #GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_JOB_ID/$CI_CONCURRENT_PROJECT_ID/$CI_JOB_ID/$CI_PROJECT_NAME
   GIT_SUBMODULE_STRATEGY: recursive
   GHDL_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_ghdl:latest
+  GHDL_VCST_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_vcst_ghdl:latest
   NVC_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_ghdl:latest
   QUESTA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
   RIVIERA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
@@ -103,6 +104,46 @@ ghdl_sirius_hdl_misc:
     expire_in: 1 week
     reports:
       junit: ./ghdl_sirius_hdl_misc.xml
+
+ghdl_vcst_subband_gen:   
+  stage: GHDLSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - python3 run_ghdl_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - ./ghdl_vcst_subband_gen.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./ghdl_vcst_subband_gen.xml
+
+ghdl_vcst_fft:   
+  stage: GHDLSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - python3 run_ghdl_fft.py --xunit-xml ./ghdl_vcst_fft.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - ./ghdl_vcst_fft.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./ghdl_vcst_fft.xml
 
 nvc_dbe_input:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.

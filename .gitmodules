@@ -15,3 +15,6 @@
 [submodule "external_ip/verilog-axis"]
 	path = external_ip/verilog-axis
 	url = https://github.com/mschiller-nrao/verilog-axis.git
+[submodule "external_ip/vunit"]
+	path = external_ip/vunit
+	url = https://github.com/VUnit/vunit.git

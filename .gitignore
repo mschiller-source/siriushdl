@@ -1,5 +1,6 @@
 # Some folks use Sigasi to edit these files, don't check those into git
-.venv
+.venv_vcst
+.venv_vunit
 .nfs*
 .metadata/
 .settings/

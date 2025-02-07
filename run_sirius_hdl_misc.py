@@ -140,7 +140,8 @@ sp.tb_aximm_fifo_fpga_to_sw_1_0_setup(shdl)
 # Run vunit function
 #shdl.set_sim_option("nvc.elab_flags",["--relaxed"])
 #shdl.set_sim_option("ghdl.sim_flags",["-frelaxed","-Wshared"])
-
+cgc.add_compile_option("nvc.a_flags",["--relaxed"])
+shdl.add_compile_option("nvc.a_flags",["--relaxed"])
 
 #cgc.set_sim_option("ghdl.elab_flags",["-frelaxed","-Wshared"])
 #cgc.set_sim_option("ghdl.sim_flags",["-frelaxed","-Wshared"])

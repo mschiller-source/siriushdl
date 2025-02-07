@@ -14,10 +14,24 @@ else
   PYTHONBIN=$1
 fi
 
-$PYTHONBIN -m venv .venv 
-. .venv/bin/activate
-pip install -r requirements.txt
+# create the VCST venv
+$PYTHONBIN -m venv .venv_vcst 
+. .venv_vcst/bin/activate
+pip install -r requirements_vcst.txt
 pip install --upgrade pip
-python_name=`find .venv/lib/ -depth -maxdepth 1 -type d -name py*`
+
+# Create the VUNIT venv
+$PYTHONBIN -m venv .venv_vunit
+. .venv_vunit/bin/activate
+pip install --upgrade pip
+pip install scipy
+pip install tk
+pip install wheel
+pip install pytest
+pip install numpy
+pip install casper_r2sdf_fft
+pip install external_ip/vunit/.
+python_name=`find .venv_vunit/lib/ -depth -maxdepth 1 -type d -name py*`
 echo pyt=$python_name
 ln -s $python_name/site-packages/vunit/vhdl .vunit_hdl
+exit

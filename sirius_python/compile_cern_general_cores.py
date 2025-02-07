@@ -6,5 +6,5 @@ def compile_cern_general_cores(vu,script_dir,args):
   # Add files from cern general cores
   cgc.add_source_files(join(script_dir,"external_ip/cern_general_cores/*.vhd"),allow_empty=True)
   cgc.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared","-Whide"])
-  cgc.add_compile_option("nvc.a_flags",["--relaxed"])
+  #cgc.add_compile_option("nvc.a_flags",["--relaxed"])
   return cgc

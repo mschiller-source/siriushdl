@@ -148,7 +148,8 @@ sp.tb_dbe_input_processor_1_0_setup(shdl)
 #shdl.set_sim_option("nvc.a_flags",["--relaxed"])
 #shdl.set_sim_option("ghdl.sim_flags",["-frelaxed","-Wshared"])
 
-
+cgc.add_compile_option("nvc.a_flags",["--relaxed"])
+shdl.add_compile_option("nvc.a_flags",["--relaxed"])
 #cgc.set_sim_option("ghdl.elab_flags",["-frelaxed","-Wshared"])
 #cgc.set_sim_option("ghdl.sim_flags",["-frelaxed","-Wshared"])
 shdl.set_sim_option("ghdl.elab_flags",["-frelaxed","-Wshared"])
