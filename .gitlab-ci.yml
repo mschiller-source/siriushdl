@@ -129,7 +129,7 @@ nvc_dbe_input:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - cd $GIT_CLONE_PATH
     - echo Starting Vunit in python3
-    - /usr/bin/python3 run_dbe_input.py --xunit-xml ./nvc_sim.xml  --num-threads `nproc`
+    - python3 run_dbe_input.py --xunit-xml ./nvc_sim.xml  --num-threads `nproc`
   artifacts:
     when: always
     paths:
