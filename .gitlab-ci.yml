@@ -43,7 +43,7 @@ ghdl_simulation:
     - apt-get update
     - apt-get upgrade -y
     - apt-get install -y python3.12
-    - /usr/local/bin/python3.12 -m venv pyvenv
+    - /usr/bin/python3.12 -m venv pyvenv
     - source pyvenv/bin/activate
     - pip3 install vunit-hdl
     - pip3 install numpy
