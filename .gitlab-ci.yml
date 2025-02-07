@@ -278,71 +278,71 @@ nvc_dbe_input:   # This job runs in the test stage.
 #      junit: ./licensed_questa_nojesd.xml
 #
 #
-#questa_fpga_edition_jesdti:   # This job runs in the test stage.
-#  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-#  needs: []
-#  image: $QUESTA_IMAGE
-#  variables:
-#    RUNNER_SCRIPT_TIMEOUT: 4h
-#  tags:
-#    - questa
-#  script:
-#    - echo Attempting to start Vunit Tests
-#    #- sudo ifconfig eth0 hw ether 08:bf:b8:6b:28:ea
-#    - export VUNIT_SIMULATOR=modelsim
-#    - export VUNIT_MODELSIM_PATH=/tools/quartus/2024.3/questa_fe/bin
-#    #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
-#    #- export LM_LICENSE_FILE=29000@146.88.9.29
-#    - cd .
-#    - echo Starting Vunit in python3
-#    - ./spin_intelqsim.sh
-#    - python3 run_vcst.py --without-attribute .subbandgen --with-attribute .licquestaonly --with-attribute .jesdti --without-attribute .dbe_top --xunit-xml ./licensed_questa_jesd.xml
-#  artifacts:
-#    when: always
-#    paths:
-#      - ./licensed_questa_jesd.xml
-#      - ./vunit_out/**/output*.txt
-#      - ./vunit_out/**/*.xml
-#    expire_in: 1 week
-#    reports:
-#      junit: ./licensed_questa_jesd.xml
+questa_fpga_edition_mixed_hdl:   # This job runs in the test stage.
+  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
+  image: $QUESTA_IMAGE
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 4h
+  tags:
+    - nrp_nrao
+  script:
+    - echo Attempting to start Vunit Tests
+    #- sudo ifconfig eth0 hw ether 08:bf:b8:6b:28:ea
+    - export VUNIT_SIMULATOR=modelsim
+    - export VUNIT_MODELSIM_PATH=/tools/quartus/2024.3/questa_fe/bin
+    #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
+    #- export LM_LICENSE_FILE=29000@146.88.9.29
+    - cd .
+    - echo Starting Vunit in python3
+    - ./spin_intelqsim.sh
+    - python3 run_vcst_mixed_hdl.py --xunit-xml ./questa_fpga_edition_mixed_hdl.xml
+  artifacts:
+    when: always
+    paths:
+      - ./questa_fpga_edition_mixed_hdl.xml
+      - ./vunit_out/**/output*.txt
+      - ./vunit_out/**/*.xml
+    expire_in: 1 week
+    reports:
+      junit: ./questa_fpga_edition_mixed_hdl.xml
 #
-#questa_fpga_edition_toplevel:   # This job runs in the test stage.
-#  stage: SimTop    # It only starts when the job in the build stage completes successfully.
-#  image: $QUESTA_IMAGE
-#  rules:
-#    - if: $CI_PIPELINE_SOURCE == "schedule"
-#      when: always
-#      allow_failure: false
-#    - when: manual
-#      allow_failure: true
-#  variables:
-#    RUNNER_SCRIPT_TIMEOUT: 18h
-#  tags:
-#    - questa
-#  script:
-#    - mkdir -p ./vunit_out/test_output/dbe_top_sim
-#    - echo Attempting to start Vunit Tests
-#    #- sudo ifconfig eth0 hw ether 08:bf:b8:6b:28:ea
-#    - export VUNIT_SIMULATOR=modelsim
-#    - export VUNIT_MODELSIM_PATH=/tools/quartus/2024.3/questa_fe/bin
-#    #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
-#    #- export LM_LICENSE_FILE=29000@146.88.9.29
-#    - cd .
-#    - ./spin_intelqsim.sh
-#    - echo Starting Vunit in python3
-#    - python3 run_vcst.py --without-attribute .subbandgen --verbose --with-attribute .licquestaonly --with-attribute .dbe_top --xunit-xml ./licensed_questa_jesd.xml
-#  dependencies: []
-#  artifacts:
-#    when: always
-#    paths:
-#      - ./licensed_questa_jesd.xml
-#      - ./vunit_out/**/output*.txt
-#      - ./vunit_out/test_output/dbe_top_sim/*.*
-#      - ./vunit_out/**/*.xml
-#    expire_in: 1 week
-#    reports:
-#      junit: ./licensed_questa_jesd.xml
+questa_fpga_edition_toplevel:   # This job runs in the test stage.
+  stage: SimTop    # It only starts when the job in the build stage completes successfully.
+  image: $QUESTA_IMAGE
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: always
+      allow_failure: false
+    - when: manual
+      allow_failure: true
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 18h
+  tags:
+    - nrp_nrao
+  script:
+    - mkdir -p ./vunit_out/test_output/dbe_top_sim
+    - echo Attempting to start Vunit Tests
+    #- sudo ifconfig eth0 hw ether 08:bf:b8:6b:28:ea
+    - export VUNIT_SIMULATOR=modelsim
+    - export VUNIT_MODELSIM_PATH=/tools/quartus/2024.3/questa_fe/bin
+    #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
+    #- export LM_LICENSE_FILE=29000@146.88.9.29
+    - cd .
+    - ./spin_intelqsim.sh
+    - echo Starting Vunit in python3
+    - python3 run_vcst_dbe_top.py --verbose ---xunit-xml ./licensed_questa_top.xml
+  dependencies: []
+  artifacts:
+    when: always
+    paths:
+      - ./licensed_questa_top.xml
+      - ./vunit_out/**/output*.txt
+      - ./vunit_out/test_output/dbe_top_sim/*.*
+      - ./vunit_out/**/*.xml
+    expire_in: 1 week
+    reports:
+      junit: ./licensed_questa_top.xml
 #Riviera:   # This job runs in the test stage.
 #  stage: RivieraSim    # It only starts when the job in the build stage completes successfully.
 #  needs: []
