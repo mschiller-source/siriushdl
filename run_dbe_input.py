@@ -161,7 +161,7 @@ vu.set_sim_option("ghdl.sim_flags",["--max-stack-alloc=8192"]) # type: ignore
 vu.set_compile_option("ghdl.a_flags", ["-frelaxed","-fsynopsys","-fexplicit","-Wno-hide"]) # type: ignore
 vu.set_sim_option("ghdl.elab_flags", ["-frelaxed","-fsynopsys","-fexplicit","--syn-binding"]) # type: ignore
 vu.set_sim_option("nvc.heap_size", "512m")
-vu.set_sim_option("nvc.global_flags", "-M512m")
+vu.set_sim_option("nvc.global_flags", ["-M512m"])
 #if args.use_quartus_ip:
 #  # this inherrently assumes that testjesd is always instantiated in the top level testbench as test_jesd_inst
 #  vu.set_sim_option("modelsim.vsim_flags", [elab_option,"-suppress 14408,16154"]) # type: ignore
