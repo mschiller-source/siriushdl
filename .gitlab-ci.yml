@@ -331,7 +331,7 @@ questa_fpga_edition_toplevel:   # This job runs in the test stage.
     - cd .
     - ./spin_intelqsim.sh
     - echo Starting Vunit in python3
-    - python3 run_vcst_dbe_top.py --verbose ---xunit-xml ./licensed_questa_top.xml
+    - python3 run_vcst_dbe_top.py --verbose --xunit-xml ./licensed_questa_top.xml
   dependencies: []
   artifacts:
     when: always
