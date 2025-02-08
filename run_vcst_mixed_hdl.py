@@ -67,25 +67,29 @@ wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axisbroadcast.
 wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axixbar.v"))
 wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axixclk.v"))
 # Finally we can add the VHDL wrappers for those
-shdl.add_source_files("./ip/aximm_adapter/hdl/*.vhd",allow_empty=True)
-shdl.add_source_files("./ip/aximm_cc/hdl/*.vhd",allow_empty=True)
-shdl.add_source_files("./ip/aximm_cross_bar/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files(join(script_dir,"ip/aximm_adapter/hdl/*.vhd"),allow_empty=True)
+shdl.add_source_files(join(script_dir,"ip/aximm_cc/hdl/*.vhd"),allow_empty=True)
+shdl.add_source_files(join(script_dir,"ip/aximm_cross_bar/hdl/*.vhd"),allow_empty=True)
 
-shdl.add_source_files("./ip/axis_to_aximm/hdl/*.vhd",allow_empty=True)
-shdl.add_source_files("./ip/aximm_datacollector_ddr/hdl/*.vhd",allow_empty=True)
-shdl.add_source_files("./ip/aximm_datacollector_ddr/testbench/*.vhd",allow_empty=True)
+shdl.add_source_files(join(script_dir,"ip/axis_to_aximm/hdl/*.vhd"),allow_empty=True)
+shdl.add_source_files(join(script_dir,"ip/aximm_datacollector_ddr/hdl/*.vhd"),allow_empty=True)
+shdl.add_source_files(join(script_dir,"ip/aximm_datacollector_ddr/testbench/*.vhd"),allow_empty=True)
 sp.tb_aximm_datacollector_ddr_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
-shdl.add_source_files("./ip/axis_broadcast/hdl/*.vhd",allow_empty=True)
+shdl.add_source_files(join(script_dir,"ip/axis_broadcast/hdl/*.vhd"),allow_empty=True)
 
+# Add the Jesd Blocks
+shdl.add_source_files(join(script_dir,"ip/jesd_ti_jmode30/testbench/*.vhd"),allow_empty=True)
+# this has a cocotb testbench, but we add that manually from the sirirpus python script
+sp.tb_jesd_ti_jmode30_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
-#shdl.add_source_files("./ip/dbe_subband_generator/hdl/*.vhd",allow_empty=True)
-#shdl.add_source_files("./ip/dbe_subband_generator/testbench/*.vhd",allow_empty=True)
+#shdl.add_source_files(join(script_dir,"ip/dbe_subband_generator/hdl/*.vhd",allow_empty=True)
+#shdl.add_source_files(join(script_dir,"ip/dbe_subband_generator/testbench/*.vhd",allow_empty=True)
 #sp.tb_dbe_subband_generator_overlap_buffer_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 #sp.tb_dbe_subband_generator_scheduler_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
-#shdl.add_source_files("./ip/math_casper_wb_fft_axi/hdl/*.vhd",allow_empty=True)
-#shdl.add_source_files("./ip/math_casper_wb_fft_axi/testbench/*.vhd",allow_empty=True)
+#shdl.add_source_files(join(script_dir,"ip/math_casper_wb_fft_axi/hdl/*.vhd",allow_empty=True)
+#shdl.add_source_files(join(script_dir,"ip/math_casper_wb_fft_axi/testbench/*.vhd",allow_empty=True)
 #sp.tb_math_casper_wb_fft_axi_setup_1_0(shdl)
 #sp.tb_math_casper_wb_fft_dbe_axi_2_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 

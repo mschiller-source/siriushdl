@@ -51,6 +51,8 @@ def compile_siriushdl(vu,script_dir,args):
   # Add the Jesd Blocks
   shdl.add_source_files(join(script_dir,"ip/jesd_ti_jmode30/hdl/jesd204c_descrambler64_1_0.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/jesd_ti_jmode30/hdl/jesd204c_crc12_1_0.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/jesd_ti_jmode30/hdl/*.vhd"),allow_empty=True)
+
   shdl.add_source_files(join(script_dir,"ip/dbe_subband_generator/hdl/*.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/math_casper_wb_fft_axi/hdl/*.vhd"),allow_empty=True)
   shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
