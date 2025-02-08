@@ -98,7 +98,7 @@ shdl.set_sim_option("ghdl.elab_flags",["-frelaxed","-Wshared"])
 shdl.set_sim_option("disable_ieee_warnings",1)
 # Don't optimize in GUI mode
 shdl.set_sim_option("modelsim.vsim_flags.gui",["-voptargs=+acc","-suppress 14408"])
-shdl.set_sim_option("modelsim.vsim_flags",["-suppress 14408"])
+shdl.set_sim_option("modelsim.vsim_flags",["-voptargs=+acc","-suppress 14408"])
 
 vu.set_sim_option("ghdl.sim_flags",["--max-stack-alloc=8192"]) # type: ignore
 vu.set_compile_option("ghdl.a_flags", ["-frelaxed","-fsynopsys","-fexplicit","-Wno-hide"]) # type: ignore
