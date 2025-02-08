@@ -21,8 +21,8 @@ variables:
 stages:          # List of stages for jobs, and their order of execution
   - GHDLSim
   - NVCSim
-  #- QuestaSim
-  #- SimTop
+  - QuestaSim
+  - SimTop
   #- RivieraSim
 
 ghdl_axi_buffer:   
