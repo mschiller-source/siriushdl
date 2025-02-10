@@ -40,7 +40,7 @@ entity math_casper_wb_fft_axi_2_0 is
     g_do_dif                    : boolean := true;  --WHen True = do Decimation in Frequency, when False = Do Decimation in Time.
     g_input_has_tstart          : boolean := false;
     --g_bitrevoutput              : boolean := true;  -- set to true to apply bit-revorder on output
-    g_use_fftshift              : boolean := false; -- when true outputs will be equivalent to matlab fftshift(fft())
+    g_use_fftshift              : boolean := false; -- when true outputs will be equivalent to matlab fftshift(fft()) or ifft(fftshift(data)) (in IFFT mode)
     g_use_seperate              : boolean := false;
     g_input_msb_order           : boolean := true;  -- When true inputs are S0S1S2S3 packed (eg oldest samples is highest bits), when false inputs are S3S2S1S0 packed (latest sample is in highest bit)
     g_output_msb_order          : boolean := true;  -- When true outputs are S0S1S2S3 packed (eg oldest samples is highest bits), when false inputs are S3S2S1S0 packed (latest sample is in highest bit)
@@ -118,8 +118,8 @@ constant c_in_tstrb_tkeep_length        : integer := integer(ceil(real(c_in_data
 -- We override the default constant and convert to Generics for all control lines we use.
 constant c_fft_mode                     : t_fft :=  
                                                 (
-                                                  use_reorder         => true,  
-                                                  use_fft_shift       => g_use_fftshift, 
+                                                  use_reorder         => true,  -- Use reordered (not bit reversed) outputs 
+                                                  use_fft_shift       => g_use_fftshift and g_do_fft, -- force to false if g_do_fft=false. 
                                                   use_separate        => g_use_seperate,  -- we'll actually use seperate on ngVLA but let's start with complex  -- @suppress "VHDL code line exceeds 120 characters. Long lines badly affect code readability"
                                                   nof_chan            => 0, 
                                                   wb_factor           => g_wb_factor, 
@@ -216,11 +216,36 @@ signal meta_reset                       : std_logic;
 signal ping_pong_rd                     : std_logic;
 signal clear_pipeline                   : std_logic;
 signal start_holdoff                    : std_logic;
+signal wb_fft_shiftreg_to_fft           : std_logic_vector(31 DOWNTO 0);
+signal wb_fft_in_sync_to_fft            : std_logic;
+signal wb_fft_in_re_arr_to_fft          : t_slv_44_arr(g_wb_factor-1 downto 0);
+signal wb_fft_in_im_arr_to_fft          : t_slv_44_arr(g_wb_factor-1 downto 0);
+signal wb_fft_in_val_to_fft             : std_logic;
+signal input_cell_count_d1              : unsigned(f_log2_ceil(g_fft_size/g_wb_factor)-2 downto 0);
+signal wb_fft_in_re_arr_d1              : t_slv_44_arr(g_wb_factor-1 downto 0);
+signal wb_fft_in_im_arr_d1              : t_slv_44_arr(g_wb_factor-1 downto 0);
+signal ifftshift_ram_write              : std_logic;
+signal first_fft_n                      : std_logic;
+signal ifftshift_ram_read               : std_logic;
+type t_ifftshift_mem_data is array ((g_fft_size/g_wb_factor/2)-1 downto 0) of t_slv_44_arr(g_wb_factor-1 downto 0);
+signal mem_data_re                      : t_ifftshift_mem_data;
+signal mem_data_im                      : t_ifftshift_mem_data;
+signal mem_read_data_re                 : t_slv_44_arr(g_wb_factor-1 downto 0);
+signal mem_read_data_im                 : t_slv_44_arr(g_wb_factor-1 downto 0);
+signal bypass_enable_d1                 : std_logic;
+signal wb_fft_in_re_arr_d2              : t_slv_44_arr(g_wb_factor-1 downto 0);
+signal wb_fft_in_im_arr_d2              : t_slv_44_arr(g_wb_factor-1 downto 0);
+signal bypass_enable_d2                 : std_logic;
+signal ifftshift_ram_read_d2 : std_logic;
+signal fft_shift_reg : std_logic_vector(31 DOWNTO 0);
+signal fft_shift_reg_dly : std_logic_vector(31 DOWNTO 0);
+signal fft_shift_reg_dly_d2 : std_logic_vector(31 DOWNTO 0);
+
 --signal meta_reseth                      : std_logic;
 begin
 
 -- the Casper block does not support DIT or IFFT yet, we need to add those...
-assert g_do_dif report "Casper FFT does not yet support DIT mode" severity failure;
+assert g_do_dif report "Casper FFT does not yet support DIT mode, data can not arrive bitreversed" severity failure;
 --assert g_do_fft report "Casper FFT does not yet support IFFT mode" severity failure;
 assert g_fft_cell_to_capture_ts < g_fft_size report "Timestamp Capture point must be in FFTsize" severity failure;
 -- Insert a Tstart if tstart isn't already present
@@ -342,6 +367,93 @@ begin
   end if;
 end process wb_fft_input_interface_proc;
 
+ifft_fftshift_gen: if g_use_fftshift and not(g_do_fft) generate
+  
+  -- When we are in IFFT mode and FFTshift=True, we need to IFFTshift BEFORE sending data to the IFFT
+  -- The Casper FFT is doesn't FFTshift before the algorithm
+  -- so we'll implement the fft shift here as fftshifting is always in the frequency domain.
+  -- If data arrives FFTshifted
+  -- the First half and 2nd half of data needs to be swapped
+  -- What we do is write cells 0-255 (assuming 512 total inputs, for an 8192 FFT in 16x wide mode) into memory
+  -- Then we pass the next 256 cells through to the FFT
+  -- Next we readback the 256 cells we originally wrote to memory, while simulatanously writing data
+  -- Memory Writes
+  -- 0 1  => 254 255
+  -- Memory reads
+  -- 0 1 => 254 255
+  ifftshift_proc : process(i_in_clk)
+  variable input_cell_countV : unsigned(f_log2_ceil(g_fft_size)-1 downto 0);
+  begin
+    if rising_edge(i_in_clk) then
+      input_cell_countV                 := to_unsigned(input_cell_count,input_cell_countV'length);
+      ifftshift_ram_write               <= not(input_cell_countV(input_cell_countV'length-1)) and wb_fft_in_val;
+      ifftshift_ram_read                <= not(input_cell_countV(input_cell_countV'length-1)) and first_fft_n and wb_fft_in_val;
+      if input_cell_countV(input_cell_countV'length-1)='1' then
+        first_fft_n                     <= '1';
+      end if;
+      if input_cell_countV=0 then
+        fft_shift_reg                   <= wb_fft_shiftreg;
+      end if;
+      if input_cell_countV=((g_fft_size/g_wb_factor)/2) then
+        fft_shift_reg_dly               <= fft_shift_reg;
+      end if;
+      bypass_enable_d1                  <= input_cell_countV(input_cell_countV'length-1);
+
+      input_cell_count_d1               <= input_cell_countV(f_log2_ceil(g_fft_size/g_wb_factor)-2 downto 0);
+      wb_fft_in_re_arr_d1               <= wb_fft_in_re_arr;
+      wb_fft_in_im_arr_d1               <= wb_fft_in_im_arr;
+      
+
+      fft_shift_reg_dly_d2              <= fft_shift_reg_dly;
+      bypass_enable_d2                  <= bypass_enable_d1;
+      wb_fft_in_re_arr_d2               <= wb_fft_in_re_arr_d1;
+      wb_fft_in_im_arr_d2               <= wb_fft_in_im_arr_d1;
+      ifftshift_ram_read_d2             <= ifftshift_ram_read;
+      if ifftshift_ram_read='1' then
+        mem_read_data_re                <= mem_data_re(to_integer(input_cell_count_d1));
+        mem_read_data_im                <= mem_data_im(to_integer(input_cell_count_d1));
+      end if;
+      if ifftshift_ram_write='1' then -- this writes to the same address as the read.
+        mem_data_re(to_integer(input_cell_count_d1))  <= wb_fft_in_re_arr_d1;
+        mem_data_im(to_integer(input_cell_count_d1))  <= wb_fft_in_im_arr_d1;
+      end if;
+      
+      wb_fft_in_val_to_fft              <= bypass_enable_d2 or ifftshift_ram_read_d2;
+      if wb_fft_in_val_to_fft='1' then
+        wb_fft_in_sync_to_fft           <= '0';
+      end if;
+      wb_fft_shiftreg_to_fft            <= fft_shift_reg_dly_d2;
+      if bypass_enable_d2='1' then
+        wb_fft_in_re_arr_to_fft         <= wb_fft_in_re_arr_d2;
+        wb_fft_in_im_arr_to_fft         <= wb_fft_in_im_arr_d2;
+      else
+        wb_fft_in_re_arr_to_fft         <= mem_read_data_re;
+        wb_fft_in_im_arr_to_fft         <= mem_read_data_im;
+      end if;
+
+      if wb_fft_in_sync='1' then
+        first_fft_n                     <= '0';
+        bypass_enable_d1                <= '0';
+        wb_fft_in_sync_to_fft           <= '1';
+        wb_fft_in_val_to_fft            <= '1';
+      end if;
+      if i_in_reset='1' then
+        first_fft_n                     <= '0';
+        bypass_enable_d1                <= '0';
+        wb_fft_in_sync_to_fft           <= '1';
+        wb_fft_in_val_to_fft            <= '1';
+      end if;
+
+    end if;
+  end process ifftshift_proc;
+else generate
+  -- When we aren't in FFTshift mode (and IFFT)
+  wb_fft_shiftreg_to_fft  <= wb_fft_shiftreg;
+  wb_fft_in_sync_to_fft   <= wb_fft_in_sync;
+  wb_fft_in_re_arr_to_fft <= wb_fft_in_re_arr;
+  wb_fft_in_im_arr_to_fft <= wb_fft_in_im_arr;
+  wb_fft_in_val_to_fft    <= wb_fft_in_val;
+end generate ifft_fftshift_gen;
 
 
 wb_fft_inst : entity wb_fft_lib.fft_r2_wide
@@ -362,11 +474,11 @@ wb_fft_inst : entity wb_fft_lib.fft_r2_wide
   port map(
     clken             => '1',
     clk               => i_in_clk,
-    in_sync           => wb_fft_in_sync,
-    shiftreg          => wb_fft_shiftreg(ceil_log2(c_fft_mode.nof_points)-1 DOWNTO 0),
-    in_re_arr         => wb_fft_in_re_arr,
-    in_im_arr         => wb_fft_in_im_arr,
-    in_val            => wb_fft_in_val,
+    in_sync           => wb_fft_in_sync_to_fft,
+    shiftreg          => wb_fft_shiftreg_to_fft(ceil_log2(c_fft_mode.nof_points)-1 DOWNTO 0),
+    in_re_arr         => wb_fft_in_re_arr_to_fft,
+    in_im_arr         => wb_fft_in_im_arr_to_fft,
+    in_val            => wb_fft_in_val_to_fft,
     out_re_arr        => wb_fft_out_re_arr,
     out_im_arr        => wb_fft_out_im_arr,
     ovflw             => o_ovflw(ceil_log2(c_fft_mode.nof_points)-1 downto 0),

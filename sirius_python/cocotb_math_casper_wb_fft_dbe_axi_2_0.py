@@ -96,20 +96,25 @@ async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sc
                 g_bits_to_round_off[bit_idx]=1
             else:
                 g_bits_to_round_off[bit_idx]=0
-        
-        expected_cdata,stagedebug=pfft(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize],fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,not(do_fft),"./")
+        if do_fft:
+            expected_cdata,stagedebug=pfft(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize],fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,not(do_fft),"./")
+        elif dut.g_use_fftshift.value:
+            # do the FFTshift before the FFT, because this is an IFFT
+            expected_cdata,stagedebug=pfft(np.fft.fftshift(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize]),fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,not(do_fft),"./")
+        else:
+            expected_cdata,stagedebug=pfft(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize],fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,not(do_fft),"./")            
         matdict = {}
         matdict['vhdl_cdata'] = np.squeeze(vhdl_cdata[packetidx,:])
         matdict['stagedebug'] = stagedebug
         #matdict['vhdl_cdata'] = vhdl_cdata
-        if dut.g_use_fftshift.value and dut.g_bitrevoutput.value:
+        if dut.g_use_fftshift.value and dut.g_bitrevoutput.value and do_fft:
             matdict['expected_cdata'] = np.squeeze(np.fft.fftshift(expected_cdata))
         else:
             matdict['expected_cdata'] = np.squeeze(expected_cdata)
         matdict['input_cdata'] = data_in_to_fft
         io.savemat('fft_testout.mat', matdict)
 
-        if dut.g_use_fftshift.value and dut.g_bitrevoutput.value:        
+        if dut.g_use_fftshift.value and dut.g_bitrevoutput.value and do_fft:        
             assert  np.array_equal(np.squeeze(np.fft.fftshift(expected_cdata)),np.squeeze(vhdl_cdata[packetidx,:])),f"Packet {packetidx} (fftshift) Data did not match as expected expected_cdata shape{expected_cdata.shape} vhdl_cdata shape{vhdl_cdata.shape}"    
         else:
             assert  np.array_equal(np.squeeze(expected_cdata),np.squeeze(vhdl_cdata[packetidx,:])),f"Packet {packetidx} Data did not match as expected expected_cdata shape{expected_cdata.shape} vhdl_cdata shape{vhdl_cdata.shape}"
