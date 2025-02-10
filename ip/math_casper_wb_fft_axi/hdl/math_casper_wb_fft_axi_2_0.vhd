@@ -383,23 +383,24 @@ ifft_fftshift_gen: if g_use_fftshift and not(g_do_fft) generate
   -- 0 1 => 254 255
   ifftshift_proc : process(i_in_clk)
   variable input_cell_countV : unsigned(f_log2_ceil(g_fft_size)-1 downto 0);
+  constant c_wb_words_log2   : integer := f_log2_ceil(g_fft_size/g_wb_factor);
   begin
     if rising_edge(i_in_clk) then
-      input_cell_countV                 := to_unsigned(input_cell_count,input_cell_countV'length);
-      ifftshift_ram_write               <= not(input_cell_countV(input_cell_countV'length-1)) and wb_fft_in_val;
-      ifftshift_ram_read                <= not(input_cell_countV(input_cell_countV'length-1)) and first_fft_n and wb_fft_in_val;
-      if input_cell_countV(input_cell_countV'length-1)='1' then
+      input_cell_countV                 := to_unsigned(input_cell_count,input_cell_countV'length)-1;
+      ifftshift_ram_write               <= not(input_cell_countV(c_wb_words_log2-1)) and wb_fft_in_val;
+      ifftshift_ram_read                <= not(input_cell_countV(c_wb_words_log2-1)) and first_fft_n and wb_fft_in_val;
+      if input_cell_count=((g_fft_size/g_wb_factor)-1) then
         first_fft_n                     <= '1';
       end if;
-      if input_cell_countV=0 then
+      if input_cell_countV=0 and wb_fft_in_val='1' then
         fft_shift_reg                   <= wb_fft_shiftreg;
       end if;
-      if input_cell_countV=((g_fft_size/g_wb_factor)/2) then
+      if input_cell_countV=((g_fft_size/g_wb_factor)/2) and wb_fft_in_val='1' then
         fft_shift_reg_dly               <= fft_shift_reg;
       end if;
-      bypass_enable_d1                  <= input_cell_countV(input_cell_countV'length-1);
+      bypass_enable_d1                  <= input_cell_countV(c_wb_words_log2-1) and wb_fft_in_val;
 
-      input_cell_count_d1               <= input_cell_countV(f_log2_ceil(g_fft_size/g_wb_factor)-2 downto 0);
+      input_cell_count_d1               <= input_cell_countV(c_wb_words_log2-2 downto 0);
       wb_fft_in_re_arr_d1               <= wb_fft_in_re_arr;
       wb_fft_in_im_arr_d1               <= wb_fft_in_im_arr;
       
