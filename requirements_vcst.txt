@@ -1,4 +1,5 @@
 casper_r2sdf_fft==0.0.6
+./external_ip/cheby
 cocotb==1.9.2
 cocotb-bus==0.2.1
 cocotbext-axi==0.1.24
@@ -11,6 +12,7 @@ packaging==24.2
 pathlib==1.0.1
 pluggy==1.5.0
 pytest==8.3.4
+PyYAML==6.0.2
 scipy==1.15.1
 tk==0.1.0
 ./external_ip/vcst

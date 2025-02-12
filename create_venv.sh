@@ -31,6 +31,7 @@ pip install pytest
 pip install numpy
 pip install casper_r2sdf_fft
 pip install external_ip/vunit/.
+pip install external_ip/cheby/.
 python_name=`find .venv_vunit/lib/ -depth -maxdepth 1 -type d -name py*`
 echo pyt=$python_name
 ln -sf $python_name/site-packages/vunit/vhdl .vunit_hdl

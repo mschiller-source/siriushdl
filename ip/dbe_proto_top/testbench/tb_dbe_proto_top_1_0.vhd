@@ -210,7 +210,7 @@ end process pps_gen;
 
 
   axi_lite_master_inst: entity vunit_lib.axi_lite_master
-    generic map (
+    generic map ( -- @suppress "Generic map uses default values. Missing optional actuals: drive_invalid, drive_invalid_val"
       bus_handle => axil_bus)
     port map (
       aclk    => aximm_clk,

@@ -284,10 +284,16 @@ assert c_message_data_width>=c_dbe_subg_header_width report "The configured Inpu
 timestampinit_proc : process (i_dsp_clk)
 variable config_grant : unsigned(g_num_ifft_blocks-1 downto 0);
 variable cur_msg_hdrv : t_dbe_subg_hdr;
+
 begin
   if rising_edge(i_dsp_clk) then
     tready_out_int    <= and(fifo_ready);
-    trailer_fft       <= i_live_sample_lost & i_live_overflow_flag;
+    if i_live_sample_lost='1' then
+      trailer_fft(1)  <= '1';
+    end if;
+    if i_live_overflow_flag='1' then
+      trailer_fft(0)  <= '1';
+    end if;
     message_in        <= i_inputmessage_axis;
     message_in.tvalid <= validated_tvalid; -- replace tvalid with validated tvalid because from here we aren't AXI complaint.
     if message_in.tvalid='1' and message_in.tstart='1' then
@@ -296,6 +302,7 @@ begin
       cur_msg_hdr_valid <= '1';
       cur_sample_count  <= cur_msg_hdrv.sample_number;
       sample_in_fft     <= to_unsigned(0,sample_in_fft'length);
+      trailer_fft       <= i_live_sample_lost & i_live_overflow_flag; -- wipre history every fft start.
     end if;
     
     message_in_d1         <= message_in;

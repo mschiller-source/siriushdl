@@ -18,14 +18,15 @@ library cern_general_cores;
 library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
-
+use siriushdl.pkg_sirius_avl_def.all;
+use siriushdl.dbe_subband_generator_cheby_1_0_consts_pkg.all;
 
 entity dbe_subband_generator_scheduler_cocotb_1_0 is
   port(
       aximm_reset          : in std_logic;
       aximm_awvalid        : in    std_logic;
       aximm_awready        : out   std_logic;
-      aximm_awaddr         : in    std_logic_vector(12 downto 0);
+      aximm_awaddr         : in    std_logic_vector(17 downto 0);
       aximm_awprot         : in    std_logic_vector(2 downto 0);
       aximm_wvalid         : in    std_logic;
       aximm_wready         : out   std_logic;
@@ -36,7 +37,7 @@ entity dbe_subband_generator_scheduler_cocotb_1_0 is
       aximm_bresp          : out   std_logic_vector(1 downto 0);
       aximm_arvalid        : in    std_logic;
       aximm_arready        : out   std_logic;
-      aximm_araddr         : in    std_logic_vector(12 downto 0);
+      aximm_araddr         : in    std_logic_vector(17 downto 0);
       aximm_arprot         : in    std_logic_vector(2 downto 0);
       aximm_rvalid         : out   std_logic;
       aximm_rready         : in    std_logic;
@@ -121,13 +122,6 @@ constant c_message_data_width                 : integer := 576;
 constant c_message_tstrb_length               : integer := c_message_data_width/8;
 
 
-
-
-
-signal outmessageA_tready                     : t_axi_s_w_to_c;
-signal outmessageB_tready                     : t_axi_s_w_to_c;
-signal outmessageC_tready                     : t_axi_s_w_to_c;
-signal outmessageD_tready                     : t_axi_s_w_to_c;
 signal outmessage                             : t_array_axi_s_c_to_w(c_num_iffts-1 downto 0)(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0)); 
 signal outmessage_ready                       : t_array_axi_s_w_to_c(c_num_iffts-1 downto 0);
 
@@ -136,18 +130,19 @@ signal outmessage_ready                       : t_array_axi_s_w_to_c(c_num_iffts
 signal SubbandGenScheduleTimestamp_Timestamp  : std_logic_vector(59 downto 0);
 signal SubbandGenScheduleTimestamp_BankID     : std_logic_vector(3 downto 0);
 signal SubbandGenScheduleTimestamp_wr         : std_logic_vector(1 downto 0);
-signal SubbandConfigRam_address               : std_logic_vector(11 downto 2);
-signal SubbandConfigRam_readdata              : std_logic_vector(31 downto 0);
-signal SubbandConfigRam_writedata             : std_logic_vector(31 downto 0);
-signal SubbandConfigRam_byteenable            : std_logic_vector(3 downto 0);
-signal SubbandConfigRam_read                  : std_logic;
-signal SubbandConfigRam_write                 : std_logic;
-signal SubbandConfigRam_readdatavalid         : std_logic;
-signal SubbandConfigRam_waitrequest           : std_logic;
+signal subconfigram_avl_c_to_w                : t_avl_mm_c_to_w := c_t_avl_mm_c_to_w_init;
+signal subconfigram_avl_w_to_c                : t_avl_mm_w_to_c := c_t_avl_mm_w_to_c_init;
+
+
 signal reset_aximm_c_to_w                     : t_axi_mm_lite32_c_to_w;
 signal reset_aximm_w_to_c                     : t_axi_mm_lite32_w_to_c;
 signal error                                  : std_logic_vector((4*c_num_iffts) downto 0);
 
+
+signal ifftprocessI_avl_c_to_w                : t_array_avl_mm_c_to_w(3 downto 0) := (others => c_t_avl_mm_c_to_w_init);
+signal ifftprocessI_avl_w_to_c                : t_array_avl_mm_w_to_c(3 downto 0) := (others => c_t_avl_mm_w_to_c_init);
+signal ifftprocessQ_avl_c_to_w                : t_array_avl_mm_c_to_w(3 downto 0) := (others => c_t_avl_mm_c_to_w_init);
+signal ifftprocessQ_avl_w_to_c                : t_array_avl_mm_w_to_c(3 downto 0) := (others => c_t_avl_mm_w_to_c_init);
 begin
   dsp_clk_gen : process
   begin
@@ -244,14 +239,78 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     SubbandGenScheduleTimestamp_Timestamp_o     => SubbandGenScheduleTimestamp_Timestamp,
     SubbandGenScheduleTimestamp_BankID_o        => SubbandGenScheduleTimestamp_BankID,
     SubbandGenScheduleTimestamp_wr_o            => SubbandGenScheduleTimestamp_wr,
-    SubbandConfigRam_address_o                  => SubbandConfigRam_address,
-    SubbandConfigRam_readdata_i                 => SubbandConfigRam_readdata,
-    SubbandConfigRam_writedata_o                => SubbandConfigRam_writedata,
-    SubbandConfigRam_byteenable_o               => SubbandConfigRam_byteenable,
-    SubbandConfigRam_read_o                     => SubbandConfigRam_read,
-    SubbandConfigRam_write_o                    => SubbandConfigRam_write,
-    SubbandConfigRam_readdatavalid_i            => SubbandConfigRam_readdatavalid,
-    SubbandConfigRam_waitrequest_i              => SubbandConfigRam_waitrequest
+    unsigned(SubbandConfigRam_address_o)        => subconfigram_avl_c_to_w.address(f_log2_ceil(c_DBE_SUBBAND_GENERATOR_SUBBANDCONFIGRAM_SIZE)-1 downto 2),
+    SubbandConfigRam_readdata_i                 => subconfigram_avl_w_to_c.readdata,
+    SubbandConfigRam_writedata_o                => subconfigram_avl_c_to_w.writedata,
+    SubbandConfigRam_byteenable_o               => subconfigram_avl_c_to_w.byteenable,
+    SubbandConfigRam_read_o                     => subconfigram_avl_c_to_w.avl_read,
+    SubbandConfigRam_write_o                    => subconfigram_avl_c_to_w.avl_write,
+    SubbandConfigRam_readdatavalid_i            => subconfigram_avl_w_to_c.readdatavalid,
+    SubbandConfigRam_waitrequest_i              => subconfigram_avl_w_to_c.waitrequest,
+    unsigned(IFFTProcessor0I_address_o)         => ifftprocessI_avl_c_to_w(0).address(f_log2_ceil(c_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0I_SIZE)-1 downto 2),
+    IFFTProcessor0I_readdata_i                  => ifftprocessI_avl_w_to_c(0).readdata,
+    IFFTProcessor0I_writedata_o                 => ifftprocessI_avl_c_to_w(0).writedata,
+    IFFTProcessor0I_byteenable_o                => ifftprocessI_avl_c_to_w(0).byteenable,
+    IFFTProcessor0I_read_o                      => ifftprocessI_avl_c_to_w(0).avl_read,
+    IFFTProcessor0I_write_o                     => ifftprocessI_avl_c_to_w(0).avl_write,
+    IFFTProcessor0I_readdatavalid_i             => ifftprocessI_avl_w_to_c(0).readdatavalid,
+    IFFTProcessor0I_waitrequest_i               => ifftprocessI_avl_w_to_c(0).waitrequest,
+    unsigned(IFFTProcessor1I_address_o)         => ifftprocessI_avl_c_to_w(1).address(f_log2_ceil(c_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR1I_SIZE)-1 downto 2),
+    IFFTProcessor1I_readdata_i                  => ifftprocessI_avl_w_to_c(1).readdata,
+    IFFTProcessor1I_writedata_o                 => ifftprocessI_avl_c_to_w(1).writedata,
+    IFFTProcessor1I_byteenable_o                => ifftprocessI_avl_c_to_w(1).byteenable,
+    IFFTProcessor1I_read_o                      => ifftprocessI_avl_c_to_w(1).avl_read,
+    IFFTProcessor1I_write_o                     => ifftprocessI_avl_c_to_w(1).avl_write,
+    IFFTProcessor1I_readdatavalid_i             => ifftprocessI_avl_w_to_c(1).readdatavalid,
+    IFFTProcessor1I_waitrequest_i               => ifftprocessI_avl_w_to_c(1).waitrequest,
+    unsigned(IFFTProcessor2I_address_o)         => ifftprocessI_avl_c_to_w(2).address(f_log2_ceil(c_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR2I_SIZE)-1 downto 2),
+    IFFTProcessor2I_readdata_i                  => ifftprocessI_avl_w_to_c(2).readdata,
+    IFFTProcessor2I_writedata_o                 => ifftprocessI_avl_c_to_w(2).writedata,
+    IFFTProcessor2I_byteenable_o                => ifftprocessI_avl_c_to_w(2).byteenable,
+    IFFTProcessor2I_read_o                      => ifftprocessI_avl_c_to_w(2).avl_read,
+    IFFTProcessor2I_write_o                     => ifftprocessI_avl_c_to_w(2).avl_write,
+    IFFTProcessor2I_readdatavalid_i             => ifftprocessI_avl_w_to_c(2).readdatavalid,
+    IFFTProcessor2I_waitrequest_i               => ifftprocessI_avl_w_to_c(2).waitrequest,
+    unsigned(IFFTProcessor3I_address_o)         => ifftprocessI_avl_c_to_w(3).address(f_log2_ceil(c_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR3I_SIZE)-1 downto 2),
+    IFFTProcessor3I_readdata_i                  => ifftprocessI_avl_w_to_c(3).readdata,
+    IFFTProcessor3I_writedata_o                 => ifftprocessI_avl_c_to_w(3).writedata,
+    IFFTProcessor3I_byteenable_o                => ifftprocessI_avl_c_to_w(3).byteenable,
+    IFFTProcessor3I_read_o                      => ifftprocessI_avl_c_to_w(3).avl_read,
+    IFFTProcessor3I_write_o                     => ifftprocessI_avl_c_to_w(3).avl_write,
+    IFFTProcessor3I_readdatavalid_i             => ifftprocessI_avl_w_to_c(3).readdatavalid,
+    IFFTProcessor3I_waitrequest_i               => ifftprocessI_avl_w_to_c(3).waitrequest,
+    unsigned(IFFTProcessor0Q_address_o)         => ifftprocessQ_avl_c_to_w(0).address(f_log2_ceil(c_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0I_SIZE)-1 downto 2),
+    IFFTProcessor0Q_readdata_i                  => ifftprocessQ_avl_w_to_c(0).readdata,
+    IFFTProcessor0Q_writedata_o                 => ifftprocessQ_avl_c_to_w(0).writedata,
+    IFFTProcessor0Q_byteenable_o                => ifftprocessQ_avl_c_to_w(0).byteenable,
+    IFFTProcessor0Q_read_o                      => ifftprocessQ_avl_c_to_w(0).avl_read,
+    IFFTProcessor0Q_write_o                     => ifftprocessQ_avl_c_to_w(0).avl_write,
+    IFFTProcessor0Q_readdatavalid_i             => ifftprocessQ_avl_w_to_c(0).readdatavalid,
+    IFFTProcessor0Q_waitrequest_i               => ifftprocessQ_avl_w_to_c(0).waitrequest,
+    unsigned(IFFTProcessor1Q_address_o)         => ifftprocessQ_avl_c_to_w(1).address(f_log2_ceil(c_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR1I_SIZE)-1 downto 2),
+    IFFTProcessor1Q_readdata_i                  => ifftprocessQ_avl_w_to_c(1).readdata,
+    IFFTProcessor1Q_writedata_o                 => ifftprocessQ_avl_c_to_w(1).writedata,
+    IFFTProcessor1Q_byteenable_o                => ifftprocessQ_avl_c_to_w(1).byteenable,
+    IFFTProcessor1Q_read_o                      => ifftprocessQ_avl_c_to_w(1).avl_read,
+    IFFTProcessor1Q_write_o                     => ifftprocessQ_avl_c_to_w(1).avl_write,
+    IFFTProcessor1Q_readdatavalid_i             => ifftprocessQ_avl_w_to_c(1).readdatavalid,
+    IFFTProcessor1Q_waitrequest_i               => ifftprocessQ_avl_w_to_c(1).waitrequest,
+    unsigned(IFFTProcessor2Q_address_o)         => ifftprocessQ_avl_c_to_w(2).address(f_log2_ceil(c_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR2I_SIZE)-1 downto 2),
+    IFFTProcessor2Q_readdata_i                  => ifftprocessQ_avl_w_to_c(2).readdata,
+    IFFTProcessor2Q_writedata_o                 => ifftprocessQ_avl_c_to_w(2).writedata,
+    IFFTProcessor2Q_byteenable_o                => ifftprocessQ_avl_c_to_w(2).byteenable,
+    IFFTProcessor2Q_read_o                      => ifftprocessQ_avl_c_to_w(2).avl_read,
+    IFFTProcessor2Q_write_o                     => ifftprocessQ_avl_c_to_w(2).avl_write,
+    IFFTProcessor2Q_readdatavalid_i             => ifftprocessQ_avl_w_to_c(2).readdatavalid,
+    IFFTProcessor2Q_waitrequest_i               => ifftprocessQ_avl_w_to_c(2).waitrequest,
+    unsigned(IFFTProcessor3Q_address_o)         => ifftprocessQ_avl_c_to_w(3).address(f_log2_ceil(c_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR3I_SIZE)-1 downto 2),
+    IFFTProcessor3Q_readdata_i                  => ifftprocessQ_avl_w_to_c(3).readdata,
+    IFFTProcessor3Q_writedata_o                 => ifftprocessQ_avl_c_to_w(3).writedata,
+    IFFTProcessor3Q_byteenable_o                => ifftprocessQ_avl_c_to_w(3).byteenable,
+    IFFTProcessor3Q_read_o                      => ifftprocessQ_avl_c_to_w(3).avl_read,
+    IFFTProcessor3Q_write_o                     => ifftprocessQ_avl_c_to_w(3).avl_write,
+    IFFTProcessor3Q_readdatavalid_i             => ifftprocessQ_avl_w_to_c(3).readdatavalid,
+    IFFTProcessor3Q_waitrequest_i               => ifftprocessQ_avl_w_to_c(3).waitrequest
   );
 
 check_error : process(aximm_clk)
@@ -277,14 +336,14 @@ dbe_subband_scheduler_1_0_inst : entity work.dbe_subband_generator_scheduler_1_0
     i_schedule_bankid_axireg          => SubbandGenScheduleTimestamp_BankID(1 downto 0),
     i_new_bank_timestamp_axireg       => SubbandGenScheduleTimestamp_wr(1),
     o_error                           => error,
-    i_subbandconfig_ram_address       => SubbandConfigRam_address,
-    o_subbandconfig_ram_readdata      => SubbandConfigRam_readdata,
-    i_subbandconfig_ram_writedata     => SubbandConfigRam_writedata,
-    i_subbandconfig_ram_byteenable    => SubbandConfigRam_byteenable,
-    i_subbandconfig_ram_read          => SubbandConfigRam_read,
-    i_subbandconfig_ram_write         => SubbandConfigRam_write,
-    o_subbandconfig_ram_readdatavalid => SubbandConfigRam_readdatavalid,
-    o_subbandconfig_ram_waitrequest   => SubbandConfigRam_waitrequest,
+    i_subbandconfig_ram_address       => std_logic_vector(subconfigram_avl_c_to_w.address(f_log2_ceil(c_DBE_SUBBAND_GENERATOR_SUBBANDCONFIGRAM_SIZE)-1 downto 2)),
+    o_subbandconfig_ram_readdata      => subconfigram_avl_w_to_c.readdata,
+    i_subbandconfig_ram_writedata     => subconfigram_avl_c_to_w.writedata,
+    i_subbandconfig_ram_byteenable    => subconfigram_avl_c_to_w.byteenable,
+    i_subbandconfig_ram_read          => subconfigram_avl_c_to_w.avl_read,
+    i_subbandconfig_ram_write         => subconfigram_avl_c_to_w.avl_write,
+    o_subbandconfig_ram_readdatavalid => subconfigram_avl_w_to_c.readdatavalid,
+    o_subbandconfig_ram_waitrequest   => subconfigram_avl_w_to_c.waitrequest,
     i_dsp_clk                         => dsp_clk,
     i_dsp_reset                       => dsp_reset,
     i_inputmessage_axis.tvalid        => input_message_tvalid,

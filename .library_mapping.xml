@@ -37,9 +37,12 @@
   <Mappings Location="Common Libraries/vhdl/JSON-for-VHDL" Library="json"/>
   <Mappings Location="Common Libraries/lpm" Library="lpm"/>
   <Mappings Location=".venv" Library="not mapped"/>
+  <Mappings Location=".venv_vcst" Library="not mapped"/>
+  <Mappings Location=".venv_vunit" Library="not mapped"/>
   <Mappings Location=".vunit_hdl/JSON-for-VHDL" Library="not mapped"/>
   <Mappings Location=".vunit_hdl/check/test/tb_deprecated.vhd" Library="not mapped"/>
   <Mappings Location=".vunit_hdl/com/test/tb_com_codec.vhd" Library="not mapped"/>
+  <Mappings Location=".vunit_hdl/data_types/test/tb_id.vhd" Library="not mapped"/>
   <Mappings Location=".vunit_hdl/logging/src/location_pkg-body-2019p.vhd" Library="not mapped"/>
   <Mappings Location=".vunit_hdl/logging/test" Library="not mapped"/>
   <Mappings Location=".vunit_hdl/osvvm/VendorCovApiPkg_Aldec.vhd" Library="not mapped"/>
@@ -90,6 +93,7 @@
   <Mappings Location="external_ip/verilog-axi/tb" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axis/rtl/axis_frame_length_adjust_fifo.v" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axis/tb" Library="not mapped"/>
+  <Mappings Location="external_ip/vunit" Library="not mapped"/>
   <Mappings Location="external_ip/wb2axip" Library="not mapped"/>
   <Mappings Location="ip/dbe_input_processor/testbench/quartus_ip/jesd_core" Library="not mapped"/>
   <Mappings Location="ip/dbe_input_processor/testbench/quartus_ip/jesd_io_pll/jesd_io_pll_inst.vhd" Library="not mapped"/>

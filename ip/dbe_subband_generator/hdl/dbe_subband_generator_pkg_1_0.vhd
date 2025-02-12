@@ -100,7 +100,10 @@ package dbe_subband_generator_pkg_1_0 is
   constant c_dbe_subg_ftr_fft_sampleloss      : integer := 1;
   constant c_dbe_subg_ftr_ifft_mathoverflow   : integer := 2;  --BIT0 = MathOverflow, BIT1=SampleLoss
   constant c_dbe_subg_ftr_ifft_sampleloss     : integer := 3;
-
+  constant c_dbe_subg_ftr_chfilt_mathoverflow : integer := 4;
+  constant c_dbe_subg_ftr_chfilt_sampleloss   : integer := 5;
+  constant c_dbe_subg_post_nco_mathoverflow   : integer := 6;
+  constant c_dbe_subg_post_nco_sampleloss     : integer := 7;
 
 
   type t_dbe_subg_hdr is record

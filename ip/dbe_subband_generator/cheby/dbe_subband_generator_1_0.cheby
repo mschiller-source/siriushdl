@@ -36,3 +36,27 @@ memory-map:
   - submap:
       name: SubbandConfigRam
       filename: dbe_subband_generator_config_ram_1_0.cheby
+  - submap:
+      name: IFFTProcessor0I
+      filename: dbe_subband_generator_ifft_processor_1_0.cheby
+  - submap:
+      name: IFFTProcessor0Q
+      filename: dbe_subband_generator_ifft_processor_1_0.cheby
+  - submap:
+      name: IFFTProcessor1I
+      filename: dbe_subband_generator_ifft_processor_1_0.cheby
+  - submap:
+      name: IFFTProcessor1Q
+      filename: dbe_subband_generator_ifft_processor_1_0.cheby
+  - submap:
+      name: IFFTProcessor2I
+      filename: dbe_subband_generator_ifft_processor_1_0.cheby
+  - submap:
+      name: IFFTProcessor2Q
+      filename: dbe_subband_generator_ifft_processor_1_0.cheby
+  - submap:
+      name: IFFTProcessor3I
+      filename: dbe_subband_generator_ifft_processor_1_0.cheby
+  - submap:
+      name: IFFTProcessor3Q
+      filename: dbe_subband_generator_ifft_processor_1_0.cheby
