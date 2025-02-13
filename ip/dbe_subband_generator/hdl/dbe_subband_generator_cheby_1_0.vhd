@@ -14,7 +14,7 @@ entity dbe_subband_generator_cheby_1_0 is
     awvalid              : in    std_logic;
     awready              : out   std_logic;
     awaddr               : in    std_logic_vector(18 downto 2);
-    awprot               : in    std_logic_vector(2 downto 0);
+    awprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: awprot is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
     wvalid               : in    std_logic;
     wready               : out   std_logic;
     wdata                : in    std_logic_vector(31 downto 0);
@@ -25,7 +25,7 @@ entity dbe_subband_generator_cheby_1_0 is
     arvalid              : in    std_logic;
     arready              : out   std_logic;
     araddr               : in    std_logic_vector(18 downto 2);
-    arprot               : in    std_logic_vector(2 downto 0);
+    arprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: arprot is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
     rvalid               : out   std_logic;
     rready               : in    std_logic;
     rdata                : out   std_logic_vector(31 downto 0);
@@ -42,7 +42,7 @@ entity dbe_subband_generator_cheby_1_0 is
     DBESubbandGenResetGen_wstrb_o : out   std_logic_vector(3 downto 0);
     DBESubbandGenResetGen_bvalid_i : in    std_logic;
     DBESubbandGenResetGen_bready_o : out   std_logic;
-    DBESubbandGenResetGen_bresp_i : in    std_logic_vector(1 downto 0);
+    DBESubbandGenResetGen_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: DBESubbandGenResetGen_bresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
     DBESubbandGenResetGen_arvalid_o : out   std_logic;
     DBESubbandGenResetGen_arready_i : in    std_logic;
     DBESubbandGenResetGen_araddr_o : out   std_logic_vector(2 downto 2);
@@ -50,7 +50,7 @@ entity dbe_subband_generator_cheby_1_0 is
     DBESubbandGenResetGen_rvalid_i : in    std_logic;
     DBESubbandGenResetGen_rready_o : out   std_logic;
     DBESubbandGenResetGen_rdata_i : in    std_logic_vector(31 downto 0);
-    DBESubbandGenResetGen_rresp_i : in    std_logic_vector(1 downto 0);
+    DBESubbandGenResetGen_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: DBESubbandGenResetGen_rresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
 
     -- REG SubbandGenScheduleTimestamp
     SubbandGenScheduleTimestamp_Timestamp_o : out   std_logic_vector(59 downto 0);
@@ -251,7 +251,7 @@ begin
   bvalid <= axi_wdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for registers 'wr_addr', 'wr_data', 'wr_sel'"
         wr_req <= '0';
         axi_awset <= '0';
         axi_wset <= '0';
@@ -290,7 +290,7 @@ begin
   rvalid <= axi_rdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for register 'rd_addr'"
         rd_req <= '0';
         axi_arset <= '0';
         axi_rdone <= '0';

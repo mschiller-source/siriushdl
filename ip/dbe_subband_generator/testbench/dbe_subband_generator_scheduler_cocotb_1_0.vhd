@@ -26,7 +26,7 @@ entity dbe_subband_generator_scheduler_cocotb_1_0 is
       aximm_reset          : in std_logic;
       aximm_awvalid        : in    std_logic;
       aximm_awready        : out   std_logic;
-      aximm_awaddr         : in    std_logic_vector(17 downto 0);
+      aximm_awaddr         : in    std_logic_vector(18 downto 0);
       aximm_awprot         : in    std_logic_vector(2 downto 0);
       aximm_wvalid         : in    std_logic;
       aximm_wready         : out   std_logic;
@@ -37,7 +37,7 @@ entity dbe_subband_generator_scheduler_cocotb_1_0 is
       aximm_bresp          : out   std_logic_vector(1 downto 0);
       aximm_arvalid        : in    std_logic;
       aximm_arready        : out   std_logic;
-      aximm_araddr         : in    std_logic_vector(17 downto 0);
+      aximm_araddr         : in    std_logic_vector(18 downto 0);
       aximm_arprot         : in    std_logic_vector(2 downto 0);
       aximm_rvalid         : out   std_logic;
       aximm_rready         : in    std_logic;
@@ -139,10 +139,10 @@ signal reset_aximm_w_to_c                     : t_axi_mm_lite32_w_to_c;
 signal error                                  : std_logic_vector((4*c_num_iffts) downto 0);
 
 
-signal ifftprocessI_avl_c_to_w                : t_array_avl_mm_c_to_w(3 downto 0) := (others => c_t_avl_mm_c_to_w_init);
-signal ifftprocessI_avl_w_to_c                : t_array_avl_mm_w_to_c(3 downto 0) := (others => c_t_avl_mm_w_to_c_init);
-signal ifftprocessQ_avl_c_to_w                : t_array_avl_mm_c_to_w(3 downto 0) := (others => c_t_avl_mm_c_to_w_init);
-signal ifftprocessQ_avl_w_to_c                : t_array_avl_mm_w_to_c(3 downto 0) := (others => c_t_avl_mm_w_to_c_init);
+signal ifftprocessI_avl_c_to_w                : t_array_avl_mm_c_to_w(3 downto 0) := (others => c_t_avl_mm_c_to_w_init); -- @suppress "Signal ifftprocessI_avl_c_to_w is never read"
+signal ifftprocessI_avl_w_to_c                : t_array_avl_mm_w_to_c(3 downto 0) := (others => c_t_avl_mm_w_to_c_init); -- @suppress "Signal ifftprocessI_avl_w_to_c is never written"
+signal ifftprocessQ_avl_c_to_w                : t_array_avl_mm_c_to_w(3 downto 0) := (others => c_t_avl_mm_c_to_w_init); -- @suppress "Signal ifftprocessQ_avl_c_to_w is never read"
+signal ifftprocessQ_avl_w_to_c                : t_array_avl_mm_w_to_c(3 downto 0) := (others => c_t_avl_mm_w_to_c_init); -- @suppress "Signal ifftprocessQ_avl_w_to_c is never written"
 begin
   dsp_clk_gen : process
   begin

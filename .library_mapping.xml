@@ -87,6 +87,7 @@
   <Mappings Location="external_ip/casper_dspdevel/docs" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/doxygendocs" Library="not mapped"/>
   <Mappings Location="external_ip/casper_dspdevel/wrappers" Library="not mapped"/>
+  <Mappings Location="external_ip/cheby" Library="not mapped"/>
   <Mappings Location="external_ip/vcst" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axi/.github" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axi/syn" Library="not mapped"/>
