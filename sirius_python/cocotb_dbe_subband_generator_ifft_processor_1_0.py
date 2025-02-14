@@ -34,6 +34,7 @@ async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params):
     bnk_id = 0
     for idx in range(test_config.packets_to_check[0]):
         frame=await axis_sink.recv()
+        print(f"IFFT Proc Out Packet {packetidx} of {test_config.packets_to_check[0]}")
         # This loop loops over input packets, each subband should be a subset of the larger frame.
         #print(f"Bnkid={bnk_id} bank_id={test_config.bank_id} sample_count={sample_count} bnktimestamp={test_config.bank_timeswap}")
         message = frame.tdata
@@ -256,7 +257,7 @@ subband_configifft7 = sg_sched_subband_config(stream_num=[0x13,0x17,0x1b,0x1f],
 subbandconfig_ifft_basic =[[subband_configifft0,subband_configifft1,subband_configifft2,subband_configifft3]]
 subbandconfig_ifft_swapping =[[subband_configifft0,subband_configifft1,subband_configifft2,subband_configifft3],[subband_configifft4,subband_configifft5,subband_configifft6,subband_configifft7]]
 
-basic_config = sg_sched_params(512,[512],[524288],[0],subbandconfig_ifft_basic,16,512)
+basic_config = sg_sched_params(512,[512-4],[524288],[0],subbandconfig_ifft_basic,16,512)
 def cycle_pause_16():
     return itertools.cycle([0,1,1,1,
                             1,1,1,1,
