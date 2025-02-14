@@ -19,7 +19,20 @@ async def start_scheduler(axil_master,dut,baseaddr,bankid,timestamp):
     word_to_write = word_to_write + (((timestamp//16)<<dbe_mm.DBE_SUBBAND_GENERATOR_SUBBANDGENSCHEDULETIMESTAMP_TIMESTAMP_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_SUBBANDGENSCHEDULETIMESTAMP_TIMESTAMP)
     await coco_helpers.write_axi_int(axil_master,baseaddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_SUBBANDGENSCHEDULETIMESTAMP,word_to_write,8)
 
-                     
+async def ifft_filt_write(axil_master,dut,baseaddr,ifftprocnum,samples_wide,coefI,coefQ):
+    addrI = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0I + ifftprocnum*2*dbe_mm.DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0I_SIZE
+    addrQ = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0Q + ifftprocnum*2*dbe_mm.DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0I_SIZE
+    depth_of_ram = (dbe_mm.DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0I_SIZE//4)//samples_wide
+    for idx in range(len(coefI)):
+        coef_to_writeI = coefI[idx]
+        coef_to_writeQ = coefQ[idx]
+        ram_to_write = (idx%samples_wide)
+        idx_to_write = idx//samples_wide
+        addr_to_writeI = addrI + 4*(ram_to_write*depth_of_ram + idx_to_write)
+        addr_to_writeQ = addrQ + 4*(ram_to_write*depth_of_ram + idx_to_write)
+        await coco_helpers.write_axi_int(axil_master,addr_to_writeI,coef_to_writeI)
+        await coco_helpers.write_axi_int(axil_master,addr_to_writeQ,coef_to_writeQ)
+
 
 async def subband_config_write(axil_master,dut,baseaddr,bankid,ifftprocnum,config:coco_helpers.sg_sched_subband_config):
                                #stream_num:list[int],ifft_scale_sched:list[int],ifft_size:list[int],postifftgain:list[int],ncofreq:list[int],ncophase:list[int],nco_dither:list[int],subband_center:list[int],subband_overlap:list[int],outputgain:list[int],postifftdecimations:list[int]):

@@ -26,7 +26,7 @@ entity dbe_subband_generator_scheduler_cocotb_1_0 is
       aximm_reset          : in std_logic;
       aximm_awvalid        : in    std_logic;
       aximm_awready        : out   std_logic;
-      aximm_awaddr         : in    std_logic_vector(18 downto 0);
+      aximm_awaddr         : in    std_logic_vector(14 downto 0);
       aximm_awprot         : in    std_logic_vector(2 downto 0);
       aximm_wvalid         : in    std_logic;
       aximm_wready         : out   std_logic;
@@ -37,7 +37,7 @@ entity dbe_subband_generator_scheduler_cocotb_1_0 is
       aximm_bresp          : out   std_logic_vector(1 downto 0);
       aximm_arvalid        : in    std_logic;
       aximm_arready        : out   std_logic;
-      aximm_araddr         : in    std_logic_vector(18 downto 0);
+      aximm_araddr         : in    std_logic_vector(14 downto 0);
       aximm_arprot         : in    std_logic_vector(2 downto 0);
       aximm_rvalid         : out   std_logic;
       aximm_rready         : in    std_logic;

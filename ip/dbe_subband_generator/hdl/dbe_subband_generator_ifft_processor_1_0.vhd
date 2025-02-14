@@ -43,9 +43,9 @@ entity dbe_subband_generator_ifft_processor_1_0 is
   port(
     i_aximm_clk                   : in std_logic;
     i_aximm_reset                 : in std_logic;
-    o_error                       : out std_logic_vector(31 downto 0);
-    o_fft_error                   : out std_logic_vector(31 downto 0);
-    o_fft_ovf_error               : out std_logic_vector(31 downto 0);
+    o_error                       : out std_logic_vector(31 downto 0) := (others => '0');
+    o_fft_error                   : out std_logic_vector(31 downto 0) := (others => '0');
+    o_fft_ovf_error               : out std_logic_vector(31 downto 0) := (others => '0');
     i_ifftprocI_avl_c_to_w        : in t_avl_mm_c_to_w;
     o_ifftprocI_avl_w_to_c        : out t_avl_mm_w_to_c;
     i_ifftprocQ_avl_c_to_w        : in t_avl_mm_c_to_w;
@@ -86,7 +86,7 @@ signal bandshape_addr             : unsigned(f_log2_ceil(c_samples_in_ram)-1 dow
 signal input_tready_int           : std_logic;
 signal validated_input_valid      : std_logic;
 
-constant c_pipe_delay             : integer := 8;
+constant c_pipe_delay             : integer := 13;
 
 
 
@@ -119,7 +119,7 @@ signal decimated_data_d4          : t_axi_s_c_to_w(tdata(c_message_data_width-1 
 signal decimated_data_d5          : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal decimated_data_d6          : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal decimated_data_d7          : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
-
+signal decimated_data_d8          : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal gain_applied_data          : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 
 
@@ -134,7 +134,7 @@ signal dQ_post_gain               : signed_array(g_samples_wide-1 downto 0)(g_bi
 signal d_post_gain_valid          : std_logic_vector(g_samples_wide-1 downto 0);
 
 signal nco_output                 : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
-signal axi_fifo_error             : std_logic_vector(5 downto 0);
+signal axi_fifo_error             : std_logic_vector(4 downto 0);
 signal dI_post_gainrnd            : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
 signal d_post_gainrnd_valid       : std_logic_vector(g_samples_wide-1 downto 0);
 signal g_post_gain_sat            : std_logic_vector(g_samples_wide*2-1 downto 0);
@@ -179,6 +179,7 @@ begin
     input_message_sr(input_message_sr'length-1 downto 1)  <= input_message_sr(input_message_sr'length-2 downto 0);
     input_message_sr(0)                                   <= i_inputmessage_axis;
     input_message_sr(0).tvalid                            <= validated_input_valid;
+    input_message_sr(0).tstrb                             <= (others => '0');
     message_to_axi_buf                                    <= input_message_sr(input_message_sr'length-1);
     if bandshape_round_valid(0)='1' then
       for idx in 0 to g_samples_wide-1 loop
@@ -229,6 +230,8 @@ signal input_data_valid_d2      : std_logic;
 signal input_data_valid_d3      : std_logic;
 signal bandshape_rd_dataI       : signed(17 downto 0);
 signal bandshape_rd_dataQ       : signed(17 downto 0);
+signal bandshape_rd_dataI_d1    : signed(17 downto 0);
+signal bandshape_rd_dataQ_d1    : signed(17 downto 0);
 signal bandshape_cmult_outI     : signed(g_bits_per_sample+18 downto 0);
 signal bandshape_cmult_outQ     : signed(g_bits_per_sample+18 downto 0);
 signal bandshape_cmult_out_valid: std_logic;
@@ -335,6 +338,8 @@ begin
         input_dataI_d2      <= input_dataI_d1;
         input_dataQ_d2      <= input_dataQ_d1;
         input_data_valid_d3 <= input_data_valid_d2;
+        bandshape_rd_dataI_d1 <= bandshape_rd_dataI;
+        bandshape_rd_dataQ_d1 <= bandshape_rd_dataQ;
         input_dataI_d3      <= input_dataI_d2;
         input_dataQ_d3      <= input_dataQ_d2;
 
@@ -353,8 +358,8 @@ begin
         i_clk        => i_dsp_clk,
         i_dataA_real => input_dataI_d3,
         i_dataA_imag => input_dataQ_d3,
-        i_dataB_real => bandshape_rd_dataI,
-        i_dataB_imag => bandshape_rd_dataQ,
+        i_dataB_real => bandshape_rd_dataI_d1,
+        i_dataB_imag => bandshape_rd_dataQ_d1,
         i_data_valid => input_data_valid_d3,
         i_pipe       => "0",
         o_data_real  => bandshape_cmult_outI,
@@ -418,11 +423,25 @@ begin
       o_output_pulse_clkB    => o_error(idx)
     );
 end generate;
-
+axififo_error_cc_gen : for idx in axi_fifo_error'length-1 downto 0 generate
+begin
+  fiferr_cc_pulse_sync_1_0_inst : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_dsp_clk,
+      i_clkA_reset           => i_dsp_reset,
+      i_input_pulse_clkA     => axi_fifo_error(idx),
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_aximm_clk,
+      i_clkB_reset           => i_aximm_reset,
+      o_output_pulse_clkB    => o_error(idx+bs_fifo_error'length)
+    );
+end generate;
+o_error(31 downto bs_fifo_error'length+axi_fifo_error'length) <= (others => '0');
 
 bandshape_axi_buf_inst : entity siriushdl.axis_buffer_1_0
   generic map(
-    g_data_buffsize           => c_message_data_width,
+    g_data_buffsize           => 64,
     g_meta_buffsize           => 32,
     g_data_almost_full_thresh => 16,
     g_meta_almost_full_thresh => 16,
@@ -467,7 +486,7 @@ ifft_inst : entity work.math_casper_wb_fft_dbe_axi_2_0
     g_fft_size                => g_ifft_size,
     g_input_width             => g_bits_per_sample,
     g_output_width            => g_bits_per_sample,
-    g_guard_w                 => 2,
+    g_guard_w                 => 0,
     g_twiddle_width           => 18,
     g_stage_dat_w             => 18,
     g_ovflw_behav             => "SATURATE",
@@ -518,7 +537,7 @@ begin
       ifft_sample_lost_latched   <= '1';
     end if;  
     if fft_axis_out_valid='1' and fft_axis_out.tstart='1' then
-      subg_header           := slv_to_subg_hdr(fft_axis_out.tdata);
+      subg_header           := slv_to_subg_hdr(fft_axis_out.tdata(c_dbe_subg_header_width-1 downto 0));
       word_idx              <= to_unsigned(0,word_idx'length);
       case subg_header.postifft_dec is
         when "00" =>    -- decimate by 1
@@ -590,7 +609,8 @@ begin
     decimated_data_d5 <= decimated_data_d4;
     decimated_data_d6 <= decimated_data_d5;
     decimated_data_d7 <= decimated_data_d6;
-    gain_applied_data <= decimated_data_d7;
+    decimated_data_d8 <= decimated_data_d7;
+    gain_applied_data <= decimated_data_d8;
     if d_post_gainrnd_valid(0)='1' then
       for idx in 0 to (g_samples_wide)-1 loop
         gain_applied_data.tdata(idx*2*g_bits_per_sample+(2*g_bits_per_sample)-1 downto idx*2*g_bits_per_sample+g_bits_per_sample) <= std_logic_vector(dI_post_gainrnd(idx));
@@ -715,9 +735,9 @@ nco_output <= gain_applied_data;
 
 ifft_proc_axi_output_inst : entity siriushdl.axis_buffer_1_0
   generic map(
-    g_data_buffsize           => c_message_data_width,
+    g_data_buffsize           => g_ifft_size,
     g_meta_buffsize           => 32,
-    g_data_almost_full_thresh => 16,
+    g_data_almost_full_thresh => 2*(g_ifft_size/g_samples_wide),
     g_meta_almost_full_thresh => 16,
     g_axi_mode_input          => FALSE,
     g_tstart_exists           => TRUE,
