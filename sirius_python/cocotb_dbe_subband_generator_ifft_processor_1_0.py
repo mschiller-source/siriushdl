@@ -32,13 +32,51 @@ async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params):
     cc_flag = 1
     bytes_per_word = (test_config.samples_per_dword * 36)//8
     bnk_id = 0
+    sinkid = 0
+    sbidx = 0
     for idx in range(test_config.packets_to_check[0]):
         frame=await axis_sink.recv()
         print(f"IFFT Proc Out Packet {packetidx} of {test_config.packets_to_check[0]}")
         # This loop loops over input packets, each subband should be a subset of the larger frame.
         #print(f"Bnkid={bnk_id} bank_id={test_config.bank_id} sample_count={sample_count} bnktimestamp={test_config.bank_timeswap}")
         message = frame.tdata
+
+        # default to overlap size, but override if decimating.
+        
+        out_samples=test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]//(8192//512)
+        if test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx]==1:
+            out_samples=out_samples//2
+        elif test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx]==3:
+            out_samples=out_samples//4
+        print(f"outsample={out_samples}  overlap={test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]} dec={test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx]}")
+        expected_header_int = gen_header_word( sample_count=sample_count,
+                                        samples_per_packet=out_samples,
+                                        fft_scale_schedule=0,
+                                        link_valid=link_valid,
+                                        cc_flag=cc_flag,
+                                        stream_number=3735928559,
+                                        ifft_scale_sched=test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_scale_sched[sbidx],
+                                        ifft_size=test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_size[sbidx],
+                                        postifft_gain=test_config.subbandconfig_ifft[bnk_id][sinkid].postifftgain[sbidx],
+                                        nco_freq=test_config.subbandconfig_ifft[bnk_id][sinkid].ncofreq[sbidx],
+                                        nco_phase=test_config.subbandconfig_ifft[bnk_id][sinkid].ncophase[sbidx],
+                                        nco_dither=test_config.subbandconfig_ifft[bnk_id][sinkid].nco_dither[sbidx],
+                                        subband_center=test_config.subbandconfig_ifft[bnk_id][sinkid].subband_center[sbidx],
+                                        subband_overlap=test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx],
+                                        final_gain=test_config.subbandconfig_ifft[bnk_id][sinkid].outputgain[sbidx],
+                                        postifftdec=test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx])
+        expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
+        assert len(message)==bytes_per_word*(2+(out_samples//test_config.samples_per_dword)),f" Packet {packetidx} from {sinkid} using bankid {bnk_id} unexpected length"
+        rcved_header = message[0:bytes_per_word]
+        rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
+        assert rcved_header==expected_header_bytes,f"pckidx = {packetidx} sbidx={sbidx} Sinkid={sinkid} Header not expected\n received {rcved_header_int:#x}\n expected {expected_header_int:#x}"
+        
+        sample_count = sample_count + test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]
         packetidx = packetidx + 1
+        if idx>20:
+            cc_flag=0
+        if idx>25:
+            link_valid=1
     return packetidx
 
 
@@ -52,10 +90,12 @@ async def gen_ifft_proc_in(dut,axis_source,test_config:sg_sched_params):
     bnk_id = 0
     sinkid = 0
     sbidx = 0
+    init_count = test_config.init_sample_count
     for input_packet in range(packets_to_sim):
       dut._log.info(f"Sending Input Packet {input_packet}")
       for widx in range(input_packet_size+2):
           if widx==0:
+              init_count = sample_count
               header = gen_header_word( sample_count=sample_count,
                                             samples_per_packet=2**(test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_size[sbidx]),
                                             fft_scale_schedule=0,
@@ -78,6 +118,7 @@ async def gen_ifft_proc_in(dut,axis_source,test_config:sg_sched_params):
               #Trailer word
               word_to_send = 0
               dword =dword + (word_to_send.to_bytes(((samples_per_dword*36)//8),'little')) # type: ignore
+              sample_count = init_count + test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]
           else:
               # Data word
               word_to_send = 0
@@ -171,7 +212,7 @@ subband_configifft0 = sg_sched_subband_config(stream_num=[0x0,0x4,0x8,0xc],
                                               ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
                                               nco_dither=[0x10,0x12,0x13,0x14],
                                               subband_center=[1000,1900,2800,3700],
-                                              subband_overlap=[100,101,102,103],
+                                              subband_overlap=[7168,7168,7168,7168],
                                               outputgain=[65536,32768,16384,8192],
                                               postifftdecimation=[1,1,1,1])
 subband_configifft1 = sg_sched_subband_config(stream_num=[0x1,0x5,0x9,0xd],

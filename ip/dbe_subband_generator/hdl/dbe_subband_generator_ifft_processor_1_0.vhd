@@ -36,6 +36,7 @@ use work.dbe_subband_generator_pkg_1_0.all;
 entity dbe_subband_generator_ifft_processor_1_0 is
   generic(
     g_samples_wide                    : integer range 8 to 32 := 16;
+    g_fft_size                        : integer := 8192;
     g_ifft_size                       : integer := 512;
     g_bits_per_sample                 : integer range 8 to 24 := 18
 
@@ -75,6 +76,7 @@ entity dbe_subband_generator_ifft_processor_1_0 is
 end entity dbe_subband_generator_ifft_processor_1_0;
 
 architecture dbe_subband_generator_ifft_processor_1_0_arch of dbe_subband_generator_ifft_processor_1_0 is
+constant c_div_fft                : integer := f_log2_ceil(g_fft_size/g_ifft_size);
 constant c_samples_in_ram         : integer := g_ifft_size/g_samples_wide;
 
 signal avl_read_dataI_valid       : std_logic_vector(g_samples_wide-1 downto 0);
@@ -124,6 +126,7 @@ signal gain_applied_data          : t_axi_s_c_to_w(tdata(c_message_data_width-1 
 
 
 signal word_idx                   : unsigned(f_log2_ceil(g_ifft_size) downto 0);
+signal last_word_to_parse         : unsigned(f_log2_ceil(g_ifft_size) downto 0);
 signal ifft_live_overflow         : std_logic;
 signal ifft_sample_lost           : std_logic;
 signal ifft_overflow_latched      : std_logic;
@@ -541,14 +544,18 @@ begin
       word_idx              <= to_unsigned(0,word_idx'length);
       case subg_header.postifft_dec is
         when "00" =>    -- decimate by 1
-          subg_header.samp_per_pckt := resize(subg_header.subband_overlap,subg_header.samp_per_pckt'length);
+          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft),subg_header.samp_per_pckt'length);
+          last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
         when "01" =>  -- decimate by 2
-          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto 1),subg_header.samp_per_pckt'length);
+          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft+1),subg_header.samp_per_pckt'length);
+          last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
         when "10" =>  -- decimate by 3 
           report "Unsupported decimation mode" severity failure;
         when others =>  -- decimate by 4
-          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto 2),subg_header.samp_per_pckt'length);
+          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft+2),subg_header.samp_per_pckt'length);
+          last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
       end case;
+      
       postifft_gain             <= subg_header.post_ifft_gain; 
       decimated_data            <= fft_axis_out;
       -- override with the new header, with calculated samp_per_pckt sizes
@@ -557,7 +564,7 @@ begin
       ifft_overflow_latched     <= ifft_live_overflow;
       ifft_sample_lost_latched  <= ifft_sample_lost;
     end if;
-    if fft_axis_out_valid='1' and fft_axis_out.tstart='0' and fft_axis_out.tlast='0' and (word_idx<subg_header.subband_overlap) then
+    if fft_axis_out_valid='1' and fft_axis_out.tstart='0' and fft_axis_out.tlast='0' and (word_idx<last_word_to_parse) then
       decimated_data        <= fft_axis_out;
       word_idx              <= word_idx +1;
       case subg_header.postifft_dec is
