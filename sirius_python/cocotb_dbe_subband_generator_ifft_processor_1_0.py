@@ -21,6 +21,10 @@ from cocotb_subband_generator_helpers import gen_header_word,ifft_filt_write,sub
 import dbe_proto_top_consts as dbe_mm
 import logging
 import itertools
+import numpy as np
+from casper_r2sdf_fft import twiddle_gen,pfft,roundsat
+from scipy import io
+from scipy.fft import fft, ifft,fftshift
 
 async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params):
     idx:int = 0
@@ -34,6 +38,14 @@ async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params):
     bnk_id = 0
     sinkid = 0
     sbidx = 0
+    dout_width = 18
+    samp_mask = (2**dout_width)-1
+    out_samples=test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]//(8192//512)
+    if test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx]==1:
+        out_samples=out_samples//2
+    elif test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx]==3:
+        out_samples=out_samples//4
+    vhdl_cdata = np.zeros([test_config.packets_to_check[0],out_samples],np.complex128)
     for idx in range(test_config.packets_to_check[0]):
         frame=await axis_sink.recv()
         print(f"IFFT Proc Out Packet {packetidx} of {test_config.packets_to_check[0]}")
@@ -42,12 +54,6 @@ async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params):
         message = frame.tdata
 
         # default to overlap size, but override if decimating.
-        
-        out_samples=test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]//(8192//512)
-        if test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx]==1:
-            out_samples=out_samples//2
-        elif test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx]==3:
-            out_samples=out_samples//4
         print(f"outsample={out_samples}  overlap={test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]} dec={test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx]}")
         expected_header_int = gen_header_word( sample_count=sample_count,
                                         samples_per_packet=out_samples,
@@ -70,17 +76,44 @@ async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params):
         rcved_header = message[0:bytes_per_word]
         rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
         assert rcved_header==expected_header_bytes,f"pckidx = {packetidx} sbidx={sbidx} Sinkid={sinkid} Header not expected\n received {rcved_header_int:#x}\n expected {expected_header_int:#x}"
-        
+        for widx in range(out_samples//test_config.samples_per_dword):
+            expected_word_int:int = 0
+            # skip the header word in our indexing.
+            hex_to_check = message[(widx+1)*bytes_per_word:(widx+2)*bytes_per_word]
+            int_to_check = int.from_bytes(hex_to_check,'little',)
+            # now we need to convert to dout_width samples and store it as a variable
+            for sidx in range(test_config.samples_per_dword):
+                vhdli = (int_to_check>>((sidx*(dout_width*2))+dout_width))&(samp_mask)
+                vhdlq = (int_to_check>>((sidx*(dout_width*2))))&(samp_mask)
+                # convert back to signed integers
+                if vhdli>=(2**(dout_width-1)):
+                    vhdli = vhdli - (2**dout_width)
+                if vhdlq>=(2**(dout_width-1)):
+                    vhdlq = vhdlq - (2**dout_width)
+                #if dut.g_bitrevoutput.value:
+                #    # when in g_bitrevoutput=true the fft data comes out as "blocks" of normal order eg for 8192 mode
+                #    # W0 - FFTcell 0-511
+                #    # W1 - FFTcell 512-1023
+                #    # etc.
+                #    # So the first word of a packet is fftcells 0,512,1024,1536,2048,etc.
+                #    vhdl_cdata[packetidx,sidx*input_packet_size+widx]=vhdli + 1j*vhdlq
+                #else:
+                #    # For  bitrev, the data comes out as you'd expect (in need of bitrevorder fixing later)
+                #    # with adjacent cell being together
+                vhdl_cdata[packetidx,sidx+widx*test_config.samples_per_dword]=vhdli + 1j*vhdlq
         sample_count = sample_count + test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]
         packetidx = packetidx + 1
         if idx>20:
             cc_flag=0
         if idx>25:
             link_valid=1
+    matdict = {}
+    matdict['vhdl_cdata'] = vhdl_cdata
+    io.savemat('ifft_testout.mat', matdict)
     return packetidx
 
 
-async def gen_ifft_proc_in(dut,axis_source,test_config:sg_sched_params):
+async def gen_ifft_proc_in(dut,axis_source,test_config:sg_sched_params,data_to_send):
     sample_count = test_config.init_sample_count # initialize the sample count to a non-zero value, that is a multiple of 16.
     packets_to_sim    = test_config.packets_to_sim
     input_packet_size = test_config.packet_size
@@ -91,6 +124,13 @@ async def gen_ifft_proc_in(dut,axis_source,test_config:sg_sched_params):
     sinkid = 0
     sbidx = 0
     init_count = test_config.init_sample_count
+    din_width = 18
+    # convert to from signed 18-bit to unsigned 18-bit
+    data_to_send_itemp = np.real(data_to_send)
+    data_to_send_itemp = np.where(data_to_send_itemp<0,data_to_send_itemp+(2**din_width),data_to_send_itemp)
+    data_to_send_qtemp = np.imag(data_to_send)
+    data_to_send_qtemp = np.where(data_to_send_qtemp<0,data_to_send_qtemp+(2**din_width),data_to_send_qtemp)
+
     for input_packet in range(packets_to_sim):
       dut._log.info(f"Sending Input Packet {input_packet}")
       for widx in range(input_packet_size+2):
@@ -123,8 +163,8 @@ async def gen_ifft_proc_in(dut,axis_source,test_config:sg_sched_params):
               # Data word
               word_to_send = 0
               for sidx in range(samples_per_dword):
-                  datai = ((sample_count)+sidx+0x1000)&0x3FFFF
-                  dataq = ((sample_count)+sidx+0x0000)&0x3FFFF
+                  datai = int(data_to_send_itemp[(sample_count-init_count)+sidx].astype(int))
+                  dataq = int(data_to_send_qtemp[(sample_count-init_count)+sidx].astype(int))
                   data_to_send = (datai<<18) + (dataq)
                   word_to_send = word_to_send + (data_to_send<<(sidx*36))
               dword = dword + word_to_send.to_bytes(((samples_per_dword*36)//8),'little') # type: ignore
@@ -181,17 +221,41 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,idle_inserter=None,b
     #                        baseaddr=0,
     #                        bankid=test_config.bank_id[bidx],
     #                        timestamp=test_config.bank_timeswap[bidx])
-    coefI = list(range(512))
-    coefQ = list(range(2048,2560))
+    coefI = [32768]*512
+    coefQ = [1024]*512
     await ifft_filt_write(axil_master,dut,0,0,16,coefI,coefQ)
     await Timer(time=Decimal(value=1000), units="ns")
     sink_task = cocotb.start_soon(check_ifft_proc_out(dut,axis_sink,test_config))
     #sinkb_task = cocotb.start_soon(check_sg_sched_data(dut,axis_sinkB,test_config,1))
     #sinkc_task = cocotb.start_soon(check_sg_sched_data(dut,axis_sinkC,test_config,2))
     #sinkd_task = cocotb.start_soon(check_sg_sched_data(dut,axis_sinkD,test_config,3))
+    fftsize = test_config.packet_size*test_config.samples_per_dword
+    overlap_dec = test_config.subbandconfig_ifft[0][0].subband_overlap[0] // (8192//512)
+    d_indices = np.arange(0,test_config.packets_to_sim*(fftsize))
+    # Generate a near full scale cw with 12-bits
+    data1 = 500*np.exp(1.0j * 2*np.pi * d_indices*(250e6/8e9))
+    #data2 = 100*np.exp(1.0j * 2*np.pi * d_indices*(-400e6/8e9))
+    noise = np.random.normal(0, 5.5, size=(data1.shape[0]))
+    data = data1 + noise
+    startcell=0
+    fftdata = np.zeros(test_config.packets_to_sim*512,np.complex128)
+    for pckidx in range(test_config.packets_to_sim):
+        data_to_fft = data[startcell:startcell+fftsize]
+        print(f"Creating FFT data for packet {pckidx} data_to_fft.shape = {data_to_fft.shape} startcell={startcell}")
+        fftdata[pckidx*fftsize:pckidx*fftsize + fftsize] = fftshift(fft(data_to_fft,fftsize))
+        startcell = startcell + overlap_dec
+    
+    data_to_send = roundsat(fftdata,1,18,0,1,1,1)
+    
+
+
+    matdict = {}
+    matdict['data'] = data_to_send
+    matdict['float_data'] = fftdata
+    io.savemat('ifft_testin.mat', matdict)
 
     # Next we probably want to start sending packets.
-    datagen_result=await gen_ifft_proc_in(dut,axis_source,test_config)
+    datagen_result=await gen_ifft_proc_in(dut,axis_source,test_config,data_to_send)
     sink_result=await with_timeout(trigger=sink_task,timeout_time=5000,timeout_unit='ns')
     #sinkb_result=await with_timeout(trigger=sinka_task,timeout_time=5000,timeout_unit='ns')
     #sinkc_result=await with_timeout(trigger=sinka_task,timeout_time=5000,timeout_unit='ns')
