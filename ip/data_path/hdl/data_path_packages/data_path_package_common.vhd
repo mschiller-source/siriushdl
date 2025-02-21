@@ -33,6 +33,16 @@ package data_path_package_common is
 
   type seg_bus_if_record_array is array (natural range <>) of seg_bus_if_record;
 
+  -- Helpful for creating pipelines of only control signals.
+  -- Ideal when a reset isn't needed for packet data but IS needed for control lines
+  type seg_bus_if_ctrl_record is record
+    valid     : std_logic;
+    inframe   : std_logic_vector;
+    eop_empty : slv_array; 
+  end record;
+
+  type seg_bus_if_ctrl_record_array is array (natural range <>) of seg_bus_if_ctrl_record;
+
   --------------------------------------------
   --------------------------------------------
   -- Functions
@@ -50,6 +60,7 @@ package data_path_package_common is
   --------------------------------------------
   --------------------------------------------
   procedure seg_bus_if_null(signal seg_bus_if : out seg_bus_if_record);
+  procedure seg_bus_if_ctrl_null(signal seg_bus_if_ctrl : out seg_bus_if_ctrl_record);
 
 
 end package data_path_package_common;
@@ -95,6 +106,13 @@ package body data_path_package_common is
     seg_bus_if.valid                                 <= '0';
     seg_bus_if.inframe(seg_bus_if.inframe'range)     <= (seg_bus_if.inframe'range=>'0');
     seg_bus_if.eop_empty(seg_bus_if.eop_empty'range) <= (seg_bus_if.eop_empty'range=>(seg_bus_if.eop_empty(0)'range=>'0'));
+  end procedure;
+
+  procedure seg_bus_if_ctrl_null(signal seg_bus_if_ctrl : out seg_bus_if_ctrl_record) is
+  begin
+    seg_bus_if_ctrl.valid                                 <= '0';
+    seg_bus_if_ctrl.inframe(seg_bus_if_ctrl.inframe'range)     <= (seg_bus_if_ctrl.inframe'range=>'0');
+    seg_bus_if_ctrl.eop_empty(seg_bus_if_ctrl.eop_empty'range) <= (seg_bus_if_ctrl.eop_empty'range=>(seg_bus_if_ctrl.eop_empty(0)'range=>'0'));
   end procedure;
 
 end package body data_path_package_common;

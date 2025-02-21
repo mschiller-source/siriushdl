@@ -11,7 +11,7 @@ library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
 
-library work;
+library siriushdl;
   use work.pkg_sirius_def.f_log2_ceil;
 
 entity sched_fifo is
@@ -23,7 +23,8 @@ entity sched_fifo is
   );
   port(
     clk                     : in  std_logic;
-    rst                     : in  std_logic;
+    arst                    : in  std_logic;
+    srst                    : in  std_logic;
     
     wr_data                 : in  std_logic_vector(data_width-1 downto 0);
     wr_en                   : in  std_logic;
@@ -52,52 +53,40 @@ architecture rtl of sched_fifo is
   ---------------------------------------------------
   -- Signals
   ---------------------------------------------------
-  signal rst_sync          : std_logic_vector(2 downto 0);
-  signal srst              : std_logic;
-
   -- Write
   signal wr_ptr            : unsigned(depth_log-1 downto 0);
 
   -- Read
   signal rd_ptr            : unsigned(depth_log-1 downto 0);
+  signal rd_valid_p1       : std_logic;
 begin
 
-  p_srst : process(clk)
-  begin
-    if(clk'event and clk='1') then
-      rst_sync <= rst_sync(1 downto 0) & rst;
-      if(rst_sync(2)=rst_act_lvl) then
-        srst <= '1';
-      else
-        srst <= '0';
-      end if;
-    end if;
-  end process;
-
-  p_fifo : process(clk,rst)
+  p_fifo : process(clk,arst)
     procedure reset is
     begin
       -- Write
-      wr_ptr    <= (others=>'0');
+      wr_ptr      <= (others=>'0');
       -- Read
-      rd_ptr    <= (others=>'0');
-      rd_valid  <= '0';
+      rd_ptr      <= (others=>'0');
+      rd_valid_p1 <= '0';
+      rd_valid    <= '0';
       -- Status
-      full      <= '0';
-      empty     <= '1';
-      count     <= (others=>'0');
-      overflow  <= '0';
-      underflow <= '0';
+      full        <= '0';
+      empty       <= '1';
+      count       <= (others=>'0');
+      overflow    <= '0';
+      underflow   <= '0';
     end procedure;
   begin
-    if(arst0_srst1='0' and rst=rst_act_lvl) then
+    if(arst0_srst1='0' and arst=rst_act_lvl) then
       reset;
     elsif(clk'event and clk='1') then
-      if(arst0_srst1='1' and rst=rst_act_lvl) then
+      if(arst0_srst1='1' and srst=rst_act_lvl) then
         reset;
       else
         underflow <= '0'; -- DEFAULT
         overflow  <= '0'; -- DEFAULT
+        rd_valid    <= rd_valid_p1;
         if(full='1') then
           -- Only reads allowed while full
           if(rd_en='1') then
@@ -106,7 +95,7 @@ begin
             rd_ptr <= rd_ptr + 1;
           end if;
 
-          rd_valid <= rd_en;
+          rd_valid_p1 <= rd_en;
 
           if(wr_en='1') then
             overflow <= '1';
@@ -121,7 +110,7 @@ begin
             wr_ptr <= wr_ptr + 1;
           end if;
 
-          rd_valid <= '0';
+          rd_valid_p1 <= '0';
 
           if(rd_en='1') then
             underflow <= '1';
@@ -132,7 +121,7 @@ begin
             wr_ptr <= wr_ptr + 1;
           end if;
 
-          rd_valid <= rd_en;
+          rd_valid_p1 <= rd_en;
 
           if(rd_en='1') then
             rd_ptr <= rd_ptr + 1;
@@ -156,15 +145,15 @@ begin
     end if;
   end process;
     
-  ram : entity work.dual_port_memory_1_0(dual_port_memory_1_0_arch)
+  ram : entity siriushdl.dual_port_memory_1_0(dual_port_memory_1_0_arch)
     generic map(
       -- standard parameters
       g_data_width                => data_width,
       g_size                      => depth,
-      g_reg_inputs_clka           => false,
+      g_reg_inputs_clka           => true,
       g_reg_outputs_clka          => false,
       g_reg_inputs_clkb           => false,
-      g_reg_outputs_clkb          => false,
+      g_reg_outputs_clkb          => true,
       g_with_byte_enable          => false,
       g_addr_conflict_resolution  => "read_first",
       g_init_file                 => "",
@@ -174,7 +163,7 @@ begin
     port map(
       -- Port A
       i_clkA                      => clk,
-      i_resetA                    => srst,
+      i_resetA                    => '0',
       i_byte_write_enable_clkA    => (others=>'1'),
       i_write_enable_clkA         => wr_en,
       i_address_clkA              => wr_ptr,
@@ -183,7 +172,7 @@ begin
 
       -- Port B is Read only
       i_clkB                      => clk,
-      i_resetB                    => srst,
+      i_resetB                    => '0',
       i_byte_write_enable_clkB    => (others=>'0'),
       i_write_enable_clkB         => '0',
       i_address_clkB              => rd_ptr,

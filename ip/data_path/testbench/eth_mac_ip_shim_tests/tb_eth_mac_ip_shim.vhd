@@ -222,6 +222,7 @@ architecture tb of tb_eth_mac_ip_shim is
   -- Generated resets
   signal arst          : std_logic;
   signal clk_arst      : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl);
+  signal clk_srst      : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl);
 
   -- Misc. signals
   signal process_flags : process_flags_array(num_processes-1 downto 0) := (others=>process_flags_z);
@@ -243,12 +244,13 @@ architecture tb of tb_eth_mac_ip_shim is
   -- Clocks/Resets
   signal reconfig_clk          : std_logic;
   signal reconfig_clk_arst     : std_logic;
+  signal reconfig_clk_srst     : std_logic;
   signal eth_mac_pll_clk       : std_logic;
-  signal eth_mac_pll_clk_arst  : std_logic;
+  signal eth_mac_pll_srst      : std_logic;
   signal tx_clk                : std_logic;
-  signal tx_clk_arst           : std_logic;
+  signal tx_clk_srst           : std_logic;
   signal rx_clk                : std_logic;
-  signal rx_clk_arst           : std_logic;
+  signal rx_clk_srst           : std_logic;
 
   -- Receiever
   signal seg_bus_rx_ready : std_logic;
@@ -363,16 +365,24 @@ begin
           clk_arst(i) <= not rst_config.active_lvl;
         end if;
       end process;
+
+      p_clk_srst_gen : process(clk_slv(i))
+      begin
+        if(clk_slv(i)'event and clk_slv(i)='1') then
+          clk_srst(i) <= arst;
+        end if;
+      end process;
   end generate;
 
   -----------------------------
   -- Assign clocks/resets for distributation
   -----------------------------
-  eth_mac_pll_clk      <= clk_slv(0);
-  eth_mac_pll_clk_arst <= clk_arst(0);
+  eth_mac_pll_clk   <= clk_slv(0);
+  eth_mac_pll_srst  <= clk_srst(0);
 
   reconfig_clk      <= clk_slv(1);
   reconfig_clk_arst <= clk_arst(1);
+  reconfig_clk_srst <= clk_srst(1);
 
   -----------------------------
   -- Timestamp
@@ -669,8 +679,12 @@ begin
   begin
     -- Clock assignments
     ip_i_reconfig_clk <= reconfig_clk; -- Make an assignment again to keep delta delays sync'd
+
     tx_clk            <= eth_mac_pll_clk;
+    tx_clk_srst       <= eth_mac_pll_srst;
+
     rx_clk            <= eth_mac_pll_clk;
+    rx_clk_srst       <= eth_mac_pll_srst;
 
     p_fake_mac_ip_main_rst_seq : process
       procedure power_up is
@@ -955,6 +969,8 @@ begin
 
   uut : entity siriushdl.eth_mac_ip_shim(rtl)
     generic map (
+      arst0_srst1   => '0',
+      rst_act_lvl   => rst_config.active_lvl,
       seg_bus_width => seg_bus_width,
       num_segs      => num_segs
     )
@@ -964,12 +980,13 @@ begin
       --------------------
       i_reconfig_clk                  => ip_i_reconfig_clk,
       i_reconfig_clk_arst             => reconfig_clk_arst,
+      i_reconfig_clk_srst             => reconfig_clk_srst,
 
       --------------------
       -- Sys IF
       --------------------
       -- Status (synchronous to reconfig_clk)
-      o_mac_ready                     => mac_ip_ready,
+      o_mac_init_done                 => mac_ip_ready,
 
       -- TX Seg Bus (sys defined version) synchronous to MAC provided tx_clk
       o_tx_arst_n_sync                => open,
@@ -985,7 +1002,11 @@ begin
       --------------------
       -- From Ethernet MAC IP
       i_tx_clk                        => tx_clk,
+      i_tx_clk_arst                   => not(rst_config.active_lvl),
+      i_tx_clk_srst                   => tx_clk_srst,
       i_rx_clk                        => rx_clk,
+      i_rx_clk_arst                   => not(rst_config.active_lvl),
+      i_rx_clk_srst                   => rx_clk_srst,
 
       -- Resets (generated internally)
       o_reconfig_reset                => ip_o_reconfig_reset,

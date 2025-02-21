@@ -122,7 +122,7 @@ entity dbe_proto_top_intel_demo_1_0 is
       --------------------
       -- 400G Eth MAC 0
       --------------------
-      -- Clock (shared amongst all Ethernet MACs)
+      -- Clocks
       eth_mac_400g_0_if_clk                : in  std_logic;
       eth_mac_400g_0_sys_clk               : in  std_logic;
 
@@ -166,6 +166,10 @@ entity dbe_proto_top_intel_demo_1_0 is
       --------------------
       -- 400G Eth MAC 1
       --------------------
+      -- Clocks
+      eth_mac_400g_1_if_clk                : in  std_logic;
+      eth_mac_400g_1_sys_clk               : in  std_logic;
+
       -- Resets
       eth_mac_400g_1_reconfig_reset        : out std_logic;
       eth_mac_400g_1_arst_n                : out std_logic;
@@ -291,8 +295,11 @@ signal aximm_reset_synced               : std_logic;
 signal pps_simulated                    : std_logic := '0';
 
 -- 400G Ethernet MAC 0
+signal reconfig_clk_arst                    : std_logic;
 signal eth_mac_400g_0_if_clk_arst           : std_logic;
+signal eth_mac_400g_0_if_clk_srst           : std_logic;
 signal eth_mac_400g_0_sys_clk_arst          : std_logic;
+signal eth_mac_400g_0_sys_clk_srst          : std_logic;
 signal eth_mac_400g_0_sys_tx_mac_ready      : std_logic;
 signal eth_mac_400g_0_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
                                                 seg_bus(
@@ -327,6 +334,10 @@ signal eth_mac_400g_0_seg_bus_tx_if     : seg_bus_if_record(
                                           );
 
 -- 400G Ethernet MAC 1
+signal eth_mac_400g_1_if_clk_arst           : std_logic;
+signal eth_mac_400g_1_if_clk_srst           : std_logic;
+signal eth_mac_400g_1_sys_clk_arst          : std_logic;
+signal eth_mac_400g_1_sys_clk_srst          : std_logic;
 signal eth_mac_400g_1_sys_tx_mac_ready      : std_logic;
 signal eth_mac_400g_1_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
                                                 seg_bus(
@@ -486,7 +497,29 @@ j204_phy_data_ready(1)(7)         <= i_j204_phy_data_ready and i_j204_datalane15
 j204_status(15 downto 0)          <= i_lane_lock_to_ref;
 j204_status(31 downto 16)         <= i_lane_lock_to_data;
 
-eth_mac_400g_if_clk_rst_sync : entity cern_general_cores.gc_sync_register
+reconfig_clk_arst_sync : entity siriushdl.reset_sync
+  generic map(
+    rst_act_lvl => '1',
+    pipe_depth => 6
+  )
+  port map(
+    clk       => i_aximm_clk,
+    arst      => i_aximm_reset,
+    arst_sync => reconfig_clk_arst 
+  );
+
+eth_mac_400g_0_if_clk_arst_sync : entity siriushdl.reset_sync
+  generic map(
+    rst_act_lvl => '1',
+    pipe_depth => 6
+  )
+  port map(
+    clk       => eth_mac_400g_0_if_clk,
+    arst      => i_aximm_reset,
+    arst_sync => eth_mac_400g_0_if_clk_arst 
+  );
+
+eth_mac_400g_0_if_clk_srst_sync : entity cern_general_cores.gc_sync_register
   generic map(
     g_no_timing => true,
     g_width     => 1
@@ -495,10 +528,22 @@ eth_mac_400g_if_clk_rst_sync : entity cern_general_cores.gc_sync_register
     clk_i     => eth_mac_400g_0_if_clk,
     rst_n_a_i => '0',
     d_i(0)    => i_aximm_reset,
-    q_o(0)    => eth_mac_400g_0_if_clk_arst 
+    q_o(0)    => eth_mac_400g_0_if_clk_srst 
   );
 
-eth_mac_400g_sys_clk_rst_sync : entity cern_general_cores.gc_sync_register
+eth_mac_400g_0_sys_clk_arst_sync : entity siriushdl.reset_sync
+  generic map(
+    rst_act_lvl => '1',
+    pipe_depth => 6
+  )
+  port map(
+    clk       => eth_mac_400g_0_sys_clk,
+    arst      => i_aximm_reset,
+    arst_sync => eth_mac_400g_0_sys_clk_arst 
+  );
+
+
+eth_mac_400g_0_sys_clk_srst_sync : entity cern_general_cores.gc_sync_register
   generic map(
     g_no_timing => true,
     g_width     => 1
@@ -507,11 +552,13 @@ eth_mac_400g_sys_clk_rst_sync : entity cern_general_cores.gc_sync_register
     clk_i     => eth_mac_400g_0_sys_clk,
     rst_n_a_i => '0',
     d_i(0)    => i_aximm_reset,
-    q_o(0)    => eth_mac_400g_0_sys_clk_arst 
+    q_o(0)    => eth_mac_400g_0_sys_clk_srst 
   );
 
 eth_mac_400g_0_ip_shim : entity siriushdl.eth_mac_ip_shim(rtl)
   generic map (
+    arst0_srst1   => '0',
+    rst_act_lvl   => '1',
     seg_bus_width => seg_bus_width,
     num_segs      => num_segs
   )
@@ -520,13 +567,14 @@ eth_mac_400g_0_ip_shim : entity siriushdl.eth_mac_ip_shim(rtl)
     -- System Clocks/Resets
     --------------------
     i_reconfig_clk                  => i_aximm_clk,  
-    i_reconfig_clk_arst             => aximm_reset_synced,
+    i_reconfig_clk_arst             => reconfig_clk_arst,
+    i_reconfig_clk_srst             => aximm_reset_synced,
 
     --------------------
     -- Sys IF
     --------------------
     -- Status (synchronous to reconfig_clk)
-    o_mac_ready                     => open,
+    o_mac_init_done                 => open,
 
     -- TX Seg Bus (sys defined version) synchronous to MAC provided tx_clk
     o_tx_arst_n_sync                => open,
@@ -542,7 +590,11 @@ eth_mac_400g_0_ip_shim : entity siriushdl.eth_mac_ip_shim(rtl)
     --------------------
     -- From Ethernet MAC IP
     i_tx_clk                        => eth_mac_400g_0_if_clk,
+    i_tx_clk_arst                   => eth_mac_400g_0_if_clk_arst,
+    i_tx_clk_srst                   => eth_mac_400g_0_if_clk_srst,
     i_rx_clk                        => eth_mac_400g_0_if_clk,
+    i_rx_clk_arst                   => eth_mac_400g_0_if_clk_arst,
+    i_rx_clk_srst                   => eth_mac_400g_0_if_clk_srst,
 
     -- Resets (generated internally)
     o_reconfig_reset                => eth_mac_400g_0_reconfig_reset,
@@ -585,8 +637,56 @@ eth_mac_400g_0_ip_shim : entity siriushdl.eth_mac_ip_shim(rtl)
     i_rx_mac_status                 => eth_mac_400g_0_rx_mac_status
   );
 
+eth_mac_400g_1_if_clk_arst_sync : entity siriushdl.reset_sync
+  generic map(
+    rst_act_lvl => '1',
+    pipe_depth => 7
+  )
+  port map(
+    clk       => eth_mac_400g_1_if_clk,
+    arst      => i_aximm_reset,
+    arst_sync => eth_mac_400g_1_if_clk_arst 
+  );
+
+eth_mac_400g_1_if_clk_srst_sync : entity cern_general_cores.gc_sync_register
+  generic map(
+    g_no_timing => true,
+    g_width     => 1
+  )
+  port map(
+    clk_i     => eth_mac_400g_1_if_clk,
+    rst_n_a_i => '0',
+    d_i(0)    => i_aximm_reset,
+    q_o(0)    => eth_mac_400g_1_if_clk_srst 
+  );
+
+eth_mac_400g_1_sys_clk_arst_sync : entity siriushdl.reset_sync
+  generic map(
+    rst_act_lvl => '1',
+    pipe_depth => 7
+  )
+  port map(
+    clk       => eth_mac_400g_1_sys_clk,
+    arst      => i_aximm_reset,
+    arst_sync => eth_mac_400g_1_sys_clk_arst 
+  );
+
+eth_mac_400g_1_sys_clk_srst_sync : entity cern_general_cores.gc_sync_register
+  generic map(
+    g_no_timing => true,
+    g_width     => 1
+  )
+  port map(
+    clk_i     => eth_mac_400g_1_sys_clk,
+    rst_n_a_i => '0',
+    d_i(0)    => i_aximm_reset,
+    q_o(0)    => eth_mac_400g_1_sys_clk_srst 
+  );
+
 eth_mac_400g_1_ip_shim : entity siriushdl.eth_mac_ip_shim(rtl)
   generic map (
+    arst0_srst1   => '0',
+    rst_act_lvl   => '1',
     seg_bus_width => seg_bus_width,
     num_segs      => num_segs
   )
@@ -595,13 +695,14 @@ eth_mac_400g_1_ip_shim : entity siriushdl.eth_mac_ip_shim(rtl)
     -- System Clocks/Resets
     --------------------
     i_reconfig_clk                  => i_aximm_clk,  
-    i_reconfig_clk_arst             => aximm_reset_synced,
+    i_reconfig_clk_arst             => reconfig_clk_arst,
+    i_reconfig_clk_srst             => aximm_reset_synced,
 
     --------------------
     -- Sys IF
     --------------------
     -- Status (synchronous to reconfig_clk)
-    o_mac_ready                     => open,
+    o_mac_init_done                 => open,
 
     -- TX Seg Bus (sys defined version) synchronous to MAC provided tx_clk
     o_tx_arst_n_sync                => open,
@@ -616,8 +717,12 @@ eth_mac_400g_1_ip_shim : entity siriushdl.eth_mac_ip_shim(rtl)
     -- IP Clocks/Resets
     --------------------
     -- From Ethernet MAC IP
-    i_tx_clk                        => eth_mac_400g_0_if_clk,
-    i_rx_clk                        => eth_mac_400g_0_if_clk,
+    i_tx_clk                        => eth_mac_400g_1_if_clk,
+    i_tx_clk_arst                   => eth_mac_400g_1_if_clk_arst,
+    i_tx_clk_srst                   => eth_mac_400g_1_if_clk_srst,
+    i_rx_clk                        => eth_mac_400g_1_if_clk,
+    i_rx_clk_arst                   => eth_mac_400g_1_if_clk_arst,
+    i_rx_clk_srst                   => eth_mac_400g_1_if_clk_srst,
 
     -- Resets (generated internally)
     o_reconfig_reset                => eth_mac_400g_1_reconfig_reset,
@@ -746,13 +851,16 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     --------------------
     -- 400G Eth MAC 0
     --------------------
-    -- Clock/Reset (shared amongst all Ethernet MACs)
+    -- Clock/Reset
     eth_mac_400g_0_if_clk             => eth_mac_400g_0_if_clk,
-    eth_mac_400g_0_if_clk_arst        => eth_mac_400g_0_if_clk_arst,
+    eth_mac_400g_0_if_clk_arst        => '0',
+    eth_mac_400g_0_if_clk_srst        => eth_mac_400g_0_if_clk_srst,
     eth_mac_400g_0_sys_clk            => eth_mac_400g_0_sys_clk,
-    eth_mac_400g_0_sys_clk_arst       => eth_mac_400g_0_sys_clk_arst,
+    eth_mac_400g_0_sys_clk_arst       => '0',
+    eth_mac_400g_0_sys_clk_srst       => eth_mac_400g_0_sys_clk_srst,
 
-    eth_mac_400g_0_tx_mac_ready       => eth_mac_400g_0_tx_mac_ready,
+    -- Seg Bus Interfaces
+    eth_mac_400g_0_tx_mac_ready       => eth_mac_400g_0_sys_tx_mac_ready,
     eth_mac_400g_0_seg_bus_tx_if      => eth_mac_400g_0_seg_bus_tx_if,
     eth_mac_400g_0_seg_bus_rx_if      => eth_mac_400g_0_seg_bus_rx_if,
     eth_mac_400g_0_seg_bus_rx_abort   => eth_mac_400g_0_seg_bus_rx_abort,
@@ -760,7 +868,16 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     --------------------
     -- 400G Eth MAC 1
     --------------------
-    eth_mac_400g_1_tx_mac_ready       => eth_mac_400g_1_tx_mac_ready,
+    -- Clock/Reset
+    eth_mac_400g_1_if_clk             => eth_mac_400g_1_if_clk,
+    eth_mac_400g_1_if_clk_arst        => '0',
+    eth_mac_400g_1_if_clk_srst        => eth_mac_400g_1_if_clk_srst,
+    eth_mac_400g_1_sys_clk            => eth_mac_400g_1_sys_clk,
+    eth_mac_400g_1_sys_clk_arst       => '0',
+    eth_mac_400g_1_sys_clk_srst       => eth_mac_400g_1_sys_clk_srst,
+
+    -- Seg Bus Interfaces
+    eth_mac_400g_1_tx_mac_ready       => eth_mac_400g_1_sys_tx_mac_ready,
     eth_mac_400g_1_seg_bus_tx_if      => eth_mac_400g_1_seg_bus_tx_if,
     eth_mac_400g_1_seg_bus_rx_if      => eth_mac_400g_1_seg_bus_rx_if,
     eth_mac_400g_1_seg_bus_rx_abort   => eth_mac_400g_1_seg_bus_rx_abort,

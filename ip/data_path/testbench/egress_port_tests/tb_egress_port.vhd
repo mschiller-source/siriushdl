@@ -225,6 +225,7 @@ architecture tb of tb_egress_port is
   -- Generated resets
   signal arst          : std_logic;
   signal clk_arst      : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl);
+  signal clk_srst      : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl);
 
   -- Misc. signals
   signal process_flags : process_flags_array(num_processes-1 downto 0) := (others=>process_flags_z);
@@ -247,12 +248,16 @@ architecture tb of tb_egress_port is
   -- Clocks/Resets
   signal faster_clk               : std_logic;
   signal faster_clk_arst          : std_logic;
+  signal faster_clk_srst          : std_logic;
   signal slower_clk               : std_logic;
   signal slower_clk_arst          : std_logic;
+  signal slower_clk_srst          : std_logic;
   signal wr_clk                   : std_logic;
   signal wr_clk_arst              : std_logic;
+  signal wr_clk_srst              : std_logic;
   signal rd_clk                   : std_logic;
   signal rd_clk_arst              : std_logic;
+  signal rd_clk_srst              : std_logic;
 
   -- Receiever
   signal seg_bus_rx_ready         : std_logic;
@@ -311,6 +316,13 @@ begin
           clk_arst(i) <= not rst_config.active_lvl;
         end if;
       end process;
+
+      p_clk_srst_gen : process(clk_slv(i))
+      begin
+        if(clk_slv(i)'event and clk_slv(i)='1') then
+          clk_srst(i) <= arst;
+        end if;
+      end process;
   end generate;
 
   -----------------------------
@@ -318,24 +330,30 @@ begin
   -----------------------------
   faster_clk      <= clk_slv(0);
   faster_clk_arst <= clk_arst(0);
+  faster_clk_srst <= clk_srst(0);
 
   slower_clk      <= clk_slv(1);
   slower_clk_arst <= clk_arst(1);
+  slower_clk_srst <= clk_srst(1);
 
   g_async_uut : if(async) generate
   begin
     g_wr_faster_than_rd : if(wr_faster_than_rd) generate
       wr_clk      <= faster_clk;
       wr_clk_arst <= faster_clk_arst;
+      wr_clk_srst <= faster_clk_srst;
       rd_clk      <= slower_clk;
       rd_clk_arst <= slower_clk_arst;
+      rd_clk_srst <= slower_clk_srst;
     end generate;
 
     g_rd_faster_than_wr : if(not wr_faster_than_rd) generate
       wr_clk      <= slower_clk;
       wr_clk_arst <= slower_clk_arst;
+      wr_clk_srst <= slower_clk_srst;
       rd_clk      <= faster_clk;
       rd_clk_arst <= faster_clk_arst;
+      rd_clk_srst <= faster_clk_srst;
     end generate;
   end generate;
 
@@ -343,8 +361,10 @@ begin
   begin
     wr_clk      <= faster_clk;
     wr_clk_arst <= faster_clk_arst;
+    wr_clk_srst <= faster_clk_srst;
     rd_clk      <= faster_clk;
     rd_clk_arst <= faster_clk_arst;
+    rd_clk_srst <= faster_clk_srst;
   end generate;
 
   -----------------------------
@@ -791,7 +811,7 @@ begin
 
   uut : entity siriushdl.egress_port(rtl)
     generic map(
-      arst0_srst1          => '0',
+      arst0_srst1          => '1',
       rst_act_lvl          => rst_config.active_lvl,
       num_srcs             => num_srcs,
       seg_bus_width        => seg_bus_width,
@@ -806,7 +826,8 @@ begin
       -- Source Interfaces
       ----------------------
       src_clk                  => wr_clk,
-      src_rst                  => wr_clk_arst,
+      src_arst                 => wr_clk_arst,
+      src_srst                 => wr_clk_srst,
 
       -- Source Segmented Buses
       src_seg_bus_if           => seg_bus_tx_if,
@@ -833,7 +854,8 @@ begin
       -- Destination Interface
       ----------------------
       dest_clk                 => rd_clk,
-      dest_rst                 => rd_clk_arst,
+      dest_arst                => rd_clk_arst,
+      dest_srst                => rd_clk_srst,
 
       -- Destination Segmented Bus   
       dest_port_ready          => seg_bus_rx_ready,

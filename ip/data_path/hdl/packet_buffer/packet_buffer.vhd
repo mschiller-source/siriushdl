@@ -114,7 +114,8 @@ entity packet_buffer is
     -- Write Interface
     ----------------------
     wr_clk                : in  std_logic;
-    wr_rst                : in  std_logic;
+    wr_arst               : in  std_logic;
+    wr_srst               : in  std_logic;
     
     -- Wr Segmented Bus
     wr_ready              : out std_logic;
@@ -135,7 +136,8 @@ entity packet_buffer is
     -- Read Interface
     ----------------------
     rd_clk                : in  std_logic;
-    rd_rst                : in  std_logic;
+    rd_arst               : in  std_logic;
+    rd_srst               : in  std_logic;
 
     -- Available Packets
     rd_pkt_avail          : out std_logic;
@@ -179,8 +181,6 @@ architecture rtl of packet_buffer is
   -- Signals
   ----------------------
   -- Write
-  signal wr_rst_sync           : std_logic_vector(2 downto 0);
-  signal wr_srst               : std_logic;
   signal pkt_ram_wr_en         : std_logic_vector(num_segs-1 downto 0);
   signal pkt_ram_wr_addr       : slv_array(num_segs-1 downto 0)(pkt_ram_depth_log-1 downto 0);
   signal pkt_ram_wr_data       : slv_array(num_segs-1 downto 0)(seg_bus_width/num_segs-1 downto 0);
@@ -192,8 +192,6 @@ architecture rtl of packet_buffer is
   signal wr_buf_depth_max_i    : unsigned(pkt_ram_depth_log-1 downto 0);
 
   -- Read
-  signal rd_rst_sync           : std_logic_vector(2 downto 0);
-  signal rd_srst               : std_logic;
   signal pkt_ram_rd_addr       : slv_array(num_segs-1 downto 0)(pkt_ram_depth_log-1 downto 0) := (others=>(others=>'0'));
   signal pkt_ram_rd_data       : slv_array(num_segs-1 downto 0)(seg_bus_width/num_segs-1 downto 0);
   signal meta_fifo_rd_en       : std_logic;
@@ -204,28 +202,16 @@ architecture rtl of packet_buffer is
 
 begin
 
-  p_wr_srst : process(wr_clk)
-  begin
-    if(wr_clk'event and wr_clk='1') then
-      wr_rst_sync <= wr_rst_sync(1 downto 0) & wr_rst;
-      if(wr_rst_sync(2)=rst_act_lvl) then
-        wr_srst <= '1';
-      else
-        wr_srst <= '0';
-      end if;
-    end if;
-  end process;
-
-  p_wr_stats : process(wr_clk,wr_rst)
+  p_wr_stats : process(wr_clk,wr_arst)
     procedure reset is
     begin
       wr_buf_depth_max_i <= (others=>'0');
     end procedure;
   begin
-    if(arst0_srst1='0' and wr_rst=rst_act_lvl) then
+    if(arst0_srst1='0' and wr_arst=rst_act_lvl) then
       reset;
     elsif(wr_clk'event and wr_clk='1') then
-      if(arst0_srst1='1' and wr_rst=rst_act_lvl) then
+      if(arst0_srst1='1' and wr_srst=rst_act_lvl) then
         reset;
       else
         if(wr_buf_depth_max_clr='1') then
@@ -252,7 +238,8 @@ begin
       -- Write Interface
       ----------------------
       wr_clk               => wr_clk,
-      wr_rst               => wr_rst,
+      wr_arst              => wr_arst,
+      wr_srst              => wr_srst,
 
       -- Wr Segmented Bus
       wr_ready             => wr_ready,
@@ -302,7 +289,7 @@ begin
       port map(
         -- Port A
         i_clkA                      => wr_clk,
-        i_resetA                    => wr_srst,
+        i_resetA                    => '0',
         i_byte_write_enable_clkA    => (others=>'1'),
         i_write_enable_clkA         => pkt_ram_wr_en(seg),
         i_address_clkA              => unsigned(pkt_ram_wr_addr(seg)),
@@ -311,7 +298,7 @@ begin
 
         -- Port B is Read only
         i_clkB                      => rd_clk,
-        i_resetB                    => rd_srst,
+        i_resetB                    => '0',
         i_byte_write_enable_clkB    => (others=>'0'),
         i_write_enable_clkB         => '0',
         i_address_clkB              => unsigned(pkt_ram_rd_addr(seg)),
@@ -430,16 +417,16 @@ begin
         o_fifo_underflow          => open
       );
 
-      process(wr_clk, wr_rst)
+      process(wr_clk, wr_arst)
         procedure reset is
         begin
           rd_addr_fifo_rd_en <= '0';
         end procedure;
       begin
-        if(arst0_srst1='0' and wr_rst=rst_act_lvl) then
+        if(arst0_srst1='0' and wr_arst=rst_act_lvl) then
           reset;
         elsif(wr_clk'event and wr_clk='1') then
-          if(arst0_srst1='1' and wr_rst=rst_act_lvl) then
+          if(arst0_srst1='1' and wr_srst=rst_act_lvl) then
             reset;
           else
             rd_addr_fifo_rd_en <= not rd_addr_fifo_empty;
@@ -447,18 +434,6 @@ begin
         end if;
       end process;
   end generate;
-
-  p_rd_srst : process(rd_clk)
-  begin
-    if(rd_clk'event and rd_clk='1') then
-      rd_rst_sync <= rd_rst_sync(1 downto 0) & rd_rst;
-      if(rd_rst_sync(2)=rst_act_lvl) then
-        rd_srst <= '1';
-      else
-        rd_srst <= '0';
-      end if;
-    end if;
-  end process;
 
   reader : entity siriushdl.packet_buffer_reader(rtl)
     generic map (
@@ -476,7 +451,8 @@ begin
       -- System Interface
       ----------------------------
       rd_clk                => rd_clk,
-      rd_rst                => rd_rst,
+      rd_arst               => rd_arst,
+      rd_srst               => rd_srst,
                                
       -- Packets Available
       rd_pkt_avail          => rd_pkt_avail,

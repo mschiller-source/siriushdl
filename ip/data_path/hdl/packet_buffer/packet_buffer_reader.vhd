@@ -39,7 +39,8 @@ entity packet_buffer_reader is
     -- System Interface
     ----------------------------
     rd_clk               : in  std_logic;
-    rd_rst               : in  std_logic;
+    rd_arst              : in  std_logic;
+    rd_srst              : in  std_logic;
 
     -- Available Packets
     rd_pkt_avail         : out std_logic;
@@ -182,6 +183,14 @@ architecture rtl of packet_buffer_reader is
   -- Assigned in Stage 2
   signal next_pkt_ram_rd_addr    : unsigned_array(num_segs-1 downto 0)(pkt_ram_depth_log-1 downto 0);
   signal eop_empty_bytes_trunc   : unsigned_array(num_segs-1 downto 0)(eop_empty_bits-1 downto 0);
+
+  -- Assigned in Stage 3
+  signal rd_seg_bus_if_ctrl      : seg_bus_if_ctrl_record(
+                                    inframe(num_segs-1 downto 0),
+                                    eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                                   );
+  signal rd_seg_bus_if_data      : slv_array(num_segs-1 downto 0)(seg_width_bits-1 downto 0);                                 
+    
 begin
 
   meta_fifo_rd_en  <= meta_fifo_rd_en_pipe(0);
@@ -189,7 +198,7 @@ begin
   rd_pkt_abort     <= meta_fifo_rd_abort;
   rd_pkt_blen      <= meta_fifo_rd_blen;
 
-  p_rd : process(rd_clk, rd_rst)
+  p_rd_ctrl : process(rd_clk, rd_arst)
     procedure reset is
     begin
       meta_fifo_rd_en_pipe <= (others=>'0');
@@ -226,7 +235,7 @@ begin
       eop_empty_bytes_full     <= (others=>(others=>'0'));
       -- Assigned in Stage 2
       next_pkt_ram_rd_addr     <= (others=>(others=>'0'));
-      seg_bus_if_null(rd_seg_bus_if);
+      seg_bus_if_ctrl_null(rd_seg_bus_if_ctrl);
       eop_empty_bytes_trunc    <= (others=>(others=>'0'));
       rd_sop                   <= (others=>'0');
       rd_seg_en                <= (others=>'0');
@@ -234,10 +243,10 @@ begin
     end procedure;
     variable v_next_shift_index   : unsigned(num_segs_log-1 downto 0);
   begin
-    if(arst0_srst1='0' and rd_rst=rst_act_lvl) then -- Async reset
+    if(arst0_srst1='0' and rd_arst=rst_act_lvl) then -- Async reset
       reset;
     elsif(rd_clk'event and rd_clk='1') then
-      if(arst0_srst1='1' and rd_rst=rst_act_lvl) then -- Sync reset
+      if(arst0_srst1='1' and rd_srst=rst_act_lvl) then -- Sync reset
         reset;
       else
         ------------------------------
@@ -563,44 +572,68 @@ begin
         ------------------------------
         -- Stage 3
         ------------------------------
-        rd_seg_bus_if.valid <= rd_valid_pipe(3) and not abort_mask_pipe(3);
+        rd_seg_bus_if_ctrl.valid <= rd_valid_pipe(3) and not abort_mask_pipe(3);
         rd_sop    <= rd_sop_raw_pipe(3);
         rd_seg_en <= rd_en_raw_pipe(3);
         rd_eop    <= rd_eop_raw_pipe(3);
 
+        -- Handle Controls in this process with a reset
+        -- Handle rd_data separately in a process without a reset
         for dst_seg in num_segs-1 downto 0 loop
           -- Format the seg_bus_if
           if(rd_en_raw_pipe(3)(dst_seg)='1') then
             -- The *_raw signals were computed based on the requested SOP location
             -- Use them directly
             if(rd_eop_raw_pipe(3)(dst_seg)='1') then
-              rd_seg_bus_if.inframe(dst_seg) <= '0';
-              rd_seg_bus_if.eop_empty(dst_seg) <= std_logic_vector(eop_empty_bytes_trunc(dst_seg));
+              rd_seg_bus_if_ctrl.inframe(dst_seg) <= '0';
+              rd_seg_bus_if_ctrl.eop_empty(dst_seg) <= std_logic_vector(eop_empty_bytes_trunc(dst_seg));
             else
               if(use_sop_abort_mask_pipe(3)='1') then
-                rd_seg_bus_if.inframe(dst_seg) <= '1' and not sop_abort_mask_pipe(3)(dst_seg); -- IF aborting, to zero out asserted segments on the SOP cycle (it could be sharing valid with an unerrored packet that is ending)
+                rd_seg_bus_if_ctrl.inframe(dst_seg) <= '1' and not sop_abort_mask_pipe(3)(dst_seg); -- IF aborting, to zero out asserted segments on the SOP cycle (it could be sharing valid with an unerrored packet that is ending)
               else
-                rd_seg_bus_if.inframe(dst_seg) <= '1' and not eop_abort_mask_pipe(3)(dst_seg); -- IF aborting, zero out asserted segments on the EOP cycle (it could be sharing valid with an unerrored packet that is starting)
+                rd_seg_bus_if_ctrl.inframe(dst_seg) <= '1' and not eop_abort_mask_pipe(3)(dst_seg); -- IF aborting, zero out asserted segments on the EOP cycle (it could be sharing valid with an unerrored packet that is starting)
               end if;
-              rd_seg_bus_if.eop_empty(dst_seg) <= (rd_seg_bus_if.eop_empty(0)'range=>'0');
+              rd_seg_bus_if_ctrl.eop_empty(dst_seg) <= (rd_seg_bus_if_ctrl.eop_empty(0)'range=>'0');
             end if;
-            -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_raw was applied to the address of the dst_seg pkt RAM.
-            -- Do a reverse look-up.
-            -- Find which pkt RAM segment (src_seg) needs to go to the requested output location of the seg_bus_if (dst_seg)
-            for src_seg in num_segs-1 downto 0 loop
-              if(shift_index_pipe(3)(src_seg)=dst_seg) then
-                rd_seg_bus_if.data(dst_seg) <= pkt_ram_rd_data(src_seg);
-              end if;
-            end loop;
           else
-            rd_seg_bus_if.inframe(dst_seg) <= '0';
-            rd_seg_bus_if.data(dst_seg) <= (rd_seg_bus_if.data(0)'range=>'0');
-            rd_seg_bus_if.eop_empty(dst_seg) <= (rd_seg_bus_if.eop_empty(0)'range=>'0');
+            rd_seg_bus_if_ctrl.inframe(dst_seg) <= '0';
+            rd_seg_bus_if_ctrl.eop_empty(dst_seg) <= (rd_seg_bus_if_ctrl.eop_empty(0)'range=>'0');
           end if;
         end loop;
       end if;
     end if;
   end process;
+
+  p_rd_data : process(rd_clk)
+  begin
+    if(rd_clk'event and rd_clk='1') then
+        ------------------------------
+        -- Stage 3
+        ------------------------------
+        -- Handle rd_data in this process without a reset
+        -- Handle Controls in this process with a reset
+        for dst_seg in num_segs-1 downto 0 loop
+          if(rd_en_raw_pipe(3)(dst_seg)='1') then
+            -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_raw was applied to the address of the dst_seg pkt RAM.
+            -- Do a reverse look-up.
+            -- Find which pkt RAM segment (src_seg) needs to go to the requested output location of the seg_bus_if (dst_seg)
+            for src_seg in num_segs-1 downto 0 loop
+              if(shift_index_pipe(3)(src_seg)=dst_seg) then
+                rd_seg_bus_if_data(dst_seg) <= pkt_ram_rd_data(src_seg);
+              end if;
+            end loop;
+          else
+            rd_seg_bus_if_data(dst_seg) <= (rd_seg_bus_if.data(0)'range=>'0');
+          end if;
+        end loop;
+    end if;
+  end process;
+
+  -- Assign outputs from the end of the pipeline
+  rd_seg_bus_if.valid     <= rd_seg_bus_if_ctrl.valid;
+  rd_seg_bus_if.inframe   <= rd_seg_bus_if_ctrl.inframe;
+  rd_seg_bus_if.eop_empty <= rd_seg_bus_if_ctrl.eop_empty;
+  rd_seg_bus_if.data      <= rd_seg_bus_if_data;
 
   g_ram_addrs : for seg in num_segs-1 downto 0 generate
   begin

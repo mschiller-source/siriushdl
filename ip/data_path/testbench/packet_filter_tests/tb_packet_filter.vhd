@@ -140,7 +140,7 @@ architecture tb of tb_packet_filter is
     rx_config    => rx_config_null
   );
 
-  constant test_cases : test_case_array(30 downto 0) := (
+  constant test_cases : test_case_array(44 downto 0) := (
     -----------------------------------------------------------------------------------------------------
     -- Every packet size (1 SOP/1 EOP) per clock cycle (optimal SOP location and random SOP location)
     -- Also generates random tx_errors to pass through to the filtered interface
@@ -177,7 +177,7 @@ architecture tb of tb_packet_filter is
           frame_len_min  => 0,  -- Unused in this test
           frame_len_max  => 0,  -- Unused in this test
           frame_len_seq  => (0=>min_frame_size_bytes,
-                             1=>min_frame_size_bytes,
+                             1=>seg_bus_width_bytes+1,
                              others=>0)),
 
     -- E.g. For 1024-bits w/ 16 segments
@@ -191,7 +191,7 @@ architecture tb of tb_packet_filter is
           frame_len_min  => 0,  -- Unused in this test
           frame_len_max  => 0,  -- Unused in this test
           frame_len_seq  => (0=>min_frame_size_bytes+1*seg_width_bytes,
-                             1=>min_frame_size_bytes,
+                             1=>seg_bus_width_bytes+1,
                              others=>0)),
 
     -- E.g. For 1024-bits w/ 16 segments
@@ -205,7 +205,7 @@ architecture tb of tb_packet_filter is
           frame_len_min  => 0,  -- Unused in this test
           frame_len_max  => 0,  -- Unused in this test
           frame_len_seq  => (0=>min_frame_size_bytes+2*seg_width_bytes,
-                             1=>min_frame_size_bytes,
+                             1=>seg_bus_width_bytes+1,
                              others=>0)),
 
     -- E.g. For 1024-bits w/ 16 segments
@@ -219,7 +219,7 @@ architecture tb of tb_packet_filter is
           frame_len_min  => 0,  -- Unused in this test
           frame_len_max  => 0,  -- Unused in this test
           frame_len_seq  => (0=>min_frame_size_bytes+3*seg_width_bytes,
-                             1=>min_frame_size_bytes,
+                             1=>seg_bus_width_bytes+1,
                              others=>0)),
 
     -- E.g. For 1024-bits w/ 16 segments
@@ -233,7 +233,7 @@ architecture tb of tb_packet_filter is
           frame_len_min  => 0,  -- Unused in this test
           frame_len_max  => 0,  -- Unused in this test
           frame_len_seq  => (0=>min_frame_size_bytes+4*seg_width_bytes,
-                             1=>min_frame_size_bytes,
+                             1=>seg_bus_width_bytes+1,
                              others=>0)),
 
     -- E.g. For 1024-bits w/ 16 segments
@@ -247,7 +247,7 @@ architecture tb of tb_packet_filter is
           frame_len_min  => 0,  -- Unused in this test
           frame_len_max  => 0,  -- Unused in this test
           frame_len_seq  => (0=>min_frame_size_bytes+5*seg_width_bytes,
-                             1=>min_frame_size_bytes,
+                             1=>seg_bus_width_bytes+1,
                              others=>0)),
 
     -- E.g. For 1024-bits w/ 16 segments
@@ -261,7 +261,7 @@ architecture tb of tb_packet_filter is
           frame_len_min  => 0,  -- Unused in this test
           frame_len_max  => 0,  -- Unused in this test
           frame_len_seq  => (0=>min_frame_size_bytes+6*seg_width_bytes,
-                             1=>min_frame_size_bytes,
+                             1=>seg_bus_width_bytes+1,
                              others=>0)),
 
     -- E.g. For 1024-bits w/ 16 segments
@@ -275,7 +275,7 @@ architecture tb of tb_packet_filter is
           frame_len_min  => 0,  -- Unused in this test
           frame_len_max  => 0,  -- Unused in this test
           frame_len_seq  => (0=>min_frame_size_bytes+7*seg_width_bytes,
-                             1=>min_frame_size_bytes,
+                             1=>seg_bus_width_bytes+1,
                              others=>0)),
 
     -- E.g. For 1024-bits w/ 16 segments
@@ -289,7 +289,7 @@ architecture tb of tb_packet_filter is
           frame_len_min  => 0,  -- Unused in this test
           frame_len_max  => 0,  -- Unused in this test
           frame_len_seq  => (0=>min_frame_size_bytes+8*seg_width_bytes,
-                             1=>min_frame_size_bytes,
+                             1=>seg_bus_width_bytes+1,
                              others=>0)),
 
     -- E.g. For 1024-bits w/ 16 segments
@@ -303,7 +303,7 @@ architecture tb of tb_packet_filter is
           frame_len_min  => 0,  -- Unused in this test
           frame_len_max  => 0,  -- Unused in this test
           frame_len_seq  => (0=>min_frame_size_bytes+9*seg_width_bytes,
-                             1=>min_frame_size_bytes,
+                             1=>seg_bus_width_bytes+1,
                              others=>0)),
 
     -- E.g. For 1024-bits w/ 16 segments
@@ -317,7 +317,7 @@ architecture tb of tb_packet_filter is
           frame_len_min  => 0,  -- Unused in this test
           frame_len_max  => 0,  -- Unused in this test
           frame_len_seq  => (0=>min_frame_size_bytes+10*seg_width_bytes,
-                             1=>min_frame_size_bytes,
+                             1=>seg_bus_width_bytes+1,
                              others=>0)),
 
     -- E.g. For 1024-bits w/ 16 segments
@@ -331,7 +331,7 @@ architecture tb of tb_packet_filter is
           frame_len_min  => 0,  -- Unused in this test
           frame_len_max  => 0,  -- Unused in this test
           frame_len_seq  => (0=>min_frame_size_bytes+11*seg_width_bytes,
-                             1=>min_frame_size_bytes,
+                             1=>seg_bus_width_bytes+1,
                              others=>0)),
 
     -- E.g. For 1024-bits w/ 16 segments
@@ -345,7 +345,7 @@ architecture tb of tb_packet_filter is
           frame_len_min  => 0,  -- Unused in this test
           frame_len_max  => 0,  -- Unused in this test
           frame_len_seq  => (0=>min_frame_size_bytes+12*seg_width_bytes,
-                             1=>min_frame_size_bytes,
+                             1=>seg_bus_width_bytes+1,
                              others=>0)),
 
     -- E.g. For 1024-bits w/ 16 segments
@@ -359,7 +359,7 @@ architecture tb of tb_packet_filter is
           frame_len_min  => 0,  -- Unused in this test
           frame_len_max  => 0,  -- Unused in this test
           frame_len_seq  => (0=>min_frame_size_bytes+13*seg_width_bytes,
-                             1=>min_frame_size_bytes,
+                             1=>seg_bus_width_bytes+1,
                              others=>0)),
 
     -----------------------------------------------------------------------------------------------------
@@ -576,12 +576,227 @@ architecture tb of tb_packet_filter is
                              others=>0)),
 
     -----------------------------------------------------------------------------------------------------
+    -- 1 good packet (to set next SOP location) + 1 padded packet (<= seg_bus_width_bytes) + 1 dropped packet (due to previous packet being padded)
+    -----------------------------------------------------------------------------------------------------
+    -- Part 1 where the packet needing padding is = 1 word
+    -- E.g. For 1024-bits w/ 16 segments
+    --      EOP1 on segment 15
+    --      SOP1 on segment 14
+   30 => (bp_mode        => 0,  -- No backpressure
+          sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 3,
+          frame_len_mode => 3,  -- Sequence of frames
+          frame_len_min  => 0,  -- Unused in this test
+          frame_len_max  => 0,  -- Unused in this test
+          frame_len_seq  => (0=>seg_bus_width_bytes+1*seg_width_bytes,
+                             1=>seg_bus_width_bytes,
+                             2=>seg_bus_width_bytes+seg_width_bytes,
+                             others=>0)),
+
+    -- E.g. For 1024-bits w/ 16 segments
+    --      EOP1 on segment 14
+    --      SOP1 on segment 13
+   31 => (bp_mode        => 0,  -- No backpressure
+          sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 3,
+          frame_len_mode => 3,  -- Sequence of frames
+          frame_len_min  => 0,  -- Unused in this test
+          frame_len_max  => 0,  -- Unused in this test
+          frame_len_seq  => (0=>seg_bus_width_bytes+2*seg_width_bytes,
+                             1=>seg_bus_width_bytes,
+                             2=>seg_bus_width_bytes+seg_width_bytes,
+                             others=>0)),
+
+    -- E.g. For 1024-bits w/ 16 segments
+    --      EOP1 on segment 13
+    --      SOP1 on segment 12
+   32 => (bp_mode        => 0,  -- No backpressure
+          sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 3,
+          frame_len_mode => 3,  -- Sequence of frames
+          frame_len_min  => 0,  -- Unused in this test
+          frame_len_max  => 0,  -- Unused in this test
+          frame_len_seq  => (0=>seg_bus_width_bytes+3*seg_width_bytes,
+                             1=>seg_bus_width_bytes,
+                             2=>seg_bus_width_bytes+seg_width_bytes,
+                             others=>0)),
+
+    -- E.g. For 1024-bits w/ 16 segments
+    --      EOP1 on segment 12
+    --      SOP1 on segment 11
+   33 => (bp_mode        => 0,  -- No backpressure
+          sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 3,
+          frame_len_mode => 3,  -- Sequence of frames
+          frame_len_min  => 0,  -- Unused in this test
+          frame_len_max  => 0,  -- Unused in this test
+          frame_len_seq  => (0=>seg_bus_width_bytes+4*seg_width_bytes,
+                             1=>seg_bus_width_bytes,
+                             2=>seg_bus_width_bytes+seg_width_bytes,
+                             others=>0)),
+
+    -- E.g. For 1024-bits w/ 16 segments
+    --      EOP1 on segment 11
+    --      SOP1 on segment 10
+   34 => (bp_mode        => 0,  -- No backpressure
+          sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 3,
+          frame_len_mode => 3,  -- Sequence of frames
+          frame_len_min  => 0,  -- Unused in this test
+          frame_len_max  => 0,  -- Unused in this test
+          frame_len_seq  => (0=>seg_bus_width_bytes+5*seg_width_bytes,
+                             1=>seg_bus_width_bytes,
+                             2=>seg_bus_width_bytes+seg_width_bytes,
+                             others=>0)),
+
+    -- E.g. For 1024-bits w/ 16 segments
+    --      EOP1 on segment 10
+    --      SOP1 on segment 9
+   35 => (bp_mode        => 0,  -- No backpressure
+          sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 3,
+          frame_len_mode => 3,  -- Sequence of frames
+          frame_len_min  => 0,  -- Unused in this test
+          frame_len_max  => 0,  -- Unused in this test
+          frame_len_seq  => (0=>seg_bus_width_bytes+6*seg_width_bytes,
+                             1=>seg_bus_width_bytes,
+                             2=>seg_bus_width_bytes+seg_width_bytes,
+                             others=>0)),
+
+    -- E.g. For 1024-bits w/ 16 segments
+    --      EOP1 on segment 9
+    --      SOP1 on segment 8
+   36 => (bp_mode        => 0,  -- No backpressure
+          sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 3,
+          frame_len_mode => 3,  -- Sequence of frames
+          frame_len_min  => 0,  -- Unused in this test
+          frame_len_max  => 0,  -- Unused in this test
+          frame_len_seq  => (0=>seg_bus_width_bytes+7*seg_width_bytes,
+                             1=>seg_bus_width_bytes,
+                             2=>seg_bus_width_bytes+seg_width_bytes,
+                             others=>0)),
+
+    -- E.g. For 1024-bits w/ 16 segments
+    --      EOP1 on segment 8
+    --      SOP1 on segment 7
+   37 => (bp_mode        => 0,  -- No backpressure
+          sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 3,
+          frame_len_mode => 3,  -- Sequence of frames
+          frame_len_min  => 0,  -- Unused in this test
+          frame_len_max  => 0,  -- Unused in this test
+          frame_len_seq  => (0=>seg_bus_width_bytes+8*seg_width_bytes,
+                             1=>seg_bus_width_bytes,
+                             2=>seg_bus_width_bytes+seg_width_bytes,
+                             others=>0)),
+
+    -- Part 2 where the packet needing padding is equal to 1 word
+    -- E.g. For 1024-bits w/ 16 segments
+    --      EOP1 on segment 7
+    --      SOP1 on segment 6
+   38 => (bp_mode        => 0,  -- No backpressure
+          sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 3,
+          frame_len_mode => 3,  -- Sequence of frames
+          frame_len_min  => 0,  -- Unused in this test
+          frame_len_max  => 0,  -- Unused in this test
+          frame_len_seq  => (0=>seg_bus_width_bytes+9*seg_width_bytes,
+                             1=>seg_bus_width_bytes-seg_width_bytes,
+                             2=>seg_bus_width_bytes+seg_width_bytes,
+                             others=>0)),
+
+    -- E.g. For 1024-bits w/ 16 segments
+    --      EOP1 on segment 6
+    --      SOP1 on segment 5
+   39 => (bp_mode        => 0,  -- No backpressure
+          sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 3,
+          frame_len_mode => 3,  -- Sequence of frames
+          frame_len_min  => 0,  -- Unused in this test
+          frame_len_max  => 0,  -- Unused in this test
+          frame_len_seq  => (0=>seg_bus_width_bytes+10*seg_width_bytes,
+                             1=>seg_bus_width_bytes-seg_width_bytes,
+                             2=>seg_bus_width_bytes+seg_width_bytes,
+                             others=>0)),
+
+    -- E.g. For 1024-bits w/ 16 segments
+    --      EOP1 on segment 5
+    --      SOP1 on segment 4
+   40 => (bp_mode        => 0,  -- No backpressure
+          sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 3,
+          frame_len_mode => 3,  -- Sequence of frames
+          frame_len_min  => 0,  -- Unused in this test
+          frame_len_max  => 0,  -- Unused in this test
+          frame_len_seq  => (0=>seg_bus_width_bytes+11*seg_width_bytes,
+                             1=>seg_bus_width_bytes-seg_width_bytes,
+                             2=>seg_bus_width_bytes+seg_width_bytes,
+                             others=>0)),
+
+    -- E.g. For 1024-bits w/ 16 segments
+    --      EOP1 on segment 4
+    --      SOP1 on segment 3
+   41 => (bp_mode        => 0,  -- No backpressure
+          sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 3,
+          frame_len_mode => 3,  -- Sequence of frames
+          frame_len_min  => 0,  -- Unused in this test
+          frame_len_max  => 0,  -- Unused in this test
+          frame_len_seq  => (0=>seg_bus_width_bytes+12*seg_width_bytes,
+                             1=>seg_bus_width_bytes-seg_width_bytes,
+                             2=>seg_bus_width_bytes+seg_width_bytes,
+                             others=>0)),
+
+    -- E.g. For 1024-bits w/ 16 segments
+    --      EOP1 on segment 3
+    --      SOP1 on segment 2
+   42 => (bp_mode        => 0,  -- No backpressure
+          sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 3,
+          frame_len_mode => 3,  -- Sequence of frames
+          frame_len_min  => 0,  -- Unused in this test
+          frame_len_max  => 0,  -- Unused in this test
+          frame_len_seq  => (0=>seg_bus_width_bytes+13*seg_width_bytes,
+                             1=>seg_bus_width_bytes-seg_width_bytes,
+                             2=>seg_bus_width_bytes+seg_width_bytes,
+                             others=>0)),
+
+    -- E.g. For 1024-bits w/ 16 segments
+    --      EOP1 on segment 2
+    --      SOP1 on segment 1
+   43 => (bp_mode        => 0,  -- No backpressure
+          sop_seg_mode   => 0,  -- Optimal SOP location (most significant segment)
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 3,
+          frame_len_mode => 3,  -- Sequence of frames
+          frame_len_min  => 0,  -- Unused in this test
+          frame_len_max  => 0,  -- Unused in this test
+          frame_len_seq  => (0=>seg_bus_width_bytes+14*seg_width_bytes,
+                             1=>seg_bus_width_bytes-seg_width_bytes,
+                             2=>seg_bus_width_bytes+seg_width_bytes,
+                             others=>0)),
+
+    -----------------------------------------------------------------------------------------------------
     -- Random backpressure via port_dest_ready
     -----------------------------------------------------------------------------------------------------
-   30 => (bp_mode        => 1,  -- Random backpressure
+   44 => (bp_mode        => 1,  -- Random backpressure
           sop_seg_mode   => 1,  -- Random SOP location
           tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
-          num_tx_pkts    => 10000,
+          num_tx_pkts    => 100000,
           frame_len_mode => 2,  -- Random frame len
           frame_len_min  => 128,
           frame_len_max  => 512,
@@ -603,6 +818,7 @@ architecture tb of tb_packet_filter is
   -- Generated resets
   signal arst          : std_logic;
   signal clk_arst      : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl);
+  signal clk_srst      : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl);
 
   -- Misc. signals
   signal process_flags : process_flags_array(num_processes-1 downto 0) := (others=>process_flags_z);
@@ -626,6 +842,7 @@ architecture tb of tb_packet_filter is
   -- Clocks/Resets
   signal src_clk                  : std_logic;
   signal src_clk_arst             : std_logic;
+  signal src_clk_srst             : std_logic;
 
   -- Receiever
   signal seg_bus_rx_ready         : std_logic;
@@ -639,23 +856,29 @@ architecture tb of tb_packet_filter is
 
   -- Wr Stats Monitor
   signal recal_rx_config          : rx_config_record := rx_config_null;
+  signal tx_pad_cnt               : natural;
   signal tx_drop_cnt              : natural;
+  signal tx_drop_short_cnt        : natural;
   signal tx_drop_2_sops_cnt       : natural;
   signal tx_drop_2_eops_cnt       : natural;
   signal tx_drop_congestion_cnt   : natural;
+  signal tx_drop_prev_pad_cnt     : natural;
   
   -- UUT
   signal src_abort                : std_logic_vector(num_segs-1 downto 0);
+  signal src_pad_event            : std_logic;
   signal src_drop_event           : std_logic;
   signal src_drop_cnt             : std_logic_vector(1 downto 0);
+  signal src_drop_short           : std_logic;
   signal src_drop_2_sops          : std_logic;
   signal src_drop_2_eops          : std_logic;
   signal src_drop_congestion      : std_logic;
+  signal src_drop_prev_pad        : std_logic;
   signal dest_abort               : std_logic_vector(num_segs-1 downto 0);
 
 begin
   assert (num_segs=16) report "tb_packet_filter.vhd: The test cases for this test bench have been defined assuming a bus with 16 segments" severity failure;
-  assert (test_cases'length=31) report "tb_packet_filter: The number of test cases has changed since this testbench was last run. The p_ana and p_stats_mon rely on the test_cases index to set expectations. Please validate indices have be adjusted." severity failure;
+  assert (test_cases'length=45) report "tb_packet_filter: The number of test cases has changed since this testbench was last run. The p_ana and p_stats_mon rely on the test_cases index to set expectations. Please validate indices have been adjusted." severity failure;
   -----------------------------
   -- Clocks
   -----------------------------
@@ -675,6 +898,13 @@ begin
           clk_arst(i) <= not rst_config.active_lvl;
         end if;
       end process;
+
+      p_clk_srst_gen : process(clk_slv(i))
+      begin
+        if(clk_slv(i)'event and clk_slv(i)='1') then
+          clk_srst(i) <= arst;
+        end if;
+      end process;
   end generate;
 
   -----------------------------
@@ -682,6 +912,7 @@ begin
   -----------------------------
   src_clk      <= clk_slv(0);
   src_clk_arst <= clk_arst(0);
+  src_clk_srst <= clk_srst(0);
 
   -----------------------------
   -- Timestamp
@@ -784,7 +1015,7 @@ begin
         test_config_i.tx_config.seed1             := 1;
         test_config_i.tx_config.seed2             := 2;
         test_config_i.tx_config.payload_fill_mode := 2; -- 2 = Random
-        if(test_select=0 or test_select=1 or test_select=30) then
+        if(test_select=0 or test_select=1 or test_select>=30) then
           -- These tests use normal frame sizes so an FCS should be used
           test_config_i.tx_config.add_fcs         := true;
         else
@@ -927,42 +1158,14 @@ begin
 
         -----------------------------------------------------------------------------------------------------
         -- Every packet size (1 SOP/1 EOP) per clock cycle (optimal SOP location and random SOP location)
-        -- Expect to receive correct number of pkts (all transmitted packets), bytes per packet, min/max packet size distribution, and drop count (0)
+        -- Expect to receive correct number of pkts (all transmitted packets - short packets), bytes per packet, min/max packet size distribution, and drop count (short packets)
+        -- Expect received packet count + drop packet count = transmitted packet count
+        -- Since Test 1 uses a random SOP starting location, the number of dropped short packets is unpredictable
         -----------------------------------------------------------------------------------------------------
         if(test_select=0 or test_select=1) then
-          -- Expecting to receive as many packets as transmitted
-          if(rx_stats.rx_pkts /= tx_stats.tx_pkts) then
+          -- Short packets may be filtered out
+          if(rx_stats.rx_pkts /= tx_stats.tx_pkts - tx_drop_cnt) then
             assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- Expecting to receive as many bytes as transmitted
-          if(rx_stats.rx_bytes /= tx_stats.tx_bytes) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of bytes." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- Expecting to receive identical distribution of packets so min/max should match
-          if(rx_stats.min_rx_frame /= tx_stats.min_tx_frame) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected min frame size." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- Expecting to receive identical distribution of packets so min/max should match
-          if(rx_stats.max_rx_frame /= tx_stats.max_tx_frame) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected max frame size." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- Expecting to receive some RX errors
-          if(rx_stats.rx_errs /= test_config.tx_config.err_inject_cnt) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX frames." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- No bit errors are injected so FCS errors must be 0
-          if(rx_stats.fcs_errs /= 0) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of FCS errors." severity error;
             process_error(p_3_ana, process_flags);
           end if;
 
@@ -971,26 +1174,26 @@ begin
         -- Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
         -----------------------------------------------------------------------------------------------------
         elsif(test_select>=2 and test_select<=15) then
-          -- Expecting to receive 1 packet since these test cases transmit 2 packets
+          -- Expecting to receive 1 packet even though these test cases transmit 2 packets
           if(rx_stats.rx_pkts /= 1) then
             assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
             process_error(p_3_ana, process_flags);
           end if;
 
           -- Expecting to receive the second of the 2 packets which is always min_frame_size_bytes for these test cases
-          if(rx_stats.rx_bytes /= min_frame_size_bytes) then
+          if(rx_stats.rx_bytes /= seg_bus_width_bytes+1) then
             assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of bytes." severity error;
             process_error(p_3_ana, process_flags);
           end if;
 
-          -- Expecting to receive the second of the 2 packets which is always min_frame_size_bytes for these test cases
-          if(rx_stats.min_rx_frame /= min_frame_size_bytes) then
+          -- Expecting to receive the second of the 2 packets which is always seg_bus_width_bytes+1 for these test cases
+          if(rx_stats.min_rx_frame /= seg_bus_width_bytes+1) then
             assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected min frame size." severity error;
             process_error(p_3_ana, process_flags);
           end if;
 
           -- Expecting to receive identical distribution of packets so min/max should match
-          if(rx_stats.max_rx_frame /= min_frame_size_bytes) then
+          if(rx_stats.max_rx_frame /= seg_bus_width_bytes+1) then
             assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected max frame size." severity error;
             process_error(p_3_ana, process_flags);
           end if;
@@ -1010,7 +1213,7 @@ begin
           -- This calculation uses the test select number to set expectations on frame size
           v_frame_size_blen := seg_bus_width_bytes + (test_select-16+1)*seg_width_bytes;
 
-          -- Expecting to receive 1 packet since these test cases transmit 2 packets
+          -- Expecting to receive 1 packet even though these test cases transmit 2 packets
           if(rx_stats.rx_pkts /= 1) then
             assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
             process_error(p_3_ana, process_flags);
@@ -1041,25 +1244,51 @@ begin
           end if;
 
         -----------------------------------------------------------------------------------------------------
-        -- Random backpressure via port_dest_ready
-        -- Expect received packet count + drop packet count = transmitted packet count
+        -- 1 good packet (to set next SOP location) + 1 padded packet (<= seg_bus_width_bytes) + 1 dropped packet (due to previous packet being padded)
         -----------------------------------------------------------------------------------------------------
-        elsif(test_select=30) then
-          -- Random backpressure is applied so the drop count is not readily calculatable
-          -- Instead, make sure the tx count is the sum of the rx count and the drop count
-          -- This is handled in the p_stats_mon process
-
-          -- Expecting to receive 0 RX errors
-          if(rx_stats.rx_errs /= test_config.tx_config.err_inject_cnt) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX frames." severity error;
+        elsif(test_select>=30 and test_select<=43) then
+          -- Expecting to receive 2 packet event though these test cases transmit 3 packets
+          if(rx_stats.rx_pkts /= 2) then
+            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
             process_error(p_3_ana, process_flags);
           end if;
 
-          -- No bit errors are injected so FCS errors must be 0
-          if(rx_stats.fcs_errs /= 0) then
+          -- For each padded packet there should be an FCS error
+          if(rx_stats.fcs_errs/=tx_pad_cnt) then
             assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of FCS errors." severity error;
             process_error(p_3_ana, process_flags);
           end if;
+
+          -- The number of RX errors should be a multiple of the number of pads since an RX error is produced for each segment on the padded cycle
+          if(rx_stats.rx_errs/=num_segs*tx_pad_cnt) then
+            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX errors." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+
+        -----------------------------------------------------------------------------------------------------
+        -- Random backpressure via port_dest_ready
+        -- Expect received packet count + drop packet count = transmitted packet count
+        -----------------------------------------------------------------------------------------------------
+        elsif(test_select=44) then
+          -- Random backpressure is applied so the drop count is not readily calculatable
+          -- Instead, make sure the tx count is the sum of the rx count and the drop count
+          if(rx_stats.rx_pkts /= tx_stats.tx_pkts - tx_drop_cnt) then
+            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+
+          -- With random sized packets (including small packets) and random SOP locations, the packet filter may pad packets which results in both FCS errors and RX errors
+          -- For each padded packet there should be an FCS error (this could be 0 if no padding occured)
+          if(rx_stats.fcs_errs/=tx_pad_cnt) then
+            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of FCS errors." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+          -- The number of RX errors should be a multiple of the number of pads since an RX error is produced for each segment on the padded cycle
+          if(rx_stats.rx_errs/=num_segs*tx_pad_cnt) then
+            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX errors." severity error;
+            process_error(p_3_ana, process_flags);
+          end if;
+
         else
           assert (false) report "tb_packet_filter.vhd: Unexpected number of test cases" severity error;
           process_error(p_3_ana, process_flags);
@@ -1094,10 +1323,13 @@ begin
         -- Let the sequencer tell the stats monitor when to start
         wait_for_process_start(p_4_stats_mon, process_flags);
         recal_rx_config <= test_config.rx_config;
+        tx_pad_cnt <= 0;
         tx_drop_cnt <= 0;
+        tx_drop_short_cnt  <= 0;
         tx_drop_2_sops_cnt <= 0;
         tx_drop_2_eops_cnt <= 0;
         tx_drop_congestion_cnt <= 0;
+        tx_drop_prev_pad_cnt <= 0;
 
         -- Watch for the generator to finish
         -- After the generator finishes give the UUT several more clock cycles to finish up before proceeding
@@ -1109,8 +1341,16 @@ begin
             extra_clk_cnt := extra_clk_cnt + 1;
           end if;
 
+          if(src_pad_event='1') then
+            tx_pad_cnt <= tx_pad_cnt + 1;
+          end if;
+
           if(src_drop_event='1') then
             tx_drop_cnt <= tx_drop_cnt + to_integer(unsigned(src_drop_cnt));
+          end if;
+
+          if(src_drop_short='1') then
+            tx_drop_short_cnt <= tx_drop_short_cnt + 1;
           end if;
 
           if(src_drop_2_sops='1') then
@@ -1125,6 +1365,10 @@ begin
             tx_drop_congestion_cnt <= tx_drop_congestion_cnt + 1;
           end if;
 
+          if(src_drop_prev_pad='1') then
+            tx_drop_prev_pad_cnt <= tx_drop_prev_pad_cnt + 1;
+          end if;
+
         end loop;
 
         -- Update analyzer expectations based on the number of dropped packets so that it doesn't constantly block waiting to receive all packets
@@ -1132,13 +1376,15 @@ begin
         
         -----------------------------------------------------------------------------------------------------
         -- Every packet size (1 SOP/1 EOP) per clock cycle (optimal SOP location and random SOP location)
-        -- Expect to receive correct number of pkts (all transmitted packets), bytes per packet, min/max packet size distribution, and drop count (0)
+        -- Expect to receive correct number of pkts (all transmitted packets - short packets), bytes per packet, min/max packet size distribution, and drop count (short packets)
+        -- Expect received packet count + drop packet count = transmitted packet count (only expecting short drops)
+        -- Since Test 1 uses a random SOP starting location, the number of dropped short packets is unpredictable
         -----------------------------------------------------------------------------------------------------
         if(test_select=0 or test_select=1) then
-          -- Expecting to receive as many packets as transmitted --> all drop counts should be 0
-          if(tx_drop_cnt /= 0) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets." severity error;
-            process_error(p_4_stats_mon, process_flags);
+
+          if(tx_drop_cnt /= tx_drop_short_cnt) then
+            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped short packets." severity error;
+            process_error(p_3_ana, process_flags);
           end if;
 
           if(tx_drop_2_sops_cnt /= 0) then
@@ -1161,7 +1407,7 @@ begin
         -- Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
         -----------------------------------------------------------------------------------------------------
         elsif(test_select>=2 and test_select<=15) then
-          -- Expecting to drop 1 packet since these test cases transmit 2 packets
+          -- Expecting to drop 1 packet
           if(tx_drop_cnt /= 1) then
             assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets." severity error;
             process_error(p_4_stats_mon, process_flags);
@@ -1188,7 +1434,7 @@ begin
         -----------------------------------------------------------------------------------------------------
         elsif(test_select>=16 and test_select<=29) then
 
-          -- Expecting to drop 1 packet since these test cases transmit 2 packets
+          -- Expecting to drop 1 packet
           if(tx_drop_cnt /= 1) then
             assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets." severity error;
             process_error(p_4_stats_mon, process_flags);
@@ -1210,16 +1456,34 @@ begin
           end if;
 
         -----------------------------------------------------------------------------------------------------
-        -- Random backpressure via port_dest_ready
-        -- Expect received packet count + drop packet count = transmitted packet count
+        -- 1 good packet (to set next SOP location) + 1 padded packet (<= seg_bus_width_bytes) + 1 dropped packet (due to previous packet being padded)
         -----------------------------------------------------------------------------------------------------
-        elsif(test_select=30) then
-          -- Random backpressure is applied so the drop count is not readily calculatable
-          -- Instead, make sure the tx count is the sum of the rx count and the drop count
-          if(tx_stats.tx_pkts /= (rx_stats.rx_pkts + tx_drop_cnt)) then
-            assert (false) report "tb_packet_filter.vhd: When applying backpressure, the number of transmitted packets is not equal to the number of received + dropped packets." severity error;
+        elsif(test_select>=30 and test_select<=43) then
+          -- Expecting to pad 1 packet
+          if(tx_pad_cnt /= 1) then
+            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of padded packets." severity error;
             process_error(p_4_stats_mon, process_flags);
           end if;
+
+          -- Expecting to drop 1 packet even though these test cases transmit 3 packets
+          if(tx_drop_cnt /= 1) then
+            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets." severity error;
+            process_error(p_4_stats_mon, process_flags);
+          end if;
+
+          -- Expecting to drop 1 packet even though these test cases transmit 3 packets
+          if(tx_drop_prev_pad_cnt /= 1) then
+            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to a previous packet being padded." severity error;
+            process_error(p_4_stats_mon, process_flags);
+          end if;
+
+        -----------------------------------------------------------------------------------------------------
+        -- Random backpressure via port_dest_ready
+        -- Expect received packet count + drop packet count = transmitted packet count
+        -- (checks handled in analyzer process)
+        -----------------------------------------------------------------------------------------------------
+        elsif(test_select=44) then
+          null;
         else
           assert (false) report "tb_packet_filter.vhd: Unexpected number of test cases" severity error;
           process_error(p_4_stats_mon, process_flags);
@@ -1250,7 +1514,7 @@ begin
 
   uut : entity siriushdl.packet_filter(rtl)
     generic map(
-      arst0_srst1          => '0',
+      arst0_srst1          => '1',
       rst_act_lvl          => rst_config.active_lvl,
       seg_bus_width        => seg_bus_width,
       num_segs             => num_segs,
@@ -1262,18 +1526,22 @@ begin
       -- Source Interface
       ----------------------
       src_clk                   => src_clk,
-      src_rst                   => src_clk_arst,
+      src_arst                  => src_clk_arst,
+      src_srst                  => src_clk_srst,
 
       -- Source Segmented Buses
       src_seg_bus_if            => seg_bus_tx_if,
       src_pkt_abort             => tx_error, -- Let the error signal drive requests to abort packets
 
       -- Source Status
+      src_pad_event             => src_pad_event,
       src_drop_event            => src_drop_event,
       src_drop_cnt              => src_drop_cnt,
+      src_drop_short            => src_drop_short,
       src_drop_2_sops           => src_drop_2_sops,
       src_drop_2_eops           => src_drop_2_eops,
       src_drop_congestion       => src_drop_congestion,
+      src_drop_prev_pad         => src_drop_prev_pad,
 
       ----------------------
       -- Filtered Interface

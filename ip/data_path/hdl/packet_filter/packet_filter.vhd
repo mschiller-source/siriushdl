@@ -7,10 +7,20 @@
 --    Give preference to a potentially larger packet (i.e. the 2nd packet).
 --
 --  - 2nd packet of a clock cycle where there are 2 EOPs.
+--    Give preference to the completing packet (i.e. the 1st packet).
 --
 --  - If dest_port_ready='0' at the start of a packet, the packet is filtered.
 --
---  - Single cycle packets
+--  - Single cycle packets (SOP and EOP on the same clock)
+--
+-- Special handling:
+--  - Packets that are less than or equal to one word but due to SOP location end on a different clock cycle than it started
+--    are padded out using the remainder of segments on the final clock cycle. This results in a packet that is guaranteed to be
+--    greater than one word in length. This can result in a subsequent packet being dropped due to the padding function
+--    (which is a protection mechanism for the packet buffer)
+--
+--    E.g. If there are 16 segments in a word, a one word packet that starts on segment 14 and ends on segment 15 of the next clock
+--         is padded to a total of 31 segments.
 --
 -- Limitations:
 --  - Packets smaller than the min_frame_size_bytes are not filtered or aborted.
@@ -35,6 +45,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.f_sum_slv;
   use siriushdl.pkg_sirius_def.integer_array;
   use siriushdl.pkg_sirius_def.slv_array;
+  use siriushdl.pkg_sirius_def.slv_array_pipe;
   use siriushdl.pkg_sirius_def.unsigned_array;
 
 library work;
@@ -54,13 +65,15 @@ entity packet_filter is
     -- Source Interface
     ----------------------
     src_clk                  : in  std_logic;
-    src_rst                  : in  std_logic;
+    src_arst                 : in  std_logic;
+    src_srst                 : in  std_logic;
     
     -- Source Segmented Buses
     src_seg_bus_if           : in  seg_bus_if_record;
     src_pkt_abort            : in  std_logic_vector(num_segs-1 downto 0);
 
     -- Source Status
+    src_pad_event            : out std_logic;
     src_drop_event           : out std_logic;
     src_drop_cnt             : out std_logic_vector(1 downto 0);
     src_drop_2_sops          : out std_logic;
@@ -113,9 +126,14 @@ architecture rtl of packet_filter is
   --------------------------------------------
   -- Signals
   --------------------------------------------
+  signal src_seg_bus_if_ctrl              : seg_bus_if_ctrl_record(
+                                             inframe(num_segs-1 downto 0),
+                                             eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                                            );
+
   -- Stage 0
-  signal src_seg_bus_if_pipe              : seg_bus_if_record_array(pipe_lat downto 1)(
-                                             data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+  signal src_seg_bus_if_data_pipe         : slv_array_pipe(pipe_lat downto 1)(num_segs-1 downto 0)(seg_width_bits-1 downto 0);
+  signal src_seg_bus_if_ctrl_pipe         : seg_bus_if_ctrl_record_array(pipe_lat downto 1)(
                                              inframe(num_segs-1 downto 0),
                                              eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                                             );
@@ -154,15 +172,18 @@ architecture rtl of packet_filter is
 
 begin
 
-  p_filter : process(src_clk, src_rst)
+  src_seg_bus_if_ctrl.valid     <= src_seg_bus_if.valid;
+  src_seg_bus_if_ctrl.inframe   <= src_seg_bus_if.inframe;
+  src_seg_bus_if_ctrl.eop_empty <= src_seg_bus_if.eop_empty;
+
+  p_filter : process(src_clk, src_arst)
     procedure reset is
     begin
       -- Stage 0
       for stage in 1 to pipe_lat loop
-        src_seg_bus_if_pipe(stage).data(src_seg_bus_if.data'range)           <= (src_seg_bus_if.data'range=>(src_seg_bus_if.data(0)'range=>'0'));
-        src_seg_bus_if_pipe(stage).valid                                    <= '0';
-        src_seg_bus_if_pipe(stage).inframe(src_seg_bus_if.inframe'range)     <= (src_seg_bus_if.inframe'range=>'0');
-        src_seg_bus_if_pipe(stage).eop_empty(src_seg_bus_if.eop_empty'range) <= (src_seg_bus_if.eop_empty'range=>(src_seg_bus_if.eop_empty(0)'range=>'0'));
+        src_seg_bus_if_ctrl_pipe(stage).valid     <= '0';
+        src_seg_bus_if_ctrl_pipe(stage).inframe   <= (others=>'0');
+        src_seg_bus_if_ctrl_pipe(stage).eop_empty <= (others=>(others=>'0'));
       end loop;
       any_abort_pipe                 <= (others=>'0');
       src_pkt_abort_pipe              <= (others=>(others=>'0'));
@@ -187,6 +208,7 @@ begin
       src_drop_short_i               <= '0';
       src_drop_prev_pad_i            <= '0';
       -- Status
+      src_pad_event                  <= '0';
       src_drop_event                 <= '0';
       src_drop_cnt                   <= (others=>'0');
       src_drop_2_sops                <= '0';
@@ -198,17 +220,17 @@ begin
       dest_eop                       <= (others=>'0');
     end procedure;
   begin
-    if(arst0_srst1='0' and src_rst=rst_act_lvl) then -- Async reset
+    if(arst0_srst1='0' and src_arst=rst_act_lvl) then -- Async reset
       reset;
     elsif(src_clk'event and src_clk='1') then
-      if(arst0_srst1='1' and src_rst=rst_act_lvl) then -- Sync reset
+      if(arst0_srst1='1' and src_srst=rst_act_lvl) then -- Sync reset
         reset;
       else
         ------------------------------
         -- Pipelines
         ------------------------------
         -- Assigned in Stage 0
-        src_seg_bus_if_pipe(pipe_lat downto 1) <= src_seg_bus_if_pipe(pipe_lat-1 downto 1) & src_seg_bus_if; -- DEFAULT (overriden in in Stage 3)
+        src_seg_bus_if_ctrl_pipe(pipe_lat downto 1) <= src_seg_bus_if_ctrl_pipe(pipe_lat-1 downto 1) & src_seg_bus_if_ctrl; -- DEFAULT (overriden in in Stage 3)
         src_pkt_abort_pipe(pipe_lat downto 2) <= src_pkt_abort_pipe(pipe_lat-1 downto 1);
         any_abort_pipe(pipe_lat downto 2) <= any_abort_pipe(pipe_lat-1 downto 1);
         src_seg_bus_sop_pipe(pipe_lat downto 2) <= src_seg_bus_sop_pipe(pipe_lat-1 downto 1);
@@ -231,12 +253,12 @@ begin
             if(seg=num_segs-1) then
               -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
               -- SOP segments
-              if(src_seg_bus_if.inframe(seg)='1' and src_seg_bus_if_pipe(1).inframe(0)='0') then
+              if(src_seg_bus_if.inframe(seg)='1' and src_seg_bus_if_ctrl_pipe(1).inframe(0)='0') then
                 src_seg_bus_sop_pipe(1)(seg) <= '1';
                 src_seg_bus_sop_any_pipe(1)  <= '1';
               end if;
               -- EOP segments
-              if(src_seg_bus_if.inframe(seg)='0' and src_seg_bus_if_pipe(1).inframe(0)='1') then
+              if(src_seg_bus_if.inframe(seg)='0' and src_seg_bus_if_ctrl_pipe(1).inframe(0)='1') then
                 src_seg_bus_eop_pipe(1)(seg) <= '1';
                 src_seg_bus_eop_any_pipe(1)  <= '1';
               end if;
@@ -270,7 +292,7 @@ begin
         -- This signal won't be valid if there there isn't an SOP/EOP pair this cycle
         pkt1_one_cycle_mask <= (others=>'0'); -- DEFAULT
         pkt2_one_cycle_mask <= (others=>'0'); -- DEFAULT
-        if(src_seg_bus_if_pipe(1).valid='1') then
+        if(src_seg_bus_if_ctrl_pipe(1).valid='1') then
           for sop_seg in 0 to num_segs-1 loop
             if(src_seg_bus_sop_pipe(1)(sop_seg)='1') then
               for eop_seg in 0 to sop_seg-1 loop
@@ -308,7 +330,7 @@ begin
         seg_bus_if_filt_mask <= (others=>'0'); -- DEFAULT
         src_drop_2_sops_i    <= '0'; -- DEFAULT
         src_drop_2_eops_i    <= '0'; -- DEFAULT
-        if(src_seg_bus_if_pipe(2).valid='1') then
+        if(src_seg_bus_if_ctrl_pipe(2).valid='1') then
           if(src_seg_bus_sop_any_pipe(2)='1') then
             -- Check for 2 SOPs
             if(f_sum_slv(src_seg_bus_sop_pipe(2))>1)then
@@ -338,11 +360,11 @@ begin
         -- Stage 3
         ------------------------------
         -- Apply filter mask to update the seg_bus_if
-        src_seg_bus_if_pipe(4).valid <= src_seg_bus_if_pipe(3).valid; -- DEFAULT
-        if((src_seg_bus_if_pipe(3).inframe AND not(seg_bus_if_filt_mask)) = std_logic_vector(to_unsigned(0,num_segs_log))) then
-          src_seg_bus_if_pipe(4).valid <= '0';
+        src_seg_bus_if_ctrl_pipe(4).valid <= src_seg_bus_if_ctrl_pipe(3).valid; -- DEFAULT
+        if((src_seg_bus_if_ctrl_pipe(3).inframe AND not(seg_bus_if_filt_mask)) = std_logic_vector(to_unsigned(0,num_segs_log))) then
+          src_seg_bus_if_ctrl_pipe(4).valid <= '0';
         end if;
-        src_seg_bus_if_pipe(4).inframe <= src_seg_bus_if_pipe(3).inframe AND not(seg_bus_if_filt_mask);
+        src_seg_bus_if_ctrl_pipe(4).inframe <= src_seg_bus_if_ctrl_pipe(3).inframe AND not(seg_bus_if_filt_mask);
 
         -- Apply filter mask to remove any aborts associated with filtered packets
         src_pkt_abort_pipe(4) <= src_pkt_abort_pipe(3) AND not(seg_bus_if_filt_mask);
@@ -352,28 +374,28 @@ begin
         src_seg_bus_sop_any_pipe(4) <= '0'; -- DEFAULT
         src_seg_bus_eop_pipe(4)     <= (others=>'0'); -- DEFAULT
         src_seg_bus_eop_any_pipe(4) <= '0'; -- DEFAULT
-        if(src_seg_bus_if_pipe(3).valid='1') then
+        if(src_seg_bus_if_ctrl_pipe(3).valid='1') then
           for seg in 0 to num_segs-1 loop
             if(seg=num_segs-1) then
               -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
               -- SOP segments
-              if((src_seg_bus_if_pipe(3).inframe(seg)='1' and seg_bus_if_filt_mask(seg)='0')and src_seg_bus_if_pipe(4).inframe(0)='0') then
+              if((src_seg_bus_if_ctrl_pipe(3).inframe(seg)='1' and seg_bus_if_filt_mask(seg)='0')and src_seg_bus_if_ctrl_pipe(4).inframe(0)='0') then
                 src_seg_bus_sop_pipe(4)(seg) <= '1';
                 src_seg_bus_sop_any_pipe(4)  <= '1';
               end if;
               -- EOP segments
-              if((src_seg_bus_if_pipe(3).inframe(seg)='0' and seg_bus_if_filt_mask(seg)='0')and src_seg_bus_if_pipe(4).inframe(0)='1') then
+              if((src_seg_bus_if_ctrl_pipe(3).inframe(seg)='0' and seg_bus_if_filt_mask(seg)='0')and src_seg_bus_if_ctrl_pipe(4).inframe(0)='1') then
                 src_seg_bus_eop_pipe(4)(seg) <= '1';
                 src_seg_bus_eop_any_pipe(4)  <= '1';
               end if;
             else
               -- SOP segments
-              if((src_seg_bus_if_pipe(3).inframe(seg)='1' and seg_bus_if_filt_mask(seg)='0')and src_seg_bus_if_pipe(3).inframe(seg+1)='0') then
+              if((src_seg_bus_if_ctrl_pipe(3).inframe(seg)='1' and seg_bus_if_filt_mask(seg)='0')and src_seg_bus_if_ctrl_pipe(3).inframe(seg+1)='0') then
                 src_seg_bus_sop_pipe(4)(seg) <= '1';
                 src_seg_bus_sop_any_pipe(4)  <= '1';
               end if;
               -- EOP segments
-              if((src_seg_bus_if_pipe(3).inframe(seg)='0' and seg_bus_if_filt_mask(seg)='0')and src_seg_bus_if_pipe(3).inframe(seg+1)='1') then
+              if((src_seg_bus_if_ctrl_pipe(3).inframe(seg)='0' and seg_bus_if_filt_mask(seg)='0')and src_seg_bus_if_ctrl_pipe(3).inframe(seg+1)='1') then
                 src_seg_bus_eop_pipe(4)(seg) <= '1';
                 src_seg_bus_eop_any_pipe(4)  <= '1';
               end if;
@@ -389,7 +411,7 @@ begin
         -- This is used later to find out if a packet is completed in one cycle
         eop_after_sop <='0'; -- DEFAULT
         eop_sum <= (others=>'0'); -- DEFAULT
-        if(src_seg_bus_if_pipe(4).valid='1') then
+        if(src_seg_bus_if_ctrl_pipe(4).valid='1') then
           for seg in num_segs-1 downto 1 loop
             if(src_seg_bus_sop_pipe(4)(seg)='1' and or_reduce(src_seg_bus_eop_pipe(4)(seg-1 downto 0))='1') then
               eop_after_sop<='1';
@@ -407,18 +429,19 @@ begin
         ------------------------------
         case(filt_state) is
           when idle =>
-            src_seg_bus_if_pipe(6).valid   <= '0'; -- DEFAULT
-            src_seg_bus_if_pipe(6).inframe <= (others=>'0'); -- DEFAULT
+            src_pad_event <= '0';
+            src_seg_bus_if_ctrl_pipe(6).valid   <= '0'; -- DEFAULT
+            src_seg_bus_if_ctrl_pipe(6).inframe <= (others=>'0'); -- DEFAULT
             src_drop_congestion_i <= '0'; -- DEFAULT;
             src_drop_short_i      <= '0'; -- DEFAULT;
             src_drop_prev_pad_i   <= '0'; -- DEFAULT;
             drop <= '0'; -- DEFAULT
-            if(src_seg_bus_if_pipe(5).valid='1') then
+            if(src_seg_bus_if_ctrl_pipe(5).valid='1') then
               -- Count how many segments
               for seg in num_segs-1 downto 0 loop
                 if(src_seg_bus_sop_pipe(5)(seg)='1') then
                   -- Note: seg_cnt only valid when leaving idle
-                  seg_cnt <= to_unsigned(f_sum_slv(src_seg_bus_if_pipe(5).inframe(seg downto 0)),seg_cnt'length);
+                  seg_cnt <= to_unsigned(f_sum_slv(src_seg_bus_if_ctrl_pipe(5).inframe(seg downto 0)),seg_cnt'length);
                 end if;
               end loop;
               if(src_seg_bus_sop_any_pipe(5)='1') then
@@ -427,22 +450,22 @@ begin
                   -- Don't bother leaving idle since the packet already finished
                   -- Fine to squash everything since double-SOP and double-EOPs already eliminated
                   src_drop_short_i <= '1';
-                  src_seg_bus_if_pipe(6).valid   <= '0';
-                  src_seg_bus_if_pipe(6).inframe <= (others=>'0');
+                  src_seg_bus_if_ctrl_pipe(6).valid   <= '0';
+                  src_seg_bus_if_ctrl_pipe(6).inframe <= (others=>'0');
                 else
                   filt_state <= in_packet;
                   if(dest_port_ready='0') then
                     src_drop_congestion_i <= '1';
                     drop <= '1';
-                    src_seg_bus_if_pipe(6).valid   <= '0';
-                    src_seg_bus_if_pipe(6).inframe <= (others=>'0');
+                    src_seg_bus_if_ctrl_pipe(6).valid   <= '0';
+                    src_seg_bus_if_ctrl_pipe(6).inframe <= (others=>'0');
                   else
-                    src_seg_bus_if_pipe(6).valid   <= src_seg_bus_if_pipe(5).valid;
+                    src_seg_bus_if_ctrl_pipe(6).valid   <= src_seg_bus_if_ctrl_pipe(5).valid;
                     -- From idle, only use the inframes from the SOP segment and down
                     -- If a packet was dropped the EOP segments could share with the SOP segments of a valid packet
                     for seg in num_segs-1 downto 0 loop
                       if(or_reduce(src_seg_bus_sop_pipe(5)(num_segs-1 downto seg))='1') then
-                        src_seg_bus_if_pipe(6).inframe(seg) <= src_seg_bus_if_pipe(5).inframe(seg);
+                        src_seg_bus_if_ctrl_pipe(6).inframe(seg) <= src_seg_bus_if_ctrl_pipe(5).inframe(seg);
                       end if;
                     end loop;
                   end if;
@@ -454,22 +477,30 @@ begin
             src_drop_congestion_i <= '0'; -- DEFAULT
             src_drop_short_i      <= '0'; -- DEFAULT;
             src_drop_prev_pad_i   <= '0'; -- DEFAULT;
-            if(src_seg_bus_if_pipe(5).valid='1') then
+            if(src_seg_bus_if_ctrl_pipe(5).valid='1') then
               if(src_seg_bus_eop_any_pipe(5)='1') then
                 if(seg_cnt+eop_sum<=num_segs) then
-                  -- To simplify logic, packet needs padding regardless of whether it was dropped or not
-                  filt_state <= pad;
+                  -- To simplify logic, packet needs padding regardless of whether it was dropped or not.
+                  -- Also, this state machine only needs to pad to > 1 word (so at least 1 word + 1 segment).
+                  -- Any packet ending in the in_packet state must have at least 1 segment on a prior cycle
+                  -- since it would have otherwise been dropped as a single-cycle packet.
+                  -- So it is sufficient to pad the remainder of the word on the last cycle (this one) guaranteeing
+                  -- padded packets are between 1 word + segment and 1 word + num_segs-1 segments.
+                  filt_state <= idle;
                   if(src_seg_bus_sop_any_pipe(5)='1') then
                     src_drop_prev_pad_i <= '1';
                   end if;
                   if(drop='1') then
                     -- Squash valid and all inframes
-                    src_seg_bus_if_pipe(6).valid   <= '0';
-                    src_seg_bus_if_pipe(6).inframe <= (others=>'0');
+                    src_seg_bus_if_ctrl_pipe(6).valid   <= '0';
+                    src_seg_bus_if_ctrl_pipe(6).inframe <= (others=>'0');
                   else
                     -- Pad but abort
-                    src_seg_bus_if_pipe(6).valid   <= '1';
-                    src_seg_bus_if_pipe(6).inframe <= (others=>'1');
+                    src_pad_event <= '1';
+                    src_seg_bus_if_ctrl_pipe(6).valid   <= '1';
+                    src_seg_bus_if_ctrl_pipe(6).inframe(num_segs-1 downto 1) <=  (others=>'1');
+                    src_seg_bus_if_ctrl_pipe(6).inframe(0) <=  '0';
+                    src_seg_bus_if_ctrl_pipe(6).eop_empty <= (others=>(others=>'0'));
                     src_pkt_abort_pipe(6) <= (others=>'1');
                   end if;
                 elsif(src_seg_bus_sop_any_pipe(5)='1') then
@@ -478,7 +509,7 @@ begin
                   for seg in num_segs-1 downto 0 loop
                     if(src_seg_bus_sop_pipe(5)(seg)='1') then
                       -- Note: seg_cnt only valid when leaving idle
-                      seg_cnt <= to_unsigned(f_sum_slv(src_seg_bus_if_pipe(5).inframe(seg downto 0)),seg_cnt'length);
+                      seg_cnt <= to_unsigned(f_sum_slv(src_seg_bus_if_ctrl_pipe(5).inframe(seg downto 0)),seg_cnt'length);
                     end if;
                   end loop;
                   filt_state <= in_packet;
@@ -490,20 +521,20 @@ begin
                     if(drop='1') then
                       -- Previous packet was dropped too
                       -- Squash valid and all inframes
-                      src_seg_bus_if_pipe(6).valid   <= '0';
-                      src_seg_bus_if_pipe(6).inframe <= (others=>'0');
+                      src_seg_bus_if_ctrl_pipe(6).valid   <= '0';
+                      src_seg_bus_if_ctrl_pipe(6).inframe <= (others=>'0');
                     else
                       -- Previous packet was not squashed
                       -- Keep valid but squash inframes for the new packet
-                      src_seg_bus_if_pipe(6).valid   <= '1';
+                      src_seg_bus_if_ctrl_pipe(6).valid   <= '1';
                       for seg in num_segs-1 downto 0 loop
                         if(src_seg_bus_sop_pipe(5)(seg)='1') then
                           if (seg=num_segs-1) then
                             -- Should be impossible to get here
                             assert(false) report "packet_filter.vhd: Detected an SOP on an unexpected segment!" severity failure;
                           else
-                            src_seg_bus_if_pipe(6).inframe(num_segs-1 downto seg+1) <= (num_segs-1 downto seg+1 => src_seg_bus_if_pipe(5).inframe(num_segs-1 downto seg+1));
-                            src_seg_bus_if_pipe(6).inframe(seg downto 0) <= (seg downto 0 =>'0');
+                            src_seg_bus_if_ctrl_pipe(6).inframe(num_segs-1 downto seg+1) <= (num_segs-1 downto seg+1 => src_seg_bus_if_ctrl_pipe(5).inframe(num_segs-1 downto seg+1));
+                            src_seg_bus_if_ctrl_pipe(6).inframe(seg downto 0) <= (seg downto 0 =>'0');
                           end if;
                         end if;
                       end loop;
@@ -511,14 +542,14 @@ begin
                   else
                     -- New packet can be accepted so valid is guaranteed
                     drop <= '0';
-                    src_seg_bus_if_pipe(6).valid   <= '1';
+                    src_seg_bus_if_ctrl_pipe(6).valid   <= '1';
                     if(drop='1') then -- Drop is in reference to the completing packet since it has not yet updated
                       -- Previous packet was dropped
                       -- Keep valid and only squash the previous packet's inframes
-                      src_seg_bus_if_pipe(6).valid   <= '1';
+                      src_seg_bus_if_ctrl_pipe(6).valid   <= '1';
                       for seg in num_segs-1 downto 0 loop
                         if(src_seg_bus_eop_pipe(5)(seg)='1') then
-                          src_seg_bus_if_pipe(6).inframe(num_segs-1 downto seg) <= (num_segs-1 downto seg =>'0');
+                          src_seg_bus_if_ctrl_pipe(6).inframe(num_segs-1 downto seg) <= (num_segs-1 downto seg =>'0');
                         end if;
                       end loop;
                     end if;
@@ -527,42 +558,43 @@ begin
                 else
                   -- EOP without additional SOP (return to idle)
                   if(drop='1') then
-                    src_seg_bus_if_pipe(6).valid   <= '0';
-                    src_seg_bus_if_pipe(6).inframe <= (others=>'0');
+                    src_seg_bus_if_ctrl_pipe(6).valid   <= '0';
+                    src_seg_bus_if_ctrl_pipe(6).inframe <= (others=>'0');
                   else
-                    src_seg_bus_if_pipe(6).valid   <= src_seg_bus_if_pipe(5).valid;
-                    src_seg_bus_if_pipe(6).inframe <= src_seg_bus_if_pipe(5).inframe;
+                    src_seg_bus_if_ctrl_pipe(6).valid   <= src_seg_bus_if_ctrl_pipe(5).valid;
+                    src_seg_bus_if_ctrl_pipe(6).inframe <= src_seg_bus_if_ctrl_pipe(5).inframe;
                   end if;
                   filt_state <= idle;
                 end if;
               else
                 seg_cnt <= seg_cnt + to_unsigned(num_segs,seg_cnt'length);
                 if(drop='1') then
-                  src_seg_bus_if_pipe(6).valid   <= '0';
-                  src_seg_bus_if_pipe(6).inframe <= (others=>'0');
+                  src_seg_bus_if_ctrl_pipe(6).valid   <= '0';
+                  src_seg_bus_if_ctrl_pipe(6).inframe <= (others=>'0');
                 else
-                  src_seg_bus_if_pipe(6).valid   <= src_seg_bus_if_pipe(5).valid;
-                  src_seg_bus_if_pipe(6).inframe <= src_seg_bus_if_pipe(5).inframe;
+                  src_seg_bus_if_ctrl_pipe(6).valid   <= src_seg_bus_if_ctrl_pipe(5).valid;
+                  src_seg_bus_if_ctrl_pipe(6).inframe <= src_seg_bus_if_ctrl_pipe(5).inframe;
                 end if;
               end if;
             end if;
           when pad =>
             -- To simplify logic, packet needs padding regardless of whether it was dropped or not
             filt_state <= idle;
+            src_pad_event <= '1';
             src_drop_prev_pad_i <= '0'; -- DEFAULT
             if(src_seg_bus_sop_any_pipe(5)='1') then
               src_drop_prev_pad_i <= '1';
             end if;
             if(drop='1') then
               -- Squash valid and all inframes
-              src_seg_bus_if_pipe(6).valid   <= '0';
-              src_seg_bus_if_pipe(6).inframe <= (others=>'0');
+              src_seg_bus_if_ctrl_pipe(6).valid   <= '0';
+              src_seg_bus_if_ctrl_pipe(6).inframe <= (others=>'0');
             else
               -- Pad but abort
-              src_seg_bus_if_pipe(6).valid <= '1';
-              src_seg_bus_if_pipe(6).inframe(num_segs-1 downto 1) <=  (others=>'1');
-              src_seg_bus_if_pipe(6).inframe(0) <=  '0';
-              src_seg_bus_if_pipe(6).eop_empty <= (others=>(others=>'0'));
+              src_seg_bus_if_ctrl_pipe(6).valid <= '1';
+              src_seg_bus_if_ctrl_pipe(6).inframe(num_segs-1 downto 1) <=  (others=>'1');
+              src_seg_bus_if_ctrl_pipe(6).inframe(0) <=  '0';
+              src_seg_bus_if_ctrl_pipe(6).eop_empty <= (others=>(others=>'0'));
               src_pkt_abort_pipe(6) <= (others=>'1');
             end if;
         end case;
@@ -589,25 +621,25 @@ begin
         -- Generate SOP/EOP locations for the segments
         dest_sop <= (others=>'0'); -- DEFAULT
         dest_eop <= (others=>'0'); -- DEFAULT
-        if(src_seg_bus_if_pipe(6).valid='1') then
+        if(src_seg_bus_if_ctrl_pipe(6).valid='1') then
           for seg in 0 to num_segs-1 loop
             if(seg=num_segs-1) then
               -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
               -- SOP segments
-              if(src_seg_bus_if_pipe(6).inframe(seg)='1' and src_seg_bus_if_pipe(7).inframe(0)='0') then
+              if(src_seg_bus_if_ctrl_pipe(6).inframe(seg)='1' and src_seg_bus_if_ctrl_pipe(7).inframe(0)='0') then
                 dest_sop(seg) <= '1';
               end if;
               -- EOP segments
-              if(src_seg_bus_if_pipe(6).inframe(seg)='0' and src_seg_bus_if_pipe(7).inframe(0)='1') then
+              if(src_seg_bus_if_ctrl_pipe(6).inframe(seg)='0' and src_seg_bus_if_ctrl_pipe(7).inframe(0)='1') then
                 dest_eop(seg) <= '1';
               end if;
             else
               -- SOP segments
-              if(src_seg_bus_if_pipe(6).inframe(seg)='1' and src_seg_bus_if_pipe(6).inframe(seg+1)='0') then
+              if(src_seg_bus_if_ctrl_pipe(6).inframe(seg)='1' and src_seg_bus_if_ctrl_pipe(6).inframe(seg+1)='0') then
                 dest_sop(seg) <= '1';
               end if;
               -- EOP segments
-              if(src_seg_bus_if_pipe(6).inframe(seg)='0' and src_seg_bus_if_pipe(6).inframe(seg+1)='1') then
+              if(src_seg_bus_if_ctrl_pipe(6).inframe(seg)='0' and src_seg_bus_if_ctrl_pipe(6).inframe(seg+1)='1') then
                 dest_eop(seg) <= '1';
               end if;
             end if;
@@ -617,13 +649,29 @@ begin
     end if;
   end process;
 
+  -- No resets on these pipelines to minimize reset routing
+  -- Data is only used when qualified by a control signal that is reset
+  p_data_pipe : process(src_clk)
+  begin
+    if(src_clk'event and src_clk='1') then
+      ------------------------------
+      -- Pipelines
+      ------------------------------
+      src_seg_bus_if_data_pipe(pipe_lat downto 1) <= src_seg_bus_if_data_pipe(pipe_lat-1 downto 1) & src_seg_bus_if.data; -- DEFAULT
+    end if;
+
+  end process;
+
   -- Assign drops to an SLV to easily count them
   src_drop_slv(2)     <= src_drop_2_sops_i;
   src_drop_slv(1)     <= src_drop_2_eops_i;
   src_drop_slv(0)     <= src_drop_congestion_i or src_drop_short_i or src_drop_prev_pad_i;
 
   -- Assign outputs from the end of the pipeline
-  dest_seg_bus_if  <= src_seg_bus_if_pipe(6);
-  dest_pkt_abort   <= src_pkt_abort_pipe(6);
+  dest_seg_bus_if.valid     <= src_seg_bus_if_ctrl_pipe(6).valid;
+  dest_seg_bus_if.inframe   <= src_seg_bus_if_ctrl_pipe(6).inframe;
+  dest_seg_bus_if.eop_empty <= src_seg_bus_if_ctrl_pipe(6).eop_empty;
+  dest_seg_bus_if.data      <= src_seg_bus_if_data_pipe(6);
+  dest_pkt_abort            <= src_pkt_abort_pipe(6);
 
 end architecture;

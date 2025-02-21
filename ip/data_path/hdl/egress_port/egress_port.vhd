@@ -63,7 +63,8 @@ entity egress_port is
     -- Source Interfaces
     ----------------------
     src_clk                  : in  std_logic;
-    src_rst                  : in  std_logic;
+    src_arst                 : in  std_logic;
+    src_srst                 : in  std_logic;
     
     -- Source Segmented Buses
     src_seg_bus_if           : in  seg_bus_if_record_array(num_srcs-1 downto 0);
@@ -90,7 +91,8 @@ entity egress_port is
     -- Destination Interface
     ----------------------
     dest_clk                 : in  std_logic;
-    dest_rst                 : in  std_logic;
+    dest_arst                : in  std_logic;
+    dest_srst                : in  std_logic;
 
     -- Destination Segmented Bus
     dest_port_ready          : in  std_logic;
@@ -117,78 +119,54 @@ architecture rtl of egress_port is
   --------------------------------------------
   -- Signals
   --------------------------------------------
-  signal dest_rst_sync       : std_logic_vector(2 downto 0);
-  signal dest_srst           : std_logic;
+  signal pkt_filt_seg_bus_if  : seg_bus_if_record_array(num_srcs-1 downto 0)(
+                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                                  inframe(num_segs-1 downto 0),
+                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                                );
+  signal pkt_filt_abort       : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
+  signal filt_drop_event      : std_logic_vector(num_srcs-1 downto 0);
+  signal filt_drop_cnt        : slv_array(num_srcs-1 downto 0)(1 downto 0);
 
-  signal src_rst_sync        : std_logic_vector(2 downto 0);
-  signal src_srst            : std_logic;
+  signal pb_wr_ready          : std_logic_vector(num_srcs-1 downto 0);
+  signal pb_drop_event        : std_logic_vector(num_srcs-1 downto 0);
+  signal pb_drop_cnt          : slv_array(num_srcs-1 downto 0)(1 downto 0);
 
-  signal pkt_filt_seg_bus_if : seg_bus_if_record_array(num_srcs-1 downto 0)(
-                                 data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                                 inframe(num_segs-1 downto 0),
-                                 eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
-                               );
-  signal pkt_filt_abort      : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
-  signal filt_drop_event     : std_logic_vector(num_srcs-1 downto 0);
-  signal filt_drop_cnt       : slv_array(num_srcs-1 downto 0)(1 downto 0);
+  signal rd_pkt_avail         : std_logic_vector(num_srcs-1 downto 0);
+  signal rd_pkt_abort         : std_logic_vector(num_srcs-1 downto 0);
+  signal rd_pkt_blen          : slv_array(num_srcs-1 downto 0)(max_frame_size_bytes_log downto 0);
+  signal rd_req               : std_logic_vector(num_srcs-1 downto 0);
+  signal rd_abort             : std_logic;
+  signal rd_short             : std_logic;
+  signal rd_en                : std_logic_vector(num_srcs-1 downto 0);
+  signal rd_byte_length       : std_logic_vector(max_frame_size_bytes_log downto 0);
+  signal rd_sop_loc           : std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
+  signal rd_seg_bus_if        : seg_bus_if_record_array(num_srcs-1 downto 0)(
+                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                                  inframe(num_segs-1 downto 0),
+                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                                );
+  signal rd_sop               : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
+  signal rd_seg_en            : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
+  signal rd_eop               : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
 
-  signal pb_wr_ready         : std_logic_vector(num_srcs-1 downto 0);
-  signal pb_drop_event       : std_logic_vector(num_srcs-1 downto 0);
-  signal pb_drop_cnt         : slv_array(num_srcs-1 downto 0)(1 downto 0);
-
-  signal rd_pkt_avail        : std_logic_vector(num_srcs-1 downto 0);
-  signal rd_pkt_abort        : std_logic_vector(num_srcs-1 downto 0);
-  signal rd_pkt_blen         : slv_array(num_srcs-1 downto 0)(max_frame_size_bytes_log downto 0);
-  signal rd_req              : std_logic_vector(num_srcs-1 downto 0);
-  signal rd_abort            : std_logic;
-  signal rd_short            : std_logic;
-  signal rd_en               : std_logic_vector(num_srcs-1 downto 0);
-  signal rd_byte_length      : std_logic_vector(max_frame_size_bytes_log downto 0);
-  signal rd_sop_loc          : std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
-  signal rd_seg_bus_if       : seg_bus_if_record_array(num_srcs-1 downto 0)(
-                                data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                                inframe(num_segs-1 downto 0),
-                                eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
-                              );
-  signal rd_sop              : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
-  signal rd_seg_en           : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
-  signal rd_eop              : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
+  signal dest_seg_bus_if_ctrl : seg_bus_if_ctrl_record(
+                                  inframe(num_segs-1 downto 0),
+                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                                );
+  signal dest_seg_bus_if_data : slv_array(num_segs-1 downto 0)(seg_width_bits-1 downto 0);
 begin
-  p_dest_srst : process(dest_clk)
-  begin
-    if(dest_clk'event and dest_clk='1') then
-      dest_rst_sync <= dest_rst_sync(1 downto 0) & dest_rst;
-      if(dest_rst_sync(2)=rst_act_lvl) then
-        dest_srst <= '1';
-      else
-        dest_srst <= '0';
-      end if;
-    end if;
-  end process;
-
-  p_src_srst : process(src_clk)
-  begin
-    if(src_clk'event and src_clk='1') then
-      src_rst_sync <= src_rst_sync(1 downto 0) & src_rst;
-      if(src_rst_sync(2)=rst_act_lvl) then
-        src_srst <= '1';
-      else
-        src_srst <= '0';
-      end if;
-    end if;
-  end process;
-
-  p_drop_cnt : process(src_clk,src_rst)
+  p_drop_cnt : process(src_clk,src_arst)
     procedure reset is
     begin
       src_drop_event <= (others=>'0');
       src_drop_cnt   <= (others=>(others=>'0'));
     end procedure;
   begin
-    if(arst0_srst1='0' and src_rst=rst_act_lvl) then
+    if(arst0_srst1='0' and src_arst=rst_act_lvl) then
       reset;
     elsif(src_clk'event and src_clk='1') then
-      if(arst0_srst1='1' and src_rst=rst_act_lvl) then
+      if(arst0_srst1='1' and src_srst=rst_act_lvl) then
         reset;
       else
         for src in num_srcs-1 downto 0 loop
@@ -228,7 +206,8 @@ begin
         -- Source Interface
         ----------------------
         src_clk                  => src_clk,
-        src_rst                  => src_rst,
+        src_arst                 => src_arst,
+        src_srst                 => src_srst,
 
         -- Source Segmented Buses
         src_seg_bus_if            => src_seg_bus_if(src),
@@ -268,7 +247,8 @@ begin
         -- Write Interface
         ----------------------
         wr_clk                => src_clk,
-        wr_rst                => src_rst,
+        wr_arst               => src_arst,
+        wr_srst               => src_srst,
 
         -- Wr Segmented Bus
         wr_ready              => pb_wr_ready(src),
@@ -289,7 +269,8 @@ begin
         -- Read Interface
         ----------------------
         rd_clk                => dest_clk,
-        rd_rst                => dest_rst,
+        rd_arst               => dest_arst,
+        rd_srst               => dest_srst,
 
         -- Packets Available
         rd_pkt_avail          => rd_pkt_avail(src),
@@ -320,27 +301,24 @@ begin
 
       g_src_stats_async : if(async) generate
         signal rd_req_err_lat                   : std_logic;
-        signal rd_req_err_pulse_ack             : std_logic;
         signal rd_pkt_ram_underflow_lat         : std_logic;
-        signal rd_pkt_ram_underflow_pulse_ack   : std_logic;
         signal rd_meta_fifo_underflow_lat       : std_logic;
+        signal rd_req_err_pulse_ack             : std_logic;
+        signal rd_pkt_ram_underflow_pulse_ack   : std_logic;
         signal rd_meta_fifo_underflow_pulse_ack : std_logic;
       begin
-        p_stats_latch : process(dest_clk, dest_rst)
+        p_stats_latch : process(dest_clk, dest_arst)
           procedure reset is
           begin
             rd_req_err_lat                   <= '0';
-            rd_req_err_pulse_ack             <= '0';
             rd_pkt_ram_underflow_lat         <= '0';
-            rd_pkt_ram_underflow_pulse_ack   <= '0';
             rd_meta_fifo_underflow_lat       <= '0';
-            rd_meta_fifo_underflow_pulse_ack <= '0';
           end procedure;
         begin
-          if(arst0_srst1='0' and dest_rst=rst_act_lvl) then
+          if(arst0_srst1='0' and dest_arst=rst_act_lvl) then
             reset;
           else
-            if(arst0_srst1='1' and dest_rst=rst_act_lvl) then
+            if(arst0_srst1='1' and dest_srst=rst_act_lvl) then
               reset;
             elsif(dest_clk'event and dest_clk='1') then
               if(rd_req_err_pulse_ack='1') then
@@ -406,22 +384,21 @@ begin
       end generate;
   end generate;
 
-  p_src_rd_mux : process(dest_clk, dest_rst)
+  p_src_rd_mux_ctrl : process(dest_clk, dest_arst)
     procedure reset is
     begin
       dest_mux_err <= (others=>'0');
-      seg_bus_if_null(dest_seg_bus_if);
+      seg_bus_if_ctrl_null(dest_seg_bus_if_ctrl);
     end procedure;
     variable v_src_segs             : std_logic_vector(num_srcs-1 downto 0);
     variable v_seg_valid_or         : std_logic;
     variable v_seg_inframe_or       : std_logic;
-    variable v_seg_data_bit_or      : std_logic;
     variable v_seg_eop_empty_bit_or : std_logic;
   begin
-    if(arst0_srst1='0' and dest_rst=rst_act_lvl) then
+    if(arst0_srst1='0' and dest_arst=rst_act_lvl) then
       reset;
     elsif(dest_clk'event and dest_clk='1') then
-      if(arst0_srst1='1' and dest_rst=rst_act_lvl) then
+      if(arst0_srst1='1' and dest_srst=rst_act_lvl) then
         reset;
       else
         -- Error detection logic
@@ -442,7 +419,7 @@ begin
         for src in num_srcs-1 downto 0 loop
           v_seg_valid_or := v_seg_valid_or or rd_seg_bus_if(src).valid;
         end loop;
-        dest_seg_bus_if.valid <= v_seg_valid_or;
+        dest_seg_bus_if_ctrl.valid <= v_seg_valid_or;
 
         for seg in num_segs-1 downto 0 loop
           -- Or-reduce every valid of each rd source within a given segment
@@ -450,19 +427,7 @@ begin
           for src in num_srcs-1 downto 0 loop
             v_seg_inframe_or := v_seg_inframe_or OR rd_seg_bus_if(src).inframe(seg);
           end loop;
-          dest_seg_bus_if.inframe(seg) <= v_seg_inframe_or;
-
-          -- Or-reduce every bit of each rd source within a given segment
-          -- Safe to mux data this way because...
-          -- packet_buffer.vhd outputs '0's on data segments that have not be requested
-          -- and during periods of inactivity (no requests to process)
-          for seg_data_bit in seg_width_bits-1 downto 0 loop
-            v_seg_data_bit_or := '0';
-            for src in num_srcs-1 downto 0 loop
-              v_seg_data_bit_or := v_seg_data_bit_or OR rd_seg_bus_if(src).data(seg)(seg_data_bit);
-            end loop;
-            dest_seg_bus_if.data(seg)(seg_data_bit) <= v_seg_data_bit_or;
-          end loop;
+          dest_seg_bus_if_ctrl.inframe(seg) <= v_seg_inframe_or;
 
           -- Or-reduce every bit of each rd source within a given segment
           -- Safe to mux eop_empty this way because...
@@ -473,12 +438,39 @@ begin
             for src in num_srcs-1 downto 0 loop
               v_seg_eop_empty_bit_or := v_seg_eop_empty_bit_or OR rd_seg_bus_if(src).eop_empty(seg)(seg_eop_empty_bit);
             end loop;
-            dest_seg_bus_if.eop_empty(seg)(seg_eop_empty_bit) <= v_seg_eop_empty_bit_or;
+            dest_seg_bus_if_ctrl.eop_empty(seg)(seg_eop_empty_bit) <= v_seg_eop_empty_bit_or;
           end loop;
         end loop;
       end if;
     end if;
   end process;
+
+  -- Don't apply resets to data since they are qualified by control signals that are reset
+  p_src_rd_mux_data : process(dest_clk)
+    variable v_seg_data_bit_or      : std_logic;
+  begin
+    if(dest_clk'event and dest_clk='1') then
+      -- Or-reduce every bit of each rd source within a given segment
+      -- Safe to mux data this way because...
+      -- packet_buffer.vhd outputs '0's on data segments that have not be requested
+      -- and during periods of inactivity (no requests to process)
+      for seg in num_segs-1 downto 0 loop
+        for seg_data_bit in seg_width_bits-1 downto 0 loop
+          v_seg_data_bit_or := '0';
+          for src in num_srcs-1 downto 0 loop
+            v_seg_data_bit_or := v_seg_data_bit_or OR rd_seg_bus_if(src).data(seg)(seg_data_bit);
+          end loop;
+          dest_seg_bus_if_data(seg)(seg_data_bit) <= v_seg_data_bit_or;
+        end loop;
+      end loop;
+    end if;
+  end process;
+
+  -- Assign outputs from the end of the pipeline
+  dest_seg_bus_if.valid     <= dest_seg_bus_if_ctrl.valid;
+  dest_seg_bus_if.inframe   <= dest_seg_bus_if_ctrl.inframe;
+  dest_seg_bus_if.eop_empty <= dest_seg_bus_if_ctrl.eop_empty;
+  dest_seg_bus_if.data      <= dest_seg_bus_if_data;
 
   sched : entity siriushdl.egress_scheduler(rtl)
     generic map(
@@ -493,7 +485,8 @@ begin
     )
     port map(
       clk                       => dest_clk,
-      rst                       => dest_rst,
+      arst                      => dest_arst,
+      srst                      => dest_srst,
     
       -- Port Status
       port_ready                => dest_port_ready,

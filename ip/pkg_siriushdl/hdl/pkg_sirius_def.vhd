@@ -37,6 +37,7 @@ function f_log2_ceil(N : natural)                 return positive;
 -- Define some matrix types we will use to pass signal between files
 type unsigned_array is array(natural range <>)    of unsigned;
 type slv_array is array(natural range <>)         of std_logic_vector;
+type slv_array_pipe is array(natural range <>)    of slv_array;
 type signed_array is array(natural range <>)      of signed;
 type integer_array is array(natural range <>)     of integer;
 type natural_array is array (natural range <>)    of natural;

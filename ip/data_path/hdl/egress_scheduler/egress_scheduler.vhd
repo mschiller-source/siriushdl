@@ -55,7 +55,8 @@ entity egress_scheduler is
   );
   port (
     clk                       : in  std_logic;
-    rst                       : in  std_logic;
+    arst                      : in  std_logic;
+    srst                      : in  std_logic;
 
     -- Port Status
     port_ready                : in  std_logic;
@@ -108,10 +109,10 @@ architecture rtl of egress_scheduler is
   constant ram_op_code_wr      : std_logic_vector(1 downto 0) := "00";
 
   -- Sched FIFO
-  constant sched_fifo_rd_lat   : natural := 1;
+  constant sched_fifo_rd_lat   : natural := 3;
 
   -- Port Scheduler
-  constant req_queue_depth     : natural := 2;
+  constant req_queue_depth     : natural := 4;
   constant req_queue_depth_log : natural := f_log2_ceil(req_queue_depth);
 
   ---------------------------------------------------
@@ -238,7 +239,8 @@ begin
       )
       port map(
         clk                      => clk,
-        rst                      => rst,
+        arst                     => arst,
+        srst                     => srst,
 
         wr_data                  => src_sched_fifo_wr_data,
         wr_en                    => src_rd_pkt_avail(src),
@@ -279,7 +281,8 @@ begin
       )
       port map(
         clk                      => clk,
-        rst                      => rst,
+        arst                     => arst,
+        srst                     => srst,
 
         wr_data                  => port_sched_fifo_wr_data,
         wr_en                    => port_pkt_avail,
@@ -303,7 +306,7 @@ begin
     port_sched_pkt_blen  <= port_sched_fifo_rd_data(port_pkt_blen'length-1 downto 0);
   end generate;
 
-  p_scheduling : process(clk, rst)
+  p_scheduling : process(clk, arst)
     procedure reset is
     begin
       -- Src Scheduler
@@ -336,17 +339,20 @@ begin
     variable v_req_queue_depth : unsigned(wr_req_id_req'range);
     variable v_next_sop_index  : unsigned(num_segs_log-1 downto 0);
   begin
-    if(arst0_srst1='0' and rst=rst_act_lvl) then
+    if(arst0_srst1='0' and arst=rst_act_lvl) then
       reset;
     elsif(clk'event and clk='1') then
-      if(arst0_srst1='1' and rst=rst_act_lvl) then
+      if(arst0_srst1='1' and srst=rst_act_lvl) then
         reset;
       else
         -------------------
         -- Src FIFO Requests
         -------------------
-        -- Need to sequence the credits since all srcs could have credit 
-        -- Issue one request at a time based on round-robin and credit availability
+        for src in num_srcs-1 downto 0 loop
+          src_sched_fifo_rd_en_pipe(src)(src_sched_fifo_rd_en_pipe(src)'left downto 1) <= src_sched_fifo_rd_en_pipe(src)(src_sched_fifo_rd_en_pipe(src)'left-1 downto 0);
+        end loop;
+
+        -- Limit number of outstand rd_ens to min(current valid FIFO depth, depth of request queue)
         -- Note: Could add weighting and strict prio here if desired
         -- The contents of src_prio(prio) represents the packet buffer src port that
         -- has highest priority
@@ -380,6 +386,7 @@ begin
         -- Port Requests
         -------------------
         -- Limit number of outstand rd_ens to min(current valid FIFO depth, depth of request queue)
+        port_sched_fifo_rd_en_pipe(port_sched_fifo_rd_en_pipe'left downto 1) <= port_sched_fifo_rd_en_pipe(port_sched_fifo_rd_en_pipe'left-1 downto 0);
         v_req_queue_depth := wr_req_id_req - rd_req_id;
         if(port_sched_fifo_count>to_unsigned(f_sum_slv(port_sched_fifo_rd_en_pipe),port_sched_fifo_count'length) and
            v_req_queue_depth<to_unsigned(req_queue_depth,v_req_queue_depth'length)) then

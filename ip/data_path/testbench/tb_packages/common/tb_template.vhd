@@ -79,6 +79,7 @@ architecture tb of tb_template is
   signal clk_slv       : std_logic_vector(num_clks-1 downto 0);
   signal arst          : std_logic := rst_config.active_lvl;
   signal clk_arst      : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl);
+  signal clk_srst      : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl);
   signal process_flags : process_flags_array(num_processes-1 downto 0) := (others=>process_flags_z);
   signal test_flags    : test_flags_array(num_tests-1 downto 0) := (others=>test_flags_z);
 begin
@@ -99,6 +100,13 @@ begin
           clk_arst(i) <= rst_config.active_lvl;
         elsif(clk_slv(i)'event and clk_slv(i)='1') then
           clk_arst(i) <= not rst_config.active_lvl;
+        end if;
+      end process;
+
+      p_clk_srst_gen : process(clk_slv(i))
+      begin
+        if(clk_slv(i)'event and clk_slv(i)='1') then
+          clk_srst(i) <= arst;
         end if;
       end process;
   end generate;
