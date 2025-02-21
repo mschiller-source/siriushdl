@@ -538,6 +538,8 @@ fft_ram_write_proc : process (i_in_clk)
 variable dfromidx         : unsigned(ceil_log2(g_wb_factor)-1 downto 0);
 variable delayed_ram_muxI : t_fft_data;
 variable delayed_ram_muxQ : t_fft_data;
+constant c_cycle_offset   : integer := (g_fft_size/g_wb_factor)/g_wb_factor;
+
 begin
   if rising_edge(i_in_clk) then
     if wb_fft_out_sync='1' and wb_fft_out_val='1' then
@@ -601,9 +603,9 @@ begin
       if fft_out_ro_cnt=0 then
         ram_wr_address(0)                   <= ping_pong & to_unsigned(0,c_ram_wr_address_bits);
       elsif fft_out_ro_cnt(ceil_log2(g_wb_factor)-1 downto 0)=0 then
-        ram_wr_address(0)(c_ram_wr_address_bits-1 downto 0)  <= ram_wr_address(0)(c_ram_wr_address_bits-1 downto 0) + ((2*g_wb_factor)+1); -- this will make it loop back on it self
+        ram_wr_address(0)(c_ram_wr_address_bits-1 downto 0)  <= ram_wr_address(0)(c_ram_wr_address_bits-1 downto 0) + ((c_cycle_offset)+1); -- this will make it loop back on it self offset by 1
       else
-        ram_wr_address(0)(c_ram_wr_address_bits-1 downto 0)  <= ram_wr_address(0)(c_ram_wr_address_bits-1 downto 0) + (2*g_wb_factor);
+        ram_wr_address(0)(c_ram_wr_address_bits-1 downto 0)  <= ram_wr_address(0)(c_ram_wr_address_bits-1 downto 0) + (c_cycle_offset);
       end if;
     end if;
 

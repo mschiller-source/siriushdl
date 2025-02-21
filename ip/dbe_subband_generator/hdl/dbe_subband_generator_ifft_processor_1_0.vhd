@@ -100,6 +100,9 @@ signal message_to_axi_buf         : t_axi_s_c_to_w(tdata(c_message_data_width-1 
 signal message_to_axi_buf_tready  : t_axi_s_w_to_c;
 signal input_message_sr           : t_array_axi_s_c_to_w(c_pipe_delay-1 downto 0)(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0)); 
 
+signal bandshape_inI              : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
+signal bandshape_inQ              : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
+
 signal bandshape_roundI           : signed_array(g_samples_wide-1 downto 0)(17 downto 0);
 signal bandshape_roundQ           : signed_array(g_samples_wide-1 downto 0)(17 downto 0);
 signal bandshape_saturated        : std_logic_vector(2*g_samples_wide-1 downto 0);
@@ -122,6 +125,11 @@ signal decimated_data_d5          : t_axi_s_c_to_w(tdata(c_message_data_width-1 
 signal decimated_data_d6          : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal decimated_data_d7          : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal decimated_data_d8          : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+
+signal dec_gain_inputI            : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
+signal dec_gain_inputQ            : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
+signal predecI                    : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0); -- @suppress "Signal predecI is never read"
+signal predecQ                    : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0); -- @suppress "Signal predecQ is never read"
 signal gain_applied_data          : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 
 
@@ -219,8 +227,6 @@ signal ram_avlQ_wren            : std_logic;
 signal ram_avlQ_rden            : std_logic;
 signal ram_avlQ_rden_d1         : std_logic;
 signal ram_avlQ_rden_d2         : std_logic;
-signal input_dataI              : signed(g_bits_per_sample-1 downto 0);
-signal input_dataQ              : signed(g_bits_per_sample-1 downto 0);
 signal input_dataI_d1           : signed(g_bits_per_sample-1 downto 0);
 signal input_dataQ_d1           : signed(g_bits_per_sample-1 downto 0);
 signal input_dataI_d2           : signed(g_bits_per_sample-1 downto 0);
@@ -238,6 +244,7 @@ signal bandshape_rd_dataQ_d1    : signed(17 downto 0);
 signal bandshape_cmult_outI     : signed(g_bits_per_sample+18 downto 0);
 signal bandshape_cmult_outQ     : signed(g_bits_per_sample+18 downto 0);
 signal bandshape_cmult_out_valid: std_logic;
+
 
 begin
   ram_avlI_wren <=  '1' when i_ifftprocI_avl_c_to_w.avl_write='1' and  i_ifftprocI_avl_c_to_w.address(f_log2_ceil(c_samples_in_ram)+1+f_log2_ceil(g_samples_wide) downto f_log2_ceil(c_samples_in_ram)+2)=idx else
@@ -325,8 +332,8 @@ begin
     input_data_proc : process (i_dsp_clk)
     begin
       if rising_edge(i_dsp_clk) then
-        input_dataI         <= signed(i_inputmessage_axis.tdata(idx*(2*g_bits_per_sample)+(g_bits_per_sample*2)-1 downto idx*(2*g_bits_per_sample) + g_bits_per_sample));
-        input_dataQ         <= signed(i_inputmessage_axis.tdata(idx*(2*g_bits_per_sample)+(g_bits_per_sample)-1 downto idx*(2*g_bits_per_sample)));
+        bandshape_inI(idx)  <= signed(i_inputmessage_axis.tdata(idx*(2*g_bits_per_sample)+(g_bits_per_sample*2)-1 downto idx*(2*g_bits_per_sample) + g_bits_per_sample));
+        bandshape_inQ(idx)  <= signed(i_inputmessage_axis.tdata(idx*(2*g_bits_per_sample)+(g_bits_per_sample)-1 downto idx*(2*g_bits_per_sample)));
         -- mask out the tstart and tlast word as those need to be pipelined through to form the output message, which will happen outside of the generate.
         input_data_valid    <= validated_input_valid and not(i_inputmessage_axis.tstart) and not(i_inputmessage_axis.tlast);
         if i_inputmessage_axis.tstart='1' and validated_input_valid='1' then
@@ -335,8 +342,8 @@ begin
           bandshape_addr    <= bandshape_addr + 1;
         end if;
         input_data_valid_d1 <= input_data_valid;
-        input_dataI_d1      <= input_dataI;
-        input_dataQ_d1      <= input_dataQ;
+        input_dataI_d1      <= bandshape_inI(idx);
+        input_dataQ_d1      <= bandshape_inQ(idx);
         input_data_valid_d2 <= input_data_valid_d1;
         input_dataI_d2      <= input_dataI_d1;
         input_dataQ_d2      <= input_dataQ_d1;
@@ -565,7 +572,7 @@ begin
       ifft_sample_lost_latched  <= ifft_sample_lost;
     end if;
     if fft_axis_out_valid='1' and fft_axis_out.tstart='0' and fft_axis_out.tlast='0' and (word_idx<last_word_to_parse) then
-      decimated_data        <= fft_axis_out;
+      --decimated_data        <= fft_axis_out;
       word_idx              <= word_idx +1;
       case subg_header.postifft_dec is
         -- when decimating we don't fix any problems with an IFFT size not being a multiple of the decimation rate
@@ -646,8 +653,7 @@ end process post_ifft_proc;
 -- 3) Apply Final Gain
 postIFFTGain_gen : for idx in 0 to (g_samples_wide-1) generate
 
-signal input_dataI              : signed(g_bits_per_sample-1 downto 0);
-signal input_dataQ              : signed(g_bits_per_sample-1 downto 0);
+
 signal input_dataI_d1           : signed(g_bits_per_sample-1 downto 0);
 signal input_dataQ_d1           : signed(g_bits_per_sample-1 downto 0);
 signal input_dataI_d2           : signed(g_bits_per_sample-1 downto 0);
@@ -669,13 +675,16 @@ begin
   begin
     if rising_edge(i_dsp_clk) then
       gain_to_mult        <= postifft_gain;
-      input_dataI         <= signed(decimated_data.tdata(idx*(2*g_bits_per_sample)+(g_bits_per_sample*2)-1 downto idx*(2*g_bits_per_sample) + g_bits_per_sample));
-      input_dataQ         <= signed(decimated_data.tdata(idx*(2*g_bits_per_sample)+(g_bits_per_sample)-1 downto idx*(2*g_bits_per_sample)));
+      predecI(idx)        <= signed(fft_axis_out.tdata(idx*(2*g_bits_per_sample)+(g_bits_per_sample*2)-1 downto idx*(2*g_bits_per_sample) + g_bits_per_sample));
+      predecQ(idx)        <= signed(fft_axis_out.tdata(idx*(2*g_bits_per_sample)+(g_bits_per_sample)-1 downto idx*(2*g_bits_per_sample)));
+
+      dec_gain_inputI(idx)<= signed(decimated_data.tdata(idx*(2*g_bits_per_sample)+(g_bits_per_sample*2)-1 downto idx*(2*g_bits_per_sample) + g_bits_per_sample));
+      dec_gain_inputQ(idx)<= signed(decimated_data.tdata(idx*(2*g_bits_per_sample)+(g_bits_per_sample)-1 downto idx*(2*g_bits_per_sample)));
       -- mask out the tstart and tlast word as those need to be pipelined through to form the output message, which will happen outside of the generate.
       input_data_valid    <= decimated_data.tvalid and not(decimated_data.tstart) and not(decimated_data.tlast);
 
-      input_dataI_d1      <= input_dataI;
-      input_dataQ_d1      <= input_dataQ;
+      input_dataI_d1      <= dec_gain_inputI(idx);
+      input_dataQ_d1      <= dec_gain_inputQ(idx);
       input_data_valid_d1 <= input_data_valid;
       gain_to_mult_d1     <= gain_to_mult;
 
