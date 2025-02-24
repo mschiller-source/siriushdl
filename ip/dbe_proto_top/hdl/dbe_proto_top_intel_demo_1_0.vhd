@@ -497,7 +497,7 @@ j204_phy_data_ready(1)(7)         <= i_j204_phy_data_ready and i_j204_datalane15
 j204_status(15 downto 0)          <= i_lane_lock_to_ref;
 j204_status(31 downto 16)         <= i_lane_lock_to_data;
 
-reconfig_clk_arst_sync : entity siriushdl.reset_sync
+reconfig_clk_arst_sync : entity siriushdl.reset_sync_1_0
   generic map(
     rst_act_lvl => '1',
     pipe_depth => 6
@@ -508,7 +508,7 @@ reconfig_clk_arst_sync : entity siriushdl.reset_sync
     arst_sync => reconfig_clk_arst 
   );
 
-eth_mac_400g_0_if_clk_arst_sync : entity siriushdl.reset_sync
+eth_mac_400g_0_if_clk_arst_sync : entity siriushdl.reset_sync_1_0
   generic map(
     rst_act_lvl => '1',
     pipe_depth => 6
@@ -531,7 +531,7 @@ eth_mac_400g_0_if_clk_srst_sync : entity cern_general_cores.gc_sync_register
     q_o(0)    => eth_mac_400g_0_if_clk_srst 
   );
 
-eth_mac_400g_0_sys_clk_arst_sync : entity siriushdl.reset_sync
+eth_mac_400g_0_sys_clk_arst_sync : entity siriushdl.reset_sync_1_0
   generic map(
     rst_act_lvl => '1',
     pipe_depth => 6
@@ -555,7 +555,7 @@ eth_mac_400g_0_sys_clk_srst_sync : entity cern_general_cores.gc_sync_register
     q_o(0)    => eth_mac_400g_0_sys_clk_srst 
   );
 
-eth_mac_400g_0_ip_shim : entity siriushdl.eth_mac_ip_shim(rtl)
+eth_mac_400g_0_ip_shim : entity siriushdl.eth_mac_ip_adapter_1_0(rtl)
   generic map (
     arst0_srst1   => '0',
     rst_act_lvl   => '1',
@@ -637,10 +637,10 @@ eth_mac_400g_0_ip_shim : entity siriushdl.eth_mac_ip_shim(rtl)
     i_rx_mac_status                 => eth_mac_400g_0_rx_mac_status
   );
 
-eth_mac_400g_1_if_clk_arst_sync : entity siriushdl.reset_sync
+eth_mac_400g_1_if_clk_arst_sync : entity siriushdl.reset_sync_1_0
   generic map(
     rst_act_lvl => '1',
-    pipe_depth => 7
+    pipe_depth => 6
   )
   port map(
     clk       => eth_mac_400g_1_if_clk,
@@ -660,10 +660,10 @@ eth_mac_400g_1_if_clk_srst_sync : entity cern_general_cores.gc_sync_register
     q_o(0)    => eth_mac_400g_1_if_clk_srst 
   );
 
-eth_mac_400g_1_sys_clk_arst_sync : entity siriushdl.reset_sync
+eth_mac_400g_1_sys_clk_arst_sync : entity siriushdl.reset_sync_1_0
   generic map(
     rst_act_lvl => '1',
-    pipe_depth => 7
+    pipe_depth => 6
   )
   port map(
     clk       => eth_mac_400g_1_sys_clk,
@@ -683,7 +683,7 @@ eth_mac_400g_1_sys_clk_srst_sync : entity cern_general_cores.gc_sync_register
     q_o(0)    => eth_mac_400g_1_sys_clk_srst 
   );
 
-eth_mac_400g_1_ip_shim : entity siriushdl.eth_mac_ip_shim(rtl)
+eth_mac_400g_1_ip_shim : entity siriushdl.eth_mac_ip_adapter_1_0(rtl)
   generic map (
     arst0_srst1   => '0',
     rst_act_lvl   => '1',

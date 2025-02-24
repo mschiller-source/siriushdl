@@ -12,9 +12,10 @@
 library ieee;
   use ieee.std_logic_1164.all;
 
-entity reset_sync is
+entity reset_sync_1_0 is
   generic (
-    rst_act_lvl : std_logic
+    rst_act_lvl : std_logic;
+    pipe_depth  : natural
   );
   port (
     clk       : in  std_logic;
@@ -23,51 +24,33 @@ entity reset_sync is
   );
 end entity;
 
-architecture rtl of reset_sync is
+architecture rtl of reset_sync_1_0 is
 begin
 
   g_reset_sync : if(true) generate
-    signal arst_i     : std_logic;
-    signal arst_sync0 : std_logic;
-    signal arst_sync1 : std_logic;
-    signal arst_sync2 : std_logic;
+    signal arst_sync_pipe : std_logic_vector(pipe_depth-1 downto 0);
 
     attribute preserve : boolean;
     attribute keep     : boolean;
     attribute maxfan   : integer;
 
-    attribute keep of arst_i : signal is true;
-
-    attribute preserve of arst_sync0 : signal is true;
-    attribute preserve of arst_sync1 : signal is true;
-    attribute preserve of arst_sync2 : signal is true;
-
-    attribute keep of arst_sync0 : signal is true;
-    attribute keep of arst_sync1 : signal is true;
-    attribute keep of arst_sync2 : signal is true;
-
-    attribute maxfan of arst_sync0 : signal is 1;
-    attribute maxfan of arst_sync1 : signal is 1;
-    attribute maxfan of arst_sync2 : signal is 1;
+    attribute preserve of arst_sync_pipe : signal is true;
+    attribute keep     of arst_sync_pipe : signal is true;
+    attribute maxfan   of arst_sync_pipe : signal is 1;
   begin
     p_rst_sync : process(clk,arst)
     begin
-      -- Assign an internal name for easy wild-carding in the constraints file
-      arst_i <= arst;
-
-      if(arst_i=rst_act_lvl) then
-        arst_sync0 <= rst_act_lvl;
-        arst_sync1 <= rst_act_lvl;
-        arst_sync2 <= rst_act_lvl;
+      if(arst=rst_act_lvl) then
+        arst_sync_pipe <= (others=>rst_act_lvl);
       elsif(clk'event and clk='1') then
-        arst_sync0 <= not rst_act_lvl;
-        arst_sync1 <= arst_sync0;
-        arst_sync2 <= arst_sync1;
+        arst_sync_pipe(0) <= not rst_act_lvl;
+        for stage in 0 to pipe_depth-2 loop
+            arst_sync_pipe(stage+1) <= arst_sync_pipe(stage);
+        end loop;
       end if;
     end process;
 
-    arst_sync <= arst_sync2;
+    arst_sync <= arst_sync_pipe(pipe_depth-1);
   end generate;
-
 
 end architecture;
