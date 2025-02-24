@@ -98,7 +98,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.slv_array;
   use siriushdl.data_path_package_common.all;
 
-entity packet_buffer is
+entity packet_buffer_1_0 is
   generic (
     arst0_srst1          : std_logic;
     rst_act_lvl          : std_logic;
@@ -166,7 +166,7 @@ entity packet_buffer is
   );
 end entity;
 
-architecture rtl of packet_buffer is
+architecture rtl of packet_buffer_1_0 is
   ----------------------
   -- Constants
   ----------------------
@@ -224,7 +224,7 @@ begin
   end process;
   wr_buf_depth_max <= std_logic_vector(resize(wr_buf_depth_max_i,wr_buf_depth_max'length));
 
-  writer : entity siriushdl.packet_buffer_writer(rtl)
+  writer : entity siriushdl.packet_buffer_writer_1_0(rtl)
     generic map (
       arst0_srst1              => arst0_srst1,
       rst_act_lvl              => rst_act_lvl,
@@ -435,7 +435,7 @@ begin
       end process;
   end generate;
 
-  reader : entity siriushdl.packet_buffer_reader(rtl)
+  reader : entity siriushdl.packet_buffer_reader_1_0(rtl)
     generic map (
       arst0_srst1               => arst0_srst1,
       rst_act_lvl               => rst_act_lvl,

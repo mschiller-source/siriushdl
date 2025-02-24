@@ -46,7 +46,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.slv_array;
   use siriushdl.data_path_package_common.all;
 
-entity egress_port is
+entity egress_port_1_0 is
   generic (
     arst0_srst1          : std_logic;
     rst_act_lvl          : std_logic;
@@ -104,7 +104,7 @@ entity egress_port is
   );
 end entity;
 
-architecture rtl of egress_port is
+architecture rtl of egress_port_1_0 is
   --------------------------------------------
   -- Constants
   --------------------------------------------
@@ -192,7 +192,7 @@ begin
     signal rd_pkt_ram_underflow_i   : std_logic;
     signal rd_meta_fifo_underflow_i : std_logic;
   begin
-    src_filt : entity siriushdl.packet_filter(rtl)
+    src_filt : entity siriushdl.packet_filter_1_0(rtl)
       generic map(
         arst0_srst1           => arst0_srst1,
         rst_act_lvl           => rst_act_lvl,
@@ -231,7 +231,7 @@ begin
         dest_eop                  => open
       );
 
-    src_pb : entity siriushdl.packet_buffer(rtl)
+    src_pb : entity siriushdl.packet_buffer_1_0(rtl)
       generic map(
         arst0_srst1          => arst0_srst1,
         rst_act_lvl          => rst_act_lvl,
@@ -472,7 +472,7 @@ begin
   dest_seg_bus_if.eop_empty <= dest_seg_bus_if_ctrl.eop_empty;
   dest_seg_bus_if.data      <= dest_seg_bus_if_data;
 
-  sched : entity siriushdl.egress_scheduler(rtl)
+  sched : entity siriushdl.egress_scheduler_1_0(rtl)
     generic map(
       arst0_srst1           => arst0_srst1,
       rst_act_lvl           => rst_act_lvl,

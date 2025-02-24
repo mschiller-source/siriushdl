@@ -51,7 +51,7 @@ library siriushdl;
 library work;
   use work.data_path_package_common.all;
 
-entity packet_filter is
+entity packet_filter_1_0 is
   generic (
     arst0_srst1          : std_logic;
     rst_act_lvl          : std_logic;
@@ -95,7 +95,7 @@ entity packet_filter is
   );
 end entity;
 
-architecture rtl of packet_filter is
+architecture rtl of packet_filter_1_0 is
   --------------------------------------------
   -- Constants
   --------------------------------------------

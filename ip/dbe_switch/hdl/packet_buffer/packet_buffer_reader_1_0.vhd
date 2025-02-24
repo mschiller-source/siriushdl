@@ -23,7 +23,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.unsigned_array;
   use siriushdl.data_path_package_common.all;
 
-entity packet_buffer_reader is
+entity packet_buffer_reader_1_0 is
   generic (
     arst0_srst1          : std_logic;
     rst_act_lvl          : std_logic;
@@ -81,7 +81,7 @@ entity packet_buffer_reader is
   );
 end entity;
 
-architecture rtl of packet_buffer_reader is
+architecture rtl of packet_buffer_reader_1_0 is
 
   ---------------------------------------------------
   -- Constants

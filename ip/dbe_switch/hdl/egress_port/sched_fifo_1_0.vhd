@@ -14,7 +14,7 @@ library ieee;
 library siriushdl;
   use work.pkg_sirius_def.f_log2_ceil;
 
-entity sched_fifo is
+entity sched_fifo_1_0 is
   generic (
     arst0_srst1             : std_logic;
     rst_act_lvl             : std_logic;
@@ -42,9 +42,9 @@ entity sched_fifo is
     overflow                : out std_logic;
     underflow               : out std_logic   
   );
-end entity sched_fifo;
+end entity sched_fifo_1_0;
 
-architecture rtl of sched_fifo is
+architecture rtl of sched_fifo_1_0 is
   ---------------------------------------------------
   -- Constants
   ---------------------------------------------------

@@ -56,10 +56,10 @@ library siriushdl;
   use siriushdl.random_package.rand_int;
   use siriushdl.protocol_package.all;
 
-entity tb_packet_filter is
+entity tb_packet_filter_1_0 is
 end entity;
 
-architecture tb of tb_packet_filter is
+architecture tb of tb_packet_filter_1_0 is
   --------------------------------------------
   --------------------------------------------
   -- Types
@@ -1512,7 +1512,7 @@ begin
   -- It will squash packets that arrive when the destination port can't accept another packet
   seg_bus_tx_ready <= '1';
 
-  uut : entity siriushdl.packet_filter(rtl)
+  uut : entity siriushdl.packet_filter_1_0(rtl)
     generic map(
       arst0_srst1          => '1',
       rst_act_lvl          => rst_config.active_lvl,

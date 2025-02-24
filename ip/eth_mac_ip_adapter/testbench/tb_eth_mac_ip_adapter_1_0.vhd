@@ -46,7 +46,7 @@ library siriushdl;
   use siriushdl.random_package.rand_int;
   use siriushdl.protocol_package.all;
 
-entity tb_eth_mac_ip_shim is
+entity tb_eth_mac_ip_adapter_1_0 is
   generic (
     seg_bus_width   : natural range 64 to 1024;
     num_segs        : natural range 1 to 16;
@@ -101,7 +101,7 @@ entity tb_eth_mac_ip_shim is
   );
 end entity;
 
-architecture tb of tb_eth_mac_ip_shim is
+architecture tb of tb_eth_mac_ip_adapter_1_0 is
   --------------------------------------------
   --------------------------------------------
   -- Types
@@ -967,7 +967,7 @@ begin
     rx_error(seg) <= or_reduce(rx_mac_seg_bus_if.error(seg)) or rx_mac_seg_bus_if.fcs_error(seg);
   end generate;
 
-  uut : entity siriushdl.eth_mac_ip_shim(rtl)
+  uut : entity siriushdl.eth_mac_ip_adapter_1_0(rtl)
     generic map (
       arst0_srst1   => '0',
       rst_act_lvl   => rst_config.active_lvl,

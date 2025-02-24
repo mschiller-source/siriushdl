@@ -66,7 +66,7 @@ library siriushdl;
   use siriushdl.random_package.rand_int;
   use siriushdl.protocol_package.all;
 
-entity tb_egress_port is
+entity tb_egress_port_1_0 is
   generic (
     num_srcs          : natural;
     seg_bus_width     : natural range 64 to 1024;
@@ -77,7 +77,7 @@ entity tb_egress_port is
   );
 end entity;
 
-architecture tb of tb_egress_port is
+architecture tb of tb_egress_port_1_0 is
   --------------------------------------------
   --------------------------------------------
   -- Types
@@ -809,7 +809,7 @@ begin
   seg_bus_tx_ready <= (others=>'1');
   rx_error <= (others=>'0');
 
-  uut : entity siriushdl.egress_port(rtl)
+  uut : entity siriushdl.egress_port_1_0(rtl)
     generic map(
       arst0_srst1          => '1',
       rst_act_lvl          => rst_config.active_lvl,

@@ -2,7 +2,7 @@
 -- NRAO ngVLA
 -- SiriusHDL Library
 --------------------------------------------------------------------------------
--- Abstraction layer for Intel Ethernet MAC Hard IP
+-- Adaptation layer for Intel Ethernet MAC Hard IP
 --  - Works for any bus width and number of segments supported by the Intel Ethernet MAC Hard IP
 --  - Manages resets and high-level status
 --  - Converts from internal segmented bus format to Intel segmeneted bus format
@@ -22,7 +22,7 @@ library siriushdl;
 
 library cern_general_cores;
 
-entity eth_mac_ip_shim is
+entity eth_mac_ip_adapter_1_0 is
   generic (
     arst0_srst1   : std_logic;
     rst_act_lvl   : std_logic;
@@ -105,7 +105,7 @@ entity eth_mac_ip_shim is
   );
 end entity;
 
-architecture rtl of eth_mac_ip_shim is
+architecture rtl of eth_mac_ip_adapter_1_0 is
 
   --------------------------------------------
   --------------------------------------------

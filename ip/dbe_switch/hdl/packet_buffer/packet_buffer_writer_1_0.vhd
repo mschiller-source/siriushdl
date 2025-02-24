@@ -25,7 +25,7 @@ library siriushdl;
 library siriushdl;
   use siriushdl.data_path_package_common.all;
 
-entity packet_buffer_writer is
+entity packet_buffer_writer_1_0 is
   generic (
     arst0_srst1              : std_logic;
     rst_act_lvl              : std_logic;
@@ -72,7 +72,7 @@ entity packet_buffer_writer is
   );
 end entity;
 
-architecture rtl of packet_buffer_writer is
+architecture rtl of packet_buffer_writer_1_0 is
 
   ---------------------------------------------------
   -- Constants
