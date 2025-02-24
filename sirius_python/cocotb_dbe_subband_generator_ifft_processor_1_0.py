@@ -33,10 +33,10 @@ def ifft_proc_model(coefI,coefQ,datain,scale_sched,decim,len_out_data,post_ifft_
     bandpasscoef = np.array(coefI).astype(np.complex128)
     bandpasscoef.imag = np.array(coefQ)
     bandpass_filt_input = datain * bandpasscoef
-    print(f"datain real = {np.max(np.abs(np.real(datain)))} datain imag = {np.max(np.abs(np.real(datain)))}")
-    print(f"bandpasscoef real = {np.max(np.abs(np.real(bandpasscoef)))} bandpasscoef imag = {np.max(np.abs(np.imag(bandpasscoef)))}")
-    print(f"bandpass_filt_input real = {np.max(np.abs(np.real(bandpass_filt_input)))} bandpass_filt_input imag = {np.max(np.abs(np.imag(bandpass_filt_input)))}")
-    print(f"Implementing rounding for Bandpass Input")
+    #print(f"datain real = {np.max(np.abs(np.real(datain)))} datain imag = {np.max(np.abs(np.real(datain)))}")
+    #print(f"bandpasscoef real = {np.max(np.abs(np.real(bandpasscoef)))} bandpasscoef imag = {np.max(np.abs(np.imag(bandpasscoef)))}")
+    #print(f"bandpass_filt_input real = {np.max(np.abs(np.real(bandpass_filt_input)))} bandpass_filt_input imag = {np.max(np.abs(np.imag(bandpass_filt_input)))}")
+    #print(f"Implementing rounding for Bandpass Input")
     bandpass_roundsat = roundsat(bandpass_filt_input/131072,1,17,0,1,1,1)
     g_bits_to_round_off = np.zeros(fftsize_log2)
     g_output_width = 18 * np.ones(fftsize_log2)
@@ -55,11 +55,11 @@ def ifft_proc_model(coefI,coefQ,datain,scale_sched,decim,len_out_data,post_ifft_
         ifft_out = ifft_out[0:len_out_data:4]
     else:
         ifft_out = ifft_out[0:len_out_data:1]
-    print(f"Type ifft_out {type(ifft_out)} type postifftgain {type(post_ifft_gain)} postifftgain {post_ifft_gain} ")
-    print(f"ifft_out max = {np.max(ifft_out)} ifft_out min = {np.min(ifft_out)}")
+    #print(f"Type ifft_out {type(ifft_out)} type postifftgain {type(post_ifft_gain)} postifftgain {post_ifft_gain} ")
+    #print(f"ifft_out max = {np.max(ifft_out)} ifft_out min = {np.min(ifft_out)}")
     ifft_gain_applied = ifft_out * post_ifft_gain 
-    print(f"ifft_gain_applied max = {np.max(ifft_gain_applied)} ifft_gain_applied min = {np.min(ifft_gain_applied)}")
-    print(f"Implementing rounding for ifft_proc_out")
+    #print(f"ifft_gain_applied max = {np.max(ifft_gain_applied)} ifft_gain_applied min = {np.min(ifft_gain_applied)}")
+    #print(f"Implementing rounding for ifft_proc_out")
     ifft_proc_out = roundsat(ifft_gain_applied/65536,1,17,0,1,1,1)
 
     if idx==0:
@@ -95,7 +95,7 @@ async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params,coefI,co
     elif test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx]==3:
         out_samples=out_samples//4
     vhdl_cdata = np.zeros([test_config.packets_to_check[0],out_samples],np.complex128)
-    compare_data = np.zeros([out_samples,test_config.packets_to_check[0]],np.complex128)
+    compare_data = np.zeros([test_config.packets_to_check[0],out_samples],np.complex128)
     for idx in range(test_config.packets_to_check[0]):
         frame=await axis_sink.recv()
         print(f"IFFT Proc Out Packet {packetidx} of {test_config.packets_to_check[0]}")
@@ -104,7 +104,7 @@ async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params,coefI,co
         message = frame.tdata
 
         # default to overlap size, but override if decimating.
-        print(f"outsample={out_samples}  overlap={test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]} dec={test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx]}")
+        #print(f"outsample={out_samples}  overlap={test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]} dec={test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx]}")
         expected_header_int = gen_header_word( sample_count=sample_count,
                                         samples_per_packet=out_samples,
                                         fft_scale_schedule=0,
@@ -125,9 +125,9 @@ async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params,coefI,co
         assert len(message)==bytes_per_word*(2+(out_samples//test_config.samples_per_dword)),f" Packet {packetidx} from {sinkid} using bankid {bnk_id} unexpected length"
         rcved_header = message[0:bytes_per_word]
         rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
-        pydata = ifft_proc_model(coefI,coefQ,data_to_send[idx*input_packet_size:idx*input_packet_size+input_packet_size],test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_scale_sched[sbidx],test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx],test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]//(8192//512),test_config.subbandconfig_ifft[bnk_id][sinkid].postifftgain[sbidx],idx)
-        print(f"pydata.shape = {pydata.shape} compare_data.shape = {compare_data.shape}")
-        compare_data[:,idx] = np.squeeze(pydata)
+        pydata = np.squeeze(ifft_proc_model(coefI,coefQ,data_to_send[idx*input_packet_size:idx*input_packet_size+input_packet_size],test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_scale_sched[sbidx],test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx],test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]//(8192//512),test_config.subbandconfig_ifft[bnk_id][sinkid].postifftgain[sbidx],idx))
+        #print(f"pydata.shape = {pydata.shape} compare_data.shape = {compare_data.shape}")
+        compare_data[idx,:] = pydata
 
         assert rcved_header==expected_header_bytes,f"pckidx = {packetidx} sbidx={sbidx} Sinkid={sinkid} Header not expected\n received {rcved_header_int:#x}\n expected {expected_header_int:#x}"
         for widx in range(out_samples//test_config.samples_per_dword):
@@ -157,7 +157,7 @@ async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params,coefI,co
                 vhdl_cdata[packetidx,sidx+widx*test_config.samples_per_dword]=vhdli + 1j*vhdlq
 
 
-
+        #assert  np.array_equal(compare_data[idx,:],vhdl_cdata[idx,:]),f"Compare data does not match vhdl"
         sample_count = sample_count + test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]
         packetidx = packetidx + 1
         if idx>20:
@@ -314,9 +314,9 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,idle_inserter=None,b
         print(f"Creating FFT data for packet {pckidx} data_to_fft.shape = {data_to_fft.shape} startcell={startcell}")
         fftdata[pckidx*fftsize:pckidx*fftsize + fftsize] = fftshift(fft(data_to_fft,fftsize))
         startcell = startcell + overlap_dec
-    print(f"Max real fftdata={np.max(np.abs(np.real(fftdata)))} Max imag fftdata={np.max(np.abs(np.imag(fftdata)))}")
+    #print(f"Max real fftdata={np.max(np.abs(np.real(fftdata)))} Max imag fftdata={np.max(np.abs(np.imag(fftdata)))}")
     data_to_send = roundsat(fftdata/8,1,17,0,1,1,1)
-    print(f"Max real data_to_send={np.max(np.abs(np.real(data_to_send)))} Max imag data_to_send={np.max(np.abs(np.imag(data_to_send)))}")
+    #print(f"Max real data_to_send={np.max(np.abs(np.real(data_to_send)))} Max imag data_to_send={np.max(np.abs(np.imag(data_to_send)))}")
     sink_task = cocotb.start_soon(check_ifft_proc_out(dut,axis_sink,test_config,coef_real,coef_imag,data_to_send))
 
 

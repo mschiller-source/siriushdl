@@ -380,8 +380,8 @@ begin
 
       bandshape_roundsat_instI : entity siriushdl.math_round_sat_1_0
         generic map(
-          g_input_int_width   => g_bits_per_sample,
-          g_input_frac_width  => 18,
+          g_input_int_width   => g_bits_per_sample+1,
+          g_input_frac_width  => 17,
           g_output_int_width  => g_bits_per_sample-1,
           g_output_frac_width => 0,
           g_do_saturate       => TRUE,
@@ -399,8 +399,8 @@ begin
       
         bandshape_roundsat_instQ : entity siriushdl.math_round_sat_1_0
         generic map(
-          g_input_int_width   => g_bits_per_sample,
-          g_input_frac_width  => 18,
+          g_input_int_width   => g_bits_per_sample+1,
+          g_input_frac_width  => 17,
           g_output_int_width  => g_bits_per_sample-1,
           g_output_frac_width => 0,
           g_do_saturate       => TRUE,
