@@ -60,7 +60,7 @@ package ipv6_tb_package is
   function get_ipv6_protocol_wrapper(ipv6_header : ipv6_header_def) return protocol_wrapper_record;
 end package;
 
-package body ipv6_package is
+package body ipv6_tb_package is
   --------------------------------------------
   --------------------------------------------
   -- Functions
