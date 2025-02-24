@@ -351,48 +351,48 @@ dc_inst : entity siriushdl.aximm_datacollector_ddr_1_0
   );
 
 
---fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
---  generic map(
---    g_do_fft                  => true,
---    g_do_dif                  => true,
---    g_input_has_tstart        => true,
---    g_bitrevoutput            => false,
---    g_use_fftshift            => false,
---    g_use_seperate            => false,
---    g_output_msb_order        => false,
---    g_wb_factor               => c_output_samples_wide,
---    g_fft_size                => g_fft_size,
---    g_input_width             => c_sample_width,
---    g_output_width            => c_fftout_sample_width,
---    g_guard_w                 => 0,
---    g_twiddle_width           => 18,
---    g_stage_dat_w             => 18,
---    g_ovflw_behav             => "SATURATE",
---    g_use_round               => "ROUND",
---    g_use_mult_round          => "ROUND",
---    g_meta_fifo_depth         => 16,
---    g_data_buffsize           => 1024,
---    g_data_almost_full_thresh => 768,
---    g_async_fifo              => false,
---    g_use_tid                 => false,
---    g_use_tdest               => false,
---    g_use_tuser               => true,
---    g_fft_cell_to_capture_ts  => 0
---  )
---  port map(
---    i_aximm_clk               => i_aximm_clk,
---    i_aximm_reset             => i_aximm_reset,
---    i_aximm_c_to_w            => fft_processor_aximm_c_to_w,
---    o_aximm_w_to_c            => fft_processor_aximm_w_to_c,
---    i_in_clk                  => i_dsp_clk,
---    i_in_reset                => dsp_reset,
---    i_fft_axis_in             => jesd_axis_to_fft(0),
---    o_fft_axis_in             => jesd_axis_to_fft_tready(0),
---    i_out_clk                 => i_dsp_clk,
---    --i_out_reset               => i_dsp_reset,
---    o_fft_axis_out            => fft_out_axis,
---    i_fft_axis_out            => fft_out_axis_tr
---  );
+fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
+  generic map(
+    g_do_fft                  => true,
+    g_do_dif                  => true,
+    g_input_has_tstart        => true,
+    g_bitrevoutput            => false,
+    g_use_fftshift            => false,
+    g_use_seperate            => false,
+    g_output_msb_order        => false,
+    g_wb_factor               => c_output_samples_wide,
+    g_fft_size                => g_fft_size,
+    g_input_width             => c_sample_width,
+    g_output_width            => c_fftout_sample_width,
+    g_guard_w                 => 0,
+    g_twiddle_width           => 18,
+    g_stage_dat_w             => 18,
+    g_ovflw_behav             => "SATURATE",
+    g_use_round               => "ROUND",
+    g_use_mult_round          => "ROUND",
+    g_meta_fifo_depth         => 16,
+    g_data_buffsize           => 1024,
+    g_data_almost_full_thresh => 768,
+    g_async_fifo              => false,
+    g_use_tid                 => false,
+    g_use_tdest               => false,
+    g_use_tuser               => true,
+    g_fft_cell_to_capture_ts  => 0
+  )
+  port map(
+    i_aximm_clk               => i_aximm_clk,
+    i_aximm_reset             => i_aximm_reset,
+    i_aximm_c_to_w            => fft_processor_aximm_c_to_w,
+    o_aximm_w_to_c            => fft_processor_aximm_w_to_c,
+    i_in_clk                  => i_dsp_clk,
+    i_in_reset                => dsp_reset,
+    i_fft_axis_in             => jesd_axis_to_fft(0),
+    o_fft_axis_in             => jesd_axis_to_fft_tready(0),
+    i_out_clk                 => i_dsp_clk,
+    --i_out_reset               => i_dsp_reset,
+    o_fft_axis_out            => fft_out_axis,
+    i_fft_axis_out            => fft_out_axis_tr
+  );
 
 -- Test signals for Testbench, not used
 
