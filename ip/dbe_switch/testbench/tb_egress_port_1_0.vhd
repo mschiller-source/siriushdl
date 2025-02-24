@@ -212,7 +212,7 @@ architecture tb of tb_egress_port_1_0 is
                                                                                           test_params_err_inject_mode);
 
   constant num_tests : natural := test_cases'length;
-  constant run_test : run_test_array(num_tests-1 downto 0) := (11=> true, others=> false);
+  constant run_test : run_test_array(num_tests-1 downto 0) := (others=> true);
 
   --------------------------------------------
   --------------------------------------------
