@@ -26,6 +26,7 @@ use std.textio.all;
 
 entity dbe_subband_generator_ifft_processor_cocotb_1_0 is
   generic(
+    g_fft_size             : integer := 8192;
     g_ifft_size            : integer := 512;
     g_get_twiddle_files    : boolean := true
   );
@@ -357,6 +358,7 @@ end process check_error;
 dbe_subband_ifft_processor_1_0_inst : entity siriushdl.dbe_subband_generator_ifft_processor_1_0
   generic map(
     g_samples_wide                    => 16,
+    g_fft_size                        => g_fft_size,
     g_ifft_size                       => g_ifft_size,
     g_bits_per_sample                 => 18
   )
