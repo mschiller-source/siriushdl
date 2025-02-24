@@ -40,7 +40,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.f_sum_slv;
   use siriushdl.pkg_sirius_def.slv_array;
   use siriushdl.pkg_sirius_def.unsigned_array;
-  use siriushdl.data_path_package_common.all;
+  use siriushdl.seg_bus_package_common.all;
 
 entity egress_scheduler_1_0 is
   generic (

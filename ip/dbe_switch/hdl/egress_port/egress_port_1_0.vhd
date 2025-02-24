@@ -44,7 +44,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
   use siriushdl.pkg_sirius_def.f_sum_slv;
   use siriushdl.pkg_sirius_def.slv_array;
-  use siriushdl.data_path_package_common.all;
+  use siriushdl.seg_bus_package_common.all;
 
 entity egress_port_1_0 is
   generic (

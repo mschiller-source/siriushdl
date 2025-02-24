@@ -2,7 +2,7 @@
 -- NRAO ngVLA
 -- SiriusHDL Library
 --------------------------------------------------------------------------------
--- IPv6 protocol package utilizing the protocol_package.vhd framework.
+-- IPv6 protocol package utilizing the protocol_tb_package.vhd framework.
 -- Provides a record for easily defining the IPv6 header.
 -- The record abstracts the header formatting which is done later by internal functions.
 --------------------------------------------------------------------------------
@@ -14,9 +14,9 @@ library ieee;
   use ieee.numeric_std.all;
 
 library work;
-  use work.protocol_package.all;
+  use work.protocol_tb_package.all;
 
-package ipv6_package is
+package ipv6_tb_package is
 
   --------------------------------------------
   --------------------------------------------

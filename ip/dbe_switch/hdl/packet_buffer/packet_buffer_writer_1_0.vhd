@@ -23,7 +23,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.unsigned_array;
 
 library siriushdl;
-  use siriushdl.data_path_package_common.all;
+  use siriushdl.seg_bus_package_common.all;
 
 entity packet_buffer_writer_1_0 is
   generic (

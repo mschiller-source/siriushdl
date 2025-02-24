@@ -17,8 +17,8 @@ library ieee;
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
   use siriushdl.pkg_sirius_def.slv_array;
-  use siriushdl.data_path_package_common.all;
-  use siriushdl.data_path_package.all;
+  use siriushdl.seg_bus_package_common.all;
+  use siriushdl.seg_bus_package.all;
 
 library cern_general_cores;
 

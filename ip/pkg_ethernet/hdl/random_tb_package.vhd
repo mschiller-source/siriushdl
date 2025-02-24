@@ -11,7 +11,7 @@ library ieee;
   use ieee.math_real.uniform;
   use ieee.math_real.floor;
 
-package random_package is
+package random_tb_package is
   procedure rand_int(         int_min  : in    integer;
                               int_max  : in    integer;
                      variable seed1    : inout integer;
@@ -19,7 +19,7 @@ package random_package is
                      variable int_rand : out   integer);
 end package;
 
-package body random_package is
+package body random_tb_package is
   procedure rand_int(         int_min  : in    integer;
                               int_max  : in    integer;
                      variable seed1    : inout integer;
@@ -40,8 +40,8 @@ package body random_package is
     -- to ensure random_delta is on [0.0, byte_len_delta]
     random_delta := integer(floor(random_scalar*(range_delta+1.0)));
     int_rand_i := int_min + random_delta;
-    assert (int_rand_i>=int_min) report "random_package.vhd: int_rand was smaller than requested" severity error;
-    assert (int_rand_i<=int_max) report "random_package.vhd: int_rand was larger than requested" severity error;
+    assert (int_rand_i>=int_min) report "random_tb_package.vhd: int_rand was smaller than requested" severity error;
+    assert (int_rand_i<=int_max) report "random_tb_package.vhd: int_rand was larger than requested" severity error;
     int_rand := int_rand_i;
   end procedure;
 end package body;

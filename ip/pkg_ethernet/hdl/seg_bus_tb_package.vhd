@@ -21,12 +21,12 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.integer_array;
   use siriushdl.pkg_sirius_def.slv_array;
   use siriushdl.pkg_sirius_def.natural_array;
-  use siriushdl.data_path_package_common.all;
-  use siriushdl.protocol_package.all;
-  use siriushdl.ethernet_package.update_fcs;
-  use siriushdl.random_package.rand_int;
+  use siriushdl.seg_bus_package_common.all;
+  use siriushdl.protocol_tb_package.all;
+  use siriushdl.ethernet_tb_package.update_fcs;
+  use siriushdl.random_tb_package.rand_int;
 
-package seg_bus_package is
+package seg_bus_tb_package is
 
   --------------------------------------------
   --------------------------------------------
@@ -63,7 +63,7 @@ package seg_bus_package is
   --    2 --> Random (~Uniform(frame_len_min, frame_len_max))
   --    3 --> Sequence (Repeats contents of frame_len_seq)
   --
-  -- payload_fill_mode (see protocol_package.vhd):
+  -- payload_fill_mode (see protocol_tb_package.vhd):
   --    - Sets the payload a byte at a time
   --    0 --> Fixed (use payload_byte)
   --    1 --> Incrementing (starting from 0)
@@ -282,7 +282,7 @@ package seg_bus_package is
                        signal rx_stats      : out rx_stats_record);
 end package;
 
-package body seg_bus_package is
+package body seg_bus_tb_package is
   --------------------------------------------
   --------------------------------------------
   -- Functions

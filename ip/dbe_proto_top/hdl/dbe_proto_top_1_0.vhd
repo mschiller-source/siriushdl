@@ -25,8 +25,8 @@ library cern_general_cores;
 library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
-use siriushdl.data_path_package_common.all;
-use siriushdl.data_path_package.all;
+use siriushdl.seg_bus_package_common.all;
+use siriushdl.seg_bus_package.all;
 
 entity dbe_proto_top_1_0 is
   generic (     

@@ -2,7 +2,7 @@
 -- NRAO ngVLA
 -- SiriusHDL Library
 --------------------------------------------------------------------------------
--- UDP protocol package utilizing the protocol_package.vhd framework.
+-- UDP protocol package utilizing the protocol_tb_package.vhd framework.
 -- Provides a record for easily defining the UDP header.
 -- The record abstracts the header formatting which is done later by internal functions.
 --------------------------------------------------------------------------------
@@ -13,7 +13,7 @@ library ieee;
   use ieee.std_logic_1164.all;
 
 library work;
-  use work.protocol_package.all;
+  use work.protocol_tb_package.all;
 
 package udp_package is
   --------------------------------------------

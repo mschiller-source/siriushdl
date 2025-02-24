@@ -2,7 +2,7 @@
 -- NRAO ngVLA
 -- SiriusHDL Library
 --------------------------------------------------------------------------------
--- Ethernet protocol package utilizing the protocol_package.vhd framework.
+-- Ethernet protocol package utilizing the protocol_tb_package.vhd framework.
 -- Provides a record for easily defining the Ethernet header.
 -- The record abstracts the header formatting which is done later by internal functions.
 --
@@ -36,9 +36,9 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.slv_array;
 
 library work;
-  use work.protocol_package.all;
+  use work.protocol_tb_package.all;
 
-package ethernet_package is
+package ethernet_tb_package is
     --------------------------------------------
     --------------------------------------------
     -- Constants
@@ -403,7 +403,7 @@ package ethernet_package is
 
 end package;
 
-package body ethernet_package is
+package body ethernet_tb_package is
     --------------------------------------------
     --------------------------------------------
     -- Functions
@@ -440,7 +440,7 @@ package body ethernet_package is
       ethernet_header_bytes(11) := ethernet_frame_header.mac_sa(7 downto 0);
     
       if(ethernet_frame_header.vlan1_tag_valid='0') then
-        assert (ethernet_frame_header.vlan2_tag_valid='0') report "ethernet_package.vhd: vlan2_tag_valid is ignored since vlan1_tag_valid='0'." severity warning;
+        assert (ethernet_frame_header.vlan2_tag_valid='0') report "ethernet_tb_package.vhd: vlan2_tag_valid is ignored since vlan1_tag_valid='0'." severity warning;
         ethernet_header_bytes(12) := ethernet_frame_header.ether_type(15 downto 8);
         ethernet_header_bytes(13) := ethernet_frame_header.ether_type(7 downto 0);
         return ethernet_header_bytes(0 to ethernet_header_0_vlan_tags_byte_len-1);
@@ -479,7 +479,7 @@ package body ethernet_package is
       byte_index := 0;
       -- Get the Ethernet header first
       if(frame_config.ethernet_frame_header.vlan1_tag_valid='0') then
-        assert (frame_config.ethernet_frame_header.vlan2_tag_valid='0') report "ethernet_package.vhd: Ignoring VLAN2 since vlan1_tag_valid=0" severity warning;
+        assert (frame_config.ethernet_frame_header.vlan2_tag_valid='0') report "ethernet_tb_package.vhd: Ignoring VLAN2 since vlan1_tag_valid=0" severity warning;
         protocol_wrapper.header_data(byte_index to byte_index+ethernet_header_0_vlan_tags_byte_len-1) := get_ethernet_header_as_bytes(frame_config.ethernet_frame_header);
         byte_index := byte_index + ethernet_header_0_vlan_tags_byte_len;
       else

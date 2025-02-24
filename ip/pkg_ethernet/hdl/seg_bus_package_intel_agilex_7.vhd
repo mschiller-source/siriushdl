@@ -14,9 +14,9 @@ library ieee;
 library siriushdl;
     use siriushdl.pkg_sirius_def.f_log2_ceil;
     use siriushdl.pkg_sirius_def.slv_array;
-    use siriushdl.data_path_package_common.all;
+    use siriushdl.seg_bus_package_common.all;
 
-package data_path_package is
+package seg_bus_package is
   --------------------------------------------
   --------------------------------------------
   -- Constants
@@ -64,9 +64,9 @@ package data_path_package is
   procedure tx_mac_seg_bus_if_null(signal tx_mac_seg_bus_if : out tx_mac_seg_bus_if_record);
   procedure rx_mac_seg_bus_if_null(signal rx_mac_seg_bus_if : out rx_mac_seg_bus_if_record);
 
-end package data_path_package;
+end package seg_bus_package;
 
-package body data_path_package is
+package body seg_bus_package is
   --------------------------------------------
   --------------------------------------------
   -- Procedures
@@ -87,4 +87,4 @@ package body data_path_package is
     rx_mac_seg_bus_if.status <= (rx_mac_seg_bus_if.status'range => (rx_mac_seg_bus_if.status(0)'range=>'0'));
   end procedure;
 
-end package body data_path_package;
+end package body seg_bus_package;

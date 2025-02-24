@@ -9,7 +9,7 @@
 --  2. The trailer(anything after the payload)
 --
 -- Any protocol that intends to use this framework is required to return its header and trailer as a protocol_wrapper_record.
--- See ethernet_package.vhd get_ethernet_protocol_wrapper(...) procedure for an example.
+-- See ethernet_tb_package.vhd get_ethernet_protocol_wrapper(...) procedure for an example.
 --
 -- The protocol_wrapper_record is not responsible for housing the actual payload because
 -- the payload may change on a per-packet basis (random payloads) at time of packet generation (not frame definition).
@@ -46,9 +46,9 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.slv_array;
 
 library work;
-  use work.random_package.rand_int;
+  use work.random_tb_package.rand_int;
 
-package protocol_package is
+package protocol_tb_package is
   --------------------------------------------
   --------------------------------------------
   -- Types
@@ -129,7 +129,7 @@ package protocol_package is
                                     variable protocol_frame   : out   protocol_frame_record);
 end package;
 
-package body protocol_package is
+package body protocol_tb_package is
 
   --------------------------------------------
   --------------------------------------------

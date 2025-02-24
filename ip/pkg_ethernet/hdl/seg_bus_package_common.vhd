@@ -16,7 +16,7 @@ library siriushdl;
     use siriushdl.pkg_sirius_def.f_log2_ceil;
     use siriushdl.pkg_sirius_def.slv_array;
 
-package data_path_package_common is
+package seg_bus_package_common is
 
   --------------------------------------------
   --------------------------------------------
@@ -63,9 +63,9 @@ package data_path_package_common is
   procedure seg_bus_if_ctrl_null(signal seg_bus_if_ctrl : out seg_bus_if_ctrl_record);
 
 
-end package data_path_package_common;
+end package seg_bus_package_common;
 
-package body data_path_package_common is
+package body seg_bus_package_common is
 
   --------------------------------------------
   --------------------------------------------
@@ -115,4 +115,4 @@ package body data_path_package_common is
     seg_bus_if_ctrl.eop_empty(seg_bus_if_ctrl.eop_empty'range) <= (seg_bus_if_ctrl.eop_empty'range=>(seg_bus_if_ctrl.eop_empty(0)'range=>'0'));
   end procedure;
 
-end package body data_path_package_common;
+end package body seg_bus_package_common;

@@ -49,7 +49,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.unsigned_array;
 
 library work;
-  use work.data_path_package_common.all;
+  use work.seg_bus_package_common.all;
 
 entity packet_filter_1_0 is
   generic (

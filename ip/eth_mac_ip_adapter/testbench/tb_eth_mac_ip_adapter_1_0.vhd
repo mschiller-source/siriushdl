@@ -39,12 +39,12 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
   use siriushdl.pkg_sirius_def.natural_array;
   use siriushdl.common_tb_package.all;
-  use siriushdl.ethernet_package.all;
+  use siriushdl.random_tb_package.rand_int;
+  use siriushdl.protocol_tb_package.all;
+  use siriushdl.ethernet_tb_package.all;
+  use siriushdl.seg_bus_package_common.all;
   use siriushdl.seg_bus_package.all;
-  use siriushdl.data_path_package_common.all;
-  use siriushdl.data_path_package.all;
-  use siriushdl.random_package.rand_int;
-  use siriushdl.protocol_package.all;
+  use siriushdl.seg_bus_tb_package.all;
 
 entity tb_eth_mac_ip_adapter_1_0 is
   generic (

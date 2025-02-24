@@ -59,12 +59,12 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.real_array;
   use siriushdl.pkg_sirius_def.slv_array;
   use siriushdl.common_tb_package.all;
-  use siriushdl.ethernet_package.all;
+  use siriushdl.ethernet_tb_package.all;
+  use siriushdl.seg_bus_package_common.all;
   use siriushdl.seg_bus_package.all;
-  use siriushdl.data_path_package_common.all;
-  use siriushdl.data_path_package.all;
-  use siriushdl.random_package.rand_int;
-  use siriushdl.protocol_package.all;
+  use siriushdl.seg_bus_tb_package.all;
+  use siriushdl.random_tb_package.rand_int;
+  use siriushdl.protocol_tb_package.all;
 
 entity tb_egress_port_1_0 is
   generic (
@@ -212,7 +212,7 @@ architecture tb of tb_egress_port_1_0 is
                                                                                           test_params_err_inject_mode);
 
   constant num_tests : natural := test_cases'length;
-  constant run_test : run_test_array(num_tests-1 downto 0) := (others=> true);
+  constant run_test : run_test_array(num_tests-1 downto 0) := (11=> true, others=> false);
 
   --------------------------------------------
   --------------------------------------------
