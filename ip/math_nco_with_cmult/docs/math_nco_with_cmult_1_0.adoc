@@ -14,7 +14,7 @@ Since the NCO is data driven, the phase accumulator must take into account the d
 
 
 .Math NCO With Complex Multiplier v1.0 Block Diagram
-image:math_nco_with_cmut_1_0.drawio.svg["Math Numerically Controlled Oscillator with Complex Multiplier v1.0",align=center]
+image:math_nco_with_cmult_1_0.drawio.svg["Math Numerically Controlled Oscillator with Complex Multiplier v1.0",align=center]
 
 == NCO Background
 Wikipedia offers a good primer for how Numerically Controlled Oscillators usually perform. 
