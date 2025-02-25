@@ -115,7 +115,7 @@ ghdl_vcst_subband_gen:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - echo Starting Vunit in python3
-    - python3 run_ghdl_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads `nproc`
+    - python3 run_vcst_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads `nproc`
   artifacts:
     when: always
     paths:
@@ -135,7 +135,7 @@ ghdl_vcst_fft:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - echo Starting Vunit in python3
-    - python3 run_ghdl_fft.py --xunit-xml ./ghdl_vcst_fft.xml  --num-threads `nproc`
+    - python3 run_vcst_fft.py --xunit-xml ./ghdl_vcst_fft.xml  --num-threads `nproc`
   artifacts:
     when: always
     paths:
