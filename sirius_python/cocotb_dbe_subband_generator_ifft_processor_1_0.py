@@ -62,7 +62,7 @@ def ifft_proc_model(coefI,coefQ,datain,scale_sched,decim,len_out_data,post_ifft_
     #print(f"Implementing rounding for ifft_proc_out")
     ifft_proc_out = roundsat(ifft_gain_applied/65536,1,17,0,1,1,1)
 
-    if idx==0:
+    if idx<2:
         matdict = {}
         matdict['ifft_proc_out'] = ifft_proc_out
         matdict['ifft_gain_applied'] = ifft_gain_applied
@@ -72,13 +72,13 @@ def ifft_proc_model(coefI,coefQ,datain,scale_sched,decim,len_out_data,post_ifft_
         matdict['bandpass_filt_input'] = bandpass_filt_input
         matdict['bandpasscoef'] = bandpasscoef
         matdict['datain'] = datain
-        io.savemat('ifft_proc_model_debug.mat', matdict)
+        io.savemat(f'ifft_proc_model_debug{idx}.mat', matdict)
     return ifft_proc_out
 
 async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params,coefI,coefQ,data_to_send):
     idx:int = 0
     # We expect more packets
-    packetidx:int = 0
+    #packetidx:int = 0
     sample_count = test_config.init_sample_count # initialize the sample count to a non-zero value, that is a multiple of 16.
     input_packet_size = test_config.packet_size * test_config.samples_per_dword 
     link_valid = 0
@@ -96,9 +96,11 @@ async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params,coefI,co
         out_samples=out_samples//4
     vhdl_cdata = np.zeros([test_config.packets_to_check[0],out_samples],np.complex128)
     compare_data = np.zeros([test_config.packets_to_check[0],out_samples],np.complex128)
+    dstart = 0
+    
     for idx in range(test_config.packets_to_check[0]):
         frame=await axis_sink.recv()
-        print(f"IFFT Proc Out Packet {packetidx} of {test_config.packets_to_check[0]}")
+        print(f"IFFT Proc Out Packet {idx} of {test_config.packets_to_check[0]}")
         # This loop loops over input packets, each subband should be a subset of the larger frame.
         #print(f"Bnkid={bnk_id} bank_id={test_config.bank_id} sample_count={sample_count} bnktimestamp={test_config.bank_timeswap}")
         message = frame.tdata
@@ -122,14 +124,18 @@ async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params,coefI,co
                                         final_gain=test_config.subbandconfig_ifft[bnk_id][sinkid].outputgain[sbidx],
                                         postifftdec=test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx])
         expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
-        assert len(message)==bytes_per_word*(2+(out_samples//test_config.samples_per_dword)),f" Packet {packetidx} from {sinkid} using bankid {bnk_id} unexpected length"
+        assert len(message)==bytes_per_word*(2+(out_samples//test_config.samples_per_dword)),f" Packet {idx} from {sinkid} using bankid {bnk_id} unexpected length"
         rcved_header = message[0:bytes_per_word]
         rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
-        pydata = np.squeeze(ifft_proc_model(coefI,coefQ,data_to_send[idx*input_packet_size:idx*input_packet_size+input_packet_size],test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_scale_sched[sbidx],test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx],test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]//(8192//512),test_config.subbandconfig_ifft[bnk_id][sinkid].postifftgain[sbidx],idx))
+        
+        dend = dstart + input_packet_size
+        print(f"Getting compare data dstart={dstart} dend={dend}")
+        pydata = np.squeeze(ifft_proc_model(coefI,coefQ,data_to_send[dstart:dend],test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_scale_sched[sbidx],test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx],test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]//(8192//512),test_config.subbandconfig_ifft[bnk_id][sinkid].postifftgain[sbidx],idx))
+        dstart = dstart + test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]//(8192//512)
         #print(f"pydata.shape = {pydata.shape} compare_data.shape = {compare_data.shape}")
         compare_data[idx,:] = pydata
 
-        assert rcved_header==expected_header_bytes,f"pckidx = {packetidx} sbidx={sbidx} Sinkid={sinkid} Header not expected\n received {rcved_header_int:#x}\n expected {expected_header_int:#x}"
+        assert rcved_header==expected_header_bytes,f"pckidx = {idx} sbidx={sbidx} Sinkid={sinkid} Header not expected\n received {rcved_header_int:#x}\n expected {expected_header_int:#x}"
         for widx in range(out_samples//test_config.samples_per_dword):
             expected_word_int:int = 0
             # skip the header word in our indexing.
@@ -154,21 +160,24 @@ async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params,coefI,co
                 #else:
                 #    # For  bitrev, the data comes out as you'd expect (in need of bitrevorder fixing later)
                 #    # with adjacent cell being together
-                vhdl_cdata[packetidx,sidx+widx*test_config.samples_per_dword]=vhdli + 1j*vhdlq
+                #print(f"Generating output data {idx} - {sidx+widx*test_config.samples_per_dword}")
+                vhdl_cdata[idx,sidx+widx*test_config.samples_per_dword]=vhdli + 1j*vhdlq
 
-
-        #assert  np.array_equal(compare_data[idx,:],vhdl_cdata[idx,:]),f"Compare data does not match vhdl"
+        matdict = {}
+        matdict['vhdl_cdata'] = vhdl_cdata
+        matdict['compare_data'] = compare_data
+        io.savemat('ifft_testout.mat', matdict)
+        assert  np.array_equal(compare_data[idx,:],vhdl_cdata[idx,:]),f"Compare data does not match vhdl"
         sample_count = sample_count + test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]
-        packetidx = packetidx + 1
         if idx>20:
             cc_flag=0
         if idx>25:
             link_valid=1
-    matdict = {}
-    matdict['vhdl_cdata'] = vhdl_cdata
-    matdict['compare_data'] = compare_data
-    io.savemat('ifft_testout.mat', matdict)
-    return packetidx
+    #matdict = {}
+    #matdict['vhdl_cdata'] = vhdl_cdata
+    #matdict['compare_data'] = compare_data
+    #io.savemat('ifft_testout.mat', matdict)
+    return idx
 
 
 async def gen_ifft_proc_in(dut,axis_source,test_config:sg_sched_params,data_to_send):
@@ -188,9 +197,14 @@ async def gen_ifft_proc_in(dut,axis_source,test_config:sg_sched_params,data_to_s
     data_to_send_itemp = np.where(data_to_send_itemp<0,data_to_send_itemp+(2**din_width),data_to_send_itemp)
     data_to_send_qtemp = np.imag(data_to_send)
     data_to_send_qtemp = np.where(data_to_send_qtemp<0,data_to_send_qtemp+(2**din_width),data_to_send_qtemp)
-
+    dstart= 0
     for input_packet in range(packets_to_sim):
-      dut._log.info(f"Sending Input Packet {input_packet}")
+      dend = dstart+input_packet_size*samples_per_dword
+      parsed_data_itemp = data_to_send_itemp[dstart:dend]
+      parsed_data_qtemp = data_to_send_qtemp[dstart:dend]
+      
+      dut._log.info(f"Sending Input Packet {input_packet} init_count={init_count} sample_count={sample_count} dstart={dstart} dend={dend}")
+      dstart = dstart + test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]//(8192//512)
       for widx in range(input_packet_size+2):
           if widx==0:
               init_count = sample_count
@@ -221,13 +235,17 @@ async def gen_ifft_proc_in(dut,axis_source,test_config:sg_sched_params,data_to_s
               # Data word
               word_to_send = 0
               for sidx in range(samples_per_dword):
-                  datai = int(data_to_send_itemp[(sample_count-init_count)+sidx].astype(int))
-                  dataq = int(data_to_send_qtemp[(sample_count-init_count)+sidx].astype(int))
+                  datai = int(parsed_data_itemp[(sample_count-init_count)+sidx].astype(int))
+                  dataq = int(parsed_data_qtemp[(sample_count-init_count)+sidx].astype(int))
                   data_to_send = (datai<<18) + (dataq)
                   word_to_send = word_to_send + (data_to_send<<(sidx*36))
               dword = dword + word_to_send.to_bytes(((samples_per_dword*36)//8),'little') # type: ignore
               sample_count = sample_count + samples_per_dword
-          
+      #matdict = {}
+      #matdict['parsed_data_itemp'] = parsed_data_itemp
+      #matdict['parsed_data_qtemp'] = parsed_data_qtemp
+      #io.savemat(f'ifft_pckin{input_packet}.mat', matdict)
+      #print(f"pck={dword}") # type: ignore
       await axis_source.send(dword) # type: ignore
       await axis_source.wait()
       for waitidx in range(24): # 24clocks between packets should create darn near 8GSPS*1.3333 = 10.667GSPS at 700MHz.
