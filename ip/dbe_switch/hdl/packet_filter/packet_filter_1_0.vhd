@@ -288,12 +288,13 @@ begin
         assert (f_sum_slv(src_seg_bus_sop_pipe(1))<=2) report "packet_filter.vhd: Detected more than 2 SOPs in a single clock cycle. Only coded to handle 2 SOPs per clock" severity failure;
         assert (f_sum_slv(src_seg_bus_eop_pipe(1))<=2) report "packet_filter.vhd: Detected more than 2 EOPs in a single clock cycle. Only coded to handle 2 EOPs per clock" severity failure;
 
-        -- Find the seg_cnt of the first one-cycle packet
-        -- This signal won't be valid if there there isn't an SOP/EOP pair this cycle
         pkt1_one_cycle_mask <= (others=>'0'); -- DEFAULT
         pkt2_one_cycle_mask <= (others=>'0'); -- DEFAULT
         if(src_seg_bus_if_ctrl_pipe(1).valid='1') then
-          for sop_seg in 0 to num_segs-1 loop
+          -- Generate a mask for the first one-cycle packet
+          -- This signal won't be valid if there there isn't an SOP/EOP pair this cycle
+          -- Only need to check for SOPs down to segment 1 since an SOP on segment 0 won't have an EOP on the same cycle (and therefore not a one cycle packet)
+          for sop_seg in 1 to num_segs-1 loop
             if(src_seg_bus_sop_pipe(1)(sop_seg)='1') then
               for eop_seg in 0 to sop_seg-1 loop
                 if(src_seg_bus_eop_pipe(1)(eop_seg)='1') then
@@ -305,11 +306,12 @@ begin
             end if;
           end loop;
 
-          -- Find the seg_cnt of the second one-cycle packet
+          -- Generate a mask for the second one-cycle packet
           -- Find the second SOP/EOP so go from num_segs-1 downto 0
           -- This signal won't be valid if there is only one SOP/EOP pair this cycle
           -- This signal won't be valid if there there isn't an SOP/EOP pair this cycle
-          for sop_seg in num_segs-1 downto 0 loop
+          -- Only need to check for SOPs down to segment 1 since an SOP on segment 0 won't have an EOP on the same cycle (and therefore not a one cycle packet)
+          for sop_seg in num_segs-1 downto 1 loop
             if(src_seg_bus_sop_pipe(1)(sop_seg)='1') then
               for eop_seg in sop_seg-1 downto 0 loop
                 if(src_seg_bus_eop_pipe(1)(eop_seg)='1') then
@@ -361,7 +363,10 @@ begin
         ------------------------------
         -- Apply filter mask to update the seg_bus_if
         src_seg_bus_if_ctrl_pipe(4).valid <= src_seg_bus_if_ctrl_pipe(3).valid; -- DEFAULT
-        if((src_seg_bus_if_ctrl_pipe(3).inframe AND not(seg_bus_if_filt_mask)) = std_logic_vector(to_unsigned(0,num_segs_log))) then
+        -- Need to check that there isn't an EOP in addition to the inframe being completely 0's
+        -- inframe can still be all 0's if there is a valid EOP on the very first segment which means this clock needs to be valid
+        -- If there is an EOP on any other segment from a previously started packet, it will be preceeded by an inframe='1' which won't be masked off by seg_bus_if_filt_mask
+        if((src_seg_bus_if_ctrl_pipe(3).inframe AND not(seg_bus_if_filt_mask)) = std_logic_vector(to_unsigned(0,num_segs)) and src_seg_bus_eop_pipe(3)(num_segs-1)='0') then
           src_seg_bus_if_ctrl_pipe(4).valid <= '0';
         end if;
         src_seg_bus_if_ctrl_pipe(4).inframe <= src_seg_bus_if_ctrl_pipe(3).inframe AND not(seg_bus_if_filt_mask);

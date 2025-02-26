@@ -317,10 +317,10 @@ begin
         begin
           if(arst0_srst1='0' and dest_arst=rst_act_lvl) then
             reset;
-          else
+          elsif(dest_clk'event and dest_clk='1') then
             if(arst0_srst1='1' and dest_srst=rst_act_lvl) then
               reset;
-            elsif(dest_clk'event and dest_clk='1') then
+            else
               if(rd_req_err_pulse_ack='1') then
                 rd_req_err_lat <= rd_req_err_i;
               end if;

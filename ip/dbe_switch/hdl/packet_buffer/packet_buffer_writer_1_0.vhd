@@ -379,8 +379,9 @@ begin
           end loop;
 
           -- Handle the initial part of the SOP word after an EOP
+          -- Only need to look downto to segment 1 since an EOP on segment 0 means that a second packet can't start (hence next_sop_word is 0's)
           next_sop_word <= (others=>'0'); -- DEFAULT
-          for seg in num_segs-1 downto 0 loop
+          for seg in num_segs-1 downto 1 loop
             if(wr_seg_bus_eop_pipe(1)(seg)='1' and or_reduce(wr_seg_bus_sop_pipe(1)(seg-1 downto 0))='1') then
               -- SOP after an EOP
               next_sop_word(seg-1 downto 0) <= (seg-1 downto 0 => '1');
