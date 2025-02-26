@@ -123,89 +123,89 @@ entity dbe_proto_top_intel_demo_1_0 is
       -- 400G Eth MAC 0
       --------------------
       -- Clocks
-      eth_mac_400g_0_if_clk                : in  std_logic;
-      eth_mac_400g_0_sys_clk               : in  std_logic;
+      i_eth_mac_400g_0_if_clk              : in  std_logic;
+      i_eth_mac_400g_0_sys_clk             : in  std_logic;
 
       -- Resets
-      eth_mac_400g_0_reconfig_reset        : out std_logic;
-      eth_mac_400g_0_arst_n                : out std_logic;
-      eth_mac_400g_0_tx_arst_n             : out std_logic;
-      eth_mac_400g_0_rx_arst_n             : out std_logic;
+      o_eth_mac_400g_0_reconfig_reset      : out std_logic;
+      o_eth_mac_400g_0_arst_n              : out std_logic;
+      o_eth_mac_400g_0_tx_arst_n           : out std_logic;
+      o_eth_mac_400g_0_rx_arst_n           : out std_logic;
 
       -- Status
-      eth_mac_400g_0_rst_ack_n             : in  std_logic;
-      eth_mac_400g_0_tx_rst_ack_n          : in  std_logic;
-      eth_mac_400g_0_rx_rst_ack_n          : in  std_logic;
-      eth_mac_400g_0_sys_pll_locked        : in  std_logic;
-      eth_mac_400g_0_cdr_lock              : in  std_logic;
-      eth_mac_400g_0_tx_pll_locked         : in  std_logic;
-      eth_mac_400g_0_tx_lanes_stable       : in  std_logic;
-      eth_mac_400g_0_rx_pcs_ready          : in  std_logic;
-      eth_mac_400g_0_rx_block_lock         : in  std_logic;
-      eth_mac_400g_0_rx_am_lock            : in  std_logic;
-      eth_mac_400g_0_rx_pcs_fully_aligned  : in  std_logic;
+      i_eth_mac_400g_0_rst_ack_n             : in  std_logic;
+      i_eth_mac_400g_0_tx_rst_ack_n          : in  std_logic;
+      i_eth_mac_400g_0_rx_rst_ack_n          : in  std_logic;
+      i_eth_mac_400g_0_sys_pll_locked        : in  std_logic;
+      i_eth_mac_400g_0_cdr_lock              : in  std_logic;
+      i_eth_mac_400g_0_tx_pll_locked         : in  std_logic;
+      i_eth_mac_400g_0_tx_lanes_stable       : in  std_logic;
+      i_eth_mac_400g_0_rx_pcs_ready          : in  std_logic;
+      i_eth_mac_400g_0_rx_block_lock         : in  std_logic;
+      i_eth_mac_400g_0_rx_am_lock            : in  std_logic;
+      i_eth_mac_400g_0_rx_pcs_fully_aligned  : in  std_logic;
   
       -- TX Seg Bus (IP defined version) synchronous to MAC provided tx_clk
-      eth_mac_400g_0_tx_mac_data           : out std_logic_vector(seg_bus_width-1 downto 0);
-      eth_mac_400g_0_tx_mac_valid          : out std_logic;
-      eth_mac_400g_0_tx_mac_inframe        : out std_logic_vector(num_segs-1 downto 0);
-      eth_mac_400g_0_tx_mac_eop_empty      : out std_logic_vector(num_segs*3-1 downto 0);
-      eth_mac_400g_0_tx_mac_ready          : in  std_logic;
-      eth_mac_400g_0_tx_mac_error          : out std_logic_vector(num_segs-1 downto 0);
-      eth_mac_400g_0_tx_mac_skip_crc       : out std_logic_vector(num_segs-1 downto 0);
+      o_eth_mac_400g_0_tx_mac_data           : out std_logic_vector(seg_bus_width-1 downto 0);
+      o_eth_mac_400g_0_tx_mac_valid          : out std_logic;
+      o_eth_mac_400g_0_tx_mac_inframe        : out std_logic_vector(num_segs-1 downto 0);
+      o_eth_mac_400g_0_tx_mac_eop_empty      : out std_logic_vector(num_segs*3-1 downto 0);
+      i_eth_mac_400g_0_tx_mac_ready          : in  std_logic;
+      o_eth_mac_400g_0_tx_mac_error          : out std_logic_vector(num_segs-1 downto 0);
+      o_eth_mac_400g_0_tx_mac_skip_crc       : out std_logic_vector(num_segs-1 downto 0);
 
       -- RX Seg Bus (IP defined version) synchronous to MAC provided rx_clk
-      eth_mac_400g_0_rx_mac_data           : in  std_logic_vector(seg_bus_width-1 downto 0);
-      eth_mac_400g_0_rx_mac_valid          : in  std_logic;
-      eth_mac_400g_0_rx_mac_inframe        : in  std_logic_vector(num_segs-1 downto 0);
-      eth_mac_400g_0_rx_mac_eop_empty      : in  std_logic_vector(num_segs*3-1 downto 0);
-      eth_mac_400g_0_rx_mac_fcs_error      : in  std_logic_vector(num_segs-1 downto 0);
-      eth_mac_400g_0_rx_mac_error          : in  std_logic_vector(num_segs*2-1 downto 0);
-      eth_mac_400g_0_rx_mac_status         : in  std_logic_vector(num_segs*3-1 downto 0);
+      i_eth_mac_400g_0_rx_mac_data           : in  std_logic_vector(seg_bus_width-1 downto 0);
+      i_eth_mac_400g_0_rx_mac_valid          : in  std_logic;
+      i_eth_mac_400g_0_rx_mac_inframe        : in  std_logic_vector(num_segs-1 downto 0);
+      i_eth_mac_400g_0_rx_mac_eop_empty      : in  std_logic_vector(num_segs*3-1 downto 0);
+      i_eth_mac_400g_0_rx_mac_fcs_error      : in  std_logic_vector(num_segs-1 downto 0);
+      i_eth_mac_400g_0_rx_mac_error          : in  std_logic_vector(num_segs*2-1 downto 0);
+      i_eth_mac_400g_0_rx_mac_status         : in  std_logic_vector(num_segs*3-1 downto 0);
       
       --------------------
       -- 400G Eth MAC 1
       --------------------
       -- Clocks
-      eth_mac_400g_1_if_clk                : in  std_logic;
-      eth_mac_400g_1_sys_clk               : in  std_logic;
+      i_eth_mac_400g_1_if_clk                : in  std_logic;
+      i_eth_mac_400g_1_sys_clk               : in  std_logic;
 
       -- Resets
-      eth_mac_400g_1_reconfig_reset        : out std_logic;
-      eth_mac_400g_1_arst_n                : out std_logic;
-      eth_mac_400g_1_tx_arst_n             : out std_logic;
-      eth_mac_400g_1_rx_arst_n             : out std_logic;
+      o_eth_mac_400g_1_reconfig_reset        : out std_logic;
+      o_eth_mac_400g_1_arst_n                : out std_logic;
+      o_eth_mac_400g_1_tx_arst_n             : out std_logic;
+      o_eth_mac_400g_1_rx_arst_n             : out std_logic;
 
       -- Status
-      eth_mac_400g_1_rst_ack_n             : in  std_logic;
-      eth_mac_400g_1_tx_rst_ack_n          : in  std_logic;
-      eth_mac_400g_1_rx_rst_ack_n          : in  std_logic;
-      eth_mac_400g_1_sys_pll_locked        : in  std_logic;
-      eth_mac_400g_1_cdr_lock              : in  std_logic;
-      eth_mac_400g_1_tx_pll_locked         : in  std_logic;
-      eth_mac_400g_1_tx_lanes_stable       : in  std_logic;
-      eth_mac_400g_1_rx_pcs_ready          : in  std_logic;
-      eth_mac_400g_1_rx_block_lock         : in  std_logic;
-      eth_mac_400g_1_rx_am_lock            : in  std_logic;
-      eth_mac_400g_1_rx_pcs_fully_aligned  : in  std_logic;
+      i_eth_mac_400g_1_rst_ack_n             : in  std_logic;
+      i_eth_mac_400g_1_tx_rst_ack_n          : in  std_logic;
+      i_eth_mac_400g_1_rx_rst_ack_n          : in  std_logic;
+      i_eth_mac_400g_1_sys_pll_locked        : in  std_logic;
+      i_eth_mac_400g_1_cdr_lock              : in  std_logic;
+      i_eth_mac_400g_1_tx_pll_locked         : in  std_logic;
+      i_eth_mac_400g_1_tx_lanes_stable       : in  std_logic;
+      i_eth_mac_400g_1_rx_pcs_ready          : in  std_logic;
+      i_eth_mac_400g_1_rx_block_lock         : in  std_logic;
+      i_eth_mac_400g_1_rx_am_lock            : in  std_logic;
+      i_eth_mac_400g_1_rx_pcs_fully_aligned  : in  std_logic;
   
       -- TX Seg Bus (IP defined version) synchronous to MAC provided tx_clk
-      eth_mac_400g_1_tx_mac_data           : out std_logic_vector(seg_bus_width-1 downto 0);
-      eth_mac_400g_1_tx_mac_valid          : out std_logic;
-      eth_mac_400g_1_tx_mac_inframe        : out std_logic_vector(num_segs-1 downto 0);
-      eth_mac_400g_1_tx_mac_eop_empty      : out std_logic_vector(num_segs*3-1 downto 0);
-      eth_mac_400g_1_tx_mac_ready          : in  std_logic;
-      eth_mac_400g_1_tx_mac_error          : out std_logic_vector(num_segs-1 downto 0);
-      eth_mac_400g_1_tx_mac_skip_crc       : out std_logic_vector(num_segs-1 downto 0);
+      o_eth_mac_400g_1_tx_mac_data           : out std_logic_vector(seg_bus_width-1 downto 0);
+      o_eth_mac_400g_1_tx_mac_valid          : out std_logic;
+      o_eth_mac_400g_1_tx_mac_inframe        : out std_logic_vector(num_segs-1 downto 0);
+      o_eth_mac_400g_1_tx_mac_eop_empty      : out std_logic_vector(num_segs*3-1 downto 0);
+      i_eth_mac_400g_1_tx_mac_ready          : in  std_logic;
+      o_eth_mac_400g_1_tx_mac_error          : out std_logic_vector(num_segs-1 downto 0);
+      o_eth_mac_400g_1_tx_mac_skip_crc       : out std_logic_vector(num_segs-1 downto 0);
 
       -- RX Seg Bus (IP defined version) synchronous to MAC provided rx_clk
-      eth_mac_400g_1_rx_mac_data           : in  std_logic_vector(seg_bus_width-1 downto 0);
-      eth_mac_400g_1_rx_mac_valid          : in  std_logic;
-      eth_mac_400g_1_rx_mac_inframe        : in  std_logic_vector(num_segs-1 downto 0);
-      eth_mac_400g_1_rx_mac_eop_empty      : in  std_logic_vector(num_segs*3-1 downto 0);
-      eth_mac_400g_1_rx_mac_fcs_error      : in  std_logic_vector(num_segs-1 downto 0);
-      eth_mac_400g_1_rx_mac_error          : in  std_logic_vector(num_segs*2-1 downto 0);
-      eth_mac_400g_1_rx_mac_status         : in  std_logic_vector(num_segs*3-1 downto 0);
+      i_eth_mac_400g_1_rx_mac_data           : in  std_logic_vector(seg_bus_width-1 downto 0);
+      i_eth_mac_400g_1_rx_mac_valid          : in  std_logic;
+      i_eth_mac_400g_1_rx_mac_inframe        : in  std_logic_vector(num_segs-1 downto 0);
+      i_eth_mac_400g_1_rx_mac_eop_empty      : in  std_logic_vector(num_segs*3-1 downto 0);
+      i_eth_mac_400g_1_rx_mac_fcs_error      : in  std_logic_vector(num_segs-1 downto 0);
+      i_eth_mac_400g_1_rx_mac_error          : in  std_logic_vector(num_segs*2-1 downto 0);
+      i_eth_mac_400g_1_rx_mac_status         : in  std_logic_vector(num_segs*3-1 downto 0);
 
 
       -- Controller Ports (to/from downstream Workers)
@@ -497,294 +497,136 @@ j204_phy_data_ready(1)(7)         <= i_j204_phy_data_ready and i_j204_datalane15
 j204_status(15 downto 0)          <= i_lane_lock_to_ref;
 j204_status(31 downto 16)         <= i_lane_lock_to_data;
 
-reconfig_clk_arst_sync : entity siriushdl.reset_sync_1_0
-  generic map(
-    rst_act_lvl => '1',
-    pipe_depth => 6
-  )
+eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
   port map(
-    clk       => i_aximm_clk,
-    arst      => i_aximm_reset,
-    arst_sync => reconfig_clk_arst 
-  );
+    -------------------------------
+    -- Reconfig clock/reset
+    -------------------------------
+    i_arst                                 => i_aximm_reset,
+    i_reconfig_clk                         => i_aximm_clk,
 
-eth_mac_400g_0_if_clk_arst_sync : entity siriushdl.reset_sync_1_0
-  generic map(
-    rst_act_lvl => '1',
-    pipe_depth => 6
-  )
-  port map(
-    clk       => eth_mac_400g_0_if_clk,
-    arst      => i_aximm_reset,
-    arst_sync => eth_mac_400g_0_if_clk_arst 
-  );
+    -------------------------------
+    -- 400G Eth MAC 0 IP IF
+    -------------------------------
+    -- Clocks
+    i_eth_mac_400g_0_if_clk                => i_eth_mac_400g_0_if_clk,
+    i_eth_mac_400g_0_sys_clk               => i_eth_mac_400g_0_sys_clk,
 
-eth_mac_400g_0_if_clk_srst_sync : entity cern_general_cores.gc_sync_register
-  generic map(
-    g_no_timing => true,
-    g_width     => 1
-  )
-  port map(
-    clk_i     => eth_mac_400g_0_if_clk,
-    rst_n_a_i => '0',
-    d_i(0)    => i_aximm_reset,
-    q_o(0)    => eth_mac_400g_0_if_clk_srst 
-  );
-
-eth_mac_400g_0_sys_clk_arst_sync : entity siriushdl.reset_sync_1_0
-  generic map(
-    rst_act_lvl => '1',
-    pipe_depth => 6
-  )
-  port map(
-    clk       => eth_mac_400g_0_sys_clk,
-    arst      => i_aximm_reset,
-    arst_sync => eth_mac_400g_0_sys_clk_arst 
-  );
-
-
-eth_mac_400g_0_sys_clk_srst_sync : entity cern_general_cores.gc_sync_register
-  generic map(
-    g_no_timing => true,
-    g_width     => 1
-  )
-  port map(
-    clk_i     => eth_mac_400g_0_sys_clk,
-    rst_n_a_i => '0',
-    d_i(0)    => i_aximm_reset,
-    q_o(0)    => eth_mac_400g_0_sys_clk_srst 
-  );
-
-eth_mac_400g_0_ip_shim : entity siriushdl.eth_mac_ip_adapter_1_0(rtl)
-  generic map (
-    arst0_srst1   => '0',
-    rst_act_lvl   => '1',
-    seg_bus_width => seg_bus_width,
-    num_segs      => num_segs
-  )
-  port map (
-    --------------------
-    -- System Clocks/Resets
-    --------------------
-    i_reconfig_clk                  => i_aximm_clk,  
-    i_reconfig_clk_arst             => reconfig_clk_arst,
-    i_reconfig_clk_srst             => aximm_reset_synced,
-
-    --------------------
-    -- Sys IF
-    --------------------
-    -- Status (synchronous to reconfig_clk)
-    o_mac_init_done                 => open,
-
-    -- TX Seg Bus (sys defined version) synchronous to MAC provided tx_clk
-    o_tx_arst_n_sync                => open,
-    o_tx_mac_ready                  => eth_mac_400g_0_sys_tx_mac_ready,
-    i_tx_mac_seg_bus_if             => eth_mac_400g_0_sys_tx_mac_seg_bus_if,
-
-    -- RX Seg Bus (sys defined version) synchronous to MAC provided rx_clk
-    o_rx_arst_n_sync                => open,
-    o_rx_mac_seg_bus_if             => eth_mac_400g_0_sys_rx_mac_seg_bus_if,
-
-    --------------------
-    -- IP Clocks/Resets
-    --------------------
-    -- From Ethernet MAC IP
-    i_tx_clk                        => eth_mac_400g_0_if_clk,
-    i_tx_clk_arst                   => eth_mac_400g_0_if_clk_arst,
-    i_tx_clk_srst                   => eth_mac_400g_0_if_clk_srst,
-    i_rx_clk                        => eth_mac_400g_0_if_clk,
-    i_rx_clk_arst                   => eth_mac_400g_0_if_clk_arst,
-    i_rx_clk_srst                   => eth_mac_400g_0_if_clk_srst,
-
-    -- Resets (generated internally)
-    o_reconfig_reset                => eth_mac_400g_0_reconfig_reset,
-    o_arst_n                        => eth_mac_400g_0_arst_n,
-    o_tx_arst_n                     => eth_mac_400g_0_tx_arst_n,
-    o_rx_arst_n                     => eth_mac_400g_0_rx_arst_n,
-
-    --------------------
-    -- IP IF
-    --------------------
+    -- Resets to IP (generated internally)
+    o_eth_mac_400g_0_reconfig_reset        => o_eth_mac_400g_0_reconfig_reset,
+    o_eth_mac_400g_0_arst_n                => o_eth_mac_400g_0_arst_n,
+    o_eth_mac_400g_0_tx_arst_n             => o_eth_mac_400g_0_tx_arst_n,
+    o_eth_mac_400g_0_rx_arst_n             => o_eth_mac_400g_0_rx_arst_n,
+                                              
     -- Status
-    i_rst_ack_n                     => eth_mac_400g_0_rst_ack_n,
-    i_tx_rst_ack_n                  => eth_mac_400g_0_tx_rst_ack_n,
-    i_rx_rst_ack_n                  => eth_mac_400g_0_rx_rst_ack_n,
-    i_sys_pll_locked                => eth_mac_400g_0_sys_pll_locked,
-    i_cdr_lock                      => eth_mac_400g_0_cdr_lock,
-    i_tx_pll_locked                 => eth_mac_400g_0_tx_pll_locked,
-    i_tx_lanes_stable               => eth_mac_400g_0_tx_lanes_stable,
-    i_rx_pcs_ready                  => eth_mac_400g_0_rx_pcs_ready,
-    i_rx_block_lock                 => eth_mac_400g_0_rx_block_lock,
-    i_rx_am_lock                    => eth_mac_400g_0_rx_am_lock,
-    i_rx_pcs_fully_aligned          => eth_mac_400g_0_rx_pcs_fully_aligned,
+    i_eth_mac_400g_0_rst_ack_n             => i_eth_mac_400g_0_rst_ack_n,
+    i_eth_mac_400g_0_tx_rst_ack_n          => i_eth_mac_400g_0_tx_rst_ack_n,
+    i_eth_mac_400g_0_rx_rst_ack_n          => i_eth_mac_400g_0_rx_rst_ack_n,
+    i_eth_mac_400g_0_sys_pll_locked        => i_eth_mac_400g_0_sys_pll_locked,
+    i_eth_mac_400g_0_cdr_lock              => i_eth_mac_400g_0_cdr_lock,
+    i_eth_mac_400g_0_tx_pll_locked         => i_eth_mac_400g_0_tx_pll_locked,
+    i_eth_mac_400g_0_tx_lanes_stable       => i_eth_mac_400g_0_tx_lanes_stable,
+    i_eth_mac_400g_0_rx_pcs_ready          => i_eth_mac_400g_0_rx_pcs_ready,
+    i_eth_mac_400g_0_rx_block_lock         => i_eth_mac_400g_0_rx_block_lock,
+    i_eth_mac_400g_0_rx_am_lock            => i_eth_mac_400g_0_rx_am_lock,
+    i_eth_mac_400g_0_rx_pcs_fully_aligned  => i_eth_mac_400g_0_rx_pcs_fully_aligned,
+                                              
+    -- TX Seg Bus (IP defined version) synchronous to eth_mac_400g_0_if_clk
+    o_eth_mac_400g_0_tx_mac_data           => o_eth_mac_400g_0_tx_mac_data,
+    o_eth_mac_400g_0_tx_mac_valid          => o_eth_mac_400g_0_tx_mac_valid,
+    o_eth_mac_400g_0_tx_mac_inframe        => o_eth_mac_400g_0_tx_mac_inframe,
+    o_eth_mac_400g_0_tx_mac_eop_empty      => o_eth_mac_400g_0_tx_mac_eop_empty,
+    i_eth_mac_400g_0_tx_mac_ready          => i_eth_mac_400g_0_tx_mac_ready,
+    o_eth_mac_400g_0_tx_mac_error          => o_eth_mac_400g_0_tx_mac_error,
+    o_eth_mac_400g_0_tx_mac_skip_crc       => o_eth_mac_400g_0_tx_mac_skip_crc,
+                                              
+    -- RX Seg Bus (IP defined version) synchronous to eth_mac_400g_0_if_clk
+    i_eth_mac_400g_0_rx_mac_data           => i_eth_mac_400g_0_rx_mac_data,
+    i_eth_mac_400g_0_rx_mac_valid          => i_eth_mac_400g_0_rx_mac_valid,
+    i_eth_mac_400g_0_rx_mac_inframe        => i_eth_mac_400g_0_rx_mac_inframe,
+    i_eth_mac_400g_0_rx_mac_eop_empty      => i_eth_mac_400g_0_rx_mac_eop_empty,
+    i_eth_mac_400g_0_rx_mac_fcs_error      => i_eth_mac_400g_0_rx_mac_fcs_error,
+    i_eth_mac_400g_0_rx_mac_error          => i_eth_mac_400g_0_rx_mac_error,
+    i_eth_mac_400g_0_rx_mac_status         => i_eth_mac_400g_0_rx_mac_status,
 
-    -- TX Seg Bus (IP defined version) synchronous to MAC provided tx_clk
-    o_tx_mac_data                   => eth_mac_400g_0_tx_mac_data,
-    o_tx_mac_valid                  => eth_mac_400g_0_tx_mac_valid,
-    o_tx_mac_inframe                => eth_mac_400g_0_tx_mac_inframe,
-    o_tx_mac_eop_empty              => eth_mac_400g_0_tx_mac_eop_empty,
-    i_tx_mac_ready                  => eth_mac_400g_0_tx_mac_ready,
-    o_tx_mac_error                  => eth_mac_400g_0_tx_mac_error,
-    o_tx_mac_skip_crc               => eth_mac_400g_0_tx_mac_skip_crc,
-
-    -- RX Seg Bus (IP defined version) synchronous to MAC provided rx_clk
-    i_rx_mac_data                   => eth_mac_400g_0_rx_mac_data,
-    i_rx_mac_valid                  => eth_mac_400g_0_rx_mac_valid,
-    i_rx_mac_inframe                => eth_mac_400g_0_rx_mac_inframe,
-    i_rx_mac_eop_empty              => eth_mac_400g_0_rx_mac_eop_empty,
-    i_rx_mac_fcs_error              => eth_mac_400g_0_rx_mac_fcs_error,
-    i_rx_mac_error                  => eth_mac_400g_0_rx_mac_error,
-    i_rx_mac_status                 => eth_mac_400g_0_rx_mac_status
-  );
-
-eth_mac_400g_1_if_clk_arst_sync : entity siriushdl.reset_sync_1_0
-  generic map(
-    rst_act_lvl => '1',
-    pipe_depth => 6
-  )
-  port map(
-    clk       => eth_mac_400g_1_if_clk,
-    arst      => i_aximm_reset,
-    arst_sync => eth_mac_400g_1_if_clk_arst 
-  );
-
-eth_mac_400g_1_if_clk_srst_sync : entity cern_general_cores.gc_sync_register
-  generic map(
-    g_no_timing => true,
-    g_width     => 1
-  )
-  port map(
-    clk_i     => eth_mac_400g_1_if_clk,
-    rst_n_a_i => '0',
-    d_i(0)    => i_aximm_reset,
-    q_o(0)    => eth_mac_400g_1_if_clk_srst 
-  );
-
-eth_mac_400g_1_sys_clk_arst_sync : entity siriushdl.reset_sync_1_0
-  generic map(
-    rst_act_lvl => '1',
-    pipe_depth => 6
-  )
-  port map(
-    clk       => eth_mac_400g_1_sys_clk,
-    arst      => i_aximm_reset,
-    arst_sync => eth_mac_400g_1_sys_clk_arst 
-  );
-
-eth_mac_400g_1_sys_clk_srst_sync : entity cern_general_cores.gc_sync_register
-  generic map(
-    g_no_timing => true,
-    g_width     => 1
-  )
-  port map(
-    clk_i     => eth_mac_400g_1_sys_clk,
-    rst_n_a_i => '0',
-    d_i(0)    => i_aximm_reset,
-    q_o(0)    => eth_mac_400g_1_sys_clk_srst 
-  );
-
-eth_mac_400g_1_ip_shim : entity siriushdl.eth_mac_ip_adapter_1_0(rtl)
-  generic map (
-    arst0_srst1   => '0',
-    rst_act_lvl   => '1',
-    seg_bus_width => seg_bus_width,
-    num_segs      => num_segs
-  )
-  port map (
-    --------------------
-    -- System Clocks/Resets
-    --------------------
-    i_reconfig_clk                  => i_aximm_clk,  
-    i_reconfig_clk_arst             => reconfig_clk_arst,
-    i_reconfig_clk_srst             => aximm_reset_synced,
-
-    --------------------
-    -- Sys IF
-    --------------------
-    -- Status (synchronous to reconfig_clk)
-    o_mac_init_done                 => open,
-
-    -- TX Seg Bus (sys defined version) synchronous to MAC provided tx_clk
-    o_tx_arst_n_sync                => open,
-    o_tx_mac_ready                  => eth_mac_400g_1_sys_tx_mac_ready,
-    i_tx_mac_seg_bus_if             => eth_mac_400g_1_sys_tx_mac_seg_bus_if,
-
-    -- RX Seg Bus (sys defined version) synchronous to MAC provided rx_clk
-    o_rx_arst_n_sync                => open,
-    o_rx_mac_seg_bus_if             => eth_mac_400g_1_sys_rx_mac_seg_bus_if,
-
-    --------------------
-    -- IP Clocks/Resets
-    --------------------
-    -- From Ethernet MAC IP
-    i_tx_clk                        => eth_mac_400g_1_if_clk,
-    i_tx_clk_arst                   => eth_mac_400g_1_if_clk_arst,
-    i_tx_clk_srst                   => eth_mac_400g_1_if_clk_srst,
-    i_rx_clk                        => eth_mac_400g_1_if_clk,
-    i_rx_clk_arst                   => eth_mac_400g_1_if_clk_arst,
-    i_rx_clk_srst                   => eth_mac_400g_1_if_clk_srst,
-
-    -- Resets (generated internally)
-    o_reconfig_reset                => eth_mac_400g_1_reconfig_reset,
-    o_arst_n                        => eth_mac_400g_1_arst_n,
-    o_tx_arst_n                     => eth_mac_400g_1_tx_arst_n,
-    o_rx_arst_n                     => eth_mac_400g_1_rx_arst_n,
-
-    --------------------
-    -- IP IF
-    --------------------
+    -------------------------------
+    -- 400G Eth MAC 0 System IF
+    -------------------------------
+    -- Resets to System blocks using MAC provided tx_clk
+    o_eth_mac_400g_0_if_clk_arst           => eth_mac_400g_0_if_clk_arst,
+    o_eth_mac_400g_0_if_clk_srst           => eth_mac_400g_0_if_clk_srst,
+    o_eth_mac_400g_0_sys_clk_arst          => eth_mac_400g_0_sys_clk_arst,
+    o_eth_mac_400g_0_sys_clk_srst          => eth_mac_400g_0_sys_clk_srst,
+                                             
+    -- TX Seg Bus (system defined version) synchronous to eth_mac_400g_0_if_clk
+    o_eth_mac_400g_0_tx_mac_ready          => eth_mac_400g_0_sys_tx_mac_ready,
+    i_eth_mac_400g_0_seg_bus_tx_if         => eth_mac_400g_0_seg_bus_tx_if,
+                                             
+    -- RX Seg Bus (system defined version) synchronous to eth_mac_400g_0_if_clk
+    o_eth_mac_400g_0_seg_bus_rx_if         => eth_mac_400g_0_seg_bus_rx_if,
+    o_eth_mac_400g_0_seg_bus_rx_abort      => eth_mac_400g_0_seg_bus_rx_abort,
+    
+    -------------------------------
+    -- 400G Eth MAC 1 IP IF
+    -------------------------------
+    -- Clocks
+    i_eth_mac_400g_1_if_clk                => i_eth_mac_400g_1_if_clk,
+    i_eth_mac_400g_1_sys_clk               => i_eth_mac_400g_1_sys_clk,
+                                              
+    -- Resets to IP (generated internally)
+    o_eth_mac_400g_1_reconfig_reset        => o_eth_mac_400g_1_reconfig_reset,
+    o_eth_mac_400g_1_arst_n                => o_eth_mac_400g_1_arst_n,
+    o_eth_mac_400g_1_tx_arst_n             => o_eth_mac_400g_1_tx_arst_n,
+    o_eth_mac_400g_1_rx_arst_n             => o_eth_mac_400g_1_rx_arst_n,
+                                              
     -- Status
-    i_rst_ack_n                     => eth_mac_400g_1_rst_ack_n,
-    i_tx_rst_ack_n                  => eth_mac_400g_1_tx_rst_ack_n,
-    i_rx_rst_ack_n                  => eth_mac_400g_1_rx_rst_ack_n,
-    i_sys_pll_locked                => eth_mac_400g_1_sys_pll_locked,
-    i_cdr_lock                      => eth_mac_400g_1_cdr_lock,
-    i_tx_pll_locked                 => eth_mac_400g_1_tx_pll_locked,
-    i_tx_lanes_stable               => eth_mac_400g_1_tx_lanes_stable,
-    i_rx_pcs_ready                  => eth_mac_400g_1_rx_pcs_ready,
-    i_rx_block_lock                 => eth_mac_400g_1_rx_block_lock,
-    i_rx_am_lock                    => eth_mac_400g_1_rx_am_lock,
-    i_rx_pcs_fully_aligned          => eth_mac_400g_1_rx_pcs_fully_aligned,
+    i_eth_mac_400g_1_rst_ack_n             => i_eth_mac_400g_1_rst_ack_n,
+    i_eth_mac_400g_1_tx_rst_ack_n          => i_eth_mac_400g_1_tx_rst_ack_n,
+    i_eth_mac_400g_1_rx_rst_ack_n          => i_eth_mac_400g_1_rx_rst_ack_n,
+    i_eth_mac_400g_1_sys_pll_locked        => i_eth_mac_400g_1_sys_pll_locked,
+    i_eth_mac_400g_1_cdr_lock              => i_eth_mac_400g_1_cdr_lock,
+    i_eth_mac_400g_1_tx_pll_locked         => i_eth_mac_400g_1_tx_pll_locked,
+    i_eth_mac_400g_1_tx_lanes_stable       => i_eth_mac_400g_1_tx_lanes_stable,
+    i_eth_mac_400g_1_rx_pcs_ready          => i_eth_mac_400g_1_rx_pcs_ready,
+    i_eth_mac_400g_1_rx_block_lock         => i_eth_mac_400g_1_rx_block_lock,
+    i_eth_mac_400g_1_rx_am_lock            => i_eth_mac_400g_1_rx_am_lock,
+    i_eth_mac_400g_1_rx_pcs_fully_aligned  => i_eth_mac_400g_1_rx_pcs_fully_aligned,
+                                              
+    -- TX Seg Bus (IP defined version) synchronous to eth_mac_400g_1_if_clk
+    o_eth_mac_400g_1_tx_mac_data           => o_eth_mac_400g_1_tx_mac_data,
+    o_eth_mac_400g_1_tx_mac_valid          => o_eth_mac_400g_1_tx_mac_valid,
+    o_eth_mac_400g_1_tx_mac_inframe        => o_eth_mac_400g_1_tx_mac_inframe,
+    o_eth_mac_400g_1_tx_mac_eop_empty      => o_eth_mac_400g_1_tx_mac_eop_empty,
+    i_eth_mac_400g_1_tx_mac_ready          => i_eth_mac_400g_1_tx_mac_ready,
+    o_eth_mac_400g_1_tx_mac_error          => o_eth_mac_400g_1_tx_mac_error,
+    o_eth_mac_400g_1_tx_mac_skip_crc       => o_eth_mac_400g_1_tx_mac_skip_crc,
+                                              
+    -- RX Seg Bus (IP defined version) synchronous to eth_mac_400g_1_if_clk
+    i_eth_mac_400g_1_rx_mac_data           => i_eth_mac_400g_1_rx_mac_data,
+    i_eth_mac_400g_1_rx_mac_valid          => i_eth_mac_400g_1_rx_mac_valid,
+    i_eth_mac_400g_1_rx_mac_inframe        => i_eth_mac_400g_1_rx_mac_inframe,
+    i_eth_mac_400g_1_rx_mac_eop_empty      => i_eth_mac_400g_1_rx_mac_eop_empty,
+    i_eth_mac_400g_1_rx_mac_fcs_error      => i_eth_mac_400g_1_rx_mac_fcs_error,
+    i_eth_mac_400g_1_rx_mac_error          => i_eth_mac_400g_1_rx_mac_error,
+    i_eth_mac_400g_1_rx_mac_status         => i_eth_mac_400g_1_rx_mac_status,
 
-    -- TX Seg Bus (IP defined version) synchronous to MAC provided tx_clk
-    o_tx_mac_data                   => eth_mac_400g_1_tx_mac_data,
-    o_tx_mac_valid                  => eth_mac_400g_1_tx_mac_valid,
-    o_tx_mac_inframe                => eth_mac_400g_1_tx_mac_inframe,
-    o_tx_mac_eop_empty              => eth_mac_400g_1_tx_mac_eop_empty,
-    i_tx_mac_ready                  => eth_mac_400g_1_tx_mac_ready,
-    o_tx_mac_error                  => eth_mac_400g_1_tx_mac_error,
-    o_tx_mac_skip_crc               => eth_mac_400g_1_tx_mac_skip_crc,
-
-    -- RX Seg Bus (IP defined version) synchronous to MAC provided rx_clk
-    i_rx_mac_data                   => eth_mac_400g_1_rx_mac_data,
-    i_rx_mac_valid                  => eth_mac_400g_1_rx_mac_valid,
-    i_rx_mac_inframe                => eth_mac_400g_1_rx_mac_inframe,
-    i_rx_mac_eop_empty              => eth_mac_400g_1_rx_mac_eop_empty,
-    i_rx_mac_fcs_error              => eth_mac_400g_1_rx_mac_fcs_error,
-    i_rx_mac_error                  => eth_mac_400g_1_rx_mac_error,
-    i_rx_mac_status                 => eth_mac_400g_1_rx_mac_status
+    -------------------------------
+    -- 400G Eth MAC 1 System IF
+    -------------------------------
+    -- Resets to System blocks using MAC provided tx_clk
+    o_eth_mac_400g_1_if_clk_arst           => eth_mac_400g_1_if_clk_arst,
+    o_eth_mac_400g_1_if_clk_srst           => eth_mac_400g_1_if_clk_srst,
+    o_eth_mac_400g_1_sys_clk_arst          => eth_mac_400g_1_sys_clk_arst,
+    o_eth_mac_400g_1_sys_clk_srst          => eth_mac_400g_1_sys_clk_srst,
+                                             
+    -- TX Seg Bus (system defined version) synchronous to eth_mac_400g_1_if_clk
+    o_eth_mac_400g_1_tx_mac_ready          => eth_mac_400g_1_sys_tx_mac_ready,
+    i_eth_mac_400g_1_seg_bus_tx_if         => eth_mac_400g_1_seg_bus_tx_if,
+                                             
+    -- RX Seg Bus (system defined version) synchronous to eth_mac_400g_1_if_clk
+    o_eth_mac_400g_1_seg_bus_rx_if         => eth_mac_400g_1_seg_bus_rx_if,
+    o_eth_mac_400g_1_seg_bus_rx_abort      => eth_mac_400g_1_seg_bus_rx_abort
   );
-
--- Convert from the Intel MAC IP-based format to the internal format
-eth_mac_400g_0_seg_bus_rx_if <= eth_mac_400g_0_sys_rx_mac_seg_bus_if.seg_bus;
-eth_mac_400g_1_seg_bus_rx_if <= eth_mac_400g_1_sys_rx_mac_seg_bus_if.seg_bus;
-g_eth_mac_400g_rx_abort : for seg in num_segs-1 downto 0 generate
-begin
-  eth_mac_400g_0_seg_bus_rx_abort(seg) <= eth_mac_400g_0_sys_rx_mac_seg_bus_if.fcs_error(seg) or eth_mac_400g_0_sys_rx_mac_seg_bus_if.error(seg)(0) or eth_mac_400g_0_sys_rx_mac_seg_bus_if.error(seg)(1);
-  eth_mac_400g_1_seg_bus_rx_abort(seg) <= eth_mac_400g_1_sys_rx_mac_seg_bus_if.fcs_error(seg) or eth_mac_400g_1_sys_rx_mac_seg_bus_if.error(seg)(0) or eth_mac_400g_1_sys_rx_mac_seg_bus_if.error(seg)(1);
-end generate;
-
--- Convert from the internal format to the Intel MAC IP-based format
-eth_mac_400g_0_sys_tx_mac_seg_bus_if.seg_bus  <= eth_mac_400g_0_seg_bus_tx_if;
-eth_mac_400g_1_sys_tx_mac_seg_bus_if.seg_bus  <= eth_mac_400g_1_seg_bus_tx_if;
-g_eth_mac_tx_mac_errors : for seg in num_segs-1 downto 0 generate
-begin
-  eth_mac_400g_0_sys_tx_mac_seg_bus_if.error(seg)    <= '0';
-  eth_mac_400g_0_sys_tx_mac_seg_bus_if.skip_crc(seg) <= '0';
-
-  eth_mac_400g_1_sys_tx_mac_seg_bus_if.error(seg)    <= '0';
-  eth_mac_400g_1_sys_tx_mac_seg_bus_if.skip_crc(seg) <= '0';
-end generate;
 
 dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
   generic map(
@@ -852,10 +694,10 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     -- 400G Eth MAC 0
     --------------------
     -- Clock/Reset
-    eth_mac_400g_0_if_clk             => eth_mac_400g_0_if_clk,
+    eth_mac_400g_0_if_clk             => i_eth_mac_400g_0_if_clk,
     eth_mac_400g_0_if_clk_arst        => '0',
     eth_mac_400g_0_if_clk_srst        => eth_mac_400g_0_if_clk_srst,
-    eth_mac_400g_0_sys_clk            => eth_mac_400g_0_sys_clk,
+    eth_mac_400g_0_sys_clk            => i_eth_mac_400g_0_sys_clk,
     eth_mac_400g_0_sys_clk_arst       => '0',
     eth_mac_400g_0_sys_clk_srst       => eth_mac_400g_0_sys_clk_srst,
 
@@ -869,10 +711,10 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     -- 400G Eth MAC 1
     --------------------
     -- Clock/Reset
-    eth_mac_400g_1_if_clk             => eth_mac_400g_1_if_clk,
+    eth_mac_400g_1_if_clk             => i_eth_mac_400g_1_if_clk,
     eth_mac_400g_1_if_clk_arst        => '0',
     eth_mac_400g_1_if_clk_srst        => eth_mac_400g_1_if_clk_srst,
-    eth_mac_400g_1_sys_clk            => eth_mac_400g_1_sys_clk,
+    eth_mac_400g_1_sys_clk            => i_eth_mac_400g_1_sys_clk,
     eth_mac_400g_1_sys_clk_arst       => '0',
     eth_mac_400g_1_sys_clk_srst       => eth_mac_400g_1_sys_clk_srst,
 
