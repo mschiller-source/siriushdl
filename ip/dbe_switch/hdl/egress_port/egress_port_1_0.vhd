@@ -1,0 +1,516 @@
+--------------------------------------------------------------------------------
+-- NRAO ngVLA
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
+-- Egress Port Features:
+--  - Async/Sync modes of operations
+--
+--  - Configurable bus width and number of segments
+--    - Number of segments must be a power-of-2
+--    - bus width must be evenly divisible by the number of segments
+--    - Note that the seg_bus_if signaling format does not support a packet smaller than 2 segments;
+--      It is impossible to delineate SOP/EOP using this format with only 1 segment.
+--      If num_segs=1, this increases the minimum packet size to 2 words.
+--
+--  - Segmented bus for improved throughput at a given bus width and clock frequency
+--    - SOP and EOP can occur on any segment (including non-optimally packed packets) on the write side
+--    - SOP and EOP are optimally packed on the read side as packet availbility allows
+--    - Packet length conveyed through segmented bus signaling + eop_empty
+--
+--  - Error (e.g. FCS, byte length out of spec., etc.) filtration via abort signal
+--    - Errored packets are transported to the read side and supressed instead of
+--      resetting buffer state upon reception of an error
+-- 
+-- Limitations:
+--  - Does not support the following packets:
+--    - Single-cycle packets (i.e. packets with a seg_len <= num_segs)
+--    - 2 SOPs on the same clock cycle (first packet dropped)
+--    - 2 EOPs on the same clock cycle (second packet dropped)
+--
+--  - Unsupported scenarios and packets with an abort request are
+--    dropped and accounted for on the src_drop_event/cnt interface.
+--    The remaining src_droc_* ports only exist to classify the reason for the src_drop_event/cnt;
+--    these additional ports are not additional counts of dropped packets.
+--------------------------------------------------------------------------------
+-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
+library ieee;
+  use ieee.std_logic_1164.all;
+  use ieee.numeric_std.all;
+  use ieee.std_logic_misc.or_reduce;
+
+library siriushdl;
+  use siriushdl.pkg_sirius_def.f_log2_ceil;
+  use siriushdl.pkg_sirius_def.f_sum_slv;
+  use siriushdl.pkg_sirius_def.slv_array;
+  use siriushdl.seg_bus_package_common.all;
+
+entity egress_port_1_0 is
+  generic (
+    arst0_srst1          : std_logic;
+    rst_act_lvl          : std_logic;
+    num_srcs             : natural;
+    seg_bus_width        : natural;
+    num_segs             : natural;
+    buffer_depth_bytes   : natural;
+    max_frame_size_bytes : natural;
+    min_frame_size_bytes : natural;
+    async                : boolean
+  );
+  port (
+    ----------------------
+    -- Source Interfaces
+    ----------------------
+    src_clk                  : in  std_logic;
+    src_arst                 : in  std_logic;
+    src_srst                 : in  std_logic;
+    
+    -- Source Segmented Buses
+    src_seg_bus_if           : in  seg_bus_if_record_array(num_srcs-1 downto 0);
+    src_pkt_abort            : in  slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
+
+    -- Source Status
+    src_buf_depth_max_clr    : out std_logic_vector(num_srcs-1 downto 0);
+    src_buf_depth_max        : out slv_array(num_srcs-1 downto 0)(15 downto 0);
+    src_drop_event           : out std_logic_vector(num_srcs-1 downto 0);
+    src_drop_cnt             : out slv_array(num_srcs-1 downto 0)(2 downto 0);
+    src_drop_2_sops          : out std_logic_vector(num_srcs-1 downto 0);
+    src_drop_2_eops          : out std_logic_vector(num_srcs-1 downto 0);
+    src_drop_congestion      : out std_logic_vector(num_srcs-1 downto 0);
+    src_drop_abort           : out std_logic_vector(num_srcs-1 downto 0);
+    src_sop_err              : out std_logic_vector(num_srcs-1 downto 0);
+    src_eop_err              : out std_logic_vector(num_srcs-1 downto 0);
+    src_req_overflow         : out std_logic_vector(num_srcs-1 downto 0);
+    src_pkt_ram_overflow     : out std_logic_vector(num_srcs-1 downto 0);
+    src_pkt_ram_underflow    : out std_logic_vector(num_srcs-1 downto 0);
+    src_meta_fifo_overflow   : out std_logic_vector(num_srcs-1 downto 0);
+    src_meta_fifo_underflow  : out std_logic_vector(num_srcs-1 downto 0);
+
+    ----------------------
+    -- Destination Interface
+    ----------------------
+    dest_clk                 : in  std_logic;
+    dest_arst                : in  std_logic;
+    dest_srst                : in  std_logic;
+
+    -- Destination Segmented Bus
+    dest_port_ready          : in  std_logic;
+    dest_seg_bus_if          : out seg_bus_if_record;
+
+    -- Destination Status
+    dest_mux_err             : out std_logic_vector(num_segs-1 downto 0)
+
+  );
+end entity;
+
+architecture rtl of egress_port_1_0 is
+  --------------------------------------------
+  -- Constants
+  --------------------------------------------
+  constant seg_width_bits  : natural := seg_bus_width/num_segs;
+  constant seg_width_bytes : natural := seg_width_bits/8;
+  -- +1 to make sure there are enough bits to actually represent the number
+  -- E.g. Representing 8 takes 4 bits but f_log2_ceil(8) = 3
+  constant eop_empty_bits  : natural := f_log2_ceil((seg_width_bytes-1)+1);
+
+  constant max_frame_size_bytes_log : natural := f_log2_ceil(max_frame_size_bytes);
+
+  --------------------------------------------
+  -- Signals
+  --------------------------------------------
+  signal pkt_filt_seg_bus_if  : seg_bus_if_record_array(num_srcs-1 downto 0)(
+                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                                  inframe(num_segs-1 downto 0),
+                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                                );
+  signal pkt_filt_abort       : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
+  signal filt_drop_event      : std_logic_vector(num_srcs-1 downto 0);
+  signal filt_drop_cnt        : slv_array(num_srcs-1 downto 0)(1 downto 0);
+
+  signal pb_wr_ready          : std_logic_vector(num_srcs-1 downto 0);
+  signal pb_drop_event        : std_logic_vector(num_srcs-1 downto 0);
+  signal pb_drop_cnt          : slv_array(num_srcs-1 downto 0)(1 downto 0);
+
+  signal rd_pkt_avail         : std_logic_vector(num_srcs-1 downto 0);
+  signal rd_pkt_abort         : std_logic_vector(num_srcs-1 downto 0);
+  signal rd_pkt_blen          : slv_array(num_srcs-1 downto 0)(max_frame_size_bytes_log downto 0);
+  signal rd_req               : std_logic_vector(num_srcs-1 downto 0);
+  signal rd_abort             : std_logic;
+  signal rd_short             : std_logic;
+  signal rd_en                : std_logic_vector(num_srcs-1 downto 0);
+  signal rd_byte_length       : std_logic_vector(max_frame_size_bytes_log downto 0);
+  signal rd_sop_loc           : std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
+  signal rd_seg_bus_if        : seg_bus_if_record_array(num_srcs-1 downto 0)(
+                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                                  inframe(num_segs-1 downto 0),
+                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                                );
+  signal rd_sop               : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
+  signal rd_seg_en            : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
+  signal rd_eop               : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
+
+  signal dest_seg_bus_if_ctrl : seg_bus_if_ctrl_record(
+                                  inframe(num_segs-1 downto 0),
+                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                                );
+  signal dest_seg_bus_if_data : slv_array(num_segs-1 downto 0)(seg_width_bits-1 downto 0);
+begin
+  p_drop_cnt : process(src_clk,src_arst)
+    procedure reset is
+    begin
+      src_drop_event <= (others=>'0');
+      src_drop_cnt   <= (others=>(others=>'0'));
+    end procedure;
+  begin
+    if(arst0_srst1='0' and src_arst=rst_act_lvl) then
+      reset;
+    elsif(src_clk'event and src_clk='1') then
+      if(arst0_srst1='1' and src_srst=rst_act_lvl) then
+        reset;
+      else
+        for src in num_srcs-1 downto 0 loop
+          src_drop_event(src) <= '0'; -- DEFAULT
+          src_drop_cnt(src)   <= (others=>'0'); -- DEFAULT
+          if(filt_drop_event(src)='1' and pb_drop_event(src)='1') then
+            src_drop_event(src) <= '1';
+            src_drop_cnt(src)   <= std_logic_vector(resize(unsigned(filt_drop_cnt(src)),src_drop_cnt(src)'length) + resize(unsigned(pb_drop_cnt(src)),src_drop_cnt(src)'length));
+          elsif(filt_drop_event(src)='1') then
+            src_drop_event(src) <= '1';
+            src_drop_cnt(src)   <= "0" & filt_drop_cnt(src);
+          elsif(pb_drop_event(src)='1') then
+            src_drop_event(src) <= '1';
+            src_drop_cnt(src)   <= "0" & pb_drop_cnt(src);
+          end if;
+        end loop;
+      end if;
+    end if;
+  end process;
+
+  g_packet_buffers : for src in num_srcs-1 downto 0 generate
+    signal rd_req_err_i             : std_logic;
+    signal rd_pkt_ram_underflow_i   : std_logic;
+    signal rd_meta_fifo_underflow_i : std_logic;
+  begin
+    src_filt : entity siriushdl.packet_filter_1_0(rtl)
+      generic map(
+        arst0_srst1           => arst0_srst1,
+        rst_act_lvl           => rst_act_lvl,
+        seg_bus_width         => seg_bus_width,
+        num_segs              => num_segs,
+        max_frame_size_bytes  => max_frame_size_bytes,
+        min_frame_size_bytes  => min_frame_size_bytes
+      )
+      port map(
+        ----------------------
+        -- Source Interface
+        ----------------------
+        src_clk                  => src_clk,
+        src_arst                 => src_arst,
+        src_srst                 => src_srst,
+
+        -- Source Segmented Buses
+        src_seg_bus_if            => src_seg_bus_if(src),
+        src_pkt_abort             => src_pkt_abort(src),
+
+        -- Source Status
+        src_drop_event            => filt_drop_event(src),
+        src_drop_cnt              => filt_drop_cnt(src),
+        src_drop_2_sops           => src_drop_2_sops(src),
+        src_drop_2_eops           => src_drop_2_eops(src),
+        src_drop_congestion       => src_drop_congestion(src),
+      
+        ----------------------
+        -- Filtered Interface
+        ----------------------
+        -- Destination Segmented Bus
+        dest_port_ready           => pb_wr_ready(src),
+        dest_seg_bus_if           => pkt_filt_seg_bus_if(src),
+        dest_pkt_abort            => pkt_filt_abort(src),
+        dest_sop                  => open,
+        dest_eop                  => open
+      );
+
+    src_pb : entity siriushdl.packet_buffer_1_0(rtl)
+      generic map(
+        arst0_srst1          => arst0_srst1,
+        rst_act_lvl          => rst_act_lvl,
+        seg_bus_width        => seg_bus_width,
+        num_segs             => num_segs,
+        depth_bytes          => buffer_depth_bytes,
+        max_frame_size_bytes => max_frame_size_bytes,
+        min_frame_size_bytes => min_frame_size_bytes,
+        async                => async
+      )
+      port map(
+        ----------------------
+        -- Write Interface
+        ----------------------
+        wr_clk                => src_clk,
+        wr_arst               => src_arst,
+        wr_srst               => src_srst,
+
+        -- Wr Segmented Bus
+        wr_ready              => pb_wr_ready(src),
+        wr_seg_bus_if         => pkt_filt_seg_bus_if(src),
+        wr_pkt_abort          => pkt_filt_abort(src),
+
+        -- Wr Status
+        wr_buf_depth_max_clr  => src_buf_depth_max_clr(src),
+        wr_buf_depth_max      => src_buf_depth_max(src),
+        wr_drop_event         => pb_drop_event(src),
+        wr_drop_cnt           => pb_drop_cnt(src),
+        wr_sop_err            => src_sop_err(src),
+        wr_eop_err            => src_eop_err(src),
+        wr_pkt_ram_overflow   => src_pkt_ram_overflow(src),
+        wr_meta_fifo_overflow => src_meta_fifo_overflow(src),
+
+        ----------------------
+        -- Read Interface
+        ----------------------
+        rd_clk                => dest_clk,
+        rd_arst               => dest_arst,
+        rd_srst               => dest_srst,
+
+        -- Packets Available
+        rd_pkt_avail          => rd_pkt_avail(src),
+        rd_pkt_abort          => rd_pkt_abort(src),
+        rd_pkt_blen           => rd_pkt_blen(src),
+                              
+        -- Rd Requests
+        rd_req                => rd_req(src),
+        rd_abort              => rd_abort,
+        rd_short              => rd_short,
+        rd_sop_loc            => rd_sop_loc,
+        rd_byte_length        => rd_byte_length,
+                              
+        -- Rd Segmented Bus   
+        rd_en                 => rd_en(src),
+        rd_seg_bus_if         => rd_seg_bus_if(src),
+        rd_sop                => rd_sop(src),
+        rd_seg_en             => rd_seg_en(src),
+        rd_eop                => rd_eop(src),
+
+        -- Rd Status
+        rd_req_err             => rd_req_err_i,
+        rd_pkt_ram_underflow   => rd_pkt_ram_underflow_i,
+        rd_meta_fifo_underflow => rd_meta_fifo_underflow_i
+      );
+
+      src_drop_abort(src) <= pb_drop_event(src);
+
+      g_src_stats_async : if(async) generate
+        signal rd_req_err_lat                   : std_logic;
+        signal rd_pkt_ram_underflow_lat         : std_logic;
+        signal rd_meta_fifo_underflow_lat       : std_logic;
+        signal rd_req_err_pulse_ack             : std_logic;
+        signal rd_pkt_ram_underflow_pulse_ack   : std_logic;
+        signal rd_meta_fifo_underflow_pulse_ack : std_logic;
+      begin
+        p_stats_latch : process(dest_clk, dest_arst)
+          procedure reset is
+          begin
+            rd_req_err_lat                   <= '0';
+            rd_pkt_ram_underflow_lat         <= '0';
+            rd_meta_fifo_underflow_lat       <= '0';
+          end procedure;
+        begin
+          if(arst0_srst1='0' and dest_arst=rst_act_lvl) then
+            reset;
+          elsif(dest_clk'event and dest_clk='1') then
+            if(arst0_srst1='1' and dest_srst=rst_act_lvl) then
+              reset;
+            else
+              if(rd_req_err_pulse_ack='1') then
+                rd_req_err_lat <= rd_req_err_i;
+              end if;
+
+              if(rd_pkt_ram_underflow_pulse_ack='1') then
+                rd_pkt_ram_underflow_lat <= rd_pkt_ram_underflow_i;
+              end if;
+
+              if(rd_meta_fifo_underflow_pulse_ack='1') then
+                rd_meta_fifo_underflow_lat <= rd_meta_fifo_underflow_i;
+              end if;
+
+            end if;
+          end if;
+        end process;
+
+        req_overflow_pulse_sync : entity siriushdl.cc_pulse_sync_1_0(cc_pulse_sync_1_0_arch)
+          port map(
+            i_clkA                   => dest_clk,
+            i_clkA_reset             => dest_srst,
+            i_input_pulse_clkA       => rd_req_err_lat,
+            o_ready_for_pulse_clkA   => open,
+            o_pulse_ack_clkA         => rd_req_err_pulse_ack,
+
+            i_clkB                   => src_clk,
+            i_clkB_reset             => src_srst,
+            o_output_pulse_clkB      => src_req_overflow(src)
+          );
+
+        pkt_ram_underflow_pulse_sync : entity siriushdl.cc_pulse_sync_1_0(cc_pulse_sync_1_0_arch)
+          port map(
+            i_clkA                   => dest_clk,
+            i_clkA_reset             => dest_srst,
+            i_input_pulse_clkA       => rd_pkt_ram_underflow_lat,
+            o_ready_for_pulse_clkA   => open,
+            o_pulse_ack_clkA         => rd_pkt_ram_underflow_pulse_ack,
+
+            i_clkB                   => src_clk,
+            i_clkB_reset             => src_srst,
+            o_output_pulse_clkB      => src_pkt_ram_underflow(src)
+          );
+
+        meta_fifo_underflow_pulse_sync : entity siriushdl.cc_pulse_sync_1_0(cc_pulse_sync_1_0_arch)
+          port map(
+            i_clkA                   => dest_clk,
+            i_clkA_reset             => dest_srst,
+            i_input_pulse_clkA       => rd_meta_fifo_underflow_lat,
+            o_ready_for_pulse_clkA   => open,
+            o_pulse_ack_clkA         => rd_meta_fifo_underflow_pulse_ack,
+
+            i_clkB                   => src_clk,
+            i_clkB_reset             => src_srst,
+            o_output_pulse_clkB      => src_meta_fifo_underflow(src)
+          );
+      end generate;
+
+      g_src_stats_sync : if(not async) generate
+      begin
+        src_pkt_ram_underflow(src) <= rd_pkt_ram_underflow_i;
+        src_meta_fifo_underflow(src) <= rd_meta_fifo_underflow_i;
+      end generate;
+  end generate;
+
+  p_src_rd_mux_ctrl : process(dest_clk, dest_arst)
+    procedure reset is
+    begin
+      dest_mux_err <= (others=>'0');
+      seg_bus_if_ctrl_null(dest_seg_bus_if_ctrl);
+    end procedure;
+    variable v_src_segs             : std_logic_vector(num_srcs-1 downto 0);
+    variable v_seg_valid_or         : std_logic;
+    variable v_seg_inframe_or       : std_logic;
+    variable v_seg_eop_empty_bit_or : std_logic;
+  begin
+    if(arst0_srst1='0' and dest_arst=rst_act_lvl) then
+      reset;
+    elsif(dest_clk'event and dest_clk='1') then
+      if(arst0_srst1='1' and dest_srst=rst_act_lvl) then
+        reset;
+      else
+        -- Error detection logic
+        for seg in num_segs-1 downto 0 loop
+          for src in num_srcs-1 downto 0 loop
+            v_src_segs(src) := rd_seg_en(src)(seg);
+          end loop;
+          if(f_sum_slv(v_src_segs)>1) then
+            dest_mux_err(seg) <= '1';
+            assert (false) report "egress_port.vhd: More than one source read interface has the same segment enabled at the same time." severity error;
+          else
+            dest_mux_err(seg) <= '0';
+          end if;
+        end loop;
+
+        -- Mux the source packet buffers' seg buses together
+        v_seg_valid_or := '0';
+        for src in num_srcs-1 downto 0 loop
+          v_seg_valid_or := v_seg_valid_or or rd_seg_bus_if(src).valid;
+        end loop;
+        dest_seg_bus_if_ctrl.valid <= v_seg_valid_or;
+
+        for seg in num_segs-1 downto 0 loop
+          -- Or-reduce every valid of each rd source within a given segment
+          v_seg_inframe_or := '0'; -- DEFAULT
+          for src in num_srcs-1 downto 0 loop
+            v_seg_inframe_or := v_seg_inframe_or OR rd_seg_bus_if(src).inframe(seg);
+          end loop;
+          dest_seg_bus_if_ctrl.inframe(seg) <= v_seg_inframe_or;
+
+          -- Or-reduce every bit of each rd source within a given segment
+          -- Safe to mux eop_empty this way because...
+          -- packet_buffer.vhd outputs '0's on eop_empty segments that have not be requested
+          -- and during periods of inactivity (no requests to process)
+          for seg_eop_empty_bit in eop_empty_bits-1 downto 0 loop
+            v_seg_eop_empty_bit_or := '0';
+            for src in num_srcs-1 downto 0 loop
+              v_seg_eop_empty_bit_or := v_seg_eop_empty_bit_or OR rd_seg_bus_if(src).eop_empty(seg)(seg_eop_empty_bit);
+            end loop;
+            dest_seg_bus_if_ctrl.eop_empty(seg)(seg_eop_empty_bit) <= v_seg_eop_empty_bit_or;
+          end loop;
+        end loop;
+      end if;
+    end if;
+  end process;
+
+  -- Don't apply resets to data since they are qualified by control signals that are reset
+  p_src_rd_mux_data : process(dest_clk)
+    variable v_seg_data_bit_or      : std_logic;
+  begin
+    if(dest_clk'event and dest_clk='1') then
+      -- Or-reduce every bit of each rd source within a given segment
+      -- Safe to mux data this way because...
+      -- packet_buffer.vhd outputs '0's on data segments that have not be requested
+      -- and during periods of inactivity (no requests to process)
+      for seg in num_segs-1 downto 0 loop
+        for seg_data_bit in seg_width_bits-1 downto 0 loop
+          v_seg_data_bit_or := '0';
+          for src in num_srcs-1 downto 0 loop
+            v_seg_data_bit_or := v_seg_data_bit_or OR rd_seg_bus_if(src).data(seg)(seg_data_bit);
+          end loop;
+          dest_seg_bus_if_data(seg)(seg_data_bit) <= v_seg_data_bit_or;
+        end loop;
+      end loop;
+    end if;
+  end process;
+
+  -- Assign outputs from the end of the pipeline
+  dest_seg_bus_if.valid     <= dest_seg_bus_if_ctrl.valid;
+  dest_seg_bus_if.inframe   <= dest_seg_bus_if_ctrl.inframe;
+  dest_seg_bus_if.eop_empty <= dest_seg_bus_if_ctrl.eop_empty;
+  dest_seg_bus_if.data      <= dest_seg_bus_if_data;
+
+  sched : entity siriushdl.egress_scheduler_1_0(rtl)
+    generic map(
+      arst0_srst1           => arst0_srst1,
+      rst_act_lvl           => rst_act_lvl,
+      num_srcs              => num_srcs,
+      seg_bus_width         => seg_bus_width,
+      num_segs              => num_segs,
+      buffer_depth_bytes    => buffer_depth_bytes,
+      max_frame_size_bytes  => max_frame_size_bytes,
+      min_frame_size_bytes  => min_frame_size_bytes
+    )
+    port map(
+      clk                       => dest_clk,
+      arst                      => dest_arst,
+      srst                      => dest_srst,
+    
+      -- Port Status
+      port_ready                => dest_port_ready,
+      
+      -- Source Buffer Status
+      src_rd_pkt_avail          => rd_pkt_avail,
+      src_rd_pkt_abort          => rd_pkt_abort,
+      src_rd_pkt_blen           => rd_pkt_blen,
+                                
+      -- Rd Requests
+      src_rd_req                => rd_req,
+      src_rd_abort              => rd_abort,
+      src_rd_short              => rd_short,
+      src_rd_sop_loc            => rd_sop_loc,
+      src_rd_byte_length        => rd_byte_length,
+
+      -- Rd Segmented Bus
+      src_rd_en                 => rd_en,
+                                
+      -- Status
+      src_sched_fifo_overflow   => open,
+      src_sched_fifo_underflow  => open,
+      port_sched_fifo_overflow  => open,
+      port_sched_fifo_underflow => open
+
+    );
+end architecture;
