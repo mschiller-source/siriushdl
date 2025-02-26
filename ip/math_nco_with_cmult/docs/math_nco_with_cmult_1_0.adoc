@@ -1,4 +1,3 @@
-
 = Math NCO With Complex Multiplier v1.0
 
 This block implements a Numerically Controlled Oscillator featuring quarter wave phase lookup tables (covering only 1/4 of the sin/cos cycle)
