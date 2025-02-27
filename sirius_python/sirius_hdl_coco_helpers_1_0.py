@@ -49,6 +49,7 @@ class sg_sched_subband_config:
     subband_overlap     : list[int]
     outputgain          : list[int]
     postifftdecimation  : list[int]
+    ethquantize         : list[int]
     def copy(self):
         return copy.deepcopy(self)
     def __init__(self,
@@ -62,7 +63,8 @@ class sg_sched_subband_config:
                  subband_center:list[int],
                  subband_overlap:list[int],
                  outputgain:list[int],
-                 postifftdecimation:list[int]):
+                 postifftdecimation:list[int],
+                 ethquantize:list[int]):
         self.stream_num = stream_num
         self.ifft_scale_sched = ifft_scale_sched
         self.ifft_size = ifft_size
@@ -73,7 +75,8 @@ class sg_sched_subband_config:
         self.subband_center = subband_center
         self.subband_overlap = subband_overlap
         self.outputgain = outputgain
-        self.postifftdecimation = postifftdecimation        
+        self.postifftdecimation = postifftdecimation    
+        self.ethquantize = ethquantize    
 
 class sg_sched_params:
     packets_to_sim      :int
@@ -85,6 +88,7 @@ class sg_sched_params:
     packet_size         : int
     samples_per_dword   : int
     subbandconfig_ifft  : list[list[sg_sched_subband_config]] # indexes are BankID (outside), ifft (inside)
+    
 
     def copy(self):
         return copy.deepcopy(self)

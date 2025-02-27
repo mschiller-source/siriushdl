@@ -70,9 +70,9 @@ async def subband_config_write(axil_master,dut,baseaddr,bankid,ifftprocnum,confi
         # Form word 0x18
         wordtemp = config.outputgain[idx]
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_OUTPUTGAIN,wordtemp)
-        # Form word 0x1C, which is a spare so write 0.
-        wordtemp = 0
-        await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SPARE,wordtemp)
+        # Form word 0x1C, which is the EthQuantise word
+        wordtemp = ((config.ethquantize[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_ETHSETTINGS_ETHQUANTIZE_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_ETHSETTINGS_ETHQUANTIZE)
+        await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_ETHSETTINGS,wordtemp)
     if len(config.stream_num)<8:
         dut._log.info(f"Writing Disabled Subband Config for bank={bankid},ifft={ifftprocnum},subband={len(config.stream_num)}\n")
         baddr = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_SUBBANDCONFIGRAM + ((bankid&0x3)<<10) + ((ifftprocnum&0x3)<<8) + len(config.stream_num)*32
@@ -85,7 +85,7 @@ async def subband_config_write(axil_master,dut,baseaddr,bankid,ifftprocnum,confi
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_NCOCONTROL_NCODITHER,wordtemp)
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDOFFSETS,wordtemp)
         await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_OUTPUTGAIN,wordtemp)
-        await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SPARE,wordtemp)
+        await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_ETHSETTINGS,wordtemp)
 
 def gen_header_word(sample_count:int,
                     samples_per_packet:int,

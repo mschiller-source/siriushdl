@@ -59,7 +59,8 @@ async def check_sg_sched_data(dut,axis_sink,test_config:sg_sched_params,sinkid:i
                                             subband_center=test_config.subbandconfig_ifft[bnk_id][sinkid].subband_center[sbidx],
                                             subband_overlap=test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx],
                                             final_gain=test_config.subbandconfig_ifft[bnk_id][sinkid].outputgain[sbidx],
-                                            postifftdec=test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx])
+                                            postifftdec=test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx],
+                                            ethquantise=test_config.subbandconfig_ifft[bnk_id][sinkid].ethquantize[sbidx])
             expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
             message = frame.tdata
             assert len(message)==bytes_per_word*(2+((2**(test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_size[sbidx]))//test_config.samples_per_dword)),f" Packet {packetidx} from {sinkid} using bankid {bnk_id} unexpected length"
@@ -204,7 +205,8 @@ subband_configifft0 = sg_sched_subband_config(stream_num=[0x0,0x4,0x8,0xc],
                                               subband_center=[1000,1900,2800,3700],
                                               subband_overlap=[100,101,102,103],
                                               outputgain=[0x9000,0x9001,0x9002,0x9003],
-                                              postifftdecimation=[0,1,2,4])
+                                              postifftdecimation=[0,1,2,4],
+                                              ethquantize=[0,0,0,0])
 subband_configifft1 = sg_sched_subband_config(stream_num=[0x1,0x5,0x9,0xd],
                                               ifft_scale_sched=[0xde,0xad,0xbe,0xef],
                                               ifft_size=[9,9,9,9],
@@ -215,7 +217,8 @@ subband_configifft1 = sg_sched_subband_config(stream_num=[0x1,0x5,0x9,0xd],
                                               subband_center=[1225,2125,3025,3925],
                                               subband_overlap=[100,101,102,103],
                                               outputgain=[0x9000,0x9001,0x9002,0x9003],
-                                              postifftdecimation=[0,1,2,4])
+                                              postifftdecimation=[0,1,2,4],
+                                              ethquantize=[0,4,2,1])
 subband_configifft2 = sg_sched_subband_config(stream_num=[0x2,0x6,0xA,0xe],
                                               ifft_scale_sched=[0xde,0xad,0xbe,0xef],
                                               ifft_size=[9,9,9,9],
@@ -226,7 +229,8 @@ subband_configifft2 = sg_sched_subband_config(stream_num=[0x2,0x6,0xA,0xe],
                                               subband_center=[1450,2350,3250,4150],
                                               subband_overlap=[100,101,102,103],
                                               outputgain=[0x9000,0x9001,0x9002,0x9003],
-                                              postifftdecimation=[0,1,2,4])
+                                              postifftdecimation=[0,1,2,4],
+                                              ethquantize=[0,3,2,1])
 subband_configifft3 = sg_sched_subband_config(stream_num=[0x3,0x7,0xb,0xf],
                                               ifft_scale_sched=[0xde,0xad,0xbe,0xef],
                                               ifft_size=[9,9,9,9],
@@ -237,7 +241,8 @@ subband_configifft3 = sg_sched_subband_config(stream_num=[0x3,0x7,0xb,0xf],
                                               subband_center=[1675,2575,3475,4375],
                                               subband_overlap=[100,101,102,103],
                                               outputgain=[0x9000,0x9001,0x9002,0x9003],
-                                              postifftdecimation=[0,1,2,4])
+                                              postifftdecimation=[0,1,2,4],
+                                              ethquantize=[0,1,2,3])
 
 subband_configifft4 = sg_sched_subband_config(stream_num=[0x10,0x14,0x18,0x1c],
                                               ifft_scale_sched=[0xde,0xad,0xbe,0xef],
@@ -249,7 +254,8 @@ subband_configifft4 = sg_sched_subband_config(stream_num=[0x10,0x14,0x18,0x1c],
                                               subband_center=[1000,1900,2800,3700],
                                               subband_overlap=[100,101,102,103],
                                               outputgain=[0x9000,0x9001,0x9002,0x9003],
-                                              postifftdecimation=[0,1,2,4])
+                                              postifftdecimation=[0,1,2,4],
+                                              ethquantize=[5,4,3,2])
 subband_configifft5 = sg_sched_subband_config(stream_num=[0x11,0x15,0x19,0x1d],
                                               ifft_scale_sched=[0xde,0xad,0xbe,0xef],
                                               ifft_size=[9,9,9,9],
@@ -260,7 +266,8 @@ subband_configifft5 = sg_sched_subband_config(stream_num=[0x11,0x15,0x19,0x1d],
                                               subband_center=[1225,2125,3025,3925],
                                               subband_overlap=[100,101,102,103],
                                               outputgain=[0x9000,0x9001,0x9002,0x9003],
-                                              postifftdecimation=[0,1,2,4])
+                                              postifftdecimation=[0,1,2,4],
+                                              ethquantize=[10,11,12,13])
 subband_configifft6 = sg_sched_subband_config(stream_num=[0x12,0x16,0x1A,0x1e],
                                               ifft_scale_sched=[0xde,0xad,0xbe,0xef],
                                               ifft_size=[9,9,9,9],
@@ -271,7 +278,8 @@ subband_configifft6 = sg_sched_subband_config(stream_num=[0x12,0x16,0x1A,0x1e],
                                               subband_center=[1450,2350,3250,4150],
                                               subband_overlap=[100,101,102,103],
                                               outputgain=[0x9000,0x9001,0x9002,0x9003],
-                                              postifftdecimation=[0,1,2,4])
+                                              postifftdecimation=[0,1,2,4],
+                                              ethquantize=[0,1,2,3])
 subband_configifft7 = sg_sched_subband_config(stream_num=[0x13,0x17,0x1b,0x1f],
                                               ifft_scale_sched=[0xde,0xad,0xbe,0xef],
                                               ifft_size=[9,9,9,9],
@@ -282,7 +290,8 @@ subband_configifft7 = sg_sched_subband_config(stream_num=[0x13,0x17,0x1b,0x1f],
                                               subband_center=[1675,2575,3475,4375],
                                               subband_overlap=[100,101,102,103],
                                               outputgain=[0x9000,0x9001,0x9002,0x9003],
-                                              postifftdecimation=[0,1,2,4])
+                                              postifftdecimation=[0,1,2,4],
+                                              ethquantize=[7,8,9,10])
 
 # For basic config we only test a single bank
 subbandconfig_ifft_basic =[[subband_configifft0,subband_configifft1,subband_configifft2,subband_configifft3]]
