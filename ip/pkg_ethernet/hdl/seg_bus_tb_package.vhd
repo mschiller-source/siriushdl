@@ -11,7 +11,7 @@
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
-  use ieee.std_logic_misc.and_reduce;
+  use ieee.std_logic_misc.and_reduce; -- @suppress "Non-standard package"
   use ieee.math_real.uniform;
 
 library siriushdl;
@@ -349,7 +349,7 @@ package body seg_bus_tb_package is
                        signal tx_stats        : out tx_stats_record) is
     constant bits_per_seg           : natural := seg_bus_tx_if.data(0)'length;
     constant bytes_per_seg          : natural := bits_per_seg/8;
-    constant num_segs_log           : natural := f_log2_ceil(seg_bus_tx_if.data'length);
+    --constant num_segs_log           : natural := f_log2_ceil(seg_bus_tx_if.data'length);
     -- Shaping
     variable current_tx_duration    : real;
     variable tx_time_ns             : real;
@@ -805,7 +805,7 @@ package body seg_bus_tb_package is
                        signal rx_stats      : out rx_stats_record) is
     constant bits_per_seg           : natural := rx_config.seg_bus_width/rx_config.num_segs;
     constant bytes_per_seg          : natural := bits_per_seg/8;
-    constant num_segs_log           : natural := f_log2_ceil(rx_config.num_segs);
+    --constant num_segs_log           : natural := f_log2_ceil(rx_config.num_segs);
     variable seed1, seed2           : integer;
     -- Control and Reception
     variable backpressure_state     : backpressure_state_record := backpressure_state_null;
@@ -819,7 +819,7 @@ package body seg_bus_tb_package is
     variable sop                    : std_logic;
     variable in_frame               : std_logic;
     variable eop                    : std_logic;
-    variable eop_seg_loc            : natural;
+    --variable eop_seg_loc            : natural;
     variable seg_cnt                : natural;
     variable byte_index             : natural;
     variable final_byte_cnt         : natural;

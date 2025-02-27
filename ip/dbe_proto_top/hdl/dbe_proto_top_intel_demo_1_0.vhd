@@ -295,31 +295,31 @@ signal aximm_reset_synced               : std_logic;
 signal pps_simulated                    : std_logic := '0';
 
 -- 400G Ethernet MAC 0
-signal reconfig_clk_arst                    : std_logic;
-signal eth_mac_400g_0_if_clk_arst           : std_logic;
+--signal reconfig_clk_arst                    : std_logic;
+signal eth_mac_400g_0_if_clk_arst           : std_logic; -- @suppress "Signal eth_mac_400g_0_if_clk_arst is never read"
 signal eth_mac_400g_0_if_clk_srst           : std_logic;
-signal eth_mac_400g_0_sys_clk_arst          : std_logic;
+signal eth_mac_400g_0_sys_clk_arst          : std_logic; -- @suppress "Signal eth_mac_400g_0_sys_clk_arst is never read"
 signal eth_mac_400g_0_sys_clk_srst          : std_logic;
 signal eth_mac_400g_0_sys_tx_mac_ready      : std_logic;
-signal eth_mac_400g_0_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
-                                                seg_bus(
-                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                                                  inframe(num_segs-1 downto 0),
-                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
-                                                ),
-                                                error(num_segs-1 downto 0),
-                                                skip_crc(num_segs-1 downto 0)
-                                              );  
-signal eth_mac_400g_0_sys_rx_mac_seg_bus_if : rx_mac_seg_bus_if_record(
-                                                seg_bus(
-                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                                                  inframe(num_segs-1 downto 0),
-                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
-                                                ),
-                                                fcs_error(num_segs-1 downto 0),
-                                                error(num_segs-1 downto 0)(1 downto 0),
-                                                status(num_segs-1 downto 0)(2 downto 0)
-                                              );  
+--signal eth_mac_400g_0_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
+--                                                seg_bus(
+--                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+--                                                  inframe(num_segs-1 downto 0),
+--                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+--                                                ),
+--                                                error(num_segs-1 downto 0),
+--                                               skip_crc(num_segs-1 downto 0)
+--                                              );  
+--signal eth_mac_400g_0_sys_rx_mac_seg_bus_if : rx_mac_seg_bus_if_record(
+--                                                seg_bus(
+--                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+--                                                  inframe(num_segs-1 downto 0),
+--                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+--                                                ),
+--                                                fcs_error(num_segs-1 downto 0),
+--                                                error(num_segs-1 downto 0)(1 downto 0),
+--                                                status(num_segs-1 downto 0)(2 downto 0)
+--                                              );  
 signal eth_mac_400g_0_seg_bus_rx_if     : seg_bus_if_record(
                                             data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
                                             inframe(num_segs-1 downto 0),
@@ -334,30 +334,30 @@ signal eth_mac_400g_0_seg_bus_tx_if     : seg_bus_if_record(
                                           );
 
 -- 400G Ethernet MAC 1
-signal eth_mac_400g_1_if_clk_arst           : std_logic;
+signal eth_mac_400g_1_if_clk_arst           : std_logic; -- @suppress "Signal eth_mac_400g_1_if_clk_arst is never read"
 signal eth_mac_400g_1_if_clk_srst           : std_logic;
-signal eth_mac_400g_1_sys_clk_arst          : std_logic;
+signal eth_mac_400g_1_sys_clk_arst          : std_logic; -- @suppress "Signal eth_mac_400g_1_sys_clk_arst is never read"
 signal eth_mac_400g_1_sys_clk_srst          : std_logic;
 signal eth_mac_400g_1_sys_tx_mac_ready      : std_logic;
-signal eth_mac_400g_1_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
-                                                seg_bus(
-                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                                                  inframe(num_segs-1 downto 0),
-                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
-                                                ),
-                                                error(num_segs-1 downto 0),
-                                                skip_crc(num_segs-1 downto 0)
-                                              );  
-signal eth_mac_400g_1_sys_rx_mac_seg_bus_if : rx_mac_seg_bus_if_record(
-                                                seg_bus(
-                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                                                  inframe(num_segs-1 downto 0),
-                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
-                                                ),
-                                                fcs_error(num_segs-1 downto 0),
-                                                error(num_segs-1 downto 0)(1 downto 0),
-                                                status(num_segs-1 downto 0)(2 downto 0)
-                                              );  
+--signal eth_mac_400g_1_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
+--                                                seg_bus(
+--                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+--                                                  inframe(num_segs-1 downto 0),
+--                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+--                                                ),
+--                                                error(num_segs-1 downto 0),
+--                                                skip_crc(num_segs-1 downto 0)
+--                                              );  
+--signal eth_mac_400g_1_sys_rx_mac_seg_bus_if : rx_mac_seg_bus_if_record(
+--                                                seg_bus(
+--                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+--                                                  inframe(num_segs-1 downto 0),
+--                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+--                                                ),
+--                                                fcs_error(num_segs-1 downto 0),
+--                                                error(num_segs-1 downto 0)(1 downto 0),
+--                                                status(num_segs-1 downto 0)(2 downto 0)
+--                                              );  
 
 signal eth_mac_400g_1_seg_bus_rx_if     : seg_bus_if_record(
                                             data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),

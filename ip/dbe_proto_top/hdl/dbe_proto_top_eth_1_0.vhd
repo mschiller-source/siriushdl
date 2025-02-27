@@ -191,18 +191,18 @@ architecture struct of dbe_proto_top_eth_1_0 is
                                                   error(num_segs-1 downto 0)(1 downto 0),
                                                   status(num_segs-1 downto 0)(2 downto 0)
                                                 );  
-  signal eth_mac_400g_0_seg_bus_rx_if         : seg_bus_if_record(
-                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                                                  inframe(num_segs-1 downto 0),
-                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
-                                                );
-  signal eth_mac_400g_0_seg_bus_rx_abort      : std_logic_vector(num_segs-1 downto 0);
+  --signal eth_mac_400g_0_seg_bus_rx_if         : seg_bus_if_record(
+  --                                                data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+  --                                                inframe(num_segs-1 downto 0),
+  --                                                eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+  --                                              );
+  --signal eth_mac_400g_0_seg_bus_rx_abort      : std_logic_vector(num_segs-1 downto 0);
   
-  signal eth_mac_400g_0_seg_bus_tx_if         : seg_bus_if_record(
-                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                                                  inframe(num_segs-1 downto 0),
-                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
-                                                );
+  --signal eth_mac_400g_0_seg_bus_tx_if         : seg_bus_if_record(
+  --                                                data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+  --                                                inframe(num_segs-1 downto 0),
+  --                                                eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+  --                                              );
   
   -- 400G Ethernet MAC 1
   signal eth_mac_400g_1_if_clk_arst           : std_logic;
@@ -229,18 +229,18 @@ architecture struct of dbe_proto_top_eth_1_0 is
                                                   status(num_segs-1 downto 0)(2 downto 0)
                                                 );  
   
-  signal eth_mac_400g_1_seg_bus_rx_if         : seg_bus_if_record(
-                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                                                  inframe(num_segs-1 downto 0),
-                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
-                                                );
-  signal eth_mac_400g_1_seg_bus_rx_abort      : std_logic_vector(num_segs-1 downto 0);
+  --signal eth_mac_400g_1_seg_bus_rx_if         : seg_bus_if_record(
+  --                                                data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+  --                                                inframe(num_segs-1 downto 0),
+  --                                               eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+  --                                              );
+  --signal eth_mac_400g_1_seg_bus_rx_abort      : std_logic_vector(num_segs-1 downto 0);
   
-  signal eth_mac_400g_1_seg_bus_tx_if         : seg_bus_if_record(
-                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                                                  inframe(num_segs-1 downto 0),
-                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
-                                                );
+  --signal eth_mac_400g_1_seg_bus_tx_if         : seg_bus_if_record(
+  --                                                data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+  --                                                inframe(num_segs-1 downto 0),
+  --                                                eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+  --                                              );
 
 begin
 

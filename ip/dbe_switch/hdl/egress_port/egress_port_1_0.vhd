@@ -38,7 +38,7 @@
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
-  use ieee.std_logic_misc.or_reduce;
+  use ieee.std_logic_misc.or_reduce; -- @suppress "Non-standard package"
 
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
@@ -213,12 +213,15 @@ begin
         src_seg_bus_if            => src_seg_bus_if(src),
         src_pkt_abort             => src_pkt_abort(src),
 
+        src_pad_event             => open,
         -- Source Status
         src_drop_event            => filt_drop_event(src),
         src_drop_cnt              => filt_drop_cnt(src),
         src_drop_2_sops           => src_drop_2_sops(src),
         src_drop_2_eops           => src_drop_2_eops(src),
         src_drop_congestion       => src_drop_congestion(src),
+        src_drop_short            => open,
+        src_drop_prev_pad         => open,
       
         ----------------------
         -- Filtered Interface

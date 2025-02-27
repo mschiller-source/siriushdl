@@ -505,13 +505,13 @@ package body ethernet_tb_package is
     end function;
 
     function add_fcs_to_frame(protocol_frame_no_fcs : protocol_frame_record) return protocol_frame_record is
-      constant ethernet_fcs_poly       : std_logic_vector(32 downto 0) := b"1" & x"04C11DB7";
-      constant frame_byte_len_no_fcs   : natural := protocol_frame_no_fcs.frame_byte_len;
-      constant frame_bit_len_no_fcs    : natural := frame_byte_len_no_fcs*8;
+      --constant ethernet_fcs_poly       : std_logic_vector(32 downto 0) := b"1" & x"04C11DB7";
+      --constant frame_byte_len_no_fcs   : natural := protocol_frame_no_fcs.frame_byte_len;
+      --constant frame_bit_len_no_fcs    : natural := frame_byte_len_no_fcs*8;
       variable protocol_frame_byte     : protocol_frame_record;
       variable remainder               : std_logic_vector(31 downto 0);
-      variable byte_index              : natural;
-      variable bit_index               : natural range 7 downto 0;
+      --variable byte_index              : natural;
+      --variable bit_index               : natural range 7 downto 0;
       variable protocol_frame_with_fcs : protocol_frame_record;
     begin
       -- Prepare the frame with FCS

@@ -26,7 +26,7 @@
 library ieee;
   use ieee.std_logic_1164.all;
 
-library work;
+--library work;
   -- Fill in libraries as needed
   use work.common_tb_package.all;
 
@@ -48,7 +48,7 @@ architecture tb of tb_template is
   constant tb_name : string := "tb_template.vhd";
 
   constant num_processes : natural := 4;
-  constant p_0_sequencer : natural := 0;
+  --constant p_0_sequencer : natural := 0;
   constant p_1_config    : natural := 1;
   constant p_2_gen       : natural := 2;
   constant p_3_ana       : natural := 3;
@@ -78,8 +78,8 @@ architecture tb of tb_template is
   --------------------------------------------
   signal clk_slv       : std_logic_vector(num_clks-1 downto 0);
   signal arst          : std_logic := rst_config.active_lvl;
-  signal clk_arst      : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl);
-  signal clk_srst      : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl);
+  signal clk_arst      : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl); -- @suppress "Signal clk_arst is never read"
+  signal clk_srst      : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl); -- @suppress "Signal clk_srst is never read"
   signal process_flags : process_flags_array(num_processes-1 downto 0) := (others=>process_flags_z);
   signal test_flags    : test_flags_array(num_tests-1 downto 0) := (others=>test_flags_z);
 begin

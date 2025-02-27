@@ -45,7 +45,7 @@ library ieee;
 library siriushdl;
   use siriushdl.pkg_sirius_def.slv_array;
 
-library work;
+--library work;
   use work.random_tb_package.rand_int;
 
 package protocol_tb_package is
