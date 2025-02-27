@@ -31,6 +31,8 @@ use siriushdl.dbe_subband_generator_config_ram_cheby_1_0_consts_pkg.all;
 package dbe_subband_generator_pkg_1_0 is
   --Data Packet Header Constants
   -- Data Headers are assumed to be in this format:
+  -- 387:382 - Ethernet Quantize Bits, actual number of bits to output from quantizer
+  -- 381:380 - PostIfftDecimation 0 = none (/1), 1= divide by 2, 2= not supported, 3= divide by 4
   -- 379:362 - FinalGain(17 downto 00)   - SW size 32 
   -- 361:346 - SubbandOverlap(15 downto 0) - SW size 16
   -- 345:330 - SubbandCenterIdx(15 downto 0) - SW size 16
@@ -51,7 +53,7 @@ package dbe_subband_generator_pkg_1_0 is
   -- 63:32   - SW Provided Epoch Second
   -- 31:00   - StreamNumber of the first data sample in packet (could be changing mid packet bit channel_change_n is '0')
                      -- Bits 11 downto 00 are replaced by the subband generator scheduler block!
-  constant c_dbe_subg_header_width            : integer := 382;
+  constant c_dbe_subg_header_width            : integer := 388;
   constant c_dbe_subg_hdr_stream_number_lsb   : integer := 0;
   constant c_dbe_subg_hdr_stream_number_msb   : integer := 31;
   constant c_dbe_subg_hdr_epoch_lsb           : integer := 32;
@@ -92,6 +94,8 @@ package dbe_subband_generator_pkg_1_0 is
   constant c_dbe_subg_hdr_final_gain_msb      : integer := 379;
   constant c_dbe_subg_hdr_postifftdec_lsb     : integer := 380;
   constant c_dbe_subg_hdr_postifftdec_msb     : integer := 381;
+  constant c_dbe_subg_hdr_ethquantize_lsb     : integer := 382;
+  constant c_dbe_subg_hdr_ethquantize_msb     : integer := 387;
   
 
 -- The Trailer word passes Math Overflow and Fifo Overflow information downstream
@@ -128,6 +132,7 @@ package dbe_subband_generator_pkg_1_0 is
     subband_overlap     : unsigned(15 downto 0);
     FinalGain           : unsigned(17 downto 0);
     postifft_dec        : unsigned(1 downto 0);
+    ethquantize         : unsigned(5 downto 0);
   end record t_dbe_subg_hdr;
 
   function slv_to_subg_hdr(datain : std_logic_vector(c_dbe_subg_header_width-1 downto 0)) return t_dbe_subg_hdr;
@@ -220,6 +225,7 @@ package body dbe_subband_generator_pkg_1_0 is
     subg_hdr.subband_overlap      := unsigned(datain(c_dbe_subg_hdr_subband_overlap_msb downto c_dbe_subg_hdr_subband_overlap_lsb));
     subg_hdr.FinalGain            := unsigned(datain(c_dbe_subg_hdr_final_gain_msb downto c_dbe_subg_hdr_final_gain_lsb));
     subg_hdr.postifft_dec         := unsigned(datain(c_dbe_subg_hdr_postifftdec_msb downto c_dbe_subg_hdr_postifftdec_lsb));
+    subg_hdr.ethquantize          := unsigned(datain(c_dbe_subg_hdr_ethquantize_msb downto c_dbe_subg_hdr_ethquantize_lsb));
     return subg_hdr;
   end function slv_to_subg_hdr;
   function subg_hdr_to_slv(subg_hdr : t_dbe_subg_hdr) return std_logic_vector is
@@ -247,6 +253,7 @@ package body dbe_subband_generator_pkg_1_0 is
       data(c_dbe_subg_hdr_subband_overlap_msb downto c_dbe_subg_hdr_subband_overlap_lsb)  := std_logic_vector(subg_hdr.subband_overlap);
       data(c_dbe_subg_hdr_final_gain_msb downto c_dbe_subg_hdr_final_gain_lsb)            := std_logic_vector(subg_hdr.FinalGain);
       data(c_dbe_subg_hdr_postifftdec_msb downto c_dbe_subg_hdr_postifftdec_lsb)          := std_logic_vector(subg_hdr.postifft_dec);
+      data(c_dbe_subg_hdr_ethquantize_msb downto c_dbe_subg_hdr_ethquantize_lsb)          := std_logic_vector(subg_hdr.ethquantize);
       return data;
     end function subg_hdr_to_slv;
 
