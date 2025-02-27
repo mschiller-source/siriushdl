@@ -55,6 +55,16 @@ def compile_siriushdl(vu,script_dir,args):
 
   shdl.add_source_files(join(script_dir,"ip/dbe_subband_generator/hdl/*.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/math_casper_wb_fft_axi/hdl/*.vhd"),allow_empty=True)
+
+  # Compile the Reset_Sync block
+  shdl.add_source_files(join(script_dir,"ip/reset_sync/hdl/*.vhd"),allow_empty=True)
+
+  # Ethernet Blocks needs to be compiled to allow the top level to be compiled
+  shdl.add_source_files(join(script_dir,"ip/pkg_ethernet/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/eth_mac_ip_adapter/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/egress_port/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_buffer/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_filter/*.vhd"),allow_empty=True)
   shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
   #shdl.add_compile_option("nvc.a_flags",["--relaxed"])
 
