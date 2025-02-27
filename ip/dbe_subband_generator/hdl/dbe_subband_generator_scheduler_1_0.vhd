@@ -590,6 +590,7 @@ begin
           header_temp                     := cur_msg_hdr;
           header_temp.stream_number       := header_temp.stream_number(31 downto 12) & cur_config.stream_number;
           header_temp.FinalGain           := cur_config.FinalGain;
+          header_temp.ethquantize         := cur_config.ethquantize;
           header_temp.ifft_scale_schedule := std_logic_vector(resize(unsigned(cur_config.ifft_scale_schedule),header_temp.ifft_scale_schedule'length));
           header_temp.nco_dither          := cur_config.nco_dither(header_temp.nco_dither'length-1 downto 0);
           header_temp.nco_freq            := cur_config.nco_freq;

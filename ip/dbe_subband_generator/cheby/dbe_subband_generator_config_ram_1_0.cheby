@@ -89,11 +89,15 @@ memory-map:
               width: 32
               access: rw
           - reg:
-              name: Spare
-              description: Spare Register
+              name: EthSettings
+              description: Settings for Ethernet Packetizer
               width: 32
-              access: rw 
-#
+              access: rw
+              children:
+                - field:
+                    name: EthQuantize
+                    description: Bits to Quantize to
+                    range: 7-0
 #
 #
 #
@@ -131,6 +135,7 @@ memory-map:
 #                       15:00    SubbandCenterIdx(15 downto 0)
 #              0x18  -  31:18    SPARE
 #                       17:00    FinalGain(17 downto 00)
-#              0x1C  -  31:00    SPARE
+#              0x1C  -  31:08    EthSettings SPARE
+#                       07:00    EthQuantize
 #            access: rw
 #            width: 32

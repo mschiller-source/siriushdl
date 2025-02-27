@@ -122,7 +122,7 @@ package dbe_subband_generator_pkg_1_0 is
     samp_per_pckt       : unsigned((c_dbe_subg_hdr_samp_per_pckt_msb-c_dbe_subg_hdr_samp_per_pckt_lsb) downto 0);
     jesd_link_valid     : std_logic;
     channel_change_flag : std_logic;
-    fft_scale_schedule  : std_logic_vector(23 downto 0);
+    fft_scale_schedule  : std_logic_vector(15 downto 0);
     ifft_scale_schedule : std_logic_vector(11 downto 0);
     ifft_size           : unsigned(3 downto 0);
     post_ifft_gain      : unsigned(17 downto 0);
@@ -176,6 +176,9 @@ constant c_dbe_subg_config_suboverlap_msb           : integer := c_dbe_subg_conf
 constant c_dbe_subg_config_outputgain_lsb           : integer := c_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_OUTPUTGAIN_ADDR*8;
 constant c_dbe_subg_config_outputgain_width         : integer := 18; -- Cheby doesn't know the true width
 constant c_dbe_subg_config_outputgain_msb           : integer := c_dbe_subg_config_outputgain_lsb+c_dbe_subg_config_outputgain_width-1;
+constant c_dbe_subg_config_ethquantize_lsb          : integer := c_ADDR_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_ETHSETTINGS_ETHQUANTIZE*8;
+constant c_dbe_subg_config_ethquantize_msb          : integer := c_dbe_subg_config_ethquantize_lsb + c_DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_ETHSETTINGS_ETHQUANTIZE_WIDTH-1;
+
 
 
 type t_dbe_subg_config is record
@@ -191,6 +194,7 @@ type t_dbe_subg_config is record
   subband_center_idx  : unsigned((c_dbe_subg_config_suboffset_msb-c_dbe_subg_config_suboffset_lsb) downto 0);
   subband_overlap     : unsigned((c_dbe_subg_config_suboverlap_msb-c_dbe_subg_config_suboverlap_lsb) downto 0);
   FinalGain           : unsigned(c_dbe_subg_config_outputgain_width-1 downto 0);
+  ethquantize         : unsigned((c_dbe_subg_config_ethquantize_msb-c_dbe_subg_config_ethquantize_lsb) downto 0);
 end record t_dbe_subg_config;
 
 type t_dbe_subg_config_array is array(natural range <>)    of t_dbe_subg_config;
@@ -274,6 +278,7 @@ package body dbe_subband_generator_pkg_1_0 is
       subg_cfg.subband_center_idx  := unsigned(datain(c_dbe_subg_config_suboffset_msb downto c_dbe_subg_config_suboffset_lsb));
       subg_cfg.subband_overlap     := unsigned(datain(c_dbe_subg_config_suboverlap_msb downto c_dbe_subg_config_suboverlap_lsb));
       subg_cfg.FinalGain           := unsigned(datain(c_dbe_subg_config_outputgain_msb downto c_dbe_subg_config_outputgain_lsb));
+      subg_cfg.ethquantize         := unsigned(datain(c_dbe_subg_config_ethquantize_msb downto c_dbe_subg_config_ethquantize_lsb));
       return subg_cfg;
     end function slv_to_subg_cfg;
 
@@ -295,6 +300,7 @@ package body dbe_subband_generator_pkg_1_0 is
       data(c_dbe_subg_config_suboffset_msb downto c_dbe_subg_config_suboffset_lsb)                    := std_logic_vector(subg_cfg.subband_center_idx);
       data(c_dbe_subg_config_suboverlap_msb downto c_dbe_subg_config_suboverlap_lsb)                  := std_logic_vector(subg_cfg.subband_overlap);
       data(c_dbe_subg_config_outputgain_msb downto c_dbe_subg_config_outputgain_lsb)                  := std_logic_vector(subg_cfg.FinalGain);
+      data(c_dbe_subg_config_ethquantize_msb downto c_dbe_subg_config_ethquantize_lsb)                := std_logic_vector(subg_cfg.ethquantize);
       return data;
     end function subg_cfg_to_slv;
 end package body dbe_subband_generator_pkg_1_0;

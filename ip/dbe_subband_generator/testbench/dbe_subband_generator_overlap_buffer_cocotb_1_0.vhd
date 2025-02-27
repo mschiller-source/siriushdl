@@ -157,7 +157,7 @@ sb_inp_buffer : entity work.dbe_subband_generator_overlap_buffer_1_0
 
     i_aximm_clock                       => aximm_clk,
     i_aximm_reset                       => dsp_reset,
-    i_scale_schedule                    => conf_fft_scale_sched(23 downto 0)
+    i_scale_schedule                    => conf_fft_scale_sched(15 downto 0)
   );
 
 

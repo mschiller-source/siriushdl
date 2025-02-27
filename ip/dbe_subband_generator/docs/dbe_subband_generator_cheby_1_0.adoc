@@ -76,8 +76,8 @@
 
 |0x101c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.0.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_0_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.0.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_0_EthSettings
 
 |0x1020-0x103f
 |BLOCK
@@ -121,8 +121,8 @@
 
 |0x103c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.1.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_1_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.1.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_1_EthSettings
 
 |0x1040-0x105f
 |BLOCK
@@ -166,8 +166,8 @@
 
 |0x105c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.2.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_2_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.2.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_2_EthSettings
 
 |0x1060-0x107f
 |BLOCK
@@ -211,8 +211,8 @@
 
 |0x107c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.3.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_3_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.3.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_3_EthSettings
 
 |0x1080-0x109f
 |BLOCK
@@ -256,8 +256,8 @@
 
 |0x109c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.4.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_4_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.4.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_4_EthSettings
 
 |0x10a0-0x10bf
 |BLOCK
@@ -301,8 +301,8 @@
 
 |0x10bc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.5.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_5_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.5.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_5_EthSettings
 
 |0x10c0-0x10df
 |BLOCK
@@ -346,8 +346,8 @@
 
 |0x10dc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.6.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_6_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.6.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_6_EthSettings
 
 |0x10e0-0x10ff
 |BLOCK
@@ -391,8 +391,8 @@
 
 |0x10fc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.7.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_7_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.7.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_7_EthSettings
 
 |0x1100-0x111f
 |BLOCK
@@ -436,8 +436,8 @@
 
 |0x111c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.8.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_8_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.8.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_8_EthSettings
 
 |0x1120-0x113f
 |BLOCK
@@ -481,8 +481,8 @@
 
 |0x113c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.9.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_9_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.9.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_9_EthSettings
 
 |0x1140-0x115f
 |BLOCK
@@ -526,8 +526,8 @@
 
 |0x115c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.10.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_10_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.10.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_10_EthSettings
 
 |0x1160-0x117f
 |BLOCK
@@ -571,8 +571,8 @@
 
 |0x117c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.11.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_11_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.11.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_11_EthSettings
 
 |0x1180-0x119f
 |BLOCK
@@ -616,8 +616,8 @@
 
 |0x119c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.12.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_12_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.12.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_12_EthSettings
 
 |0x11a0-0x11bf
 |BLOCK
@@ -661,8 +661,8 @@
 
 |0x11bc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.13.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_13_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.13.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_13_EthSettings
 
 |0x11c0-0x11df
 |BLOCK
@@ -706,8 +706,8 @@
 
 |0x11dc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.14.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_14_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.14.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_14_EthSettings
 
 |0x11e0-0x11ff
 |BLOCK
@@ -751,8 +751,8 @@
 
 |0x11fc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.15.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_15_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.15.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_15_EthSettings
 
 |0x1200-0x121f
 |BLOCK
@@ -796,8 +796,8 @@
 
 |0x121c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.16.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_16_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.16.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_16_EthSettings
 
 |0x1220-0x123f
 |BLOCK
@@ -841,8 +841,8 @@
 
 |0x123c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.17.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_17_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.17.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_17_EthSettings
 
 |0x1240-0x125f
 |BLOCK
@@ -886,8 +886,8 @@
 
 |0x125c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.18.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_18_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.18.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_18_EthSettings
 
 |0x1260-0x127f
 |BLOCK
@@ -931,8 +931,8 @@
 
 |0x127c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.19.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_19_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.19.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_19_EthSettings
 
 |0x1280-0x129f
 |BLOCK
@@ -976,8 +976,8 @@
 
 |0x129c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.20.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_20_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.20.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_20_EthSettings
 
 |0x12a0-0x12bf
 |BLOCK
@@ -1021,8 +1021,8 @@
 
 |0x12bc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.21.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_21_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.21.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_21_EthSettings
 
 |0x12c0-0x12df
 |BLOCK
@@ -1066,8 +1066,8 @@
 
 |0x12dc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.22.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_22_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.22.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_22_EthSettings
 
 |0x12e0-0x12ff
 |BLOCK
@@ -1111,8 +1111,8 @@
 
 |0x12fc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.23.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_23_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.23.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_23_EthSettings
 
 |0x1300-0x131f
 |BLOCK
@@ -1156,8 +1156,8 @@
 
 |0x131c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.24.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_24_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.24.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_24_EthSettings
 
 |0x1320-0x133f
 |BLOCK
@@ -1201,8 +1201,8 @@
 
 |0x133c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.25.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_25_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.25.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_25_EthSettings
 
 |0x1340-0x135f
 |BLOCK
@@ -1246,8 +1246,8 @@
 
 |0x135c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.26.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_26_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.26.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_26_EthSettings
 
 |0x1360-0x137f
 |BLOCK
@@ -1291,8 +1291,8 @@
 
 |0x137c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.27.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_27_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.27.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_27_EthSettings
 
 |0x1380-0x139f
 |BLOCK
@@ -1336,8 +1336,8 @@
 
 |0x139c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.28.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_28_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.28.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_28_EthSettings
 
 |0x13a0-0x13bf
 |BLOCK
@@ -1381,8 +1381,8 @@
 
 |0x13bc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.29.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_29_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.29.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_29_EthSettings
 
 |0x13c0-0x13df
 |BLOCK
@@ -1426,8 +1426,8 @@
 
 |0x13dc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.30.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_30_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.30.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_30_EthSettings
 
 |0x13e0-0x13ff
 |BLOCK
@@ -1471,8 +1471,8 @@
 
 |0x13fc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.31.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_31_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.31.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_31_EthSettings
 
 |0x1400-0x141f
 |BLOCK
@@ -1516,8 +1516,8 @@
 
 |0x141c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.32.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_32_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.32.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_32_EthSettings
 
 |0x1420-0x143f
 |BLOCK
@@ -1561,8 +1561,8 @@
 
 |0x143c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.33.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_33_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.33.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_33_EthSettings
 
 |0x1440-0x145f
 |BLOCK
@@ -1606,8 +1606,8 @@
 
 |0x145c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.34.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_34_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.34.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_34_EthSettings
 
 |0x1460-0x147f
 |BLOCK
@@ -1651,8 +1651,8 @@
 
 |0x147c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.35.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_35_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.35.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_35_EthSettings
 
 |0x1480-0x149f
 |BLOCK
@@ -1696,8 +1696,8 @@
 
 |0x149c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.36.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_36_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.36.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_36_EthSettings
 
 |0x14a0-0x14bf
 |BLOCK
@@ -1741,8 +1741,8 @@
 
 |0x14bc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.37.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_37_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.37.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_37_EthSettings
 
 |0x14c0-0x14df
 |BLOCK
@@ -1786,8 +1786,8 @@
 
 |0x14dc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.38.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_38_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.38.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_38_EthSettings
 
 |0x14e0-0x14ff
 |BLOCK
@@ -1831,8 +1831,8 @@
 
 |0x14fc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.39.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_39_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.39.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_39_EthSettings
 
 |0x1500-0x151f
 |BLOCK
@@ -1876,8 +1876,8 @@
 
 |0x151c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.40.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_40_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.40.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_40_EthSettings
 
 |0x1520-0x153f
 |BLOCK
@@ -1921,8 +1921,8 @@
 
 |0x153c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.41.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_41_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.41.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_41_EthSettings
 
 |0x1540-0x155f
 |BLOCK
@@ -1966,8 +1966,8 @@
 
 |0x155c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.42.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_42_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.42.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_42_EthSettings
 
 |0x1560-0x157f
 |BLOCK
@@ -2011,8 +2011,8 @@
 
 |0x157c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.43.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_43_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.43.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_43_EthSettings
 
 |0x1580-0x159f
 |BLOCK
@@ -2056,8 +2056,8 @@
 
 |0x159c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.44.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_44_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.44.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_44_EthSettings
 
 |0x15a0-0x15bf
 |BLOCK
@@ -2101,8 +2101,8 @@
 
 |0x15bc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.45.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_45_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.45.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_45_EthSettings
 
 |0x15c0-0x15df
 |BLOCK
@@ -2146,8 +2146,8 @@
 
 |0x15dc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.46.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_46_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.46.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_46_EthSettings
 
 |0x15e0-0x15ff
 |BLOCK
@@ -2191,8 +2191,8 @@
 
 |0x15fc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.47.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_47_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.47.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_47_EthSettings
 
 |0x1600-0x161f
 |BLOCK
@@ -2236,8 +2236,8 @@
 
 |0x161c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.48.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_48_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.48.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_48_EthSettings
 
 |0x1620-0x163f
 |BLOCK
@@ -2281,8 +2281,8 @@
 
 |0x163c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.49.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_49_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.49.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_49_EthSettings
 
 |0x1640-0x165f
 |BLOCK
@@ -2326,8 +2326,8 @@
 
 |0x165c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.50.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_50_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.50.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_50_EthSettings
 
 |0x1660-0x167f
 |BLOCK
@@ -2371,8 +2371,8 @@
 
 |0x167c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.51.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_51_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.51.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_51_EthSettings
 
 |0x1680-0x169f
 |BLOCK
@@ -2416,8 +2416,8 @@
 
 |0x169c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.52.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_52_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.52.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_52_EthSettings
 
 |0x16a0-0x16bf
 |BLOCK
@@ -2461,8 +2461,8 @@
 
 |0x16bc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.53.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_53_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.53.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_53_EthSettings
 
 |0x16c0-0x16df
 |BLOCK
@@ -2506,8 +2506,8 @@
 
 |0x16dc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.54.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_54_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.54.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_54_EthSettings
 
 |0x16e0-0x16ff
 |BLOCK
@@ -2551,8 +2551,8 @@
 
 |0x16fc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.55.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_55_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.55.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_55_EthSettings
 
 |0x1700-0x171f
 |BLOCK
@@ -2596,8 +2596,8 @@
 
 |0x171c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.56.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_56_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.56.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_56_EthSettings
 
 |0x1720-0x173f
 |BLOCK
@@ -2641,8 +2641,8 @@
 
 |0x173c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.57.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_57_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.57.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_57_EthSettings
 
 |0x1740-0x175f
 |BLOCK
@@ -2686,8 +2686,8 @@
 
 |0x175c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.58.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_58_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.58.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_58_EthSettings
 
 |0x1760-0x177f
 |BLOCK
@@ -2731,8 +2731,8 @@
 
 |0x177c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.59.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_59_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.59.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_59_EthSettings
 
 |0x1780-0x179f
 |BLOCK
@@ -2776,8 +2776,8 @@
 
 |0x179c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.60.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_60_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.60.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_60_EthSettings
 
 |0x17a0-0x17bf
 |BLOCK
@@ -2821,8 +2821,8 @@
 
 |0x17bc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.61.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_61_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.61.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_61_EthSettings
 
 |0x17c0-0x17df
 |BLOCK
@@ -2866,8 +2866,8 @@
 
 |0x17dc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.62.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_62_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.62.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_62_EthSettings
 
 |0x17e0-0x17ff
 |BLOCK
@@ -2911,8 +2911,8 @@
 
 |0x17fc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.63.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_63_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.63.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_63_EthSettings
 
 |0x1800-0x181f
 |BLOCK
@@ -2956,8 +2956,8 @@
 
 |0x181c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.64.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_64_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.64.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_64_EthSettings
 
 |0x1820-0x183f
 |BLOCK
@@ -3001,8 +3001,8 @@
 
 |0x183c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.65.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_65_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.65.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_65_EthSettings
 
 |0x1840-0x185f
 |BLOCK
@@ -3046,8 +3046,8 @@
 
 |0x185c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.66.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_66_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.66.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_66_EthSettings
 
 |0x1860-0x187f
 |BLOCK
@@ -3091,8 +3091,8 @@
 
 |0x187c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.67.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_67_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.67.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_67_EthSettings
 
 |0x1880-0x189f
 |BLOCK
@@ -3136,8 +3136,8 @@
 
 |0x189c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.68.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_68_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.68.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_68_EthSettings
 
 |0x18a0-0x18bf
 |BLOCK
@@ -3181,8 +3181,8 @@
 
 |0x18bc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.69.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_69_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.69.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_69_EthSettings
 
 |0x18c0-0x18df
 |BLOCK
@@ -3226,8 +3226,8 @@
 
 |0x18dc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.70.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_70_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.70.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_70_EthSettings
 
 |0x18e0-0x18ff
 |BLOCK
@@ -3271,8 +3271,8 @@
 
 |0x18fc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.71.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_71_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.71.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_71_EthSettings
 
 |0x1900-0x191f
 |BLOCK
@@ -3316,8 +3316,8 @@
 
 |0x191c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.72.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_72_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.72.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_72_EthSettings
 
 |0x1920-0x193f
 |BLOCK
@@ -3361,8 +3361,8 @@
 
 |0x193c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.73.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_73_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.73.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_73_EthSettings
 
 |0x1940-0x195f
 |BLOCK
@@ -3406,8 +3406,8 @@
 
 |0x195c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.74.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_74_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.74.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_74_EthSettings
 
 |0x1960-0x197f
 |BLOCK
@@ -3451,8 +3451,8 @@
 
 |0x197c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.75.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_75_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.75.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_75_EthSettings
 
 |0x1980-0x199f
 |BLOCK
@@ -3496,8 +3496,8 @@
 
 |0x199c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.76.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_76_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.76.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_76_EthSettings
 
 |0x19a0-0x19bf
 |BLOCK
@@ -3541,8 +3541,8 @@
 
 |0x19bc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.77.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_77_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.77.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_77_EthSettings
 
 |0x19c0-0x19df
 |BLOCK
@@ -3586,8 +3586,8 @@
 
 |0x19dc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.78.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_78_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.78.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_78_EthSettings
 
 |0x19e0-0x19ff
 |BLOCK
@@ -3631,8 +3631,8 @@
 
 |0x19fc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.79.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_79_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.79.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_79_EthSettings
 
 |0x1a00-0x1a1f
 |BLOCK
@@ -3676,8 +3676,8 @@
 
 |0x1a1c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.80.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_80_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.80.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_80_EthSettings
 
 |0x1a20-0x1a3f
 |BLOCK
@@ -3721,8 +3721,8 @@
 
 |0x1a3c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.81.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_81_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.81.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_81_EthSettings
 
 |0x1a40-0x1a5f
 |BLOCK
@@ -3766,8 +3766,8 @@
 
 |0x1a5c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.82.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_82_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.82.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_82_EthSettings
 
 |0x1a60-0x1a7f
 |BLOCK
@@ -3811,8 +3811,8 @@
 
 |0x1a7c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.83.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_83_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.83.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_83_EthSettings
 
 |0x1a80-0x1a9f
 |BLOCK
@@ -3856,8 +3856,8 @@
 
 |0x1a9c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.84.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_84_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.84.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_84_EthSettings
 
 |0x1aa0-0x1abf
 |BLOCK
@@ -3901,8 +3901,8 @@
 
 |0x1abc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.85.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_85_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.85.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_85_EthSettings
 
 |0x1ac0-0x1adf
 |BLOCK
@@ -3946,8 +3946,8 @@
 
 |0x1adc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.86.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_86_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.86.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_86_EthSettings
 
 |0x1ae0-0x1aff
 |BLOCK
@@ -3991,8 +3991,8 @@
 
 |0x1afc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.87.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_87_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.87.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_87_EthSettings
 
 |0x1b00-0x1b1f
 |BLOCK
@@ -4036,8 +4036,8 @@
 
 |0x1b1c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.88.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_88_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.88.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_88_EthSettings
 
 |0x1b20-0x1b3f
 |BLOCK
@@ -4081,8 +4081,8 @@
 
 |0x1b3c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.89.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_89_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.89.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_89_EthSettings
 
 |0x1b40-0x1b5f
 |BLOCK
@@ -4126,8 +4126,8 @@
 
 |0x1b5c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.90.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_90_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.90.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_90_EthSettings
 
 |0x1b60-0x1b7f
 |BLOCK
@@ -4171,8 +4171,8 @@
 
 |0x1b7c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.91.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_91_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.91.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_91_EthSettings
 
 |0x1b80-0x1b9f
 |BLOCK
@@ -4216,8 +4216,8 @@
 
 |0x1b9c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.92.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_92_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.92.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_92_EthSettings
 
 |0x1ba0-0x1bbf
 |BLOCK
@@ -4261,8 +4261,8 @@
 
 |0x1bbc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.93.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_93_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.93.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_93_EthSettings
 
 |0x1bc0-0x1bdf
 |BLOCK
@@ -4306,8 +4306,8 @@
 
 |0x1bdc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.94.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_94_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.94.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_94_EthSettings
 
 |0x1be0-0x1bff
 |BLOCK
@@ -4351,8 +4351,8 @@
 
 |0x1bfc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.95.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_95_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.95.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_95_EthSettings
 
 |0x1c00-0x1c1f
 |BLOCK
@@ -4396,8 +4396,8 @@
 
 |0x1c1c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.96.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_96_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.96.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_96_EthSettings
 
 |0x1c20-0x1c3f
 |BLOCK
@@ -4441,8 +4441,8 @@
 
 |0x1c3c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.97.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_97_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.97.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_97_EthSettings
 
 |0x1c40-0x1c5f
 |BLOCK
@@ -4486,8 +4486,8 @@
 
 |0x1c5c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.98.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_98_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.98.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_98_EthSettings
 
 |0x1c60-0x1c7f
 |BLOCK
@@ -4531,8 +4531,8 @@
 
 |0x1c7c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.99.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_99_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.99.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_99_EthSettings
 
 |0x1c80-0x1c9f
 |BLOCK
@@ -4576,8 +4576,8 @@
 
 |0x1c9c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.100.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_100_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.100.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_100_EthSettings
 
 |0x1ca0-0x1cbf
 |BLOCK
@@ -4621,8 +4621,8 @@
 
 |0x1cbc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.101.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_101_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.101.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_101_EthSettings
 
 |0x1cc0-0x1cdf
 |BLOCK
@@ -4666,8 +4666,8 @@
 
 |0x1cdc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.102.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_102_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.102.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_102_EthSettings
 
 |0x1ce0-0x1cff
 |BLOCK
@@ -4711,8 +4711,8 @@
 
 |0x1cfc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.103.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_103_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.103.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_103_EthSettings
 
 |0x1d00-0x1d1f
 |BLOCK
@@ -4756,8 +4756,8 @@
 
 |0x1d1c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.104.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_104_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.104.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_104_EthSettings
 
 |0x1d20-0x1d3f
 |BLOCK
@@ -4801,8 +4801,8 @@
 
 |0x1d3c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.105.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_105_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.105.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_105_EthSettings
 
 |0x1d40-0x1d5f
 |BLOCK
@@ -4846,8 +4846,8 @@
 
 |0x1d5c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.106.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_106_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.106.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_106_EthSettings
 
 |0x1d60-0x1d7f
 |BLOCK
@@ -4891,8 +4891,8 @@
 
 |0x1d7c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.107.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_107_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.107.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_107_EthSettings
 
 |0x1d80-0x1d9f
 |BLOCK
@@ -4936,8 +4936,8 @@
 
 |0x1d9c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.108.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_108_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.108.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_108_EthSettings
 
 |0x1da0-0x1dbf
 |BLOCK
@@ -4981,8 +4981,8 @@
 
 |0x1dbc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.109.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_109_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.109.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_109_EthSettings
 
 |0x1dc0-0x1ddf
 |BLOCK
@@ -5026,8 +5026,8 @@
 
 |0x1ddc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.110.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_110_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.110.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_110_EthSettings
 
 |0x1de0-0x1dff
 |BLOCK
@@ -5071,8 +5071,8 @@
 
 |0x1dfc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.111.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_111_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.111.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_111_EthSettings
 
 |0x1e00-0x1e1f
 |BLOCK
@@ -5116,8 +5116,8 @@
 
 |0x1e1c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.112.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_112_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.112.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_112_EthSettings
 
 |0x1e20-0x1e3f
 |BLOCK
@@ -5161,8 +5161,8 @@
 
 |0x1e3c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.113.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_113_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.113.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_113_EthSettings
 
 |0x1e40-0x1e5f
 |BLOCK
@@ -5206,8 +5206,8 @@
 
 |0x1e5c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.114.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_114_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.114.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_114_EthSettings
 
 |0x1e60-0x1e7f
 |BLOCK
@@ -5251,8 +5251,8 @@
 
 |0x1e7c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.115.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_115_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.115.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_115_EthSettings
 
 |0x1e80-0x1e9f
 |BLOCK
@@ -5296,8 +5296,8 @@
 
 |0x1e9c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.116.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_116_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.116.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_116_EthSettings
 
 |0x1ea0-0x1ebf
 |BLOCK
@@ -5341,8 +5341,8 @@
 
 |0x1ebc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.117.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_117_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.117.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_117_EthSettings
 
 |0x1ec0-0x1edf
 |BLOCK
@@ -5386,8 +5386,8 @@
 
 |0x1edc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.118.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_118_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.118.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_118_EthSettings
 
 |0x1ee0-0x1eff
 |BLOCK
@@ -5431,8 +5431,8 @@
 
 |0x1efc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.119.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_119_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.119.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_119_EthSettings
 
 |0x1f00-0x1f1f
 |BLOCK
@@ -5476,8 +5476,8 @@
 
 |0x1f1c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.120.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_120_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.120.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_120_EthSettings
 
 |0x1f20-0x1f3f
 |BLOCK
@@ -5521,8 +5521,8 @@
 
 |0x1f3c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.121.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_121_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.121.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_121_EthSettings
 
 |0x1f40-0x1f5f
 |BLOCK
@@ -5566,8 +5566,8 @@
 
 |0x1f5c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.122.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_122_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.122.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_122_EthSettings
 
 |0x1f60-0x1f7f
 |BLOCK
@@ -5611,8 +5611,8 @@
 
 |0x1f7c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.123.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_123_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.123.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_123_EthSettings
 
 |0x1f80-0x1f9f
 |BLOCK
@@ -5656,8 +5656,8 @@
 
 |0x1f9c
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.124.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_124_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.124.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_124_EthSettings
 
 |0x1fa0-0x1fbf
 |BLOCK
@@ -5701,8 +5701,8 @@
 
 |0x1fbc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.125.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_125_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.125.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_125_EthSettings
 
 |0x1fc0-0x1fdf
 |BLOCK
@@ -5746,8 +5746,8 @@
 
 |0x1fdc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.126.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_126_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.126.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_126_EthSettings
 
 |0x1fe0-0x1fff
 |BLOCK
@@ -5791,8 +5791,8 @@
 
 |0x1ffc
 |REG
-|SubbandConfigRam.SubbandConfigRAMDesc.127.Spare
-|SubbandConfigRam_SubbandConfigRAMDesc_127_Spare
+|SubbandConfigRam.SubbandConfigRAMDesc.127.EthSettings
+|SubbandConfigRam_SubbandConfigRAMDesc_127_EthSettings
 
 |0x2000-0x27ff
 |SUBMAP
@@ -48153,14 +48153,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.0.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.0.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_0_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_0_EthSettings
 address:: 0x101c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -48174,7 +48174,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -48185,7 +48192,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -48196,7 +48210,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -48207,8 +48228,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.1.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_1_SubbandModeConfig
@@ -48649,14 +48674,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.1.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.1.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_1_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_1_EthSettings
 address:: 0x103c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -48670,7 +48695,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -48681,7 +48713,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -48692,7 +48731,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -48703,8 +48749,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.2.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_2_SubbandModeConfig
@@ -49145,14 +49195,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.2.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.2.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_2_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_2_EthSettings
 address:: 0x105c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -49166,7 +49216,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -49177,7 +49234,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -49188,7 +49252,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -49199,8 +49270,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.3.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_3_SubbandModeConfig
@@ -49641,14 +49716,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.3.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.3.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_3_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_3_EthSettings
 address:: 0x107c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -49662,7 +49737,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -49673,7 +49755,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -49684,7 +49773,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -49695,8 +49791,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.4.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_4_SubbandModeConfig
@@ -50137,14 +50237,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.4.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.4.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_4_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_4_EthSettings
 address:: 0x109c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -50158,7 +50258,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -50169,7 +50276,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -50180,7 +50294,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -50191,8 +50312,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.5.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_5_SubbandModeConfig
@@ -50633,14 +50758,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.5.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.5.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_5_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_5_EthSettings
 address:: 0x10bc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -50654,7 +50779,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -50665,7 +50797,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -50676,7 +50815,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -50687,8 +50833,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.6.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_6_SubbandModeConfig
@@ -51129,14 +51279,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.6.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.6.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_6_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_6_EthSettings
 address:: 0x10dc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -51150,7 +51300,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -51161,7 +51318,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -51172,7 +51336,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -51183,8 +51354,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.7.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_7_SubbandModeConfig
@@ -51625,14 +51800,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.7.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.7.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_7_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_7_EthSettings
 address:: 0x10fc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -51646,7 +51821,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -51657,7 +51839,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -51668,7 +51857,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -51679,8 +51875,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.8.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_8_SubbandModeConfig
@@ -52121,14 +52321,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.8.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.8.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_8_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_8_EthSettings
 address:: 0x111c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -52142,7 +52342,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -52153,7 +52360,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -52164,7 +52378,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -52175,8 +52396,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.9.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_9_SubbandModeConfig
@@ -52617,14 +52842,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.9.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.9.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_9_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_9_EthSettings
 address:: 0x113c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -52638,7 +52863,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -52649,7 +52881,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -52660,7 +52899,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -52671,8 +52917,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.10.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_10_SubbandModeConfig
@@ -53113,14 +53363,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.10.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.10.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_10_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_10_EthSettings
 address:: 0x115c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -53134,7 +53384,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -53145,7 +53402,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -53156,7 +53420,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -53167,8 +53438,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.11.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_11_SubbandModeConfig
@@ -53609,14 +53884,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.11.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.11.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_11_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_11_EthSettings
 address:: 0x117c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -53630,7 +53905,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -53641,7 +53923,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -53652,7 +53941,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -53663,8 +53959,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.12.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_12_SubbandModeConfig
@@ -54105,14 +54405,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.12.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.12.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_12_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_12_EthSettings
 address:: 0x119c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -54126,7 +54426,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -54137,7 +54444,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -54148,7 +54462,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -54159,8 +54480,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.13.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_13_SubbandModeConfig
@@ -54601,14 +54926,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.13.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.13.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_13_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_13_EthSettings
 address:: 0x11bc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -54622,7 +54947,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -54633,7 +54965,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -54644,7 +54983,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -54655,8 +55001,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.14.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_14_SubbandModeConfig
@@ -55097,14 +55447,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.14.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.14.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_14_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_14_EthSettings
 address:: 0x11dc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -55118,7 +55468,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -55129,7 +55486,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -55140,7 +55504,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -55151,8 +55522,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.15.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_15_SubbandModeConfig
@@ -55593,14 +55968,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.15.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.15.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_15_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_15_EthSettings
 address:: 0x11fc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -55614,7 +55989,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -55625,7 +56007,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -55636,7 +56025,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -55647,8 +56043,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.16.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_16_SubbandModeConfig
@@ -56089,14 +56489,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.16.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.16.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_16_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_16_EthSettings
 address:: 0x121c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -56110,7 +56510,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -56121,7 +56528,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -56132,7 +56546,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -56143,8 +56564,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.17.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_17_SubbandModeConfig
@@ -56585,14 +57010,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.17.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.17.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_17_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_17_EthSettings
 address:: 0x123c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -56606,7 +57031,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -56617,7 +57049,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -56628,7 +57067,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -56639,8 +57085,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.18.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_18_SubbandModeConfig
@@ -57081,14 +57531,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.18.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.18.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_18_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_18_EthSettings
 address:: 0x125c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -57102,7 +57552,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -57113,7 +57570,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -57124,7 +57588,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -57135,8 +57606,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.19.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_19_SubbandModeConfig
@@ -57577,14 +58052,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.19.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.19.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_19_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_19_EthSettings
 address:: 0x127c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -57598,7 +58073,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -57609,7 +58091,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -57620,7 +58109,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -57631,8 +58127,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.20.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_20_SubbandModeConfig
@@ -58073,14 +58573,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.20.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.20.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_20_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_20_EthSettings
 address:: 0x129c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -58094,7 +58594,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -58105,7 +58612,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -58116,7 +58630,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -58127,8 +58648,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.21.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_21_SubbandModeConfig
@@ -58569,14 +59094,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.21.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.21.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_21_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_21_EthSettings
 address:: 0x12bc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -58590,7 +59115,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -58601,7 +59133,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -58612,7 +59151,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -58623,8 +59169,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.22.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_22_SubbandModeConfig
@@ -59065,14 +59615,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.22.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.22.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_22_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_22_EthSettings
 address:: 0x12dc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -59086,7 +59636,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -59097,7 +59654,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -59108,7 +59672,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -59119,8 +59690,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.23.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_23_SubbandModeConfig
@@ -59561,14 +60136,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.23.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.23.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_23_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_23_EthSettings
 address:: 0x12fc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -59582,7 +60157,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -59593,7 +60175,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -59604,7 +60193,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -59615,8 +60211,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.24.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_24_SubbandModeConfig
@@ -60057,14 +60657,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.24.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.24.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_24_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_24_EthSettings
 address:: 0x131c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -60078,7 +60678,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -60089,7 +60696,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -60100,7 +60714,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -60111,8 +60732,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.25.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_25_SubbandModeConfig
@@ -60553,14 +61178,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.25.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.25.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_25_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_25_EthSettings
 address:: 0x133c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -60574,7 +61199,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -60585,7 +61217,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -60596,7 +61235,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -60607,8 +61253,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.26.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_26_SubbandModeConfig
@@ -61049,14 +61699,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.26.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.26.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_26_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_26_EthSettings
 address:: 0x135c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -61070,7 +61720,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -61081,7 +61738,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -61092,7 +61756,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -61103,8 +61774,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.27.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_27_SubbandModeConfig
@@ -61545,14 +62220,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.27.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.27.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_27_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_27_EthSettings
 address:: 0x137c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -61566,7 +62241,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -61577,7 +62259,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -61588,7 +62277,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -61599,8 +62295,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.28.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_28_SubbandModeConfig
@@ -62041,14 +62741,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.28.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.28.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_28_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_28_EthSettings
 address:: 0x139c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -62062,7 +62762,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -62073,7 +62780,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -62084,7 +62798,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -62095,8 +62816,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.29.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_29_SubbandModeConfig
@@ -62537,14 +63262,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.29.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.29.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_29_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_29_EthSettings
 address:: 0x13bc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -62558,7 +63283,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -62569,7 +63301,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -62580,7 +63319,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -62591,8 +63337,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.30.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_30_SubbandModeConfig
@@ -63033,14 +63783,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.30.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.30.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_30_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_30_EthSettings
 address:: 0x13dc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -63054,7 +63804,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -63065,7 +63822,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -63076,7 +63840,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -63087,8 +63858,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.31.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_31_SubbandModeConfig
@@ -63529,14 +64304,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.31.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.31.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_31_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_31_EthSettings
 address:: 0x13fc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -63550,7 +64325,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -63561,7 +64343,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -63572,7 +64361,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -63583,8 +64379,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.32.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_32_SubbandModeConfig
@@ -64025,14 +64825,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.32.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.32.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_32_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_32_EthSettings
 address:: 0x141c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -64046,7 +64846,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -64057,7 +64864,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -64068,7 +64882,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -64079,8 +64900,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.33.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_33_SubbandModeConfig
@@ -64521,14 +65346,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.33.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.33.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_33_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_33_EthSettings
 address:: 0x143c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -64542,7 +65367,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -64553,7 +65385,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -64564,7 +65403,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -64575,8 +65421,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.34.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_34_SubbandModeConfig
@@ -65017,14 +65867,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.34.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.34.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_34_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_34_EthSettings
 address:: 0x145c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -65038,7 +65888,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -65049,7 +65906,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -65060,7 +65924,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -65071,8 +65942,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.35.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_35_SubbandModeConfig
@@ -65513,14 +66388,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.35.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.35.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_35_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_35_EthSettings
 address:: 0x147c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -65534,7 +66409,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -65545,7 +66427,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -65556,7 +66445,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -65567,8 +66463,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.36.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_36_SubbandModeConfig
@@ -66009,14 +66909,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.36.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.36.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_36_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_36_EthSettings
 address:: 0x149c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -66030,7 +66930,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -66041,7 +66948,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -66052,7 +66966,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -66063,8 +66984,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.37.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_37_SubbandModeConfig
@@ -66505,14 +67430,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.37.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.37.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_37_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_37_EthSettings
 address:: 0x14bc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -66526,7 +67451,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -66537,7 +67469,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -66548,7 +67487,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -66559,8 +67505,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.38.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_38_SubbandModeConfig
@@ -67001,14 +67951,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.38.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.38.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_38_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_38_EthSettings
 address:: 0x14dc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -67022,7 +67972,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -67033,7 +67990,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -67044,7 +68008,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -67055,8 +68026,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.39.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_39_SubbandModeConfig
@@ -67497,14 +68472,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.39.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.39.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_39_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_39_EthSettings
 address:: 0x14fc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -67518,7 +68493,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -67529,7 +68511,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -67540,7 +68529,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -67551,8 +68547,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.40.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_40_SubbandModeConfig
@@ -67993,14 +68993,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.40.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.40.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_40_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_40_EthSettings
 address:: 0x151c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -68014,7 +69014,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -68025,7 +69032,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -68036,7 +69050,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -68047,8 +69068,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.41.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_41_SubbandModeConfig
@@ -68489,14 +69514,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.41.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.41.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_41_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_41_EthSettings
 address:: 0x153c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -68510,7 +69535,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -68521,7 +69553,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -68532,7 +69571,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -68543,8 +69589,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.42.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_42_SubbandModeConfig
@@ -68985,14 +70035,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.42.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.42.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_42_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_42_EthSettings
 address:: 0x155c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -69006,7 +70056,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -69017,7 +70074,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -69028,7 +70092,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -69039,8 +70110,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.43.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_43_SubbandModeConfig
@@ -69481,14 +70556,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.43.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.43.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_43_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_43_EthSettings
 address:: 0x157c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -69502,7 +70577,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -69513,7 +70595,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -69524,7 +70613,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -69535,8 +70631,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.44.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_44_SubbandModeConfig
@@ -69977,14 +71077,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.44.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.44.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_44_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_44_EthSettings
 address:: 0x159c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -69998,7 +71098,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -70009,7 +71116,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -70020,7 +71134,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -70031,8 +71152,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.45.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_45_SubbandModeConfig
@@ -70473,14 +71598,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.45.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.45.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_45_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_45_EthSettings
 address:: 0x15bc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -70494,7 +71619,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -70505,7 +71637,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -70516,7 +71655,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -70527,8 +71673,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.46.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_46_SubbandModeConfig
@@ -70969,14 +72119,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.46.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.46.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_46_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_46_EthSettings
 address:: 0x15dc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -70990,7 +72140,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -71001,7 +72158,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -71012,7 +72176,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -71023,8 +72194,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.47.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_47_SubbandModeConfig
@@ -71465,14 +72640,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.47.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.47.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_47_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_47_EthSettings
 address:: 0x15fc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -71486,7 +72661,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -71497,7 +72679,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -71508,7 +72697,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -71519,8 +72715,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.48.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_48_SubbandModeConfig
@@ -71961,14 +73161,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.48.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.48.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_48_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_48_EthSettings
 address:: 0x161c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -71982,7 +73182,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -71993,7 +73200,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -72004,7 +73218,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -72015,8 +73236,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.49.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_49_SubbandModeConfig
@@ -72457,14 +73682,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.49.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.49.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_49_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_49_EthSettings
 address:: 0x163c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -72478,7 +73703,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -72489,7 +73721,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -72500,7 +73739,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -72511,8 +73757,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.50.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_50_SubbandModeConfig
@@ -72953,14 +74203,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.50.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.50.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_50_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_50_EthSettings
 address:: 0x165c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -72974,7 +74224,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -72985,7 +74242,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -72996,7 +74260,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -73007,8 +74278,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.51.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_51_SubbandModeConfig
@@ -73449,14 +74724,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.51.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.51.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_51_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_51_EthSettings
 address:: 0x167c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -73470,7 +74745,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -73481,7 +74763,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -73492,7 +74781,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -73503,8 +74799,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.52.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_52_SubbandModeConfig
@@ -73945,14 +75245,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.52.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.52.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_52_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_52_EthSettings
 address:: 0x169c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -73966,7 +75266,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -73977,7 +75284,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -73988,7 +75302,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -73999,8 +75320,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.53.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_53_SubbandModeConfig
@@ -74441,14 +75766,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.53.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.53.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_53_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_53_EthSettings
 address:: 0x16bc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -74462,7 +75787,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -74473,7 +75805,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -74484,7 +75823,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -74495,8 +75841,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.54.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_54_SubbandModeConfig
@@ -74937,14 +76287,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.54.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.54.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_54_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_54_EthSettings
 address:: 0x16dc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -74958,7 +76308,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -74969,7 +76326,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -74980,7 +76344,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -74991,8 +76362,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.55.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_55_SubbandModeConfig
@@ -75433,14 +76808,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.55.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.55.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_55_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_55_EthSettings
 address:: 0x16fc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -75454,7 +76829,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -75465,7 +76847,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -75476,7 +76865,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -75487,8 +76883,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.56.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_56_SubbandModeConfig
@@ -75929,14 +77329,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.56.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.56.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_56_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_56_EthSettings
 address:: 0x171c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -75950,7 +77350,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -75961,7 +77368,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -75972,7 +77386,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -75983,8 +77404,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.57.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_57_SubbandModeConfig
@@ -76425,14 +77850,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.57.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.57.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_57_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_57_EthSettings
 address:: 0x173c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -76446,7 +77871,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -76457,7 +77889,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -76468,7 +77907,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -76479,8 +77925,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.58.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_58_SubbandModeConfig
@@ -76921,14 +78371,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.58.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.58.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_58_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_58_EthSettings
 address:: 0x175c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -76942,7 +78392,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -76953,7 +78410,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -76964,7 +78428,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -76975,8 +78446,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.59.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_59_SubbandModeConfig
@@ -77417,14 +78892,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.59.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.59.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_59_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_59_EthSettings
 address:: 0x177c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -77438,7 +78913,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -77449,7 +78931,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -77460,7 +78949,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -77471,8 +78967,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.60.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_60_SubbandModeConfig
@@ -77913,14 +79413,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.60.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.60.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_60_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_60_EthSettings
 address:: 0x179c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -77934,7 +79434,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -77945,7 +79452,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -77956,7 +79470,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -77967,8 +79488,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.61.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_61_SubbandModeConfig
@@ -78409,14 +79934,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.61.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.61.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_61_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_61_EthSettings
 address:: 0x17bc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -78430,7 +79955,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -78441,7 +79973,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -78452,7 +79991,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -78463,8 +80009,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.62.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_62_SubbandModeConfig
@@ -78905,14 +80455,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.62.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.62.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_62_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_62_EthSettings
 address:: 0x17dc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -78926,7 +80476,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -78937,7 +80494,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -78948,7 +80512,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -78959,8 +80530,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.63.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_63_SubbandModeConfig
@@ -79401,14 +80976,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.63.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.63.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_63_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_63_EthSettings
 address:: 0x17fc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -79422,7 +80997,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -79433,7 +81015,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -79444,7 +81033,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -79455,8 +81051,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.64.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_64_SubbandModeConfig
@@ -79897,14 +81497,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.64.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.64.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_64_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_64_EthSettings
 address:: 0x181c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -79918,7 +81518,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -79929,7 +81536,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -79940,7 +81554,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -79951,8 +81572,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.65.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_65_SubbandModeConfig
@@ -80393,14 +82018,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.65.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.65.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_65_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_65_EthSettings
 address:: 0x183c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -80414,7 +82039,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -80425,7 +82057,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -80436,7 +82075,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -80447,8 +82093,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.66.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_66_SubbandModeConfig
@@ -80889,14 +82539,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.66.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.66.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_66_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_66_EthSettings
 address:: 0x185c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -80910,7 +82560,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -80921,7 +82578,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -80932,7 +82596,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -80943,8 +82614,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.67.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_67_SubbandModeConfig
@@ -81385,14 +83060,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.67.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.67.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_67_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_67_EthSettings
 address:: 0x187c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -81406,7 +83081,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -81417,7 +83099,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -81428,7 +83117,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -81439,8 +83135,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.68.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_68_SubbandModeConfig
@@ -81881,14 +83581,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.68.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.68.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_68_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_68_EthSettings
 address:: 0x189c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -81902,7 +83602,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -81913,7 +83620,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -81924,7 +83638,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -81935,8 +83656,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.69.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_69_SubbandModeConfig
@@ -82377,14 +84102,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.69.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.69.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_69_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_69_EthSettings
 address:: 0x18bc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -82398,7 +84123,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -82409,7 +84141,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -82420,7 +84159,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -82431,8 +84177,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.70.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_70_SubbandModeConfig
@@ -82873,14 +84623,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.70.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.70.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_70_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_70_EthSettings
 address:: 0x18dc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -82894,7 +84644,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -82905,7 +84662,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -82916,7 +84680,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -82927,8 +84698,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.71.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_71_SubbandModeConfig
@@ -83369,14 +85144,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.71.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.71.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_71_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_71_EthSettings
 address:: 0x18fc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -83390,7 +85165,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -83401,7 +85183,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -83412,7 +85201,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -83423,8 +85219,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.72.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_72_SubbandModeConfig
@@ -83865,14 +85665,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.72.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.72.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_72_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_72_EthSettings
 address:: 0x191c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -83886,7 +85686,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -83897,7 +85704,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -83908,7 +85722,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -83919,8 +85740,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.73.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_73_SubbandModeConfig
@@ -84361,14 +86186,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.73.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.73.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_73_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_73_EthSettings
 address:: 0x193c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -84382,7 +86207,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -84393,7 +86225,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -84404,7 +86243,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -84415,8 +86261,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.74.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_74_SubbandModeConfig
@@ -84857,14 +86707,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.74.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.74.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_74_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_74_EthSettings
 address:: 0x195c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -84878,7 +86728,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -84889,7 +86746,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -84900,7 +86764,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -84911,8 +86782,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.75.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_75_SubbandModeConfig
@@ -85353,14 +87228,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.75.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.75.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_75_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_75_EthSettings
 address:: 0x197c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -85374,7 +87249,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -85385,7 +87267,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -85396,7 +87285,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -85407,8 +87303,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.76.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_76_SubbandModeConfig
@@ -85849,14 +87749,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.76.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.76.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_76_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_76_EthSettings
 address:: 0x199c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -85870,7 +87770,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -85881,7 +87788,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -85892,7 +87806,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -85903,8 +87824,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.77.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_77_SubbandModeConfig
@@ -86345,14 +88270,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.77.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.77.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_77_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_77_EthSettings
 address:: 0x19bc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -86366,7 +88291,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -86377,7 +88309,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -86388,7 +88327,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -86399,8 +88345,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.78.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_78_SubbandModeConfig
@@ -86841,14 +88791,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.78.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.78.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_78_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_78_EthSettings
 address:: 0x19dc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -86862,7 +88812,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -86873,7 +88830,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -86884,7 +88848,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -86895,8 +88866,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.79.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_79_SubbandModeConfig
@@ -87337,14 +89312,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.79.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.79.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_79_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_79_EthSettings
 address:: 0x19fc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -87358,7 +89333,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -87369,7 +89351,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -87380,7 +89369,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -87391,8 +89387,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.80.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_80_SubbandModeConfig
@@ -87833,14 +89833,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.80.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.80.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_80_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_80_EthSettings
 address:: 0x1a1c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -87854,7 +89854,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -87865,7 +89872,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -87876,7 +89890,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -87887,8 +89908,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.81.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_81_SubbandModeConfig
@@ -88329,14 +90354,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.81.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.81.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_81_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_81_EthSettings
 address:: 0x1a3c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -88350,7 +90375,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -88361,7 +90393,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -88372,7 +90411,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -88383,8 +90429,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.82.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_82_SubbandModeConfig
@@ -88825,14 +90875,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.82.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.82.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_82_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_82_EthSettings
 address:: 0x1a5c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -88846,7 +90896,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -88857,7 +90914,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -88868,7 +90932,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -88879,8 +90950,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.83.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_83_SubbandModeConfig
@@ -89321,14 +91396,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.83.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.83.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_83_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_83_EthSettings
 address:: 0x1a7c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -89342,7 +91417,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -89353,7 +91435,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -89364,7 +91453,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -89375,8 +91471,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.84.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_84_SubbandModeConfig
@@ -89817,14 +91917,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.84.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.84.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_84_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_84_EthSettings
 address:: 0x1a9c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -89838,7 +91938,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -89849,7 +91956,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -89860,7 +91974,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -89871,8 +91992,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.85.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_85_SubbandModeConfig
@@ -90313,14 +92438,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.85.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.85.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_85_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_85_EthSettings
 address:: 0x1abc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -90334,7 +92459,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -90345,7 +92477,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -90356,7 +92495,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -90367,8 +92513,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.86.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_86_SubbandModeConfig
@@ -90809,14 +92959,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.86.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.86.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_86_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_86_EthSettings
 address:: 0x1adc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -90830,7 +92980,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -90841,7 +92998,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -90852,7 +93016,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -90863,8 +93034,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.87.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_87_SubbandModeConfig
@@ -91305,14 +93480,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.87.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.87.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_87_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_87_EthSettings
 address:: 0x1afc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -91326,7 +93501,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -91337,7 +93519,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -91348,7 +93537,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -91359,8 +93555,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.88.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_88_SubbandModeConfig
@@ -91801,14 +94001,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.88.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.88.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_88_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_88_EthSettings
 address:: 0x1b1c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -91822,7 +94022,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -91833,7 +94040,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -91844,7 +94058,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -91855,8 +94076,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.89.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_89_SubbandModeConfig
@@ -92297,14 +94522,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.89.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.89.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_89_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_89_EthSettings
 address:: 0x1b3c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -92318,7 +94543,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -92329,7 +94561,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -92340,7 +94579,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -92351,8 +94597,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.90.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_90_SubbandModeConfig
@@ -92793,14 +95043,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.90.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.90.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_90_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_90_EthSettings
 address:: 0x1b5c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -92814,7 +95064,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -92825,7 +95082,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -92836,7 +95100,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -92847,8 +95118,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.91.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_91_SubbandModeConfig
@@ -93289,14 +95564,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.91.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.91.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_91_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_91_EthSettings
 address:: 0x1b7c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -93310,7 +95585,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -93321,7 +95603,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -93332,7 +95621,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -93343,8 +95639,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.92.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_92_SubbandModeConfig
@@ -93785,14 +96085,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.92.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.92.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_92_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_92_EthSettings
 address:: 0x1b9c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -93806,7 +96106,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -93817,7 +96124,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -93828,7 +96142,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -93839,8 +96160,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.93.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_93_SubbandModeConfig
@@ -94281,14 +96606,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.93.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.93.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_93_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_93_EthSettings
 address:: 0x1bbc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -94302,7 +96627,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -94313,7 +96645,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -94324,7 +96663,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -94335,8 +96681,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.94.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_94_SubbandModeConfig
@@ -94777,14 +97127,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.94.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.94.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_94_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_94_EthSettings
 address:: 0x1bdc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -94798,7 +97148,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -94809,7 +97166,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -94820,7 +97184,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -94831,8 +97202,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.95.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_95_SubbandModeConfig
@@ -95273,14 +97648,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.95.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.95.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_95_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_95_EthSettings
 address:: 0x1bfc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -95294,7 +97669,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -95305,7 +97687,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -95316,7 +97705,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -95327,8 +97723,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.96.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_96_SubbandModeConfig
@@ -95769,14 +98169,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.96.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.96.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_96_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_96_EthSettings
 address:: 0x1c1c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -95790,7 +98190,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -95801,7 +98208,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -95812,7 +98226,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -95823,8 +98244,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.97.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_97_SubbandModeConfig
@@ -96265,14 +98690,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.97.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.97.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_97_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_97_EthSettings
 address:: 0x1c3c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -96286,7 +98711,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -96297,7 +98729,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -96308,7 +98747,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -96319,8 +98765,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.98.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_98_SubbandModeConfig
@@ -96761,14 +99211,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.98.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.98.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_98_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_98_EthSettings
 address:: 0x1c5c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -96782,7 +99232,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -96793,7 +99250,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -96804,7 +99268,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -96815,8 +99286,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.99.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_99_SubbandModeConfig
@@ -97257,14 +99732,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.99.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.99.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_99_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_99_EthSettings
 address:: 0x1c7c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -97278,7 +99753,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -97289,7 +99771,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -97300,7 +99789,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -97311,8 +99807,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.100.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_100_SubbandModeConfig
@@ -97753,14 +100253,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.100.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.100.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_100_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_100_EthSettings
 address:: 0x1c9c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -97774,7 +100274,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -97785,7 +100292,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -97796,7 +100310,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -97807,8 +100328,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.101.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_101_SubbandModeConfig
@@ -98249,14 +100774,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.101.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.101.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_101_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_101_EthSettings
 address:: 0x1cbc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -98270,7 +100795,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -98281,7 +100813,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -98292,7 +100831,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -98303,8 +100849,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.102.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_102_SubbandModeConfig
@@ -98745,14 +101295,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.102.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.102.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_102_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_102_EthSettings
 address:: 0x1cdc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -98766,7 +101316,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -98777,7 +101334,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -98788,7 +101352,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -98799,8 +101370,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.103.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_103_SubbandModeConfig
@@ -99241,14 +101816,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.103.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.103.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_103_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_103_EthSettings
 address:: 0x1cfc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -99262,7 +101837,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -99273,7 +101855,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -99284,7 +101873,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -99295,8 +101891,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.104.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_104_SubbandModeConfig
@@ -99737,14 +102337,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.104.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.104.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_104_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_104_EthSettings
 address:: 0x1d1c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -99758,7 +102358,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -99769,7 +102376,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -99780,7 +102394,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -99791,8 +102412,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.105.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_105_SubbandModeConfig
@@ -100233,14 +102858,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.105.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.105.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_105_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_105_EthSettings
 address:: 0x1d3c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -100254,7 +102879,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -100265,7 +102897,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -100276,7 +102915,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -100287,8 +102933,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.106.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_106_SubbandModeConfig
@@ -100729,14 +103379,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.106.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.106.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_106_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_106_EthSettings
 address:: 0x1d5c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -100750,7 +103400,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -100761,7 +103418,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -100772,7 +103436,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -100783,8 +103454,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.107.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_107_SubbandModeConfig
@@ -101225,14 +103900,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.107.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.107.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_107_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_107_EthSettings
 address:: 0x1d7c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -101246,7 +103921,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -101257,7 +103939,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -101268,7 +103957,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -101279,8 +103975,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.108.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_108_SubbandModeConfig
@@ -101721,14 +104421,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.108.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.108.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_108_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_108_EthSettings
 address:: 0x1d9c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -101742,7 +104442,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -101753,7 +104460,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -101764,7 +104478,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -101775,8 +104496,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.109.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_109_SubbandModeConfig
@@ -102217,14 +104942,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.109.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.109.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_109_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_109_EthSettings
 address:: 0x1dbc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -102238,7 +104963,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -102249,7 +104981,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -102260,7 +104999,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -102271,8 +105017,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.110.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_110_SubbandModeConfig
@@ -102713,14 +105463,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.110.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.110.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_110_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_110_EthSettings
 address:: 0x1ddc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -102734,7 +105484,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -102745,7 +105502,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -102756,7 +105520,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -102767,8 +105538,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.111.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_111_SubbandModeConfig
@@ -103209,14 +105984,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.111.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.111.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_111_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_111_EthSettings
 address:: 0x1dfc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -103230,7 +106005,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -103241,7 +106023,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -103252,7 +106041,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -103263,8 +106059,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.112.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_112_SubbandModeConfig
@@ -103705,14 +106505,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.112.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.112.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_112_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_112_EthSettings
 address:: 0x1e1c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -103726,7 +106526,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -103737,7 +106544,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -103748,7 +106562,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -103759,8 +106580,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.113.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_113_SubbandModeConfig
@@ -104201,14 +107026,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.113.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.113.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_113_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_113_EthSettings
 address:: 0x1e3c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -104222,7 +107047,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -104233,7 +107065,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -104244,7 +107083,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -104255,8 +107101,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.114.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_114_SubbandModeConfig
@@ -104697,14 +107547,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.114.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.114.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_114_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_114_EthSettings
 address:: 0x1e5c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -104718,7 +107568,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -104729,7 +107586,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -104740,7 +107604,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -104751,8 +107622,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.115.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_115_SubbandModeConfig
@@ -105193,14 +108068,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.115.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.115.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_115_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_115_EthSettings
 address:: 0x1e7c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -105214,7 +108089,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -105225,7 +108107,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -105236,7 +108125,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -105247,8 +108143,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.116.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_116_SubbandModeConfig
@@ -105689,14 +108589,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.116.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.116.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_116_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_116_EthSettings
 address:: 0x1e9c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -105710,7 +108610,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -105721,7 +108628,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -105732,7 +108646,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -105743,8 +108664,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.117.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_117_SubbandModeConfig
@@ -106185,14 +109110,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.117.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.117.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_117_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_117_EthSettings
 address:: 0x1ebc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -106206,7 +109131,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -106217,7 +109149,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -106228,7 +109167,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -106239,8 +109185,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.118.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_118_SubbandModeConfig
@@ -106681,14 +109631,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.118.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.118.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_118_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_118_EthSettings
 address:: 0x1edc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -106702,7 +109652,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -106713,7 +109670,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -106724,7 +109688,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -106735,8 +109706,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.119.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_119_SubbandModeConfig
@@ -107177,14 +110152,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.119.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.119.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_119_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_119_EthSettings
 address:: 0x1efc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -107198,7 +110173,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -107209,7 +110191,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -107220,7 +110209,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -107231,8 +110227,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.120.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_120_SubbandModeConfig
@@ -107673,14 +110673,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.120.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.120.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_120_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_120_EthSettings
 address:: 0x1f1c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -107694,7 +110694,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -107705,7 +110712,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -107716,7 +110730,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -107727,8 +110748,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.121.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_121_SubbandModeConfig
@@ -108169,14 +111194,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.121.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.121.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_121_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_121_EthSettings
 address:: 0x1f3c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -108190,7 +111215,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -108201,7 +111233,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -108212,7 +111251,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -108223,8 +111269,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.122.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_122_SubbandModeConfig
@@ -108665,14 +111715,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.122.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.122.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_122_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_122_EthSettings
 address:: 0x1f5c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -108686,7 +111736,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -108697,7 +111754,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -108708,7 +111772,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -108719,8 +111790,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.123.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_123_SubbandModeConfig
@@ -109161,14 +112236,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.123.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.123.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_123_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_123_EthSettings
 address:: 0x1f7c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -109182,7 +112257,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -109193,7 +112275,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -109204,7 +112293,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -109215,8 +112311,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.124.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_124_SubbandModeConfig
@@ -109657,14 +112757,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.124.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.124.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_124_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_124_EthSettings
 address:: 0x1f9c
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -109678,7 +112778,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -109689,7 +112796,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -109700,7 +112814,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -109711,8 +112832,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.125.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_125_SubbandModeConfig
@@ -110153,14 +113278,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.125.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.125.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_125_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_125_EthSettings
 address:: 0x1fbc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -110174,7 +113299,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -110185,7 +113317,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -110196,7 +113335,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -110207,8 +113353,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.126.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_126_SubbandModeConfig
@@ -110649,14 +113799,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.126.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.126.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_126_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_126_EthSettings
 address:: 0x1fdc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -110670,7 +113820,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -110681,7 +113838,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -110692,7 +113856,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -110703,8 +113874,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === SubbandConfigRam.SubbandConfigRAMDesc.127.SubbandModeConfig
 [horizontal]
 HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_127_SubbandModeConfig
@@ -111145,14 +114320,14 @@ Gain to Apply Post IFFT/NCO S1.16
 
 8+s| OutputGain[7:0]
 |===
-=== SubbandConfigRam.SubbandConfigRAMDesc.127.Spare
+=== SubbandConfigRam.SubbandConfigRAMDesc.127.EthSettings
 [horizontal]
-HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_127_Spare
+HDL name:: SubbandConfigRam_SubbandConfigRAMDesc_127_EthSettings
 address:: 0x1ffc
 block offset:: 0x1c
 access mode:: rw
 
-Spare Register
+Settings for Ethernet Packetizer
 
 [cols="8*^"]
 |===
@@ -111166,7 +114341,14 @@ Spare Register
 | 25
 | 24
 
-8+s| Spare[31:24]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -111177,7 +114359,14 @@ Spare Register
 | 17
 | 16
 
-8+s| Spare[23:16]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -111188,7 +114377,14 @@ Spare Register
 | 9
 | 8
 
-8+s| Spare[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 7
 | 6
@@ -111199,8 +114395,12 @@ Spare Register
 | 1
 | 0
 
-8+s| Spare[7:0]
+8+s| EthQuantize[7:0]
 |===
+
+EthQuantize::
+Bits to Quantize to
+
 === IFFTProcessor0I.ChannelShape0.0.ChannelShapeConfig0
 [horizontal]
 HDL name:: IFFTProcessor0I_ChannelShape0_0_ChannelShapeConfig0

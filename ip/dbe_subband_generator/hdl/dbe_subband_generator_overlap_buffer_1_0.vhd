@@ -74,7 +74,7 @@ entity dbe_subband_generator_overlap_buffer_1_0 is
     i_packet_samples_acked        : in unsigned(g_circular_buffer_depth_log2-1 downto 0);
     i_first_packet_sample_num     : in unsigned(63-f_log2_ceil(g_samples_wide) downto 0); -- exact on the first packet, in later writes to cmd fifo ONLY the scale schedule will apply and only approximately at the recommended time.
 
-    i_scale_schedule              : in std_logic_vector(23 downto 0); -- ScaleSchedule to pass along to the FFT block.
+    i_scale_schedule              : in std_logic_vector(15 downto 0); -- ScaleSchedule to pass along to the FFT block.
     i_new_config                  : in std_logic;
     o_cmd_fifo_err                : out std_logic_vector(1 downto 0);
 
@@ -161,7 +161,7 @@ signal cmd_fifo_empty                   : std_logic;
 signal cmd_fifo_read                    : std_logic;
 signal init_cmd_fifo_read               : std_logic;
 signal init_cmd_fifo_valid              : std_logic;
-signal scale_schedule                   : std_logic_vector(23 downto 0);
+signal scale_schedule                   : std_logic_vector(15 downto 0);
 
 signal packet_rdy                       : std_logic;
 --signal next_packet_end                  : unsigned(63-c_sample_width_log2 downto 0);
@@ -182,7 +182,7 @@ signal send_last                        : std_logic_vector(c_ram_pipeline-1 down
 signal send_valid                       : std_logic_vector(c_ram_pipeline-1 downto 0);
 signal header_error_d1                  : std_logic;
 signal header_error_d2                  : std_logic;
-signal next_scale_schedule              : std_logic_vector(23 downto 0);
+signal next_scale_schedule              : std_logic_vector(15 downto 0);
 signal next_scale_start                 : unsigned(63-c_sample_width_log2 downto 0);
 signal next_scale_start_valid           : std_logic;
 
@@ -410,13 +410,13 @@ begin
         packet_size             <= tmp_packet_size; -- units are g_samples_wide
         packet_size_m1          <= unsigned(cmd_fifo_rd_data((2*c_packet_size_length)-1 downto c_packet_size_length))-1; -- units are g_samples_wide
         packet_samples_acked    <= unsigned(cmd_fifo_rd_data(c_packet_size_length-1 downto 0)); -- units are g_samples_wide
-        tmp_fp_sample_num       := unsigned(cmd_fifo_rd_data(cmd_fifo_rd_data'length-25 downto cmd_fifo_rd_data'length-24-c_sample_num_length));
+        tmp_fp_sample_num       := unsigned(cmd_fifo_rd_data(cmd_fifo_rd_data'length-(scale_schedule'length+1) downto cmd_fifo_rd_data'length-scale_schedule'length-c_sample_num_length));
         first_packet_st_thresh  <= tmp_fp_sample_num + tmp_packet_size;
         cur_packet_start        <= tmp_fp_sample_num;
         --last_packet_sample_num  <= unsigned(cmd_fifo_rd_data(cmd_fifo_rd_data'length-c_sample_num_length-25 downto cmd_fifo_rd_data'length-24-2*c_sample_num_length));
-        scale_schedule          <= cmd_fifo_rd_data(cmd_fifo_rd_data'length-1 downto cmd_fifo_rd_data'length-24);
+        scale_schedule          <= cmd_fifo_rd_data(cmd_fifo_rd_data'length-1 downto cmd_fifo_rd_data'length-scale_schedule'length);
       else
-        next_scale_schedule     <= cmd_fifo_rd_data(cmd_fifo_rd_data'length-1 downto cmd_fifo_rd_data'length-24);
+        next_scale_schedule     <= cmd_fifo_rd_data(cmd_fifo_rd_data'length-1 downto cmd_fifo_rd_data'length-scale_schedule'length);
         next_scale_start        <= unsigned(cmd_fifo_rd_data(cmd_fifo_rd_data'length-25 downto cmd_fifo_rd_data'length-24-c_sample_num_length));
         next_scale_start_valid  <= '1';
       end if;
