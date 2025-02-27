@@ -141,6 +141,7 @@ signal sample_header_addr               : unsigned(c_header_data_depth_log2-1 do
 -- Read Side signals
 constant c_sample_num_length            : integer := (64-c_sample_width_log2);
 constant c_packet_size_length           : integer := (i_packet_samples_acked'length);
+constant c_scale_sched_length           : integer := i_scale_schedule'length;
 signal first_packet_st_thresh           : unsigned(63-c_sample_width_log2 downto 0);
 --signal first_packet_sample_num          : unsigned(63-c_sample_width_log2 downto 0);
 --signal last_packet_sample_num           : unsigned(63-c_sample_width_log2 downto 0);
@@ -151,9 +152,9 @@ signal packet_samples_acked             : unsigned(i_packet_samples_acked'length
 signal packet_size                      : unsigned(i_packet_samples_acked'length-1 downto 0);
 signal packet_size_m1                   : unsigned(i_packet_samples_acked'length-1 downto 0);
 
-signal cmd_fifo_wr_data                 : std_logic_vector(24+c_sample_num_length+2*c_packet_size_length-1 downto 0);
+signal cmd_fifo_wr_data                 : std_logic_vector(c_scale_sched_length+c_sample_num_length+2*c_packet_size_length-1 downto 0);
 signal cmd_fifo_uf_dspclk               : std_logic;
-signal cmd_fifo_rd_data                 : std_logic_vector(24+c_sample_num_length+2*c_packet_size_length-1 downto 0);
+signal cmd_fifo_rd_data                 : std_logic_vector(c_scale_sched_length+c_sample_num_length+2*c_packet_size_length-1 downto 0);
 signal cmd_read_valid                   : std_logic;
 signal cmd_read_valid_d1                : std_logic;
 signal cmd_read_valid_d2                : std_logic;
@@ -161,7 +162,7 @@ signal cmd_fifo_empty                   : std_logic;
 signal cmd_fifo_read                    : std_logic;
 signal init_cmd_fifo_read               : std_logic;
 signal init_cmd_fifo_valid              : std_logic;
-signal scale_schedule                   : std_logic_vector(15 downto 0);
+signal scale_schedule                   : std_logic_vector(c_scale_sched_length downto 0);
 
 signal packet_rdy                       : std_logic;
 --signal next_packet_end                  : unsigned(63-c_sample_width_log2 downto 0);
@@ -182,7 +183,7 @@ signal send_last                        : std_logic_vector(c_ram_pipeline-1 down
 signal send_valid                       : std_logic_vector(c_ram_pipeline-1 downto 0);
 signal header_error_d1                  : std_logic;
 signal header_error_d2                  : std_logic;
-signal next_scale_schedule              : std_logic_vector(15 downto 0);
+signal next_scale_schedule              : std_logic_vector(c_scale_sched_length downto 0);
 signal next_scale_start                 : unsigned(63-c_sample_width_log2 downto 0);
 signal next_scale_start_valid           : std_logic;
 
