@@ -105,7 +105,8 @@ def gen_header_word(sample_count:int,
                     subband_center:int=0,
                     subband_overlap:int=0,
                     final_gain:int=0,
-                    postifftdec:int=0
+                    postifftdec:int=0,
+                    ethquantise:int=0
                     ):
     #header word!  Generate a header
     header_word = stream_number&0xFFFFFFFF # set the 32-bit stream number 
@@ -119,7 +120,8 @@ def gen_header_word(sample_count:int,
     header_word = header_word + ((link_valid&0x1)<<190)
     header_word = header_word + ((cc_flag&0x1)<<191)
     #print(f"Header word before A: {header_word} = {header_word:#x}")
-    header_word = header_word + ((fft_scale_schedule&0xFFFFFF)<<192)
+    header_word = header_word + ((fft_scale_schedule&0xFFFF)<<192)
+    header_word = header_word + ((ethquantise&0xFF)<<208)
     #print(f"Header word before B: {header_word} = {header_word:#x}")
     header_word = header_word + ((ifft_scale_sched&0xFFF)<<216)
     #print(f"Header word before C: {header_word} = {header_word:#x}")
