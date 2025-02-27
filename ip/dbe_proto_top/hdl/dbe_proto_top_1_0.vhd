@@ -25,6 +25,8 @@ library cern_general_cores;
 library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
+use siriushdl.seg_bus_package_common.all;
+use siriushdl.seg_bus_package.all;
 
 entity dbe_proto_top_1_0 is
   generic (     
@@ -84,6 +86,39 @@ entity dbe_proto_top_1_0 is
       --i_dsp_reset                   : in std_logic
 
 
+      --------------------
+      -- 400G Eth MAC 0
+      --------------------
+      -- Clock/Reset
+      eth_mac_400g_0_if_clk            : in  std_logic;
+      eth_mac_400g_0_if_clk_arst       : in  std_logic;
+      eth_mac_400g_0_if_clk_srst       : in  std_logic;
+      eth_mac_400g_0_sys_clk           : in  std_logic; -- @suppress "Unused port: eth_mac_400g_0_sys_clk is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
+      eth_mac_400g_0_sys_clk_arst      : in  std_logic; -- @suppress "Unused port: eth_mac_400g_0_sys_clk_arst is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
+      eth_mac_400g_0_sys_clk_srst      : in  std_logic; -- @suppress "Unused port: eth_mac_400g_0_sys_clk_srst is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
+
+      -- Seg Bus Interfaces
+      eth_mac_400g_0_tx_mac_ready      : in  std_logic;
+      eth_mac_400g_0_seg_bus_tx_if     : out seg_bus_if_record;
+      eth_mac_400g_0_seg_bus_rx_if     : in  seg_bus_if_record;
+      eth_mac_400g_0_seg_bus_rx_abort  : in  std_logic_vector;
+
+      --------------------
+      -- 400G Eth MAC 1
+      --------------------
+      -- Clock/Reset
+      eth_mac_400g_1_if_clk            : in  std_logic;
+      eth_mac_400g_1_if_clk_arst       : in  std_logic;
+      eth_mac_400g_1_if_clk_srst       : in  std_logic;
+      eth_mac_400g_1_sys_clk           : in  std_logic; -- @suppress "Unused port: eth_mac_400g_1_sys_clk is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
+      eth_mac_400g_1_sys_clk_arst      : in  std_logic; -- @suppress "Unused port: eth_mac_400g_1_sys_clk_arst is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
+      eth_mac_400g_1_sys_clk_srst      : in  std_logic; -- @suppress "Unused port: eth_mac_400g_1_sys_clk_srst is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
+
+      -- Seg Bus Interfaces
+      eth_mac_400g_1_tx_mac_ready      : in  std_logic;
+      eth_mac_400g_1_seg_bus_tx_if     : out seg_bus_if_record;
+      eth_mac_400g_1_seg_bus_rx_if     : in  seg_bus_if_record;
+      eth_mac_400g_1_seg_bus_rx_abort  : in  std_logic_vector;
 
 
       -- Controller Ports (to/from downstream Workers)
@@ -164,6 +199,19 @@ signal j204c_rx_cmd_valid               : std_logic_vector(1 downto 0);
 
 signal validated_pps                    : std_logic_vector(1 downto 0); -- @suppress "Signal validated_pps is never read"
 
+signal egress_port_0_to_1_src_seg_bus_if: seg_bus_if_record_array(0 downto 0)(
+                                            data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                                            inframe(num_segs-1 downto 0),
+                                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                                          );
+signal egress_port_0_to_1_src_seg_bus_abort : slv_array(0 downto 0)(num_segs-1 downto 0);
+
+signal egress_port_1_to_0_src_seg_bus_if: seg_bus_if_record_array(0 downto 0)(
+                                            data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                                            inframe(num_segs-1 downto 0),
+                                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                                          );
+signal egress_port_1_to_0_src_seg_bus_abort : slv_array(0 downto 0)(num_segs-1 downto 0);
 
 signal fft_in_data                      : std_logic_vector(c_jesd_out_dlen-1 downto 0); -- @suppress "Signal fft_in_data is never read"
 signal fft_in_tvalid                    : std_logic; -- @suppress "Signal fft_in_tvalid is never read"
@@ -424,6 +472,125 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
     i_ddrb_clk            => i_ddrb_clock
   );
 
+-- Create a vector to hold multiple sources for the egress port (in this test example there is only one source)
+egress_port_0_to_1_src_seg_bus_if(0)    <= eth_mac_400g_0_seg_bus_rx_if;
+egress_port_0_to_1_src_seg_bus_abort(0) <= eth_mac_400g_0_seg_bus_rx_abort;
+
+switch_test_port_0_to_1 : entity siriushdl.egress_port_1_0(rtl)
+  generic map (
+    arst0_srst1          => '1',
+    rst_act_lvl          => '1',
+    num_srcs             => 1,
+    seg_bus_width        => seg_bus_width,
+    num_segs             => num_segs,
+    buffer_depth_bytes   => 64*1024, -- This is the largest byte depth for 32xM20Ks required by the width alone (M20Ks are 40 x 512)
+    max_frame_size_bytes => max_frame_size_bytes,
+    min_frame_size_bytes => min_frame_size_bytes,
+    async                => true
+  )
+  port map(
+    ----------------------
+    -- Source Interfaces
+    ----------------------
+    src_clk                  => eth_mac_400g_0_if_clk,
+    src_arst                 => eth_mac_400g_0_if_clk_arst,
+    src_srst                 => eth_mac_400g_0_if_clk_srst,
+    
+    -- Source Segmented Buses
+    src_seg_bus_if           => egress_port_0_to_1_src_seg_bus_if,
+    src_pkt_abort            => egress_port_0_to_1_src_seg_bus_abort,
+
+    -- Source Status
+    src_buf_depth_max_clr    => open,
+    src_buf_depth_max        => open,
+    src_drop_event           => open,
+    src_drop_cnt             => open,
+    src_drop_2_sops          => open,
+    src_drop_2_eops          => open,
+    src_drop_congestion      => open,
+    src_drop_abort           => open,
+    src_sop_err              => open,
+    src_eop_err              => open,
+    src_req_overflow         => open,
+    src_pkt_ram_overflow     => open,
+    src_pkt_ram_underflow    => open,
+    src_meta_fifo_overflow   => open,
+    src_meta_fifo_underflow  => open,
+
+    ----------------------
+    -- Destination Interface
+    ----------------------
+    dest_clk                 => eth_mac_400g_1_if_clk,
+    dest_arst                => eth_mac_400g_1_if_clk_arst,
+    dest_srst                => eth_mac_400g_1_if_clk_srst,
+
+    -- Destination Segmented Bus
+    dest_port_ready          => eth_mac_400g_1_tx_mac_ready,
+    dest_seg_bus_if          => eth_mac_400g_1_seg_bus_tx_if,
+
+    -- Destination Status
+    dest_mux_err             => open
+  );
+
+-- Create a vector to hold multiple sources for the egress port (in this test example there is only one source)
+egress_port_1_to_0_src_seg_bus_if(0)    <= eth_mac_400g_1_seg_bus_rx_if;
+egress_port_1_to_0_src_seg_bus_abort(0) <= eth_mac_400g_1_seg_bus_rx_abort;
+
+switch_test_port_1_to_0 : entity siriushdl.egress_port_1_0(rtl)
+  generic map (
+    arst0_srst1          => '1',
+    rst_act_lvl          => '1',
+    num_srcs             => 1,
+    seg_bus_width        => seg_bus_width,
+    num_segs             => num_segs,
+    buffer_depth_bytes   => 64*1024, -- This is the largest byte depth for 32xM20Ks required by the width alone (M20Ks are 40 x 512)
+    max_frame_size_bytes => max_frame_size_bytes,
+    min_frame_size_bytes => min_frame_size_bytes,
+    async                => true
+  )
+  port map(
+    ----------------------
+    -- Source Interfaces
+    ----------------------
+    src_clk                  => eth_mac_400g_1_if_clk,
+    src_arst                 => eth_mac_400g_1_if_clk_arst,
+    src_srst                 => eth_mac_400g_1_if_clk_srst,
+    
+    -- Source Segmented Buses
+    src_seg_bus_if           => egress_port_1_to_0_src_seg_bus_if,
+    src_pkt_abort            => egress_port_1_to_0_src_seg_bus_abort,
+
+    -- Source Status
+    src_buf_depth_max_clr    => open,
+    src_buf_depth_max        => open,
+    src_drop_event           => open,
+    src_drop_cnt             => open,
+    src_drop_2_sops          => open,
+    src_drop_2_eops          => open,
+    src_drop_congestion      => open,
+    src_drop_abort           => open,
+    src_sop_err              => open,
+    src_eop_err              => open,
+    src_req_overflow         => open,
+    src_pkt_ram_overflow     => open,
+    src_pkt_ram_underflow    => open,
+    src_meta_fifo_overflow   => open,
+    src_meta_fifo_underflow  => open,
+
+    ----------------------
+    -- Destination Interface
+    ----------------------
+    dest_clk                 => eth_mac_400g_0_if_clk,
+    dest_arst                => eth_mac_400g_0_if_clk_arst,
+    dest_srst                => eth_mac_400g_0_if_clk_srst,
+
+    -- Destination Segmented Bus
+    dest_port_ready          => eth_mac_400g_0_tx_mac_ready,
+    dest_seg_bus_if          => eth_mac_400g_0_seg_bus_tx_if,
+
+    -- Destination Status
+    dest_mux_err             => open
+  );
 
 dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
   port map(
