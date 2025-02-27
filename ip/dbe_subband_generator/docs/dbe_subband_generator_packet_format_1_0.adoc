@@ -12,7 +12,8 @@ Header word
 |189:160|SamplesPerPacket|The number of samples in this packet, note samples are in the sample rate of the packet.  Eg Samplenumber may not increment by the number of samples if the data is FFT data or IFFT output data (which is decimated)
 |190|jesd_link_valid|Indicates the JESD Links were valid for this packet ('1' when jesd link is valid for all cells in packet)
 |191|ChannelChangeFlag_n|'0' when the channel is changing, '1' when channel is stable
-|215:192|FFTScaleSchedule|Effects gain at each stage of the FFT, for each '0' data is not shifted, '1' data is divided by 2 at that stage
+|207:192|FFTScaleSchedule|Effects gain at each stage of the FFT, for each '0' data is not shifted, '1' data is divided by 2 at that stage
+|215:208|EthernetQuantizeSize|Bits to quantize to in Ethernet Packetizer
 |227:216|IFFTScaleSchedule|Effects gain at each stage of the IFFT, for each '0' data is not shifted, '1' data is divided by 2 at that stage
 |231:228|IFFTSize|Reserved for Future Use.  May eventually select the IFFT size IFFT size would be 2^IFFTSize^  eg the normal 512 IFFT would require a 0x9 to be programmed here.
 |249:232|PostIFFTGain|A U2.16 Scale value to apply to the IFFT output data
@@ -23,7 +24,7 @@ Header word
 |361:346|SubbandOverlap|Indicates the number of cells, in 8GSPS units contained in a subband.  The actual overlap is therefore 8192-SubbandOverlap
 |379:362|FinalGain|A U2.16 Scale value to apply in the Ethernet Quantizer to scale for output processing
 |381:380|PostIFFTDecimation| Indicates post ifft decimation.  "00" = don't decimate; "01" = Decimate by 2, "10" = Reserved For Future Use, "11" = Decimate by 4.
-|387:382|EthernetQuantizeSize|Bits to quantize to in Ethernet Packetizer
+
 
 
 |===
