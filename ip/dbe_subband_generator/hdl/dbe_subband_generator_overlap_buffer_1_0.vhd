@@ -162,7 +162,7 @@ signal cmd_fifo_empty                   : std_logic;
 signal cmd_fifo_read                    : std_logic;
 signal init_cmd_fifo_read               : std_logic;
 signal init_cmd_fifo_valid              : std_logic;
-signal scale_schedule                   : std_logic_vector(c_scale_sched_length downto 0);
+signal scale_schedule                   : std_logic_vector(c_scale_sched_length-1 downto 0);
 
 signal packet_rdy                       : std_logic;
 --signal next_packet_end                  : unsigned(63-c_sample_width_log2 downto 0);
@@ -183,7 +183,7 @@ signal send_last                        : std_logic_vector(c_ram_pipeline-1 down
 signal send_valid                       : std_logic_vector(c_ram_pipeline-1 downto 0);
 signal header_error_d1                  : std_logic;
 signal header_error_d2                  : std_logic;
-signal next_scale_schedule              : std_logic_vector(c_scale_sched_length downto 0);
+signal next_scale_schedule              : std_logic_vector(c_scale_sched_length-1 downto 0);
 signal next_scale_start                 : unsigned(63-c_sample_width_log2 downto 0);
 signal next_scale_start_valid           : std_logic;
 
