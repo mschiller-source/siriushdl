@@ -48,7 +48,7 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
         assert len(frame)==(test_config.packet_size+2)*bytes_per_word,f"Expected Packet len={(test_config.packet_size+2)*bytes_per_word} received len={len(frame)}"
         rcved_header = frame.tdata[0:bytes_per_word]
         rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
-        print(f"Packet num {rx_packet_count} dgrpidx={dgrpidx} first_packet_sample_num={test_config.first_packet_sample_num}\n")
+        print(f"Packet num {rx_packet_count} dgrpidx={dgrpidx} first_packet_sample_num={test_config.first_packet_sample_num} mulsamples0={test_config.first_packet_sample_num[0]*test_config.samples_per_dword:#x} mulsamples1={test_config.first_packet_sample_num[1]*test_config.samples_per_dword:#x}\n")
         print(f"length frame {len(frame)} length header {len(rcved_header)}\n")
         print(f"ExpectedHeader {expected_header_int:#x}\n      RxHeader {rcved_header_int:#x}")
         print(f"Dcount={dcount:#x} ccthresh={test_config.init_sample_count+(21*test_config.input_packet_size*test_config.samples_per_dword):#x} link_thresh={(test_config.init_sample_count+(26*test_config.input_packet_size*test_config.samples_per_dword)):#x}")
@@ -73,6 +73,7 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
         
         check_count = check_count + test_config.packet_samples_acked*test_config.samples_per_dword
         rx_packet_count = rx_packet_count + 1
+
     return rx_packet_count
     
 
@@ -183,7 +184,7 @@ def cycle_pauseduty():
                             1,1,1,1,
                             1,1,1,1])    
 
-basic_config = sg_ovbuff_params(512,400,[0x90000,0x190000],[0x00DEAD,0x00BEEF])
+basic_config = sg_ovbuff_params(packets_to_sim=512,packets_to_check=400,first_packet_sample_num=[0x90000,0x190000],fft_scale_sched=[0x00DEAD,0x00BEEF])
 parameterize_test(sg_ovl_buffer_test,"BasicInput_nowait",basic_config,None,None)
 parameterize_test(sg_ovl_buffer_test,"BasicInput_wait16",basic_config,cycle_pause_16,None)
 # in this block the tready back int to axisource can't be asserted (jesd source)

@@ -418,7 +418,7 @@ begin
         scale_schedule          <= cmd_fifo_rd_data(cmd_fifo_rd_data'length-1 downto cmd_fifo_rd_data'length-scale_schedule'length);
       else
         next_scale_schedule     <= cmd_fifo_rd_data(cmd_fifo_rd_data'length-1 downto cmd_fifo_rd_data'length-scale_schedule'length);
-        next_scale_start        <= unsigned(cmd_fifo_rd_data(cmd_fifo_rd_data'length-25 downto cmd_fifo_rd_data'length-24-c_sample_num_length));
+        next_scale_start        <= unsigned(cmd_fifo_rd_data(cmd_fifo_rd_data'length-(scale_schedule'length+1) downto cmd_fifo_rd_data'length-scale_schedule'length-c_sample_num_length));
         next_scale_start_valid  <= '1';
       end if;
     end if;
