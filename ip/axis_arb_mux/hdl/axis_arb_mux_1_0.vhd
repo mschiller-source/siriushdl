@@ -65,7 +65,7 @@ entity axis_arb_mux_1_0 is
 
     i_mux_clk             : in std_logic;
     i_mux_clk_rst         : in std_logic;
-
+    o_buffer_error        : out std_logic_vector((g_num_input_ports+1)*5-1 downto 0);
 
     i_output_clk          : in std_logic;
     i_output_clk_rst      : in std_logic;
@@ -77,10 +77,28 @@ end entity axis_arb_mux_1_0;
 architecture axis_arb_mux_1_0_arch of axis_arb_mux_1_0 is
 constant c_tusertkeep_length            : integer := integer(ceil(real(g_tdata_width)/(8.0)));--(2**(f_log2_ceil(i_w00_axis.tdata'length)-3));
 
-signal inp_buffer_error                 : std_logic_vector(g_num_input_ports*5-1 downto 0);
-
 signal mux_inp_axis                     : t_array_axi_s_c_to_w(g_num_input_ports-1 downto 0)(tdata(g_tdata_width-1 downto 0),tuser(g_tuser_width-1 downto 0),tid(g_tid_width-1 downto 0),tdest(g_tdest_width-1 downto 0),tstrb(c_tusertkeep_length-1 downto 0),tkeep(c_tusertkeep_length-1 downto 0));
 signal mux_inp_axis_tready              : t_array_axi_s_w_to_c(g_num_input_ports-1 downto 0);
+signal validated_enable                 : std_logic_vector(g_num_input_ports-1 downto 0);
+signal port_grant                       : unsigned(g_num_input_ports -1 downto 0);
+signal out_to_buffer_tready             : t_axi_s_w_to_c;
+signal out_to_buffer                    : t_axi_s_c_to_w(tdata(g_tdata_width-1 downto 0),tuser(g_tuser_width-1 downto 0),tid(g_tid_width-1 downto 0),tdest(g_tdest_width-1 downto 0),tstrb(c_tusertkeep_length-1 downto 0),tkeep(c_tusertkeep_length-1 downto 0));
+
+function f_max_array (din:integer_array) return integer is
+variable out_var : integer; -- @suppress "The type of a variable has to be constrained in size"
+begin
+  out_var := din(0);
+  if din'length>1 then
+    for idx in 1 to (din'length-1) loop
+      if din(idx)>out_var then
+        out_var := din(idx);
+      end if;
+    end loop;
+  end if;
+  return out_var;
+end function f_max_array;
+
+signal fifo_out_clk_error               : std_logic_vector(2 downto 0);
 
 begin
 
@@ -116,9 +134,9 @@ begin
       i_axis_creset             => i_mux_clk_rst,
       o_c00_axis                => mux_inp_axis(inp_port_idx),
       i_c00_axis                => mux_inp_axis_tready(inp_port_idx),
-      o_out_fifo_ovf            => inp_buffer_error(inp_port_idx*5+2),
-      o_data_fifo_uf            => inp_buffer_error(inp_port_idx*5+3),
-      o_meta_fifo_uf            => inp_buffer_error(inp_port_idx*5+4),
+      o_out_fifo_ovf            => o_buffer_error(inp_port_idx*5+2),
+      o_data_fifo_uf            => o_buffer_error(inp_port_idx*5+3),
+      o_meta_fifo_uf            => o_buffer_error(inp_port_idx*5+4),
       i_read_packet             => '1'
     );
   
@@ -133,12 +151,103 @@ begin
         o_pulse_ack_clkA        => open,
         i_clkB                  => i_mux_clk,
         i_clkB_reset            => i_mux_clk_rst,
-        o_output_pulse_clkB     => inp_buffer_error(inp_port_idx*5+error_idx)
+        o_output_pulse_clkB     => o_buffer_error(inp_port_idx*5+error_idx)
       );
   
   end generate error_cc_gen;
+
+  validated_enable(inp_port_idx) <= mux_inp_axis(inp_port_idx).tvalid and mux_inp_axis_tready(inp_port_idx).tready;
+  mux_inp_axis_tready(inp_port_idx).tready <= out_to_buffer_tready.tready and port_grant(inp_port_idx);
 end generate inp_port_gen;
 
+round_robin_proc : process (i_mux_clk)
+
+variable port_idx   : integer range 0 to g_num_input_ports-1 := 0;
+begin
+  if rising_edge(i_mux_clk) then
+    
+    if port_grant>0 then -- we've granted a port
+      out_to_buffer           <= mux_inp_axis(port_idx);
+      out_to_buffer.tvalid    <= validated_enable(port_idx);
+      if mux_inp_axis(port_idx).tlast='1' and validated_enable(port_idx)='1' then
+        -- this channel is done.
+        port_grant            <= (others => '0');
+        if port_idx=(g_num_input_ports-1) then -- force this to the next port so we don't try to process this channel again right away.
+          port_idx            := 0;
+        else
+          port_idx            := port_idx+1; 
+        end if;
+      end if;
+    else
+      if mux_inp_axis(port_idx).tvalid='1' and mux_inp_axis(port_idx).tstart='1' then
+        port_grant(port_idx)  <= '1';
+      else
+        if port_idx=(g_num_input_ports-1) then
+          port_idx            := 0;
+        else
+          port_idx            := port_idx+1;
+        end if;
+      end if;
+    end if;
+    
+    if i_mux_clk_rst='1' then
+      for idx in 0 to g_num_input_ports-1 loop
+        mux_inp_axis_tready(idx).tready <= '0';
+      end loop;
+      port_idx    := 0;
+      port_grant  <= (others => '0');
+    end if;
+  end if;
+end process round_robin_proc;
+
+out_buffer_inst : entity work.axis_buffer_1_0
+  generic map(
+    g_data_buffsize           => g_out_data_buffsize,
+    g_meta_buffsize           => g_out_meta_buffsize,
+    g_data_almost_full_thresh => g_out_data_almost_full_thresh,
+    g_meta_almost_full_thresh => g_out_meta_almost_full_thresh,
+    g_axi_mode_input          => false,
+    g_tstart_exists           => true,
+    g_packet_mode             => false,
+    g_max_packet_size         => f_max_array(g_inp_max_packet_size),
+    g_use_meta_fifo           => true,
+    g_use_tid                 => g_use_tid,
+    g_use_tuser               => g_use_tuser,
+    g_use_tdest               => g_use_tdest,
+    g_async_fifo              => g_out_async_fifo
+  )
+  port map(
+    i_axis_wclk               => i_mux_clk,
+    i_axis_wreset             => i_mux_clk_rst,
+    i_w00_axis                => out_to_buffer,
+    o_w00_axis                => out_to_buffer_tready,
+    o_meta_fifo_ovf           => o_buffer_error(g_num_input_ports*5),
+    o_data_fifo_ovf           => o_buffer_error(g_num_input_ports*5+1),
+    i_axis_cclk               => i_output_clk,
+    i_axis_creset             => i_output_clk_rst,
+    o_c00_axis                => o_output_axis,
+    i_c00_axis                => i_output_axis_tready,
+    o_out_fifo_ovf            => fifo_out_clk_error(0),
+    o_data_fifo_uf            => fifo_out_clk_error(1),
+    o_meta_fifo_uf            => fifo_out_clk_error(2),
+    i_read_packet             => '1'
+  );
+
+  outerror_cc_gen: for error_idx in 0 to fifo_out_clk_error'length-1 generate
+  begin
+    cc_pulse_error_inst : entity work.cc_pulse_sync_1_0
+      port map(
+        i_clkA                  => i_output_clk,
+        i_clkA_reset            => i_output_clk_rst,
+        i_input_pulse_clkA      => fifo_out_clk_error(error_idx),
+        o_ready_for_pulse_clkA  => open,
+        o_pulse_ack_clkA        => open,
+        i_clkB                  => i_mux_clk,
+        i_clkB_reset            => i_mux_clk_rst,
+        o_output_pulse_clkB     => o_buffer_error(g_num_input_ports*5+error_idx+2)
+      );
+  
+  end generate outerror_cc_gen;
 
 end architecture axis_arb_mux_1_0_arch;
 
