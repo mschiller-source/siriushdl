@@ -104,6 +104,7 @@ begin
 uut : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => 32
   ) 
   port map(
@@ -112,6 +113,7 @@ uut : entity work.cc_bus_ack_sync_1_0
     i_data_clkA       => std_logic_vector(datain),
     i_data_valid_clkA => datain_valid,
     o_data_ready_clkA => data_ready,
+    o_data_ack_clkA   => open,
     i_clkB            => clkB,
     i_reset_clkB      => reset_clkA,
     unsigned(o_data)  => dataout,

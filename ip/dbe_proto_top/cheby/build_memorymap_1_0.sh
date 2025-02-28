@@ -17,3 +17,5 @@ cheby --consts-style=python --gen-consts -i ../../aximm_fpga_version/cheby/aximm
 cheby --consts-style=python --gen-consts -i ../../aximm_datacollector_ddr/cheby/aximm_datacollector_ddr_1_0.cheby  >> ../../../sirius_python/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../axis_to_aximm/cheby/axis_to_aximm_1_0.cheby >> ../../../sirius_python/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../clock_checker/cheby/clock_checker_1_0.cheby >> ../../../sirius_python/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../dbe_subband_generator/cheby/dbe_subband_generator_1_0.cheby >> ../../../sirius_python/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../dbe_subband_generator/cheby/dbe_subband_generator_config_ram_1_0.cheby >> ../../../sirius_python/dbe_proto_top_consts.py

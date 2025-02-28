@@ -179,6 +179,7 @@ end process ddrb_cnt;
 dsp_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => dsp_counter'length
   )
   port map(
@@ -187,6 +188,7 @@ dsp_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
     i_data_clkA               => std_logic_vector(dsp_counter),
     i_data_valid_clkA         => dsp_counter_cc_ready,
     o_data_ready_clkA         => dsp_counter_cc_ready,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => dsp_counter_axi_clk,
@@ -203,6 +205,7 @@ end process frame_cnt;
 frame_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => dsp_counter'length
   )
   port map(
@@ -211,6 +214,7 @@ frame_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
     i_data_clkA               => std_logic_vector(frame_counter),
     i_data_valid_clkA         => frame_counter_cc_ready,
     o_data_ready_clkA         => frame_counter_cc_ready,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => jesd_frame_counter_axi_clk,
@@ -228,6 +232,7 @@ end process xcvr_cnt;
 xcvr_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => xcvr_counter'length
   )
   port map(
@@ -236,6 +241,7 @@ xcvr_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
     i_data_clkA               => std_logic_vector(xcvr_counter),
     i_data_valid_clkA         => xcvr_counter_cc_ready,
     o_data_ready_clkA         => xcvr_counter_cc_ready,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => jesd_xcvr_axi_clk,
@@ -245,6 +251,7 @@ xcvr_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
 ddra_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => ddra_counter'length
   )
   port map(
@@ -253,6 +260,7 @@ ddra_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
     i_data_clkA               => std_logic_vector(ddra_counter),
     i_data_valid_clkA         => ddra_counter_cc_ready,
     o_data_ready_clkA         => ddra_counter_cc_ready,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => ddracnt_axi_clk,
@@ -262,6 +270,7 @@ ddra_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
 ddrb_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => ddrb_counter'length
   )
   port map(
@@ -270,6 +279,7 @@ ddrb_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
     i_data_clkA               => std_logic_vector(ddrb_counter),
     i_data_valid_clkA         => ddrb_counter_cc_ready,
     o_data_ready_clkA         => ddrb_counter_cc_ready,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => ddrbcnt_axi_clk,

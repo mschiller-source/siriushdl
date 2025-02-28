@@ -145,7 +145,7 @@ architecture tb of tb_egress_port_1_0 is
   constant eop_empty_bits  : natural := f_log2_ceil((seg_width_bytes-1)+1);
 
   constant num_processes      : natural := 5;
-  constant p_0_sequencer      : natural := 0;
+  --constant p_0_sequencer      : natural := 0;
   constant p_1_config         : natural := 1;
   constant p_2_gen            : natural := 2;
   constant p_3_ana            : natural := 3;
@@ -234,7 +234,7 @@ architecture tb of tb_egress_port_1_0 is
   
   -- Configurer
   signal test_config              : test_config_record := test_config_null;
-  signal config_wr_faster_than_rd : std_logic;
+  --signal config_wr_faster_than_rd : std_logic;
   
   -- Generator
   signal seg_bus_tx_if : seg_bus_if_record_array(0 downto 0)(
@@ -279,8 +279,8 @@ architecture tb of tb_egress_port_1_0 is
   
   -- UUT
   -- Src IF
-  signal src_buf_depth_max_clr    : std_logic_vector(num_srcs-1 downto 0);
-  signal src_buf_depth_max        : slv_array(num_srcs-1 downto 0)(15 downto 0);
+  signal src_buf_depth_max_clr    : std_logic_vector(num_srcs-1 downto 0); -- @suppress "Signal src_buf_depth_max_clr is never read"
+  signal src_buf_depth_max        : slv_array(num_srcs-1 downto 0)(15 downto 0); -- @suppress "Signal src_buf_depth_max is never read"
   signal seg_bus_tx_ready         : std_logic_vector(num_srcs-1 downto 0);
   signal src_drop_event           : std_logic_vector(num_srcs-1 downto 0);
   signal src_drop_cnt             : slv_array(num_srcs-1 downto 0)(2 downto 0);
@@ -830,7 +830,7 @@ begin
       src_srst                 => wr_clk_srst,
 
       -- Source Segmented Buses
-      src_seg_bus_if           => seg_bus_tx_if,
+      src_seg_bus_if           => seg_bus_tx_if, -- @suppress "Incorrect array size in assignment: expected (<num_srcs>)(data((<(Unknown Scalar Value)>)(<(Unknown Scalar Value)>)), inframe((<(Unknown Scalar Value)>)), eop_empty((<(Unknown Scalar Value)>)(<(Unknown Scalar Value)>))) but was (<1>)(data((<num_segs>)(<seg_width_bits>)), inframe((<num_segs>)), eop_empty((<num_segs>)(<eop_empty_bits>)))"
       src_pkt_abort            => tx_error, -- Let the tx_error signal request an abort
 
       -- Source Status

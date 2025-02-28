@@ -14,7 +14,7 @@ entity aximm_datacollector_ddr_cheby_1_0 is
     awvalid              : in    std_logic;
     awready              : out   std_logic;
     awaddr               : in    std_logic_vector(7 downto 2);
-    awprot               : in    std_logic_vector(2 downto 0);
+    awprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: awprot is not used in siriushdl.aximm_datacollector_ddr_cheby_1_0(syn)"
     wvalid               : in    std_logic;
     wready               : out   std_logic;
     wdata                : in    std_logic_vector(31 downto 0);
@@ -25,7 +25,7 @@ entity aximm_datacollector_ddr_cheby_1_0 is
     arvalid              : in    std_logic;
     arready              : out   std_logic;
     araddr               : in    std_logic_vector(7 downto 2);
-    arprot               : in    std_logic_vector(2 downto 0);
+    arprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: arprot is not used in siriushdl.aximm_datacollector_ddr_cheby_1_0(syn)"
     rvalid               : out   std_logic;
     rready               : in    std_logic;
     rdata                : out   std_logic_vector(31 downto 0);
@@ -42,7 +42,7 @@ entity aximm_datacollector_ddr_cheby_1_0 is
     DataCollector_Reset_wstrb_o : out   std_logic_vector(3 downto 0);
     DataCollector_Reset_bvalid_i : in    std_logic;
     DataCollector_Reset_bready_o : out   std_logic;
-    DataCollector_Reset_bresp_i : in    std_logic_vector(1 downto 0);
+    DataCollector_Reset_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: DataCollector_Reset_bresp_i is not used in siriushdl.aximm_datacollector_ddr_cheby_1_0(syn)"
     DataCollector_Reset_arvalid_o : out   std_logic;
     DataCollector_Reset_arready_i : in    std_logic;
     DataCollector_Reset_araddr_o : out   std_logic_vector(2 downto 2);
@@ -50,7 +50,7 @@ entity aximm_datacollector_ddr_cheby_1_0 is
     DataCollector_Reset_rvalid_i : in    std_logic;
     DataCollector_Reset_rready_o : out   std_logic;
     DataCollector_Reset_rdata_i : in    std_logic_vector(31 downto 0);
-    DataCollector_Reset_rresp_i : in    std_logic_vector(1 downto 0);
+    DataCollector_Reset_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: DataCollector_Reset_rresp_i is not used in siriushdl.aximm_datacollector_ddr_cheby_1_0(syn)"
 
     -- Implement MM controller for I channel
     AXIS_MM_I_awvalid_o  : out   std_logic;
@@ -63,7 +63,7 @@ entity aximm_datacollector_ddr_cheby_1_0 is
     AXIS_MM_I_wstrb_o    : out   std_logic_vector(3 downto 0);
     AXIS_MM_I_bvalid_i   : in    std_logic;
     AXIS_MM_I_bready_o   : out   std_logic;
-    AXIS_MM_I_bresp_i    : in    std_logic_vector(1 downto 0);
+    AXIS_MM_I_bresp_i    : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: AXIS_MM_I_bresp_i is not used in siriushdl.aximm_datacollector_ddr_cheby_1_0(syn)"
     AXIS_MM_I_arvalid_o  : out   std_logic;
     AXIS_MM_I_arready_i  : in    std_logic;
     AXIS_MM_I_araddr_o   : out   std_logic_vector(4 downto 2);
@@ -71,7 +71,7 @@ entity aximm_datacollector_ddr_cheby_1_0 is
     AXIS_MM_I_rvalid_i   : in    std_logic;
     AXIS_MM_I_rready_o   : out   std_logic;
     AXIS_MM_I_rdata_i    : in    std_logic_vector(31 downto 0);
-    AXIS_MM_I_rresp_i    : in    std_logic_vector(1 downto 0);
+    AXIS_MM_I_rresp_i    : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: AXIS_MM_I_rresp_i is not used in siriushdl.aximm_datacollector_ddr_cheby_1_0(syn)"
 
     -- Implement MM controller for Q channel
     AXIS_MM_Q_awvalid_o  : out   std_logic;
@@ -84,7 +84,7 @@ entity aximm_datacollector_ddr_cheby_1_0 is
     AXIS_MM_Q_wstrb_o    : out   std_logic_vector(3 downto 0);
     AXIS_MM_Q_bvalid_i   : in    std_logic;
     AXIS_MM_Q_bready_o   : out   std_logic;
-    AXIS_MM_Q_bresp_i    : in    std_logic_vector(1 downto 0);
+    AXIS_MM_Q_bresp_i    : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: AXIS_MM_Q_bresp_i is not used in siriushdl.aximm_datacollector_ddr_cheby_1_0(syn)"
     AXIS_MM_Q_arvalid_o  : out   std_logic;
     AXIS_MM_Q_arready_i  : in    std_logic;
     AXIS_MM_Q_araddr_o   : out   std_logic_vector(4 downto 2);
@@ -92,7 +92,7 @@ entity aximm_datacollector_ddr_cheby_1_0 is
     AXIS_MM_Q_rvalid_i   : in    std_logic;
     AXIS_MM_Q_rready_o   : out   std_logic;
     AXIS_MM_Q_rdata_i    : in    std_logic_vector(31 downto 0);
-    AXIS_MM_Q_rresp_i    : in    std_logic_vector(1 downto 0);
+    AXIS_MM_Q_rresp_i    : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: AXIS_MM_Q_rresp_i is not used in siriushdl.aximm_datacollector_ddr_cheby_1_0(syn)"
 
     -- DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
     HostDataR_0_HostReadData_i : in    std_logic_vector(31 downto 0);
@@ -333,7 +333,7 @@ begin
   bvalid <= axi_wdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for registers 'wr_addr', 'wr_data', 'wr_sel'"
         wr_req <= '0';
         axi_awset <= '0';
         axi_wset <= '0';
@@ -372,7 +372,7 @@ begin
   rvalid <= axi_rdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for register 'rd_addr'"
         rd_req <= '0';
         axi_arset <= '0';
         axi_rdone <= '0';

@@ -90,7 +90,7 @@
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
-  use ieee.std_logic_misc.or_reduce;
+  use ieee.std_logic_misc.or_reduce; -- @suppress "Non-standard package"
 
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_div_ceil;
@@ -201,6 +201,12 @@ architecture rtl of packet_buffer_1_0 is
   signal meta_fifo_rd_count    : unsigned(f_log2_ceil(max_pkts) downto 0);
 
 begin
+
+--TODO drive these sigs
+wr_eop_err <= '0';
+rd_pkt_ram_underflow <= '0';
+
+
 
   p_wr_stats : process(wr_clk,wr_arst)
     procedure reset is

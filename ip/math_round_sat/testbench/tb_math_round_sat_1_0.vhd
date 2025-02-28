@@ -48,12 +48,12 @@ signal clkA                 : std_logic := '0';
 --signal clkB                 : std_logic := '0';
 signal reset                : std_logic := '0';
 signal in_data              : signed(g_input_int_width+g_input_frac_width downto 0);
-signal in_data_sfix         : sfixed(g_input_int_width downto (-g_input_frac_width)); -- @suppress "signal in_data_sfix is never read"
+signal in_data_sfix         : sfixed(g_input_int_width downto (-g_input_frac_width)); -- @suppress "Signal in_data_sfix is never read"
 signal out_data             : signed(g_output_int_width+g_output_frac_width downto 0);
-signal out_data_sfix        : sfixed(g_output_int_width downto (-g_output_frac_width)); -- @suppress "signal out_data_sfix is never read"
+signal out_data_sfix        : sfixed(g_output_int_width downto (-g_output_frac_width)); -- @suppress "Signal out_data_sfix is never read"
 signal in_data_valid        : std_logic := '0';
 signal out_data_valid       : std_logic := '0';
-signal dqueue               : queue_t := new_queue; -- @suppress "signal dqueue is never written"
+signal dqueue               : queue_t := new_queue; -- @suppress "Signal dqueue is never written"
 signal sat_flag             : std_logic := '0';
 constant c_directed_round_test_cases : integer := 22; --number of testcases above/below 0 to test during directed rounding.  0 will also be checked.
 

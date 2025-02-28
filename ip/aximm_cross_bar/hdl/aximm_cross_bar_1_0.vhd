@@ -83,7 +83,7 @@ entity aximm_cross_bar_1_0 is
     i_axixb_reset      : in  std_logic;
     -- Controller Ports (to/from downstream Workers)
     i_controller_clk   : in  std_logic_vector(g_downstream_workers - 1 downto 0);
-    i_controller_reset : in  std_logic_vector(g_downstream_workers - 1 downto 0);
+    i_controller_reset : in  std_logic_vector(g_downstream_workers - 1 downto 0); -- @suppress "Unused port: i_controller_reset is not used in siriushdl.aximm_cross_bar_1_0(aximm_cross_bar_1_0_arch)"
     o_aximm_c_to_w     : out t_array_axi_mm_full_c_to_w(g_downstream_workers - 1 downto 0);
     i_aximm_w_to_c     : in  t_array_axi_mm_full_w_to_c(g_downstream_workers - 1 downto 0)
   );
@@ -293,16 +293,16 @@ begin
   return data_to_return;
 end function f_unroll;
 
-function f_unroll_to_string (data : unsigned_array(g_downstream_workers-1 downto 0)) return string is
-variable data_to_return_slv : std_logic_vector((g_downstream_workers*g_axi_addr_width)-1 downto 0);
-variable data_to_return_string : string(1 to (g_downstream_workers*g_axi_addr_width)/8);
-begin
-  data_to_return_slv := f_unroll(data);
-  for cidx in 1 to ((g_downstream_workers*g_axi_addr_width)/8) loop
-    data_to_return_string(((g_downstream_workers*g_axi_addr_width)/8)-(cidx-1)) := character'val(to_integer(unsigned(data_to_return_slv(cidx*8-1 downto cidx*8-8))));
-  end loop;
-  return data_to_return_string;
-end function f_unroll_to_string;
+--function f_unroll_to_string (data : unsigned_array(g_downstream_workers-1 downto 0)) return string is
+--variable data_to_return_slv : std_logic_vector((g_downstream_workers*g_axi_addr_width)-1 downto 0);
+--variable data_to_return_string : string(1 to (g_downstream_workers*g_axi_addr_width)/8);
+--begin
+--  data_to_return_slv := f_unroll(data);
+--  for cidx in 1 to ((g_downstream_workers*g_axi_addr_width)/8) loop
+--    data_to_return_string(((g_downstream_workers*g_axi_addr_width)/8)-(cidx-1)) := character'val(to_integer(unsigned(data_to_return_slv(cidx*8-1 downto cidx*8-8))));
+--  end loop;
+--  return data_to_return_string;
+--end function f_unroll_to_string;
 
 begin
   -- we want to ensure the type is constrained to the generic specified width at compile time.

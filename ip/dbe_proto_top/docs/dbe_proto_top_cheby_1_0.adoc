@@ -13335,7 +13335,7 @@ Mode for NCI block
 
 s| axis_enable
 s| aximm_enable
-s| SingleShot
+| -
 | -
 | -
 | -
@@ -13362,8 +13362,6 @@ axis_enable::
 When '1', data will be sent to AXIS output
 aximm_enable::
 When '1', data will be sent to AXIS output
-SingleShot::
-When '1', only a single capture will occur, after which the NCI will be disabled
 function_select::
 0=Decimate, 1=NCI, 2=Maximum, 3=Minimum, others for future use.
 fft_frames_per_output::

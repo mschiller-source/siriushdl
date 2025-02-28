@@ -1,0 +1,30 @@
+Header word
+[col="1,1,1"]
+|===
+|*BIT*|*Field Name*|*Field Description*
+|31:00|StreamNum|A Software Assigned 32-bit Stream identifier based on the DBE-CSP ICD
+|63:32|Epoch|The Epoch, or starting second number as further defined in the DBE-CSP ICD
+|127:64|SampleNumber|The 8GSPS referenced Sample number correponding with the first sample of this message.  Eg LSB is typically 125pS.  For decimated data from the IFFT processor this still reflects the sample number of the first cell
+|135:128|FPGAChannelNumI|ChannelNum of the FPGA ADC input that was used for the I data in this message
+|143:136|TranscieverIDI|TranscieverID of the FPGA Transciever input that was used for the I data in this message
+|151:144|FPGAChannelNumQ|ChannelNum of the FPGA ADC input that was used for the Q data in this message
+|159:152|TranscieverIDQ|TranscieverID of the FPGA Transciever input that was used for the Q data in this message
+|189:160|SamplesPerPacket|The number of samples in this packet, note samples are in the sample rate of the packet.  Eg Samplenumber may not increment by the number of samples if the data is FFT data or IFFT output data (which is decimated)
+|190|jesd_link_valid|Indicates the JESD Links were valid for this packet ('1' when jesd link is valid for all cells in packet)
+|191|ChannelChangeFlag_n|'0' when the channel is changing, '1' when channel is stable
+|207:192|FFTScaleSchedule|Effects gain at each stage of the FFT, for each '0' data is not shifted, '1' data is divided by 2 at that stage
+|215:208|EthernetQuantizeSize|Bits to quantize to in Ethernet Packetizer
+|227:216|IFFTScaleSchedule|Effects gain at each stage of the IFFT, for each '0' data is not shifted, '1' data is divided by 2 at that stage
+|231:228|IFFTSize|Reserved for Future Use.  May eventually select the IFFT size IFFT size would be 2^IFFTSize^  eg the normal 512 IFFT would require a 0x9 to be programmed here.
+|249:232|PostIFFTGain|A U2.16 Scale value to apply to the IFFT output data
+|285:250|NCOFreq| (aka PhaseIncrement) NCOFreq is a U0.35 value indicateing the amount of full rotations in phase to increment  eg the lsb is (2pi/2^36^) radians. Note the phase increment is defined in the output sample rate as it is applied for each sample of the output
+|321:286|NCOPhase|Phase of NCO at samplenumber 0.  LSB is (2pi/2^36^) radians
+|329:322|PhaseDither|One-Hot Controlled, allows upto 8 phase dither bits to be enabled.
+|345:330|SubbandCenterIdx|Indicates the center FFT cell in the subband
+|361:346|SubbandOverlap|Indicates the number of cells, in 8GSPS units contained in a subband.  The actual overlap is therefore 8192-SubbandOverlap
+|379:362|FinalGain|A U2.16 Scale value to apply in the Ethernet Quantizer to scale for output processing
+|381:380|PostIFFTDecimation| Indicates post ifft decimation.  "00" = don't decimate; "01" = Decimate by 2, "10" = Reserved For Future Use, "11" = Decimate by 4.
+
+
+
+|===

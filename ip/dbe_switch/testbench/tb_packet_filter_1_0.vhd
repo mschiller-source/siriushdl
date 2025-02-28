@@ -111,7 +111,7 @@ architecture tb of tb_packet_filter_1_0 is
   constant eop_empty_bits       : natural := f_log2_ceil((seg_width_bytes-1)+1);
 
   constant num_processes      : natural := 5;
-  constant p_0_sequencer      : natural := 0;
+  --constant p_0_sequencer      : natural := 0;
   constant p_1_config         : natural := 1;
   constant p_2_gen            : natural := 2;
   constant p_3_ana            : natural := 3;
@@ -827,7 +827,7 @@ architecture tb of tb_packet_filter_1_0 is
   
   -- Configurer
   signal test_config              : test_config_record := test_config_null;
-  signal config_wr_faster_than_rd : std_logic;
+  --signal config_wr_faster_than_rd : std_logic;
   
   -- Generator
   signal seg_bus_tx_ready : std_logic;
@@ -865,7 +865,7 @@ architecture tb of tb_packet_filter_1_0 is
   signal tx_drop_prev_pad_cnt     : natural;
   
   -- UUT
-  signal src_abort                : std_logic_vector(num_segs-1 downto 0);
+  --signal src_abort                : std_logic_vector(num_segs-1 downto 0);
   signal src_pad_event            : std_logic;
   signal src_drop_event           : std_logic;
   signal src_drop_cnt             : std_logic_vector(1 downto 0);
@@ -874,7 +874,7 @@ architecture tb of tb_packet_filter_1_0 is
   signal src_drop_2_eops          : std_logic;
   signal src_drop_congestion      : std_logic;
   signal src_drop_prev_pad        : std_logic;
-  signal dest_abort               : std_logic_vector(num_segs-1 downto 0);
+  --signal dest_abort               : std_logic_vector(num_segs-1 downto 0);
 
 begin
   assert (num_segs=16) report "tb_packet_filter.vhd: The test cases for this test bench have been defined assuming a bus with 16 segments" severity failure;
@@ -984,9 +984,9 @@ begin
   -----------------------------
   p_config : process
     variable test_config_i : test_config_record;
-    variable num_tx_pkts   : natural;
-    variable frame_len_min : natural;
-    variable frame_len_max : natural;
+    --variable num_tx_pkts   : natural;
+    --variable frame_len_min : natural;
+    --variable frame_len_max : natural;
   begin
     -- Start setup and control sequence here
     init_process_status_flags(p_1_config, process_flags);
@@ -1549,7 +1549,9 @@ begin
       -- Destination Segmented Bus
       dest_port_ready           => seg_bus_rx_ready,
       dest_seg_bus_if           => seg_bus_rx_if,
-      dest_pkt_abort            => rx_error
+      dest_pkt_abort            => rx_error,
+      dest_sop                  => open,
+      dest_eop                  => open
     );
 
 end architecture;

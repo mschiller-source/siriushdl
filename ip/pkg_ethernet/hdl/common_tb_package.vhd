@@ -302,7 +302,7 @@ package body common_tb_package is
     wait for 1 ns;
   end procedure;
 
-  procedure start_all_processes(constant process_select : in    natural_array;
+  procedure start_all_processes(constant process_select : in    natural_array; -- @suppress "Unused declaration"
                                 signal   process_flags  : inout process_flags_array) is
     variable all_process_in_progress : std_logic := '0';
   begin

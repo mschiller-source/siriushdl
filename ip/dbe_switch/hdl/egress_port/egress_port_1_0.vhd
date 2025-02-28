@@ -38,7 +38,7 @@
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
-  use ieee.std_logic_misc.or_reduce;
+  use ieee.std_logic_misc.or_reduce; -- @suppress "Non-standard package"
 
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
@@ -71,7 +71,7 @@ entity egress_port_1_0 is
     src_pkt_abort            : in  slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
 
     -- Source Status
-    src_buf_depth_max_clr    : out std_logic_vector(num_srcs-1 downto 0);
+    src_buf_depth_max_clr    : out std_logic_vector(num_srcs-1 downto 0); -- @suppress "Signal src_buf_depth_max_clr is never written"
     src_buf_depth_max        : out slv_array(num_srcs-1 downto 0)(15 downto 0);
     src_drop_event           : out std_logic_vector(num_srcs-1 downto 0);
     src_drop_cnt             : out slv_array(num_srcs-1 downto 0)(2 downto 0);
@@ -146,9 +146,9 @@ architecture rtl of egress_port_1_0 is
                                   inframe(num_segs-1 downto 0),
                                   eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                                 );
-  signal rd_sop               : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
+  signal rd_sop               : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0); -- @suppress "Signal rd_sop is never read"
   signal rd_seg_en            : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
-  signal rd_eop               : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0);
+  signal rd_eop               : slv_array(num_srcs-1 downto 0)(num_segs-1 downto 0); -- @suppress "Signal rd_eop is never read"
 
   signal dest_seg_bus_if_ctrl : seg_bus_if_ctrl_record(
                                   inframe(num_segs-1 downto 0),
@@ -213,12 +213,15 @@ begin
         src_seg_bus_if            => src_seg_bus_if(src),
         src_pkt_abort             => src_pkt_abort(src),
 
+        src_pad_event             => open,
         -- Source Status
         src_drop_event            => filt_drop_event(src),
         src_drop_cnt              => filt_drop_cnt(src),
         src_drop_2_sops           => src_drop_2_sops(src),
         src_drop_2_eops           => src_drop_2_eops(src),
         src_drop_congestion       => src_drop_congestion(src),
+        src_drop_short            => open,
+        src_drop_prev_pad         => open,
       
         ----------------------
         -- Filtered Interface

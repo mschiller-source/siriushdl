@@ -444,6 +444,7 @@ aximm_interface_inst : entity siriushdl.dsp_nci_spec_analyzer_cheby_1_0
 cc_offset_inst : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => offset'length
   )
   port map(
@@ -452,6 +453,7 @@ cc_offset_inst : entity siriushdl.cc_bus_ack_sync_1_0
     i_data_clkA               => offset_axi_clk,
     i_data_valid_clkA         => offset_update_axi_clk,
     o_data_ready_clkA         => open,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_clk_div3,
     i_reset_clkB              => nci_reset,
     signed(o_data)            => offset,
@@ -461,6 +463,7 @@ cc_offset_inst : entity siriushdl.cc_bus_ack_sync_1_0
 cc_ncifunction_inst : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => nci_mode_axi_clk'length
   )
   port map(
@@ -469,6 +472,7 @@ cc_ncifunction_inst : entity siriushdl.cc_bus_ack_sync_1_0
     i_data_clkA               => nci_mode_axi_clk,
     i_data_valid_clkA         => nci_mode_update_axi_clk,
     o_data_ready_clkA         => open,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_clk_div3,
     i_reset_clkB              => nci_reset,
     o_data                    => nci_mode_fpga_clk,

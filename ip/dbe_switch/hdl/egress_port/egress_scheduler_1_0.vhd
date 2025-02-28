@@ -31,7 +31,7 @@
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
-  use ieee.std_logic_misc.or_reduce;
+  use ieee.std_logic_misc.or_reduce; -- @suppress "Non-standard package"
 
 library siriushdl;
   use siriushdl.pkg_sirius_def.maxintarray;
@@ -95,18 +95,18 @@ architecture rtl of egress_scheduler_1_0 is
   constant num_segs_log             : natural := f_log2_ceil(num_segs);
   constant seg_width_bits           : natural := seg_bus_width/num_segs;
   constant seg_width_bytes          : natural := seg_width_bits/8;
-  constant bytes_to_words_bits      : natural := f_log2_ceil(seg_bus_width/8);
+  --constant bytes_to_words_bits      : natural := f_log2_ceil(seg_bus_width/8);
   constant bytes_to_segs_bits       : natural := f_log2_ceil(seg_width_bytes);
   constant max_frame_size_bytes_log : natural := f_log2_ceil(max_frame_size_bytes);
   constant max_frame_size_segs_log  : natural := max_frame_size_bytes_log-bytes_to_segs_bits;
 
   -- RAM config
   -- Internal RAM sels
-  constant ram_sel_src_sched    : std_logic_vector(1 downto 0) := "00";
-  constant ram_sel_port_sched  : std_logic_vector(1 downto 0) := "01";
+  --constant ram_sel_src_sched    : std_logic_vector(1 downto 0) := "00";
+  --constant ram_sel_port_sched  : std_logic_vector(1 downto 0) := "01";
 
   -- OP code definitions
-  constant ram_op_code_wr      : std_logic_vector(1 downto 0) := "00";
+  --constant ram_op_code_wr      : std_logic_vector(1 downto 0) := "00";
 
   -- Sched FIFO
   constant sched_fifo_rd_lat   : natural := 3;
@@ -213,7 +213,7 @@ architecture rtl of egress_scheduler_1_0 is
   signal read_state                : read_state_t;
   signal rd_src_reg                : unsigned(num_srcs_log-1 downto 0);
   signal rd_req_id                 : unsigned(req_queue_depth_log downto 0);
-  signal sop_word                  : std_logic;
+  signal sop_word                  : std_logic; -- @suppress "Signal sop_word is never read"
   signal src_rd_req_i              : std_logic_vector(num_srcs-1 downto 0);
   signal next_wr_offset            : unsigned(num_segs_log-1 downto 0);
   signal next_sop_segs             : unsigned(num_segs_log downto 0);
@@ -335,6 +335,8 @@ begin
       next_wr_offset              <= (others=>'0');
       next_sop_segs               <= to_unsigned(num_segs,next_sop_segs'length);
       seg_cnt                     <= (others=>'0');
+      next_sop_index              <= (others=> '0');
+      src_rd_en                   <= (others => '0');
     end procedure;
     variable v_req_queue_depth : unsigned(wr_req_id_req'range);
     variable v_next_sop_index  : unsigned(num_segs_log-1 downto 0);

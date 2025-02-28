@@ -1,0 +1,16 @@
+= DBE Subband Generator NCO 1.0 
+
+.DBE Subband Generator NCO v1.0 Block Diagram
+image:dbe_subband_generator_nco_1_0.drawio.svg["DBE Subband Generator NCO v1.0",align=center]
+
+The Subband generator processes more than 1 sample at a time.  Typically 16 samples (generically controlled) flow in parallel.  At this point in the processing data is flowing in the time domain at 250MSPS. Each packet that arrives may represent a different channel, with different settings.  Therefore this block will always need to reinitialize the underlying NCO blocks for each packet at the start of incoming packet.
+
+The state machine/axi packet parser block will first parse out the NCO related settings, the current postIFFT decimation rate, and the sample number.  The sample number represents the sample number at 8GSPS, while this block operates at a decimated rate, so the sample number will be shifted based on the current decimation rate.  Next we need to calculate the starting phase for the current packet, this can be done by multiplying the sample number by the programmed phase increment (eg frequency).  The phase increment is typically a U0.36 number representing 0 to 2pi.   (the number of phase bits is generically programmable).   The sample number is either U60.4 (for 500MSPS mode, eg IFFTPostDecim=0), U59.5 (for 250MSPS Mode, eg IFFTPostDecim=1) or U58.6 (for 125MSPS Mode, eg IFFTPostDecim=3).  [IFFTPostDecim=2 would program a 166.667 Mode which is currently not supported].
+
+By multiplying the Sample number by the phaseincrement we can determine the starting phase for the first sample in the packet. Though we must also include the software provided 36-bit starting phase.  When calculating this we must keep track of the fixed point, so that we take highest fractional bits for the initial phase of sample0. Because decimation changes the number of fractional bits, the postifftdecimation must therefore be a factor. However, because there are multiple samples arriving in parallel, we must also calculate the phase of each subsequent sample as well.  This can be accomplished by adding the phase increment to this initial multiplied value repeatedly and using different starting phases for each parallel NCO block.
+
+The NCOs must also be configured with their own phase increment but because each NCO is only receiging 1/16 of samples (typically depending on gemerics of how many samples arrive in parallel), we must give phase increments that are 16x bigger (or g_samples_wide).
+
+
+
+For packet structure information, please refer to dbe_subband_generator_pkg, which provides header defintions in the form of constants, comments, and functions to convert to/from VHDL structures.

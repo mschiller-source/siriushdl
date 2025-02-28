@@ -11,7 +11,7 @@
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
-  use ieee.std_logic_misc.or_reduce;
+  use ieee.std_logic_misc.or_reduce; -- @suppress "Non-standard package"
   
 library siriushdl;
   use siriushdl.pkg_sirius_def.maxintarray;
@@ -98,8 +98,8 @@ architecture rtl of packet_buffer_reader_1_0 is
   -- E.g. Representing 8 takes 4 bits but f_log2_ceil(8) = 3
   constant eop_empty_bits  : natural := f_log2_ceil((seg_width_bytes-1)+1);
 
-  constant max_frame_size_segs      : natural := f_div_ceil(max_frame_size_bytes,seg_width_bytes);
-  constant max_frame_size_segs_log2 : natural := f_log2_ceil(max_frame_size_segs);
+  --constant max_frame_size_segs      : natural := f_div_ceil(max_frame_size_bytes,seg_width_bytes);
+  --constant max_frame_size_segs_log2 : natural := f_log2_ceil(max_frame_size_segs);
 
   constant meta_fifo_rd_lat         : natural := 4;
   constant meta_fifo_compare_bits   : natural := maxintarray((f_log2_ceil(meta_fifo_rd_lat), f_log2_ceil(max_pkts)+1));
@@ -153,16 +153,16 @@ architecture rtl of packet_buffer_reader_1_0 is
   signal read_state              : read_state_t;
   signal rd_offset               : unsigned(num_segs_log-1 downto 0);
   signal next_rd_offset          : unsigned(num_segs_log-1 downto 0);
-  signal sop_index_raw           : unsigned(num_segs_log-1 downto 0);
+  signal sop_index_raw           : unsigned(num_segs_log-1 downto 0); -- @suppress "Signal sop_index_raw is never read"
   signal next_sop_index_raw      : unsigned(num_segs_log-1 downto 0);
-  signal rd_sop_loc_reg          : std_logic_vector(num_segs_log-1 downto 0);
+  signal rd_sop_loc_reg          : std_logic_vector(num_segs_log-1 downto 0); -- @suppress "Signal rd_sop_loc_reg is never read"
   signal rd_abort_reg            : std_logic;
   signal rd_short_reg            : std_logic;
   signal rd_byte_length_reg      : unsigned(max_frame_size_bytes_log downto 0);
   signal rd_seg_length_reg       : unsigned(max_frame_size_segs_log downto 0);
  -- Make seg_cnt the same size as rd_byte_length since bytes_to_segs returns an SLV the same length as the input
   signal seg_cnt                 : unsigned(max_frame_size_segs_log downto 0);
-  signal rd_segs                 : unsigned(max_frame_size_segs_log downto 0);
+  signal rd_segs                 : unsigned(max_frame_size_segs_log downto 0); -- @suppress "Signal rd_segs is never read"
   signal bytes_on_eop            : unsigned(max_frame_size_bytes_log downto 0);
   signal segs_on_eop             : unsigned(max_frame_size_segs_log downto 0);
   signal rd_en_raw_pipe          : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
@@ -240,6 +240,8 @@ begin
       rd_sop                   <= (others=>'0');
       rd_seg_en                <= (others=>'0');
       rd_eop                   <= (others=>'0');
+      next_sop_index_raw       <= (others=>'0');
+      rd_seg_length_reg        <= (others=>'0');
     end procedure;
     variable v_next_shift_index   : unsigned(num_segs_log-1 downto 0);
   begin

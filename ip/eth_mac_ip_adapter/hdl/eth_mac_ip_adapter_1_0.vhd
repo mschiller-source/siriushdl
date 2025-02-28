@@ -163,9 +163,9 @@ architecture rtl of eth_mac_ip_adapter_1_0 is
   signal mac_init_done_rx                         : std_logic;
 
   signal o_tx_arst_n_i                            : std_logic;
-  signal o_tx_arst_n_i_sync                       : std_logic_vector(2 downto 0);
+  --signal o_tx_arst_n_i_sync                       : std_logic_vector(2 downto 0);
   signal o_rx_arst_n_i                            : std_logic;
-  signal o_rx_arst_n_i_sync                       : std_logic_vector(2 downto 0);
+  --signal o_rx_arst_n_i_sync                       : std_logic_vector(2 downto 0);
 
   signal rx_mac_seg_bus_if_ctrl                   : seg_bus_if_ctrl_record(
                                                      inframe(num_segs-1 downto 0),
@@ -177,6 +177,12 @@ architecture rtl of eth_mac_ip_adapter_1_0 is
   signal rx_mac_seg_bus_if_status                 : slv_array(num_segs-1 downto 0)(2 downto 0);
 
 begin
+
+--TODO: Should these be driven to something else?
+o_tx_arst_n_sync <= '0';
+o_rx_arst_n_sync <= '0';
+
+
   -----------------------------
   -- Clock/Reset
   -----------------------------

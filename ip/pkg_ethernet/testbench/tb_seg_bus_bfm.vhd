@@ -120,7 +120,7 @@ architecture tb of tb_seg_bus_bfm is
   constant tb_name : string := "tb_seg_bus_bfm.vhd";
 
   constant num_processes : natural := 4;
-  constant p_0_sequencer : natural := 0;
+  --constant p_0_sequencer : natural := 0;
   constant p_1_config    : natural := 1;
   constant p_2_gen       : natural := 2;
   constant p_3_ana       : natural := 3;
@@ -195,7 +195,7 @@ architecture tb of tb_seg_bus_bfm is
   --------------------------------------------
   signal clk_slv        : std_logic_vector(num_clks-1 downto 0);
   signal arst           : std_logic;
-  signal clk_arst       : std_logic_vector(num_clks-1 downto 0);
+  signal clk_arst       : std_logic_vector(num_clks-1 downto 0); -- @suppress "Signal clk_arst is never read"
   signal process_flags  : process_flags_array(num_processes-1 downto 0) := (others=>process_flags_z);
   signal test_flags     : test_flags_array(num_tests-1 downto 0) := (others=>test_flags_z);
   signal now_ns         : std_logic_vector(31 downto 0);
@@ -307,8 +307,8 @@ begin
   p_config : process
     variable test_config_i : test_config_record;
     variable num_tx_pkts   : natural;
-    variable frame_len_min : natural;
-    variable frame_len_max : natural;
+    variable frame_len_min : natural; -- @suppress "Variable frame_len_min is never read"
+    variable frame_len_max : natural; -- @suppress "Variable frame_len_max is never read"
   begin
     -- Start setup and control sequence here
     init_process_status_flags(p_1_config, process_flags);

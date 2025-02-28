@@ -67,7 +67,7 @@ signal temp_m_axi_awid      : std_logic_vector(g_axi_id_width-1 downto 0);
 signal temp_m_axi_awaddr    : std_logic_vector(g_axi_addr_width-1 downto 0) := (others => '0');
 signal temp_m_axi_awlen     : std_logic_vector(7 downto 0);
 signal temp_m_axi_awsize    : std_logic_vector(2 downto 0);
-signal nc_m_axi_wuser       : std_logic_vector(i_axis_c_to_w.tuser'length-1 downto 0); -- @suppress "signal nc_m_axi_wuser is never read"
+signal nc_m_axi_wuser       : std_logic_vector(i_axis_c_to_w.tuser'length-1 downto 0); -- @suppress "Signal nc_m_axi_wuser is never read"
 component axis2mm
 	generic(
 		C_AXI_ADDR_WIDTH      : integer;

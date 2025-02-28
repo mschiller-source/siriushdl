@@ -33,7 +33,7 @@
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
-  use ieee.std_logic_misc.or_reduce;
+  use ieee.std_logic_misc.or_reduce; -- @suppress "Non-standard package"
 
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
@@ -172,7 +172,7 @@ architecture tb of tb_eth_mac_ip_adapter_1_0 is
   constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_frame_len_mode, test_params_err_inject_mode);
 
   constant num_processes  : natural := 4;
-  constant p_0_sequencer  : natural := 0;
+  --constant p_0_sequencer  : natural := 0;
   constant p_1_config     : natural := 1;
   constant p_2_gen        : natural := 2;
   constant p_3_ana        : natural := 3;
@@ -253,7 +253,7 @@ architecture tb of tb_eth_mac_ip_adapter_1_0 is
   signal rx_clk_srst           : std_logic;
 
   -- Receiever
-  signal seg_bus_rx_ready : std_logic;
+  signal seg_bus_rx_ready : std_logic; -- @suppress "Signal seg_bus_rx_ready is never read"
   signal seg_bus_rx_if    : seg_bus_if_record(
                               data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
                               inframe(num_segs-1 downto 0),
@@ -283,7 +283,7 @@ architecture tb of tb_eth_mac_ip_adapter_1_0 is
   signal fake_ip_i_tx_mac_eop_empty        : std_logic_vector(num_segs*3-1 downto 0);
   signal fake_ip_o_tx_mac_ready            : std_logic;
   signal fake_ip_i_tx_mac_error            : std_logic_vector(num_segs-1 downto 0);
-  signal fake_ip_i_tx_mac_skip_crc         : std_logic_vector(num_segs-1 downto 0);
+  signal fake_ip_i_tx_mac_skip_crc         : std_logic_vector(num_segs-1 downto 0); -- @suppress "Signal fake_ip_i_tx_mac_skip_crc is never read"
   signal fake_ip_o_rx_mac_data             : std_logic_vector(seg_bus_width-1 downto 0);
   signal fake_ip_o_rx_mac_valid            : std_logic;
   signal fake_ip_o_rx_mac_inframe          : std_logic_vector(num_segs-1 downto 0);
@@ -454,8 +454,8 @@ begin
   p_config : process
     variable test_config_i : test_config_record;
     variable num_tx_pkts   : natural;
-    variable frame_len_min : natural;
-    variable frame_len_max : natural;
+    variable frame_len_min : natural; -- @suppress "Variable frame_len_min is never read"
+    variable frame_len_max : natural; -- @suppress "Variable frame_len_max is never read"
   begin
     -- Start setup and control sequence here
     init_process_status_flags(p_1_config, process_flags);

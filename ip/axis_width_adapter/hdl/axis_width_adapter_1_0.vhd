@@ -86,7 +86,7 @@ width_mode_generate : if g_input_width_tdata=36 and g_output_width_tdata=32 and 
   signal start_flag           : std_logic;
   signal cache_data           : std_logic_vector(g_output_width_tdata-1 downto 0);
   signal tready_int           : std_logic;
-  signal packer_mux_stateS    : integer range 0 to 16; -- @suppress "signal packer_mux_stateS is never read"
+  signal packer_mux_stateS    : integer range 0 to 16; -- @suppress "Signal packer_mux_stateS is never read"
   begin
     tready <= buffer_axis_to_logic.tready and tready_int;
     o_width_adapt_error <= '0';
@@ -246,7 +246,7 @@ elsif (g_output_width_tdata=16) and (g_input_width_tdata=36) generate
   signal start_flag           : std_logic;
   signal cache_data           : std_logic_vector(35 downto 0);
   signal tready_int           : std_logic;
-  signal packer_mux_stateS    : integer range 0 to 11; -- @suppress "signal packer_mux_stateS is never read"
+  signal packer_mux_stateS    : integer range 0 to 11; -- @suppress "Signal packer_mux_stateS is never read"
   signal tlast_latch          : std_logic;
   begin
     tready <= buffer_axis_to_logic.tready and tready_int;
@@ -399,7 +399,7 @@ elsif (g_output_width_tdata=192) and (g_input_width_tdata=480) and g_input_uses_
   signal cache_data           : std_logic_vector(g_input_width_tdata-1 downto 0);
   signal tready_int           : std_logic;
   signal schedule_tlast       : std_logic;
-  signal packer_mux_stateS    : integer range 0 to 4; -- @suppress "signal packer_mux_stateS is never read"
+  signal packer_mux_stateS    : integer range 0 to 4; -- @suppress "Signal packer_mux_stateS is never read"
   begin
     tready <= buffer_axis_to_logic.tready and tready_int;
     o_width_adapt_error <= '0';
@@ -532,7 +532,7 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
   signal cache_data           : std_logic_vector(g_input_width_tdata-1 downto 0);
   signal tready_int           : std_logic;
   signal schedule_tlast       : std_logic;
-  signal packer_mux_stateS    : integer range 0 to 7; -- @suppress "signal packer_mux_stateS is never read"
+  signal packer_mux_stateS    : integer range 0 to 7; -- @suppress "signal packer_mux_stateS is never read" -- @suppress "Signal packer_mux_stateS is never read"
   begin
     tready <= buffer_axis_to_logic.tready and tready_int;
     o_width_adapt_error <= '0';
@@ -768,9 +768,9 @@ mod8 : block
   signal AB_ping_pongW        : std_logic; -- when '0' next to write is A, when '1' next to write is B.
   signal AB_ping_pongR        : std_logic; -- when '0' next to read is A, when '1' next to read is B.
   signal regdata_byte_enableS : std_logic_vector((c_reg_size/8)-1 downto 0);
-  signal regdataS             : std_logic_vector(c_reg_size-1 downto 0); -- @suppress "signal regdataS is never read"
-  signal reglast_enableS      : std_logic_vector((c_reg_size/8)-1 downto 0); -- @suppress "signal reglast_enableS is never read"
-  signal regstart_enableS     : std_logic_vector((c_reg_size/8)-1 downto 0); -- @suppress "signal regstart_enableS is never read"
+  signal regdataS             : std_logic_vector(c_reg_size-1 downto 0); -- @suppress "Signal regdataS is never read"
+  signal reglast_enableS      : std_logic_vector((c_reg_size/8)-1 downto 0); -- @suppress "Signal reglast_enableS is never read"
+  signal regstart_enableS     : std_logic_vector((c_reg_size/8)-1 downto 0);  -- @suppress "Signal regstart_enableS is never read"
   begin
     tready <= '0' when (A_start_Valid='1' and B_start_Valid='1') else '1' when unsigned(regdata_byte_enableS(regdata_byte_enableS'length-1 downto regdata_byte_enableS'length-i_worker_axis.tkeep'length))=0 and buffer_axis_to_logic.tready='1' else '0';
 
@@ -959,9 +959,9 @@ mod4 : block
   signal AB_ping_pongW        : std_logic; -- when '0' next to write is A, when '1' next to write is B.
   signal AB_ping_pongR        : std_logic; -- when '0' next to read is A, when '1' next to read is B.
   signal regdata_nib_enableS  : std_logic_vector((c_reg_size/4)-1 downto 0);
-  signal regdataS             : std_logic_vector(c_reg_size-1 downto 0); -- @suppress "signal regdataS is never read"
-  signal reglast_enableS      : std_logic_vector((c_reg_size/4)-1 downto 0); -- @suppress "signal reglast_enableS is never read"
-  signal regstart_enableS     : std_logic_vector((c_reg_size/4)-1 downto 0); -- @suppress "signal regstart_enableS is never read"
+  signal regdataS             : std_logic_vector(c_reg_size-1 downto 0); -- @suppress "signal regdataS is never read" -- @suppress "Signal regdataS is never read"
+  signal reglast_enableS      : std_logic_vector((c_reg_size/4)-1 downto 0); -- @suppress "signal reglast_enableS is never read" -- @suppress "Signal reglast_enableS is never read"
+  signal regstart_enableS     : std_logic_vector((c_reg_size/4)-1 downto 0); -- @suppress "signal regstart_enableS is never read" -- @suppress "Signal regstart_enableS is never read"
   begin
     tready <= '0' when (A_start_Valid='1' and B_start_Valid='1') else '1' when unsigned(regdata_nib_enableS(regdata_nib_enableS'length-1 downto regdata_nib_enableS'length-i_worker_axis.tdata'length/4))=0 and buffer_axis_to_logic.tready='1' else '0';
 

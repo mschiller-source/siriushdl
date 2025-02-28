@@ -178,7 +178,7 @@ begin
       axi_controller_clk_reset  <= '0';
       wait until axi_worker_clk'event and axi_worker_clk='1';
       axi_worker_clk_reset      <= '0';
-      if run("length1 packet 2000") then
+      if run("length1_packet_2000") then
         for pkt_idx in 1 to 2000 loop
           packet_len := 1;
           --push(dqueue,packet_len);
@@ -219,7 +219,7 @@ begin
           end if;
         end loop;
         check(data_received='1', "All data was not verified after 100mS something went wrong");      
-      elsif run("4packet test") then
+      elsif run("4packet_test") then
         -- This is a simple 4 packet test
         -- the test bench will send 4 8 word long packets and verify that 4 packets are received
         --push(dqueue,4);
@@ -259,7 +259,7 @@ begin
         end loop;
         wait for 50000 ns;
         check(data_received='1', "All data was not verified after 50000nS something went wrong");
-      elsif run("Random Packet Test") then
+      elsif run("Random_Packet_Test") then
         -- in random mode we don't use the queues, because GHDL and nvc seem to struggle with them
         -- instead we use a random variable with the same initial value
         --push(dqueue,rnd'instance_name);
@@ -354,7 +354,7 @@ begin
     ctid                      := (others => '0');
     ctkeep                    := (others => '1');
     ctstrb                    := (others => '1');
-    if running_test_case="length1 packet 2000" then
+    if running_test_case="length1_packet_2000" then
 
       packets_to_verify := 2000;
       for pkt_idx in 1 to packets_to_verify loop
@@ -417,7 +417,7 @@ begin
       end loop;
       wait for 500 ns;
       data_received <= '1';         
-    elsif running_test_case="4packet test" then
+    elsif running_test_case="4packet_test" then
       -- This is a simple 4 packet test
       -- the test bench will send 4 8 word long packets and verify that 4 packets are received
       packets_to_verify := 4;
@@ -484,7 +484,7 @@ begin
       end loop;
       wait for 500 ns;
       data_received <= '1';
-    elsif running_test_case="Random Packet Test" then
+    elsif running_test_case="Random_Packet_Test" then
 
       packets_to_verify := c_num_random_packets;
       for pkt_idx in 1 to packets_to_verify loop

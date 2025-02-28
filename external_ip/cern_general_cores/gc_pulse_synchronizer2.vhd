@@ -107,7 +107,7 @@ begin  -- rtl
   p_input_ack : process(clk_in_i)
   begin
     if rising_edge(clk_in_i) then
-      if rst_in_n_i = '0' then
+      if rst_in_n_i = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for register 'out_feedback'"
         d_p_d0 <= '0';
         d_ack <= '0';
         d_ack_d0 <= '0';

@@ -11,7 +11,7 @@
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
-  use ieee.std_logic_misc.or_reduce;
+  use ieee.std_logic_misc.or_reduce; -- @suppress "Non-standard package"
   
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_div_ceil;
@@ -81,7 +81,7 @@ architecture rtl of packet_buffer_writer_1_0 is
   constant seg_width_bits           : natural := seg_bus_width/num_segs;
   constant seg_width_bytes          : natural := seg_width_bits/8;
   constant seg_to_bytes_bits        : natural := f_log2_ceil(seg_width_bytes);
-  constant max_frame_size_bytes_log : natural := f_log2_ceil(max_frame_size_bytes);
+  --constant max_frame_size_bytes_log : natural := f_log2_ceil(max_frame_size_bytes);
 
   -- +1 to make sure there are enough bits to actually represent the number
   -- E.g. Representing 8 takes 4 bits but f_log2_ceil(8) = 3
@@ -130,12 +130,12 @@ architecture rtl of packet_buffer_writer_1_0 is
   signal wr_ready_i_d2                    : std_logic;
   signal any_abort_pipe                   : std_logic_vector(wr_pipe_lat downto 1);
   signal abort_on_or_before_eop           : std_logic;
-  signal abort_on_or_after_sop            : std_logic;
-  signal sop_abort_seg_en_mask            : std_logic_vector(num_segs-1 downto 0);
+  signal abort_on_or_after_sop            : std_logic; -- @suppress "Signal abort_on_or_after_sop is never read"
+  signal sop_abort_seg_en_mask            : std_logic_vector(num_segs-1 downto 0); -- @suppress "Signal sop_abort_seg_en_mask is never read"
   signal eop_after_sop                    : std_logic;
   signal sop_loc                          : unsigned(num_segs_log-1 downto 0);
-  signal sop_loc_reg                      : unsigned(num_segs_log-1 downto 0);
-  signal eop_loc                          : unsigned(num_segs_log-1 downto 0);
+  signal sop_loc_reg                      : unsigned(num_segs_log-1 downto 0); -- @suppress "Signal sop_loc_reg is never read"
+  --signal eop_loc                          : unsigned(num_segs_log-1 downto 0);
   signal sop_word                         : std_logic_vector(num_segs-1 downto 0);
   signal next_sop_word                    : std_logic_vector(num_segs-1 downto 0);
   signal eop_sum_pipe                     : unsigned_array(wr_pipe_lat downto 2)(num_segs_log downto 0);
@@ -152,7 +152,7 @@ architecture rtl of packet_buffer_writer_1_0 is
   signal abort_req                        : std_logic;
 
   -- Assigned in Stage 3
-  signal pkt_blen                         : std_logic_vector(max_frame_size_bytes_log downto 0);
+  --signal pkt_blen                         : std_logic_vector(max_frame_size_bytes_log downto 0);
   signal wr_seg_bus_if_rotated_data       : slv_array(num_segs-1 downto 0)(seg_bus_width/num_segs-1 downto 0);
   signal wr_seg_bus_if_rotated_inframe    : std_logic_vector(num_segs-1 downto 0);
 

@@ -37,14 +37,14 @@ signal i_aximml_clk             : std_logic;
 signal axi_host_reset           : std_logic;
 signal host_xbar_in_c_to_w      : t_array_axi_mm_full_c_to_w(0 downto 0)(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
 signal host_xbar_in_w_to_c      : t_array_axi_mm_full_w_to_c(0 downto 0)(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
-signal host_axi_busI_c_to_w     : t_axi_mm_full_c_to_w(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
-signal host_axi_busI_w_to_c     : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
+signal host_axi_busI_c_to_w     : t_axi_mm_full_c_to_w(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0)); -- @suppress "Signal host_axi_busI_c_to_w is never read"
+signal host_axi_busI_w_to_c     : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0)); -- @suppress "Signal host_axi_busI_w_to_c is never written"
 
-signal host_axi_busQ_c_to_w     : t_axi_mm_full_c_to_w(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
-signal host_axi_busQ_w_to_c     : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
+signal host_axi_busQ_c_to_w     : t_axi_mm_full_c_to_w(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0)); -- @suppress "Signal host_axi_busQ_c_to_w is never read"
+signal host_axi_busQ_w_to_c     : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0)); -- @suppress "Signal host_axi_busQ_w_to_c is never written"
 
-signal i_aximmf_c_to_w          : t_axi_mm_full_c_to_w(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0));
-signal o_aximmf_w_to_c          : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0));
+signal i_aximmf_c_to_w          : t_axi_mm_full_c_to_w(awaddr(31 downto 0), awid(3 downto 0), wdata(127 downto 0), wstrb(15 downto 0), araddr(31 downto 0), arid(3 downto 0)); -- @suppress "Signal i_aximmf_c_to_w is never written"
+signal o_aximmf_w_to_c          : t_axi_mm_full_w_to_c(bid(3 downto 0), rdata(127 downto 0), rid(3 downto 0)); -- @suppress "Signal o_aximmf_w_to_c is never read"
     
 begin
 

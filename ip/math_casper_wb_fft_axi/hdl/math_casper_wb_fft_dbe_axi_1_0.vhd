@@ -118,7 +118,7 @@ signal axis_to_prebuf             : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downt
 signal axis_to_prebuf_tready      : t_axi_s_w_to_c;
 signal timestamp_count            : unsigned(63 downto 0);
 signal header_capture             : std_logic_vector(127 downto 0); -- this does not include the timestamp, as that's stored seperately.
-signal tstart_pending             : std_logic;
+signal tstart_pending             : std_logic; -- @suppress "Signal tstart_pending is never read"
 signal tready_int                 : std_logic;
 signal data_to_fft_axis           : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(i_fft_axis_in.tid'length-1 downto 0),tuser(c_tuser_width-1 downto 0),tdest(i_fft_axis_in.tdest'length-1 downto 0));
 signal data_to_fft_axis_tready    : t_axi_s_w_to_c;
@@ -446,6 +446,7 @@ end generate;
 scale_sched_cc_inst : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
     g_data_width              => scale_sched_aximm'length
   )
   port map(
@@ -454,6 +455,7 @@ scale_sched_cc_inst : entity work.cc_bus_ack_sync_1_0
     i_data_clkA               => scale_sched_aximm,
     i_data_valid_clkA         => new_scale_sched_aximm,
     o_data_ready_clkA         => open,
+    o_data_ack_clkA           => open,
     i_clkB                    => i_in_clk,
     i_reset_clkB              => in_reset,
     o_data                    => scale_sched_inclk,

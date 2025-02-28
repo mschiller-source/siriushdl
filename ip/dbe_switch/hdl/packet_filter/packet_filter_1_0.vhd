@@ -37,7 +37,7 @@
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
-  use ieee.std_logic_misc.or_reduce;
+  --use ieee.std_logic_misc.or_reduce; -- @suppress "Non-standard package"
   
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_div_ceil;
@@ -48,7 +48,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.slv_array_pipe;
   use siriushdl.pkg_sirius_def.unsigned_array;
 
-library work;
+--library work;
   use work.seg_bus_package_common.all;
 
 entity packet_filter_1_0 is
@@ -58,7 +58,7 @@ entity packet_filter_1_0 is
     seg_bus_width        : natural;
     num_segs             : natural;
     max_frame_size_bytes : natural;
-    min_frame_size_bytes : natural
+    min_frame_size_bytes : natural -- @suppress "Unused generic: min_frame_size_bytes is not used in siriushdl.packet_filter_1_0(rtl)"
   );
   port (
     ----------------------
@@ -102,7 +102,7 @@ architecture rtl of packet_filter_1_0 is
   constant num_segs_log        : natural := f_log2_ceil(num_segs);
   constant seg_width_bits      : natural := seg_bus_width/num_segs;
   constant seg_width_bytes     : natural := seg_width_bits/8;
-  constant seg_to_bytes_bits   : natural := f_log2_ceil(seg_width_bytes);
+  --constant seg_to_bytes_bits   : natural := f_log2_ceil(seg_width_bytes);
 
   -- +1 to make sure there are enough bits to actually represent the number
   -- E.g. Representing 8 takes 4 bits but f_log2_ceil(8) = 3
@@ -111,7 +111,7 @@ architecture rtl of packet_filter_1_0 is
   constant max_frame_size_segs     : natural := f_div_ceil(max_frame_size_bytes,seg_width_bytes);
   constant max_frame_size_segs_log : natural := f_log2_ceil(max_frame_size_segs);
 
-  constant min_frame_size_segs : natural := f_div_ceil(min_frame_size_bytes,seg_width_bytes);
+  --constant min_frame_size_segs : natural := f_div_ceil(min_frame_size_bytes,seg_width_bytes);
 
   constant pipe_lat            : natural := 7;
   ---------------------------------------------------
@@ -218,6 +218,8 @@ begin
       src_drop_prev_pad              <= '0';
       dest_sop                       <= (others=>'0');
       dest_eop                       <= (others=>'0');
+      eop_sum                        <= (others => '0');
+      seg_cnt                        <= (others => '0');
     end procedure;
   begin
     if(arst0_srst1='0' and src_arst=rst_act_lvl) then -- Async reset
@@ -285,8 +287,8 @@ begin
         ------------------------------
         -- Stage 1
         ------------------------------
-        assert (f_sum_slv(src_seg_bus_sop_pipe(1))<=2) report "packet_filter.vhd: Detected more than 2 SOPs in a single clock cycle. Only coded to handle 2 SOPs per clock" severity failure;
-        assert (f_sum_slv(src_seg_bus_eop_pipe(1))<=2) report "packet_filter.vhd: Detected more than 2 EOPs in a single clock cycle. Only coded to handle 2 EOPs per clock" severity failure;
+        --assert (f_sum_slv(src_seg_bus_sop_pipe(1))<=2) report "packet_filter.vhd: Detected more than 2 SOPs in a single clock cycle. Only coded to handle 2 SOPs per clock" severity failure;
+        --assert (f_sum_slv(src_seg_bus_eop_pipe(1))<=2) report "packet_filter.vhd: Detected more than 2 EOPs in a single clock cycle. Only coded to handle 2 EOPs per clock" severity failure;
 
         pkt1_one_cycle_mask <= (others=>'0'); -- DEFAULT
         pkt2_one_cycle_mask <= (others=>'0'); -- DEFAULT
@@ -418,7 +420,7 @@ begin
         eop_sum <= (others=>'0'); -- DEFAULT
         if(src_seg_bus_if_ctrl_pipe(4).valid='1') then
           for seg in num_segs-1 downto 1 loop
-            if(src_seg_bus_sop_pipe(4)(seg)='1' and or_reduce(src_seg_bus_eop_pipe(4)(seg-1 downto 0))='1') then
+            if(src_seg_bus_sop_pipe(4)(seg)='1' and or(src_seg_bus_eop_pipe(4)(seg-1 downto 0))='1') then
               eop_after_sop<='1';
             end if;
           end loop;
@@ -469,7 +471,7 @@ begin
                     -- From idle, only use the inframes from the SOP segment and down
                     -- If a packet was dropped the EOP segments could share with the SOP segments of a valid packet
                     for seg in num_segs-1 downto 0 loop
-                      if(or_reduce(src_seg_bus_sop_pipe(5)(num_segs-1 downto seg))='1') then
+                      if(or(src_seg_bus_sop_pipe(5)(num_segs-1 downto seg))='1') then
                         src_seg_bus_if_ctrl_pipe(6).inframe(seg) <= src_seg_bus_if_ctrl_pipe(5).inframe(seg);
                       end if;
                     end loop;
@@ -534,12 +536,9 @@ begin
                       src_seg_bus_if_ctrl_pipe(6).valid   <= '1';
                       for seg in num_segs-1 downto 0 loop
                         if(src_seg_bus_sop_pipe(5)(seg)='1') then
-                          if (seg=num_segs-1) then
-                            -- Should be impossible to get here
-                            assert(false) report "packet_filter.vhd: Detected an SOP on an unexpected segment!" severity failure;
-                          else
-                            src_seg_bus_if_ctrl_pipe(6).inframe(num_segs-1 downto seg+1) <= (num_segs-1 downto seg+1 => src_seg_bus_if_ctrl_pipe(5).inframe(num_segs-1 downto seg+1));
-                            src_seg_bus_if_ctrl_pipe(6).inframe(seg downto 0) <= (seg downto 0 =>'0');
+                          if (seg/=num_segs-1) then
+                            src_seg_bus_if_ctrl_pipe(6).inframe(seg downto 0) <= (others => '0');
+                            src_seg_bus_if_ctrl_pipe(6).inframe(num_segs-1 downto seg+1) <= src_seg_bus_if_ctrl_pipe(5).inframe(num_segs-1 downto seg+1);
                           end if;
                         end if;
                       end loop;

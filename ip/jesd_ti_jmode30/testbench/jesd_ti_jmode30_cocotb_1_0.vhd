@@ -86,7 +86,7 @@ architecture jesd_ti_jmode30_cocotb_1_0_arch of jesd_ti_jmode30_cocotb_1_0 is
 signal phy_clk        : std_logic;
 signal j204_rx_clk    : std_logic;
 signal aximm_clk      : std_logic;
-signal test_done      : std_logic := '0'; -- this may eventually be written to '1' from CocoTB to end the clock generation. -- @suppress "signal test_done is never written"
+signal test_done      : std_logic := '0'; -- this may eventually be written to '1' from CocoTB to end the clock generation. -- @suppress "Signal test_done is never written"
 
 --cocotb doesn't support VHDL packages, so copy the signals we need in Python from the the pacakage so we can get thisl
   signal ctb_JESD_TI_JMODE30_SIZE : Natural := c_JESD_TI_JMODE30_SIZE; -- @suppress "Unused declaration"
@@ -129,9 +129,7 @@ signal test_done      : std_logic := '0'; -- this may eventually be written to '
   signal ctb_JESD_TI_JMODE30_LANEFIFO_7_SIZE : Natural := c_JESD_TI_JMODE30_LANEFIFO_7_SIZE; -- @suppress "Unused declaration"
   signal ctb_JESD_TI_JMODE30_LANEFIFO_7_FIFOCOUNT_ADDR : Natural := c_JESD_TI_JMODE30_LANEFIFO_7_FIFOCOUNT_ADDR; -- @suppress "Unused declaration"
 
-signal aximm_clk_delta : std_logic;
-signal j204_rx_clk_delta : std_logic;
-signal phy_clk_delta : std_logic;
+signal aximm_clk_delta : std_logic; -- @suppress "Signal aximm_clk_delta is never read"
 signal data_from_phy_valid : std_logic_vector(7 downto 0);
 
 begin

@@ -14,7 +14,7 @@ entity dbe_input_processor_cheby_1_0 is
     awvalid              : in    std_logic;
     awready              : out   std_logic;
     awaddr               : in    std_logic_vector(10 downto 2);
-    awprot               : in    std_logic_vector(2 downto 0);
+    awprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: awprot is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
     wvalid               : in    std_logic;
     wready               : out   std_logic;
     wdata                : in    std_logic_vector(31 downto 0);
@@ -25,7 +25,7 @@ entity dbe_input_processor_cheby_1_0 is
     arvalid              : in    std_logic;
     arready              : out   std_logic;
     araddr               : in    std_logic_vector(10 downto 2);
-    arprot               : in    std_logic_vector(2 downto 0);
+    arprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: arprot is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
     rvalid               : out   std_logic;
     rready               : in    std_logic;
     rdata                : out   std_logic_vector(31 downto 0);
@@ -42,7 +42,7 @@ entity dbe_input_processor_cheby_1_0 is
     DBEInputResetGen_wstrb_o : out   std_logic_vector(3 downto 0);
     DBEInputResetGen_bvalid_i : in    std_logic;
     DBEInputResetGen_bready_o : out   std_logic;
-    DBEInputResetGen_bresp_i : in    std_logic_vector(1 downto 0);
+    DBEInputResetGen_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: DBEInputResetGen_bresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
     DBEInputResetGen_arvalid_o : out   std_logic;
     DBEInputResetGen_arready_i : in    std_logic;
     DBEInputResetGen_araddr_o : out   std_logic_vector(2 downto 2);
@@ -50,7 +50,7 @@ entity dbe_input_processor_cheby_1_0 is
     DBEInputResetGen_rvalid_i : in    std_logic;
     DBEInputResetGen_rready_o : out   std_logic;
     DBEInputResetGen_rdata_i : in    std_logic_vector(31 downto 0);
-    DBEInputResetGen_rresp_i : in    std_logic_vector(1 downto 0);
+    DBEInputResetGen_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: DBEInputResetGen_rresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
 
     -- Status Registers from JESDCore
     JESDStatus_i         : in    std_logic_vector(31 downto 0);
@@ -125,7 +125,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_0_jesd_input_processor_wstrb_o : out   std_logic_vector(3 downto 0);
     jesd_input_channels_0_jesd_input_processor_bvalid_i : in    std_logic;
     jesd_input_channels_0_jesd_input_processor_bready_o : out   std_logic;
-    jesd_input_channels_0_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_0_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_0_jesd_input_processor_bresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
     jesd_input_channels_0_jesd_input_processor_arvalid_o : out   std_logic;
     jesd_input_channels_0_jesd_input_processor_arready_i : in    std_logic;
     jesd_input_channels_0_jesd_input_processor_araddr_o : out   std_logic_vector(5 downto 2);
@@ -133,7 +133,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_0_jesd_input_processor_rvalid_i : in    std_logic;
     jesd_input_channels_0_jesd_input_processor_rready_o : out   std_logic;
     jesd_input_channels_0_jesd_input_processor_rdata_i : in    std_logic_vector(31 downto 0);
-    jesd_input_channels_0_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_0_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_0_jesd_input_processor_rresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
 
     -- Selects which electronically programmable input channel to use, from up to 16.
     jesd_input_channels_1_MuxControl_o : out   std_logic_vector(7 downto 0);
@@ -150,7 +150,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_1_jesd_input_processor_wstrb_o : out   std_logic_vector(3 downto 0);
     jesd_input_channels_1_jesd_input_processor_bvalid_i : in    std_logic;
     jesd_input_channels_1_jesd_input_processor_bready_o : out   std_logic;
-    jesd_input_channels_1_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_1_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_1_jesd_input_processor_bresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
     jesd_input_channels_1_jesd_input_processor_arvalid_o : out   std_logic;
     jesd_input_channels_1_jesd_input_processor_arready_i : in    std_logic;
     jesd_input_channels_1_jesd_input_processor_araddr_o : out   std_logic_vector(5 downto 2);
@@ -158,7 +158,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_1_jesd_input_processor_rvalid_i : in    std_logic;
     jesd_input_channels_1_jesd_input_processor_rready_o : out   std_logic;
     jesd_input_channels_1_jesd_input_processor_rdata_i : in    std_logic_vector(31 downto 0);
-    jesd_input_channels_1_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_1_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_1_jesd_input_processor_rresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
 
     -- Selects which electronically programmable input channel to use, from up to 16.
     jesd_input_channels_2_MuxControl_o : out   std_logic_vector(7 downto 0);
@@ -175,7 +175,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_2_jesd_input_processor_wstrb_o : out   std_logic_vector(3 downto 0);
     jesd_input_channels_2_jesd_input_processor_bvalid_i : in    std_logic;
     jesd_input_channels_2_jesd_input_processor_bready_o : out   std_logic;
-    jesd_input_channels_2_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_2_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_2_jesd_input_processor_bresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
     jesd_input_channels_2_jesd_input_processor_arvalid_o : out   std_logic;
     jesd_input_channels_2_jesd_input_processor_arready_i : in    std_logic;
     jesd_input_channels_2_jesd_input_processor_araddr_o : out   std_logic_vector(5 downto 2);
@@ -183,7 +183,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_2_jesd_input_processor_rvalid_i : in    std_logic;
     jesd_input_channels_2_jesd_input_processor_rready_o : out   std_logic;
     jesd_input_channels_2_jesd_input_processor_rdata_i : in    std_logic_vector(31 downto 0);
-    jesd_input_channels_2_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_2_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_2_jesd_input_processor_rresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
 
     -- Selects which electronically programmable input channel to use, from up to 16.
     jesd_input_channels_3_MuxControl_o : out   std_logic_vector(7 downto 0);
@@ -200,7 +200,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_3_jesd_input_processor_wstrb_o : out   std_logic_vector(3 downto 0);
     jesd_input_channels_3_jesd_input_processor_bvalid_i : in    std_logic;
     jesd_input_channels_3_jesd_input_processor_bready_o : out   std_logic;
-    jesd_input_channels_3_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_3_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_3_jesd_input_processor_bresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
     jesd_input_channels_3_jesd_input_processor_arvalid_o : out   std_logic;
     jesd_input_channels_3_jesd_input_processor_arready_i : in    std_logic;
     jesd_input_channels_3_jesd_input_processor_araddr_o : out   std_logic_vector(5 downto 2);
@@ -208,7 +208,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_3_jesd_input_processor_rvalid_i : in    std_logic;
     jesd_input_channels_3_jesd_input_processor_rready_o : out   std_logic;
     jesd_input_channels_3_jesd_input_processor_rdata_i : in    std_logic_vector(31 downto 0);
-    jesd_input_channels_3_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_3_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_3_jesd_input_processor_rresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
 
     -- Selects which electronically programmable input channel to use, from up to 16.
     jesd_input_channels_4_MuxControl_o : out   std_logic_vector(7 downto 0);
@@ -225,7 +225,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_4_jesd_input_processor_wstrb_o : out   std_logic_vector(3 downto 0);
     jesd_input_channels_4_jesd_input_processor_bvalid_i : in    std_logic;
     jesd_input_channels_4_jesd_input_processor_bready_o : out   std_logic;
-    jesd_input_channels_4_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_4_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_4_jesd_input_processor_bresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
     jesd_input_channels_4_jesd_input_processor_arvalid_o : out   std_logic;
     jesd_input_channels_4_jesd_input_processor_arready_i : in    std_logic;
     jesd_input_channels_4_jesd_input_processor_araddr_o : out   std_logic_vector(5 downto 2);
@@ -233,7 +233,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_4_jesd_input_processor_rvalid_i : in    std_logic;
     jesd_input_channels_4_jesd_input_processor_rready_o : out   std_logic;
     jesd_input_channels_4_jesd_input_processor_rdata_i : in    std_logic_vector(31 downto 0);
-    jesd_input_channels_4_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_4_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_4_jesd_input_processor_rresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
 
     -- Selects which electronically programmable input channel to use, from up to 16.
     jesd_input_channels_5_MuxControl_o : out   std_logic_vector(7 downto 0);
@@ -250,7 +250,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_5_jesd_input_processor_wstrb_o : out   std_logic_vector(3 downto 0);
     jesd_input_channels_5_jesd_input_processor_bvalid_i : in    std_logic;
     jesd_input_channels_5_jesd_input_processor_bready_o : out   std_logic;
-    jesd_input_channels_5_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_5_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_5_jesd_input_processor_bresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
     jesd_input_channels_5_jesd_input_processor_arvalid_o : out   std_logic;
     jesd_input_channels_5_jesd_input_processor_arready_i : in    std_logic;
     jesd_input_channels_5_jesd_input_processor_araddr_o : out   std_logic_vector(5 downto 2);
@@ -258,7 +258,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_5_jesd_input_processor_rvalid_i : in    std_logic;
     jesd_input_channels_5_jesd_input_processor_rready_o : out   std_logic;
     jesd_input_channels_5_jesd_input_processor_rdata_i : in    std_logic_vector(31 downto 0);
-    jesd_input_channels_5_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_5_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_5_jesd_input_processor_rresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
 
     -- Selects which electronically programmable input channel to use, from up to 16.
     jesd_input_channels_6_MuxControl_o : out   std_logic_vector(7 downto 0);
@@ -275,7 +275,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_6_jesd_input_processor_wstrb_o : out   std_logic_vector(3 downto 0);
     jesd_input_channels_6_jesd_input_processor_bvalid_i : in    std_logic;
     jesd_input_channels_6_jesd_input_processor_bready_o : out   std_logic;
-    jesd_input_channels_6_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_6_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_6_jesd_input_processor_bresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
     jesd_input_channels_6_jesd_input_processor_arvalid_o : out   std_logic;
     jesd_input_channels_6_jesd_input_processor_arready_i : in    std_logic;
     jesd_input_channels_6_jesd_input_processor_araddr_o : out   std_logic_vector(5 downto 2);
@@ -283,7 +283,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_6_jesd_input_processor_rvalid_i : in    std_logic;
     jesd_input_channels_6_jesd_input_processor_rready_o : out   std_logic;
     jesd_input_channels_6_jesd_input_processor_rdata_i : in    std_logic_vector(31 downto 0);
-    jesd_input_channels_6_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_6_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_6_jesd_input_processor_rresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
 
     -- Selects which electronically programmable input channel to use, from up to 16.
     jesd_input_channels_7_MuxControl_o : out   std_logic_vector(7 downto 0);
@@ -300,7 +300,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_7_jesd_input_processor_wstrb_o : out   std_logic_vector(3 downto 0);
     jesd_input_channels_7_jesd_input_processor_bvalid_i : in    std_logic;
     jesd_input_channels_7_jesd_input_processor_bready_o : out   std_logic;
-    jesd_input_channels_7_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_7_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_7_jesd_input_processor_bresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
     jesd_input_channels_7_jesd_input_processor_arvalid_o : out   std_logic;
     jesd_input_channels_7_jesd_input_processor_arready_i : in    std_logic;
     jesd_input_channels_7_jesd_input_processor_araddr_o : out   std_logic_vector(5 downto 2);
@@ -308,7 +308,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_7_jesd_input_processor_rvalid_i : in    std_logic;
     jesd_input_channels_7_jesd_input_processor_rready_o : out   std_logic;
     jesd_input_channels_7_jesd_input_processor_rdata_i : in    std_logic_vector(31 downto 0);
-    jesd_input_channels_7_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_7_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_7_jesd_input_processor_rresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
 
     -- Selects which electronically programmable input channel to use, from up to 16.
     jesd_input_channels_8_MuxControl_o : out   std_logic_vector(7 downto 0);
@@ -325,7 +325,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_8_jesd_input_processor_wstrb_o : out   std_logic_vector(3 downto 0);
     jesd_input_channels_8_jesd_input_processor_bvalid_i : in    std_logic;
     jesd_input_channels_8_jesd_input_processor_bready_o : out   std_logic;
-    jesd_input_channels_8_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_8_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_8_jesd_input_processor_bresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
     jesd_input_channels_8_jesd_input_processor_arvalid_o : out   std_logic;
     jesd_input_channels_8_jesd_input_processor_arready_i : in    std_logic;
     jesd_input_channels_8_jesd_input_processor_araddr_o : out   std_logic_vector(5 downto 2);
@@ -333,7 +333,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_8_jesd_input_processor_rvalid_i : in    std_logic;
     jesd_input_channels_8_jesd_input_processor_rready_o : out   std_logic;
     jesd_input_channels_8_jesd_input_processor_rdata_i : in    std_logic_vector(31 downto 0);
-    jesd_input_channels_8_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_8_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_8_jesd_input_processor_rresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
 
     -- Selects which electronically programmable input channel to use, from up to 16.
     jesd_input_channels_9_MuxControl_o : out   std_logic_vector(7 downto 0);
@@ -350,7 +350,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_9_jesd_input_processor_wstrb_o : out   std_logic_vector(3 downto 0);
     jesd_input_channels_9_jesd_input_processor_bvalid_i : in    std_logic;
     jesd_input_channels_9_jesd_input_processor_bready_o : out   std_logic;
-    jesd_input_channels_9_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0);
+    jesd_input_channels_9_jesd_input_processor_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_input_channels_9_jesd_input_processor_bresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
     jesd_input_channels_9_jesd_input_processor_arvalid_o : out   std_logic;
     jesd_input_channels_9_jesd_input_processor_arready_i : in    std_logic;
     jesd_input_channels_9_jesd_input_processor_araddr_o : out   std_logic_vector(5 downto 2);
@@ -358,7 +358,7 @@ entity dbe_input_processor_cheby_1_0 is
     jesd_input_channels_9_jesd_input_processor_rvalid_i : in    std_logic;
     jesd_input_channels_9_jesd_input_processor_rready_o : out   std_logic;
     jesd_input_channels_9_jesd_input_processor_rdata_i : in    std_logic_vector(31 downto 0);
-    jesd_input_channels_9_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0)
+    jesd_input_channels_9_jesd_input_processor_rresp_i : in    std_logic_vector(1 downto 0) -- @suppress "Unused port: jesd_input_channels_9_jesd_input_processor_rresp_i is not used in siriushdl.dbe_input_processor_cheby_1_0(syn)"
   );
 end dbe_input_processor_cheby_1_0;
 
@@ -611,7 +611,7 @@ begin
   bvalid <= axi_wdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for registers 'wr_addr', 'wr_data', 'wr_sel'"
         wr_req <= '0';
         axi_awset <= '0';
         axi_wset <= '0';
@@ -650,7 +650,7 @@ begin
   rvalid <= axi_rdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for register 'rd_addr'"
         rd_req <= '0';
         axi_arset <= '0';
         axi_rdone <= '0';
