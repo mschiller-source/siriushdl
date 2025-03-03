@@ -65,6 +65,10 @@ def compile_siriushdl(vu,script_dir,args):
   shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_filter/*.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/egress_port/*.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_buffer/*.vhd"),allow_empty=True)
+
+  # compile axis_arb_mux
+  shdl.add_source_files(join(script_dir,"ip/axis_arb_mux/hdl/*.vhd"),allow_empty=True)
+
   shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])
   #shdl.add_compile_option("nvc.a_flags",["--relaxed"])
 

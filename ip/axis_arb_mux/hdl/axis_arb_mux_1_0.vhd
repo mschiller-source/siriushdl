@@ -99,6 +99,7 @@ begin
 end function f_max_array;
 
 signal fifo_out_clk_error               : std_logic_vector(2 downto 0);
+signal port_idx_sig                     : integer range 0 to g_num_input_ports-1;
 
 begin
 
@@ -165,7 +166,8 @@ round_robin_proc : process (i_mux_clk)
 variable port_idx   : integer range 0 to g_num_input_ports-1 := 0;
 begin
   if rising_edge(i_mux_clk) then
-    
+    port_idx_sig              <= port_idx;
+    out_to_buffer.tvalid      <= '0';
     if port_grant>0 then -- we've granted a port
       out_to_buffer           <= mux_inp_axis(port_idx);
       out_to_buffer.tvalid    <= validated_enable(port_idx);
@@ -191,9 +193,6 @@ begin
     end if;
     
     if i_mux_clk_rst='1' then
-      for idx in 0 to g_num_input_ports-1 loop
-        mux_inp_axis_tready(idx).tready <= '0';
-      end loop;
       port_idx    := 0;
       port_grant  <= (others => '0');
     end if;
