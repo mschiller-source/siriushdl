@@ -246,9 +246,6 @@ end process error_proc;
     variable ctid    : std_logic_vector(c_tid_length-1 downto 0);
     variable ctdest  : std_logic_vector(c_tdest_length-1 downto 0);
     variable ctlast  : std_logic;
-    variable ctuserg : std_logic_vector(c_tuser_length-1 downto 0);
-    variable ctidg   : std_logic_vector(c_tid_length-1 downto 0);
-    variable ctdestg : std_logic_vector(c_tdest_length-1 downto 0);
   
     variable tdata  : std_logic_vector(c_data_length-1 downto 0);
     variable tkeep  : std_logic_vector(c_tusertkeep_length-1 downto 0);

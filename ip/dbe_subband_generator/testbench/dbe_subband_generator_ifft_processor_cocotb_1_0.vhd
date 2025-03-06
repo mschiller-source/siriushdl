@@ -342,7 +342,31 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     IFFTProcessor3Q_read_o                      => open,
     IFFTProcessor3Q_write_o                     => open,
     IFFTProcessor3Q_readdatavalid_i             => '0',
-    IFFTProcessor3Q_waitrequest_i               => '0'
+    IFFTProcessor3Q_waitrequest_i               => '0',
+    OverlapBufferSettings_FFTPacketSize_o       => open,
+    OverlapBufferSettings_FFTPacketSamplesAcked_o => open,
+    OverlapBufferSettings_wr_o                  => open,
+    FirstPacketStartTime_o                      => open,
+    FirstPacketStartTime_wr_o                   => open,
+    FFTScaleSchedule_o                          => open,
+    FFTScaleSchedule_wr_o                       => open,
+    OverlapBufferErrors_i                       => (others => '0'),
+    fft_overflow_i                              => (others => '0'),
+    fft_errors_i                                => (others => '0'),
+    SchedulerError_i                            => (others => '0'),
+    IFFTProc0ErrorReg_i                         => (others => '0'),
+    IFFTProc0FFTErrorReg_i                      => (others => '0'),
+    IFFTProc0FFTOverflowReg_i                   => (others => '0'),
+    IFFTProc1ErrorReg_i                         => (others => '0'),
+    IFFTProc1FFTErrorReg_i                      => (others => '0'),
+    IFFTProc1FFTOverflowReg_i                   => (others => '0'),
+    IFFTProc2ErrorReg_i                         => (others => '0'),
+    IFFTProc2FFTErrorReg_i                      => (others => '0'),
+    IFFTProc2FFTOverflowReg_i                   => (others => '0'),
+    IFFTProc3ErrorReg_i                         => (others => '0'),
+    IFFTProc3FFTErrorReg_i                      => (others => '0'),
+    IFFTProc3FFTOverflowReg_i                   => (others => '0'),
+    AXIArbMuxErrors_i                           => (others => '0')
   );
 
 check_error : process(aximm_clk)

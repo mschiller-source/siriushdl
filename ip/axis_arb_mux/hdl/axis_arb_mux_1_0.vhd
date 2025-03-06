@@ -99,7 +99,7 @@ begin
 end function f_max_array;
 
 signal fifo_out_clk_error               : std_logic_vector(2 downto 0);
-signal port_idx_sig                     : integer range 0 to g_num_input_ports-1;
+signal port_idx_sig                     : integer range 0 to g_num_input_ports-1; -- @suppress "Signal port_idx_sig is never read"
 
 begin
 
