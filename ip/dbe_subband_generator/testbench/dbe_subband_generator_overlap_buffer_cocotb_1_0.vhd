@@ -9,7 +9,8 @@
 -- Created on: Jan 2, 2025
 -- Description: Wraps the overlap buffer for processing with cocotb
 --------------------------------------------------------------------------------
--- Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA
+-- Copyright (C) 2025 Associated Universities, Inc. Washington DC
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

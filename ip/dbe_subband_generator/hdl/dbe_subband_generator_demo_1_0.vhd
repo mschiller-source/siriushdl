@@ -62,11 +62,11 @@ entity dbe_subband_generator_demo_1_0 is
   
 
     i_dsp_clk                             : in std_logic;
-    i_inputmessage_axis_from_input_proc   : in t_axi_s_c_to_w(tdata((g_samples_wide*g_input_bits_per_sample)-1 downto 0),tstrb(((g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tkeep(((g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+    i_inputmessage_axis_from_input_proc   : in t_axi_s_c_to_w(tdata((2*g_samples_wide*g_input_bits_per_sample)-1 downto 0),tstrb(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tkeep(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
     o_inputmessage_axis_tready            : out t_axi_s_w_to_c;
 
     i_eth_clk                             : in std_logic;
-    o_output_axis                         : out t_axi_s_c_to_w(tdata((g_samples_wide*g_fft_output_bits)-1 downto 0),tstrb(((g_samples_wide*g_fft_output_bits)/8)-1 downto 0),tkeep(((g_samples_wide*g_fft_output_bits)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+    o_output_axis                         : out t_axi_s_c_to_w(tdata((2*g_samples_wide*g_fft_output_bits)-1 downto 0),tstrb(((2*g_samples_wide*g_fft_output_bits)/8)-1 downto 0),tkeep(((2*g_samples_wide*g_fft_output_bits)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
     i_output_axis_tready                  : in t_axi_s_w_to_c
  
   );
