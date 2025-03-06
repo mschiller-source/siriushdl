@@ -73,7 +73,14 @@ entity dbe_subband_generator_demo_1_0 is
 end entity dbe_subband_generator_demo_1_0;
 
 architecture dbe_subband_generator_demo_1_0_arch of dbe_subband_generator_demo_1_0 is
+
+  constant c_fftin_data_width             : integer := g_samples_wide*2*g_input_bits_per_sample;
+  constant c_fftin_tstrb_length           : integer := c_fftin_data_width/8;
+
+  constant c_message_data_width           : integer := g_samples_wide*2*g_fft_output_bits;
+  constant c_message_tstrb_length         : integer := c_message_data_width/8;
   -- i_aximm_clock clock domain sigs
+  
 	signal ctl_reg_packet_size              : std_logic_vector(15 downto 0);
 	signal ctl_reg_packet_samples_acked     : std_logic_vector(15 downto 0);
 	signal ctl_reg_first_packet_sample_num  : std_logic_vector(63 downto 0);
@@ -105,17 +112,16 @@ architecture dbe_subband_generator_demo_1_0_arch of dbe_subband_generator_demo_1
   signal arb_mux_buffer_error_axi_reg     : std_logic_vector(31 downto 0) := (others => '0');
   -- DSP Clock Sigs
   signal dsp_reset                        : std_logic;
-  signal err_ovlap_buffer_dsp_clk       : std_logic_vector(8 downto 2) := (others => '0');
-  signal axis_to_fft                      : t_axi_s_c_to_w;
+  signal err_ovlap_buffer_dsp_clk         : std_logic_vector(8 downto 2) := (others => '0');
+  signal axis_to_fft                      : t_axi_s_c_to_w(tdata(c_fftin_data_width-1 downto 0),tstrb(c_fftin_tstrb_length-1 downto 0),tkeep(c_fftin_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
   signal axis_to_fft_tready               : t_axi_s_w_to_c;
-  signal fft_axis_out                     : t_axi_s_c_to_w;
+  signal fft_axis_out                     : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
   signal fft_axis_out_tready              : t_axi_s_w_to_c;
   signal live_fft_overflow_flag           : std_logic;
   signal live_fft_sample_lost             : std_logic;
-  signal sched_to_ifftproc_axis           : t_array_axi_s_c_to_w(g_num_ifft_blocks-1 downto 0);
+  signal sched_to_ifftproc_axis           : t_array_axi_s_c_to_w(g_num_ifft_blocks-1 downto 0)(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
   signal sched_to_ifftproc_tready         : t_array_axi_s_w_to_c(g_num_ifft_blocks-1 downto 0);
-
-  signal ifftproc_axis                    : t_array_axi_s_c_to_w(g_num_ifft_blocks-1 downto 0);
+  signal ifftproc_axis                    : t_array_axi_s_c_to_w(g_num_ifft_blocks-1 downto 0)(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
   signal ifftprox_axis_tready             : t_array_axi_s_w_to_c(g_num_ifft_blocks-1 downto 0);
   signal arb_mux_buffer_error_dsp_clk     : std_logic_vector((g_num_ifft_blocks+1)*5-1 downto 0);
 
