@@ -66,8 +66,8 @@ entity dbe_subband_generator_demo_1_0 is
     o_inputmessage_axis_tready            : out t_axi_s_w_to_c;
 
     i_eth_clk                             : in std_logic;
-    o_output_axis                         : t_axi_s_c_to_w;
-    i_output_axis_tready                  : t_axi_s_w_to_c
+    o_output_axis                         : out t_axi_s_c_to_w;
+    i_output_axis_tready                  : in t_axi_s_w_to_c
  
   );
 end entity dbe_subband_generator_demo_1_0;
