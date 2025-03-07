@@ -30,3 +30,4 @@ from sirius_python.tb_math_casper_wb_fft_dbe_axi_2_0 import tb_math_casper_wb_ff
 from sirius_python.compile_casper import compile_casper
 from sirius_python.compile_cern_general_cores import compile_cern_general_cores
 from sirius_python.compile_siriushdl import compile_siriushdl
+from sirius_python.tb_dbe_subband_generator_demo_1_0 import tb_dbe_subband_generator_demo_1_0

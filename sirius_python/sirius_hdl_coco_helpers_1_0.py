@@ -126,6 +126,18 @@ class sg_ovbuff_params:
        self.init_sample_count = init_sample_count
        self.fft_scale_sched = fft_scale_sched
 
+class sg_demo_params:
+    ovbuff_params : sg_ovbuff_params
+    sched_params  : sg_sched_params
+    def copy(self):
+        return copy.deepcopy(self)
+    def __init__(self,ovbuf_params:sg_ovbuff_params,sched_params:sg_sched_params):
+        self.ovbuff_params = ovbuf_params
+        self.sched_params = sched_params
+
+        
+
+
 async def reset_dut(resetsig,clksig,duration_ns) -> None:
     resetsig._log.debug("Reset Asserted")
     resetsig.value = 1
