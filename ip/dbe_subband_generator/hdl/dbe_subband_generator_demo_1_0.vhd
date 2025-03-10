@@ -96,7 +96,7 @@ architecture dbe_subband_generator_demo_1_0_arch of dbe_subband_generator_demo_1
   signal schedule_timestamp_axireg        : std_logic_vector(59 downto 0);
   signal schedule_bankid_axireg           : std_logic_vector(3 downto 0);
   signal new_bank_timestamp_axireg        : std_logic_vector(1 downto 0);
-  signal scheduler_error_axireg           : std_logic_vector(31 downto 0);
+  signal scheduler_error_axireg           : std_logic_vector(31 downto 0) := (others => '0');
 
   signal ifft_proc_error_reg              : slv_array(g_num_ifft_blocks-1 downto 0)(31 downto 0);
   signal ifft_proc_fft_error_reg          : slv_array(g_num_ifft_blocks-1 downto 0)(31 downto 0);
@@ -249,7 +249,7 @@ begin
       i_outmessage_axis_tready            => sched_to_ifftproc_tready
     );
   
-  ifft_gen : for ifft_proc_idx in 0 to g_num_ifft_blocks generate
+  ifft_gen : for ifft_proc_idx in 0 to (g_num_ifft_blocks-1) generate
   begin
     dbe_subband_generator_ifft_processor_1_0_inst : entity siriushdl.dbe_subband_generator_ifft_processor_1_0
       generic map(

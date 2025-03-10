@@ -127,13 +127,17 @@ class sg_ovbuff_params:
        self.fft_scale_sched = fft_scale_sched
 
 class sg_demo_params:
+    input_packet_size: int
+    data_start_timestamp : int
     ovbuff_params : sg_ovbuff_params
     sched_params  : sg_sched_params
     def copy(self):
         return copy.deepcopy(self)
-    def __init__(self,ovbuf_params:sg_ovbuff_params,sched_params:sg_sched_params):
+    def __init__(self,ovbuf_params:sg_ovbuff_params,sched_params:sg_sched_params,input_packet_size=320,data_start_timestamp=0):
         self.ovbuff_params = ovbuf_params
         self.sched_params = sched_params
+        self.input_packet_size = input_packet_size
+        self.data_start_timestamp = data_start_timestamp
 
         
 

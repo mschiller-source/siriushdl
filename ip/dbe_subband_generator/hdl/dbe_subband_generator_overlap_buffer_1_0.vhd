@@ -589,6 +589,7 @@ begin
       cmd_read_valid_d1                                     <= '0';
       next_scale_start_valid                                <= '0';
       send_trailer                                          <= '0';
+      header_error                                          <= '0';
     end if;
 
 
