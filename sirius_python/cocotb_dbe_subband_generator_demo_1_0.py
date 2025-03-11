@@ -86,7 +86,7 @@ async def sg_demo_test(dut,test_config:sirius_helpers.sg_demo_params,data_to_tra
                                         FFTSize=test_config.ovbuff_params.packet_size,
                                         FFTPacketSamplesAcked=test_config.ovbuff_params.packet_samples_acked,
                                         FirstPacketStartTime=test_config.ovbuff_params.first_packet_sample_num[ov_bufidx],
-                                        FFTScaleSchedule=test_config.ovbuff_params.fft_scale_sched[ov_bufidx],samples_per_word=test_config.ovbuff_params.samples_per_dword)
+                                        FFTScaleSchedule=test_config.ovbuff_params.fft_scale_sched[ov_bufidx])
     
     await Timer(time=Decimal(value=1000), units="ns")
     
@@ -270,13 +270,13 @@ subband_configifft3 = sirius_helpers.sg_sched_subband_config(stream_num=[0x3,0x7
 subbandconfig_ifft_basic =[[subband_configifft0,subband_configifft1,subband_configifft2,subband_configifft3]]
 sg_sched_params = sirius_helpers.sg_sched_params(packets_to_sim=packets_to_sim,
                                                  packets_to_check=[packets_to_check],
-                                                 bank_timeswap=[524288],
+                                                 bank_timeswap=[0x9000],
                                                  bank_id = [0],
                                                  subbandconfig_ifft=subbandconfig_ifft_basic
                                                  )
 ovbuf_params = sirius_helpers.sg_ovbuff_params(packets_to_sim=packets_to_sim,
                                                packets_to_check=packets_to_check,
-                                               first_packet_sample_num=[0x90000,0x190000],
+                                               first_packet_sample_num=[0x9000,0x19000],
                                                fft_scale_sched=[fftscale_sched,fftscale_schedB])
 
 basic_config = sirius_helpers.sg_demo_params(ovbuf_params=ovbuf_params,

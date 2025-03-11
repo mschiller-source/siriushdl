@@ -150,15 +150,15 @@ def gen_header_word(sample_count:int,
     #print(f"Header word before L: {header_word} = {header_word:#x}")
     return header_word
 
-async def start_overlap_buffer(axil_master,dut,baseaddr,FFTSize,FFTPacketSamplesAcked,FirstPacketStartTime,FFTScaleSchedule,samples_per_word=16):
+async def start_overlap_buffer(axil_master,dut,baseaddr,FFTSize,FFTPacketSamplesAcked,FirstPacketStartTime,FFTScaleSchedule):
     baddr = baseaddr
     # write the FFT settings
     dut._log.info(f"Enabling Overlap BUffer for timestamp {FirstPacketStartTime} with FFTSize={FFTSize} and FFTPacketSamplesAcked={FFTPacketSamplesAcked}")
-    wordtemp = ((FFTSize//samples_per_word)&dbe_mm.DBE_SUBBAND_GENERATOR_OVERLAPBUFFERSETTINGS_FFTPACKETSIZE)
-    wordtemp = wordtemp + (((FFTPacketSamplesAcked//samples_per_word)<<dbe_mm.DBE_SUBBAND_GENERATOR_OVERLAPBUFFERSETTINGS_FFTPACKETSAMPLESACKED_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_OVERLAPBUFFERSETTINGS_FFTPACKETSAMPLESACKED)
+    wordtemp = ((FFTSize)&dbe_mm.DBE_SUBBAND_GENERATOR_OVERLAPBUFFERSETTINGS_FFTPACKETSIZE)
+    wordtemp = wordtemp + (((FFTPacketSamplesAcked)<<dbe_mm.DBE_SUBBAND_GENERATOR_OVERLAPBUFFERSETTINGS_FFTPACKETSAMPLESACKED_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_OVERLAPBUFFERSETTINGS_FFTPACKETSAMPLESACKED)
     await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_OVERLAPBUFFERSETTINGS,wordtemp)  
 
-    wordtemp = (FirstPacketStartTime//samples_per_word)
+    wordtemp = (FirstPacketStartTime)
     await coco_helpers.write_axi_int(axil_master,baseaddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_FIRSTPACKETSTARTTIME,wordtemp,8)
     wordtemp = FFTScaleSchedule
     await coco_helpers.write_axi_int(axil_master,baseaddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_FFTSCALESCHEDULE,wordtemp)
