@@ -30,6 +30,81 @@ from scipy import io
 from scipy.fft import fft, ifft,fftshift
 import math
 
+async def check_errors(dut,aximm,tests):
+    for idx in range(tests):
+        print(f"Checking AXI Errors")
+        buff_error= await sirius_helpers.read_axi_int(aximm,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_OVERLAPBUFFERERRORS)
+        assert buff_error==0,f"Buff Error Detected 0x{buff_error:#x}"
+        fft_ovfl = await sirius_helpers.read_axi_int(aximm,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_FFT_OVERFLOW)
+        assert fft_ovfl==0,f"FFT Overflow Detected 0x{fft_ovfl:#x}"
+        ffterr = await sirius_helpers.read_axi_int(aximm,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_FFT_ERRORS)
+        assert ffterr==0,f"FFT Error Detected 0x{ffterr:#x}"
+        scherr = await sirius_helpers.read_axi_int(aximm,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROC0ERRORREG)
+        for procidx in range(4):
+            baseaddr = dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROC0ERRORREG+procidx*12
+            procerr = await sirius_helpers.read_axi_int(aximm,baseaddr)
+            assert procerr==0,f"IFFT Proc {procidx} error detected 0x{procerr:#x}"
+            procffterr = await sirius_helpers.read_axi_int(aximm,baseaddr+4)
+            assert procerr==0,f"IFFT Proc {procidx} iffterror detected 0x{procffterr:#x}"
+            procfftovf = await sirius_helpers.read_axi_int(aximm,baseaddr+8)
+            assert procfftovf==0,f"IFFT Proc {procidx} ifftovfl detected 0x{procfftovf:#x}"
+        await Timer(time=Decimal(value=1000), units="ns")
+    return 0
+
+
+async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,data_transmitted):
+    bytes_per_word = (test_config.sched_params.samples_per_dword * 36)//8
+    out_samples=test_config.sched_params.subbandconfig_ifft[0][0].subband_overlap[0]//(8192//512)
+    dout_width = 18
+    samp_mask = (2**dout_width)-1
+    if test_config.sched_params.subbandconfig_ifft[0][0].postifftdecimation[0]==1:
+        out_samples=out_samples//2
+    elif test_config.sched_params.subbandconfig_ifft[0][0].postifftdecimation[0]==3:
+        out_samples=out_samples//4
+    vhdl_cdata = np.zeros([test_config.sched_params.packets_to_check[0],16,out_samples],np.complex128)
+    msgidx = [0,0,0,0,
+              0,0,0,0,
+              0,0,0,0,
+              0,0,0,0]
+    for idx in range(16*test_config.sched_params.packets_to_check[0]):
+        frame=await axis_sink.recv()
+        print(f"Receiving Packet {idx} of {16*test_config.sched_params.packets_to_check[0]}")
+        print(f"msgidx {msgidx}")
+        message = frame.tdata
+        rcved_header = message[0:bytes_per_word]
+        rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
+        chidx = rcved_header_int&15
+        print(f"Chidx {chidx} Header = {rcved_header_int:#x} {rcved_header_int}")
+        for widx in range(out_samples//test_config.sched_params.samples_per_dword):
+            expected_word_int:int = 0
+            # skip the header word in our indexing.
+            hex_to_check = message[(widx+1)*bytes_per_word:(widx+2)*bytes_per_word]
+            int_to_check = int.from_bytes(hex_to_check,'little',)
+            # now we need to convert to dout_width samples and store it as a variable
+            for sidx in range(test_config.sched_params.samples_per_dword):
+                vhdli = (int_to_check>>((sidx*(dout_width*2))+dout_width))&(samp_mask)
+                vhdlq = (int_to_check>>((sidx*(dout_width*2))))&(samp_mask)
+                # convert back to signed integers
+                if vhdli>=(2**(dout_width-1)):
+                    vhdli = vhdli - (2**dout_width)
+                if vhdlq>=(2**(dout_width-1)):
+                    vhdlq = vhdlq - (2**dout_width)
+                if widx==0:
+                    if sidx==0:
+                        if np.abs(vhdli + 1j*vhdlq)>0:
+                            print(f"Non Zero Data on ch {chidx}")
+                vhdl_cdata[msgidx[chidx],chidx,sidx+widx*test_config.sched_params.samples_per_dword]=vhdli + 1j*vhdlq
+                
+        matdict = {}
+        matdict['vhdl_cdata'] = vhdl_cdata
+        matdict['header_data'] = rcved_header
+        print(f"Saving sg_out{msgidx[chidx]}_chidx{chidx}.mat")
+        io.savemat(f'sg_out{msgidx[chidx]}_chidx{chidx}.mat', matdict)
+        msgidx[chidx] = msgidx[chidx] + 1
+    
+
+
+
 
 @cocotb.coroutine
 async def sg_demo_test(dut,test_config:sirius_helpers.sg_demo_params,data_to_transmit,idle_inserter=None,backpressure_inserter=None):
@@ -40,6 +115,8 @@ async def sg_demo_test(dut,test_config:sirius_helpers.sg_demo_params,data_to_tra
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximm"),
                                 dut.aximm_clk,
                                 dut.aximm_reset)
+    axil_master.write_if.log.setLevel(logging.WARN)
+    axil_master.read_if.log.setLevel(logging.WARN)
     if idle_inserter is not None:
         axis_source.set_pause_generator(idle_inserter())
     if backpressure_inserter is not None:
@@ -47,6 +124,8 @@ async def sg_demo_test(dut,test_config:sirius_helpers.sg_demo_params,data_to_tra
 
     await sirius_helpers.reset_dut(resetsig=dut.aximm_reset,clksig=dut.aximm_clk, duration_ns=500)
     dut._log.info(f"Releasing AXI Resets")
+    sink_task = cocotb.start_soon(check_odata(dut,axis_sink,test_config,data_to_transmit))
+    
     await sirius_helpers.release_axi_reset(axil_master,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_DBESUBBANDGENRESETGEN,dut)
     for bankidx in range(len(test_config.sched_params.subbandconfig_ifft)):
         for ifftidx in range(len(test_config.sched_params.subbandconfig_ifft[0])):
@@ -78,6 +157,9 @@ async def sg_demo_test(dut,test_config:sirius_helpers.sg_demo_params,data_to_tra
     coefI = coef_real_unsigned.tolist()
     coefQ = coef_imag_unsigned.tolist()
     await sg_helpers.ifft_filt_write(axil_master,dut,0,0,16,coefI,coefQ)
+    await sg_helpers.ifft_filt_write(axil_master,dut,0,1,16,coefI,coefQ)
+    await sg_helpers.ifft_filt_write(axil_master,dut,0,2,16,coefI,coefQ)
+    await sg_helpers.ifft_filt_write(axil_master,dut,0,3,16,coefI,coefQ)
     await Timer(time=Decimal(value=1000), units="ns")
 
     for ov_bufidx in range(len(test_config.ovbuff_params.first_packet_sample_num)):
@@ -87,7 +169,7 @@ async def sg_demo_test(dut,test_config:sirius_helpers.sg_demo_params,data_to_tra
                                         FFTPacketSamplesAcked=test_config.ovbuff_params.packet_samples_acked,
                                         FirstPacketStartTime=test_config.ovbuff_params.first_packet_sample_num[ov_bufidx],
                                         FFTScaleSchedule=test_config.ovbuff_params.fft_scale_sched[ov_bufidx])
-    
+    error_task = cocotb.start_soon(check_errors(dut,axil_master,100))
     await Timer(time=Decimal(value=1000), units="ns")
     
     # Now we need to send the data over the AXI Bus
@@ -136,7 +218,7 @@ async def sg_demo_test(dut,test_config:sirius_helpers.sg_demo_params,data_to_tra
                 sample_count = sample_count + test_config.ovbuff_params.samples_per_dword
         await axis_source.send(dword) # type: ignore
         await axis_source.wait()
-        for waitidx in range(126): # 126.9973 clocks between packets should create darn near 8GSPS effective input at 700MHz clock, we'll simulate 126 to prove we have margin
+        for waitidx in range(7): 
             await RisingEdge(dut.dsp_clk)
         # Prep for the next packet to transmit
         if input_packet>20:
@@ -304,7 +386,9 @@ noise = np.random.normal(0, 5.5, size=(data.shape[0]))
 data = data + noise
 data_to_transmit = roundsat(data,1,input_bits,0,1,1,1)
 
-parameterize_test(sg_demo_test,"BasicSubbandGenerator",basic_config,data_to_transmit,None,None)
+parameterize_test(sg_demo_test,"BasicSubbandGenerator_pause_everyother",basic_config,data_to_transmit,cycle_pause_everyother,None)
+parameterize_test(sg_demo_test,"BasicSubbandGenerator_fullspeed",basic_config,data_to_transmit,None,None)
+
 #parameterize_test(sg_scheduler_test,"SchedulerPauseInput16",basic_config_div2,cycle_pause_16,None)
 #parameterize_test(sg_scheduler_test,"SchedulerPauseOutput16",basic_config,None,[cycle_pause_16,cycle_pause_16,cycle_pause_16,cycle_pause_16])
 #parameterize_test(sg_scheduler_test,"SchedulerPauseInputEveryOther",basic_config,cycle_pause_everyother,None)
