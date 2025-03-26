@@ -47981,7 +47981,7 @@ Error Flags for the Overlap Buffer
 | -
 | -
 | -
-| -
+s| BuffOvfUF
 s| HeaderErr
 
 | 7
@@ -48021,6 +48021,8 @@ outputbuf_metafifo_uf::
 The output buffer meta Fifo has underflown
 HeaderErr::
 A Header error has been detected
+BuffOvfUF::
+A Buffer Underflow or overflow as occurred
 
 === fft_overflow
 [horizontal]

@@ -62,7 +62,7 @@ entity dbe_subband_generator_overlap_buffer_1_0 is
     g_samples_wide                : integer range 8 to 32 := 16;
     g_bits_per_sample             : integer range 8 to 16 := 12;
     g_out_buffsize                : integer := 32;
-    g_circular_buffer_depth_log2  : integer range 10 to 12 := 10   --Buffer is 2**g_circular_buffer_depth_log2 (typically 1024) deep, which can contain 2**g_circular_buffer_depth_log2*g_samples_wide samples
+    g_circular_buffer_depth_log2  : integer range 10 to 12 := 11   --Buffer is 2**g_circular_buffer_depth_log2 (typically 1024) deep, which can contain 2**g_circular_buffer_depth_log2*g_samples_wide samples
     
 
   );
@@ -92,6 +92,7 @@ entity dbe_subband_generator_overlap_buffer_1_0 is
     o_of_error                    : out std_logic_vector(4 downto 0);
     
     o_header_error                : out std_logic;
+    o_buffer_error                : out std_logic;
 
     -- inputs are assumed to have tstart! and are on dspclk
     o_outmessage_axis             : out t_axi_s_c_to_w; 
@@ -171,8 +172,8 @@ signal cap_header                       : std_logic_vector(3 downto 0);
 signal header_end_address               : unsigned(c_header_data_depth_log2-1 downto 0);
 signal temp_header                      : t_dbe_subg_hdr;
 signal header_error                     : std_logic;
-
-type t_read_state is (idle,wait_for_cmd,wait_for_data,read_header_end_of_packet_addr,read_header_start_of_packet_addr,read_header_start,read_header_cont,make_header,read_data,update_counter,check_state);
+signal buf_error                        : std_logic;
+type t_read_state is (idle,wait_for_cmd,wait_for_data,read_header_end_of_packet_addr,read_header_start_of_packet_addr,read_header_start,read_header_cont,make_header_wait,make_header,read_data,update_counter,check_state);
 
 signal read_state                       : t_read_state;
 signal d_to_buffer                      : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
@@ -188,6 +189,11 @@ signal next_scale_start                 : unsigned(63-c_sample_width_log2 downto
 signal next_scale_start_valid           : std_logic;
 
 signal send_trailer                     : std_logic;
+signal buf_error_d1                     : std_logic;
+signal buf_error_d2                     : std_logic;
+signal buf_count                        : signed(63 downto 0) := (others => '0');
+signal init_header                      : std_logic_vector(3 downto 0);
+signal delay_sr                         : std_logic_vector(3 downto 0);
 begin
 assert c_message_data_width>=c_dbe_subg_header_width report "Must have c_dbe_subg_header_width wide inputs! check g_samples_wide and g_bits_per_sample" severity FAILURE;
 assert (g_samples_wide=8 or g_samples_wide=16 or g_samples_wide=32) report "Sample width must by 8, 16, or 32" severity FAILURE;
@@ -400,9 +406,12 @@ variable tmp_packet_size    : unsigned(c_packet_size_length-1 downto 0);
 
 begin
   if rising_edge(i_dsp_clk) then
+    buf_error_d1              <= buf_error;
+    buf_error_d2              <= buf_error_d1;
     header_error_d1           <= header_error;
     header_error_d2           <= header_error_d1;
     o_header_error            <= header_error_d2;
+    o_buffer_error            <= buf_error_d2;
     cmd_read_valid_d1         <= cmd_read_valid;
     cmd_read_valid_d2         <= cmd_read_valid_d1;
     if cmd_read_valid ='1' then
@@ -434,11 +443,43 @@ begin
     --next_packet_end           <= next_packet_start + packet_size_m1;
     cur_packet_end_m1         <= cur_packet_end - 1;
     cap_header                <= cap_header(2 downto 0) & '0';
+    init_header               <= init_header(2 downto 0) & '0';
+    delay_sr                  <= delay_sr(2 downto 0) & '0';
+    if cap_header(3)='1' then
+      if init_header(3)='1' then
+        temp_header                     <= header_read_data_subg_hdr;
+        header_error                    <= '0';
+      else
+        temp_header.channel_change_flag <= temp_header.channel_change_flag and header_read_data_subg_hdr.channel_change_flag;
+        temp_header.jesd_link_valid     <= temp_header.jesd_link_valid and header_read_data_subg_hdr.jesd_link_valid;
+        -- in theory we should check the other flags are the same but I don't know we can afford the logic at this speed
+        if g_check_headers then
+          if temp_header.epoch /= header_read_data_subg_hdr.epoch then
+            header_error                <= '1';
+          end if;
+          if temp_header.fpga_chn0 /= header_read_data_subg_hdr.fpga_chn0 then
+            header_error                <= '1';
+          end if;
+          if temp_header.fpga_chn1 /= header_read_data_subg_hdr.fpga_chn1 then
+            header_error                <= '1';
+          end if;
+          if temp_header.txcvr_id0 /= header_read_data_subg_hdr.txcvr_id0 then
+            header_error                <= '1';
+          end if;
+          if temp_header.stream_number /= header_read_data_subg_hdr.stream_number then
+            header_error                <= '1';
+          end if;
+        end if;
+      end if;
+    end if; 
+
+
     send_header               <= send_header(send_header'length-2 downto 0) & '0';
     send_last                 <= send_last(send_last'length-2 downto 0) & '0';
     send_valid                <= send_valid(send_valid'length-2 downto 0) & '0';
     cmd_fifo_read             <= '0';
     init_cmd_fifo_read        <= '0';
+    buf_count                 <= signed(resize(dbe_subg_header_to_write.sample_number,64)) - signed(resize(cur_packet_start*g_samples_wide,64));
     case read_state is
       when idle =>
         if cmd_fifo_empty='0' then
@@ -457,66 +498,55 @@ begin
         if packet_rdy='1' then
           read_state          <= read_header_end_of_packet_addr;
           data_read_address   <= cur_packet_end(g_circular_buffer_depth_log2-1 downto 0);
-          cap_header          <= "0001";
+          delay_sr            <= "0001";
         end if;
       when read_header_end_of_packet_addr =>
-        if cap_header(3)='1' then
+        if delay_sr(3)='1' then
           header_end_address  <= sample_header_addr;
           read_state          <= read_header_start_of_packet_addr;
           data_read_address   <= cur_packet_start(g_circular_buffer_depth_log2-1 downto 0);
-          cap_header          <= "0001";
+          delay_sr            <= "0001";
         end if;
       when read_header_start_of_packet_addr =>
-        if cap_header(3)='1' then
+        if delay_sr(3)='1' then
           header_read_address   <= sample_header_addr;
-          cap_header            <= "0001";
+          cap_header(0)         <= '1';
+          init_header(0)        <= '1';
           read_state            <= read_header_start;
         end if;
       when read_header_start =>
-        if cap_header(3)='1' then
-          temp_header           <= header_read_data_subg_hdr;
-          header_error          <= '0';
-          if header_read_address/=header_end_address then
-            read_state          <= read_header_cont;
-            cap_header          <= "0001";
-            header_read_address <= header_read_address + 1;
-          else
-            read_state          <= make_header;
-          end if;
+        --if cap_header(3)='1' then
+        --temp_header           <= header_read_data_subg_hdr;
+        if header_read_address/=header_end_address then
+          read_state          <= read_header_cont;
+          cap_header(0)       <= '1';
+          header_read_address <= header_read_address + 1;
+        else
+          read_state          <= make_header_wait;
         end if;
+        --end if;
       when read_header_cont =>
-        if cap_header(3)='1' then
-          -- we may need to read more than one header to
-          if header_read_address=header_end_address then
-            read_state            <= make_header;
-          else
-            -- more headers needed
-            cap_header            <= "0001";
-            header_read_address   <= header_read_address + 1;
-            read_state            <= read_header_cont;
-          end if;
-          temp_header.channel_change_flag <= temp_header.channel_change_flag and header_read_data_subg_hdr.channel_change_flag;
-          temp_header.jesd_link_valid     <= temp_header.jesd_link_valid and header_read_data_subg_hdr.jesd_link_valid;
-          -- in theory we should check the other flags are the same but I don't know we can afford the logic at this speed
-          if g_check_headers then
-            if temp_header.epoch /= header_read_data_subg_hdr.epoch then
-              header_error                <= '1';
-            end if;
-            if temp_header.fpga_chn0 /= header_read_data_subg_hdr.fpga_chn0 then
-              header_error                <= '1';
-            end if;
-            if temp_header.fpga_chn1 /= header_read_data_subg_hdr.fpga_chn1 then
-              header_error                <= '1';
-            end if;
-            if temp_header.txcvr_id0 /= header_read_data_subg_hdr.txcvr_id0 then
-              header_error                <= '1';
-            end if;
-            if temp_header.stream_number /= header_read_data_subg_hdr.stream_number then
-              header_error                <= '1';
-            end if;
-          end if;
+        --if cap_header(3)='1' then
+        -- we may need to read more than one header to
+        if header_read_address=header_end_address then
+          read_state            <= make_header_wait;
+        else
+          -- more headers needed
+          cap_header(0)         <= '1';
+          header_read_address   <= header_read_address + 1;
+          read_state            <= read_header_cont;
+        end if;
+
+        --end if;
+      when make_header_wait =>
+        if cap_header="0000" then
+          read_state            <= make_header;
         end if;          
       when make_header =>
+        if buf_count>=((2**g_circular_buffer_depth_log2)*g_samples_wide) or buf_count<=signed(resize(packet_size,packet_size'length+1)*g_samples_wide) then
+          buf_error                       <= '1';
+        end if;
+
         temp_header.samp_per_pckt         <= (others => '0');
         temp_header.sample_number         <= (others => '0');
         temp_header.samp_per_pckt(temp_header.samp_per_pckt'length-1 downto f_log2_ceil(g_samples_wide)) <= resize(packet_size,temp_header.samp_per_pckt'length-f_log2_ceil(g_samples_wide));
@@ -582,6 +612,10 @@ begin
         --d_to_buffer.tlast                                   <= '1';
       end if;
     end if;
+
+    
+
+
     if i_dsp_reset='1' then
       read_state                                            <= idle;
       d_to_buffer.tvalid                                    <= '0';
@@ -590,6 +624,8 @@ begin
       next_scale_start_valid                                <= '0';
       send_trailer                                          <= '0';
       header_error                                          <= '0';
+      buf_error                                             <= '0';
+
     end if;
 
 

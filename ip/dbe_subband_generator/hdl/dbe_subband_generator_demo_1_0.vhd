@@ -45,7 +45,7 @@ entity dbe_subband_generator_demo_1_0 is
     
     g_overlap_buff_check_headers          : boolean := true;
     g_overlap_buff_obuf_size              : integer := 32;
-    g_overlap_buff_cb_depth_log2          : integer := 10;
+    g_overlap_buff_cb_depth_log2          : integer := 11;
 
     g_arbmux_async_fifo                   : boolean := true;
     g_arbmux_data_buffsize                : natural := 1024;
@@ -64,6 +64,8 @@ entity dbe_subband_generator_demo_1_0 is
     i_dsp_clk                             : in std_logic;
     i_inputmessage_axis_from_input_proc   : in t_axi_s_c_to_w(tdata((2*g_samples_wide*g_input_bits_per_sample)-1 downto 0),tstrb(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tkeep(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
     o_inputmessage_axis_tready            : out t_axi_s_w_to_c;
+
+    o_fftin_debug                         : out t_axi_s_c_to_w(tdata((2*g_samples_wide*g_input_bits_per_sample)-1 downto 0),tstrb(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tkeep(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 
     i_eth_clk                             : in std_logic;
     o_output_axis                         : out t_axi_s_c_to_w(tdata((2*g_samples_wide*g_fft_output_bits)-1 downto 0),tstrb(((2*g_samples_wide*g_fft_output_bits)/8)-1 downto 0),tkeep(((2*g_samples_wide*g_fft_output_bits)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
@@ -87,8 +89,8 @@ architecture dbe_subband_generator_demo_1_0_arch of dbe_subband_generator_demo_1
 	signal ctl_reg_fft_scale_schedule       : std_logic_vector(31 downto 0);
   signal ctl_reg_new_overlap_config       : std_logic;
   signal err_ovlap_buffer_axi_clk         : std_logic_vector(31 downto 0) := (others => '0');
-  signal fft_errors_axi_clk               : std_logic_vector(31 downto 0);
-  signal fft_overflow_aximm               : std_logic_vector(31 downto 0);
+  signal fft_errors_axi_clk               : std_logic_vector(31 downto 0) := (others => '0');
+  signal fft_overflow_aximm               : std_logic_vector(31 downto 0) := (others => '0');
 
   signal subconfigram_avl_c_to_w          : t_avl_mm_c_to_w := c_t_avl_mm_c_to_w_init;
   signal subconfigram_avl_w_to_c          : t_avl_mm_w_to_c := c_t_avl_mm_w_to_c_init;
@@ -112,7 +114,7 @@ architecture dbe_subband_generator_demo_1_0_arch of dbe_subband_generator_demo_1
   signal arb_mux_buffer_error_axi_reg     : std_logic_vector(31 downto 0) := (others => '0');
   -- DSP Clock Sigs
   signal dsp_reset                        : std_logic;
-  signal err_ovlap_buffer_dsp_clk         : std_logic_vector(8 downto 2) := (others => '0');
+  signal err_ovlap_buffer_dsp_clk         : std_logic_vector(9 downto 2) := (others => '0');
   signal axis_to_fft                      : t_axi_s_c_to_w(tdata(c_fftin_data_width-1 downto 0),tstrb(c_fftin_tstrb_length-1 downto 0),tkeep(c_fftin_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
   signal axis_to_fft_tready               : t_axi_s_w_to_c;
   signal fft_axis_out                     : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
@@ -123,7 +125,7 @@ architecture dbe_subband_generator_demo_1_0_arch of dbe_subband_generator_demo_1
   signal sched_to_ifftproc_tready         : t_array_axi_s_w_to_c(g_num_ifft_blocks-1 downto 0);
   signal ifftproc_axis                    : t_array_axi_s_c_to_w(g_num_ifft_blocks-1 downto 0)(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
   signal ifftprox_axis_tready             : t_array_axi_s_w_to_c(g_num_ifft_blocks-1 downto 0);
-  signal arb_mux_buffer_error_dsp_clk     : std_logic_vector((g_num_ifft_blocks+1)*5-1 downto 0);
+  signal arb_mux_buffer_error_dsp_clk     : std_logic_vector((g_num_ifft_blocks+1)*5-1 downto 0) := (others => '0');
 
 
   --Eth Clock Domain
@@ -156,6 +158,7 @@ begin
       o_stream_write_error                => err_ovlap_buffer_dsp_clk(2),
       o_of_error                          => err_ovlap_buffer_dsp_clk(7 downto 3),
       o_header_error                      => err_ovlap_buffer_dsp_clk(8),
+      o_buffer_error                      => err_ovlap_buffer_dsp_clk(9),
       o_outmessage_axis                   => axis_to_fft,
       i_outmessage_axis_tready            => axis_to_fft_tready
     );
@@ -217,7 +220,17 @@ begin
       o_live_overflow_flag                => live_fft_overflow_flag,
       o_live_sample_lost                  => live_fft_sample_lost
     );
-  
+    o_fftin_debug.tdata   <= axis_to_fft.tdata;
+    o_fftin_debug.tvalid  <= axis_to_fft.tvalid and fft_axis_out_tready.tready;
+    o_fftin_debug.tdest   <= axis_to_fft.tdest;
+    o_fftin_debug.tkeep   <= axis_to_fft.tkeep;
+    o_fftin_debug.tid     <= axis_to_fft.tid;
+    o_fftin_debug.tlast   <= axis_to_fft.tlast;
+    o_fftin_debug.tstart  <= axis_to_fft.tstart;
+    o_fftin_debug.tstrb   <= axis_to_fft.tstrb;
+    o_fftin_debug.tuser   <= axis_to_fft.tuser;
+    
+
   dbe_subband_generator_scheduler_1_0_inst : entity siriushdl.dbe_subband_generator_scheduler_1_0
     generic map(
       g_samples_wide                      => g_samples_wide,

@@ -150,10 +150,10 @@ def gen_header_word(sample_count:int,
     #print(f"Header word before L: {header_word} = {header_word:#x}")
     return header_word
 
-async def start_overlap_buffer(axil_master,dut,baseaddr,FFTSize,FFTPacketSamplesAcked,FirstPacketStartTime,FFTScaleSchedule):
+async def start_overlap_buffer(axil_master,dut,baseaddr,FFTSize,FFTPacketSamplesAcked,FirstPacketStartTime,FFTScaleSchedule,samples_per_word):
     baddr = baseaddr
     # write the FFT settings
-    dut._log.info(f"Enabling Overlap BUffer for timestamp {FirstPacketStartTime} with FFTSize={FFTSize} and FFTPacketSamplesAcked={FFTPacketSamplesAcked}")
+    dut._log.info(f"Enabling Overlap BUffer for timestamp {FirstPacketStartTime} with FFTSize={FFTSize*samples_per_word} and FFTPacketSamplesAcked={FFTPacketSamplesAcked*samples_per_word}")
     wordtemp = ((FFTSize)&dbe_mm.DBE_SUBBAND_GENERATOR_OVERLAPBUFFERSETTINGS_FFTPACKETSIZE)
     wordtemp = wordtemp + (((FFTPacketSamplesAcked)<<dbe_mm.DBE_SUBBAND_GENERATOR_OVERLAPBUFFERSETTINGS_FFTPACKETSAMPLESACKED_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_OVERLAPBUFFERSETTINGS_FFTPACKETSAMPLESACKED)
     await coco_helpers.write_axi_int(axil_master,baddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_OVERLAPBUFFERSETTINGS,wordtemp)  
@@ -186,13 +186,13 @@ def ifft_proc_model(coefI,coefQ,datain,scale_sched,decim,len_out_data,post_ifft_
             g_bits_to_round_off[bit_idx]=0
 
     ifft_out,stagedebug = pfft(np.fft.fftshift(bandpass_roundsat),fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,1,True,"./")
-    
+    start_sample = len(coefI)-len_out_data
     if decim==1:
-        ifft_out = ifft_out[0:len_out_data:2]
+        ifft_out = ifft_out[start_sample::2]
     elif decim==3:
-        ifft_out = ifft_out[0:len_out_data:4]
+        ifft_out = ifft_out[start_sample::4]
     else:
-        ifft_out = ifft_out[0:len_out_data:1]
+        ifft_out = ifft_out[start_sample::1]
     #print(f"Type ifft_out {type(ifft_out)} type postifftgain {type(post_ifft_gain)} postifftgain {post_ifft_gain} ")
     #print(f"ifft_out max = {np.max(ifft_out)} ifft_out min = {np.min(ifft_out)}")
     ifft_gain_applied = ifft_out * post_ifft_gain 

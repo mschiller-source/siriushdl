@@ -75,7 +75,20 @@ entity dbe_subband_generator_demo_cocotb_1_0 is
       output_message_tid            : out std_logic_vector(0 downto 0);
       output_message_tdest          : out std_logic_vector(0 downto 0);
       output_message_tuser          : out std_logic_vector(0 downto 0);
-      output_message_tready         : in std_logic
+      output_message_tready         : in std_logic;
+
+
+      fftin_tdata                   : out std_logic_vector(383 downto 0);
+      fftin_tvalid                  : out std_logic;
+      fftin_tid                     : out std_logic_vector(0 downto 0);
+      fftin_tdest                   : out std_logic_vector(0 downto 0);
+      fftin_tuser                   : out std_logic_vector(0 downto 0);      
+      fftin_tkeep                   : out std_logic_vector(47 downto 0);
+      fftin_tstrb                   : out std_logic_vector(47 downto 0);
+      fftin_tlast                   : out std_logic
+      
+
+
 
   );
 end entity dbe_subband_generator_demo_cocotb_1_0;
@@ -86,6 +99,7 @@ signal aximm_clk                              : std_logic;
 signal test_done                              : std_logic := '0';  -- @suppress "Signal test_done is never written"
 
 signal input_message_tstart                   : std_logic := '1';
+signal fftin_tstart                           : std_logic; -- @suppress "Signal fftin_tstart is never read"
 signal input_message_tready_int               : std_logic;
 signal out_tstart                             : std_logic; -- @suppress "Signal out_tstart is never read"
 constant c_message_data_width                 : integer := 576;
@@ -98,7 +112,39 @@ signal outmessage_ready                       : t_axi_s_w_to_c;
 
 signal axirdaddr                              : unsigned(31 downto 0);
 signal axiwraddr                              : unsigned(31 downto 0);
+
+--alias ifft_out0r                             is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(0).dbe_subband_generator_ifft_processor_1_0_inst.fft_axis_out : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0))>>;
+--alias ifft_out1r                             is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(1).dbe_subband_generator_ifft_processor_1_0_inst.fft_axis_out : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0))>>;
+--alias ifft_out2r                             is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(2).dbe_subband_generator_ifft_processor_1_0_inst.fft_axis_out : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0))>>;
+--alias ifft_out3r                             is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(3).dbe_subband_generator_ifft_processor_1_0_inst.fft_axis_out : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0))>>;
+
+--alias sched_to_ifftproc_axis                 is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.sched_to_ifftproc_axis : t_array_axi_s_c_to_w(3 downto 0)(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0))>>;
+--alias sched_to_ifftproc_tready               is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.sched_to_ifftproc_tready : t_array_axi_s_w_to_c(3 downto 0)>>;
+
+--alias ifft_in0r                              is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(0).dbe_subband_generator_ifft_processor_1_0_inst.message_to_ifft : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0))>>;
+--alias ifft_in1r                              is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(1).dbe_subband_generator_ifft_processor_1_0_inst.message_to_ifft : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0))>>;
+--alias ifft_in2r                              is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(2).dbe_subband_generator_ifft_processor_1_0_inst.message_to_ifft : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0))>>;
+--alias ifft_in3r                              is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(3).dbe_subband_generator_ifft_processor_1_0_inst.message_to_ifft : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0))>>;
+
+--alias ifft_out0_tr                           is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(0).dbe_subband_generator_ifft_processor_1_0_inst.fft_axis_out_tready : t_axi_s_w_to_c>>;
+--alias ifft_out1_tr                           is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(1).dbe_subband_generator_ifft_processor_1_0_inst.fft_axis_out_tready : t_axi_s_w_to_c>>;
+--alias ifft_out2_tr                           is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(2).dbe_subband_generator_ifft_processor_1_0_inst.fft_axis_out_tready : t_axi_s_w_to_c>>;
+--alias ifft_out3_tr                           is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(3).dbe_subband_generator_ifft_processor_1_0_inst.fft_axis_out_tready : t_axi_s_w_to_c>>;
+
+--alias ifft_in0_tr                           is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(0).dbe_subband_generator_ifft_processor_1_0_inst.message_to_ifft_tready : t_axi_s_w_to_c>>;
+--alias ifft_in1_tr                           is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(1).dbe_subband_generator_ifft_processor_1_0_inst.message_to_ifft_tready : t_axi_s_w_to_c>>;
+--alias ifft_in2_tr                           is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(2).dbe_subband_generator_ifft_processor_1_0_inst.message_to_ifft_tready : t_axi_s_w_to_c>>;
+--alias ifft_in3_tr                           is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.ifft_gen(3).dbe_subband_generator_ifft_processor_1_0_inst.message_to_ifft_tready : t_axi_s_w_to_c>>;
+--constant c_fftin_data_width               : integer := 384;
+--constant c_fftin_tstrb_length             : integer := c_fftin_data_width/8;
+
+--alias fftinr                                is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.axis_to_fft : t_axi_s_c_to_w(tdata(c_fftin_data_width-1 downto 0),tstrb(c_fftin_tstrb_length-1 downto 0),tkeep(c_fftin_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0))>>;
+--alias fftin_tr                              is <<signal .dbe_subband_generator_demo_cocotb_1_0.uut.axis_to_fft_tready : t_axi_s_w_to_c>>;
+
+
 begin
+
+
   dsp_clk_gen : process
   begin
     dsp_clk <= '0';
@@ -213,7 +259,7 @@ uut: entity work.dbe_subband_generator_demo_1_0
     g_num_ifft_blocks                                 => 4,
     g_overlap_buff_check_headers                      => true,
     g_overlap_buff_obuf_size                          => 32,
-    g_overlap_buff_cb_depth_log2                      => 10,
+    g_overlap_buff_cb_depth_log2                      => 11,
     g_arbmux_async_fifo                               => true,
     g_arbmux_data_buffsize                            => 1024,
     g_arbmux_meta_buffsize                            => 32,
@@ -254,6 +300,18 @@ uut: entity work.dbe_subband_generator_demo_1_0
     i_inputmessage_axis_from_input_proc.tstrb         => input_message_tstrb,
     i_inputmessage_axis_from_input_proc.tuser         => input_message_tuser,
     o_inputmessage_axis_tready.tready                 => input_message_tready_int,
+
+
+    o_fftin_debug.tvalid                              => fftin_tvalid,
+    o_fftin_debug.tdata                               => fftin_tdata,
+    o_fftin_debug.tdest                               => fftin_tdest,
+    o_fftin_debug.tid                                 => fftin_tid,
+    o_fftin_debug.tkeep                               => fftin_tkeep,
+    o_fftin_debug.tlast                               => fftin_tlast,
+    o_fftin_debug.tstart                              => fftin_tstart,
+    o_fftin_debug.tstrb                               => fftin_tstrb,
+    o_fftin_debug.tuser                               => fftin_tuser,
+
 
 
     i_eth_clk                                         => dsp_clk,

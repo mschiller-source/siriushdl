@@ -134,7 +134,8 @@ signal gain_applied_data          : t_axi_s_c_to_w(tdata(c_message_data_width-1 
 
 
 signal word_idx                   : unsigned(f_log2_ceil(g_ifft_size) downto 0);
-signal last_word_to_parse         : unsigned(f_log2_ceil(g_ifft_size) downto 0);
+--signal last_word_to_parse         : unsigned(f_log2_ceil(g_ifft_size) downto 0);
+signal first_word_to_parse        : unsigned(f_log2_ceil(g_ifft_size) downto 0);
 signal ifft_live_overflow         : std_logic;
 signal ifft_sample_lost           : std_logic;
 signal ifft_overflow_latched      : std_logic;
@@ -150,6 +151,9 @@ signal dI_post_gainrnd            : signed_array(g_samples_wide-1 downto 0)(g_bi
 signal d_post_gainrnd_valid       : std_logic_vector(g_samples_wide-1 downto 0);
 signal g_post_gain_sat            : std_logic_vector(g_samples_wide*2-1 downto 0);
 signal dQ_post_gainrnd            : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
+signal fft_axis_out_d1            : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal ifft_overflow_latched_d1 : std_logic;
+signal ifft_sample_lost_latched_d1 : std_logic;
 
 
 
@@ -537,6 +541,7 @@ post_ifft_proc : process (i_dsp_clk)
 variable subg_header                : t_dbe_subg_hdr;
 variable axi_fifo_latched           : std_logic;
 variable gain_sat_latched           : std_logic;
+variable words_to_ignore            : unsigned(15 downto 0);
 begin
   if rising_edge(i_dsp_clk) then
     decimated_data.tvalid   <= '0';
@@ -545,35 +550,56 @@ begin
     end if;
     if ifft_sample_lost='1' then
       ifft_sample_lost_latched   <= '1';
-    end if;  
+    end if;
+    ifft_overflow_latched_d1    <= ifft_overflow_latched;
+    ifft_sample_lost_latched_d1 <= ifft_sample_lost_latched;
+    fft_axis_out_d1             <= fft_axis_out;
+    fft_axis_out_d1.tvalid      <= fft_axis_out_valid;
+
     if fft_axis_out_valid='1' and fft_axis_out.tstart='1' then
       subg_header           := slv_to_subg_hdr(fft_axis_out.tdata(c_dbe_subg_header_width-1 downto 0));
+      words_to_ignore       := g_fft_size - subg_header.subband_overlap;
       word_idx              <= to_unsigned(0,word_idx'length);
       case subg_header.postifft_dec is
         when "00" =>    -- decimate by 1
           subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft),subg_header.samp_per_pckt'length);
-          last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
+          
+          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
+
+          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
         when "01" =>  -- decimate by 2
           subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft+1),subg_header.samp_per_pckt'length);
-          last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
+          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
+          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
         when "10" =>  -- decimate by 3 
           report "Unsupported decimation mode" severity failure;
         when others =>  -- decimate by 4
           subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft+2),subg_header.samp_per_pckt'length);
-          last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
+          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
+          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
       end case;
       
       postifft_gain             <= subg_header.post_ifft_gain; 
-      decimated_data            <= fft_axis_out;
+      --decimated_data            <= fft_axis_out;
       -- override with the new header, with calculated samp_per_pckt sizes
-      decimated_data.tdata(c_dbe_subg_header_width-1 downto 0) <= subg_hdr_to_slv(subg_header);
-      decimated_data.tvalid     <= '1';
+      --decimated_data.tdata(c_dbe_subg_header_width-1 downto 0) <= subg_hdr_to_slv(subg_header);
+      --decimated_data.tvalid     <= '1';
       ifft_overflow_latched     <= ifft_live_overflow;
       ifft_sample_lost_latched  <= ifft_sample_lost;
     end if;
-    if fft_axis_out_valid='1' and fft_axis_out.tstart='0' and fft_axis_out.tlast='0' and (word_idx<last_word_to_parse) then
+    decimated_data.tstart       <= '0';
+    if fft_axis_out_d1.tvalid='1' and fft_axis_out_d1.tstart='1' then
+      word_idx                  <= (others => '0');
+      decimated_data            <= fft_axis_out_d1;
+    end if;
+    if fft_axis_out_d1.tvalid='1' and fft_axis_out_d1.tstart='0' and fft_axis_out_d1.tlast='0' then
+      word_idx                  <= word_idx + 1;
+    end if;
+    if fft_axis_out_d1.tvalid='1' and fft_axis_out_d1.tstart='0' and fft_axis_out_d1.tlast='0' and (word_idx>=first_word_to_parse) then
       --decimated_data        <= fft_axis_out;
-      word_idx              <= word_idx +1;
+      decimated_data.tstart     <= '0';
+      decimated_data.tvalid     <= '0';
+      decimated_data.tlast      <= '0';
       case subg_header.postifft_dec is
         -- when decimating we don't fix any problems with an IFFT size not being a multiple of the decimation rate
         -- this shouldn't be a problem for IFFT=512, since we don't support /3
@@ -586,19 +612,19 @@ begin
         -- 448/2 = 224
         -- 448/4 = 112
         when "00" =>    -- decimate by 1  
-          decimated_data.tdata  <= fft_axis_out.tdata; -- no change to data
+          decimated_data.tdata  <= fft_axis_out_d1.tdata; -- no change to data
           decimated_data.tvalid <= '1';
         when "01" =>  -- decimate by 2
           if word_idx(0)='0' then -- capture data but don't pass it out
             for idx in 0 to (g_samples_wide/2)-1 loop
               -- pack words into the lowest bits.
-              decimated_data.tdata(idx*2*g_bits_per_sample+(2*g_bits_per_sample)-1 downto idx*2*g_bits_per_sample) <= fft_axis_out.tdata(idx*4*g_bits_per_sample+(2*g_bits_per_sample)-1 downto idx*4*g_bits_per_sample);
+              decimated_data.tdata(idx*2*g_bits_per_sample+(2*g_bits_per_sample)-1 downto idx*2*g_bits_per_sample) <= fft_axis_out_d1.tdata(idx*4*g_bits_per_sample+(2*g_bits_per_sample)-1 downto idx*4*g_bits_per_sample);
             end loop;
             decimated_data.tvalid <= '0';
           else
             for idx in 0 to (g_samples_wide/2)-1 loop
               -- pack words into the upper bits.
-              decimated_data.tdata((idx+(g_samples_wide/2))*2*g_bits_per_sample+(2*g_bits_per_sample)-1 downto (idx+(g_samples_wide/2))*2*g_bits_per_sample) <= fft_axis_out.tdata(idx*4*g_bits_per_sample+(2*g_bits_per_sample)-1 downto idx*4*g_bits_per_sample);
+              decimated_data.tdata((idx+(g_samples_wide/2))*2*g_bits_per_sample+(2*g_bits_per_sample)-1 downto (idx+(g_samples_wide/2))*2*g_bits_per_sample) <= fft_axis_out_d1.tdata(idx*4*g_bits_per_sample+(2*g_bits_per_sample)-1 downto idx*4*g_bits_per_sample);
             end loop;
             decimated_data.tvalid <= '1';
           end if;
@@ -609,10 +635,10 @@ begin
       end case;
     end if;
        
-    if fft_axis_out_valid='1' and fft_axis_out.tlast='1' then
-      decimated_data        <= fft_axis_out;
-      decimated_data.tdata(c_dbe_subg_ftr_ifft_mathoverflow) <= ifft_overflow_latched;
-      decimated_data.tdata(c_dbe_subg_ftr_ifft_sampleloss)   <= ifft_sample_lost_latched;
+    if fft_axis_out_d1.tvalid='1' and fft_axis_out_d1.tlast='1' then
+      decimated_data        <= fft_axis_out_d1;
+      decimated_data.tdata(c_dbe_subg_ftr_ifft_mathoverflow) <= ifft_overflow_latched_d1;
+      decimated_data.tdata(c_dbe_subg_ftr_ifft_sampleloss)   <= ifft_sample_lost_latched_d1;
       decimated_data.tvalid <= '1';
     end if;
 

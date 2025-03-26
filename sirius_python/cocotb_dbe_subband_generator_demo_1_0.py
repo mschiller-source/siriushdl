@@ -40,6 +40,7 @@ async def check_errors(dut,aximm,tests):
         ffterr = await sirius_helpers.read_axi_int(aximm,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_FFT_ERRORS)
         assert ffterr==0,f"FFT Error Detected 0x{ffterr:#x}"
         scherr = await sirius_helpers.read_axi_int(aximm,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROC0ERRORREG)
+        assert scherr==0,f"Scheduler Error detected 0x{scherr:#x}"
         for procidx in range(4):
             baseaddr = dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROC0ERRORREG+procidx*12
             procerr = await sirius_helpers.read_axi_int(aximm,baseaddr)
@@ -51,30 +52,37 @@ async def check_errors(dut,aximm,tests):
         await Timer(time=Decimal(value=1000), units="ns")
     return 0
 
-
-async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,data_transmitted):
-    bytes_per_word = (test_config.sched_params.samples_per_dword * 36)//8
-    out_samples=test_config.sched_params.subbandconfig_ifft[0][0].subband_overlap[0]//(8192//512)
-    dout_width = 18
+async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,data_transmitted,filename, out_samples, expect_multi_channel,dout_width=18):
+    bytes_per_word = (test_config.sched_params.samples_per_dword * (dout_width*2))//8
+    #out_samples=test_config.sched_params.subbandconfig_ifft[0][0].subband_overlap[0]//(8192//512)
+    #dout_width = 18
     samp_mask = (2**dout_width)-1
-    if test_config.sched_params.subbandconfig_ifft[0][0].postifftdecimation[0]==1:
-        out_samples=out_samples//2
-    elif test_config.sched_params.subbandconfig_ifft[0][0].postifftdecimation[0]==3:
-        out_samples=out_samples//4
-    vhdl_cdata = np.zeros([test_config.sched_params.packets_to_check[0],16,out_samples],np.complex128)
+    #if test_config.sched_params.subbandconfig_ifft[0][0].postifftdecimation[0]==1:
+    #    out_samples=out_samples//2
+    #elif test_config.sched_params.subbandconfig_ifft[0][0].postifftdecimation[0]==3:
+    #    out_samples=out_samples//4
+    chidx = 0
+    if expect_multi_channel:
+        vhdl_cdata = np.zeros([16,test_config.sched_params.packets_to_check[0]*out_samples],np.complex128)
+        channels = 16
+    else:
+        vhdl_cdata = np.zeros([1,test_config.sched_params.packets_to_check[0]*out_samples],np.complex128)
+        channels = 1
     msgidx = [0,0,0,0,
               0,0,0,0,
               0,0,0,0,
               0,0,0,0]
-    for idx in range(16*test_config.sched_params.packets_to_check[0]):
+    print(f"Waiting for packets for {filename} with dout_width={dout_width} expect_multi_channel={expect_multi_channel} out_samples={out_samples} bytes_per_word={bytes_per_word} samp_mask={samp_mask:#x}")
+    for idx in range(channels*test_config.sched_params.packets_to_check[0]):
         frame=await axis_sink.recv()
-        print(f"Receiving Packet {idx} of {16*test_config.sched_params.packets_to_check[0]}")
-        print(f"msgidx {msgidx}")
+        print(f"Receiving Packet {idx} of {channels*test_config.sched_params.packets_to_check[0]} {filename}")
+        print(f"msgidx {msgidx} {filename}")
         message = frame.tdata
         rcved_header = message[0:bytes_per_word]
         rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
-        chidx = rcved_header_int&15
-        print(f"Chidx {chidx} Header = {rcved_header_int:#x} {rcved_header_int}")
+        if expect_multi_channel:
+            chidx = rcved_header_int&15
+        print(f"Chidx {chidx} Header = {rcved_header_int:#x} {rcved_header_int} {filename}")
         for widx in range(out_samples//test_config.sched_params.samples_per_dword):
             expected_word_int:int = 0
             # skip the header word in our indexing.
@@ -91,17 +99,21 @@ async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,da
                     vhdlq = vhdlq - (2**dout_width)
                 if widx==0:
                     if sidx==0:
+                        print(f"int_to_check={int_to_check:#x} vhdli={vhdli} vhdlq={vhdlq} dout_width={dout_width} samp_mask={samp_mask}")
                         if np.abs(vhdli + 1j*vhdlq)>0:
-                            print(f"Non Zero Data on ch {chidx}")
-                vhdl_cdata[msgidx[chidx],chidx,sidx+widx*test_config.sched_params.samples_per_dword]=vhdli + 1j*vhdlq
-                
+                            print(f"Non Zero Data on ch {chidx} for {filename}")
+                vhdl_cdata[chidx,msgidx[chidx]+sidx+widx*test_config.sched_params.samples_per_dword]=vhdli + 1j*vhdlq
+               
         matdict = {}
         matdict['vhdl_cdata'] = vhdl_cdata
-        matdict['header_data'] = rcved_header
-        print(f"Saving sg_out{msgidx[chidx]}_chidx{chidx}.mat")
-        io.savemat(f'sg_out{msgidx[chidx]}_chidx{chidx}.mat', matdict)
-        msgidx[chidx] = msgidx[chidx] + 1
-    
+        matdict['data_transmit'] = data_transmitted
+        #matdict['header_data'] = rcved_header
+        if idx%256==16: 
+            print(f"Saving {filename} at idx={idx}")
+            io.savemat(filename, matdict)
+        msgidx[chidx] = msgidx[chidx] + out_samples
+    print(f"Saving {filename} at sim end")
+    io.savemat(filename, matdict)
 
 
 
@@ -110,8 +122,13 @@ async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,da
 async def sg_demo_test(dut,test_config:sirius_helpers.sg_demo_params,data_to_transmit,idle_inserter=None,backpressure_inserter=None):
     axis_source = AxiStreamSource(bus=AxiStreamBus.from_prefix(dut, prefix="input_message"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
     axis_source.log.setLevel(logging.WARN)
-    axis_sink = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="output_message"),clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    axis_sink.log.setLevel(logging.WARN)
+
+
+    axis_sinkfftin = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="fftin"),clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    axis_sinkfftin.log.setLevel(logging.WARN)
+
+    axis_sinkout = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="output_message"),clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    axis_sinkout.log.setLevel(logging.WARN)
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximm"),
                                 dut.aximm_clk,
                                 dut.aximm_reset)
@@ -120,12 +137,20 @@ async def sg_demo_test(dut,test_config:sirius_helpers.sg_demo_params,data_to_tra
     if idle_inserter is not None:
         axis_source.set_pause_generator(idle_inserter())
     if backpressure_inserter is not None:
-        axis_sink.set_pause_generator(backpressure_inserter[0]())
+        axis_sinkout.set_pause_generator(backpressure_inserter[0]())
 
     await sirius_helpers.reset_dut(resetsig=dut.aximm_reset,clksig=dut.aximm_clk, duration_ns=500)
     dut._log.info(f"Releasing AXI Resets")
-    sink_task = cocotb.start_soon(check_odata(dut,axis_sink,test_config,data_to_transmit))
-    
+    out_samples=test_config.sched_params.subbandconfig_ifft[0][0].subband_overlap[0]//(8192//512)
+    if test_config.sched_params.subbandconfig_ifft[0][0].postifftdecimation[0]==1:
+        out_samples_dec=out_samples//2
+    elif test_config.sched_params.subbandconfig_ifft[0][0].postifftdecimation[0]==3:
+        out_samples_dec=out_samples//4
+
+
+    sink_taskA = cocotb.start_soon(check_odata(dut,axis_sinkout,test_config,data_to_transmit,"sg_out.mat",out_samples_dec,True))
+    sink_task_fftin = cocotb.start_soon(check_odata(dut,axis_sinkfftin,test_config,data_to_transmit,"sg_fftin.mat",8192,False,12))
+
     await sirius_helpers.release_axi_reset(axil_master,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_DBESUBBANDGENRESETGEN,dut)
     for bankidx in range(len(test_config.sched_params.subbandconfig_ifft)):
         for ifftidx in range(len(test_config.sched_params.subbandconfig_ifft[0])):
@@ -168,7 +193,8 @@ async def sg_demo_test(dut,test_config:sirius_helpers.sg_demo_params,data_to_tra
                                         FFTSize=test_config.ovbuff_params.packet_size,
                                         FFTPacketSamplesAcked=test_config.ovbuff_params.packet_samples_acked,
                                         FirstPacketStartTime=test_config.ovbuff_params.first_packet_sample_num[ov_bufidx],
-                                        FFTScaleSchedule=test_config.ovbuff_params.fft_scale_sched[ov_bufidx])
+                                        FFTScaleSchedule=test_config.ovbuff_params.fft_scale_sched[ov_bufidx],
+                                        samples_per_word=test_config.ovbuff_params.samples_per_dword)
     error_task = cocotb.start_soon(check_errors(dut,axil_master,100))
     await Timer(time=Decimal(value=1000), units="ns")
     
@@ -244,7 +270,7 @@ def cycle_pause_everyother():
                             0,1,0,1])
 
 
-approx_ffts_to_execute = 512
+approx_ffts_to_execute = 128
 fftsize = 8192
 ifftsize = 512
 input_bits = 12
@@ -309,7 +335,7 @@ subband_configifft0 = sirius_helpers.sg_sched_subband_config(stream_num=[0x0,0x4
                                               ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
                                               nco_dither=[0x10,0x12,0x13,0x14],
                                               subband_center=[1000,1900,2800,3700],
-                                              subband_overlap=[7168,7168,7168,7168],
+                                              subband_overlap=[6144,6144,6144,6144],
                                               outputgain=[0x8000,0x8000,0x8000,0x8000],
                                               postifftdecimation=[1,1,1,1],
                                               ethquantize=[0,0,0,0])
@@ -321,7 +347,7 @@ subband_configifft1 = sirius_helpers.sg_sched_subband_config(stream_num=[0x1,0x5
                                               ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
                                               nco_dither=[0x10,0x12,0x13,0x14],
                                               subband_center=[1225,2125,3025,3925],
-                                              subband_overlap=[7168,7168,7168,7168],
+                                              subband_overlap=[6144,6144,6144,6144],
                                               outputgain=[0x8000,0x8000,0x8000,0x8000],
                                               postifftdecimation=[1,1,1,1],
                                               ethquantize=[0,0,0,0])
@@ -333,7 +359,7 @@ subband_configifft2 = sirius_helpers.sg_sched_subband_config(stream_num=[0x2,0x6
                                               ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
                                               nco_dither=[0x10,0x12,0x13,0x14],
                                               subband_center=[1450,2350,3250,4150],
-                                              subband_overlap=[7168,7168,7168,7168],
+                                              subband_overlap=[6144,6144,6144,6144],
                                               outputgain=[0x8000,0x8000,0x8000,0x8000],
                                               postifftdecimation=[1,1,1,1],
                                               ethquantize=[0,0,0,0])
@@ -345,7 +371,7 @@ subband_configifft3 = sirius_helpers.sg_sched_subband_config(stream_num=[0x3,0x7
                                               ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
                                               nco_dither=[0x10,0x12,0x13,0x14],
                                               subband_center=[1675,2575,3475,4375],
-                                              subband_overlap=[7168,7168,7168,7168],
+                                              subband_overlap=[6144,6144,6144,6144],
                                               outputgain=[0x8000,0x8000,0x8000,0x8000],
                                               postifftdecimation=[1,1,1,1],
                                               ethquantize=[0,0,0,0])
@@ -376,15 +402,18 @@ d_indices = np.arange(0,approx_ffts_to_execute*(2**fftsize_log2))
 # or    -3023   -2804   -2584   -2364   -2145   -1925   -1705
 #   -1485   -1266   -1046    -826    -606    -387    -167
 #      53     272
-freq =[-3053,-2814,-2534,-2374,-2147,-1922,-1715,-1482,-1264,-1042,-823,-616,-357,-177,83,232]
-amp = [500,400,300,200,100,50,75,125,150,175,225,250,275,325,350,375]
+#freq =[-3053,-2814,-2534,-2374,-2147,-1922,-1715,-1482,-1264,-1042,-823,-616,-357,-177,83,232]
+#amp = [250,200,150,100,50,25,38,62,75,85,112,125,135,165,175,180]
+freq = [-2814]
+amp = [200]
 data = np.zeros(d_indices.shape)
 for idx in range(len(freq)):
     data = data + amp[idx]*np.exp(1.0j * 2*np.pi * d_indices*(freq[idx]/8000))
 
 noise = np.random.normal(0, 5.5, size=(data.shape[0]))
 data = data + noise
-data_to_transmit = roundsat(data,1,input_bits,0,1,1,1)
+
+data_to_transmit = roundsat(data,1,input_bits-1,0,1,1,1)
 
 parameterize_test(sg_demo_test,"BasicSubbandGenerator_pause_everyother",basic_config,data_to_transmit,cycle_pause_everyother,None)
 parameterize_test(sg_demo_test,"BasicSubbandGenerator_fullspeed",basic_config,data_to_transmit,None,None)

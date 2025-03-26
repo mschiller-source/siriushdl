@@ -112,6 +112,13 @@ memory-map:
           type: unsigned
           x-hdl:
             type: or-clr
+      - field:
+          name: BuffOvfUF
+          description: A Buffer Underflow or overflow as occurred
+          range: 9
+          type: unsigned
+          x-hdl:
+            type: or-clr
   - reg:
       name: fft_overflow
       description: Overflow flags from FFT.
