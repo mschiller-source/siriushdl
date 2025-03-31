@@ -46,7 +46,7 @@ async def subband_config_write(axil_master,dut,baseaddr,bankid,ifftprocnum,confi
     for idx,stmnum in enumerate(config.stream_num):
         
         baddr = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_SUBBANDCONFIGRAM + ((bankid&0x3)<<10) + ((ifftprocnum&0x3)<<8) + idx*32
-        dut._log.info(f"Writing Subband Config for bank={bankid},ifft={ifftprocnum},subband={idx} at baddr={baddr:#x}\n")
+        dut._log.info(f"Writing Subband Config for bank={bankid},ifft={ifftprocnum},subband={idx} at baddr={baddr:#x} with subband_Center={config.subband_center} and overlap ={config.subband_overlap[idx]}\n")
         wordtemp = ((config.stream_num[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_STREAMNUMBER_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_STREAMNUMBER)
         wordtemp = wordtemp + ((config.ifft_scale_sched[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFT_SCALE_SCHEDULE_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFT_SCALE_SCHEDULE)
         wordtemp = wordtemp + ((config.ifft_size[idx]<<dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFTSIZE_OFFSET)&dbe_mm.DBE_SUBBAND_GENERATOR_CONFIG_RAM_SUBBANDCONFIGRAMDESC_0_SUBBANDMODECONFIG_IFFTSIZE)

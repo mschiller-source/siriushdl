@@ -69,6 +69,24 @@ entity dbe_subband_generator_ifft_processor_1_0 is
     i_inputmessage_axis           : in t_axi_s_c_to_w; 
     o_inputmessage_axis_tready    : out t_axi_s_w_to_c;
 
+
+    -- debug ports
+    o_dbg_ifftin_axis_tdata       : out std_logic_vector((g_bits_per_sample*2*g_samples_wide)-1 downto 0);
+    o_dbg_ifftin_axis_tvalid      : out std_logic;
+    o_dbg_ifftin_axis_tlast       : out std_logic;
+
+    o_dbg_ifft_axis_tdata         : out std_logic_vector((g_bits_per_sample*2*g_samples_wide)-1 downto 0);
+    o_dbg_ifft_axis_tvalid        : out std_logic;
+    o_dbg_ifft_axis_tlast         : out std_logic;
+
+    o_dbg_dec_tdata               : out std_logic_vector((g_bits_per_sample*2*g_samples_wide)-1 downto 0);
+    o_dbg_dec_tvalid              : out std_logic;
+    o_dbg_dec_tlast               : out std_logic;
+    
+    o_dbg_nco_tdata               : out std_logic_vector((g_bits_per_sample*2*g_samples_wide)-1 downto 0);
+    o_dbg_nco_tvalid              : out std_logic;
+    o_dbg_nco_tlast               : out std_logic;   
+
     -- Outputs to IFFT Blocks
     o_outmessage_axis             : out t_axi_s_c_to_w; 
     i_outmessage_axis_tready      : in t_axi_s_w_to_c
@@ -149,7 +167,7 @@ signal nco_output                 : t_axi_s_c_to_w(tdata(c_message_data_width-1 
 signal axi_fifo_error             : std_logic_vector(4 downto 0);
 signal dI_post_gainrnd            : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
 signal d_post_gainrnd_valid       : std_logic_vector(g_samples_wide-1 downto 0);
-signal g_post_gain_sat            : std_logic_vector(g_samples_wide*2-1 downto 0);
+signal d_post_gain_sat            : std_logic_vector(g_samples_wide*2-1 downto 0);
 signal dQ_post_gainrnd            : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
 signal fft_axis_out_d1            : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal ifft_overflow_latched_d1 : std_logic;
@@ -485,6 +503,9 @@ bandshape_axi_buf_inst : entity siriushdl.axis_buffer_1_0
     o_meta_fifo_uf            => bs_fifo_error(4),
     i_read_packet             => '1'
   );
+  o_dbg_ifftin_axis_tdata   <= message_to_ifft.tdata;
+  o_dbg_ifftin_axis_tvalid  <= message_to_ifft.tvalid and message_to_ifft_tready.tready;
+  o_dbg_ifftin_axis_tlast   <= message_to_ifft.tlast;
 
 ifft_inst : entity work.math_casper_wb_fft_dbe_axi_2_0
   generic map(
@@ -527,7 +548,19 @@ ifft_inst : entity work.math_casper_wb_fft_dbe_axi_2_0
     o_live_overflow_flag => ifft_live_overflow,
     o_live_sample_lost   => ifft_sample_lost
   );
-  fft_axis_out_valid <= fft_axis_out.tvalid and fft_axis_out_tready.tready;
+  fft_axis_out_valid  <= fft_axis_out.tvalid and fft_axis_out_tready.tready;
+  o_dbg_ifft_axis_tdata   <= fft_axis_out.tdata;
+  o_dbg_ifft_axis_tlast   <= fft_axis_out.tlast;
+  o_dbg_ifft_axis_tvalid  <= fft_axis_out_valid;
+
+  o_dbg_dec_tdata         <= decimated_data_d4.tdata;
+  o_dbg_dec_tlast         <= decimated_data_d4.tlast;
+  o_dbg_dec_tvalid        <= decimated_data_d4.tvalid;
+
+
+  o_dbg_nco_tdata         <= nco_output.tdata;
+  o_dbg_nco_tlast         <= nco_output.tlast;
+  o_dbg_nco_tvalid        <= nco_output.tvalid;
 
 -- The next step is to decimate the amount programmed by postifft_dec and remove samples based on the subband_overlap
 -- The Header should contain the configuration for the overlap
@@ -660,7 +693,7 @@ begin
     if unsigned(axi_fifo_error)>0 then
       axi_fifo_latched  := '1';
     end if;
-    if unsigned(g_post_gain_sat)>0 then
+    if unsigned(d_post_gain_sat)>0 then
       gain_sat_latched  := '1';
     end if;
     if decimated_data_d7.tvalid='1' and decimated_data_d7.tlast='1' then
@@ -747,7 +780,7 @@ begin
     i_pipe(0)   => d_post_gain_valid(idx),
     o_data      => dI_post_gainrnd(idx), -- @suppress "Incorrect array size in assignment: expected (<g_bits_per_sample>) but was (<18>)"
     o_pipe(0)   => d_post_gainrnd_valid(idx),
-    o_saturated => g_post_gain_sat(idx)
+    o_saturated => d_post_gain_sat(idx)
   );
 
   gain_roundsat_instQ : entity siriushdl.math_round_sat_1_0
@@ -766,7 +799,7 @@ begin
     i_pipe(0)   => '0',
     o_data      => dQ_post_gainrnd(idx), -- @suppress "Incorrect array size in assignment: expected (<g_bits_per_sample>) but was (<18>)"
     o_pipe      => open,
-    o_saturated => g_post_gain_sat(idx+g_samples_wide)
+    o_saturated => d_post_gain_sat(idx+g_samples_wide)
   );   
 
 end generate postIFFTGain_gen;

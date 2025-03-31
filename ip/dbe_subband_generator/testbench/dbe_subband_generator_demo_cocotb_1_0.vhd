@@ -85,9 +85,93 @@ entity dbe_subband_generator_demo_cocotb_1_0 is
       fftin_tuser                   : out std_logic_vector(0 downto 0);      
       fftin_tkeep                   : out std_logic_vector(47 downto 0);
       fftin_tstrb                   : out std_logic_vector(47 downto 0);
-      fftin_tlast                   : out std_logic
+      fftin_tlast                   : out std_logic;
       
 
+      dbg_fftout_tdata              : out std_logic_vector(575 downto 0);
+      dbg_fftout_tvalid             : out std_logic;
+      dbg_fftout_tlast              : out std_logic;
+
+
+      dbg_ifftproc0_in_tdata        : out std_logic_vector(575 downto 0);
+      dbg_ifftproc0_in_tvalid       : out std_logic;
+      dbg_ifftproc0_in_tlast        : out std_logic;
+      dbg_ifftproc1_in_tdata        : out std_logic_vector(575 downto 0);
+      dbg_ifftproc1_in_tvalid       : out std_logic;
+      dbg_ifftproc1_in_tlast        : out std_logic;  
+      dbg_ifftproc2_in_tdata        : out std_logic_vector(575 downto 0);
+      dbg_ifftproc2_in_tvalid       : out std_logic;
+      dbg_ifftproc2_in_tlast        : out std_logic;
+      dbg_ifftproc3_in_tdata        : out std_logic_vector(575 downto 0);
+      dbg_ifftproc3_in_tvalid       : out std_logic;
+      dbg_ifftproc3_in_tlast        : out std_logic;
+
+      dbg_ifftin0_axis_tdata        : out std_logic_vector(575 downto 0);
+      dbg_ifftin0_axis_tvalid       : out std_logic;
+      dbg_ifftin0_axis_tlast        : out std_logic;
+      dbg_ifftin1_axis_tdata        : out std_logic_vector(575 downto 0);
+      dbg_ifftin1_axis_tvalid       : out std_logic;
+      dbg_ifftin1_axis_tlast        : out std_logic;
+      dbg_ifftin2_axis_tdata        : out std_logic_vector(575 downto 0);
+      dbg_ifftin2_axis_tvalid       : out std_logic;
+      dbg_ifftin2_axis_tlast        : out std_logic;
+      dbg_ifftin3_axis_tdata        : out std_logic_vector(575 downto 0);
+      dbg_ifftin3_axis_tvalid       : out std_logic;
+      dbg_ifftin3_axis_tlast        : out std_logic;
+
+      dbg_ifft0_axis_tdata          : out std_logic_vector(575 downto 0);
+      dbg_ifft0_axis_tvalid         : out std_logic;
+      dbg_ifft0_axis_tlast          : out std_logic;
+      dbg_ifft1_axis_tdata          : out std_logic_vector(575 downto 0);
+      dbg_ifft1_axis_tvalid         : out std_logic;
+      dbg_ifft1_axis_tlast          : out std_logic;
+      dbg_ifft2_axis_tdata          : out std_logic_vector(575 downto 0);
+      dbg_ifft2_axis_tvalid         : out std_logic;
+      dbg_ifft2_axis_tlast          : out std_logic;
+      dbg_ifft3_axis_tdata          : out std_logic_vector(575 downto 0);
+      dbg_ifft3_axis_tvalid         : out std_logic;
+      dbg_ifft3_axis_tlast          : out std_logic;
+
+
+      dbg_dec0_tdata                : out std_logic_vector(575 downto 0);
+      dbg_dec0_tvalid               : out std_logic;
+      dbg_dec0_tlast                : out std_logic;
+      dbg_dec1_tdata                : out std_logic_vector(575 downto 0);
+      dbg_dec1_tvalid               : out std_logic;
+      dbg_dec1_tlast                : out std_logic;
+      dbg_dec2_tdata                : out std_logic_vector(575 downto 0);
+      dbg_dec2_tvalid               : out std_logic;
+      dbg_dec2_tlast                : out std_logic;
+      dbg_dec3_tdata                : out std_logic_vector(575 downto 0);
+      dbg_dec3_tvalid               : out std_logic;
+      dbg_dec3_tlast                : out std_logic;
+
+      dbg_nco0_tdata                : out std_logic_vector(575 downto 0);
+      dbg_nco0_tvalid               : out std_logic;
+      dbg_nco0_tlast                : out std_logic;
+      dbg_nco1_tdata                : out std_logic_vector(575 downto 0);
+      dbg_nco1_tvalid               : out std_logic;
+      dbg_nco1_tlast                : out std_logic;
+      dbg_nco2_tdata                : out std_logic_vector(575 downto 0);
+      dbg_nco2_tvalid               : out std_logic;
+      dbg_nco2_tlast                : out std_logic;
+      dbg_nco3_tdata                : out std_logic_vector(575 downto 0);
+      dbg_nco3_tvalid               : out std_logic;
+      dbg_nco3_tlast                : out std_logic;
+
+      
+      dbg_ifftproc0_tdata           : out std_logic_vector(575 downto 0);
+      dbg_ifftproc0_tvalid          : out std_logic;
+      dbg_ifftproc0_tlast           : out std_logic;
+      dbg_ifftproc1_tdata           : out std_logic_vector(575 downto 0);
+      dbg_ifftproc1_tvalid          : out std_logic;
+      dbg_ifftproc1_tlast           : out std_logic;
+      dbg_ifftproc2_tdata           : out std_logic_vector(575 downto 0);
+      dbg_ifftproc2_tvalid          : out std_logic;
+      dbg_ifftproc2_tlast           : out std_logic;
+      dbg_ifftproc3_tdata           : out std_logic_vector(575 downto 0);
+      dbg_ifftproc3_tvalid          : out std_logic;
+      dbg_ifftproc3_tlast           : out std_logic
 
 
   );
@@ -148,9 +232,9 @@ begin
   dsp_clk_gen : process
   begin
     dsp_clk <= '0';
-    wait for 714.29 ps;  --700MHz clock 
+    wait for 689.655 ps;  --725MHz clock 
     dsp_clk <= '1';
-    wait for 714.29 ps;
+    wait for 689.655 ps;
     if test_done='1' then
       wait;
     end if;
@@ -312,6 +396,100 @@ uut: entity work.dbe_subband_generator_demo_1_0
     o_fftin_debug.tstrb                               => fftin_tstrb,
     o_fftin_debug.tuser                               => fftin_tuser,
 
+    o_dbg_fftout_tdata                                => dbg_fftout_tdata,
+    o_dbg_fftout_tvalid                               => dbg_fftout_tvalid,
+    o_dbg_fftout_tlast                                => dbg_fftout_tlast,
+    o_dbg_ifftproc_in_tdata(0)                        => dbg_ifftproc0_in_tdata,
+    o_dbg_ifftproc_in_tdata(1)                        => dbg_ifftproc1_in_tdata,
+    o_dbg_ifftproc_in_tdata(2)                        => dbg_ifftproc2_in_tdata,
+    o_dbg_ifftproc_in_tdata(3)                        => dbg_ifftproc3_in_tdata,
+
+    o_dbg_ifftproc_in_tvalid(0)                       => dbg_ifftproc0_in_tvalid,
+    o_dbg_ifftproc_in_tvalid(1)                       => dbg_ifftproc1_in_tvalid,
+    o_dbg_ifftproc_in_tvalid(2)                       => dbg_ifftproc2_in_tvalid,
+    o_dbg_ifftproc_in_tvalid(3)                       => dbg_ifftproc3_in_tvalid,
+
+    o_dbg_ifftproc_in_tlast(0)                        => dbg_ifftproc0_in_tlast,
+    o_dbg_ifftproc_in_tlast(1)                        => dbg_ifftproc1_in_tlast,
+    o_dbg_ifftproc_in_tlast(2)                        => dbg_ifftproc2_in_tlast,
+    o_dbg_ifftproc_in_tlast(3)                        => dbg_ifftproc3_in_tlast,
+
+    o_dbg_ifftin_axis_tdata(0)                        => dbg_ifftin0_axis_tdata,
+    o_dbg_ifftin_axis_tdata(1)                        => dbg_ifftin1_axis_tdata,
+    o_dbg_ifftin_axis_tdata(2)                        => dbg_ifftin2_axis_tdata,
+    o_dbg_ifftin_axis_tdata(3)                        => dbg_ifftin3_axis_tdata,
+    
+    o_dbg_ifftin_axis_tvalid(0)                       => dbg_ifftin0_axis_tvalid,
+    o_dbg_ifftin_axis_tvalid(1)                       => dbg_ifftin1_axis_tvalid,
+    o_dbg_ifftin_axis_tvalid(2)                       => dbg_ifftin2_axis_tvalid,
+    o_dbg_ifftin_axis_tvalid(3)                       => dbg_ifftin3_axis_tvalid,
+    
+    o_dbg_ifftin_axis_tlast(0)                        => dbg_ifftin0_axis_tlast,
+    o_dbg_ifftin_axis_tlast(1)                        => dbg_ifftin1_axis_tlast,
+    o_dbg_ifftin_axis_tlast(2)                        => dbg_ifftin2_axis_tlast,
+    o_dbg_ifftin_axis_tlast(3)                        => dbg_ifftin3_axis_tlast,
+    
+    o_dbg_ifft_axis_tdata(0)                          => dbg_ifft0_axis_tdata,
+    o_dbg_ifft_axis_tdata(1)                          => dbg_ifft1_axis_tdata,
+    o_dbg_ifft_axis_tdata(2)                          => dbg_ifft2_axis_tdata,
+    o_dbg_ifft_axis_tdata(3)                          => dbg_ifft3_axis_tdata,
+    
+    o_dbg_ifft_axis_tvalid(0)                         => dbg_ifft0_axis_tvalid,
+    o_dbg_ifft_axis_tvalid(1)                         => dbg_ifft1_axis_tvalid,
+    o_dbg_ifft_axis_tvalid(2)                         => dbg_ifft2_axis_tvalid,
+    o_dbg_ifft_axis_tvalid(3)                         => dbg_ifft3_axis_tvalid,
+    
+    o_dbg_ifft_axis_tlast(0)                          => dbg_ifft0_axis_tlast,
+    o_dbg_ifft_axis_tlast(1)                          => dbg_ifft1_axis_tlast,
+    o_dbg_ifft_axis_tlast(2)                          => dbg_ifft2_axis_tlast,
+    o_dbg_ifft_axis_tlast(3)                          => dbg_ifft3_axis_tlast,
+    
+    o_dbg_dec_tdata(0)                                => dbg_dec0_tdata,
+    o_dbg_dec_tdata(1)                                => dbg_dec1_tdata,
+    o_dbg_dec_tdata(2)                                => dbg_dec2_tdata,
+    o_dbg_dec_tdata(3)                                => dbg_dec3_tdata,
+    
+    o_dbg_dec_tvalid(0)                               => dbg_dec0_tvalid,
+    o_dbg_dec_tvalid(1)                               => dbg_dec1_tvalid,
+    o_dbg_dec_tvalid(2)                               => dbg_dec2_tvalid,
+    o_dbg_dec_tvalid(3)                               => dbg_dec3_tvalid,
+    
+    o_dbg_dec_tlast(0)                                => dbg_dec0_tlast,
+    o_dbg_dec_tlast(1)                                => dbg_dec1_tlast,
+    o_dbg_dec_tlast(2)                                => dbg_dec2_tlast,
+    o_dbg_dec_tlast(3)                                => dbg_dec3_tlast,
+
+    o_dbg_nco_tdata(0)                                => dbg_nco0_tdata,
+    o_dbg_nco_tdata(1)                                => dbg_nco1_tdata,
+    o_dbg_nco_tdata(2)                                => dbg_nco2_tdata,
+    o_dbg_nco_tdata(3)                                => dbg_nco3_tdata,
+    
+    o_dbg_nco_tvalid(0)                               => dbg_nco0_tvalid,
+    o_dbg_nco_tvalid(1)                               => dbg_nco1_tvalid,
+    o_dbg_nco_tvalid(2)                               => dbg_nco2_tvalid,
+    o_dbg_nco_tvalid(3)                               => dbg_nco3_tvalid,
+    
+    o_dbg_nco_tlast(0)                                => dbg_nco0_tlast,
+    o_dbg_nco_tlast(1)                                => dbg_nco1_tlast,
+    o_dbg_nco_tlast(2)                                => dbg_nco2_tlast,
+    o_dbg_nco_tlast(3)                                => dbg_nco3_tlast,
+    
+
+    o_dbg_ifftproc_tdata(0)                           => dbg_ifftproc0_tdata,
+    o_dbg_ifftproc_tdata(1)                           => dbg_ifftproc1_tdata,
+    o_dbg_ifftproc_tdata(2)                           => dbg_ifftproc2_tdata,
+    o_dbg_ifftproc_tdata(3)                           => dbg_ifftproc3_tdata,
+    
+    o_dbg_ifftproc_tvalid(0)                          => dbg_ifftproc0_tvalid,
+    o_dbg_ifftproc_tvalid(1)                          => dbg_ifftproc1_tvalid,
+    o_dbg_ifftproc_tvalid(2)                          => dbg_ifftproc2_tvalid,
+    o_dbg_ifftproc_tvalid(3)                          => dbg_ifftproc3_tvalid,
+    
+    o_dbg_ifftproc_tlast(0)                           => dbg_ifftproc0_tlast,
+    o_dbg_ifftproc_tlast(1)                           => dbg_ifftproc1_tlast,
+    o_dbg_ifftproc_tlast(2)                           => dbg_ifftproc2_tlast,
+    o_dbg_ifftproc_tlast(3)                           => dbg_ifftproc3_tlast,
+    
 
 
     i_eth_clk                                         => dsp_clk,

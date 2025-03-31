@@ -65,7 +65,37 @@ entity dbe_subband_generator_demo_1_0 is
     i_inputmessage_axis_from_input_proc   : in t_axi_s_c_to_w(tdata((2*g_samples_wide*g_input_bits_per_sample)-1 downto 0),tstrb(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tkeep(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
     o_inputmessage_axis_tready            : out t_axi_s_w_to_c;
 
+
+    --debug ports
     o_fftin_debug                         : out t_axi_s_c_to_w(tdata((2*g_samples_wide*g_input_bits_per_sample)-1 downto 0),tstrb(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tkeep(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+
+    o_dbg_fftout_tdata                    : out std_logic_vector((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_fftout_tvalid                   : out std_logic;
+    o_dbg_fftout_tlast                    : out std_logic;
+
+    o_dbg_ifftproc_in_tdata               : out slv_array(g_num_ifft_blocks-1 downto 0)((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_ifftproc_in_tvalid              : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_ifftproc_in_tlast               : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+
+    o_dbg_ifftin_axis_tdata               : out slv_array(g_num_ifft_blocks-1 downto 0)((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_ifftin_axis_tvalid              : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_ifftin_axis_tlast               : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+
+    o_dbg_ifft_axis_tdata                 : out slv_array(g_num_ifft_blocks-1 downto 0)((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_ifft_axis_tvalid                : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_ifft_axis_tlast                 : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+
+    o_dbg_dec_tdata                       : out slv_array(g_num_ifft_blocks-1 downto 0)((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_dec_tvalid                      : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_dec_tlast                       : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+
+    o_dbg_nco_tdata                       : out slv_array(g_num_ifft_blocks-1 downto 0)((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_nco_tvalid                      : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_nco_tlast                       : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+
+    o_dbg_ifftproc_tdata                  : out slv_array(g_num_ifft_blocks-1 downto 0)((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_ifftproc_tvalid                 : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_ifftproc_tlast                  : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
 
     i_eth_clk                             : in std_logic;
     o_output_axis                         : out t_axi_s_c_to_w(tdata((2*g_samples_wide*g_fft_output_bits)-1 downto 0),tstrb(((2*g_samples_wide*g_fft_output_bits)/8)-1 downto 0),tkeep(((2*g_samples_wide*g_fft_output_bits)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
@@ -124,12 +154,13 @@ architecture dbe_subband_generator_demo_1_0_arch of dbe_subband_generator_demo_1
   signal sched_to_ifftproc_axis           : t_array_axi_s_c_to_w(g_num_ifft_blocks-1 downto 0)(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
   signal sched_to_ifftproc_tready         : t_array_axi_s_w_to_c(g_num_ifft_blocks-1 downto 0);
   signal ifftproc_axis                    : t_array_axi_s_c_to_w(g_num_ifft_blocks-1 downto 0)(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
-  signal ifftprox_axis_tready             : t_array_axi_s_w_to_c(g_num_ifft_blocks-1 downto 0);
+  signal ifftproc_axis_tready             : t_array_axi_s_w_to_c(g_num_ifft_blocks-1 downto 0);
   signal arb_mux_buffer_error_dsp_clk     : std_logic_vector((g_num_ifft_blocks+1)*5-1 downto 0) := (others => '0');
 
 
   --Eth Clock Domain
   signal eth_reset                        : std_logic;
+
 
 
 begin
@@ -221,7 +252,7 @@ begin
       o_live_sample_lost                  => live_fft_sample_lost
     );
     o_fftin_debug.tdata   <= axis_to_fft.tdata;
-    o_fftin_debug.tvalid  <= axis_to_fft.tvalid and fft_axis_out_tready.tready;
+    o_fftin_debug.tvalid  <= axis_to_fft.tvalid and axis_to_fft_tready.tready;
     o_fftin_debug.tdest   <= axis_to_fft.tdest;
     o_fftin_debug.tkeep   <= axis_to_fft.tkeep;
     o_fftin_debug.tid     <= axis_to_fft.tid;
@@ -229,7 +260,10 @@ begin
     o_fftin_debug.tstart  <= axis_to_fft.tstart;
     o_fftin_debug.tstrb   <= axis_to_fft.tstrb;
     o_fftin_debug.tuser   <= axis_to_fft.tuser;
-    
+    o_dbg_fftout_tdata    <= fft_axis_out.tdata;
+    o_dbg_fftout_tlast    <= fft_axis_out.tlast;
+    o_dbg_fftout_tvalid   <= fft_axis_out.tvalid and fft_axis_out_tready.tready;
+
 
   dbe_subband_generator_scheduler_1_0_inst : entity siriushdl.dbe_subband_generator_scheduler_1_0
     generic map(
@@ -262,8 +296,18 @@ begin
       i_outmessage_axis_tready            => sched_to_ifftproc_tready
     );
   
+  
+
+
+
   ifft_gen : for ifft_proc_idx in 0 to (g_num_ifft_blocks-1) generate
   begin
+    o_dbg_ifftproc_in_tdata(ifft_proc_idx)   <= sched_to_ifftproc_axis(ifft_proc_idx).tdata;
+    o_dbg_ifftproc_in_tvalid(ifft_proc_idx)  <= sched_to_ifftproc_axis(ifft_proc_idx).tvalid and sched_to_ifftproc_tready(0).tready;
+    o_dbg_ifftproc_in_tlast(ifft_proc_idx)   <= sched_to_ifftproc_axis(ifft_proc_idx).tlast;
+    o_dbg_ifftproc_tdata(ifft_proc_idx)      <= ifftproc_axis(ifft_proc_idx).tdata;
+    o_dbg_ifftproc_tlast(ifft_proc_idx)      <= ifftproc_axis(ifft_proc_idx).tlast;
+    o_dbg_ifftproc_tvalid(ifft_proc_idx)     <= ifftproc_axis(ifft_proc_idx).tvalid and ifftproc_axis_tready(ifft_proc_idx).tready;
     dbe_subband_generator_ifft_processor_1_0_inst : entity siriushdl.dbe_subband_generator_ifft_processor_1_0
       generic map(
         g_samples_wide                    => g_samples_wide,
@@ -285,8 +329,20 @@ begin
         i_dsp_reset                       => dsp_reset,
         i_inputmessage_axis               => sched_to_ifftproc_axis(ifft_proc_idx),
         o_inputmessage_axis_tready        => sched_to_ifftproc_tready(ifft_proc_idx),
+        o_dbg_ifftin_axis_tdata           => o_dbg_ifftin_axis_tdata(ifft_proc_idx),
+        o_dbg_ifftin_axis_tvalid          => o_dbg_ifftin_axis_tvalid(ifft_proc_idx),
+        o_dbg_ifftin_axis_tlast           => o_dbg_ifftin_axis_tlast(ifft_proc_idx),
+        o_dbg_ifft_axis_tdata             => o_dbg_ifft_axis_tdata(ifft_proc_idx),
+        o_dbg_ifft_axis_tvalid            => o_dbg_ifft_axis_tvalid(ifft_proc_idx),
+        o_dbg_ifft_axis_tlast             => o_dbg_ifft_axis_tlast(ifft_proc_idx),
+        o_dbg_dec_tdata                   => o_dbg_dec_tdata(ifft_proc_idx),
+        o_dbg_dec_tvalid                  => o_dbg_dec_tvalid(ifft_proc_idx),
+        o_dbg_dec_tlast                   => o_dbg_dec_tlast(ifft_proc_idx),
+        o_dbg_nco_tdata                   => o_dbg_nco_tdata(ifft_proc_idx),
+        o_dbg_nco_tvalid                  => o_dbg_nco_tvalid(ifft_proc_idx),
+        o_dbg_nco_tlast                   => o_dbg_nco_tlast(ifft_proc_idx),
         o_outmessage_axis                 => ifftproc_axis(ifft_proc_idx),
-        i_outmessage_axis_tready          => ifftprox_axis_tready(ifft_proc_idx)
+        i_outmessage_axis_tready          => ifftproc_axis_tready(ifft_proc_idx)
       );
     
   end generate ifft_gen;
@@ -320,7 +376,7 @@ axis_arb_mux_1_0_inst : entity siriushdl.axis_arb_mux_1_0
     i_input_clk                           => (others => i_dsp_clk),
     i_input_clk_rst                       => (others => dsp_reset),
     i_input_axis                          => ifftproc_axis,
-    o_input_axis_tready                   => ifftprox_axis_tready,
+    o_input_axis_tready                   => ifftproc_axis_tready,
     i_mux_clk                             => i_dsp_clk,
     i_mux_clk_rst                         => dsp_reset,
     o_buffer_error                        => arb_mux_buffer_error_dsp_clk,

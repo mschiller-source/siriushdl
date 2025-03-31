@@ -418,6 +418,15 @@ dbe_subband_ifft_processor_1_0_inst : entity siriushdl.dbe_subband_generator_iff
     i_inputmessage_axis.tuser         => input_message_tuser,
     o_inputmessage_axis_tready.tready => input_message_tready_int,
 
+    o_dbg_ifftin_axis_tdata           => open,
+    o_dbg_ifftin_axis_tvalid          => open,
+    o_dbg_ifftin_axis_tlast           => open,
+    o_dbg_ifft_axis_tdata             => open,
+    o_dbg_ifft_axis_tvalid            => open,
+    o_dbg_ifft_axis_tlast             => open,
+    o_dbg_dec_tdata                   => open,
+    o_dbg_dec_tvalid                  => open,
+    o_dbg_dec_tlast                   => open,
     o_outmessage_axis                 => outmessage,
     i_outmessage_axis_tready          => outmessage_ready
 
