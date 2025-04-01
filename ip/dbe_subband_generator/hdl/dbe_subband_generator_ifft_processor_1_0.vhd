@@ -696,10 +696,13 @@ begin
     if unsigned(d_post_gain_sat)>0 then
       gain_sat_latched  := '1';
     end if;
-    if decimated_data_d7.tvalid='1' and decimated_data_d7.tlast='1' then
+    if decimated_data_d8.tvalid='1' and decimated_data_d8.tlast='1' then
       gain_applied_data.tdata(c_dbe_subg_post_nco_sampleloss) <= axi_fifo_latched;
       gain_applied_data.tdata(c_dbe_subg_post_nco_mathoverflow) <= gain_sat_latched;
+    end if;
+    if decimated_data_d8.tvalid='1' and decimated_data_d8.tstart='1' then
       axi_fifo_latched  := '0';
+      gain_sat_latched  := '0';
     end if;
 
   end if;
