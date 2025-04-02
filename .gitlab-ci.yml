@@ -289,7 +289,7 @@ questa_licensed_subband_gen_top:
   script:
     - echo Attempting to start Vunit Tests
     #- sudo ifconfig eth0 hw ether 08:bf:b8:6b:28:ea
-    - export SALT_LICENSE_SERVER=/tools/questa/2025.1_1/questasim/bin
+    - export SALT_LICENSE_SERVER=29000@creon.cv.nrao.edu
     - export VUNIT_SIMULATOR=modelsim
     - export VUNIT_MODELSIM_PATH=/tools/questa/2025.1_1/questasim/bin
     - cd .
