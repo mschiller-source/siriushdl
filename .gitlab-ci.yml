@@ -278,6 +278,31 @@ nvc_dbe_input:   # This job runs in the test stage.
 #      junit: ./licensed_questa_nojesd.xml
 #
 #
+questa_licensed_subband_gen_top:   
+  stage: GHDLSim    
+  image: $QUESTA_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    #- sudo ifconfig eth0 hw ether 08:bf:b8:6b:28:ea
+    - export SALT_LICENSE_SERVER=/tools/questa/2025.1_1/questasim/bin
+    - export VUNIT_SIMULATOR=modelsim
+    - export VUNIT_MODELSIM_PATH=/tools/questa/2025.1_1/questasim/bin
+    - cd .
+    - echo Starting Vunit in python3
+    - python3 run_vcst_subg_top.py --xunit-xml ./questa_vcst_subband_gen_top.xml  --num-threads 1
+  artifacts:
+    when: always
+    paths:
+      - ./questa_vcst_subband_gen_top.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./questa_vcst_subband_gen_top.xml
+
+
 questa_fpga_edition_mixed_hdl:   # This job runs in the test stage.
   stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
   needs: []

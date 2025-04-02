@@ -615,7 +615,7 @@ begin
       postifft_gain             <= subg_header.post_ifft_gain; 
       --decimated_data            <= fft_axis_out;
       -- override with the new header, with calculated samp_per_pckt sizes
-      --decimated_data.tdata(c_dbe_subg_header_width-1 downto 0) <= subg_hdr_to_slv(subg_header);
+      fft_axis_out_d1.tdata(c_dbe_subg_header_width-1 downto 0) <= subg_hdr_to_slv(subg_header);
       --decimated_data.tvalid     <= '1';
       ifft_overflow_latched     <= ifft_live_overflow;
       ifft_sample_lost_latched  <= ifft_sample_lost;

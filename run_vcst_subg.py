@@ -52,7 +52,7 @@ shdl.add_source_files("./ip/dbe_subband_generator/testbench/*.vhd",allow_empty=T
 sp.tb_dbe_subband_generator_overlap_buffer_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 sp.tb_dbe_subband_generator_scheduler_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 sp.tb_dbe_subband_generator_ifft_processor_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
-sp.tb_dbe_subband_generator_demo_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
+#sp.tb_dbe_subband_generator_demo_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 #shdl.add_source_files("./ip/math_casper_wb_fft_axi/hdl/*.vhd",allow_empty=True)
 #shdl.add_source_files("./ip/math_casper_wb_fft_axi/testbench/*.vhd",allow_empty=True)
 #sp.tb_math_casper_wb_fft_axi_setup_1_0(shdl)
