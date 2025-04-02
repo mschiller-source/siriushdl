@@ -279,11 +279,13 @@ nvc_dbe_input:   # This job runs in the test stage.
 #
 #
 questa_licensed_subband_gen_top:   
-  stage: GHDLSim    
+  stage: QuestaSim    
   image: $QUESTA_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 4h
+  tags:
+    - nrp_nrao
   script:
     - echo Attempting to start Vunit Tests
     #- sudo ifconfig eth0 hw ether 08:bf:b8:6b:28:ea
