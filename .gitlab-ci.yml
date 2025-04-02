@@ -283,7 +283,7 @@ questa_licensed_subband_gen_top:
   image: $QUESTA_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
+    RUNNER_SCRIPT_TIMEOUT: 18h
   tags:
     - nrp_nrao
   script:
