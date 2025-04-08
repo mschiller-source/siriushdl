@@ -300,6 +300,8 @@ questa_licensed_subband_gen_top:
     paths:
       - ./questa_vcst_subband_gen_top.xml
       - ./vunit_out/**/output.txt
+      - ./vunit_out/**/*.mat
+      - ./vunit_out/**/twiddle*.txt
     expire_in: 1 week
     reports:
       junit: ./questa_vcst_subband_gen_top.xml

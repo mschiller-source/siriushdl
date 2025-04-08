@@ -52,7 +52,8 @@ async def check_errors(dut,aximm,tests):
         await Timer(time=Decimal(value=1000), units="ns")
     return 0
 
-async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,data_transmitted,filename, out_samples, channels,dout_width=18):
+
+async def process_gen_packet(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,data_transmitted,filename, out_samples, channels,dout_width=18,trust_headers=False):
     bytes_per_word = (test_config.sched_params.samples_per_dword * (dout_width*2))//8
     #out_samples=test_config.sched_params.subbandconfig_ifft[0][0].subband_overlap[0]//(8192//512)
     #dout_width = 18
@@ -69,10 +70,11 @@ async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,da
               0,0,0,0,
               0,0,0,0]
     print(f"Waiting for packets for {filename} with dout_width={dout_width} channel={channels} out_samples={out_samples} bytes_per_word={bytes_per_word} samp_mask={samp_mask:#x}")
+    matdict = {}
     for idx in range(channels*test_config.sched_params.packets_to_check[0]):
         frame=await axis_sink.recv()
         print(f"Receiving Packet {idx} of {channels*test_config.sched_params.packets_to_check[0]} {filename}")
-        print(f"msgidx {msgidx} {filename}")
+        #print(f"msgidx {msgidx} {filename}")
         message = frame.tdata
         rcved_header = message[0:bytes_per_word]
         rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
@@ -86,7 +88,7 @@ async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,da
             else:
                 chidx=chidx+1
 
-        print(f"Chidx {chidx} Header = {rcved_header_int:#x} {rcved_header_int} {filename}")
+        #print(f"Chidx {chidx} Header = {rcved_header_int:#x} {rcved_header_int} {filename}")
         for widx in range(out_samples//test_config.sched_params.samples_per_dword):
             expected_word_int:int = 0
             # skip the header word in our indexing.
@@ -101,11 +103,6 @@ async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,da
                     vhdli = vhdli - (2**dout_width)
                 if vhdlq>=(2**(dout_width-1)):
                     vhdlq = vhdlq - (2**dout_width)
-                if widx==0:
-                    if sidx==0:
-                        print(f"int_to_check={int_to_check:#x} vhdli={vhdli} vhdlq={vhdlq} dout_width={dout_width} samp_mask={samp_mask}")
-                        if np.abs(vhdli + 1j*vhdlq)>0:
-                            print(f"Non Zero Data on ch {chidx} for {filename}")
                 vhdl_cdata[chidx,msgidx[chidx]+sidx+widx*test_config.sched_params.samples_per_dword]=vhdli + 1j*vhdlq
                
         matdict = {}
@@ -120,87 +117,182 @@ async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,da
     io.savemat(filename, matdict)
 
 
+async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,data_transmitted,filename, out_samples, channels=16,dout_width=18,trust_headers=True):
+    sg_modelobj = sg_helpers.sg_model(data_transmitted,test_config)
+    bytes_per_word = (test_config.sched_params.samples_per_dword * (dout_width*2))//8
+    #out_samples=test_config.sched_params.subbandconfig_ifft[0][0].subband_overlap[0]//(8192//512)
+    #dout_width = 18
+    samp_mask = (2**dout_width)-1
+    #if test_config.sched_params.subbandconfig_ifft[0][0].postifftdecimation[0]==1:
+    #    out_samples=out_samples//2
+    #elif test_config.sched_params.subbandconfig_ifft[0][0].postifftdecimation[0]==3:
+    #    out_samples=out_samples//4
+    chidx = channels-1
+    vhdl_cdata = np.zeros([channels,test_config.sched_params.packets_to_check[0]*out_samples],np.complex128)
+    py_cdata = np.zeros([channels,test_config.sched_params.packets_to_check[0]*out_samples],np.complex128)
+        #channels = 16
+    msgidx = [0,0,0,0,
+              0,0,0,0,
+              0,0,0,0,
+              0,0,0,0]
+    print(f"Waiting for packets for {filename} with dout_width={dout_width} channel={channels} out_samples={out_samples} bytes_per_word={bytes_per_word} samp_mask={samp_mask:#x}")
+    matdict = {}
+    matdict['data_transmit'] = data_transmitted
+    for idx in range(channels*test_config.sched_params.packets_to_check[0]):
+        #if idx%channels==0:
+        #    fft_dict = {}
+        #    fft_dict['fft_cdata'] = sg_modelobj.cur_fft_data
+        #    print(f"Saving fft{idx}.mat at idx={idx}")
+        #    io.savemat(f"fft{idx}.mat", fft_dict)  
+        frame=await axis_sink.recv()
+        print(f"Receiving Packet {idx} of {channels*test_config.sched_params.packets_to_check[0]} {filename}")
+        print(f"msgidx {msgidx} {filename}")
+        message = frame.tdata
+        rcved_header = message[0:bytes_per_word]
+        rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
+        if trust_headers:
+            # for 16 trust headers
+            chidx = rcved_header_int&15
+        else:
+            #for everything else just iterate....
+            if chidx==(channels-1):
+                chidx=0
+            else:
+                chidx=chidx+1
+        modeldata,expected_header_int = sg_modelobj.get_subband_data(chidx)
+        modeldata = np.squeeze(modeldata)
+        expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
+        assert rcved_header==expected_header_bytes,f"pckidx = {idx} chidx={chidx} Header not expected\n received {rcved_header_int:#x}\n expected {expected_header_int:#x}"
+        print(f"Chidx {chidx} Header = {rcved_header_int:#x} {rcved_header_int} {filename}")
+        vhdl_check_data = np.zeros([1,out_samples],np.complex128)
+        print(f"modeldata.shape = {modeldata.shape} out_samples={out_samples} spdword={test_config.sched_params.samples_per_dword}")
+        for widx in range(out_samples//test_config.sched_params.samples_per_dword):
+            expected_word_int:int = 0
+            # skip the header word in our indexing.
+            hex_to_check = message[(widx+1)*bytes_per_word:(widx+2)*bytes_per_word]
+            int_to_check = int.from_bytes(hex_to_check,'little',)
+            # now we need to convert to dout_width samples and store it as a variable
+            for sidx in range(test_config.sched_params.samples_per_dword):
+                vhdli = (int_to_check>>((sidx*(dout_width*2))+dout_width))&(samp_mask)
+                vhdlq = (int_to_check>>((sidx*(dout_width*2))))&(samp_mask)
+                # convert back to signed integers
+                if vhdli>=(2**(dout_width-1)):
+                    vhdli = vhdli - (2**dout_width)
+                if vhdlq>=(2**(dout_width-1)):
+                    vhdlq = vhdlq - (2**dout_width)
+                #if widx==0:
+                #    if sidx==0:
+                #        print(f"int_to_check={int_to_check:#x} vhdli={vhdli} vhdlq={vhdlq} dout_width={dout_width} samp_mask={samp_mask}")
+                #        if np.abs(vhdli + 1j*vhdlq)>0:
+                #            print(f"Non Zero Data on ch {chidx} for {filename}")
+                #vhdl_cdata[chidx,msgidx[chidx]+sidx+widx*test_config.sched_params.samples_per_dword]=vhdli + 1j*vhdlq
+                expectedI = int(np.real(modeldata[sidx+widx*test_config.sched_params.samples_per_dword]))
+                expectedQ = int(np.imag(modeldata[sidx+widx*test_config.sched_params.samples_per_dword]))
+                assert vhdli==expectedI,f"pckidx = {idx} chidx={chidx} sidx={sidx}  I Data word not as expected. Expected={int(expectedI):#x} Received={vhdli:#x}"
+                assert vhdlq==expectedQ,f"pckidx = {idx} chidx={chidx} sidx={sidx}  Q Data word not as expected. Expected={int(expectedQ):#x} Received={vhdlq:#x}"
+                vhdl_check_data[0,sidx+widx*test_config.sched_params.samples_per_dword] = vhdli + 1j*vhdlq
+        
+        vhdl_cdata[chidx,msgidx[chidx]:msgidx[chidx]+out_samples] = vhdl_check_data
+        py_cdata[chidx,msgidx[chidx]:msgidx[chidx]+out_samples] = modeldata
+        matdict = {}
+        matdict['vhdl_cdata'] = vhdl_cdata
+        matdict['py_cdata'] = py_cdata
+        matdict['data_transmit'] = data_transmitted
+        #matdict['header_data'] = rcved_header
+        if idx%256==16: 
+            print(f"Saving {filename} at idx={idx}")
+            io.savemat(filename, matdict)
+        if idx%channels==(channels-1):
+            sg_modelobj.get_next_fft()
+          
+
+        msgidx[chidx] = msgidx[chidx] + out_samples
+
+    print(f"Saving {filename} at sim end")
+    io.savemat(filename, matdict)
+
+
 
 
 @cocotb.coroutine
 async def sg_demo_test(dut,test_config:sirius_helpers.sg_demo_params,data_to_transmit,idle_inserter=None,backpressure_inserter=None):
-    dbg_ifftproc0 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc0_in"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_ifftproc0.log.setLevel(logging.WARN)
-    dbg_ifftproc1 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc1_in"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_ifftproc1.log.setLevel(logging.WARN)
-    dbg_ifftproc2 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc2_in"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_ifftproc2.log.setLevel(logging.WARN)
-    dbg_ifftproc3 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc3_in"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_ifftproc3.log.setLevel(logging.WARN)
-
-    dbg_ifftinproc0 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftin0_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_ifftinproc1 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftin1_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_ifftinproc2 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftin2_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_ifftinproc3 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftin3_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_ifftinproc0.log.setLevel(logging.WARN)
-    dbg_ifftinproc1.log.setLevel(logging.WARN)
-    dbg_ifftinproc2.log.setLevel(logging.WARN)
-    dbg_ifftinproc3.log.setLevel(logging.WARN)
-
-    dbg_ifft0 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifft0_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_ifft1 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifft1_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_ifft2 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifft2_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_ifft3 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifft3_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    
-    dbg_ifft0.log.setLevel(logging.WARN)
-    dbg_ifft1.log.setLevel(logging.WARN)
-    dbg_ifft2.log.setLevel(logging.WARN)
-    dbg_ifft3.log.setLevel(logging.WARN)
-
-
-    
-    dbg_dec0 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_dec0"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_dec1 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_dec1"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_dec2 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_dec2"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_dec3 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_dec3"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)        
-    
-    dbg_dec0.log.setLevel(logging.WARN)
-    dbg_dec1.log.setLevel(logging.WARN)
-    dbg_dec2.log.setLevel(logging.WARN)
-    dbg_dec3.log.setLevel(logging.WARN)
-
-    dbg_nco0 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_nco0"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_nco1 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_nco1"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_nco2 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_nco2"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_nco3 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_nco3"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)        
-    
-    dbg_nco0.log.setLevel(logging.WARN)
-    dbg_nco1.log.setLevel(logging.WARN)
-    dbg_nco2.log.setLevel(logging.WARN)
-    dbg_nco3.log.setLevel(logging.WARN)
-
-    dbg_ifftprocout0 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc0"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_ifftprocout1 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc1"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_ifftprocout2 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc2"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    dbg_ifftprocout3 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc3"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)   
-    dbg_ifftprocout0.log.setLevel(logging.WARN)
-    dbg_ifftprocout1.log.setLevel(logging.WARN)
-    dbg_ifftprocout2.log.setLevel(logging.WARN)
-    dbg_ifftprocout3.log.setLevel(logging.WARN)
-
-
+    #dbg_ifftproc0 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc0_in"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_ifftproc0.log.setLevel(logging.WARN)
+    #dbg_ifftproc1 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc1_in"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_ifftproc1.log.setLevel(logging.WARN)
+    #dbg_ifftproc2 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc2_in"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_ifftproc2.log.setLevel(logging.WARN)
+    #dbg_ifftproc3 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc3_in"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_ifftproc3.log.setLevel(logging.WARN)
+#
+    #dbg_ifftinproc0 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftin0_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_ifftinproc1 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftin1_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_ifftinproc2 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftin2_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_ifftinproc3 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftin3_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_ifftinproc0.log.setLevel(logging.WARN)
+    #dbg_ifftinproc1.log.setLevel(logging.WARN)
+    #dbg_ifftinproc2.log.setLevel(logging.WARN)
+    #dbg_ifftinproc3.log.setLevel(logging.WARN)
+#
+    #dbg_ifft0 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifft0_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_ifft1 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifft1_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_ifft2 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifft2_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_ifft3 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifft3_axis"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #
+    #dbg_ifft0.log.setLevel(logging.WARN)
+    #dbg_ifft1.log.setLevel(logging.WARN)
+    #dbg_ifft2.log.setLevel(logging.WARN)
+    #dbg_ifft3.log.setLevel(logging.WARN)
+#
+#
+    #
+    #dbg_dec0 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_dec0"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_dec1 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_dec1"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_dec2 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_dec2"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_dec3 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_dec3"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)        
+    #
+    #dbg_dec0.log.setLevel(logging.WARN)
+    #dbg_dec1.log.setLevel(logging.WARN)
+    #dbg_dec2.log.setLevel(logging.WARN)
+    #dbg_dec3.log.setLevel(logging.WARN)
+#
+    #dbg_nco0 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_nco0"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_nco1 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_nco1"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_nco2 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_nco2"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_nco3 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_nco3"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)        
+    #
+    #dbg_nco0.log.setLevel(logging.WARN)
+    #dbg_nco1.log.setLevel(logging.WARN)
+    #dbg_nco2.log.setLevel(logging.WARN)
+    #dbg_nco3.log.setLevel(logging.WARN)
+#
+    #dbg_ifftprocout0 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc0"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_ifftprocout1 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc1"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_ifftprocout2 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc2"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #dbg_ifftprocout3 = AxiStreamSink(bus=AxiStreamBus.from_prefix(dut, prefix="dbg_ifftproc3"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)   
+    #dbg_ifftprocout0.log.setLevel(logging.WARN)
+    #dbg_ifftprocout1.log.setLevel(logging.WARN)
+    #dbg_ifftprocout2.log.setLevel(logging.WARN)
+    #dbg_ifftprocout3.log.setLevel(logging.WARN)
+#
+#
     axis_source = AxiStreamSource(bus=AxiStreamBus.from_prefix(dut, prefix="input_message"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
     axis_source.log.setLevel(logging.WARN)
-
-
-    axis_sinkfftin = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="fftin"),clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    axis_sinkfftin.log.setLevel(logging.WARN)
-    
-    axis_sinkfftout = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="dbg_fftout"),clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
-    axis_sinkfftout.log.setLevel(logging.WARN)
+#
+#
+    #axis_sinkfftin = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="fftin"),clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #axis_sinkfftin.log.setLevel(logging.WARN)
+    #
+    #axis_sinkfftout = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="dbg_fftout"),clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    #axis_sinkfftout.log.setLevel(logging.WARN)
 
     axis_sinkout = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="output_message"),clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
     axis_sinkout.log.setLevel(logging.WARN)
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximm"),
                                 dut.aximm_clk,
                                 dut.aximm_reset)
-    axil_master.write_if.log.setLevel(logging.WARN)
-    axil_master.read_if.log.setLevel(logging.WARN)
+    axil_master.write_if.log.setLevel(logging.WARN) # type: ignore
+    axil_master.read_if.log.setLevel(logging.WARN) # type: ignore
     if idle_inserter is not None:
         axis_source.set_pause_generator(idle_inserter())
     if backpressure_inserter is not None:
@@ -209,45 +301,46 @@ async def sg_demo_test(dut,test_config:sirius_helpers.sg_demo_params,data_to_tra
     await sirius_helpers.reset_dut(resetsig=dut.aximm_reset,clksig=dut.aximm_clk, duration_ns=500)
     dut._log.info(f"Releasing AXI Resets")
     out_samples=test_config.sched_params.subbandconfig_ifft[0][0].subband_overlap[0]//(8192//512)
+    out_samples_dec = out_samples
     if test_config.sched_params.subbandconfig_ifft[0][0].postifftdecimation[0]==1:
         out_samples_dec=out_samples//2
     elif test_config.sched_params.subbandconfig_ifft[0][0].postifftdecimation[0]==3:
         out_samples_dec=out_samples//4
 
 
-    sink_taskA = cocotb.start_soon(check_odata(dut,axis_sinkout,test_config,data_to_transmit,"sg_out.mat",out_samples_dec,16))
-    sink_task_fftin = cocotb.start_soon(check_odata(dut,axis_sinkfftin,test_config,data_to_transmit,"sg_fftin.mat",8192,1,12))
-    sink_task_fftout = cocotb.start_soon(check_odata(dut,axis_sinkfftout,test_config,data_to_transmit,"sg_fftout.mat",8192,1,18))
-
-    sink_task_ifftproc0 = cocotb.start_soon(check_odata(dut,dbg_ifftproc0,test_config,data_to_transmit,"sg_ifftprocin0.mat",512,4,18))
-    sink_task_ifftproc1 = cocotb.start_soon(check_odata(dut,dbg_ifftproc0,test_config,data_to_transmit,"sg_ifftprocin1.mat",512,4,18))
-    sink_task_ifftproc2 = cocotb.start_soon(check_odata(dut,dbg_ifftproc0,test_config,data_to_transmit,"sg_ifftprocin2.mat",512,4,18))
-    sink_task_ifftproc3 = cocotb.start_soon(check_odata(dut,dbg_ifftproc0,test_config,data_to_transmit,"sg_ifftprocin3.mat",512,4,18))
-    
-    sink_task_ifftinproc0 = cocotb.start_soon(check_odata(dut,dbg_ifftinproc0,test_config,data_to_transmit,"sg_ifftinproc0.mat",512,4,18))
-    sink_task_ifftinproc1 = cocotb.start_soon(check_odata(dut,dbg_ifftinproc1,test_config,data_to_transmit,"sg_ifftinproc1.mat",512,4,18))
-    sink_task_ifftinproc2 = cocotb.start_soon(check_odata(dut,dbg_ifftinproc2,test_config,data_to_transmit,"sg_ifftinproc2.mat",512,4,18))
-    sink_task_ifftinproc3 = cocotb.start_soon(check_odata(dut,dbg_ifftinproc3,test_config,data_to_transmit,"sg_ifftinproc3.mat",512,4,18))    
-    
-    sink_task_ifft0 = cocotb.start_soon(check_odata(dut,dbg_ifft0,test_config,data_to_transmit,"sg_ifft0.mat",512,4,18))
-    sink_task_ifft1 = cocotb.start_soon(check_odata(dut,dbg_ifft1,test_config,data_to_transmit,"sg_ifft1.mat",512,4,18))
-    sink_task_ifft2 = cocotb.start_soon(check_odata(dut,dbg_ifft2,test_config,data_to_transmit,"sg_ifft2.mat",512,4,18))
-    sink_task_ifft3 = cocotb.start_soon(check_odata(dut,dbg_ifft3,test_config,data_to_transmit,"sg_ifft3.mat",512,4,18))    
-
-    sink_task_dec0 = cocotb.start_soon(check_odata(dut,dbg_dec0,test_config,data_to_transmit,"sg_dec0.mat",out_samples_dec,4,18))
-    sink_task_dec1 = cocotb.start_soon(check_odata(dut,dbg_dec1,test_config,data_to_transmit,"sg_dec1.mat",out_samples_dec,4,18))
-    sink_task_dec2 = cocotb.start_soon(check_odata(dut,dbg_dec2,test_config,data_to_transmit,"sg_dec2.mat",out_samples_dec,4,18))
-    sink_task_dec3 = cocotb.start_soon(check_odata(dut,dbg_dec3,test_config,data_to_transmit,"sg_dec3.mat",out_samples_dec,4,18))    
-
-    sink_task_nco0 = cocotb.start_soon(check_odata(dut,dbg_nco0,test_config,data_to_transmit,"sg_nco0.mat",out_samples_dec,4,18))
-    sink_task_nco1 = cocotb.start_soon(check_odata(dut,dbg_nco1,test_config,data_to_transmit,"sg_nco1.mat",out_samples_dec,4,18))
-    sink_task_nco2 = cocotb.start_soon(check_odata(dut,dbg_nco2,test_config,data_to_transmit,"sg_nco2.mat",out_samples_dec,4,18))
-    sink_task_nco3 = cocotb.start_soon(check_odata(dut,dbg_nco3,test_config,data_to_transmit,"sg_nco3.mat",out_samples_dec,4,18))  
-
-    sink_task_ifftprocout0 = cocotb.start_soon(check_odata(dut,dbg_ifftprocout0,test_config,data_to_transmit,"sg_ifftprocout0.mat",out_samples_dec,4,18))
-    sink_task_ifftprocout1 = cocotb.start_soon(check_odata(dut,dbg_ifftprocout1,test_config,data_to_transmit,"sg_ifftprocout1.mat",out_samples_dec,4,18))
-    sink_task_ifftprocout2 = cocotb.start_soon(check_odata(dut,dbg_ifftprocout2,test_config,data_to_transmit,"sg_ifftprocout2.mat",out_samples_dec,4,18))
-    sink_task_ifftprocout3 = cocotb.start_soon(check_odata(dut,dbg_ifftprocout3,test_config,data_to_transmit,"sg_ifftprocout3.mat",out_samples_dec,4,18))   
+    sink_taskA = cocotb.start_soon(check_odata(dut,axis_sinkout,test_config,data_to_transmit,"sg_out.mat",out_samples_dec))
+    #sink_task_fftin = cocotb.start_soon(process_gen_packet(dut,axis_sinkfftin,test_config,data_to_transmit,"sg_fftin.mat",8192,1,12))
+    #sink_task_fftout = cocotb.start_soon(process_gen_packet(dut,axis_sinkfftout,test_config,data_to_transmit,"sg_fftout.mat",8192,1,18))
+#
+    #sink_task_ifftproc0 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftproc0,test_config,data_to_transmit,"sg_ifftprocin0.mat",512,4,18))
+    #sink_task_ifftproc1 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftproc0,test_config,data_to_transmit,"sg_ifftprocin1.mat",512,4,18))
+    #sink_task_ifftproc2 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftproc0,test_config,data_to_transmit,"sg_ifftprocin2.mat",512,4,18))
+    #sink_task_ifftproc3 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftproc0,test_config,data_to_transmit,"sg_ifftprocin3.mat",512,4,18))
+    #
+    #sink_task_ifftinproc0 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftinproc0,test_config,data_to_transmit,"sg_ifftinproc0.mat",512,4,18))
+    #sink_task_ifftinproc1 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftinproc1,test_config,data_to_transmit,"sg_ifftinproc1.mat",512,4,18))
+    #sink_task_ifftinproc2 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftinproc2,test_config,data_to_transmit,"sg_ifftinproc2.mat",512,4,18))
+    #sink_task_ifftinproc3 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftinproc3,test_config,data_to_transmit,"sg_ifftinproc3.mat",512,4,18))    
+    #
+    #sink_task_ifft0 = cocotb.start_soon(process_gen_packet(dut,dbg_ifft0,test_config,data_to_transmit,"sg_ifft0.mat",512,4,18))
+    #sink_task_ifft1 = cocotb.start_soon(process_gen_packet(dut,dbg_ifft1,test_config,data_to_transmit,"sg_ifft1.mat",512,4,18))
+    #sink_task_ifft2 = cocotb.start_soon(process_gen_packet(dut,dbg_ifft2,test_config,data_to_transmit,"sg_ifft2.mat",512,4,18))
+    #sink_task_ifft3 = cocotb.start_soon(process_gen_packet(dut,dbg_ifft3,test_config,data_to_transmit,"sg_ifft3.mat",512,4,18))    
+#
+    #sink_task_dec0 = cocotb.start_soon(process_gen_packet(dut,dbg_dec0,test_config,data_to_transmit,"sg_dec0.mat",out_samples_dec,4,18))
+    #sink_task_dec1 = cocotb.start_soon(process_gen_packet(dut,dbg_dec1,test_config,data_to_transmit,"sg_dec1.mat",out_samples_dec,4,18))
+    #sink_task_dec2 = cocotb.start_soon(process_gen_packet(dut,dbg_dec2,test_config,data_to_transmit,"sg_dec2.mat",out_samples_dec,4,18))
+    #sink_task_dec3 = cocotb.start_soon(process_gen_packet(dut,dbg_dec3,test_config,data_to_transmit,"sg_dec3.mat",out_samples_dec,4,18))    
+#
+    #sink_task_nco0 = cocotb.start_soon(process_gen_packet(dut,dbg_nco0,test_config,data_to_transmit,"sg_nco0.mat",out_samples_dec,4,18))
+    #sink_task_nco1 = cocotb.start_soon(process_gen_packet(dut,dbg_nco1,test_config,data_to_transmit,"sg_nco1.mat",out_samples_dec,4,18))
+    #sink_task_nco2 = cocotb.start_soon(process_gen_packet(dut,dbg_nco2,test_config,data_to_transmit,"sg_nco2.mat",out_samples_dec,4,18))
+    #sink_task_nco3 = cocotb.start_soon(process_gen_packet(dut,dbg_nco3,test_config,data_to_transmit,"sg_nco3.mat",out_samples_dec,4,18))  
+#
+    #sink_task_ifftprocout0 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftprocout0,test_config,data_to_transmit,"sg_ifftprocout0.mat",out_samples_dec,4,18))
+    #sink_task_ifftprocout1 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftprocout1,test_config,data_to_transmit,"sg_ifftprocout1.mat",out_samples_dec,4,18))
+    #sink_task_ifftprocout2 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftprocout2,test_config,data_to_transmit,"sg_ifftprocout2.mat",out_samples_dec,4,18))
+    #sink_task_ifftprocout3 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftprocout3,test_config,data_to_transmit,"sg_ifftprocout3.mat",out_samples_dec,4,18))   
 
     await sirius_helpers.release_axi_reset(axil_master,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_DBESUBBANDGENRESETGEN,dut)
     for bankidx in range(len(test_config.sched_params.subbandconfig_ifft)):
@@ -301,8 +394,8 @@ async def sg_demo_test(dut,test_config:sirius_helpers.sg_demo_params,data_to_tra
     packets_to_sim = data_to_transmit.shape[0]//test_config.input_packet_size
     sample_count = test_config.data_start_timestamp
     
-    link_valid = 0
-    cc_flag = 1
+    link_valid = 1
+    cc_flag = 0
 
     din_width = 12
     bytes_per_word =  (din_width*test_config.ovbuff_params.samples_per_dword*2)//8
@@ -345,10 +438,10 @@ async def sg_demo_test(dut,test_config:sirius_helpers.sg_demo_params,data_to_tra
         for waitidx in range(7): 
             await RisingEdge(dut.dsp_clk)
         # Prep for the next packet to transmit
-        if input_packet>20:
-            cc_flag=0
-        if input_packet>25:
-            link_valid=1
+        #if input_packet>20:
+        #    cc_flag=0
+        #if input_packet>25:
+        #    link_valid=1
 
     #dut._log.info(f"Sent {datagen_result} packets Received {sink_result} Packets Successfully")       
     raise TestSuccess("Test passed.")
