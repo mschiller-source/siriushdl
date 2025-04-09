@@ -291,10 +291,10 @@ questa_licensed_subband_gen_top:
     #- sudo ifconfig eth0 hw ether 08:bf:b8:6b:28:ea
     - export SALT_LICENSE_SERVER=29000@creon.cv.nrao.edu
     - export VUNIT_SIMULATOR=modelsim
-    - export VUNIT_MODELSIM_PATH=/tools/questa/2025.1_1/questasim/bin
+    - export VUNIT_MODELSIM_PATH=/tools/questa/2025.1_1/questasim/linux_x86_64
     - cd .
     - echo Starting Vunit in python3
-    - python3 run_vcst_subg_top.py --xunit-xml ./questa_vcst_subband_gen_top.xml  --num-threads 1 --unique-sim --clean 
+    - python3 run_vcst_subg_top.py --xunit-xml ./questa_vcst_subband_gen_top.xml 
   artifacts:
     when: always
     paths:
