@@ -432,7 +432,7 @@ begin
       end if;
     end if;
 
-    if next_sample_to_write_d3(63 downto c_sample_width_log2) >= next_packet_start then
+    if next_sample_to_write_d3(63 downto c_sample_width_log2) > next_packet_start then
       packet_rdy              <= '1';
     else
       packet_rdy              <= '0';
@@ -543,7 +543,7 @@ begin
           read_state            <= make_header;
         end if;          
       when make_header =>
-        if buf_count>=((2**g_circular_buffer_depth_log2)*g_samples_wide) or buf_count<=signed(resize(packet_size,packet_size'length+1)*g_samples_wide) then
+        if buf_count>=((2**g_circular_buffer_depth_log2)*g_samples_wide) or buf_count<signed(resize(packet_size,packet_size'length+1)*g_samples_wide) then
           buf_error                       <= '1';
         end if;
 
