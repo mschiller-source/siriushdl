@@ -7,7 +7,7 @@ memory-map:
   children:
     - repeat:
         name: ChannelShape0
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -22,7 +22,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape1
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -37,7 +37,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape2
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -52,7 +52,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape3
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -67,7 +67,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape4
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -82,7 +82,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape5
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -97,7 +97,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape6
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -112,7 +112,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape7
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -127,7 +127,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape8
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -142,7 +142,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape9
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -157,7 +157,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape10
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -172,7 +172,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape11
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -187,7 +187,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape12
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -202,7 +202,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape13
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -217,7 +217,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape14
-        count: 32
+        count: 64
         align: True
         children:
           - reg:
@@ -232,7 +232,7 @@ memory-map:
                   range: 17-0
     - repeat:
         name: ChannelShape15
-        count: 32
+        count: 64
         align: True
         children:
           - reg:

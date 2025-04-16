@@ -35,7 +35,7 @@ entity dbe_subband_generator_demo_cocotb_1_0 is
       aximm_reset                   : in std_logic;
       aximm_awvalid                 : in    std_logic;
       aximm_awready                 : out   std_logic;
-      aximm_awaddr                  : in    std_logic_vector(14 downto 0);
+      aximm_awaddr                  : in    std_logic_vector(15 downto 0);
       aximm_awprot                  : in    std_logic_vector(2 downto 0);
       aximm_wvalid                  : in    std_logic;
       aximm_wready                  : out   std_logic;
@@ -46,7 +46,7 @@ entity dbe_subband_generator_demo_cocotb_1_0 is
       aximm_bresp                   : out   std_logic_vector(1 downto 0);
       aximm_arvalid                 : in    std_logic;
       aximm_arready                 : out   std_logic;
-      aximm_araddr                  : in    std_logic_vector(14 downto 0);
+      aximm_araddr                  : in    std_logic_vector(15 downto 0);
       aximm_arprot                  : in    std_logic_vector(2 downto 0);
       aximm_rvalid                  : out   std_logic;
       aximm_rready                  : in    std_logic;
@@ -231,13 +231,23 @@ begin
 
   dsp_clk_gen : process
   begin
-    dsp_clk <= '0';
-    wait for 689.655 ps;  --725MHz clock 
-    dsp_clk <= '1';
-    wait for 689.655 ps;
-    if test_done='1' then
-      wait;
-    end if;
+    if g_fft_size=8192 then
+      dsp_clk <= '0';
+      wait for 689.655 ps;  --725MHz clock 
+      dsp_clk <= '1';
+      wait for 689.655 ps;
+      if test_done='1' then
+        wait;
+      end if;
+    else
+      dsp_clk <= '0';
+      wait for 800 ps;  --625MHz clock 
+      dsp_clk <= '1';
+      wait for 800 ps;
+      if test_done='1' then
+        wait;
+      end if;
+    end if;      
   end process dsp_clk_gen;
 
   aximm_clk_gen : process

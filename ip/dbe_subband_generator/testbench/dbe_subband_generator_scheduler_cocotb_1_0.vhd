@@ -27,7 +27,7 @@ entity dbe_subband_generator_scheduler_cocotb_1_0 is
       aximm_reset          : in std_logic;
       aximm_awvalid        : in    std_logic;
       aximm_awready        : out   std_logic;
-      aximm_awaddr         : in    std_logic_vector(14 downto 0);
+      aximm_awaddr         : in    std_logic_vector(15 downto 0);
       aximm_awprot         : in    std_logic_vector(2 downto 0);
       aximm_wvalid         : in    std_logic;
       aximm_wready         : out   std_logic;
@@ -38,7 +38,7 @@ entity dbe_subband_generator_scheduler_cocotb_1_0 is
       aximm_bresp          : out   std_logic_vector(1 downto 0);
       aximm_arvalid        : in    std_logic;
       aximm_arready        : out   std_logic;
-      aximm_araddr         : in    std_logic_vector(14 downto 0);
+      aximm_araddr         : in    std_logic_vector(15 downto 0);
       aximm_arprot         : in    std_logic_vector(2 downto 0);
       aximm_rvalid         : out   std_logic;
       aximm_rready         : in    std_logic;
@@ -200,7 +200,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     areset_n                                    => not(aximm_reset),
     awvalid                                     => aximm_awvalid,
     awready                                     => aximm_awready,
-    awaddr                                      => aximm_awaddr(14 downto 2),
+    awaddr                                      => aximm_awaddr(15 downto 2),
     awprot                                      => aximm_awprot,
     wvalid                                      => aximm_wvalid,
     wready                                      => aximm_wready,
@@ -211,7 +211,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     bresp                                       => aximm_bresp,
     arvalid                                     => aximm_arvalid,
     arready                                     => aximm_arready,
-    araddr                                      => aximm_araddr(14 downto 2),
+    araddr                                      => aximm_araddr(15 downto 2),
     arprot                                      => aximm_arprot,
     rvalid                                      => aximm_rvalid,
     rready                                      => aximm_rready,
@@ -248,7 +248,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     SubbandConfigRam_write_o                    => subconfigram_avl_c_to_w.avl_write,
     SubbandConfigRam_readdatavalid_i            => subconfigram_avl_w_to_c.readdatavalid,
     SubbandConfigRam_waitrequest_i              => subconfigram_avl_w_to_c.waitrequest,
-    unsigned(IFFTProcessor0I_address_o)         => ifftprocessI_avl_c_to_w(0).address(10 downto 2),
+    unsigned(IFFTProcessor0I_address_o)         => ifftprocessI_avl_c_to_w(0).address(11 downto 2),
     IFFTProcessor0I_readdata_i                  => ifftprocessI_avl_w_to_c(0).readdata,
     IFFTProcessor0I_writedata_o                 => ifftprocessI_avl_c_to_w(0).writedata,
     IFFTProcessor0I_byteenable_o                => ifftprocessI_avl_c_to_w(0).byteenable,
@@ -256,7 +256,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     IFFTProcessor0I_write_o                     => ifftprocessI_avl_c_to_w(0).avl_write,
     IFFTProcessor0I_readdatavalid_i             => ifftprocessI_avl_w_to_c(0).readdatavalid,
     IFFTProcessor0I_waitrequest_i               => ifftprocessI_avl_w_to_c(0).waitrequest,
-    unsigned(IFFTProcessor1I_address_o)         => ifftprocessI_avl_c_to_w(1).address(10 downto 2),
+    unsigned(IFFTProcessor1I_address_o)         => ifftprocessI_avl_c_to_w(1).address(11 downto 2),
     IFFTProcessor1I_readdata_i                  => ifftprocessI_avl_w_to_c(1).readdata,
     IFFTProcessor1I_writedata_o                 => ifftprocessI_avl_c_to_w(1).writedata,
     IFFTProcessor1I_byteenable_o                => ifftprocessI_avl_c_to_w(1).byteenable,
@@ -264,7 +264,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     IFFTProcessor1I_write_o                     => ifftprocessI_avl_c_to_w(1).avl_write,
     IFFTProcessor1I_readdatavalid_i             => ifftprocessI_avl_w_to_c(1).readdatavalid,
     IFFTProcessor1I_waitrequest_i               => ifftprocessI_avl_w_to_c(1).waitrequest,
-    unsigned(IFFTProcessor2I_address_o)         => ifftprocessI_avl_c_to_w(2).address(10 downto 2),
+    unsigned(IFFTProcessor2I_address_o)         => ifftprocessI_avl_c_to_w(2).address(11 downto 2),
     IFFTProcessor2I_readdata_i                  => ifftprocessI_avl_w_to_c(2).readdata,
     IFFTProcessor2I_writedata_o                 => ifftprocessI_avl_c_to_w(2).writedata,
     IFFTProcessor2I_byteenable_o                => ifftprocessI_avl_c_to_w(2).byteenable,
@@ -272,7 +272,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     IFFTProcessor2I_write_o                     => ifftprocessI_avl_c_to_w(2).avl_write,
     IFFTProcessor2I_readdatavalid_i             => ifftprocessI_avl_w_to_c(2).readdatavalid,
     IFFTProcessor2I_waitrequest_i               => ifftprocessI_avl_w_to_c(2).waitrequest,
-    unsigned(IFFTProcessor3I_address_o)         => ifftprocessI_avl_c_to_w(3).address(10 downto 2),
+    unsigned(IFFTProcessor3I_address_o)         => ifftprocessI_avl_c_to_w(3).address(11 downto 2),
     IFFTProcessor3I_readdata_i                  => ifftprocessI_avl_w_to_c(3).readdata,
     IFFTProcessor3I_writedata_o                 => ifftprocessI_avl_c_to_w(3).writedata,
     IFFTProcessor3I_byteenable_o                => ifftprocessI_avl_c_to_w(3).byteenable,
@@ -280,7 +280,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     IFFTProcessor3I_write_o                     => ifftprocessI_avl_c_to_w(3).avl_write,
     IFFTProcessor3I_readdatavalid_i             => ifftprocessI_avl_w_to_c(3).readdatavalid,
     IFFTProcessor3I_waitrequest_i               => ifftprocessI_avl_w_to_c(3).waitrequest,
-    unsigned(IFFTProcessor0Q_address_o)         => ifftprocessQ_avl_c_to_w(0).address(10 downto 2),
+    unsigned(IFFTProcessor0Q_address_o)         => ifftprocessQ_avl_c_to_w(0).address(11 downto 2),
     IFFTProcessor0Q_readdata_i                  => ifftprocessQ_avl_w_to_c(0).readdata,
     IFFTProcessor0Q_writedata_o                 => ifftprocessQ_avl_c_to_w(0).writedata,
     IFFTProcessor0Q_byteenable_o                => ifftprocessQ_avl_c_to_w(0).byteenable,
@@ -288,7 +288,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     IFFTProcessor0Q_write_o                     => ifftprocessQ_avl_c_to_w(0).avl_write,
     IFFTProcessor0Q_readdatavalid_i             => ifftprocessQ_avl_w_to_c(0).readdatavalid,
     IFFTProcessor0Q_waitrequest_i               => ifftprocessQ_avl_w_to_c(0).waitrequest,
-    unsigned(IFFTProcessor1Q_address_o)         => ifftprocessQ_avl_c_to_w(1).address(10 downto 2),
+    unsigned(IFFTProcessor1Q_address_o)         => ifftprocessQ_avl_c_to_w(1).address(11 downto 2),
     IFFTProcessor1Q_readdata_i                  => ifftprocessQ_avl_w_to_c(1).readdata,
     IFFTProcessor1Q_writedata_o                 => ifftprocessQ_avl_c_to_w(1).writedata,
     IFFTProcessor1Q_byteenable_o                => ifftprocessQ_avl_c_to_w(1).byteenable,
@@ -296,7 +296,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     IFFTProcessor1Q_write_o                     => ifftprocessQ_avl_c_to_w(1).avl_write,
     IFFTProcessor1Q_readdatavalid_i             => ifftprocessQ_avl_w_to_c(1).readdatavalid,
     IFFTProcessor1Q_waitrequest_i               => ifftprocessQ_avl_w_to_c(1).waitrequest,
-    unsigned(IFFTProcessor2Q_address_o)         => ifftprocessQ_avl_c_to_w(2).address(10 downto 2),
+    unsigned(IFFTProcessor2Q_address_o)         => ifftprocessQ_avl_c_to_w(2).address(11 downto 2),
     IFFTProcessor2Q_readdata_i                  => ifftprocessQ_avl_w_to_c(2).readdata,
     IFFTProcessor2Q_writedata_o                 => ifftprocessQ_avl_c_to_w(2).writedata,
     IFFTProcessor2Q_byteenable_o                => ifftprocessQ_avl_c_to_w(2).byteenable,
@@ -304,7 +304,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     IFFTProcessor2Q_write_o                     => ifftprocessQ_avl_c_to_w(2).avl_write,
     IFFTProcessor2Q_readdatavalid_i             => ifftprocessQ_avl_w_to_c(2).readdatavalid,
     IFFTProcessor2Q_waitrequest_i               => ifftprocessQ_avl_w_to_c(2).waitrequest,
-    unsigned(IFFTProcessor3Q_address_o)         => ifftprocessQ_avl_c_to_w(3).address(10 downto 2),
+    unsigned(IFFTProcessor3Q_address_o)         => ifftprocessQ_avl_c_to_w(3).address(11 downto 2),
     IFFTProcessor3Q_readdata_i                  => ifftprocessQ_avl_w_to_c(3).readdata,
     IFFTProcessor3Q_writedata_o                 => ifftprocessQ_avl_c_to_w(3).writedata,
     IFFTProcessor3Q_byteenable_o                => ifftprocessQ_avl_c_to_w(3).byteenable,

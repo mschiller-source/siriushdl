@@ -35,7 +35,7 @@ entity dbe_subband_generator_ifft_processor_cocotb_1_0 is
       aximm_reset          : in std_logic;
       aximm_awvalid        : in    std_logic;
       aximm_awready        : out   std_logic;
-      aximm_awaddr         : in    std_logic_vector(14 downto 0);
+      aximm_awaddr         : in    std_logic_vector(15 downto 0);
       aximm_awprot         : in    std_logic_vector(2 downto 0);
       aximm_wvalid         : in    std_logic;
       aximm_wready         : out   std_logic;
@@ -46,7 +46,7 @@ entity dbe_subband_generator_ifft_processor_cocotb_1_0 is
       aximm_bresp          : out   std_logic_vector(1 downto 0);
       aximm_arvalid        : in    std_logic;
       aximm_arready        : out   std_logic;
-      aximm_araddr         : in    std_logic_vector(14 downto 0);
+      aximm_araddr         : in    std_logic_vector(15 downto 0);
       aximm_arprot         : in    std_logic_vector(2 downto 0);
       aximm_rvalid         : out   std_logic;
       aximm_rready         : in    std_logic;
@@ -280,7 +280,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     SubbandConfigRam_write_o                    => open,
     SubbandConfigRam_readdatavalid_i            => '0',
     SubbandConfigRam_waitrequest_i              => '0',
-    unsigned(IFFTProcessor0I_address_o)         => ifftprocessI_avl_c_to_w.address(10 downto 2),
+    unsigned(IFFTProcessor0I_address_o)         => ifftprocessI_avl_c_to_w.address(11 downto 2),
     IFFTProcessor0I_readdata_i                  => ifftprocessI_avl_w_to_c.readdata,
     IFFTProcessor0I_writedata_o                 => ifftprocessI_avl_c_to_w.writedata,
     IFFTProcessor0I_byteenable_o                => ifftprocessI_avl_c_to_w.byteenable,
@@ -312,7 +312,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     IFFTProcessor3I_write_o                     => open,
     IFFTProcessor3I_readdatavalid_i             => '0',
     IFFTProcessor3I_waitrequest_i               => '0',
-    unsigned(IFFTProcessor0Q_address_o)         => ifftprocessQ_avl_c_to_w.address(10 downto 2),
+    unsigned(IFFTProcessor0Q_address_o)         => ifftprocessQ_avl_c_to_w.address(11 downto 2),
     IFFTProcessor0Q_readdata_i                  => ifftprocessQ_avl_w_to_c.readdata,
     IFFTProcessor0Q_writedata_o                 => ifftprocessQ_avl_c_to_w.writedata,
     IFFTProcessor0Q_byteenable_o                => ifftprocessQ_avl_c_to_w.byteenable,
@@ -427,6 +427,9 @@ dbe_subband_ifft_processor_1_0_inst : entity siriushdl.dbe_subband_generator_iff
     o_dbg_dec_tdata                   => open,
     o_dbg_dec_tvalid                  => open,
     o_dbg_dec_tlast                   => open,
+    o_dbg_nco_tdata                   => open,
+    o_dbg_nco_tvalid                  => open,
+    o_dbg_nco_tlast                   => open,
     o_outmessage_axis                 => outmessage,
     i_outmessage_axis_tready          => outmessage_ready
 

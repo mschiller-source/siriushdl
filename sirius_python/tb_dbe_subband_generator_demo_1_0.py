@@ -17,3 +17,9 @@ def tb_dbe_subband_generator_demo_1_0(lib,ui,root):
     print(f"Root = {root}")
     testbench = ui.add_cocotb_testbench(root / "sirius_python/cocotb_dbe_subband_generator_demo_1_0")
 
+    testbench.add_config(
+        name=f"FFT8192",
+        generics=dict(g_fft_size=8192,g_ifft_size=512))
+    testbench.add_config(
+        name=f"FFT16384",
+        generics=dict(g_fft_size=16384,g_ifft_size=1024))
