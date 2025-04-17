@@ -281,7 +281,7 @@ nvc_dbe_input:   # This job runs in the test stage.
 Riviera_subband_gen_top:   
   stage: RivieraSim    
   image: $RIVIERA_IMAGE
-  needs: Riviera_mixed_hdl
+  needs: [Riviera_mixed_hdl]
   variables:
     RUNNER_SCRIPT_TIMEOUT: 18h
   tags:
