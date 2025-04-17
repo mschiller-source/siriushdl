@@ -316,10 +316,14 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
                                 dut.aximm_reset)
     axil_master.write_if.log.setLevel(logging.WARN) # type: ignore
     axil_master.read_if.log.setLevel(logging.WARN) # type: ignore
+    fnbase = f"sg_fullspeed_{dut.g_fft_size.value}_out.mat"
     if idle_inserter is not None:
         axis_source.set_pause_generator(idle_inserter())
+        fnbase = f"sg_idle_{dut.g_fft_size.value}_out.mat"
+
     if backpressure_inserter is not None:
         axis_sinkout.set_pause_generator(backpressure_inserter[0]())
+        fnbase = f"sg_backpres_{dut.g_fft_size.value}_out.mat"
 
 
     out_samples=test_config.sched_params.subbandconfig_ifft[0][0].subband_overlap[0]//(8192//512)
@@ -330,7 +334,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
         out_samples_dec=out_samples//4
 
 
-    sink_taskA = cocotb.start_soon(check_odata(dut,axis_sinkout,test_config,data_to_transmit,"sg_out.mat",out_samples_dec))
+    sink_taskA = cocotb.start_soon(check_odata(dut,axis_sinkout,test_config,data_to_transmit,fnbase,out_samples_dec))
     #sink_task_fftin = cocotb.start_soon(process_gen_packet(dut,axis_sinkfftin,test_config,data_to_transmit,"sg_fftin.mat",8192,1,12))
     #sink_task_fftout = cocotb.start_soon(process_gen_packet(dut,axis_sinkfftout,test_config,data_to_transmit,"sg_fftout.mat",8192,1,18))
 #
