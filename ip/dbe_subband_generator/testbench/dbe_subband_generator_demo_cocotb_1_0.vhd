@@ -353,7 +353,7 @@ uut: entity work.dbe_subband_generator_demo_1_0
     g_num_ifft_blocks                                 => 4,
     g_overlap_buff_check_headers                      => true,
     g_overlap_buff_obuf_size                          => 32,
-    g_overlap_buff_cb_depth_log2                      => 11,
+    g_overlap_buff_cb_depth_log2                      => 12,
     g_arbmux_async_fifo                               => true,
     g_arbmux_data_buffsize                            => 1024,
     g_arbmux_meta_buffsize                            => 32,
@@ -361,7 +361,7 @@ uut: entity work.dbe_subband_generator_demo_1_0
     g_arbmux_meta_almost_full_thresh                  => 8
   )
   port map(
-    i_aximm_clock                                     => aximm_clk,
+    i_aximm_clock                                     => not(aximm_clk), --riviera seems to be having delta cycle issues, invert the clock
     i_aximm_reset                                     => aximm_reset,
     i_aximm_c_to_w.awvalid                            => aximm_awvalid,
     i_aximm_c_to_w.awaddr                             => axiwraddr,

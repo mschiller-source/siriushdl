@@ -34,22 +34,29 @@ async def check_errors(dut,aximm,tests):
     for idx in range(tests):
         print(f"Checking AXI Errors")
         buff_error= await sirius_helpers.read_axi_int(aximm,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_OVERLAPBUFFERERRORS)
+        await Timer(time=Decimal(value=100), units="ns")
         assert buff_error==0,f"Buff Error Detected 0x{buff_error:#x}"
         fft_ovfl = await sirius_helpers.read_axi_int(aximm,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_FFT_OVERFLOW)
+        await Timer(time=Decimal(value=100), units="ns")
         assert fft_ovfl==0,f"FFT Overflow Detected 0x{fft_ovfl:#x}"
         ffterr = await sirius_helpers.read_axi_int(aximm,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_FFT_ERRORS)
+        await Timer(time=Decimal(value=100), units="ns")
         assert ffterr==0,f"FFT Error Detected 0x{ffterr:#x}"
         scherr = await sirius_helpers.read_axi_int(aximm,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROC0ERRORREG)
+        await Timer(time=Decimal(value=100), units="ns")
         assert scherr==0,f"Scheduler Error detected 0x{scherr:#x}"
         for procidx in range(4):
             baseaddr = dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROC0ERRORREG+procidx*12
             procerr = await sirius_helpers.read_axi_int(aximm,baseaddr)
+            await Timer(time=Decimal(value=100), units="ns")
             assert procerr==0,f"IFFT Proc {procidx} error detected 0x{procerr:#x}"
             procffterr = await sirius_helpers.read_axi_int(aximm,baseaddr+4)
+            await Timer(time=Decimal(value=100), units="ns")
             assert procerr==0,f"IFFT Proc {procidx} iffterror detected 0x{procffterr:#x}"
             procfftovf = await sirius_helpers.read_axi_int(aximm,baseaddr+8)
+            await Timer(time=Decimal(value=100), units="ns")
             assert procfftovf==0,f"IFFT Proc {procidx} ifftovfl detected 0x{procfftovf:#x}"
-        await Timer(time=Decimal(value=1000), units="ns")
+        #await Timer(time=Decimal(value=1000), units="ns")
     return 0
 
 
@@ -218,6 +225,9 @@ async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,da
 
 @cocotb.coroutine
 async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_config16k:sirius_helpers.sg_demo_params,data_to_transmit8192,data_to_transmit16k,idle_inserter=None,backpressure_inserter=None):
+    await sirius_helpers.reset_dut(resetsig=dut.aximm_reset,clksig=dut.aximm_clk, duration_ns=500)
+    dut._log.info(f"Releasing AXI Resets")
+    await Timer(time=Decimal(value=100), units="ns")
     if dut.g_fft_size.value==8192:
         test_config=test_config8192
         data_to_transmit=data_to_transmit8192
@@ -311,8 +321,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
     if backpressure_inserter is not None:
         axis_sinkout.set_pause_generator(backpressure_inserter[0]())
 
-    await sirius_helpers.reset_dut(resetsig=dut.aximm_reset,clksig=dut.aximm_clk, duration_ns=500)
-    dut._log.info(f"Releasing AXI Resets")
+
     out_samples=test_config.sched_params.subbandconfig_ifft[0][0].subband_overlap[0]//(8192//512)
     out_samples_dec = out_samples
     if test_config.sched_params.subbandconfig_ifft[0][0].postifftdecimation[0]==1:

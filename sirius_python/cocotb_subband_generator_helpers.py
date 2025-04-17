@@ -132,17 +132,17 @@ def gen_header_word(sample_count:int,
     #print(f"Header word before A: {header_word} = {header_word:#x}")
     header_word = header_word + ((fft_scale_schedule&0xFFFF)<<192)
     header_word = header_word + ((ethquantise&0xFF)<<208)
-    #print(f"Header word before B: {header_word} = {header_word:#x}")
+    #print(f"Header word before B: {header_word} = {header_word:#x} ethquantise={ethquantise:#x} fft_scale_schedule={fft_scale_schedule:#x}")
     header_word = header_word + ((ifft_scale_sched&0xFFF)<<216)
-    #print(f"Header word before C: {header_word} = {header_word:#x}")
+    #print(f"Header word before C: {header_word} = {header_word:#x} ifft_scale_sched={ifft_scale_sched:#x} ifft_size={ifft_size:#x}")
     header_word = header_word + ((ifft_size&0xF)<<228)
-    #print(f"Header word before D: {header_word} = {header_word:#x}")
+    #print(f"Header word before D: {header_word} = {header_word:#x} postifft_gain={postifft_gain:#x}")
     header_word = header_word + ((postifft_gain&0x3FFFF)<<232)
-    #print(f"Header word before E: {header_word} = {header_word:#x}")
+    #print(f"Header word before E: {header_word} = {header_word:#x} nco_freq={nco_freq:#x}")
     header_word = header_word + ((nco_freq&0xFFFFFFFFF)<<250)
-    #print(f"Header word before F: {header_word} = {header_word:#x}")
+    #print(f"Header word before F: {header_word} = {header_word:#x} nco_phase={nco_phase:#x}")
     header_word = header_word + ((nco_phase&0xFFFFFFFFF)<<286)
-    #print(f"Header word before G: {header_word} = {header_word:#x}")
+    #print(f"Header word before G: {header_word} = {header_word:#x} nco_dither={nco_dither:#x}")
     header_word = header_word + ((nco_dither&0xFF)<<322)
     #print(f"Header word before H: {header_word} = {header_word:#x}")
     header_word = header_word + ((subband_center&0xFFFF)<<330)
@@ -341,24 +341,24 @@ class sg_model:
                                         final_gain=outgain,
                                         postifftdec=postifftdec,
                                         ethquantise=ethquantize)
-        matdict = {}
-        matdict['odata'] = odata
+        #matdict = {}
+        #matdict['odata'] = odata
         #matdict['expected_header_int'] = expected_header_int
-        matdict['ifft_proc_datain'] = ifft_proc_datain
+        #matdict['ifft_proc_datain'] = ifft_proc_datain
         #matdict['coefI'] = coefI
         #matdict['coefQ'] = coefQ
-        matdict['coef_realarr'] = coef_realarr
-        matdict['coef_imagarr'] = coef_imagarr
-        matdict['fftsize'] = self.fft_size
-        matdict['ifft_scale_sched']= ifft_scale_sched
-        matdict['postifftdec']= postifftdec
-        matdict['len_out_data']=len_out_data
-        matdict['config'] = cursubconfig
-        matdict['postifftgain']=postifftgain
+        #matdict['coef_realarr'] = coef_realarr
+        #matdict['coef_imagarr'] = coef_imagarr
+        #matdict['fftsize'] = self.fft_size
+        #matdict['ifft_scale_sched']= ifft_scale_sched
+        #matdict['postifftdec']= postifftdec
+        #matdict['len_out_data']=len_out_data
+        #matdict['config'] = cursubconfig
+        #matdict['postifftgain']=postifftgain
         #matdict['header_data'] = rcved_header
-        print(f"Saving sg_model_{self.subband_idx}.mat at idx={self.subband_idx}")
-        io.savemat(f"sg_model_{self.subband_idx}.mat", matdict)
-        self.subband_idx = self.subband_idx + 1
+        #print(f"Saving sg_model_{self.subband_idx}.mat at idx={self.subband_idx}")
+        #io.savemat(f"sg_model_{self.subband_idx}.mat", matdict)
+        #self.subband_idx = self.subband_idx + 1
         return odata,expected_header_int
 
 
