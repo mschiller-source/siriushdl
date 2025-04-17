@@ -323,6 +323,9 @@ Riviera_mixed_hdl:   # This job runs in the test stage.
     - cd .
     - echo Starting Vunit in python3
     - ./spin_riviera.sh
+    - ls -l /tools
+    - ls -l /tools/aldec/Riviera-PRO-2024.10-x64/bin
+    - id
     - python3 run_vcst_mixed_hdl.py --xunit-xml ./riviera_mixed_hdl.xml
   artifacts:
     when: always
