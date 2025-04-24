@@ -1,0 +1,200 @@
+#Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
+memory-map:
+  bus: axi4-lite-32
+  name: aximm_datacollector_ddr
+  x-hdl:
+    name-suffix: _cheby_2_0
+  children:
+  - submap:
+      name: DataCollector_Reset
+      description: Bit0 is Jesd204 Reset, Bit1 is DSP Clock Domain, Bit2 is JESDPLL Reset, Bit3 is JESD Reset
+      filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby
+  - submap:
+      name: AXIS_MM_I
+      description: Implement MM controller for I channel
+      filename: ../../axis_to_aximm/cheby/axis_to_aximm_1_0.cheby
+  - submap:
+      name: AXIS_MM_Q
+      description: Implement MM controller for Q channel
+      filename: ../../axis_to_aximm/cheby/axis_to_aximm_1_0.cheby
+  - repeat:
+      name: HostDataR
+      count: 16
+      align: False
+      children:
+        - reg:
+            name: HostReadData
+            description: DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+            width: 32
+            access: ro
+  - repeat:
+      name: HostDataW
+      count: 16
+      align: False
+      children:
+        - reg:
+            name: HostWriteData
+            description: DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+            width: 32
+            access: rw
+  - reg:
+      name: HostCtrl0
+      description: Executes a transaction
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+      children:
+        - field:
+            name: addressL
+            description: Low Address Bits in FPGA ram
+            range: 31-0
+            x-hdl:
+              type: reg
+  - reg:
+      name: HostCtrl1
+      description: Executes a transaction
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+      children:
+        - field:
+            name: addressH 
+            description: Address (bits 39 downto 32) in FPGA ram
+            range: 7-0
+            x-hdl:
+              type: reg
+        - field:
+            name: SetAddress
+            description: When '1', the address will be set by Register AddressL/AddressH, when '0' will auto increment from last used address by 64 bytes
+            range: 8
+            x-hdl:
+              type: reg
+        - field:
+            name: RamSelect
+            description: Ram To Control '0' = I, '1'='Q'
+            range: 15
+            x-hdl:
+              type: reg
+        - field:
+            name: RW_Flag
+            description: Execute a Read ('0') or Write ('1')
+            range: 31
+            x-hdl:
+              type: reg
+        - field:
+            name: Busy_Flag
+            description: Busy Flag '0'=Idle '1'=Busy
+            range: 30
+            x-hdl:
+              type: wire
+  - reg:
+      name: MuxCtrl
+      description: Executes a transaction
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
+      children:
+        - field:
+            name: AXIEnable
+            description: Controls which bus to enable "00" => No bus  "01" => JESD bus "10" => SUBG Bus
+            range: 1-0
+            x-hdl:
+              type: reg
+  - reg:
+      name: dc_errors
+      description: Error Flags and status monitors for the data collector
+      width: 32
+      access: rw
+      x-hdl:
+        port: reg
+      children:
+        - field:
+            name: width_adapt_errI
+            description: Width Adapt Error when '1' on I channel
+            range: 0
+            x-hdl:
+              type: or-clr
+        - field:
+            name: width_adapt_errQ
+            description: Width Adapt Error when '1' on Q channel
+            range: 1
+            x-hdl:
+              type: or-clr
+        - field:
+            name: wa_out_fifo_ovfI
+            description: wa_out_fifo_ovf Error when '1' on I channel
+            range: 2
+            x-hdl:
+              type: or-clr
+        - field:
+            name: wa_out_fifo_ovfQ
+            description: wa_out_fifo_ovf Error when '1' on Q channel
+            range: 3
+            x-hdl:
+              type: or-clr
+        - field:
+            name: wa_out_fifo_ufI
+            description: wa_out_fifo_uf Error when '1' on I channel
+            range: 4
+            x-hdl:
+              type: or-clr
+        - field:
+            name: wa_out_fifo_ufQ
+            description: wa_out_fifo_uf Error when '1' on Q channel
+            range: 5
+            x-hdl:
+              type: or-clr
+        - field:
+            name: wa_data_fifo_ovfI
+            description: wa_data_fifo_ovf Error when '1' on I channel
+            range: 6
+            x-hdl:
+              type: or-clr
+        - field:
+            name: wa_data_fifo_ovfQ
+            description: wa_data_fifo_ovf Error when '1' on Q channel
+            range: 7
+            x-hdl:
+              type: or-clr
+        - field:
+            name: of_out_fifo_ovfI
+            description: of_out_fifo_ovfI Error when '1' on I channel
+            range: 8
+            x-hdl:
+              type: or-clr
+        - field:
+            name: of_out_fifo_ovfQ
+            description: of_out_fifo_ovfQ Error when '1' on Q channel
+            range: 9
+            x-hdl:
+              type: or-clr
+        - field:
+            name: of_data_fifo_ufI
+            description: of_data_fifo_uf Error when '1' on I channel
+            range: 10
+            x-hdl:
+              type: or-clr
+        - field:
+            name: of_data_fifo_ovfI
+            description: of_data_fifo_ovf Error when '1' on I Channel
+            range: 11
+            x-hdl:
+              type: or-clr
+        - field:
+            name: of_data_fifo_ufQ
+            description: of_data_fifo_uf Error when '1' on Q channel
+            range: 12
+            x-hdl:
+              type: or-clr
+        - field:
+            name: of_data_fifo_ovfQ
+            description: of_data_fifo_ovf Error when '1' on Q Channel
+            range: 13
+            x-hdl:
+              type: or-clr

@@ -294,6 +294,7 @@ axi_mm_cheby : entity work.aximm_datacollector_ddr_cheby_1_0
     HostCtrl1_Busy_Flag_o                     => open,
     HostCtrl1_wr_o                            => NewHostBus_Cmd_aximml_clk,
 
+    HostCtrl1_wire_wr_o                       => open,
 
     dc_errors_i                               => error_axil
   );

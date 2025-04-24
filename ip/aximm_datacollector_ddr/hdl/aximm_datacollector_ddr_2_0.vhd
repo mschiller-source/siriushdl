@@ -118,6 +118,14 @@ signal ddrI_message                     : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1
 signal ddrQ_message                     : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal ddrI_message_tready              : t_axi_s_w_to_c;
 signal ddrQ_message_tready              : t_axi_s_w_to_c;
+signal ddrI_messageA                    : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal ddrQ_messageA                    : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal ddrI_message_treadyA             : t_axi_s_w_to_c;
+signal ddrQ_message_treadyA             : t_axi_s_w_to_c;
+signal ddrI_messageB                    : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal ddrQ_messageB                    : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal ddrI_message_treadyB             : t_axi_s_w_to_c;
+signal ddrQ_message_treadyB             : t_axi_s_w_to_c;
 constant c_pipereset_delay              : integer_array(15 downto 0) := (others => 2);
 
 
@@ -145,6 +153,13 @@ signal xbarIOUT_c_to_w                  : t_array_axi_mm_full_c_to_w(0 downto 0)
 signal xbarIOUT_w_to_c                  : t_array_axi_mm_full_w_to_c(0 downto 0)(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
 signal xbarQOUT_c_to_w                  : t_array_axi_mm_full_c_to_w(0 downto 0)(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
 signal xbarQOUT_w_to_c                  : t_array_axi_mm_full_w_to_c(0 downto 0)(bid(3 downto 0), rdata(511 downto 0), rid(3 downto 0));
+signal axia_enabled                     : std_logic;
+signal axib_enabled                     : std_logic;
+signal axi_enable                       : std_logic_vector(1 downto 0);
+signal axi_enable_dspclk                : std_logic_vector(1 downto 0);
+signal axi_enable_ddraclk               : std_logic_vector(1 downto 0);
+signal axi_enable_ddrbclk               : std_logic_vector(1 downto 0);
+signal new_axi_enable                   : std_logic;
 
 begin
 
@@ -170,7 +185,7 @@ aximm_reset_inst : entity siriushdl.aximm_reset_1_0
   );
 
 
-axi_mm_cheby : entity work.aximm_datacollector_ddr_cheby_1_0
+axi_mm_cheby : entity work.aximm_datacollector_ddr_cheby_2_0
   port map(
     aclk                                      => i_aximml_clk,
     areset_n                                  => not(i_aximml_reset),
@@ -301,6 +316,9 @@ axi_mm_cheby : entity work.aximm_datacollector_ddr_cheby_1_0
     HostCtrl1_Busy_Flag_o                     => open,
     HostCtrl1_wr_o                            => NewHostBus_Cmd_aximml_clk,
 
+    HostCtrl1_wire_wr_o                       => open,
+    MuxCtrl_AXIEnable_o                       => axi_enable,
+    MuxCtrl_wr_o                              => new_axi_enable,
 
     dc_errors_i                               => error_axil
   );
@@ -505,12 +523,83 @@ begin
   end if;
 end process hostaccess_proc;     
 
+axi_enable_proc : process(i_dsp_clk)
+begin
+  if rising_edge(i_dsp_clk) then
+    if axi_enable_dspclk="01" then
+      axia_enabled  <= '1';
+    else
+      axia_enabled  <= '0';
+    end if;
+    if axi_enable_dspclk="10" then
+      axib_enabled  <= '1';
+    else
+      axib_enabled  <= '0';
+    end if;
+  end if;
+end process;
 
+cc_axi_enable_dsp : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
+    g_data_width              => 2
+  )
+  port map(
+    i_clkA            => i_aximml_clk,
+    i_reset_clkA      => axi_host_reset,
+    i_data_clkA       => axi_enable,
+    i_data_valid_clkA => new_axi_enable,
+    o_data_ready_clkA => open,
+    o_data_ack_clkA   => open,
+    i_clkB            => i_dsp_clk,
+    i_reset_clkB      => dsp_reset,
+    o_data            => axi_enable_dspclk,
+    o_data_valid      => open
+  );
 
+  cc_axi_enable_ddra : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
+    g_data_width              => 2
+  )
+  port map(
+    i_clkA            => i_aximml_clk,
+    i_reset_clkA      => axi_host_reset,
+    i_data_clkA       => axi_enable,
+    i_data_valid_clkA => new_axi_enable,
+    o_data_ready_clkA => open,
+    o_data_ack_clkA   => open,
+    i_clkB            => i_ddra_clock,
+    i_reset_clkB      => ddra_reset,
+    o_data            => axi_enable_ddraclk,
+    o_data_valid      => open
+  );
+  cc_axi_enable_ddrb : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
+    g_data_width              => 2
+  )
+  port map(
+    i_clkA            => i_aximml_clk,
+    i_reset_clkA      => axi_host_reset,
+    i_data_clkA       => axi_enable,
+    i_data_valid_clkA => new_axi_enable,
+    o_data_ready_clkA => open,
+    o_data_ack_clkA   => open,
+    i_clkB            => i_ddrb_clock,
+    i_reset_clkB      => ddrb_reset,
+    o_data            => axi_enable_ddrbclk,
+    o_data_valid      => open
+  );
 
-IQ_Split_inst : entity siriushdl.dbe_iq_split_2W_0
+IQ_Split_instA : entity siriushdl.dbe_iq_split_2_0
   generic map(
     g_out_buffsize                  => g_iq_split_buffsize,
+    g_sample_width                  => 12,
+    g_samples_wide                  => 16,
     g_max_packet_size               => g_iq_split_max_packet_size
   )
   port map(
@@ -521,21 +610,67 @@ IQ_Split_inst : entity siriushdl.dbe_iq_split_2W_0
     o_wa_data_fifo_uf               => error_dsp_clk(5 downto 4),
     o_wa_data_fifo_ovf              => error_dsp_clk(7 downto 6),
     o_of_out_fifo_ovf               => error_dsp_clk(9 downto 8),
-    i_inputmessage_axis             => i_inputmessage_axis,
-    o_inputmessage_axis_tready      => o_inputmessage_axis_tready,
+    i_inputmessage_axis             => i_jesd_message_axis,
+    o_inputmessage_axis_tready      => o_jesd_message_axis_tready,
+    i_axi_enabled                   => axia_enabled,
     i_out_clk(0)                    => i_ddra_clock,
     i_out_clk(1)                    => i_ddrb_clock,
     i_out_clk_reset(0)              => ddra_reset,
     i_out_clk_reset(1)              => ddrb_reset,
-    o_outputmessage_axis(0)         => ddrI_message,
-    o_outputmessage_axis(1)         => ddrQ_message,
-    i_outputmessage_axis_tready(0)  => ddrI_message_tready,
-    i_outputmessage_axis_tready(1)  => ddrQ_message_tready,
+    o_outputmessage_axis(0)         => ddrI_messageA,
+    o_outputmessage_axis(1)         => ddrQ_messageA,
+    i_outputmessage_axis_tready(0)  => ddrI_message_treadyA,
+    i_outputmessage_axis_tready(1)  => ddrQ_message_treadyA,
     o_of_data_fifo_uf(0)            => error_ddra_clock(0),
     o_of_data_fifo_uf(1)            => error_ddrb_clock(0),
     o_of_data_fifo_ovf(0)           => error_ddra_clock(1),
     o_of_data_fifo_ovf(1)           => error_ddrb_clock(1)
   );
+
+  IQ_Split_instB : entity siriushdl.dbe_iq_split_2_0
+  generic map(
+    g_out_buffsize                  => g_iq_split_buffsize,
+    g_sample_width                  => 18,
+    g_samples_wide                  => 16,
+    g_max_packet_size               => g_iq_split_max_packet_size
+  )
+  port map(
+    i_dsp_clk                       => i_dsp_clk,
+    i_dsp_reset                     => dsp_reset,
+    o_width_adapt_error             => error_dsp_clk(1 downto 0),
+    o_wa_out_fifo_ovf               => error_dsp_clk(3 downto 2),
+    o_wa_data_fifo_uf               => error_dsp_clk(5 downto 4),
+    o_wa_data_fifo_ovf              => error_dsp_clk(7 downto 6),
+    o_of_out_fifo_ovf               => error_dsp_clk(9 downto 8),
+    i_inputmessage_axis             => i_subg_message_axis,
+    o_inputmessage_axis_tready      => o_subg_message_axis_tready,
+    i_axi_enabled                   => axib_enabled,
+    i_out_clk(0)                    => i_ddra_clock,
+    i_out_clk(1)                    => i_ddrb_clock,
+    i_out_clk_reset(0)              => ddra_reset,
+    i_out_clk_reset(1)              => ddrb_reset,
+    o_outputmessage_axis(0)         => ddrI_messageB,
+    o_outputmessage_axis(1)         => ddrQ_messageB,
+    i_outputmessage_axis_tready(0)  => ddrI_message_treadyB,
+    i_outputmessage_axis_tready(1)  => ddrQ_message_treadyB,
+    o_of_data_fifo_uf(0)            => error_ddra_clock(0),
+    o_of_data_fifo_uf(1)            => error_ddrb_clock(0),
+    o_of_data_fifo_ovf(0)           => error_ddra_clock(1),
+    o_of_data_fifo_ovf(1)           => error_ddrb_clock(1)
+  );
+
+ddrI_message <= ddrI_messageB when axi_enable_ddraclk="10" else
+                ddrI_messageA;
+ddrQ_message <= ddrQ_messageB when axi_enable_ddrbclk="10" else
+                ddrQ_messageA;                
+ddrI_message_treadyB.tready <= ddrI_message_tready.tready when axi_enable_ddraclk="10" else
+                               '1';
+ddrI_message_treadyA.tready <= ddrI_message_tready.tready when axi_enable_ddraclk="01" else
+                               '1';              
+ddrQ_message_treadyB.tready <= ddrQ_message_tready.tready when axi_enable_ddrbclk="10" else
+                                '1';
+ddrQ_message_treadyA.tready <= ddrQ_message_tready.tready when axi_enable_ddraclk="01" else
+                                '1';
 
 I_axis_to_aximm : entity siriushdl.axis_to_aximm_1_0
   generic map(

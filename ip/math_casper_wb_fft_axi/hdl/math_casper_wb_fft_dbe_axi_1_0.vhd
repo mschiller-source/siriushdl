@@ -305,7 +305,7 @@ begin
       in_reset    <= in_reset_p1;
    end if;
 end process reset_pipe_inclk_proc;
-reset_pipe_outclk_proc : process (i_in_clk)
+reset_pipe_outclk_proc : process (i_out_clk)
 begin
    if rising_edge(i_out_clk) then
       out_reset_p1  <= out_reset_p2;

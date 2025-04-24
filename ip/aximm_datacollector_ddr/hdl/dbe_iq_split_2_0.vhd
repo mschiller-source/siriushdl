@@ -44,6 +44,7 @@ entity dbe_iq_split_2_0 is
       i_inputmessage_axis           : in t_axi_s_c_to_w; 
       o_inputmessage_axis_tready    : out t_axi_s_w_to_c;
       
+      i_axi_enabled                 : in std_logic; -- must be on when data is flowing.  no protection for messages
 
       -- Output data is 512bit busses on their own clock domain
       i_out_clk                     : in std_logic_vector(1 downto 0);
@@ -104,8 +105,8 @@ begin
 -- That means the expected input bus is 384 bits wide.
 tready_int <= axis_in0_tready.tready and axis_in1_tready.tready;
 
-axis_in0.tvalid          <= i_inputmessage_axis.tvalid and tready_int;
-axis_in1.tvalid          <= i_inputmessage_axis.tvalid and tready_int;
+axis_in0.tvalid          <= i_inputmessage_axis.tvalid and tready_int and i_axi_enabled;
+axis_in1.tvalid          <= i_inputmessage_axis.tvalid and tready_int and i_axi_enabled;
 axis_in0.tstart          <= i_inputmessage_axis.tstart;
 axis_in1.tstart          <= i_inputmessage_axis.tstart;
 axis_in0.tlast           <= i_inputmessage_axis.tlast;
@@ -213,7 +214,7 @@ o_inputmessage_axis_tready.tready <= tready_int; --output is ready if both sub-b
     );
 
 
-bus_resize_I : entity siriushdl.axis_width_adWapter_1_0
+bus_resize_I : entity siriushdl.axis_width_adapter_1_0
   generic map(
     g_input_width_tdata  => c_jesd_out_dlen,
     g_output_width_tdata => 512,
