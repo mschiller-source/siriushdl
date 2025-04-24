@@ -155,8 +155,7 @@ package body pkg_testbench_def is
         when 'F' | 'f' => slv := "1111";
         when others =>
           slv := "XXXX";
-          report "Invalid value passed into hchar_to_slv: " & c
-          severity failure;
+          report "Invalid value passed into hchar_to_slv: " & c severity failure;
       end case;
       return slv;
   end function hchar_to_slv;
@@ -168,6 +167,7 @@ package body pkg_testbench_def is
   begin
     -- All Input Strings must start with 0x
     input_string := s;
+    assert input_string'length>=3 report "hstring_to_slv: String must be at least 3 character eg 0x0" severity failure;
     assert input_string(1)='0' report "hstring_to_slv: String Must start with 0x" severity failure;
     assert input_string(2)='x' report "hstring_to_slv: String Must start with 0x" severity failure;
     assert (bits_of_slv mod 4)=0 report "hstring_to_slv: SLV must be a multiple of 4 long" severity failure;
