@@ -754,6 +754,239 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
 
 
   end block in192out512_notkeep;
+  elsif (g_output_width_tdata=512) and (g_input_width_tdata=288) and g_input_uses_tkeep=false generate
+    in288out512_notkeep : block
+    signal start_flag           : std_logic;
+    signal cache_data           : std_logic_vector(g_input_width_tdata-1 downto 0);
+    signal tready_int           : std_logic;
+    signal schedule_tlast       : std_logic;
+    signal packer_mux_stateS    : integer range 0 to 7; -- @suppress "signal packer_mux_stateS is never read" -- @suppress "Signal packer_mux_stateS is never read"
+    begin
+      tready <= buffer_axis_to_logic.tready and tready_int;
+      o_width_adapt_error <= '0';
+      width_adpt_proc : process (i_clk)
+      variable packer_mux_state     : integer range 0 to 7;
+      begin
+        if rising_edge(i_clk) then
+          if worker_tvalid_qual='1' and start_flag='1' then
+            packer_mux_state := 0;
+          end if;
+          d_to_buffer.tvalid            <= '0';
+          d_to_buffer.tlast             <= '0';
+          d_to_buffer.tkeep             <= (others => '1');
+          d_to_buffer.tstrb             <= (others => '1');
+          d_to_buffer.tstart            <= '0';
+          case packer_mux_state is
+            when 0 => --word goes into 287:000, end if last.
+              tready_int                                            <= '1';
+  
+              if worker_tvalid_qual='1' then
+                d_to_buffer.tdata                                   <= (others => '0');
+                d_to_buffer.tdata(287 downto 0)                     <= i_worker_axis.tdata;
+                d_to_buffer.tstart                                  <= '0';
+                start_flag                                          <= '0';
+                d_to_buffer.tlast                                   <= i_worker_axis.tlast;
+                if i_worker_axis.tlast='1' then
+                  start_flag                                        <= '1';
+                  packer_mux_state                                  := 0;
+                  d_to_buffer.tkeep(63 downto 36)                   <=(others => '0');
+                  d_to_buffer.tvalid                                <= '1';
+                else
+                  packer_mux_state                                  := packer_mux_state + 1;
+                end if;
+                if start_flag='1' then -- start flag get's scheduled by tlast
+                  d_to_buffer.tstart                                <= '1';
+                  d_to_buffer.tdest                                 <= i_worker_axis.tdest;
+                  d_to_buffer.tid                                   <= i_worker_axis.tid;
+                  d_to_buffer.tuser                                 <= i_worker_axis.tuser;
+                end if;
+              end if;
+            when 1 => --word goes into 511:288, with top bits going into cache data
+              tready_int                                            <= '1';
+              if worker_tvalid_qual='1' then
+                d_to_buffer.tdata(511 downto 288)                   <= i_worker_axis.tdata(223 downto 0); 
+                cache_data(63 downto 0)                             <= i_worker_axis.tdata(287 downto 224);
+                d_to_buffer.tstart                                  <= '0';
+                start_flag                                          <= '0';
+                schedule_tlast                                      <= i_worker_axis.tlast;
+                tready_int                                          <= not i_worker_axis.tlast; -- if packing isn't continueing we still have to consume the stored word, give us a cycle to do so.
+                d_to_buffer.tvalid                                  <= '1';
+                packer_mux_state                                    := packer_mux_state + 1;
+              end if;
+            when 3 =>
+              tready_int                                            <= '1';
+              if schedule_tlast='1' then 
+                -- we need to output the last word which happens regardless of if there's valid data (which there shouldn't be since tready='0')
+                d_to_buffer.tdata                                   <= (others => '0');
+                d_to_buffer.tdata(63 downto 0)                      <= cache_data(63 downto 0);
+                d_to_buffer.tstart                                  <= '0';
+                d_to_buffer.tlast                                   <= '1';
+                d_to_buffer.tkeep(63 downto 8)                      <= (others => '0');
+                start_flag                                          <= '1';
+                packer_mux_state                                    := 0;
+              else -- we need to consume the cache data AND capture new data
+                if worker_tvalid_qual='1' then
+                  d_to_buffer.tdata                                 <= (others => '0');
+                  d_to_buffer.tdata(63 downto 0)                    <= cache_data(63 downto 0);
+                  d_to_buffer.tdata(351 downto 64)                  <= i_worker_axis.tdata;
+                  d_to_buffer.tstart                                <= '0';
+                  start_flag                                        <= '0';
+                  d_to_buffer.tlast                                 <= i_worker_axis.tlast;
+                  if i_worker_axis.tlast='1' then
+                    start_flag                                      <= '1';
+                    packer_mux_state                                := 0;
+                    d_to_buffer.tkeep(63 downto 44)                 <=(others => '0');
+                    d_to_buffer.tvalid                              <= '1';
+                  else
+                    packer_mux_state                                := packer_mux_state + 1;
+                  end if;
+                end if;          
+              end if;
+            when 4 =>
+              tready_int                                            <= '1';
+              if worker_tvalid_qual='1' then
+                d_to_buffer.tdata(511 downto 352)                   <= i_worker_axis.tdata(159 downto 0); 
+                cache_data(127 downto 0)                            <= i_worker_axis.tdata(287 downto 160);
+                d_to_buffer.tstart                                  <= '0';
+                start_flag                                          <= '0';
+                schedule_tlast                                      <= i_worker_axis.tlast;
+                tready_int                                          <= not i_worker_axis.tlast; -- if packing isn't continueing we still have to consume the stored word, give us a cycle to do so.
+                d_to_buffer.tvalid                                  <= '1';
+                packer_mux_state                                    := packer_mux_state + 1;
+              end if;
+            when 5 =>
+              tready_int                                            <= '1';
+              if schedule_tlast='1' then 
+                -- we need to output the last word which happens regardless of if there's valid data (which there shouldn't be since tready='0')
+                d_to_buffer.tdata                                   <= (others => '0');
+                d_to_buffer.tdata(127 downto 0)                     <= cache_data(127 downto 0);
+                d_to_buffer.tstart                                  <= '0';
+                d_to_buffer.tlast                                   <= '1';
+                d_to_buffer.tkeep(63 downto 16)                     <= (others => '0');
+                start_flag                                          <= '1';
+                packer_mux_state                                    := 0;
+              else -- we need to consume the cache data AND capture new data
+                if worker_tvalid_qual='1' then
+                  d_to_buffer.tdata                                 <= (others => '0');
+                  d_to_buffer.tdata(127 downto 0)                   <= cache_data(127 downto 0);
+                  d_to_buffer.tdata(415 downto 128)                 <= i_worker_axis.tdata;
+                  d_to_buffer.tstart                                <= '0';
+                  start_flag                                        <= '0';
+                  d_to_buffer.tlast                                 <= i_worker_axis.tlast;
+                  if i_worker_axis.tlast='1' then
+                    start_flag                                      <= '1';
+                    packer_mux_state                                := 0;
+                    d_to_buffer.tkeep(63 downto 52)                 <=(others => '0');
+                    d_to_buffer.tvalid                              <= '1';
+                  else
+                    packer_mux_state                                := packer_mux_state + 1;
+                  end if;
+                end if;          
+              end if;
+            when 6 =>
+              tready_int                                            <= '1';
+              if worker_tvalid_qual='1' then
+                d_to_buffer.tdata(511 downto 416)                   <= i_worker_axis.tdata(95 downto 0); 
+                cache_data(191 downto 0)                            <= i_worker_axis.tdata(287 downto 96);
+                d_to_buffer.tstart                                  <= '0';
+                start_flag                                          <= '0';
+                schedule_tlast                                      <= i_worker_axis.tlast;
+                tready_int                                          <= not i_worker_axis.tlast; -- if packing isn't continueing we still have to consume the stored word, give us a cycle to do so.
+                d_to_buffer.tvalid                                  <= '1';
+                packer_mux_state                                    := packer_mux_state + 1;
+              end if;
+            when 7 =>
+              tready_int                                            <= '1';
+              if schedule_tlast='1' then 
+                -- we need to output the last word which happens regardless of if there's valid data (which there shouldn't be since tready='0')
+                d_to_buffer.tdata                                   <= (others => '0');
+                d_to_buffer.tdata(191 downto 0)                     <= cache_data(191 downto 0);
+                d_to_buffer.tstart                                  <= '0';
+                d_to_buffer.tlast                                   <= '1';
+                d_to_buffer.tkeep(63 downto 24)                     <= (others => '0');
+                start_flag                                          <= '1';
+                packer_mux_state                                    := 0;
+              else -- we need to consume the cache data AND capture new data
+                if worker_tvalid_qual='1' then
+                  d_to_buffer.tdata                                 <= (others => '0');
+                  d_to_buffer.tdata(191 downto 0)                   <= cache_data(191 downto 0);
+                  d_to_buffer.tdata(479 downto 192)                 <= i_worker_axis.tdata;
+                  d_to_buffer.tstart                                <= '0';
+                  start_flag                                        <= '0';
+                  d_to_buffer.tlast                                 <= i_worker_axis.tlast;
+                  if i_worker_axis.tlast='1' then
+                    start_flag                                      <= '1';
+                    packer_mux_state                                := 0;
+                    d_to_buffer.tkeep(63 downto 60)                 <=(others => '0');
+                    d_to_buffer.tvalid                              <= '1';
+                  else
+                    packer_mux_state                                := packer_mux_state + 1;
+                  end if;
+                end if;          
+              end if;
+            when 8 =>
+              tready_int                                            <= '1';
+              if worker_tvalid_qual='1' then
+                d_to_buffer.tdata(511 downto 480)                   <= i_worker_axis.tdata(31 downto 0); 
+                cache_data(255W downto 0)                            <= i_worker_axis.tdata(287 downto 32);
+                d_to_buffer.tstart                                  <= '0';
+                start_flag                                          <= '0';
+                schedule_tlast                                      <= i_worker_axis.tlast;
+                tready_int                                          <= not i_worker_axis.tlast; -- if packing isn't continueing we still have to consume the stored word, give us a cycle to do so.
+                d_to_buffer.tvalid                                  <= '1';
+                packer_mux_state                                    := packer_mux_state + 1;
+              end if;                     
+            end case;
+          packer_mux_stateS             <= packer_mux_state;
+          d_to_buffer_d1                                            <= d_to_buffer;
+          if i_reset='1' then
+            packer_mux_state            := 0;
+            packer_mux_stateS           <= 0;
+            start_flag                  <= '1';
+            d_to_buffer.tvalid          <= '0';
+            d_to_buffer_d1.tvalid       <= '0';
+            tready_int                  <= '1';
+          end if;
+        end if;
+      end process;
+  
+      out_buffer : entity siriushdl.axis_buffer_1_0
+        generic map(
+          g_data_buffsize           => c_outdatabuff_datasize,
+          g_meta_buffsize           => 16,
+          g_data_almost_full_thresh => c_outdatabuff_afullt,
+          g_meta_almost_full_thresh => 8,
+          g_axi_mode_input          => false,
+          g_tstart_exists           => true,
+          g_packet_mode             => false,
+          g_max_packet_size         => 8192,
+          g_use_meta_fifo           => true,
+          g_use_tid                 => g_use_tid,
+          g_use_tuser               => g_use_tuser,
+          g_use_tdest               => g_use_tdest,
+          g_async_fifo              => false
+        )
+        port map(
+          i_axis_wclk     => i_clk,
+          i_axis_wreset   => i_reset,
+          i_w00_axis      => d_to_buffer_d1,
+          o_w00_axis      => buffer_axis_to_logic,
+          o_meta_fifo_ovf => open,
+          o_data_fifo_ovf => o_data_fifo_ovf,
+          i_axis_cclk     => i_clk,
+          i_axis_creset   => i_reset,
+          o_c00_axis      => o_controller_axis,
+          i_c00_axis      => i_controller_axis,
+          o_out_fifo_ovf  => o_out_fifo_ovf,
+          o_data_fifo_uf  => o_data_fifo_uf,
+          o_meta_fifo_uf  => open,
+          i_read_packet   => '1'
+        );
+  
+  
+  
+  
+    end block in288out512_notkeep;
 elsif (g_output_width_tdata mod 8)=0 and (g_input_width_tdata mod 8)=0 generate
 mod8 : block
   signal start_flag           : std_logic;
