@@ -540,7 +540,7 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
     variable packer_mux_state     : integer range 0 to 7;
     begin
       if rising_edge(i_clk) then
-        if worker_tvalid_qual='1' and start_flag='1' then
+        if worker_tvalid_qual='1' and i_worker_axis.tstart='1' then
           packer_mux_state := 0;
         end if;
         d_to_buffer.tvalid            <= '0';
@@ -556,7 +556,7 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
               d_to_buffer.tdata                                   <= (others => '0');
               d_to_buffer.tdata(191 downto 0)                     <= i_worker_axis.tdata;
               d_to_buffer.tstart                                  <= '0';
-              start_flag                                          <= '0';
+              --start_flag                                          <= '0';
               d_to_buffer.tlast                                   <= i_worker_axis.tlast;
               if i_worker_axis.tlast='1' then
                 start_flag                                        <= '1';
@@ -577,8 +577,8 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
             tready_int                                            <= '1';
             if worker_tvalid_qual='1' then
               d_to_buffer.tdata(383 downto 192)                   <= i_worker_axis.tdata; 
-              d_to_buffer.tstart                                  <= '0';
-              start_flag                                          <= '0';
+              d_to_buffer.tstart                                <= start_flag;
+              --start_flag                                          <= '0';
               d_to_buffer.tlast                                   <= i_worker_axis.tlast;
               if i_worker_axis.tlast='1' then
                 start_flag                                        <= '1';
@@ -594,7 +594,7 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
             if worker_tvalid_qual='1' then
               d_to_buffer.tdata(511 downto 384)                   <= i_worker_axis.tdata(127 downto 0); 
               cache_data(63 downto 0)                             <= i_worker_axis.tdata(191 downto 128);
-              d_to_buffer.tstart                                  <= '0';
+              d_to_buffer.tstart                                  <= start_flag;
               start_flag                                          <= '0';
               schedule_tlast                                      <= i_worker_axis.tlast;
               tready_int                                          <= not i_worker_axis.tlast; -- if packing isn't continueing we still have to consume the stored word, give us a cycle to do so.
@@ -613,6 +613,7 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
               d_to_buffer.tkeep(63 downto 8)                      <= (others => '0');
               start_flag                                          <= '1';
               packer_mux_state                                    := 0;
+              d_to_buffer.tvalid                                  <= '1';
             else -- we need to consume the cache data AND capture new data
               if worker_tvalid_qual='1' then
                 d_to_buffer.tdata                                 <= (others => '0');
@@ -672,6 +673,7 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
               d_to_buffer.tkeep(63 downto 16)                     <= (others => '0');
               start_flag                                          <= '1';
               packer_mux_state                                    := 0;
+              d_to_buffer.tvalid                                  <= '1';
             else -- we need to consume the cache data AND capture new data
               if worker_tvalid_qual='1' then
                 d_to_buffer.tdata                                 <= (others => '0');
@@ -768,7 +770,7 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
       variable packer_mux_state     : integer range 0 to 15;
       begin
         if rising_edge(i_clk) then
-          if worker_tvalid_qual='1' and start_flag='1' then
+          if worker_tvalid_qual='1' and i_worker_axis.tstart='1' then
             packer_mux_state := 0;
           end if;
           d_to_buffer.tvalid            <= '0';
@@ -784,7 +786,7 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
                 d_to_buffer.tdata                                   <= (others => '0');
                 d_to_buffer.tdata(287 downto 0)                     <= i_worker_axis.tdata;
                 d_to_buffer.tstart                                  <= '0';
-                start_flag                                          <= '0';
+                --start_flag                                          <= '0';
                 d_to_buffer.tlast                                   <= i_worker_axis.tlast;
                 if i_worker_axis.tlast='1' then
                   start_flag                                        <= '1';
@@ -806,7 +808,7 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
               if worker_tvalid_qual='1' then
                 d_to_buffer.tdata(511 downto 288)                   <= i_worker_axis.tdata(223 downto 0); 
                 cache_data(63 downto 0)                             <= i_worker_axis.tdata(287 downto 224);
-                d_to_buffer.tstart                                  <= '0';
+                d_to_buffer.tstart                                  <= start_flag;
                 start_flag                                          <= '0';
                 schedule_tlast                                      <= i_worker_axis.tlast;
                 tready_int                                          <= not i_worker_axis.tlast; -- if packing isn't continueing we still have to consume the stored word, give us a cycle to do so.
@@ -824,6 +826,8 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
                 d_to_buffer.tkeep(63 downto 8)                      <= (others => '0');
                 start_flag                                          <= '1';
                 packer_mux_state                                    := 0;
+                schedule_tlast                                      <= '0';
+                d_to_buffer.tvalid                                  <= '1';
               else -- we need to consume the cache data AND capture new data
                 if worker_tvalid_qual='1' then
                   d_to_buffer.tdata                                 <= (others => '0');
@@ -865,6 +869,8 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
                 d_to_buffer.tkeep(63 downto 16)                     <= (others => '0');
                 start_flag                                          <= '1';
                 packer_mux_state                                    := 0;
+                schedule_tlast                                      <= '0';
+                d_to_buffer.tvalid                                  <= '1';
               else -- we need to consume the cache data AND capture new data
                 if worker_tvalid_qual='1' then
                   d_to_buffer.tdata                                 <= (others => '0');
@@ -906,6 +912,8 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
                 d_to_buffer.tkeep(63 downto 24)                     <= (others => '0');
                 start_flag                                          <= '1';
                 packer_mux_state                                    := 0;
+                schedule_tlast                                      <= '0';
+                d_to_buffer.tvalid                                  <= '1';
               else -- we need to consume the cache data AND capture new data
                 if worker_tvalid_qual='1' then
                   d_to_buffer.tdata                                 <= (others => '0');
@@ -944,9 +952,11 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
                 d_to_buffer.tdata(255 downto 0)                     <= cache_data(255 downto 0);
                 d_to_buffer.tstart                                  <= '0';
                 d_to_buffer.tlast                                   <= '1';
+                d_to_buffer.tvalid                                  <= '1';
                 d_to_buffer.tkeep(63 downto 32)                     <= (others => '0');
                 start_flag                                          <= '1';
                 packer_mux_state                                    := 0;
+                schedule_tlast                                      <= '0';
               else -- we need to consume the cache data AND capture new data
                 if worker_tvalid_qual='1' then
                   d_to_buffer.tdata                                 <= (others => '0');
@@ -969,9 +979,11 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
                 d_to_buffer.tdata(31 downto 0)                      <= cache_data(31 downto 0);
                 d_to_buffer.tstart                                  <= '0';
                 d_to_buffer.tlast                                   <= '1';
+                d_to_buffer.tvalid                                  <= '1';
                 d_to_buffer.tkeep(63 downto 4)                      <= (others => '0');
                 start_flag                                          <= '1';
                 packer_mux_state                                    := 0;
+                schedule_tlast                                      <= '0';
               else -- we need to consume the cache data AND capture new data
                 if worker_tvalid_qual='1' then
                   d_to_buffer.tdata                                 <= (others => '0');
@@ -1013,6 +1025,8 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
                 d_to_buffer.tkeep(63 downto 12)                     <= (others => '0');
                 start_flag                                          <= '1';
                 packer_mux_state                                    := 0;
+                schedule_tlast                                      <= '0';
+                d_to_buffer.tvalid                                  <= '1';
               else -- we need to consume the cache data AND capture new data
                 if worker_tvalid_qual='1' then
                   d_to_buffer.tdata                                 <= (others => '0');
@@ -1054,6 +1068,8 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
                 d_to_buffer.tkeep(63 downto 20)                     <= (others => '0');
                 start_flag                                          <= '1';
                 packer_mux_state                                    := 0;
+                schedule_tlast                                      <= '0';
+                d_to_buffer.tvalid                                  <= '1';
               else -- we need to consume the cache data AND capture new data
                 if worker_tvalid_qual='1' then
                   d_to_buffer.tdata                                 <= (others => '0');
@@ -1086,17 +1102,31 @@ elsif (g_output_width_tdata=512) and (g_input_width_tdata=192) and g_input_uses_
               end if;
             when 15 =>
               tready_int                                            <= '1';
-              if worker_tvalid_qual='1' then
-                d_to_buffer.tdata(511 downto 224)                   <= i_worker_axis.tdata; 
+              if schedule_tlast='1' then
+                -- we need to output the last word which happens regardless of if there's valid data (which there shouldn't be since tready='0')
+                d_to_buffer.tdata                                   <= (others => '0');
+                d_to_buffer.tdata(223 downto 0)                     <= cache_data(223 downto 0);
                 d_to_buffer.tstart                                  <= '0';
-                start_flag                                          <= '0';
-                d_to_buffer.tlast                                   <= i_worker_axis.tlast;
-                d_to_buffer.tvalid                                  <= '1';
+                d_to_buffer.tlast                                   <= '1';
+                d_to_buffer.tkeep(63 downto 28)                     <= (others => '0');
+                start_flag                                          <= '1';
                 packer_mux_state                                    := 0;
-                if i_worker_axis.tlast='1' then
-                  start_flag                                        <= '1';
+                d_to_buffer.tvalid                                  <= '1';
+                schedule_tlast                                      <= '0';              
+              else
+                if worker_tvalid_qual='1' then
+                  d_to_buffer.tdata(223 downto 0)                     <= cache_data(223 downto 0);
+                  d_to_buffer.tdata(511 downto 224)                   <= i_worker_axis.tdata; 
+                  d_to_buffer.tstart                                  <= '0';
+                  start_flag                                          <= '0';
+                  d_to_buffer.tlast                                   <= i_worker_axis.tlast;
+                  d_to_buffer.tvalid                                  <= '1';
+                  packer_mux_state                                    := 0;
+                  if i_worker_axis.tlast='1' then
+                    start_flag                                        <= '1';
+                  end if;
                 end if;
-              end if;                
+              end if;              
             end case;
           packer_mux_stateS             <= packer_mux_state;
           d_to_buffer_d1                                            <= d_to_buffer;
