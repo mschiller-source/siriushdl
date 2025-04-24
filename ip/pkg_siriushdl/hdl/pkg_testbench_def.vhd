@@ -44,7 +44,8 @@ package pkg_testbench_def is
     signal cmd_data_valid   : out std_logic;
     signal cmd_data_ready   : in std_logic);
 
-
+  function hchar_to_slv(c : character) return std_logic_vector;
+  function hstring_to_slv(s : string; bits_of_slv : integer) return std_logic_vector;
 end package pkg_testbench_def;
 
 package body pkg_testbench_def is
@@ -131,7 +132,54 @@ package body pkg_testbench_def is
    end procedure GenJESDData;
 
 
-    
+  function hchar_to_slv(c : character) return std_logic_vector is
+  variable slv : std_logic_vector(3 downto 0);
+  
+  begin
+      case c is
+        when '0'       => slv := "0000";
+        when '1'       => slv := "0001";
+        when '2'       => slv := "0010";
+        when '3'       => slv := "0011";
+        when '4'       => slv := "0100";
+        when '5'       => slv := "0101";
+        when '6'       => slv := "0110";
+        when '7'       => slv := "0111";
+        when '8'       => slv := "1000";
+        when '9'       => slv := "1001";
+        when 'A' | 'a' => slv := "1010";
+        when 'B' | 'b' => slv := "1011";
+        when 'C' | 'c' => slv := "1100";
+        when 'D' | 'd' => slv := "1101";
+        when 'E' | 'e' => slv := "1110";
+        when 'F' | 'f' => slv := "1111";
+        when others =>
+          slv := "XXXX";
+          report "Invalid value passed into hchar_to_slv: " & c
+          severity failure;
+      end case;
+      return slv;
+  end function hchar_to_slv;
+
+  function hstring_to_slv(s : string; bits_of_slv : integer) return std_logic_vector is
+  variable input_string : string(1 to s'length) := s;
+  variable out_slv : std_logic_vector(bits_of_slv-1 downto 0);
+  variable cur_idx : integer;
+  begin
+    -- All Input Strings must start with 0x
+    input_string := s;
+    assert input_string(1)='0' report "hstring_to_slv: String Must start with 0x" severity failure;
+    assert input_string(2)='x' report "hstring_to_slv: String Must start with 0x" severity failure;
+    assert (bits_of_slv mod 4)=0 report "hstring_to_slv: SLV must be a multiple of 4 long" severity failure;
+    assert (input_string'length-2)<=(bits_of_slv/4) report "hstring_to_slv: Input string is too long" severity failure;
+    out_slv := (others => '0');
+    cur_idx := input_string'length;
+    while cur_idx>2 loop
+      out_slv := out_slv(out_slv'length-4 downto 0) & hchar_to_slv(input_string(cur_idx));
+      cur_idx := cur_idx-1;
+    end loop;
+    return out_slv;
+  end function hstring_to_slv;
 
 
 
