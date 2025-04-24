@@ -164,19 +164,22 @@ package body pkg_testbench_def is
   variable input_string : string(1 to s'length) := s;
   variable out_slv : std_logic_vector(bits_of_slv-1 downto 0);
   variable cur_idx : integer;
+  variable cur_bit_idx : integer;
   begin
     -- All Input Strings must start with 0x
     input_string := s;
     assert input_string'length>=3 report "hstring_to_slv: String must be at least 3 character eg 0x0" severity failure;
     assert input_string(1)='0' report "hstring_to_slv: String Must start with 0x" severity failure;
-    assert input_string(2)='x' report "hstring_to_slv: String Must start with 0x" severity failure;
+    assert input_string(2)='x' or input_string(2)='X' report "hstring_to_slv: String Must start with 0x" severity failure;
     assert (bits_of_slv mod 4)=0 report "hstring_to_slv: SLV must be a multiple of 4 long" severity failure;
     assert (input_string'length-2)<=(bits_of_slv/4) report "hstring_to_slv: Input string is too long" severity failure;
     out_slv := (others => '0');
     cur_idx := input_string'length;
+    cur_bit_idx := 4;
     while cur_idx>2 loop
-      out_slv := out_slv(out_slv'length-4 downto 0) & hchar_to_slv(input_string(cur_idx));
+      out_slv := out_slv(cur_bit_idx-1 downto cur_bit_idx-4) & hchar_to_slv(input_string(cur_idx));
       cur_idx := cur_idx-1;
+      cur_bit_idx := cur_bit_idx + 4;
     end loop;
     return out_slv;
   end function hstring_to_slv;
