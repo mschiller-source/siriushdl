@@ -343,7 +343,7 @@ jesd_broadcast_gen : for idx in 0 to (c_jesd_count-1) generate
   
 end generate jesd_broadcast_gen;
 
-subg_inst : entity work.dbe_subband_generator_demo_1_0
+subg_inst : entity siriushdl.dbe_subband_generator_demo_1_0
   generic map(
     g_fft_size                                        => 16384,
     g_ifft_size                                       => 1024,

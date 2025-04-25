@@ -92,9 +92,17 @@ signal ddra_reset                       : std_logic;
 signal ddrb_reset                       : std_logic;
 
 -- Errors for each clock Domain
+signal error_dsp_clkA                   : std_logic_vector(09 downto 00);
+signal error_dsp_clkB                   : std_logic_vector(09 downto 00);
 signal error_dsp_clk                    : std_logic_vector(09 downto 00);
+
 signal error_ddra_clock                 : std_logic_vector(01 downto 00);
 signal error_ddrb_clock                 : std_logic_vector(01 downto 00);
+signal error_ddra_clockA                : std_logic_vector(01 downto 00);
+signal error_ddrb_clockA                : std_logic_vector(01 downto 00);
+signal error_ddra_clockB                : std_logic_vector(01 downto 00);
+signal error_ddrb_clockB                : std_logic_vector(01 downto 00);
+
 signal error_axil                       : std_logic_vector(31 downto 00);
 
 
@@ -605,11 +613,11 @@ IQ_Split_instA : entity siriushdl.dbe_iq_split_2_0
   port map(
     i_dsp_clk                       => i_dsp_clk,
     i_dsp_reset                     => dsp_reset,
-    o_width_adapt_error             => error_dsp_clk(1 downto 0),
-    o_wa_out_fifo_ovf               => error_dsp_clk(3 downto 2),
-    o_wa_data_fifo_uf               => error_dsp_clk(5 downto 4),
-    o_wa_data_fifo_ovf              => error_dsp_clk(7 downto 6),
-    o_of_out_fifo_ovf               => error_dsp_clk(9 downto 8),
+    o_width_adapt_error             => error_dsp_clkA(1 downto 0),
+    o_wa_out_fifo_ovf               => error_dsp_clkA(3 downto 2),
+    o_wa_data_fifo_uf               => error_dsp_clkA(5 downto 4),
+    o_wa_data_fifo_ovf              => error_dsp_clkA(7 downto 6),
+    o_of_out_fifo_ovf               => error_dsp_clkA(9 downto 8),
     i_inputmessage_axis             => i_jesd_message_axis,
     o_inputmessage_axis_tready      => o_jesd_message_axis_tready,
     i_axi_enabled                   => axia_enabled,
@@ -621,12 +629,17 @@ IQ_Split_instA : entity siriushdl.dbe_iq_split_2_0
     o_outputmessage_axis(1)         => ddrQ_messageA,
     i_outputmessage_axis_tready(0)  => ddrI_message_treadyA,
     i_outputmessage_axis_tready(1)  => ddrQ_message_treadyA,
-    o_of_data_fifo_uf(0)            => error_ddra_clock(0),
-    o_of_data_fifo_uf(1)            => error_ddrb_clock(0),
-    o_of_data_fifo_ovf(0)           => error_ddra_clock(1),
-    o_of_data_fifo_ovf(1)           => error_ddrb_clock(1)
+    o_of_data_fifo_uf(0)            => error_ddra_clockA(0),
+    o_of_data_fifo_uf(1)            => error_ddrb_clockA(0),
+    o_of_data_fifo_ovf(0)           => error_ddra_clockA(1),
+    o_of_data_fifo_ovf(1)           => error_ddrb_clockA(1)
   );
+  error_ddra_clock(0) <= error_ddra_clockA(0) or error_ddra_clockB(0);
+  error_ddrb_clock(0) <= error_ddrb_clockA(0) or error_ddrb_clockB(0);
+  error_ddra_clock(1) <= error_ddra_clockA(1) or error_ddra_clockB(1);
+  error_ddrb_clock(1) <= error_ddrb_clockA(1) or error_ddrb_clockB(1);
 
+  error_dsp_clk <= error_dsp_clkA or error_dsp_clkB;
   IQ_Split_instB : entity siriushdl.dbe_iq_split_2_0
   generic map(
     g_out_buffsize                  => g_iq_split_buffsize,
@@ -637,11 +650,11 @@ IQ_Split_instA : entity siriushdl.dbe_iq_split_2_0
   port map(
     i_dsp_clk                       => i_dsp_clk,
     i_dsp_reset                     => dsp_reset,
-    o_width_adapt_error             => error_dsp_clk(1 downto 0),
-    o_wa_out_fifo_ovf               => error_dsp_clk(3 downto 2),
-    o_wa_data_fifo_uf               => error_dsp_clk(5 downto 4),
-    o_wa_data_fifo_ovf              => error_dsp_clk(7 downto 6),
-    o_of_out_fifo_ovf               => error_dsp_clk(9 downto 8),
+    o_width_adapt_error             => error_dsp_clkB(1 downto 0),
+    o_wa_out_fifo_ovf               => error_dsp_clkB(3 downto 2),
+    o_wa_data_fifo_uf               => error_dsp_clkB(5 downto 4),
+    o_wa_data_fifo_ovf              => error_dsp_clkB(7 downto 6),
+    o_of_out_fifo_ovf               => error_dsp_clkB(9 downto 8),
     i_inputmessage_axis             => i_subg_message_axis,
     o_inputmessage_axis_tready      => o_subg_message_axis_tready,
     i_axi_enabled                   => axib_enabled,
@@ -653,10 +666,10 @@ IQ_Split_instA : entity siriushdl.dbe_iq_split_2_0
     o_outputmessage_axis(1)         => ddrQ_messageB,
     i_outputmessage_axis_tready(0)  => ddrI_message_treadyB,
     i_outputmessage_axis_tready(1)  => ddrQ_message_treadyB,
-    o_of_data_fifo_uf(0)            => error_ddra_clock(0),
-    o_of_data_fifo_uf(1)            => error_ddrb_clock(0),
-    o_of_data_fifo_ovf(0)           => error_ddra_clock(1),
-    o_of_data_fifo_ovf(1)           => error_ddrb_clock(1)
+    o_of_data_fifo_uf(0)            => error_ddra_clockB(0),
+    o_of_data_fifo_uf(1)            => error_ddrb_clockB(0),
+    o_of_data_fifo_ovf(0)           => error_ddra_clockB(1),
+    o_of_data_fifo_ovf(1)           => error_ddrb_clockB(1)
   );
 
 ddrI_message <= ddrI_messageB when axi_enable_ddraclk="10" else
