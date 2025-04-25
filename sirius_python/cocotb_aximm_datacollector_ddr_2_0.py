@@ -142,6 +142,6 @@ param_host_intQ = dc_params(testmode=1,test_data_samples=160000,test_host_bytes=
 
 parameterize_test(dc_test,"HostAccessI",[param_host_intI])
 parameterize_test(dc_test,"HostAccessQ",[param_host_intQ])
-set_top_level(top_level="aximm_datacollector_ddr_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")
+set_top_level(top_level="aximm_datacollector_ddr_cocotb_2_0", top_level_type="entity", top_level_library="siriushdl")
 
 
