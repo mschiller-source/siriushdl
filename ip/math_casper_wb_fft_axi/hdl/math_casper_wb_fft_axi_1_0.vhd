@@ -138,7 +138,9 @@ constant c_fft_mode                     : t_fft :=
                                                 );
 
 signal in_data_axis                     : t_axi_s_c_to_w(tdata(c_in_data_width-1 downto 0),tstrb(c_in_tstrb_tkeep_length-1 downto 0),tkeep(c_in_tstrb_tkeep_length-1 downto 0),tid(i_fft_axis_in.tid'length-1 downto 0),tuser(i_fft_axis_in.tuser'length-1 downto 0),tdest(i_fft_axis_in.tdest'length-1 downto 0));
+
 signal in_data_axis_tr                  : t_axi_s_w_to_c;
+signal in_data_axis_p                   : t_axi_s_c_to_w(tdata(c_in_data_width-1 downto 0),tstrb(c_in_tstrb_tkeep_length-1 downto 0),tkeep(c_in_tstrb_tkeep_length-1 downto 0),tid(i_fft_axis_in.tid'length-1 downto 0),tuser(i_fft_axis_in.tuser'length-1 downto 0),tdest(i_fft_axis_in.tdest'length-1 downto 0));
 --constant c_round_mode                   : t_rounding_mode := ROUND;
 signal tready                           : std_logic;
 signal in_data_valid                    : std_logic;
@@ -216,19 +218,20 @@ else generate
       i_axis_reset        => i_in_reset,
       i_w00_axis          => i_fft_axis_in,
       o_w00_axis          => o_fft_axis_in,
-      o_c00_axis          => in_data_axis,
+      o_c00_axis          => in_data_axis_p,
       i_c00_axis          => in_data_axis_tr
     );
 end generate tstart_gen;
 
 in_data_axis_tr.tready  <= tready;
-in_data_valid           <= in_data_axis.tvalid and tready;
+in_data_valid           <= in_data_axis_p.tvalid and tready;
 tready                  <= (not(wb_fft_in_sync) and not(wait_for_data) and not(meta_almost_full)) and tready_from_axis_buffer.tready; -- we are not ready if we are syncing.
 
 wb_fft_input_interface_proc : process(i_in_clk)
 variable temp_dword : std_logic_vector((g_input_width*2)-1 downto 0);
 begin
   if rising_edge(i_in_clk) then
+    in_data_axis                              <= in_data_axis_p;
     wb_fft_in_val                             <= in_data_valid;
     wb_fft_in_sync                            <= '0';
     meta_data_fifo_wren                       <= '0';
