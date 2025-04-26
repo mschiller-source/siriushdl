@@ -197,6 +197,11 @@ signal packet_data_valid                : std_logic;
 signal meta_rd_pipe_in                  : std_logic_vector(c_out_data_width+1 downto 0);
 signal meta_rd_pipe_out                 : std_logic_vector(c_out_data_width+1 downto 0);
 signal meta_reset                       : std_logic;
+signal wb_fft_shiftreg_to_fft           : std_logic_vector(31 DOWNTO 0);
+signal wb_fft_in_sync_to_fft            : std_logic;
+signal wb_fft_in_re_arr_to_fft          : t_slv_44_arr(g_wb_factor-1 downto 0);
+signal wb_fft_in_im_arr_to_fft          : t_slv_44_arr(g_wb_factor-1 downto 0);
+signal wb_fft_in_val_to_fft             : std_logic;
 --signal meta_reseth                      : std_logic;
 begin
 
@@ -226,13 +231,14 @@ end generate tstart_gen;
 in_data_axis_tr.tready  <= tready;
 
 tready                  <= (not(wb_fft_in_sync) and not(wait_for_data) and not(meta_almost_full)) and tready_from_axis_buffer.tready; -- we are not ready if we are syncing.
+in_data_axis                              <= in_data_axis_p;
+in_data_valid                             <= in_data_axis_p.tvalid and tready;
 
 wb_fft_input_interface_proc : process(i_in_clk)
 variable temp_dword : std_logic_vector((g_input_width*2)-1 downto 0);
 begin
   if rising_edge(i_in_clk) then
-    in_data_axis                              <= in_data_axis_p;
-    in_data_valid                             <= in_data_axis_p.tvalid and tready;
+
     wb_fft_in_val                             <= in_data_valid;
     wb_fft_in_sync                            <= '0';
     meta_data_fifo_wren                       <= '0';
@@ -312,7 +318,17 @@ begin
   end if;
 end process wb_fft_input_interface_proc;
 
-
+reg_fft_sigs_proc : process (i_in_clk)
+begin
+  if rising_edge(i_in_clk) then
+    -- When we aren't in FFTshift mode (and IFFT)
+    wb_fft_shiftreg_to_fft  <= wb_fft_shiftreg;
+    wb_fft_in_sync_to_fft   <= wb_fft_in_sync;
+    wb_fft_in_re_arr_to_fft <= wb_fft_in_re_arr;
+    wb_fft_in_im_arr_to_fft <= wb_fft_in_im_arr;
+    wb_fft_in_val_to_fft    <= wb_fft_in_val;
+  end if;
+end process reg_fft_sigs_proc;
 
 wb_fft_inst : entity wb_fft_lib.fft_r2_wide
   generic map(
@@ -332,11 +348,11 @@ wb_fft_inst : entity wb_fft_lib.fft_r2_wide
   port map(
     clken             => '1',
     clk               => i_in_clk,
-    in_sync           => wb_fft_in_sync,
-    shiftreg          => wb_fft_shiftreg(ceil_log2(c_fft_mode.nof_points)-1 DOWNTO 0),
-    in_re_arr         => wb_fft_in_re_arr,
-    in_im_arr         => wb_fft_in_im_arr,
-    in_val            => wb_fft_in_val,
+    in_sync           => wb_fft_in_sync_to_fft,
+    shiftreg          => wb_fft_shiftreg_to_fft(ceil_log2(c_fft_mode.nof_points)-1 DOWNTO 0),
+    in_re_arr         => wb_fft_in_re_arr_to_fft,
+    in_im_arr         => wb_fft_in_im_arr_to_fft,
+    in_val            => wb_fft_in_val_to_fft,
     out_re_arr        => wb_fft_out_re_arr,
     out_im_arr        => wb_fft_out_im_arr,
     ovflw             => o_ovflw(ceil_log2(c_fft_mode.nof_points)-1 downto 0),

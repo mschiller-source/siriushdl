@@ -269,15 +269,15 @@ else generate
 end generate tstart_gen;
 
 in_data_axis_tr.tready  <= tready;
-
+in_data_valid                             <= in_data_axis_p.tvalid and tready;
+in_data_axis                              <= in_data_axis_p;
 tready                  <= (not(wb_fft_in_sync) and not(wait_for_data) and not(meta_almost_full)) and tready_from_axis_buffer.tready and not(start_holdoff); -- we are not ready if we are syncing.
 
 wb_fft_input_interface_proc : process(i_in_clk)
 variable temp_dword : std_logic_vector((g_input_width*2)-1 downto 0);
 begin
   if rising_edge(i_in_clk) then
-    in_data_valid                             <= in_data_axis_p.tvalid and tready;
-    in_data_axis                              <= in_data_axis_p;
+
     wb_fft_in_val                             <= in_data_valid;
     wb_fft_in_sync                            <= '0';
     meta_data_fifo_wren                       <= '0';
@@ -451,12 +451,17 @@ ifft_fftshift_gen: if g_use_fftshift and not(g_do_fft) generate
     end if;
   end process ifftshift_proc;
 else generate
-  -- When we aren't in FFTshift mode (and IFFT)
-  wb_fft_shiftreg_to_fft  <= wb_fft_shiftreg;
-  wb_fft_in_sync_to_fft   <= wb_fft_in_sync;
-  wb_fft_in_re_arr_to_fft <= wb_fft_in_re_arr;
-  wb_fft_in_im_arr_to_fft <= wb_fft_in_im_arr;
-  wb_fft_in_val_to_fft    <= wb_fft_in_val;
+  no_ifft_fftshift_proc : process (i_in_clk)
+  begin
+    if rising_edge(i_in_clk) then
+      -- When we aren't in FFTshift mode (and IFFT)
+      wb_fft_shiftreg_to_fft  <= wb_fft_shiftreg;
+      wb_fft_in_sync_to_fft   <= wb_fft_in_sync;
+      wb_fft_in_re_arr_to_fft <= wb_fft_in_re_arr;
+      wb_fft_in_im_arr_to_fft <= wb_fft_in_im_arr;
+      wb_fft_in_val_to_fft    <= wb_fft_in_val;
+    end if;
+  end process no_ifft_fftshift_proc;
 end generate ifft_fftshift_gen;
 
 
