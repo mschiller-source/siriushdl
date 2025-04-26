@@ -224,7 +224,7 @@ else generate
 end generate tstart_gen;
 
 in_data_axis_tr.tready  <= tready;
-in_data_valid           <= in_data_axis_p.tvalid and tready;
+
 tready                  <= (not(wb_fft_in_sync) and not(wait_for_data) and not(meta_almost_full)) and tready_from_axis_buffer.tready; -- we are not ready if we are syncing.
 
 wb_fft_input_interface_proc : process(i_in_clk)
@@ -232,6 +232,7 @@ variable temp_dword : std_logic_vector((g_input_width*2)-1 downto 0);
 begin
   if rising_edge(i_in_clk) then
     in_data_axis                              <= in_data_axis_p;
+    in_data_valid                             <= in_data_axis_p.tvalid and tready;
     wb_fft_in_val                             <= in_data_valid;
     wb_fft_in_sync                            <= '0';
     meta_data_fifo_wren                       <= '0';
