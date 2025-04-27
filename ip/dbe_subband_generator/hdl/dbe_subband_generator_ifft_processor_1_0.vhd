@@ -589,37 +589,7 @@ begin
     fft_axis_out_d1             <= fft_axis_out;
     fft_axis_out_d1.tvalid      <= fft_axis_out_valid;
 
-    if fft_axis_out_valid='1' and fft_axis_out.tstart='1' then
-      subg_header           := slv_to_subg_hdr(fft_axis_out.tdata(c_dbe_subg_header_width-1 downto 0));
-      words_to_ignore       := g_fft_size - subg_header.subband_overlap;
-      word_idx              <= to_unsigned(0,word_idx'length);
-      case subg_header.postifft_dec is
-        when "00" =>    -- decimate by 1
-          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft),subg_header.samp_per_pckt'length);
-          
-          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
 
-          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
-        when "01" =>  -- decimate by 2
-          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft+1),subg_header.samp_per_pckt'length);
-          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
-          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
-        when "10" =>  -- decimate by 3 
-          report "Unsupported decimation mode" severity failure;
-        when others =>  -- decimate by 4
-          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft+2),subg_header.samp_per_pckt'length);
-          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
-          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
-      end case;
-      
-      postifft_gain             <= subg_header.post_ifft_gain; 
-      --decimated_data            <= fft_axis_out;
-      -- override with the new header, with calculated samp_per_pckt sizes
-      fft_axis_out_d1.tdata(c_dbe_subg_header_width-1 downto 0) <= subg_hdr_to_slv(subg_header);
-      --decimated_data.tvalid     <= '1';
-      ifft_overflow_latched     <= ifft_live_overflow;
-      ifft_sample_lost_latched  <= ifft_sample_lost;
-    end if;
     decimated_data.tstart       <= '0';
     if fft_axis_out_d1.tvalid='1' and fft_axis_out_d1.tstart='1' then
       word_idx                  <= (others => '0');
@@ -674,7 +644,37 @@ begin
       decimated_data.tdata(c_dbe_subg_ftr_ifft_sampleloss)   <= ifft_sample_lost_latched_d1;
       decimated_data.tvalid <= '1';
     end if;
+    if fft_axis_out_valid='1' and fft_axis_out.tstart='1' then
+      subg_header           := slv_to_subg_hdr(fft_axis_out.tdata(c_dbe_subg_header_width-1 downto 0));
+      words_to_ignore       := g_fft_size - subg_header.subband_overlap;
+      word_idx              <= to_unsigned(0,word_idx'length);
+      case subg_header.postifft_dec is
+        when "00" =>    -- decimate by 1
+          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft),subg_header.samp_per_pckt'length);
+          
+          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
 
+          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
+        when "01" =>  -- decimate by 2
+          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft+1),subg_header.samp_per_pckt'length);
+          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
+          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
+        when "10" =>  -- decimate by 3 
+          report "Unsupported decimation mode" severity failure;
+        when others =>  -- decimate by 4
+          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft+2),subg_header.samp_per_pckt'length);
+          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
+          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
+      end case;
+      
+      postifft_gain             <= subg_header.post_ifft_gain; 
+      --decimated_data            <= fft_axis_out;
+      -- override with the new header, with calculated samp_per_pckt sizes
+      fft_axis_out_d1.tdata(c_dbe_subg_header_width-1 downto 0) <= subg_hdr_to_slv(subg_header);
+      --decimated_data.tvalid     <= '1';
+      ifft_overflow_latched     <= ifft_live_overflow;
+      ifft_sample_lost_latched  <= ifft_sample_lost;
+    end if;
     decimated_data_d1 <= decimated_data;
     decimated_data_d2 <= decimated_data_d1;
     decimated_data_d3 <= decimated_data_d2;
