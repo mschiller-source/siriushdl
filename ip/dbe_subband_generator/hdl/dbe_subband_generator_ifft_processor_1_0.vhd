@@ -474,38 +474,43 @@ begin
 end generate;
 o_error(31 downto bs_fifo_error'length+axi_fifo_error'length) <= (others => '0');
 
-bandshape_axi_buf_inst : entity siriushdl.axis_buffer_1_0
-  generic map(
-    g_data_buffsize           => 64,
-    g_meta_buffsize           => 32,
-    g_data_almost_full_thresh => 16,
-    g_meta_almost_full_thresh => 16,
-    g_axi_mode_input          => FALSE,
-    g_tstart_exists           => TRUE,
-    g_packet_mode             => FALSE,
-    g_max_packet_size         => (g_ifft_size/g_samples_wide)+2,
-    g_use_meta_fifo           => false,
-    g_use_tid                 => false,
-    g_use_tuser               => false,
-    g_use_tdest               => false,
-    g_async_fifo              => false
-  )
-  port map(
-    i_axis_wclk               => i_dsp_clk,
-    i_axis_wreset             => i_dsp_reset,
-    i_w00_axis                => message_to_axi_buf,
-    o_w00_axis                => message_to_axi_buf_tready,
-    o_meta_fifo_ovf           => bs_fifo_error(0),
-    o_data_fifo_ovf           => bs_fifo_error(1),
-    i_axis_cclk               => i_dsp_clk,
-    i_axis_creset             => i_dsp_reset,
-    o_c00_axis                => message_to_ifft,
-    i_c00_axis                => message_to_ifft_tready,
-    o_out_fifo_ovf            => bs_fifo_error(2),
-    o_data_fifo_uf            => bs_fifo_error(3),
-    o_meta_fifo_uf            => bs_fifo_error(4),
-    i_read_packet             => '1'
-  );
+
+bs_fifo_error(4 downto 0) <= (others => '0');
+message_to_ifft           <= message_to_axi_buf;
+message_to_axi_buf_tready <= message_to_ifft_tready;
+
+--bandshape_axi_buf_inst : entity siriushdl.axis_buffer_1_0
+--  generic map(
+--    g_data_buffsize           => 64,
+--    g_meta_buffsize           => 32,
+--    g_data_almost_full_thresh => 16,
+--    g_meta_almost_full_thresh => 16,
+--    g_axi_mode_input          => FALSE,
+--    g_tstart_exists           => TRUE,
+--    g_packet_mode             => FALSE,
+--    g_max_packet_size         => (g_ifft_size/g_samples_wide)+2,
+--    g_use_meta_fifo           => false,
+--    g_use_tid                 => false,
+--    g_use_tuser               => false,
+--    g_use_tdest               => false,
+--    g_async_fifo              => false
+--  )
+--  port map(
+--    i_axis_wclk               => i_dsp_clk,
+--    i_axis_wreset             => i_dsp_reset,
+--    i_w00_axis                => message_to_axi_buf,
+--    o_w00_axis                => message_to_axi_buf_tready,
+--    o_meta_fifo_ovf           => bs_fifo_error(0),
+--    o_data_fifo_ovf           => bs_fifo_error(1),
+--    i_axis_cclk               => i_dsp_clk,
+--    i_axis_creset             => i_dsp_reset,
+--    o_c00_axis                => message_to_ifft,
+--    i_c00_axis                => message_to_ifft_tready,
+--    o_out_fifo_ovf            => bs_fifo_error(2),
+--    o_data_fifo_uf            => bs_fifo_error(3),
+--    o_meta_fifo_uf            => bs_fifo_error(4),
+--    i_read_packet             => '1'
+--  );
   o_dbg_ifftin_axis_tdata   <= message_to_ifft.tdata;
   o_dbg_ifftin_axis_tvalid  <= message_to_ifft.tvalid and message_to_ifft_tready.tready;
   o_dbg_ifftin_axis_tlast   <= message_to_ifft.tlast;
