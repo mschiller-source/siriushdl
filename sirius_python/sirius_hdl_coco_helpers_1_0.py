@@ -618,8 +618,7 @@ async def start_AXIS_MM_capture(axil_master,dut,ram_to_enable,bytes_to_capture,a
     else:
         baseaddr = dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_AXIS_MM_Q
     temp=0
-    # select the JESD input port
-    await write_axi_int(axil_master,dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_MUXCTRL_AXIENABLE,1)
+
     if bytes_to_capture>=2**32:
         raise AssertionError
     await write_axi_int(axil_master,baseaddr+dbe_mm.ADDR_AXIS_TO_AXIMM_CMD_ADDR,address)
