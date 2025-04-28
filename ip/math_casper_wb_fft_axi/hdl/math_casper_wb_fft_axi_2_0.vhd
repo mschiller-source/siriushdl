@@ -237,11 +237,11 @@ signal bypass_enable_d1                 : std_logic;
 signal wb_fft_in_re_arr_d2              : t_slv_44_arr(g_wb_factor-1 downto 0);
 signal wb_fft_in_im_arr_d2              : t_slv_44_arr(g_wb_factor-1 downto 0);
 signal bypass_enable_d2                 : std_logic;
-signal ifftshift_ram_read_d2 : std_logic;
-signal fft_shift_reg : std_logic_vector(31 DOWNTO 0);
-signal fft_shift_reg_dly : std_logic_vector(31 DOWNTO 0);
-signal fft_shift_reg_dly_d2 : std_logic_vector(31 DOWNTO 0);
-
+signal ifftshift_ram_read_d2            : std_logic;
+signal fft_shift_reg                    : std_logic_vector(31 DOWNTO 0);
+signal fft_shift_reg_dly                : std_logic_vector(31 DOWNTO 0);
+signal fft_shift_reg_dly_d2             : std_logic_vector(31 DOWNTO 0);
+signal start_holdoff_cnt                : integer range 0 to g_wb_factor+1;
 --signal meta_reseth                      : std_logic;
 begin
 
@@ -319,12 +319,14 @@ begin
     end if;
 
     if start_holdoff='1' then
-      if input_cell_count<g_wb_factor then
-        input_cell_count                          <= input_cell_count + 1;
+      if start_holdoff_cnt<g_wb_factor then
+        start_holdoff_cnt                         <= start_holdoff_cnt + 1;
       else
         start_holdoff                             <= '0';
-        input_cell_count                          <= 0;
+        start_holdoff_cnt                         <= 0;
       end if;
+    else
+      start_holdoff_cnt                           <= 0;    
     end if;
 
     if in_data_axis.tstart='1' and in_data_valid='1' then

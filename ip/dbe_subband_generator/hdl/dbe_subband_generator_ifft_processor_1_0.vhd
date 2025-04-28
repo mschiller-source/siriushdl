@@ -170,8 +170,11 @@ signal d_post_gainrnd_valid       : std_logic_vector(g_samples_wide-1 downto 0);
 signal d_post_gain_sat            : std_logic_vector(g_samples_wide*2-1 downto 0);
 signal dQ_post_gainrnd            : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
 signal fft_axis_out_d1            : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
-signal ifft_overflow_latched_d1 : std_logic;
-signal ifft_sample_lost_latched_d1 : std_logic;
+signal ifft_overflow_latched_d1   : std_logic;
+signal ifft_sample_lost_latched_d1: std_logic;
+signal first_word_to_parse_m1     : unsigned(f_log2_ceil(g_ifft_size) downto 0);
+signal dec_word_in_range          : std_logic;
+signal first_word_to_parse_d1     : unsigned(f_log2_ceil(g_ifft_size) downto 0);
 
 
 
@@ -598,7 +601,14 @@ begin
     if fft_axis_out_d1.tvalid='1' and fft_axis_out_d1.tstart='0' and fft_axis_out_d1.tlast='0' then
       word_idx                  <= word_idx + 1;
     end if;
-    if fft_axis_out_d1.tvalid='1' and fft_axis_out_d1.tstart='0' and fft_axis_out_d1.tlast='0' and (word_idx>=first_word_to_parse) then
+    first_word_to_parse_d1      <= first_word_to_parse;
+    first_word_to_parse_m1      <= first_word_to_parse_d1-1;
+    if word_idx<first_word_to_parse_m1 or word_idx<2 then
+      dec_word_in_range         <= '0';
+    else
+      dec_word_in_range         <= '1';
+    end if;
+    if fft_axis_out_d1.tvalid='1' and fft_axis_out_d1.tstart='0' and fft_axis_out_d1.tlast='0' and dec_word_in_range='1' then
       --decimated_data        <= fft_axis_out;
       decimated_data.tstart     <= '0';
       decimated_data.tvalid     <= '0';
