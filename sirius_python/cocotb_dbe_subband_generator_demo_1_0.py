@@ -299,7 +299,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
     #dbg_ifftprocout3.log.setLevel(logging.WARN)
 #
 #
-    axis_source = AxiStreamSource(bus=AxiStreamBus.from_prefix(dut, prefix="input_message"), clock=dut.dsp_clk, reset=dut.uut.dsp525_reset)
+    axis_source = AxiStreamSource(bus=AxiStreamBus.from_prefix(dut, prefix="input_message"), clock=dut.dsp_clk, reset=dut.uut.dsp550_reset)
     axis_source.log.setLevel(logging.WARN)
 #
 #
@@ -309,7 +309,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
     #axis_sinkfftout = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="dbg_fftout"),clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
     #axis_sinkfftout.log.setLevel(logging.WARN)
 
-    axis_sinkout = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="output_message"),clock=dut.dsp_clk, reset=dut.uut.dsp525_reset)
+    axis_sinkout = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="output_message"),clock=dut.dsp_clk, reset=dut.uut.dsp550_reset)
     axis_sinkout.log.setLevel(logging.WARN)
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximm"),
                                 dut.aximm_clk,
