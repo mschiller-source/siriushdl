@@ -363,7 +363,7 @@ axis_arb_mux_1_0_inst : entity siriushdl.axis_arb_mux_1_0
     g_use_tid                             => FALSE,
     g_use_tuser                           => FALSE,
     g_use_tdest                           => FALSE,
-    g_inp_async_fifo                      => (others => FALSE),
+    g_inp_async_fifo                      => (others => True),
     g_inp_data_buffsize                   => (others => (g_ifft_size*4)/g_samples_wide),
     g_inp_meta_buffsize                   => (others => 32),
     g_inp_data_almost_full_thresh         => (others => (g_ifft_size*2)/g_samples_wide),

@@ -355,7 +355,7 @@ subg_inst : entity siriushdl.dbe_subband_generator_demo_1_0
     g_overlap_buff_check_headers                      => true,
     g_overlap_buff_obuf_size                          => 32,
     g_overlap_buff_cb_depth_log2                      => 12,
-    g_arbmux_async_fifo                               => true,
+    g_arbmux_async_fifo                               => false,
     g_arbmux_data_buffsize                            => 1024,
     g_arbmux_meta_buffsize                            => 32,
     g_arbmux_data_almost_full_thresh                  => 128,
