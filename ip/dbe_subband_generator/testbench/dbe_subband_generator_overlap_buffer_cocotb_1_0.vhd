@@ -124,8 +124,8 @@ sb_inp_buffer : entity work.dbe_subband_generator_overlap_buffer_1_0
     g_circular_buffer_depth_log2        => g_circular_buffer_depth_log2
   )
   port map(
-    i_dsp_clk                           => dsp_clk,
-    i_dsp_reset                         => dsp_reset,
+    i_dsp625_clk                        => dsp_clk,
+    i_dsp625_reset                      => dsp_reset,
     i_inputmessage_axis.tvalid          => input_message_tvalid,
     i_inputmessage_axis.tdata           => input_message_tdata,
     i_inputmessage_axis.tdest           => input_message_tdest,
@@ -159,7 +159,9 @@ sb_inp_buffer : entity work.dbe_subband_generator_overlap_buffer_1_0
     i_aximm_clock                       => aximm_clk,
     i_aximm_reset                       => dsp_reset,
     i_scale_schedule                    => conf_fft_scale_sched(15 downto 0),
-    o_buffer_error                      => open
+    o_buffer_error                      => open,
+    i_dsp550_clk                        => dsp_clk,
+    i_dsp550_reset                      => dsp_reset
   );
 
 

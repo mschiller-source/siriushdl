@@ -83,6 +83,7 @@ entity dbe_proto_top_1_0 is
       i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
       i_dsp_clk_div2                : in std_logic; -- @suppress "Unused port: i_dsp_clk_div2 is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
       i_dsp_clk_div3                : in std_logic;
+      i_dsp_clk625                  : in std_logic;
       --i_dsp_reset                   : in std_logic
 
 
@@ -365,9 +366,10 @@ subg_inst : entity siriushdl.dbe_subband_generator_demo_1_0
     i_aximm_reset                                     => i_aximm_reset,
     i_aximm_c_to_w                                    => subg0_aximm_c_to_w,
     o_aximm_w_to_c                                    => subg0_aximm_w_to_c,
-    i_dsp_clk                                         => i_dsp_clk,
+    i_dsp550_clk                                      => i_dsp_clk,
     i_inputmessage_axis_from_input_proc               => jesd_axis_to_subg(0),
     o_inputmessage_axis_tready                        => jesd_axis_to_subg_tready(0),
+    i_dsp625_clk                                      => i_dsp_clk625,
     o_fftin_debug                                     => open,
     o_dbg_fftout_tdata                                => open,
     o_dbg_fftout_tvalid                               => open,

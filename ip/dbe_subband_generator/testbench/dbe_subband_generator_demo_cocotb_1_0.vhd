@@ -382,7 +382,8 @@ uut: entity work.dbe_subband_generator_demo_1_0
     o_aximm_w_to_c.rvalid                             => aximm_rvalid,
     o_aximm_w_to_c.rdata                              => aximm_rdata,
     o_aximm_w_to_c.rresp                              => aximm_rresp,
-    i_dsp_clk                                         => dsp_clk,
+    i_dsp550_clk                                      => dsp_clk,
+    i_dsp625_clk                                      => dsp_clk,
 
     i_inputmessage_axis_from_input_proc.tvalid        => input_message_tvalid,
     i_inputmessage_axis_from_input_proc.tdata         => input_message_tdata,
