@@ -316,7 +316,7 @@ header_circular_buffer_inst : entity siriushdl.dual_port_memory_1_0
     g_with_byte_enable         => false,
     g_addr_conflict_resolution => "dont_care",
     g_init_file                => "",
-    g_dual_clock               => false,
+    g_dual_clock               => true,
     g_fail_if_file_not_found   => false
   )
   port map(
@@ -349,7 +349,7 @@ generic map(
   g_with_byte_enable         => false,
   g_addr_conflict_resolution => "dont_care",
   g_init_file                => "",
-  g_dual_clock               => false,
+  g_dual_clock               => true,
   g_fail_if_file_not_found   => false
 )
 port map(
