@@ -123,14 +123,14 @@ signal validate_next_sample             : std_logic;
 signal write_sample_address             : unsigned(g_circular_buffer_depth_log2-1 downto 0);
 signal next_sample_to_write_temp        : unsigned(63 downto 0);
 signal next_sample_to_write             : unsigned(63 downto 0);
-signal next_sample_to_write_d1          : unsigned(63 downto 0);
-signal next_sample_to_write_d2          : unsigned(63 downto 0);
+--signal next_sample_to_write_d1          : unsigned(63 downto 0);
+--signal next_sample_to_write_d2          : unsigned(63 downto 0);
 signal next_sample_to_write_d3          : unsigned(63 downto 0);
 
 signal stream_write_error               : std_logic;
 signal stream_write_error_d1            : std_logic;
-signal stream_write_error_d2            : std_logic;
-signal stream_write_error_d3            : std_logic;
+--signal stream_write_error_d2            : std_logic;
+--signal stream_write_error_d3            : std_logic;
 
 signal data_to_write                    : std_logic_vector(c_message_data_width+c_header_data_depth_log2-1 downto 0);
 signal data_to_write_enable             : std_logic;
@@ -196,7 +196,8 @@ signal buf_error_d2                     : std_logic;
 signal buf_count                        : signed(63 downto 0) := (others => '0');
 signal init_header                      : std_logic_vector(3 downto 0);
 signal delay_sr                         : std_logic_vector(3 downto 0);
-signal next_sample_update : std_logic;
+signal next_sample_update               : std_logic;
+signal sample_number_dsp625             : unsigned((c_dbe_subg_hdr_sampnum_msb - c_dbe_subg_hdr_sampnum_lsb) downto 0);
 begin
 assert c_message_data_width>=c_dbe_subg_header_width report "Must have c_dbe_subg_header_width wide inputs! check g_samples_wide and g_bits_per_sample" severity FAILURE;
 assert (g_samples_wide=8 or g_samples_wide=16 or g_samples_wide=32) report "Sample width must by 8, 16, or 32" severity FAILURE;
@@ -300,6 +301,26 @@ st_wr_err_cc : entity work.cc_pulse_sync_1_0
     i_clkB                 => i_dsp625_clk,
     i_clkB_reset           => i_dsp625_reset,
     o_output_pulse_clkB    => o_stream_write_error
+  );
+
+
+sam_num_cc : entity work.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 3,
+    g_extra_pipe_regs         => 0,
+    g_data_width              => dbe_subg_header_to_write.sample_number'length
+  )
+  port map(
+    i_clkA            => i_dsp550_clk,
+    i_reset_clkA      => i_dsp550_reset,
+    i_data_clkA       => std_logic_vector(dbe_subg_header_to_write.sample_number),
+    i_data_valid_clkA => header_write_enable,
+    o_data_ready_clkA => open,
+    o_data_ack_clkA   => open,
+    i_clkB            => i_dsp625_clk,
+    i_reset_clkB      => i_dsp625_reset,
+    unsigned(o_data)  => sample_number_dsp625,
+    o_data_valid      => open
   );
 
 
@@ -516,7 +537,7 @@ begin
     send_valid                <= send_valid(send_valid'length-2 downto 0) & '0';
     cmd_fifo_read             <= '0';
     init_cmd_fifo_read        <= '0';
-    buf_count                 <= signed(resize(dbe_subg_header_to_write.sample_number,64)) - signed(resize(cur_packet_start*g_samples_wide,64));
+    buf_count                 <= signed(resize(sample_number_dsp625,64)) - signed(resize(cur_packet_start*g_samples_wide,64));
     case read_state is
       when idle =>
         if cmd_fifo_empty='0' then
