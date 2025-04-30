@@ -72,6 +72,7 @@ end entity dbe_subband_generator_overlap_buffer_cocotb_1_0;
 architecture dbe_subband_generator_overlap_buffer_cocotb_1_0_arch of dbe_subband_generator_overlap_buffer_cocotb_1_0 is
 
 signal dsp_clk    : std_logic;
+signal dsp625_clk : std_logic;
 signal aximm_clk  : std_logic;
 signal test_done  : std_logic := '0';  -- @suppress "Signal test_done is never written"
 
@@ -83,13 +84,25 @@ begin
   dsp_clk_gen : process
   begin
     dsp_clk <= '0';
-    wait for 714.29 ps;  --700MHz clock 
+    wait for 937.5 ps;  --533.333 MHz clock 
     dsp_clk <= '1';
-    wait for 714.29 ps;
+    wait for 937.5 ps;
     if test_done='1' then
       wait;
     end if;
   end process dsp_clk_gen;
+
+  dsp625_clk_gen : process
+  begin
+    dsp_clk <= '0';
+    wait for 800 ps;  --625MHz clock 
+    dsp_clk <= '1';
+    wait for 800 ps;
+    if test_done='1' then
+      wait;
+    end if;
+  end process dsp625_clk_gen;
+
 
   aximm_clk_gen : process
   begin
@@ -124,7 +137,7 @@ sb_inp_buffer : entity work.dbe_subband_generator_overlap_buffer_1_0
     g_circular_buffer_depth_log2        => g_circular_buffer_depth_log2
   )
   port map(
-    i_dsp625_clk                        => dsp_clk,
+    i_dsp625_clk                        => dsp625_clk,
     i_dsp625_reset                      => dsp_reset,
     i_inputmessage_axis.tvalid          => input_message_tvalid,
     i_inputmessage_axis.tdata           => input_message_tdata,
