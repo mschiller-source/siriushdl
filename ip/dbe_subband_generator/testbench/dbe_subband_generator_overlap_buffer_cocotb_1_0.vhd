@@ -28,7 +28,7 @@ entity dbe_subband_generator_overlap_buffer_cocotb_1_0 is
       --g_samples_wide                  : integer range 8 to 32 := 16;
       --g_bits_per_sample               : integer range 8 to 16 := 12;
       g_out_buffsize                  : integer := 32;
-      g_circular_buffer_depth_log2    : integer range 10 to 12 := 10   --Buffer is 2**g_circular_buffer_depth_log2 (typically 1024) deep, which can contain 2**g_circular_buffer_depth_log2*g_samples_wide samples
+      g_circular_buffer_depth_log2    : integer range 10 to 12 := 12   --Buffer is 2**g_circular_buffer_depth_log2 (typically 1024) deep, which can contain 2**g_circular_buffer_depth_log2*g_samples_wide samples
     
   );
   port(

@@ -34,7 +34,7 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
             cc_flag=1
         else:
             cc_flag=0
-        if dcount>(test_config.init_sample_count+(26*test_config.input_packet_size*test_config.samples_per_dword)):
+        if dcount>(test_config.init_sample_count+(27*test_config.input_packet_size*test_config.samples_per_dword)):
             link_valid=1
         else:
             link_valid=0
@@ -85,7 +85,7 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params,idle_inserter=None
     input_packet_size = test_config.input_packet_size # 320 groups of 16 samples, or 5120 total samples
     axis_source = AxiStreamSource(bus=AxiStreamBus.from_prefix(dut, prefix="input_message"), clock=dut.dsp_clk, reset=dut.dsp_reset)
     axis_source.log.setLevel(logging.WARN)
-    axis_sink = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="output_message"),clock=dut.dsp_clk, reset=dut.dsp_reset)
+    axis_sink = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="output_message"),clock=dut.dsp625_clk, reset=dut.dsp_reset)
     axis_sink.log.setLevel(logging.WARN)
     if idle_inserter is not None:
         axis_source.set_pause_generator(idle_inserter())
@@ -146,7 +146,7 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params,idle_inserter=None
             cc_flag=0
         if input_packet>25:
             link_valid=1
-    packets_processed=await with_timeout(trigger=checkdata_ss,timeout_time=5000,timeout_unit='ns')
+    packets_processed=await with_timeout(trigger=checkdata_ss,timeout_time=15000,timeout_unit='ns')
     assert packets_processed==test_config.packets_to_check,"Not enough packets received"
     #wait Timer(time=Decimal(value=5000), units="ns")
     dut._log.info(f"Received {packets_processed} Packets Successfully")        
@@ -186,7 +186,7 @@ def cycle_pauseduty():
                             1,1,1,1,
                             1,1,1,1])    
 
-basic_config = sg_ovbuff_params(packets_to_sim=512,packets_to_check=400,first_packet_sample_num=[0x90000,0x190000],fft_scale_sched=[0x00DEAD,0x00BEEF])
+basic_config = sg_ovbuff_params(packets_to_sim=512,packets_to_check=400,first_packet_sample_num=[0x90000,0x190000],fft_scale_sched=[0x00DEAD,0x00BEEF],packet_samples_acked=14336,packet_size=16384)
 parameterize_test(sg_ovl_buffer_test,"BasicInput_nowait",basic_config,None,None)
 parameterize_test(sg_ovl_buffer_test,"BasicInput_wait16",basic_config,cycle_pause_16,None)
 # in this block the tready back int to axisource can't be asserted (jesd source)
