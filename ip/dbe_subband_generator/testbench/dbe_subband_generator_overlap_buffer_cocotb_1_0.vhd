@@ -73,12 +73,15 @@ architecture dbe_subband_generator_overlap_buffer_cocotb_1_0_arch of dbe_subband
 
 signal dsp_clk    : std_logic;
 signal dsp625_clk : std_logic;
+signal dsp_reset625 : std_logic;
 signal aximm_clk  : std_logic;
 signal test_done  : std_logic := '0';  -- @suppress "Signal test_done is never written"
 
 signal input_message_tstart     : std_logic := '1';
 signal input_message_tready_int : std_logic;
 signal out_tstart : std_logic; -- @suppress "Signal out_tstart is never read"
+signal input_message_tvalid_dc  : std_logic;
+signal input_message_tlast_dc   : std_logic;
 
 begin
   dsp_clk_gen : process
@@ -116,17 +119,28 @@ begin
   end process aximm_clk_gen;
 
   input_message_tready <= input_message_tready_int;
+  input_message_tvalid_dc <= input_message_tvalid;
+  input_message_tlast_dc  <= input_message_tlast;
   inp_message_start_gen : process (dsp_clk)
   begin
     if rising_edge(dsp_clk) then
-      if input_message_tvalid='1' and input_message_tready_int='1' then
+      if input_message_tvalid_dc='1' and input_message_tready_int='1' then
         input_message_tstart <= '0';
-        if input_message_tlast='1' then
+        if input_message_tlast_dc='1' then
           input_message_tstart <= '1';
         end if;
       end if;
     end if;
   end process inp_message_start_gen;
+
+dsp_reset625_proc : process (dsp625_clk, dsp_reset)
+begin
+  if dsp_reset='1' then
+    dsp_reset625 <= '1';
+  elsif dsp625_clk'event and dsp625_clk='1' then
+    dsp_reset625 <= '0';
+  end if;
+end process dsp_reset625_proc;
 
 sb_inp_buffer : entity work.dbe_subband_generator_overlap_buffer_1_0
   generic map(
@@ -137,8 +151,8 @@ sb_inp_buffer : entity work.dbe_subband_generator_overlap_buffer_1_0
     g_circular_buffer_depth_log2        => g_circular_buffer_depth_log2
   )
   port map(
-    i_dsp625_clk                        => dsp625_clk,
-    i_dsp625_reset                      => dsp_reset,
+    i_dsp625_clk                        => not(dsp625_clk),
+    i_dsp625_reset                      => dsp_reset625,
     i_inputmessage_axis.tvalid          => input_message_tvalid,
     i_inputmessage_axis.tdata           => input_message_tdata,
     i_inputmessage_axis.tdest           => input_message_tdest,
@@ -169,11 +183,11 @@ sb_inp_buffer : entity work.dbe_subband_generator_overlap_buffer_1_0
     o_outmessage_axis.tuser             => output_message_tuser,
     i_outmessage_axis_tready.tready     => output_message_tready,
 
-    i_aximm_clock                       => aximm_clk,
+    i_aximm_clock                       => not(aximm_clk),
     i_aximm_reset                       => dsp_reset,
     i_scale_schedule                    => conf_fft_scale_sched(15 downto 0),
     o_buffer_error                      => open,
-    i_dsp550_clk                        => dsp_clk,
+    i_dsp550_clk                        => not(dsp_clk),
     i_dsp550_reset                      => dsp_reset
   );
 

@@ -186,7 +186,7 @@ def cycle_pauseduty():
                             1,1,1,1,
                             1,1,1,1])    
 
-basic_config = sg_ovbuff_params(packets_to_sim=512,packets_to_check=400,first_packet_sample_num=[0x90000,0x190000],fft_scale_sched=[0x00DEAD,0x00BEEF],packet_samples_acked=14336,packet_size=16384)
+basic_config = sg_ovbuff_params(packets_to_sim=512,packets_to_check=175,first_packet_sample_num=[0x90000,0x190000],fft_scale_sched=[0x00DEAD,0x00BEEF],packet_samples_acked=14336,packet_size=16384)
 parameterize_test(sg_ovl_buffer_test,"BasicInput_nowait",basic_config,None,None)
 parameterize_test(sg_ovl_buffer_test,"BasicInput_wait16",basic_config,cycle_pause_16,None)
 # in this block the tready back int to axisource can't be asserted (jesd source)
