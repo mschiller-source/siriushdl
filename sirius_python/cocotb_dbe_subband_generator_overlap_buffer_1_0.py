@@ -137,6 +137,8 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params,idle_inserter=None
                 sample_count = sample_count + samples_per_dword
         await axis_source.send(dword) # type: ignore
         await axis_source.wait()
+        if input_packet%3==0:
+            await RisingEdge(dut.dsp_clk)
         #for waitidx in range(126): # 126.9973 clocks between packets should create darn near 8GSPS effective input at 700MHz clock, we'll simulate 126 to prove we have margin
         #   await RisingEdge(dut.dsp_clk)
         # Prep for the next packet to transmit
