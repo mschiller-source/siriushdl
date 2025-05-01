@@ -45,7 +45,7 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
                                                     cc_flag=cc_flag,)
         expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
         frame=await axis_sink.recv()
-        assert len(frame)==(test_config.packet_size+2)*bytes_per_word,f"Expected Packet len={(test_config.packet_size+2)*bytes_per_word} received len={len(frame)}"
+        #assert len(frame)==(test_config.packet_size+2)*bytes_per_word,f"Expected Packet len={(test_config.packet_size+2)*bytes_per_word} received len={len(frame)}"
         rcved_header = frame.tdata[0:bytes_per_word]
         rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
         print(f"Packet num {rx_packet_count} dgrpidx={dgrpidx} first_packet_sample_num={test_config.first_packet_sample_num} mulsamples0={test_config.first_packet_sample_num[0]*test_config.samples_per_dword:#x} mulsamples1={test_config.first_packet_sample_num[1]*test_config.samples_per_dword:#x}\n")
@@ -70,7 +70,7 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
                     expected_word_int = expected_word_int + (((widx*test_config.samples_per_dword+sidx+check_count)&0xFFFFFF)<<(sidx*24))
             
             assert int_to_check==expected_word_int,f"pckidx = {rx_packet_count} Data word {widx} not as expected. Expected={expected_word_int:#x} Received={int_to_check:#x}"
-        
+        assert len(frame)==(test_config.packet_size+2)*bytes_per_word,f"Expected Packet len={(test_config.packet_size+2)*bytes_per_word} received len={len(frame)}"
         check_count = check_count + test_config.packet_samples_acked*test_config.samples_per_dword
         rx_packet_count = rx_packet_count + 1
 

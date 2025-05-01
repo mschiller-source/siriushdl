@@ -82,7 +82,17 @@ signal input_message_tready_int : std_logic;
 signal out_tstart : std_logic; -- @suppress "Signal out_tstart is never read"
 signal input_message_tvalid_dc  : std_logic;
 signal input_message_tlast_dc   : std_logic;
-
+signal input_message_tdata_dc   : std_logic_vector(383 downto 0);
+signal input_message_tdest_dc   : std_logic_vector(0 downto 0);
+signal input_message_tid_dc     : std_logic_vector(0 downto 0);
+signal input_message_tkeep_dc   : std_logic_vector(47 downto 0);
+signal input_message_tstrb_dc   : std_logic_vector(47 downto 0);
+signal input_message_tuser_dc   : std_logic_vector(0 downto 0);
+signal conf_packet_size_dc      : std_logic_vector(g_circular_buffer_depth_log2-1 downto 0);
+signal conf_packet_samples_acked_dc : std_logic_vector(g_circular_buffer_depth_log2-1 downto 0);
+signal conf_first_packet_sample_num_dc : std_logic_vector(59 downto 0);
+signal conf_new_config_dc       : std_logic;
+signal conf_fft_scale_sched_dc  : std_logic_vector(31 downto 0);
 begin
   dsp_clk_gen : process
   begin
@@ -118,9 +128,15 @@ begin
     end if;
   end process aximm_clk_gen;
 
-  input_message_tready <= input_message_tready_int;
-  input_message_tvalid_dc <= input_message_tvalid;
-  input_message_tlast_dc  <= input_message_tlast;
+  input_message_tready    <= input_message_tready_int after 0.1 ps;
+  input_message_tvalid_dc <= input_message_tvalid  after 0.1 ps;
+  input_message_tlast_dc  <= input_message_tlast after 0.1 ps;
+  input_message_tdata_dc  <= input_message_tdata  after 0.1 ps;
+  input_message_tdest_dc  <= input_message_tdest after 0.1 ps;
+  input_message_tid_dc    <= input_message_tid after 0.1 ps;
+  input_message_tkeep_dc  <= input_message_tkeep after 0.1 ps;
+  input_message_tstrb_dc  <= input_message_tstrb after 0.1 ps;
+  input_message_tuser_dc  <= input_message_tuser after 0.1 ps;
   inp_message_start_gen : process (dsp_clk)
   begin
     if rising_edge(dsp_clk) then
@@ -141,7 +157,11 @@ begin
     dsp_reset625 <= '0';
   end if;
 end process dsp_reset625_proc;
-
+conf_packet_size_dc             <= conf_packet_size after 0.1 ps;
+conf_packet_samples_acked_dc    <= conf_packet_samples_acked after 0.1 ps;
+conf_first_packet_sample_num_dc <= conf_first_packet_sample_num after 0.1 ps;
+conf_new_config_dc              <= conf_new_config after 0.1 ps;
+conf_fft_scale_sched_dc         <= conf_fft_scale_sched after 0.1 ps;
 sb_inp_buffer : entity work.dbe_subband_generator_overlap_buffer_1_0
   generic map(
     g_check_headers                     => True,
@@ -151,23 +171,23 @@ sb_inp_buffer : entity work.dbe_subband_generator_overlap_buffer_1_0
     g_circular_buffer_depth_log2        => g_circular_buffer_depth_log2
   )
   port map(
-    i_dsp625_clk                        => not(dsp625_clk),
+    i_dsp625_clk                        => dsp625_clk,
     i_dsp625_reset                      => dsp_reset625,
-    i_inputmessage_axis.tvalid          => input_message_tvalid,
-    i_inputmessage_axis.tdata           => input_message_tdata,
-    i_inputmessage_axis.tdest           => input_message_tdest,
-    i_inputmessage_axis.tid             => input_message_tid,
-    i_inputmessage_axis.tkeep           => input_message_tkeep,
-    i_inputmessage_axis.tlast           => input_message_tlast,
+    i_inputmessage_axis.tvalid          => input_message_tvalid_dc,
+    i_inputmessage_axis.tdata           => input_message_tdata_dc,
+    i_inputmessage_axis.tdest           => input_message_tdest_dc,
+    i_inputmessage_axis.tid             => input_message_tid_dc,
+    i_inputmessage_axis.tkeep           => input_message_tkeep_dc,
+    i_inputmessage_axis.tlast           => input_message_tlast_dc,
     i_inputmessage_axis.tstart          => input_message_tstart,
-    i_inputmessage_axis.tstrb           => input_message_tstrb,
-    i_inputmessage_axis.tuser           => input_message_tuser,
+    i_inputmessage_axis.tstrb           => input_message_tstrb_dc,
+    i_inputmessage_axis.tuser           => input_message_tuser_dc,
     o_inputmessage_axis_tready.tready   => input_message_tready_int,
-    i_packet_size                       => unsigned(conf_packet_size),
-    i_packet_samples_acked              => unsigned(conf_packet_samples_acked),
-    i_first_packet_sample_num           => unsigned(conf_first_packet_sample_num),
+    i_packet_size                       => unsigned(conf_packet_size_dc),
+    i_packet_samples_acked              => unsigned(conf_packet_samples_acked_dc),
+    i_first_packet_sample_num           => unsigned(conf_first_packet_sample_num_dc),
     --i_last_packet_sample_num            => unsigned(conf_last_packet_sample_num),
-    i_new_config                        => conf_new_config,
+    i_new_config                        => conf_new_config_dc,
     o_stream_write_error                => error(0),
     o_of_error                          => error(5 downto 1),
     o_cmd_fifo_err                      => error(7 downto 6),
@@ -183,11 +203,11 @@ sb_inp_buffer : entity work.dbe_subband_generator_overlap_buffer_1_0
     o_outmessage_axis.tuser             => output_message_tuser,
     i_outmessage_axis_tready.tready     => output_message_tready,
 
-    i_aximm_clock                       => not(aximm_clk),
+    i_aximm_clock                       => aximm_clk,
     i_aximm_reset                       => dsp_reset,
-    i_scale_schedule                    => conf_fft_scale_sched(15 downto 0),
+    i_scale_schedule                    => conf_fft_scale_sched_dc(15 downto 0),
     o_buffer_error                      => open,
-    i_dsp550_clk                        => not(dsp_clk),
+    i_dsp550_clk                        => dsp_clk,
     i_dsp550_reset                      => dsp_reset
   );
 
