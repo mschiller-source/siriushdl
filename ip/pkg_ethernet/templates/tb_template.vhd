@@ -23,14 +23,21 @@
 -- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
 -- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 --------------------------------------------------------------------------------
+library vunit_lib;
+  context vunit_lib.vunit_context;
+
 library ieee;
   use ieee.std_logic_1164.all;
 
---library work;
+library siriushdl;
   -- Fill in libraries as needed
-  use work.common_tb_package.all;
+  use siriushdl.common_tb_package.all;
+
 
 entity tb_template is
+  generic(
+    runner_cfg : string -- Required by VUnit
+  );
 end entity;
 
 architecture tb of tb_template is
@@ -116,6 +123,8 @@ begin
   -----------------------------
   p_test_sequencer : process
   begin
+    test_runner_setup(runner, runner_cfg); -- Required by VUnit
+
     -- Control flow of tests here
     init_all_test_flags(test_flags);
     init_all_process_sequencer_flags(process_flags);

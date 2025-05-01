@@ -148,7 +148,8 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,idle_inserter=None,b
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximm"),
                                 dut.aximm_clk,
                                 dut.aximm_reset)
-
+    axil_master.write_if.log.setLevel(logging.WARN) # type: ignore
+    axil_master.read_if.log.setLevel(logging.WARN) # type: ignore
     if idle_inserter is not None:
         axis_source.set_pause_generator(idle_inserter())
     if backpressure_inserter is not None:

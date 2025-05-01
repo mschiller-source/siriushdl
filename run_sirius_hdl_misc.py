@@ -81,6 +81,8 @@ shdl.add_source_files("./ip/axis_start_packet_generator/testbench/*.vhd",allow_e
 shdl.add_source_files("./ip/aximm_fifo_fpga_to_sw/testbench/*.vhd",allow_empty=True)
 sp.tb_aximm_fifo_fpga_to_sw_1_0_setup(shdl)
 
+#compile the axi arb testbench
+shdl.add_source_files(join(script_dir,"ip/axis_arb_mux/testbench/*.vhd"),allow_empty=True)
 
 # compile the dsp_nci_block
 #shdl.add_source_files("./ip/dsp_nci_spec_analyzer/testbench/*.vhd",allow_empty=True)

@@ -134,7 +134,11 @@ signal fft_errors                 : std_logic_vector(31 downto 0) := (others => 
 signal fft_overflow_in_clk        : std_logic_vector(31 downto 0) := (others => '0');
 signal fft_overflow_aximm         : std_logic_vector(31 downto 0) := (others => '0');
 signal in_reset                   : std_logic;
+signal in_reset_p2					 : std_logic;
+signal in_reset_p1                : std_logic;
 signal out_reset                  : std_logic;
+signal out_reset_p1               : std_logic;
+signal out_reset_p2               : std_logic;
 signal reset_aximm_c_to_w         : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal reset_aximm_w_to_c         : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 constant c_words_per_packet       : integer := (g_fft_size/g_wb_factor);
@@ -294,6 +298,21 @@ fft_inst : entity work.math_casper_wb_fft_axi_1_0
     o_meta_fifo_uf              => oclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_UFB_OFFSET)
   );
 
+reset_pipe_inclk_proc : process (i_in_clk)
+begin
+   if rising_edge(i_in_clk) then
+      in_reset_p1 <= in_reset_p2;
+      in_reset    <= in_reset_p1;
+   end if;
+end process reset_pipe_inclk_proc;
+reset_pipe_outclk_proc : process (i_in_clk)
+begin
+   if rising_edge(i_out_clk) then
+      out_reset_p1  <= out_reset_p2;
+      out_reset     <= out_reset_p1;
+   end if;
+end process reset_pipe_outclk_proc;
+  
 reset_gen : entity siriushdl.aximm_reset_1_0
   generic map(
     g_pipereset => (0=> 4, 1=>4, others => 0),
@@ -306,8 +325,8 @@ reset_gen : entity siriushdl.aximm_reset_1_0
     o_aximm_w_to_c => reset_aximm_w_to_c,
     i_reset_clk(0) => i_in_clk,
     i_reset_clk(1) => i_out_clk,
-    o_reset(0)     => in_reset,
-    o_reset(1)     => out_reset
+    o_reset(0)     => in_reset_p2,
+    o_reset(1)     => out_reset_p2
   );
 axi_mm_interface_inst : entity work.math_casper_wb_fft_dbe_axi_cheby_1_0
   port map(

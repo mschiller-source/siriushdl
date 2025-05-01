@@ -420,7 +420,7 @@ o_rx_arst_n_sync <= '0';
         for seg in 0 to num_segs-1 loop
           -- data
           for byte in 0 to seg_width_bytes-1 loop
-            v_tx_seg_bus_if_byte := i_tx_mac_seg_bus_if.seg_bus.data(num_segs-1-seg)((seg_width_bytes-byte)*8-1 downto (seg_width_bytes-byte-1)*8);
+            v_tx_seg_bus_if_byte := i_tx_mac_seg_bus_if.seg_bus.data(num_segs-1-seg)((seg_width_bytes-byte)*8-1 downto (seg_width_bytes-byte-1)*8); -- @suppress "Superfluous reset: 'v_tx_seg_bus_if_byte' is not a register"
             o_tx_mac_data((seg*seg_width_bytes+byte+1)*8-1 downto (seg*seg_width_bytes+byte)*8) <= v_tx_seg_bus_if_byte;
           end loop;
         end loop;
@@ -515,7 +515,7 @@ o_rx_arst_n_sync <= '0';
         for seg in 0 to num_segs-1 loop
           -- data
           for byte in 0 to seg_width_bytes-1 loop
-            v_rx_seg_bus_if_byte := i_rx_mac_data((seg*seg_width_bytes+byte+1)*8-1 downto (seg*seg_width_bytes+byte)*8);
+            v_rx_seg_bus_if_byte := i_rx_mac_data((seg*seg_width_bytes+byte+1)*8-1 downto (seg*seg_width_bytes+byte)*8); -- @suppress "Superfluous reset: 'v_rx_seg_bus_if_byte' is not a register"
             rx_mac_seg_bus_if_data(num_segs-1-seg)((seg_width_bytes-byte)*8-1 downto (seg_width_bytes-byte-1)*8) <= v_rx_seg_bus_if_byte;
           end loop;
         end loop;

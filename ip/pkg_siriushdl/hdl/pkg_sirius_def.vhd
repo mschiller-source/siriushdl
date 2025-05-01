@@ -35,14 +35,16 @@ package pkg_sirius_def is
 function f_log2_ceil(N : natural)                 return positive;
 
 -- Define some matrix types we will use to pass signal between files
-type unsigned_array is array(natural range <>)    of unsigned;
-type slv_array is array(natural range <>)         of std_logic_vector;
-type slv_array_pipe is array(natural range <>)    of slv_array;
-type signed_array is array(natural range <>)      of signed;
-type integer_array is array(natural range <>)     of integer;
-type natural_array is array (natural range <>)    of natural;
-type boolean_array is array (natural range <>)    of boolean;
-type real_array is array (natural range <>)       of real;
+type unsigned_array is array(natural range <>)      of unsigned;
+type unsigned_tensor is array(natural range <>)     of unsigned_array;
+type slv_array is array(natural range <>)           of std_logic_vector;
+type slv_array_pipe is array(natural range <>)      of slv_array;
+type signed_array is array(natural range <>)        of signed;
+type signed_tensor is array(natural range <>)       of signed_array;
+type integer_array is array(natural range <>)       of integer;
+type natural_array is array (natural range <>)      of natural;
+type boolean_array is array (natural range <>)      of boolean;
+type real_array is array (natural range <>)         of real;
 
 function maxintarray(N: integer_array)            return integer;
 function resize_signedarray(input: signed_array; output_width : integer) return signed_array;
@@ -52,6 +54,7 @@ function f_lcm (numa:integer;numb:integer) return integer;
 function f_lowest_zero (data : std_logic_vector) return integer;
 function f_div_ceil(dividend, divisor : integer) return integer;
 function f_sum_slv(slv : std_logic_vector) return natural;
+function f_normalize_slv_range_downto(slv : std_logic_vector) return std_logic_vector;
       
 end package pkg_sirius_def;
 
@@ -156,6 +159,19 @@ package body pkg_sirius_def is
       end if;
     end loop;
     return sum;
+  end function;
+
+  -- Takes an SLV of unknown range type and normalizes it to use a downto range type.
+  -- Helpful when a user is expected to pass in a value on a generic with an unconstrained range
+  -- or pass in a signal on a port with an unconstrained range.
+  function f_normalize_slv_range_downto(slv : std_logic_vector) return std_logic_vector is
+    variable normalized_slv : std_logic_vector(slv'high downto slv'low);
+  begin
+    for slv_bit in slv'low to slv'high loop
+      normalized_slv(slv_bit) := slv(slv_bit);
+    end loop;
+
+    return normalized_slv;
   end function;
   
 end package body pkg_sirius_def;

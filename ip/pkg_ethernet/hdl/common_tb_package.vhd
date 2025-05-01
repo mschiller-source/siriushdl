@@ -15,6 +15,9 @@ library ieee;
 library siriushdl;
   use siriushdl.pkg_sirius_def.natural_array;
 
+--library vunit_lib; 
+--  context vunit_lib.vunit_context;
+
 package common_tb_package is
   --------------------------------------------
   --------------------------------------------
@@ -372,20 +375,27 @@ package body common_tb_package is
   procedure report_on_test(constant tb_name       : in    string;
                            constant test_select   : in    natural;
                            signal   test_flags : inout test_flags_array) is
+    variable v_vu_pass : boolean;
   begin
+    v_vu_pass := true;
     if(test_flags(test_select).test_skipped='1') then
       assert (false) report tb_name & ": Test " & integer'image(test_select) & " was skipped." severity note;
     elsif(test_flags(test_select).test_in_progress='1') then
       assert (false) report tb_name & ": Test " & integer'image(test_select) & " still in progress." severity note;
+      v_vu_pass := false;
     elsif(test_flags(test_select).test_done='1') then
       if(test_flags(test_select).test_passed='0') then
         assert (false) report tb_name & ": Test " & integer'image(test_select) & " failed!" severity error;
+        v_vu_pass := false;
       else
         assert (false) report tb_name & ": Test " & integer'image(test_select) & " passed!" severity note;
       end if;
     else
       assert (false) report tb_name & ": Test " & integer'image(test_select) & " unknown error!" severity error;
+      v_vu_pass := false;
     end if;
+
+    --check(v_vu_pass=true, tb_name & ": Test " & integer'image(test_select) & " failed!"); -- VUnit function
     wait for 1 ns;
   end procedure;
 

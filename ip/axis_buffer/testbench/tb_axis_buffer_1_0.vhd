@@ -308,6 +308,8 @@ begin
           if data_received='0' then
             wait for 1 us;
             report "Time Check! " & integer'image(waitloopidx) & "us elapsed" severity note;
+          else
+            wait until axi_controller_clk'event and axi_controller_clk='1';
           end if;
         end loop;
         check(data_received='1', "All data was not verified after 100mS something went wrong");
