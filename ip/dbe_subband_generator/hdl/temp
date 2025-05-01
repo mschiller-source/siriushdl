@@ -1,0 +1,50 @@
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(0)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(1)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(2)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(3)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(4)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(5)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(6)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(7)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(8)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(9)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(10)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(11)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(12)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(13)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(14)/nco_inst/data_sine_reg
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(15)/nco_inst/data_sine_reg
+
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(0)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(1)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(2)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(3)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(4)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(5)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(6)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(7)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(8)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(9)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(10)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(11)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(12)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(13)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(14)/nco_inst/cmult_data_imag
+add wave sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(15)/nco_inst/cmult_data_imag
+
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(0)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(1)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(2)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(3)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(4)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(5)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(6)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(7)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(8)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(9)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(10)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(11)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(12)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(13)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(14)/nco_inst/round_data_imag
+sim:/dbe_subband_generator_nco_cocotb_1_0/uut/gen_nco_per_sample(15)/nco_inst/round_data_imag

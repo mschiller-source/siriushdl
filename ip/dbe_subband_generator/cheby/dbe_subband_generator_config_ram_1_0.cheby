@@ -23,7 +23,7 @@ memory-map:
               - field:
                   name: IFFT_SCALE_SCHEDULE
                   description: IFFT Scale Schedule,  Bit for each stage of the IFFT indicating if a divide by 2 should occur
-                  range: 24-16
+                  range: 24-12
               - field:
                   name: IFFTSize
                   description: 2**(N), eg "1001" = 512 IFFT (max supported as of 1/7/2025)

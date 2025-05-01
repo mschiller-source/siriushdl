@@ -9,7 +9,8 @@
 -- Created on: Jan 2, 2025
 -- Description: Wraps the overlap buffer for processing with cocotb
 --------------------------------------------------------------------------------
--- Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA
+-- Copyright (C) 2025 Associated Universities, Inc. Washington DC
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -157,7 +158,8 @@ sb_inp_buffer : entity work.dbe_subband_generator_overlap_buffer_1_0
 
     i_aximm_clock                       => aximm_clk,
     i_aximm_reset                       => dsp_reset,
-    i_scale_schedule                    => conf_fft_scale_sched(15 downto 0)
+    i_scale_schedule                    => conf_fft_scale_sched(15 downto 0),
+    o_buffer_error                      => open
   );
 
 

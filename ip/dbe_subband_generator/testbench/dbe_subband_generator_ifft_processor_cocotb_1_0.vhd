@@ -9,7 +9,8 @@
 -- Created on: Feb 13, 2025
 -- Description: Wraps the IFFT Processor for CocoTB
 --------------------------------------------------------------------------------
--- Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA
+-- Copyright (C) 2025 Associated Universities, Inc. Washington DC
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -34,7 +35,7 @@ entity dbe_subband_generator_ifft_processor_cocotb_1_0 is
       aximm_reset          : in std_logic;
       aximm_awvalid        : in    std_logic;
       aximm_awready        : out   std_logic;
-      aximm_awaddr         : in    std_logic_vector(14 downto 0);
+      aximm_awaddr         : in    std_logic_vector(15 downto 0);
       aximm_awprot         : in    std_logic_vector(2 downto 0);
       aximm_wvalid         : in    std_logic;
       aximm_wready         : out   std_logic;
@@ -45,7 +46,7 @@ entity dbe_subband_generator_ifft_processor_cocotb_1_0 is
       aximm_bresp          : out   std_logic_vector(1 downto 0);
       aximm_arvalid        : in    std_logic;
       aximm_arready        : out   std_logic;
-      aximm_araddr         : in    std_logic_vector(14 downto 0);
+      aximm_araddr         : in    std_logic_vector(15 downto 0);
       aximm_arprot         : in    std_logic_vector(2 downto 0);
       aximm_rvalid         : out   std_logic;
       aximm_rready         : in    std_logic;
@@ -279,7 +280,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     SubbandConfigRam_write_o                    => open,
     SubbandConfigRam_readdatavalid_i            => '0',
     SubbandConfigRam_waitrequest_i              => '0',
-    unsigned(IFFTProcessor0I_address_o)         => ifftprocessI_avl_c_to_w.address(10 downto 2),
+    unsigned(IFFTProcessor0I_address_o)         => ifftprocessI_avl_c_to_w.address(11 downto 2),
     IFFTProcessor0I_readdata_i                  => ifftprocessI_avl_w_to_c.readdata,
     IFFTProcessor0I_writedata_o                 => ifftprocessI_avl_c_to_w.writedata,
     IFFTProcessor0I_byteenable_o                => ifftprocessI_avl_c_to_w.byteenable,
@@ -311,7 +312,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     IFFTProcessor3I_write_o                     => open,
     IFFTProcessor3I_readdatavalid_i             => '0',
     IFFTProcessor3I_waitrequest_i               => '0',
-    unsigned(IFFTProcessor0Q_address_o)         => ifftprocessQ_avl_c_to_w.address(10 downto 2),
+    unsigned(IFFTProcessor0Q_address_o)         => ifftprocessQ_avl_c_to_w.address(11 downto 2),
     IFFTProcessor0Q_readdata_i                  => ifftprocessQ_avl_w_to_c.readdata,
     IFFTProcessor0Q_writedata_o                 => ifftprocessQ_avl_c_to_w.writedata,
     IFFTProcessor0Q_byteenable_o                => ifftprocessQ_avl_c_to_w.byteenable,
@@ -342,7 +343,31 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     IFFTProcessor3Q_read_o                      => open,
     IFFTProcessor3Q_write_o                     => open,
     IFFTProcessor3Q_readdatavalid_i             => '0',
-    IFFTProcessor3Q_waitrequest_i               => '0'
+    IFFTProcessor3Q_waitrequest_i               => '0',
+    OverlapBufferSettings_FFTPacketSize_o       => open,
+    OverlapBufferSettings_FFTPacketSamplesAcked_o => open,
+    OverlapBufferSettings_wr_o                  => open,
+    FirstPacketStartTime_o                      => open,
+    FirstPacketStartTime_wr_o                   => open,
+    FFTScaleSchedule_o                          => open,
+    FFTScaleSchedule_wr_o                       => open,
+    OverlapBufferErrors_i                       => (others => '0'),
+    fft_overflow_i                              => (others => '0'),
+    fft_errors_i                                => (others => '0'),
+    SchedulerError_i                            => (others => '0'),
+    IFFTProc0ErrorReg_i                         => (others => '0'),
+    IFFTProc0FFTErrorReg_i                      => (others => '0'),
+    IFFTProc0FFTOverflowReg_i                   => (others => '0'),
+    IFFTProc1ErrorReg_i                         => (others => '0'),
+    IFFTProc1FFTErrorReg_i                      => (others => '0'),
+    IFFTProc1FFTOverflowReg_i                   => (others => '0'),
+    IFFTProc2ErrorReg_i                         => (others => '0'),
+    IFFTProc2FFTErrorReg_i                      => (others => '0'),
+    IFFTProc2FFTOverflowReg_i                   => (others => '0'),
+    IFFTProc3ErrorReg_i                         => (others => '0'),
+    IFFTProc3FFTErrorReg_i                      => (others => '0'),
+    IFFTProc3FFTOverflowReg_i                   => (others => '0'),
+    AXIArbMuxErrors_i                           => (others => '0')
   );
 
 check_error : process(aximm_clk)
@@ -393,6 +418,18 @@ dbe_subband_ifft_processor_1_0_inst : entity siriushdl.dbe_subband_generator_iff
     i_inputmessage_axis.tuser         => input_message_tuser,
     o_inputmessage_axis_tready.tready => input_message_tready_int,
 
+    o_dbg_ifftin_axis_tdata           => open,
+    o_dbg_ifftin_axis_tvalid          => open,
+    o_dbg_ifftin_axis_tlast           => open,
+    o_dbg_ifft_axis_tdata             => open,
+    o_dbg_ifft_axis_tvalid            => open,
+    o_dbg_ifft_axis_tlast             => open,
+    o_dbg_dec_tdata                   => open,
+    o_dbg_dec_tvalid                  => open,
+    o_dbg_dec_tlast                   => open,
+    o_dbg_nco_tdata                   => open,
+    o_dbg_nco_tvalid                  => open,
+    o_dbg_nco_tlast                   => open,
     o_outmessage_axis                 => outmessage,
     i_outmessage_axis_tready          => outmessage_ready
 

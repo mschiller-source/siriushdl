@@ -9,6 +9,338 @@ memory-map:
       name: DBESubbandGenResetGen
       description: TBD
       filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby
+
+  - reg:
+      name: OverlapBufferSettings
+      description: Settings for the FFT
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      children:
+      - field:
+          name: FFTPacketSize
+          description: This programs the FFTsize/16 (LSB represents 16 samples),  this is typically 512 (which programs a 8192 FFT)
+          range: 15-0
+          type: unsigned
+      - field:
+          name: FFTPacketSamplesAcked  
+          description: Programs the number of samples fully used in each iteration. Typically programmed to 384 which means 6144 samples are acked.
+          range: 31-16
+  - reg:
+      name: FirstPacketStartTime
+      description: Start time of First Packet LSB=16 samples
+      width: 64
+      access: rw
+      x-hdl:
+        write-strobe: True
+  - reg:
+      name: FFTScaleSchedule
+      description: Gain Settings for the FFT each bit (starting from 0) represents a stage of the FFT and if it should apply a /2 gain adjustment, write after FirstPacketStartTime and OverlapBufferSettings
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+  - reg:
+      name: OverlapBufferErrors
+      description: Error Flags for the Overlap Buffer
+      width: 32
+      access: rw
+      x-hdl:
+        port: reg
+      children:
+      - field:
+          name: CmdFifoOverflow
+          description: Indicates the Command Fifo has overflown
+          range: 0
+          type: unsigned
+          x-hdl:
+            type: or-clr
+      - field:
+          name: CmdFifoUnderflow
+          description: Indicates the Command Fifo has underflown
+          range: 1
+          type: unsigned
+          x-hdl:
+            type: or-clr
+      - field:
+          name: StreamWriteErr
+          description: A stream write error has occured
+          range: 2
+          type: unsigned
+          x-hdl:
+            type: or-clr
+      - field:
+          name: outputbuf_metafifo_ovf
+          description: The output buffer Meta Fifo has overflown
+          range: 3
+          type: unsigned
+          x-hdl:
+            type: or-clr
+      - field:
+          name: outputbuf_datafifo_ovf
+          description: The output buffer Data Fifo has overflowm
+          range: 4
+          type: unsigned
+          x-hdl:
+            type: or-clr
+      - field:
+          name: outputbuf_outfifo_ovf
+          description: The output buffer Out Fifo has overflown
+          range: 5
+          type: unsigned
+          x-hdl:
+            type: or-clr
+      - field:
+          name: outputbuf_datafifo_uf
+          description: The output buffer data Fifo has underflown
+          range: 6
+          type: unsigned
+          x-hdl:
+            type: or-clr
+      - field:
+          name: outputbuf_metafifo_uf
+          description: The output buffer meta Fifo has underflown
+          range: 7
+          type: unsigned
+          x-hdl:
+            type: or-clr
+      - field:
+          name: HeaderErr
+          description: A Header error has been detected
+          range: 8
+          type: unsigned
+          x-hdl:
+            type: or-clr
+      - field:
+          name: BuffOvfUF
+          description: A Buffer Underflow or overflow as occurred
+          range: 9
+          type: unsigned
+          x-hdl:
+            type: or-clr
+  - reg:
+      name: fft_overflow
+      description: Overflow flags from FFT.
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: fft_errors
+      description: Error Flags for the FFT Wrapper
+      width: 32
+      access: rw
+      x-hdl:
+        port: reg
+      children:
+      - field:
+          name: prebuf_meta_fifo_ovf
+          description: Overflow in prebuf meta fifo
+          range: 0
+          type: unsigned
+          x-hdl:
+            type: or-clr
+      - field:
+          name: prebuf_data_fifo_ovf
+          description: Overflow in prebuf data fifo
+          range: 1
+          x-hdl:
+            type: or-clr
+      - field:
+          name: prebuf_out_fifo_ovf
+          description: Overflow in prebuf output fifo
+          range: 2
+          x-hdl:
+            type: or-clr
+      - field:
+          name: prebuf_data_fifo_uf
+          description: Underflow in prebuf data fifo
+          range: 3
+          x-hdl:
+            type: or-clr
+      - field:
+          name: prebuf_meta_fifo_uf
+          description: Underflow in prebuf meta fifo
+          range: 4
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_meta_fifo_ovfA
+          description: Indicates the metafifoA overflow inside FFT block
+          range: 5
+          x-hdl:
+            type: or-clr  
+      - field:
+          name: fft_meta_fifo_ufA
+          description: Indicates the metafifoA underflow inside FFT block
+          range: 6
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_unexpected_size
+          description: Indicates the input data was not the pre-programmed FFT size
+          range: 7
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_meta_fifo_ovfB
+          description: Indicates the metafifoB overflow inside FFT block
+          range: 8
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_data_fifo_ovfB
+          description: Indicates the datafifoB overflow inside FFT block
+          range: 9
+          x-hdl:
+            type: or-clr 
+      - field:
+          name: fft_out_fifo_ovfB
+          description: Indicates the outfifo overflow inside FFT block
+          range: 10
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_data_fifo_ufB
+          description: Indicates the datafifoB underflow inside FFT block
+          range: 11
+          x-hdl:
+            type: or-clr  
+      - field:
+          name: fft_meta_fifo_ufB
+          description: Indicates the metafifoB underflow inside FFT block
+          range: 12
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_postbuf_meta_fifo_ovf
+          description: Indicates the post buf meta fifo overflown
+          range: 13
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_postbuf_data_fifo_ovf
+          description: Indicates the post buf data fifo overflown
+          range: 14
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_postbuf_out_fifo_ovf
+          description: Indicates the post buf out fifo overflown
+          range: 15
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_postbuf_data_fifo_uf
+          description: Indicates the post buf data fifo underflown
+          range: 16
+          x-hdl:
+            type: or-clr
+      - field:
+          name: fft_postbuf_meta_fifo_uf
+          description: Indicates the post buf meta fifo underflown
+          range: 17
+          x-hdl:
+            type: or-clr
+  - reg:
+      name: SchedulerError
+      description: Scheduler Error flags
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: IFFTProc0ErrorReg
+      description: IFFTProc0 Error regs
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: IFFTProc0FFTErrorReg
+      description: IFFTProc0 FFT Error regs
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: IFFTProc0FFTOverflowReg
+      description: IFFTProc0 FFT Overflow regs
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: IFFTProc1ErrorReg
+      description: IFFTProc\1 Error regs
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: IFFTProc1FFTErrorReg
+      description: IFFTProc1 FFT Error regs
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: IFFTProc1FFTOverflowReg
+      description: IFFTProc1 FFT Overflow regs
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: IFFTProc2ErrorReg
+      description: IFFTProc2 Error regs
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: IFFTProc2FFTErrorReg
+      description: IFFTProc2 FFT Error regs
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: IFFTProc2FFTOverflowReg
+      description: IFFTProc2 FFT Overflow regs
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: IFFTProc3ErrorReg
+      description: IFFTProc3 Error regs
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: IFFTProc3FFTErrorReg
+      description: IFFTProc3 FFT Error regs
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: IFFTProc3FFTOverflowReg
+      description: IFFTProc3 FFT Overflow regs
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
+      name: AXIArbMuxErrors
+      description: AXIArbMuxErrors
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
   - reg:
       name: SubbandGenScheduleTimestamp
       description: Timestamp To apply subband config change at
