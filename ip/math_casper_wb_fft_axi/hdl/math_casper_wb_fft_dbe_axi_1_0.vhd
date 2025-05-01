@@ -134,7 +134,7 @@ signal fft_errors                 : std_logic_vector(31 downto 0) := (others => 
 signal fft_overflow_in_clk        : std_logic_vector(31 downto 0) := (others => '0');
 signal fft_overflow_aximm         : std_logic_vector(31 downto 0) := (others => '0');
 signal in_reset                   : std_logic;
-signal in_reset_p2					 : std_logic;
+signal in_reset_p2					      : std_logic;
 signal in_reset_p1                : std_logic;
 signal out_reset                  : std_logic;
 signal out_reset_p1               : std_logic;

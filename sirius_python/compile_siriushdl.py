@@ -53,6 +53,19 @@ def compile_siriushdl(vu,script_dir,args):
   shdl.add_source_files(join(script_dir,"ip/jesd_ti_jmode30/hdl/jesd204c_crc12_1_0.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/jesd_ti_jmode30/hdl/*.vhd"),allow_empty=True)
 
+  # Pseudo-random number generator
+  shdl.add_source_files(join(script_dir,"ip/pseudo_random_gen/hdl/*.vhd"),allow_empty=True)
+
+  # math_mult_add
+  shdl.add_source_files(join(script_dir,"ip/math_mult_add/hdl/*.vhd"),allow_empty=True)
+
+  # math_mult_wide
+  shdl.add_source_files(join(script_dir,"ip/math_mult_wide/hdl/*.vhd"),allow_empty=True)
+
+  # NCO
+  shdl.add_source_files(join(script_dir,"ip/math_nco_with_cmult/hdl/*.vhd"),allow_empty=True)
+
+  # Subband Generator
   shdl.add_source_files(join(script_dir,"ip/dbe_subband_generator/hdl/*.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/math_casper_wb_fft_axi/hdl/*.vhd"),allow_empty=True)
 
