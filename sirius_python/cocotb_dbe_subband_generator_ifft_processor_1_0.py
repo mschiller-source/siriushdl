@@ -27,9 +27,21 @@ from casper_r2sdf_fft import twiddle_gen,pfft,roundsat
 from scipy import io
 from scipy.fft import fft, ifft,fftshift
 import math
+from dbe_subband_generator_nco_model_1_0 import DbeSubbandGeneratorNco
 
+async def tb_load_roms(dut, nco):
+  hdlFullCosineLut = np.zeros(2**(nco.lutTableDepthLog+2), dtype=np.int32)
+  hdlFullSineLut = np.zeros(2**(nco.lutTableDepthLog+2), dtype=np.int32)
+  for addr in range(2**(nco.lutTableDepthLog+2)):
+    dut.i_phase_addr.value = addr
+    await Timer(1, units="ns")
+    hdlFullCosineLut[addr] = nco.to_signed_int(int(dut.o_cosine_rom.value), nco.bitsPerIQ)
+    hdlFullSineLut[addr] = nco.to_signed_int(int(dut.o_sine_rom.value), nco.bitsPerIQ)
 
-async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params,coefI,coefQ,data_to_send):
+  nco.hdlFullCosineLut = hdlFullCosineLut 
+  nco.hdlFullSineLut = hdlFullSineLut 
+
+async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params,coefI,coefQ,data_to_send,nco):
     idx:int = 0
     # We expect more packets
     #packetidx:int = 0
@@ -85,7 +97,7 @@ async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params,coefI,co
         
         dend = dstart + input_packet_size
         print(f"Getting compare data dstart={dstart} dend={dend}")
-        pydata = np.squeeze(sg_helpers.ifft_proc_model(coefI,coefQ,data_to_send[dstart:dend],test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_scale_sched[sbidx],test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx],test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]//(8192//512),test_config.subbandconfig_ifft[bnk_id][sinkid].postifftgain[sbidx],idx))
+        pydata = np.squeeze(sg_helpers.ifft_proc_model(coefI,coefQ,data_to_send[dstart:dend],test_config.subbandconfig_ifft[bnk_id][sinkid].ifft_scale_sched[sbidx],test_config.subbandconfig_ifft[bnk_id][sinkid].postifftdecimation[sbidx],test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]//(8192//512),test_config.subbandconfig_ifft[bnk_id][sinkid].postifftgain[sbidx],sample_count,test_config.subbandconfig_ifft[bnk_id][sinkid].nco_dither[sbidx],test_config.subbandconfig_ifft[bnk_id][sinkid].ncofreq[sbidx],test_config.subbandconfig_ifft[bnk_id][sinkid].ncophase[sbidx],nco,idx))
         dstart = dstart + test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]//(8192//512)
         #print(f"pydata.shape = {pydata.shape} compare_data.shape = {compare_data.shape}")
         compare_data[idx,:] = pydata
@@ -214,7 +226,7 @@ async def gen_ifft_proc_in(dut,axis_source,test_config:sg_sched_params,data_to_s
     return packets_to_sim
 
 @cocotb.coroutine
-async def sg_scheduler_test(dut,test_config:sg_sched_params,idle_inserter=None,backpressure_inserter=None):
+async def sg_scheduler_test(dut,test_config:sg_sched_params,nco,idle_inserter=None,backpressure_inserter=None):
     
     packets_to_sim = test_config.packets_to_sim
     samples_per_dword = test_config.samples_per_dword  # sample size of 12bits is assumed in python
@@ -235,7 +247,7 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,idle_inserter=None,b
         axis_source.set_pause_generator(idle_inserter())
     if backpressure_inserter is not None:
         axis_sink.set_pause_generator(backpressure_inserter[0]())
-
+    await tb_load_roms(dut, nco)
     await reset_dut(resetsig=dut.aximm_reset,clksig=dut.aximm_clk, duration_ns=500)
     dut._log.info(f"Releasing AXI Resets")
     await release_axi_reset(axil_master,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_DBESUBBANDGENRESETGEN,dut)
@@ -291,7 +303,7 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,idle_inserter=None,b
     #print(f"Max real fftdata={np.max(np.abs(np.real(fftdata)))} Max imag fftdata={np.max(np.abs(np.imag(fftdata)))}")
     data_to_send = roundsat(fftdata/8,1,17,0,1,1,1)
     #print(f"Max real data_to_send={np.max(np.abs(np.real(data_to_send)))} Max imag data_to_send={np.max(np.abs(np.imag(data_to_send)))}")
-    sink_task = cocotb.start_soon(check_ifft_proc_out(dut,axis_sink,test_config,coef_real,coef_imag,data_to_send))
+    sink_task = cocotb.start_soon(check_ifft_proc_out(dut,axis_sink,test_config,coef_real,coef_imag,data_to_send,nco))
 
 
     matdict = {}
@@ -311,15 +323,38 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,idle_inserter=None,b
 
 # The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
 logging.basicConfig(level=logging.WARN)
+
+
+wordsPerPacket = 16
+headerWords = 1
+trailerWords = 1
+dataWordsPerPacket = wordsPerPacket - headerWords - trailerWords
+samplesPerWord = 16
+samplesPerPacket = dataWordsPerPacket * samplesPerWord
+bitsPerIQ = 18
+
+# Info about the NCO itself
+phaseAccumBits = 36
+lutTableDepthLog = 12
+ditherScalarLog = 36-12-2+1
+ditherPrngMaxPhaseBits = 8
+
+#####################
+# Create NCO Model
+#####################
+# Defer loading the ROMs until testbench is up and running
+# Load ROMs from testbench top level
+nco = DbeSubbandGeneratorNco(samplesPerWord, bitsPerIQ, phaseAccumBits, lutTableDepthLog, ditherScalarLog, ditherPrngMaxPhaseBits, hdlFullCosineLut=None, hdlFullSineLut=None)
+
 # to test the parsing at different shifts we shift subband_center by 225
 # since 225 mod 16 = 1, that causes all possible 16 shifts to be tested at least once
 subband_configifft0 = sg_sched_subband_config(stream_num=[0x0,0x4,0x8,0xc],
                                               ifft_scale_sched=[0xde,0xad,0xbe,0xef],
                                               ifft_size=[9,9,9,9],
                                               postifftgain=[65536,32768,16384,8192],
-                                              ncofreq=[0x123456789,0x234567890,0x345678901,0x456789012],
+                                              ncofreq=[0x0,0x12321,0xDEADBEEF,0xFEEDBEEF],
                                               ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
-                                              nco_dither=[0x10,0x12,0x13,0x14],
+                                              nco_dither=[0x0,0x0,0x0,0x0],
                                               subband_center=[1000,1900,2800,3700],
                                               subband_overlap=[6144,6144,6144,6144],
                                               outputgain=[65536,32768,16384,8192],
@@ -329,9 +364,9 @@ subband_configifft1 = sg_sched_subband_config(stream_num=[0x1,0x5,0x9,0xd],
                                               ifft_scale_sched=[0xde,0xad,0xbe,0xef],
                                               ifft_size=[9,9,9,9],
                                               postifftgain=[0x8003,0x8002,0x8001,0x8000],
-                                              ncofreq=[0x123456789,0x234567890,0x345678901,0x456789012],
-                                              ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
-                                              nco_dither=[0x10,0x12,0x13,0x14],
+                                              ncofreq=[0x0,0x523424,0x23423,0x125343],
+                                              ncophase=[0x789012345,0x567890123,0x678901234,0x890123456],
+                                              nco_dither=[0x0,0x0,0x0,0x0],
                                               subband_center=[1225,2125,3025,3925],
                                               subband_overlap=[6144,6144,6144,6144],
                                               outputgain=[0x9000,0x9001,0x9002,0x9003],
@@ -341,9 +376,9 @@ subband_configifft2 = sg_sched_subband_config(stream_num=[0x2,0x6,0xA,0xe],
                                               ifft_scale_sched=[0xde,0xad,0xbe,0xef],
                                               ifft_size=[9,9,9,9],
                                               postifftgain=[0x8003,0x8002,0x8001,0x8000],
-                                              ncofreq=[0x123456789,0x234567890,0x345678901,0x456789012],
-                                              ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
-                                              nco_dither=[0x10,0x12,0x13,0x14],
+                                              ncofreq=[0x0,0x0,0x0,0x0],
+                                              ncophase=[0x678901234,0x567890123,0x789012345,0x890123456],
+                                              nco_dither=[0x0,0x0,0x0,0x0],
                                               subband_center=[1450,2350,3250,4150],
                                               subband_overlap=[6144,6144,6144,6144],
                                               outputgain=[0x9000,0x9001,0x9002,0x9003],
@@ -353,9 +388,9 @@ subband_configifft3 = sg_sched_subband_config(stream_num=[0x3,0x7,0xb,0xf],
                                               ifft_scale_sched=[0xde,0xad,0xbe,0xef],
                                               ifft_size=[9,9,9,9],
                                               postifftgain=[0x8003,0x8002,0x8001,0x8000],
-                                              ncofreq=[0x123456789,0x234567890,0x345678901,0x456789012],
-                                              ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
-                                              nco_dither=[0x10,0x12,0x13,0x14],
+                                              ncofreq=[0x0,0x0,0x0,0x0],
+                                              ncophase=[0x890123456,0x678901234,0x789012345,0x567890123],
+                                              nco_dither=[0x0,0x0,0x0,0x0],
                                               subband_center=[1675,2575,3475,4375],
                                               subband_overlap=[6144,6144,6144,6144],
                                               outputgain=[0x9000,0x9001,0x9002,0x9003],
@@ -428,7 +463,7 @@ def cycle_pause_everyother():
                             0,1,0,1,
                             0,1,0,1])
 
-parameterize_test(sg_scheduler_test,"IfftProcNoWait",basic_config,None,None)
+parameterize_test(sg_scheduler_test,"IfftProcNoWait",basic_config,nco,None,None)
 #parameterize_test(sg_scheduler_test,"SchedulerPauseInput16",basic_config_div2,cycle_pause_16,None)
 #parameterize_test(sg_scheduler_test,"SchedulerPauseOutput16",basic_config,None,[cycle_pause_16,cycle_pause_16,cycle_pause_16,cycle_pause_16])
 #parameterize_test(sg_scheduler_test,"SchedulerPauseInputEveryOther",basic_config,cycle_pause_everyother,None)

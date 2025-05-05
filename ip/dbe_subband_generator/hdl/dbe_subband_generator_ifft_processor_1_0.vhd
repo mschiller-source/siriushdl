@@ -150,6 +150,8 @@ signal predecI                    : signed_array(g_samples_wide-1 downto 0)(g_bi
 signal predecQ                    : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0); -- @suppress "Signal predecQ is never read"
 signal gain_applied_data          : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 
+signal nc_nco_sinusoids           : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+
 
 signal word_idx                   : unsigned(f_log2_ceil(g_ifft_size) downto 0);
 --signal last_word_to_parse         : unsigned(f_log2_ceil(g_ifft_size) downto 0);
@@ -175,6 +177,44 @@ signal ifft_sample_lost_latched_d1: std_logic;
 signal first_word_to_parse_m1     : unsigned(f_log2_ceil(g_ifft_size) downto 0);
 signal dec_word_in_range          : std_logic;
 signal first_word_to_parse_d1     : unsigned(f_log2_ceil(g_ifft_size) downto 0);
+signal nco_error                  : std_logic_vector(1 downto 0);
+-- Degree of the polynomial used by the PRNG
+constant c_prng_poly_deg : natural := 100;
+-- Returns an SLV[100:0] that contains the primitive polynomial x^100 + x^37 + 1
+-- This polynomial's state has a sequence length of 2^99-1
+function get_prng_poly return std_logic_vector is
+  variable v_poly : std_logic_vector(c_prng_poly_deg downto 0);
+begin
+  v_poly := (others=>'0');
+  v_poly(100) := '1';
+  v_poly(37)  := '1';
+  v_poly(0)   := '1'; -- Unused in the LFSR but maintained for legibility of the polynomial
+  return v_poly;
+end function;
+function get_prng_init_state return slv_array is
+  variable v_prng_init_state : slv_array(g_samples_wide-1 downto 0)(c_prng_poly_deg-1 downto 0);
+begin
+  -- 16 Random numbers between 1 and 2**c_prng_poly_deg-1 statically assigned for repeatability 
+  v_prng_init_state(0)  := x"e87bfcdefa80d65b0b48eebe3";
+  v_prng_init_state(1)  := x"8956140c755f18ff78b07a8de";
+  v_prng_init_state(2)  := x"fa7d5439136d44c97d87aafe6";
+  v_prng_init_state(3)  := x"285dc956f1550abd383a1246e";
+  v_prng_init_state(4)  := x"c0ba98abdba6e640b338fd0bb";
+  v_prng_init_state(5)  := x"a59d03cd66af22b661890d2d1";
+  v_prng_init_state(6)  := x"3965aeb360a95cd364c79701d";
+  v_prng_init_state(7)  := x"e4976db98569f3e03bcdb6c6d";
+  v_prng_init_state(8)  := x"cd256b5377f74862ceac0c533";
+  v_prng_init_state(9)  := x"288248496c22217240d8e51ca";
+  v_prng_init_state(10) := x"9e8124885b1f81aa34852b111";
+  v_prng_init_state(11) := x"a77eba91786afdbcd973f5aa4";
+  v_prng_init_state(12) := x"b899db1ef6ec7087bd4bd6c0e";
+  v_prng_init_state(13) := x"1431f30d47397d952479f12d6";
+  v_prng_init_state(14) := x"09b187c5d1a2ae64724294e7b";
+  v_prng_init_state(15) := x"693e11beb2c3fc94851b6cd3b";
+  return v_prng_init_state;
+end function;
+constant c_dither_prng_poly : std_logic_vector(100 downto 0) := get_prng_poly;
+constant c_dither_prng_init_state : slv_array(g_samples_wide-1 downto 0)(c_prng_poly_deg-1 downto 0) := get_prng_init_state;
 
 
 
@@ -472,7 +512,21 @@ begin
       o_output_pulse_clkB    => o_error(idx+bs_fifo_error'length)
     );
 end generate;
-o_error(31 downto bs_fifo_error'length+axi_fifo_error'length) <= (others => '0');
+nco_error_cc_gen : for idx in nco_error'length-1 downto 0 generate
+begin
+  fiferr_cc_pulse_sync_1_0_inst : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_dsp_clk,
+      i_clkA_reset           => i_dsp_reset,
+      i_input_pulse_clkA     => nco_error(idx),
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_aximm_clk,
+      i_clkB_reset           => i_aximm_reset,
+      o_output_pulse_clkB    => o_error(idx+bs_fifo_error'length+axi_fifo_error'length)
+    );
+end generate;
+o_error(31 downto bs_fifo_error'length+axi_fifo_error'length+nco_error'length) <= (others => '0');
 
 
 bs_fifo_error(4 downto 0) <= (others => '0');
@@ -823,7 +877,32 @@ begin
 end generate postIFFTGain_gen;
 
 -- The NCO should be implemented here.
-nco_output <= gain_applied_data;
+--nco_output <= gain_applied_data;
+sg_nco_inst : entity siriushdl.dbe_subband_generator_nco_1_0
+  generic map(
+    g_mult_axi_data_pipe_style => 1,
+    g_nco_axi_data_pipe_style  => 1,
+    g_samples_wide             => g_samples_wide,
+    g_bits_per_sample          => g_bits_per_sample,
+    g_phase_bits               => 36,
+    g_lut_depth_log            => 12,
+    g_dither_scalar_log        => 23,--g_phase_bits-g_lut_depth_log-2+1,
+    g_dither_prng_poly         => c_dither_prng_poly,
+    g_max_phase_dither_bits    => 8,
+    g_dither_prng_init_state   => c_dither_prng_init_state
+  )
+  port map(
+    i_dsp_clk                     => i_dsp_clk,
+    i_dsp_srst                    => i_dsp_reset,
+    i_data_complex_axi_s          => gain_applied_data,
+    o_data_complex_axi_s_tready   => open,
+    o_data_complex_axi_s          => nco_output,
+    i_data_complex_axi_s_tready   => fft_axis_out_tready,
+    o_data_sinusoids_axi_s        => nc_nco_sinusoids,
+    i_data_sinusoids_axi_s_tready.tready => '1',
+    o_axi_hdr_iff_decim_err       => nco_error(0),
+    o_serialization_err           => nco_error(1)
+  );
 
 
 ifft_proc_axi_output_inst : entity siriushdl.axis_buffer_1_0
