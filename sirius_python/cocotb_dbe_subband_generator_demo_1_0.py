@@ -608,7 +608,7 @@ def create_config(fftsize,ifftsize):
                                                 postifftgain=[0x10000,0x10000,0x10000,0x10000],
                                                 ncofreq=[0x0,0x0,0x0,0x0],
                                                 ncophase=[0x890123456,0x678901234,0x789012345,0x567890123],
-                                                nco_dither=[0x0,0x0,0x0,0x0],,
+                                                nco_dither=[0x0,0x0,0x0,0x0],
                                                 subband_center=[1676*(2**(fftsize_log2-13)),2576*(2**(fftsize_log2-13)),3476*(2**(fftsize_log2-13)),4376*(2**(fftsize_log2-13))],
                                                 subband_overlap=[overlap,overlap,overlap,overlap],
                                                 outputgain=[0x8000,0x8000,0x8000,0x8000],
