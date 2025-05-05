@@ -212,7 +212,7 @@ assert g_fft_cell_to_capture_ts < g_fft_size report "Timestamp Capture point mus
 -- Insert a Tstart if tstart isn't already present
 tstart_gen : if g_input_has_tstart generate
   o_fft_axis_in <= in_data_axis_tr;
-  in_data_axis  <= i_fft_axis_in;
+  in_data_axis_p  <= i_fft_axis_in;
 else generate
   axis_start_inst : entity siriushdl.axis_start_packet_generator_1_0
     generic map(
