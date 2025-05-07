@@ -150,6 +150,8 @@ signal predecI                    : signed_array(g_samples_wide-1 downto 0)(g_bi
 signal predecQ                    : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0); -- @suppress "Signal predecQ is never read"
 signal gain_applied_data          : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 
+signal nc_nco_sinusoids           : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+
 
 signal word_idx                   : unsigned(f_log2_ceil(g_ifft_size) downto 0);
 --signal last_word_to_parse         : unsigned(f_log2_ceil(g_ifft_size) downto 0);
@@ -170,8 +172,49 @@ signal d_post_gainrnd_valid       : std_logic_vector(g_samples_wide-1 downto 0);
 signal d_post_gain_sat            : std_logic_vector(g_samples_wide*2-1 downto 0);
 signal dQ_post_gainrnd            : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
 signal fft_axis_out_d1            : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
-signal ifft_overflow_latched_d1 : std_logic;
-signal ifft_sample_lost_latched_d1 : std_logic;
+signal ifft_overflow_latched_d1   : std_logic;
+signal ifft_sample_lost_latched_d1: std_logic;
+signal first_word_to_parse_m1     : unsigned(f_log2_ceil(g_ifft_size) downto 0);
+signal dec_word_in_range          : std_logic;
+signal first_word_to_parse_d1     : unsigned(f_log2_ceil(g_ifft_size) downto 0);
+signal nco_error                  : std_logic_vector(1 downto 0);
+-- Degree of the polynomial used by the PRNG
+constant c_prng_poly_deg : natural := 100;
+-- Returns an SLV[100:0] that contains the primitive polynomial x^100 + x^37 + 1
+-- This polynomial's state has a sequence length of 2^99-1
+function get_prng_poly return std_logic_vector is
+  variable v_poly : std_logic_vector(c_prng_poly_deg downto 0);
+begin
+  v_poly := (others=>'0');
+  v_poly(100) := '1';
+  v_poly(37)  := '1';
+  v_poly(0)   := '1'; -- Unused in the LFSR but maintained for legibility of the polynomial
+  return v_poly;
+end function;
+function get_prng_init_state return slv_array is
+  variable v_prng_init_state : slv_array(g_samples_wide-1 downto 0)(c_prng_poly_deg-1 downto 0);
+begin
+  -- 16 Random numbers between 1 and 2**c_prng_poly_deg-1 statically assigned for repeatability 
+  v_prng_init_state(0)  := x"e87bfcdefa80d65b0b48eebe3";
+  v_prng_init_state(1)  := x"8956140c755f18ff78b07a8de";
+  v_prng_init_state(2)  := x"fa7d5439136d44c97d87aafe6";
+  v_prng_init_state(3)  := x"285dc956f1550abd383a1246e";
+  v_prng_init_state(4)  := x"c0ba98abdba6e640b338fd0bb";
+  v_prng_init_state(5)  := x"a59d03cd66af22b661890d2d1";
+  v_prng_init_state(6)  := x"3965aeb360a95cd364c79701d";
+  v_prng_init_state(7)  := x"e4976db98569f3e03bcdb6c6d";
+  v_prng_init_state(8)  := x"cd256b5377f74862ceac0c533";
+  v_prng_init_state(9)  := x"288248496c22217240d8e51ca";
+  v_prng_init_state(10) := x"9e8124885b1f81aa34852b111";
+  v_prng_init_state(11) := x"a77eba91786afdbcd973f5aa4";
+  v_prng_init_state(12) := x"b899db1ef6ec7087bd4bd6c0e";
+  v_prng_init_state(13) := x"1431f30d47397d952479f12d6";
+  v_prng_init_state(14) := x"09b187c5d1a2ae64724294e7b";
+  v_prng_init_state(15) := x"693e11beb2c3fc94851b6cd3b";
+  return v_prng_init_state;
+end function;
+constant c_dither_prng_poly : std_logic_vector(100 downto 0) := get_prng_poly;
+constant c_dither_prng_init_state : slv_array(g_samples_wide-1 downto 0)(c_prng_poly_deg-1 downto 0) := get_prng_init_state;
 
 
 
@@ -469,40 +512,59 @@ begin
       o_output_pulse_clkB    => o_error(idx+bs_fifo_error'length)
     );
 end generate;
-o_error(31 downto bs_fifo_error'length+axi_fifo_error'length) <= (others => '0');
+nco_error_cc_gen : for idx in nco_error'length-1 downto 0 generate
+begin
+  fiferr_cc_pulse_sync_1_0_inst : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_dsp_clk,
+      i_clkA_reset           => i_dsp_reset,
+      i_input_pulse_clkA     => nco_error(idx),
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_aximm_clk,
+      i_clkB_reset           => i_aximm_reset,
+      o_output_pulse_clkB    => o_error(idx+bs_fifo_error'length+axi_fifo_error'length)
+    );
+end generate;
+o_error(31 downto bs_fifo_error'length+axi_fifo_error'length+nco_error'length) <= (others => '0');
 
-bandshape_axi_buf_inst : entity siriushdl.axis_buffer_1_0
-  generic map(
-    g_data_buffsize           => 64,
-    g_meta_buffsize           => 32,
-    g_data_almost_full_thresh => 16,
-    g_meta_almost_full_thresh => 16,
-    g_axi_mode_input          => FALSE,
-    g_tstart_exists           => TRUE,
-    g_packet_mode             => FALSE,
-    g_max_packet_size         => (g_ifft_size/g_samples_wide)+2,
-    g_use_meta_fifo           => false,
-    g_use_tid                 => false,
-    g_use_tuser               => false,
-    g_use_tdest               => false,
-    g_async_fifo              => false
-  )
-  port map(
-    i_axis_wclk               => i_dsp_clk,
-    i_axis_wreset             => i_dsp_reset,
-    i_w00_axis                => message_to_axi_buf,
-    o_w00_axis                => message_to_axi_buf_tready,
-    o_meta_fifo_ovf           => bs_fifo_error(0),
-    o_data_fifo_ovf           => bs_fifo_error(1),
-    i_axis_cclk               => i_dsp_clk,
-    i_axis_creset             => i_dsp_reset,
-    o_c00_axis                => message_to_ifft,
-    i_c00_axis                => message_to_ifft_tready,
-    o_out_fifo_ovf            => bs_fifo_error(2),
-    o_data_fifo_uf            => bs_fifo_error(3),
-    o_meta_fifo_uf            => bs_fifo_error(4),
-    i_read_packet             => '1'
-  );
+
+bs_fifo_error(4 downto 0) <= (others => '0');
+message_to_ifft           <= message_to_axi_buf;
+message_to_axi_buf_tready <= message_to_ifft_tready;
+
+--bandshape_axi_buf_inst : entity siriushdl.axis_buffer_1_0
+--  generic map(
+--    g_data_buffsize           => 64,
+--    g_meta_buffsize           => 32,
+--    g_data_almost_full_thresh => 16,
+--    g_meta_almost_full_thresh => 16,
+--    g_axi_mode_input          => FALSE,
+--    g_tstart_exists           => TRUE,
+--    g_packet_mode             => FALSE,
+--    g_max_packet_size         => (g_ifft_size/g_samples_wide)+2,
+--    g_use_meta_fifo           => false,
+--    g_use_tid                 => false,
+--    g_use_tuser               => false,
+--    g_use_tdest               => false,
+--    g_async_fifo              => false
+--  )
+--  port map(
+--    i_axis_wclk               => i_dsp_clk,
+--    i_axis_wreset             => i_dsp_reset,
+--    i_w00_axis                => message_to_axi_buf,
+--    o_w00_axis                => message_to_axi_buf_tready,
+--    o_meta_fifo_ovf           => bs_fifo_error(0),
+--    o_data_fifo_ovf           => bs_fifo_error(1),
+--    i_axis_cclk               => i_dsp_clk,
+--    i_axis_creset             => i_dsp_reset,
+--    o_c00_axis                => message_to_ifft,
+--    i_c00_axis                => message_to_ifft_tready,
+--    o_out_fifo_ovf            => bs_fifo_error(2),
+--    o_data_fifo_uf            => bs_fifo_error(3),
+--    o_meta_fifo_uf            => bs_fifo_error(4),
+--    i_read_packet             => '1'
+--  );
   o_dbg_ifftin_axis_tdata   <= message_to_ifft.tdata;
   o_dbg_ifftin_axis_tvalid  <= message_to_ifft.tvalid and message_to_ifft_tready.tready;
   o_dbg_ifftin_axis_tlast   <= message_to_ifft.tlast;
@@ -589,37 +651,7 @@ begin
     fft_axis_out_d1             <= fft_axis_out;
     fft_axis_out_d1.tvalid      <= fft_axis_out_valid;
 
-    if fft_axis_out_valid='1' and fft_axis_out.tstart='1' then
-      subg_header           := slv_to_subg_hdr(fft_axis_out.tdata(c_dbe_subg_header_width-1 downto 0));
-      words_to_ignore       := g_fft_size - subg_header.subband_overlap;
-      word_idx              <= to_unsigned(0,word_idx'length);
-      case subg_header.postifft_dec is
-        when "00" =>    -- decimate by 1
-          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft),subg_header.samp_per_pckt'length);
-          
-          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
 
-          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
-        when "01" =>  -- decimate by 2
-          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft+1),subg_header.samp_per_pckt'length);
-          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
-          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
-        when "10" =>  -- decimate by 3 
-          report "Unsupported decimation mode" severity failure;
-        when others =>  -- decimate by 4
-          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft+2),subg_header.samp_per_pckt'length);
-          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
-          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
-      end case;
-      
-      postifft_gain             <= subg_header.post_ifft_gain; 
-      --decimated_data            <= fft_axis_out;
-      -- override with the new header, with calculated samp_per_pckt sizes
-      fft_axis_out_d1.tdata(c_dbe_subg_header_width-1 downto 0) <= subg_hdr_to_slv(subg_header);
-      --decimated_data.tvalid     <= '1';
-      ifft_overflow_latched     <= ifft_live_overflow;
-      ifft_sample_lost_latched  <= ifft_sample_lost;
-    end if;
     decimated_data.tstart       <= '0';
     if fft_axis_out_d1.tvalid='1' and fft_axis_out_d1.tstart='1' then
       word_idx                  <= (others => '0');
@@ -628,7 +660,14 @@ begin
     if fft_axis_out_d1.tvalid='1' and fft_axis_out_d1.tstart='0' and fft_axis_out_d1.tlast='0' then
       word_idx                  <= word_idx + 1;
     end if;
-    if fft_axis_out_d1.tvalid='1' and fft_axis_out_d1.tstart='0' and fft_axis_out_d1.tlast='0' and (word_idx>=first_word_to_parse) then
+    first_word_to_parse_d1      <= first_word_to_parse;
+    first_word_to_parse_m1      <= first_word_to_parse_d1-1;
+    if word_idx<first_word_to_parse_m1 or word_idx<2 then
+      dec_word_in_range         <= '0';
+    else
+      dec_word_in_range         <= '1';
+    end if;
+    if fft_axis_out_d1.tvalid='1' and fft_axis_out_d1.tstart='0' and fft_axis_out_d1.tlast='0' and dec_word_in_range='1' then
       --decimated_data        <= fft_axis_out;
       decimated_data.tstart     <= '0';
       decimated_data.tvalid     <= '0';
@@ -674,7 +713,37 @@ begin
       decimated_data.tdata(c_dbe_subg_ftr_ifft_sampleloss)   <= ifft_sample_lost_latched_d1;
       decimated_data.tvalid <= '1';
     end if;
+    if fft_axis_out_valid='1' and fft_axis_out.tstart='1' then
+      subg_header           := slv_to_subg_hdr(fft_axis_out.tdata(c_dbe_subg_header_width-1 downto 0));
+      words_to_ignore       := g_fft_size - subg_header.subband_overlap;
+      word_idx              <= to_unsigned(0,word_idx'length);
+      case subg_header.postifft_dec is
+        when "00" =>    -- decimate by 1
+          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft),subg_header.samp_per_pckt'length);
+          
+          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
 
+          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
+        when "01" =>  -- decimate by 2
+          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft+1),subg_header.samp_per_pckt'length);
+          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
+          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
+        when "10" =>  -- decimate by 3 
+          report "Unsupported decimation mode" severity failure;
+        when others =>  -- decimate by 4
+          subg_header.samp_per_pckt := resize(subg_header.subband_overlap(15 downto c_div_fft+2),subg_header.samp_per_pckt'length);
+          first_word_to_parse       <= resize(words_to_ignore(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),first_word_to_parse'length);
+          --last_word_to_parse        <= resize(subg_header.subband_overlap(15 downto c_div_fft+f_log2_ceil(g_samples_wide)),last_word_to_parse'length);
+      end case;
+      
+      postifft_gain             <= subg_header.post_ifft_gain; 
+      --decimated_data            <= fft_axis_out;
+      -- override with the new header, with calculated samp_per_pckt sizes
+      fft_axis_out_d1.tdata(c_dbe_subg_header_width-1 downto 0) <= subg_hdr_to_slv(subg_header);
+      --decimated_data.tvalid     <= '1';
+      ifft_overflow_latched     <= ifft_live_overflow;
+      ifft_sample_lost_latched  <= ifft_sample_lost;
+    end if;
     decimated_data_d1 <= decimated_data;
     decimated_data_d2 <= decimated_data_d1;
     decimated_data_d3 <= decimated_data_d2;
@@ -808,7 +877,32 @@ begin
 end generate postIFFTGain_gen;
 
 -- The NCO should be implemented here.
-nco_output <= gain_applied_data;
+--nco_output <= gain_applied_data;
+sg_nco_inst : entity siriushdl.dbe_subband_generator_nco_1_0
+  generic map(
+    g_mult_axi_data_pipe_style => 1,
+    g_nco_axi_data_pipe_style  => 1,
+    g_samples_wide             => g_samples_wide,
+    g_bits_per_sample          => g_bits_per_sample,
+    g_phase_bits               => 36,
+    g_lut_depth_log            => 12,
+    g_dither_scalar_log        => 23,--g_phase_bits-g_lut_depth_log-2+1,
+    g_dither_prng_poly         => c_dither_prng_poly,
+    g_max_phase_dither_bits    => 8,
+    g_dither_prng_init_state   => c_dither_prng_init_state
+  )
+  port map(
+    i_dsp_clk                     => i_dsp_clk,
+    i_dsp_srst                    => i_dsp_reset,
+    i_data_complex_axi_s          => gain_applied_data,
+    o_data_complex_axi_s_tready   => open,
+    o_data_complex_axi_s          => nco_output,
+    i_data_complex_axi_s_tready   => fft_axis_out_tready,
+    o_data_sinusoids_axi_s        => nc_nco_sinusoids,
+    i_data_sinusoids_axi_s_tready.tready => '1',
+    o_axi_hdr_iff_decim_err       => nco_error(0),
+    o_serialization_err           => nco_error(1)
+  );
 
 
 ifft_proc_axi_output_inst : entity siriushdl.axis_buffer_1_0

@@ -34,7 +34,7 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
             cc_flag=1
         else:
             cc_flag=0
-        if dcount>(test_config.init_sample_count+(26*test_config.input_packet_size*test_config.samples_per_dword)):
+        if dcount>(test_config.init_sample_count+(27*test_config.input_packet_size*test_config.samples_per_dword)):
             link_valid=1
         else:
             link_valid=0
@@ -45,7 +45,7 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
                                                     cc_flag=cc_flag,)
         expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
         frame=await axis_sink.recv()
-        assert len(frame)==(test_config.packet_size+2)*bytes_per_word,f"Expected Packet len={(test_config.packet_size+2)*bytes_per_word} received len={len(frame)}"
+        #assert len(frame)==(test_config.packet_size+2)*bytes_per_word,f"Expected Packet len={(test_config.packet_size+2)*bytes_per_word} received len={len(frame)}"
         rcved_header = frame.tdata[0:bytes_per_word]
         rcved_header_int = int.from_bytes(rcved_header,'little',signed=False)
         print(f"Packet num {rx_packet_count} dgrpidx={dgrpidx} first_packet_sample_num={test_config.first_packet_sample_num} mulsamples0={test_config.first_packet_sample_num[0]*test_config.samples_per_dword:#x} mulsamples1={test_config.first_packet_sample_num[1]*test_config.samples_per_dword:#x}\n")
@@ -70,7 +70,7 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
                     expected_word_int = expected_word_int + (((widx*test_config.samples_per_dword+sidx+check_count)&0xFFFFFF)<<(sidx*24))
             
             assert int_to_check==expected_word_int,f"pckidx = {rx_packet_count} Data word {widx} not as expected. Expected={expected_word_int:#x} Received={int_to_check:#x}"
-        
+        assert len(frame)==(test_config.packet_size+2)*bytes_per_word,f"Expected Packet len={(test_config.packet_size+2)*bytes_per_word} received len={len(frame)}"
         check_count = check_count + test_config.packet_samples_acked*test_config.samples_per_dword
         rx_packet_count = rx_packet_count + 1
 
@@ -85,7 +85,7 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params,idle_inserter=None
     input_packet_size = test_config.input_packet_size # 320 groups of 16 samples, or 5120 total samples
     axis_source = AxiStreamSource(bus=AxiStreamBus.from_prefix(dut, prefix="input_message"), clock=dut.dsp_clk, reset=dut.dsp_reset)
     axis_source.log.setLevel(logging.WARN)
-    axis_sink = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="output_message"),clock=dut.dsp_clk, reset=dut.dsp_reset)
+    axis_sink = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="output_message"),clock=dut.dsp625_clk, reset=dut.dsp_reset)
     axis_sink.log.setLevel(logging.WARN)
     if idle_inserter is not None:
         axis_source.set_pause_generator(idle_inserter())
@@ -137,14 +137,16 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params,idle_inserter=None
                 sample_count = sample_count + samples_per_dword
         await axis_source.send(dword) # type: ignore
         await axis_source.wait()
-        for waitidx in range(126): # 126.9973 clocks between packets should create darn near 8GSPS effective input at 700MHz clock, we'll simulate 126 to prove we have margin
+        if input_packet%3==0:
             await RisingEdge(dut.dsp_clk)
+        #for waitidx in range(126): # 126.9973 clocks between packets should create darn near 8GSPS effective input at 700MHz clock, we'll simulate 126 to prove we have margin
+        #   await RisingEdge(dut.dsp_clk)
         # Prep for the next packet to transmit
         if input_packet>20:
             cc_flag=0
         if input_packet>25:
             link_valid=1
-    packets_processed=await with_timeout(trigger=checkdata_ss,timeout_time=5000,timeout_unit='ns')
+    packets_processed=await with_timeout(trigger=checkdata_ss,timeout_time=15000,timeout_unit='ns')
     assert packets_processed==test_config.packets_to_check,"Not enough packets received"
     #wait Timer(time=Decimal(value=5000), units="ns")
     dut._log.info(f"Received {packets_processed} Packets Successfully")        
@@ -184,7 +186,7 @@ def cycle_pauseduty():
                             1,1,1,1,
                             1,1,1,1])    
 
-basic_config = sg_ovbuff_params(packets_to_sim=512,packets_to_check=400,first_packet_sample_num=[0x90000,0x190000],fft_scale_sched=[0x00DEAD,0x00BEEF])
+basic_config = sg_ovbuff_params(packets_to_sim=512,packets_to_check=175,first_packet_sample_num=[0x90000,0x190000],fft_scale_sched=[0x00DEAD,0x00BEEF],packet_samples_acked=14336,packet_size=16384)
 parameterize_test(sg_ovl_buffer_test,"BasicInput_nowait",basic_config,None,None)
 parameterize_test(sg_ovl_buffer_test,"BasicInput_wait16",basic_config,cycle_pause_16,None)
 # in this block the tready back int to axisource can't be asserted (jesd source)

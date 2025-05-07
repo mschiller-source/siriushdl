@@ -29,6 +29,19 @@ from casper_r2sdf_fft import twiddle_gen,pfft,roundsat
 from scipy import io
 from scipy.fft import fft, ifft,fftshift
 import math
+from dbe_subband_generator_nco_model_1_0 import DbeSubbandGeneratorNco
+
+async def tb_load_roms(dut, nco):
+  hdlFullCosineLut = np.zeros(2**(nco.lutTableDepthLog+2), dtype=np.int32)
+  hdlFullSineLut = np.zeros(2**(nco.lutTableDepthLog+2), dtype=np.int32)
+  for addr in range(2**(nco.lutTableDepthLog+2)):
+    dut.i_phase_addr.value = addr
+    await Timer(1, units="ns")
+    hdlFullCosineLut[addr] = nco.to_signed_int(int(dut.o_cosine_rom.value), nco.bitsPerIQ)
+    hdlFullSineLut[addr] = nco.to_signed_int(int(dut.o_sine_rom.value), nco.bitsPerIQ)
+
+  nco.hdlFullCosineLut = hdlFullCosineLut 
+  nco.hdlFullSineLut = hdlFullSineLut 
 
 async def check_errors(dut,aximm,tests):
     for idx in range(tests):
@@ -124,7 +137,7 @@ async def process_gen_packet(dut,axis_sink,test_config:sirius_helpers.sg_demo_pa
     io.savemat(filename, matdict)
 
 
-async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,data_transmitted,filename, out_samples, channels=16,dout_width=18,trust_headers=True):
+async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,data_transmitted,filename, out_samples,nco,channels=16,dout_width=18,trust_headers=True):
     sg_modelobj = sg_helpers.sg_model(data_transmitted,test_config)
     #modeldata,expected_header_int = sg_modelobj.get_subband_data(0)
     #modeldata = np.squeeze(modeldata)
@@ -168,7 +181,7 @@ async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,da
                 chidx=0
             else:
                 chidx=chidx+1
-        modeldata,expected_header_int = sg_modelobj.get_subband_data(chidx)
+        modeldata,expected_header_int = sg_modelobj.get_subband_data(chidx,nco)
         modeldata = np.squeeze(modeldata)
         expected_header_bytes = expected_header_int.to_bytes(bytes_per_word,'little')
         assert rcved_header==expected_header_bytes,f"pckidx = {idx} chidx={chidx} Header not expected\n received {rcved_header_int:#x}\n expected {expected_header_int:#x}"
@@ -224,7 +237,7 @@ async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,da
 
 
 @cocotb.coroutine
-async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_config16k:sirius_helpers.sg_demo_params,data_to_transmit8192,data_to_transmit16k,idle_inserter=None,backpressure_inserter=None):
+async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_config16k:sirius_helpers.sg_demo_params,data_to_transmit8192,data_to_transmit16k,nco,idle_inserter=None,backpressure_inserter=None):
     await sirius_helpers.reset_dut(resetsig=dut.aximm_reset,clksig=dut.aximm_clk, duration_ns=500)
     dut._log.info(f"Releasing AXI Resets")
     await Timer(time=Decimal(value=100), units="ns")
@@ -299,7 +312,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
     #dbg_ifftprocout3.log.setLevel(logging.WARN)
 #
 #
-    axis_source = AxiStreamSource(bus=AxiStreamBus.from_prefix(dut, prefix="input_message"), clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    axis_source = AxiStreamSource(bus=AxiStreamBus.from_prefix(dut, prefix="input_message"), clock=dut.dsp_clk, reset=dut.uut.dsp550_reset)
     axis_source.log.setLevel(logging.WARN)
 #
 #
@@ -309,7 +322,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
     #axis_sinkfftout = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="dbg_fftout"),clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
     #axis_sinkfftout.log.setLevel(logging.WARN)
 
-    axis_sinkout = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="output_message"),clock=dut.dsp_clk, reset=dut.uut.dsp_reset)
+    axis_sinkout = AxiStreamSink(bus=AxiStreamBus.from_prefix(entity=dut,prefix="output_message"),clock=dut.dsp_clk, reset=dut.uut.dsp550_reset)
     axis_sinkout.log.setLevel(logging.WARN)
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximm"),
                                 dut.aximm_clk,
@@ -334,7 +347,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
         out_samples_dec=out_samples//4
 
 
-    sink_taskA = cocotb.start_soon(check_odata(dut,axis_sinkout,test_config,data_to_transmit,fnbase,out_samples_dec))
+    sink_taskA = cocotb.start_soon(check_odata(dut,axis_sinkout,test_config,data_to_transmit,fnbase,out_samples_dec,nco))
     #sink_task_fftin = cocotb.start_soon(process_gen_packet(dut,axis_sinkfftin,test_config,data_to_transmit,"sg_fftin.mat",8192,1,12))
     #sink_task_fftout = cocotb.start_soon(process_gen_packet(dut,axis_sinkfftout,test_config,data_to_transmit,"sg_fftout.mat",8192,1,18))
 #
@@ -367,7 +380,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
     #sink_task_ifftprocout1 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftprocout1,test_config,data_to_transmit,"sg_ifftprocout1.mat",out_samples_dec,4,18))
     #sink_task_ifftprocout2 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftprocout2,test_config,data_to_transmit,"sg_ifftprocout2.mat",out_samples_dec,4,18))
     #sink_task_ifftprocout3 = cocotb.start_soon(process_gen_packet(dut,dbg_ifftprocout3,test_config,data_to_transmit,"sg_ifftprocout3.mat",out_samples_dec,4,18))   
-
+    await tb_load_roms(dut, nco)
     await sirius_helpers.release_axi_reset(axil_master,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_DBESUBBANDGENRESETGEN,dut)
     for bankidx in range(len(test_config.sched_params.subbandconfig_ifft)):
         for ifftidx in range(len(test_config.sched_params.subbandconfig_ifft[0])):
@@ -557,9 +570,9 @@ def create_config(fftsize,ifftsize):
                                                 ifft_scale_sched=[ifftscale_sched,ifftscale_schedB,ifftscale_sched,ifftscale_schedB],
                                                 ifft_size=[ifftsize_log2,ifftsize_log2,ifftsize_log2,ifftsize_log2],
                                                 postifftgain=[0x10000,0x10000,0x10000,0x10000],
-                                                ncofreq=[0x123456789,0x234567890,0x345678901,0x456789012],
+                                                ncofreq=[0x0,0x12321,0xDEADBEEF,0xFEEDBEEF],
                                                 ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
-                                                nco_dither=[0x10,0x12,0x13,0x14],
+                                                nco_dither=[0x0,0x0,0x0,0x0],
                                                 subband_center=[1000*(2**(fftsize_log2-13)),1900*(2**(fftsize_log2-13)),2800*(2**(fftsize_log2-13)),3700*(2**(fftsize_log2-13))],
                                                 subband_overlap=[overlap,overlap,overlap,overlap],
                                                 outputgain=[0x8000,0x8000,0x8000,0x8000],
@@ -569,9 +582,9 @@ def create_config(fftsize,ifftsize):
                                                 ifft_scale_sched=[ifftscale_sched,ifftscale_schedB,ifftscale_sched,ifftscale_schedB],
                                                 ifft_size=[ifftsize_log2,ifftsize_log2,ifftsize_log2,ifftsize_log2],
                                                 postifftgain=[0x10000,0x10000,0x10000,0x10000],
-                                                ncofreq=[0x123456789,0x234567890,0x345678901,0x456789012],
-                                                ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
-                                                nco_dither=[0x10,0x12,0x13,0x14],
+                                                ncofreq=[0x0,0x523424,0x23423,0x125343],
+                                                ncophase=[0x789012345,0x567890123,0x678901234,0x890123456],
+                                                nco_dither=[0x0,0x0,0x0,0x0],
                                                 subband_center=[1224*(2**(fftsize_log2-13)),2124*(2**(fftsize_log2-13)),3024*(2**(fftsize_log2-13)),3924*(2**(fftsize_log2-13))],
                                                 subband_overlap=[overlap,overlap,overlap,overlap],
                                                 outputgain=[0x8000,0x8000,0x8000,0x8000],
@@ -581,9 +594,9 @@ def create_config(fftsize,ifftsize):
                                                 ifft_scale_sched=[ifftscale_sched,ifftscale_schedB,ifftscale_sched,ifftscale_schedB],
                                                 ifft_size=[ifftsize_log2,ifftsize_log2,ifftsize_log2,ifftsize_log2],
                                                 postifftgain=[0x10000,0x10000,0x10000,0x10000],
-                                                ncofreq=[0x123456789,0x234567890,0x345678901,0x456789012],
-                                                ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
-                                                nco_dither=[0x10,0x12,0x13,0x14],
+                                                ncofreq=[0x0,0x0,0x0,0x0],
+                                                ncophase=[0x678901234,0x567890123,0x789012345,0x890123456],
+                                                nco_dither=[0x0,0x0,0x0,0x0],
                                                 subband_center=[1452*(2**(fftsize_log2-13)),2352*(2**(fftsize_log2-13)),3252*(2**(fftsize_log2-13)),4152*(2**(fftsize_log2-13))],
                                                 subband_overlap=[overlap,overlap,overlap,overlap],
                                                 outputgain=[0x8000,0x8000,0x8000,0x8000],
@@ -593,9 +606,9 @@ def create_config(fftsize,ifftsize):
                                                 ifft_scale_sched=[ifftscale_sched,ifftscale_schedB,ifftscale_sched,ifftscale_schedB],
                                                 ifft_size=[ifftsize_log2,ifftsize_log2,ifftsize_log2,ifftsize_log2],
                                                 postifftgain=[0x10000,0x10000,0x10000,0x10000],
-                                                ncofreq=[0x123456789,0x234567890,0x345678901,0x456789012],
-                                                ncophase=[0x567890123,0x678901234,0x789012345,0x890123456],
-                                                nco_dither=[0x10,0x12,0x13,0x14],
+                                                ncofreq=[0x0,0x0,0x0,0x0],
+                                                ncophase=[0x890123456,0x678901234,0x789012345,0x567890123],
+                                                nco_dither=[0x0,0x0,0x0,0x0],
                                                 subband_center=[1676*(2**(fftsize_log2-13)),2576*(2**(fftsize_log2-13)),3476*(2**(fftsize_log2-13)),4376*(2**(fftsize_log2-13))],
                                                 subband_overlap=[overlap,overlap,overlap,overlap],
                                                 outputgain=[0x8000,0x8000,0x8000,0x8000],
@@ -651,12 +664,34 @@ def create_data(fftsize,ifftsize):
 
 
 
+wordsPerPacket = 16
+headerWords = 1
+trailerWords = 1
+dataWordsPerPacket = wordsPerPacket - headerWords - trailerWords
+samplesPerWord = 16
+samplesPerPacket = dataWordsPerPacket * samplesPerWord
+bitsPerIQ = 18
+
+# Info about the NCO itself
+phaseAccumBits = 36
+lutTableDepthLog = 12
+ditherScalarLog = 36-12-2+1
+ditherPrngMaxPhaseBits = 8
+
+#####################
+# Create NCO Model
+#####################
+# Defer loading the ROMs until testbench is up and running
+# Load ROMs from testbench top level
+nco = DbeSubbandGeneratorNco(samplesPerWord, bitsPerIQ, phaseAccumBits, lutTableDepthLog, ditherScalarLog, ditherPrngMaxPhaseBits, hdlFullCosineLut=None, hdlFullSineLut=None)
+
+
 basic_config8192 = create_config(8192,512)
 data_to_transmit8192 = create_data(8192,512)
 basic_config16k = create_config(16384,1024)
 data_to_transmit16k = create_data(16384,1024)
-parameterize_test(sg_demo_test,"BasicSubbandGenerator_pause_everyother",basic_config8192,basic_config16k,data_to_transmit8192,data_to_transmit16k,cycle_pause_everyother,None)
-parameterize_test(sg_demo_test,"BasicSubbandGenerator_fullspeed",basic_config8192,basic_config16k,data_to_transmit8192,data_to_transmit16k,None,None)
+parameterize_test(sg_demo_test,"BasicSubbandGenerator_pause_everyother",basic_config8192,basic_config16k,data_to_transmit8192,data_to_transmit16k,nco,cycle_pause_everyother,None)
+parameterize_test(sg_demo_test,"BasicSubbandGenerator_fullspeed",basic_config8192,basic_config16k,data_to_transmit8192,data_to_transmit16k,nco,None,None)
 
 #parameterize_test(sg_scheduler_test,"SchedulerPauseInput16",basic_config_div2,cycle_pause_16,None)
 #parameterize_test(sg_scheduler_test,"SchedulerPauseOutput16",basic_config,None,[cycle_pause_16,cycle_pause_16,cycle_pause_16,cycle_pause_16])

@@ -97,12 +97,12 @@ begin
 end process jclk_proc;
 
 oclk_proc : process
--- Generate a ~550Mhz clock
+-- Generate a ~533Mhz clock
 begin
   oclk <= '0';
-  wait for 0.91 ns;
+  wait for 0.9375 ns;
   oclk <= '1';
-  wait for 0.91 ns;
+  wait for 0.9375 ns;
   oclk <= '0';
   if end_sim='1' then
     wait;
@@ -110,24 +110,24 @@ begin
 end process oclk_proc;
 
 oclkd2_proc : process
--- Generate a ~550Mhz clock
+-- Generate a ~533/2Mhz clock
 begin
   oclk_div2 <= '0';
-  wait for 1.82 ns;
+  wait for 1.875 ns;
   oclk_div2 <= '1';
-  wait for 1.82 ns;
+  wait for 1.875 ns;
   oclk_div2 <= '0';
   if end_sim='1' then
     wait;
   end if;
 end process oclkd2_proc;
 oclkd3_proc : process
--- Generate a ~550Mhz clock
+-- Generate a ~533.33/3Mhz clock
 begin
   oclk_div3 <= '0';
-  wait for 2.73 ns;
+  wait for 2.8125 ns;
   oclk_div3 <= '1';
-  wait for 2.73 ns;
+  wait for 2.8125 ns;
   oclk_div3 <= '0';
   if end_sim='1' then
     wait;

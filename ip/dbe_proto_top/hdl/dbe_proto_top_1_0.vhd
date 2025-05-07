@@ -83,6 +83,7 @@ entity dbe_proto_top_1_0 is
       i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 625MHz
       i_dsp_clk_div2                : in std_logic; -- @suppress "Unused port: i_dsp_clk_div2 is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
       i_dsp_clk_div3                : in std_logic;
+      i_dsp_clk625                  : in std_logic;
       --i_dsp_reset                   : in std_logic
 
 
@@ -145,7 +146,7 @@ constant c_jesd_input_mux_cnt           : integer := 1;
 constant c_input_processor_cnt          : integer := 2;
 constant c_jesd_count                   : integer := c_input_processor_cnt/2;
 constant c_jesd_out_dlen                : integer := c_output_samples_wide*(2*c_sample_width);
-constant c_jesd_out_tstrb_len           : integer := integer(ceil(real(c_jesd_out_dlen)/8.0));
+constant c_jesd_out_tstrb_len           : integer := c_jesd_out_dlen/8; --integer(ceil(real(c_jesd_out_dlen)/8.0));
 
 
 signal jesd_axis                        : t_array_axi_s_c_to_w(c_jesd_count-1 downto 0)(tdata((c_jesd_out_dlen)-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
@@ -154,6 +155,9 @@ signal jesd_axis_to_fft                 : t_array_axi_s_c_to_w(c_jesd_count-1 do
 signal jesd_axis_to_fft_tready          : t_array_axi_s_w_to_c(c_jesd_count-1 downto 0);
 signal jesd_axis_to_dc                  : t_array_axi_s_c_to_w(c_jesd_count-1 downto 0)(tdata((c_jesd_out_dlen)-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal jesd_axis_to_dc_tready           : t_array_axi_s_w_to_c(c_jesd_count-1 downto 0);
+signal jesd_axis_to_subg                : t_array_axi_s_c_to_w(c_jesd_count-1 downto 0)(tdata((c_jesd_out_dlen)-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal jesd_axis_to_subg_tready         : t_array_axi_s_w_to_c(c_jesd_count-1 downto 0);
+
 
 constant c_fftout_sample_width          : integer := 18;
 constant c_fftout_data_width            : integer := c_fftout_sample_width*2*c_output_samples_wide;
@@ -180,6 +184,9 @@ signal fpga_ver_aximm_w_to_c            : t_axi_mm_lite32_w_to_c := c_t_axi_mm_l
 
 signal ClockCheck_aximm_c_to_w          : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal ClockCheck_aximm_w_to_c          : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
+
+signal subg0_aximm_c_to_w               : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal subg0_aximm_w_to_c               : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 
 signal datacollector_aximm_c_to_w       : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal datacollector_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
@@ -222,6 +229,13 @@ signal fft_out_data                     : std_logic_vector(c_fftout_data_width-1
 signal fft_out_tvalid                   : std_logic; -- @suppress "Signal fft_out_tvalid is never read"
 signal fft_out_tready                   : std_logic; -- @suppress "Signal fft_out_tready is never read"
 signal fft_out_tstart                    : std_logic; -- @suppress "Signal fft_out_tstart is never read"
+
+constant c_subg_output_sample_width     : integer := 18;
+constant c_subg_out_dlen                : integer := c_output_samples_wide*(2*c_subg_output_sample_width);
+constant c_subg_out_tstrb_len           : integer := c_subg_out_dlen/8; --integer(ceil(real(c_jesd_out_dlen)/8.0));
+
+signal subg_message_axis                : t_axi_s_c_to_w(tdata(c_subg_out_dlen-1 downto 0),tstrb(c_subg_out_tstrb_len-1 downto 0),tkeep(c_subg_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal subg_message_axis_tready         : t_axi_s_w_to_c;
 begin
 assert c_jesd_count=1 report "Only 2 JESD channels are supported in this version of dbe_proto_top!" severity failure;
 
@@ -300,9 +314,9 @@ dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
 jesd_broadcast_gen : for idx in 0 to (c_jesd_count-1) generate
   jesd_axi_broadcast_inst : entity siriushdl.axis_broadcast_1_0
     generic map(
-      g_data_buffersize         => (0=>64,1=>64),
-      g_meta_buffersize         => (0=>32,1=>32),
-      g_num_ctrl_ports          => 2,
+      g_data_buffersize         => (0=>64,1=>64,2=>64),
+      g_meta_buffersize         => (0=>32,1=>32,2=>32),
+      g_num_ctrl_ports          => 3,
       g_change_encont_on_tstart => True,
       g_max_packet_size         => 8192,
       g_use_tid                 => false,
@@ -317,8 +331,10 @@ jesd_broadcast_gen : for idx in 0 to (c_jesd_count-1) generate
       i_enable_controller       => (others => '1'),
       o_ctrl_axis_c_to_w(0)     => jesd_axis_to_fft(idx),
       o_ctrl_axis_c_to_w(1)     => jesd_axis_to_dc(idx),
+      o_ctrl_axis_c_to_w(2)     => jesd_axis_to_subg(idx),
       i_ctrl_axis_w_to_c(0)     => jesd_axis_to_fft_tready(idx),
       i_ctrl_axis_w_to_c(1)     => jesd_axis_to_dc_tready(idx),
+      i_ctrl_axis_w_to_c(2)     => jesd_axis_to_subg_tready(idx),
       o_meta_fifo_ovf           => open, -- these probably should be connected, but I want to see if this fixes the timing problem
       o_data_fifo_ovf           => open,
       o_out_fifo_ovf            => open,
@@ -328,7 +344,61 @@ jesd_broadcast_gen : for idx in 0 to (c_jesd_count-1) generate
   
 end generate jesd_broadcast_gen;
 
-dc_inst : entity siriushdl.aximm_datacollector_ddr_1_0
+subg_inst : entity siriushdl.dbe_subband_generator_demo_1_0
+  generic map(
+    g_fft_size                                        => 16384,
+    g_ifft_size                                       => 1024,
+    g_samples_wide                                    => c_output_samples_wide,
+    g_input_bits_per_sample                           => c_sample_width,
+    g_fft_output_bits                                 => c_subg_output_sample_width,
+    g_num_ifft_blocks                                 => 4,
+    g_overlap_buff_check_headers                      => true,
+    g_overlap_buff_obuf_size                          => 32,
+    g_overlap_buff_cb_depth_log2                      => 12,
+    g_arbmux_async_fifo                               => false,
+    g_arbmux_data_buffsize                            => 1024,
+    g_arbmux_meta_buffsize                            => 32,
+    g_arbmux_data_almost_full_thresh                  => 128,
+    g_arbmux_meta_almost_full_thresh                  => 8
+  )
+  port map(
+    i_aximm_clock                                     => i_aximm_clk,
+    i_aximm_reset                                     => i_aximm_reset,
+    i_aximm_c_to_w                                    => subg0_aximm_c_to_w,
+    o_aximm_w_to_c                                    => subg0_aximm_w_to_c,
+    i_dsp550_clk                                      => i_dsp_clk,
+    i_inputmessage_axis_from_input_proc               => jesd_axis_to_subg(0),
+    o_inputmessage_axis_tready                        => jesd_axis_to_subg_tready(0),
+    i_dsp625_clk                                      => i_dsp_clk625,
+    o_fftin_debug                                     => open,
+    o_dbg_fftout_tdata                                => open,
+    o_dbg_fftout_tvalid                               => open,
+    o_dbg_fftout_tlast                                => open,
+    o_dbg_ifftproc_in_tdata                           => open,
+    o_dbg_ifftproc_in_tvalid                          => open,
+    o_dbg_ifftproc_in_tlast                           => open,
+    o_dbg_ifftin_axis_tdata                           => open,
+    o_dbg_ifftin_axis_tvalid                          => open,
+    o_dbg_ifftin_axis_tlast                           => open,
+    o_dbg_ifft_axis_tdata                             => open,
+    o_dbg_ifft_axis_tvalid                            => open,
+    o_dbg_ifft_axis_tlast                             => open,
+    o_dbg_dec_tdata                                   => open,
+    o_dbg_dec_tvalid                                  => open,
+    o_dbg_dec_tlast                                   => open,
+    o_dbg_nco_tdata                                   => open,
+    o_dbg_nco_tvalid                                  => open,
+    o_dbg_nco_tlast                                   => open,
+    o_dbg_ifftproc_tdata                              => open,
+    o_dbg_ifftproc_tvalid                             => open,
+    o_dbg_ifftproc_tlast                              => open,
+    i_eth_clk                                         => i_dsp_clk,
+    o_output_axis                                     => subg_message_axis,
+    i_output_axis_tready                              => subg_message_axis_tready
+  );
+
+
+dc_inst : entity siriushdl.aximm_datacollector_ddr_2_0
   generic map(
     g_iq_split_buffsize        => 1024,
     g_iq_split_max_packet_size => 8192,
@@ -336,8 +406,12 @@ dc_inst : entity siriushdl.aximm_datacollector_ddr_1_0
   )
   port map(
     i_dsp_clk                  => i_dsp_clk,
-    i_inputmessage_axis        => jesd_axis_to_dc(0),
-    o_inputmessage_axis_tready => jesd_axis_to_dc_tready(0),
+    i_jesd_message_axis        => jesd_axis_to_dc(0),
+    o_jesd_message_axis_tready => jesd_axis_to_dc_tready(0),
+    i_subg_message_axis        => subg_message_axis,
+    o_subg_message_axis_tready => subg_message_axis_tready,
+    --i_inputmessage_axis        => jesd_axis_to_dc(0),
+    --o_inputmessage_axis_tready => jesd_axis_to_dc_tready(0),
     i_aximml_clk               => i_aximm_clk,
     i_aximml_reset             => i_aximm_reset,
     i_aximml_c_to_w            => datacollector_aximm_c_to_w,
@@ -598,7 +672,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     areset_n                                => not(i_aximm_reset),
     awvalid                                 => i_aximm_c_to_w.awvalid,
     awready                                 => o_aximm_w_to_c.awready,
-    awaddr                                  => std_logic_vector(i_aximm_c_to_w.awaddr(13 downto 2)),
+    awaddr                                  => std_logic_vector(i_aximm_c_to_w.awaddr(17 downto 2)),
     awprot                                  => i_aximm_c_to_w.awprot,
     wvalid                                  => i_aximm_c_to_w.wvalid,
     wready                                  => o_aximm_w_to_c.wready,
@@ -609,7 +683,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     bresp                                   => o_aximm_w_to_c.bresp,
     arvalid                                 => i_aximm_c_to_w.arvalid,
     arready                                 => o_aximm_w_to_c.arready,
-    araddr                                  => std_logic_vector(i_aximm_c_to_w.araddr(13 downto 2)),
+    araddr                                  => std_logic_vector(i_aximm_c_to_w.araddr(17 downto 2)),
     arprot                                  => i_aximm_c_to_w.arprot,
     rvalid                                  => o_aximm_w_to_c.rvalid,
     rready                                  => i_aximm_c_to_w.rready,
@@ -755,6 +829,26 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     datacollector_rready_o                  => datacollector_aximm_c_to_w.rready,
     datacollector_rdata_i                   => datacollector_aximm_w_to_c.rdata,
     datacollector_rresp_i                   => datacollector_aximm_w_to_c.rresp,
+
+    SubG0_awvalid_o                         => subg0_aximm_c_to_w.awvalid,
+    SubG0_awready_i                         => subg0_aximm_w_to_c.awready,
+    unsigned(SubG0_awaddr_o)                => subg0_aximm_c_to_w.awaddr(15 downto 2),
+    SubG0_awprot_o                          => subg0_aximm_c_to_w.awprot,
+    SubG0_wvalid_o                          => subg0_aximm_c_to_w.wvalid,
+    SubG0_wready_i                          => subg0_aximm_w_to_c.wready,
+    SubG0_wdata_o                           => subg0_aximm_c_to_w.wdata,
+    SubG0_wstrb_o                           => subg0_aximm_c_to_w.wstrb,
+    SubG0_bvalid_i                          => subg0_aximm_w_to_c.bvalid,
+    SubG0_bready_o                          => subg0_aximm_c_to_w.bready,
+    SubG0_bresp_i                           => subg0_aximm_w_to_c.bresp,
+    SubG0_arvalid_o                         => subg0_aximm_c_to_w.arvalid,
+    SubG0_arready_i                         => subg0_aximm_w_to_c.arready,
+    unsigned(SubG0_araddr_o)                => subg0_aximm_c_to_w.araddr(15 downto 2),
+    SubG0_arprot_o                          => subg0_aximm_c_to_w.arprot,
+    SubG0_rvalid_i                          => subg0_aximm_w_to_c.rvalid,
+    SubG0_rready_o                          => subg0_aximm_c_to_w.rready,
+    SubG0_rdata_i                           => subg0_aximm_w_to_c.rdata,
+    SubG0_rresp_i                           => subg0_aximm_w_to_c.rresp,
 
     ClockCheck_awvalid_o                    => ClockCheck_aximm_c_to_w.awvalid,
     ClockCheck_awready_i                    => ClockCheck_aximm_w_to_c.awready,

@@ -170,7 +170,7 @@ async def start_overlap_buffer(axil_master,dut,baseaddr,FFTSize,FFTPacketSamples
     
 
 
-def ifft_proc_model(coefI,coefQ,datain,scale_sched,decim,len_out_data,post_ifft_gain,idx=0):
+def ifft_proc_model(coefI,coefQ,datain,scale_sched,decim,len_out_data,post_ifft_gain,timestamp,nco_dither,ncofreq,ncophase,nco,idx=0):
     # datain is assumed to be 512 (or ifftsize long)
     fftsize_log2 = int(math.log2(len(coefI)))
     bandpasscoef = np.array(coefI).astype(np.complex128)
@@ -204,6 +204,14 @@ def ifft_proc_model(coefI,coefQ,datain,scale_sched,decim,len_out_data,post_ifft_
     #print(f"ifft_gain_applied max = {np.max(ifft_gain_applied)} ifft_gain_applied min = {np.min(ifft_gain_applied)}")
     #print(f"Implementing rounding for ifft_proc_out")
     ifft_proc_out = roundsat(ifft_gain_applied/65536,1,17,0,1,1,1)
+    print(ifft_proc_out.shape)
+    print(type(decim))
+    print(type(nco_dither))
+    print(type(ncophase))
+    print(type(ncofreq))
+    print(type(timestamp))
+    (nco_out,sinusoids) = nco.run(np.squeeze(ifft_proc_out), decim, nco_dither, ncophase, ncofreq, timestamp) 
+
 
     #if idx<2:
     #    matdict = {}
@@ -216,7 +224,7 @@ def ifft_proc_model(coefI,coefQ,datain,scale_sched,decim,len_out_data,post_ifft_
     #    matdict['bandpasscoef'] = bandpasscoef
     #    matdict['datain'] = datain
     #    io.savemat(f'ifft_proc_model_debug{idx}.mat', matdict)
-    return ifft_proc_out
+    return nco_out
 def do_fft(data,scale_sched,fftsize=8192):
     fftsize_log2 = int(math.log2(fftsize))
     g_bits_to_round_off = np.zeros(fftsize_log2)
@@ -276,7 +284,7 @@ class sg_model:
             if self.cur_timestamp>=self.test_config.sched_params.bank_timeswap[self.cur_sched_bankidx+1]:
                 self.cur_sched_bankidx = self.cur_sched_bankidx+1
                 self.cur_subband_config=self.test_config.sched_params.subbandconfig_ifft[self.test_config.sched_params.bank_id[self.cur_sched_bankidx]]
-    def get_subband_data(self,chidx):
+    def get_subband_data(self,chidx,nco):
         # Data may not come out of real hardware in order
         # so we do a bit of weird indexing to find the current data
         sub_band_unit = chidx%4
@@ -320,7 +328,7 @@ class sg_model:
         dataendidx = subband_center + (ifft_size//2)
         ifft_proc_datain = np.squeeze(self.cur_fft_data[datastartidx:dataendidx])
         print(f"Grabbing data for chidx {chidx} from self.cur_fft_data shape={self.cur_fft_data.shape} from {datastartidx} to {dataendidx} resulting in shape{ifft_proc_datain.shape} useing coef length {len(coefI)} and {len(coefQ)}")
-        odata = ifft_proc_model(coefI,coefQ,ifft_proc_datain,ifft_scale_sched,postifftdec,len_out_data*(2**postifftdec),postifftgain)
+        odata = ifft_proc_model(coefI,coefQ,ifft_proc_datain,ifft_scale_sched,postifftdec,len_out_data*(2**postifftdec),postifftgain,self.cur_timestamp,nco_dither,ncofreq,ncophase,nco)
 
 
 

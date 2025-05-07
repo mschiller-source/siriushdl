@@ -138,6 +138,7 @@ constant c_fft_mode                     : t_fft :=
                                                 );
 
 signal in_data_axis                     : t_axi_s_c_to_w(tdata(c_in_data_width-1 downto 0),tstrb(c_in_tstrb_tkeep_length-1 downto 0),tkeep(c_in_tstrb_tkeep_length-1 downto 0),tid(i_fft_axis_in.tid'length-1 downto 0),tuser(i_fft_axis_in.tuser'length-1 downto 0),tdest(i_fft_axis_in.tdest'length-1 downto 0));
+signal in_data_axis_p                   : t_axi_s_c_to_w(tdata(c_in_data_width-1 downto 0),tstrb(c_in_tstrb_tkeep_length-1 downto 0),tkeep(c_in_tstrb_tkeep_length-1 downto 0),tid(i_fft_axis_in.tid'length-1 downto 0),tuser(i_fft_axis_in.tuser'length-1 downto 0),tdest(i_fft_axis_in.tdest'length-1 downto 0));
 signal in_data_axis_tr                  : t_axi_s_w_to_c;
 --constant c_round_mode                   : t_rounding_mode := ROUND;
 signal tready                           : std_logic;
@@ -236,11 +237,11 @@ signal bypass_enable_d1                 : std_logic;
 signal wb_fft_in_re_arr_d2              : t_slv_44_arr(g_wb_factor-1 downto 0);
 signal wb_fft_in_im_arr_d2              : t_slv_44_arr(g_wb_factor-1 downto 0);
 signal bypass_enable_d2                 : std_logic;
-signal ifftshift_ram_read_d2 : std_logic;
-signal fft_shift_reg : std_logic_vector(31 DOWNTO 0);
-signal fft_shift_reg_dly : std_logic_vector(31 DOWNTO 0);
-signal fft_shift_reg_dly_d2 : std_logic_vector(31 DOWNTO 0);
-
+signal ifftshift_ram_read_d2            : std_logic;
+signal fft_shift_reg                    : std_logic_vector(31 DOWNTO 0);
+signal fft_shift_reg_dly                : std_logic_vector(31 DOWNTO 0);
+signal fft_shift_reg_dly_d2             : std_logic_vector(31 DOWNTO 0);
+signal start_holdoff_cnt                : integer range 0 to g_wb_factor+1;
 --signal meta_reseth                      : std_logic;
 begin
 
@@ -251,7 +252,7 @@ assert g_fft_cell_to_capture_ts < g_fft_size report "Timestamp Capture point mus
 -- Insert a Tstart if tstart isn't already present
 tstart_gen : if g_input_has_tstart generate
   o_fft_axis_in <= in_data_axis_tr;
-  in_data_axis  <= i_fft_axis_in;
+  in_data_axis_p  <= i_fft_axis_in;
 else generate
   axis_start_inst : entity siriushdl.axis_start_packet_generator_1_0
     generic map(
@@ -262,19 +263,21 @@ else generate
       i_axis_reset        => i_in_reset,
       i_w00_axis          => i_fft_axis_in,
       o_w00_axis          => o_fft_axis_in,
-      o_c00_axis          => in_data_axis,
+      o_c00_axis          => in_data_axis_p,
       i_c00_axis          => in_data_axis_tr
     );
 end generate tstart_gen;
 
 in_data_axis_tr.tready  <= tready;
-in_data_valid           <= in_data_axis.tvalid and tready;
+in_data_valid                             <= in_data_axis_p.tvalid and tready;
+in_data_axis                              <= in_data_axis_p;
 tready                  <= (not(wb_fft_in_sync) and not(wait_for_data) and not(meta_almost_full)) and tready_from_axis_buffer.tready and not(start_holdoff); -- we are not ready if we are syncing.
 
 wb_fft_input_interface_proc : process(i_in_clk)
 variable temp_dword : std_logic_vector((g_input_width*2)-1 downto 0);
 begin
   if rising_edge(i_in_clk) then
+
     wb_fft_in_val                             <= in_data_valid;
     wb_fft_in_sync                            <= '0';
     meta_data_fifo_wren                       <= '0';
@@ -316,12 +319,14 @@ begin
     end if;
 
     if start_holdoff='1' then
-      if input_cell_count<g_wb_factor then
-        input_cell_count                          <= input_cell_count + 1;
+      if start_holdoff_cnt<g_wb_factor then
+        start_holdoff_cnt                         <= start_holdoff_cnt + 1;
       else
         start_holdoff                             <= '0';
-        input_cell_count                          <= 0;
+        start_holdoff_cnt                         <= 0;
       end if;
+    else
+      start_holdoff_cnt                           <= 0;    
     end if;
 
     if in_data_axis.tstart='1' and in_data_valid='1' then
@@ -448,12 +453,17 @@ ifft_fftshift_gen: if g_use_fftshift and not(g_do_fft) generate
     end if;
   end process ifftshift_proc;
 else generate
-  -- When we aren't in FFTshift mode (and IFFT)
-  wb_fft_shiftreg_to_fft  <= wb_fft_shiftreg;
-  wb_fft_in_sync_to_fft   <= wb_fft_in_sync;
-  wb_fft_in_re_arr_to_fft <= wb_fft_in_re_arr;
-  wb_fft_in_im_arr_to_fft <= wb_fft_in_im_arr;
-  wb_fft_in_val_to_fft    <= wb_fft_in_val;
+  no_ifft_fftshift_proc : process (i_in_clk)
+  begin
+    if rising_edge(i_in_clk) then
+      -- When we aren't in FFTshift mode (and IFFT)
+      wb_fft_shiftreg_to_fft  <= wb_fft_shiftreg;
+      wb_fft_in_sync_to_fft   <= wb_fft_in_sync;
+      wb_fft_in_re_arr_to_fft <= wb_fft_in_re_arr;
+      wb_fft_in_im_arr_to_fft <= wb_fft_in_im_arr;
+      wb_fft_in_val_to_fft    <= wb_fft_in_val;
+    end if;
+  end process no_ifft_fftshift_proc;
 end generate ifft_fftshift_gen;
 
 

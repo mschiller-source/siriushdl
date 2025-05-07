@@ -75,7 +75,7 @@ shdl.add_source_files(join(script_dir,"ip/axis_to_aximm/hdl/*.vhd"),allow_empty=
 shdl.add_source_files(join(script_dir,"ip/aximm_datacollector_ddr/hdl/*.vhd"),allow_empty=True)
 shdl.add_source_files(join(script_dir,"ip/aximm_datacollector_ddr/testbench/*.vhd"),allow_empty=True)
 sp.tb_aximm_datacollector_ddr_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
-
+sp.tb_aximm_datacollector_ddr_2_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 shdl.add_source_files(join(script_dir,"ip/axis_broadcast/hdl/*.vhd"),allow_empty=True)
 
 # Add the Jesd Blocks

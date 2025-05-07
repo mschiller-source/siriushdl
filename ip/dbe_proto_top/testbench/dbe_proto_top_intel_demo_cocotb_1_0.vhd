@@ -166,6 +166,7 @@ architecture dbe_proto_top_intel_demo_cocotb_1_0_arch of dbe_proto_top_intel_dem
   signal dsp_clk : std_logic;
   signal dsp_clk_div2 : std_logic;
   signal dsp_clk_div3 : std_logic;
+  signal dsp_clk625   : std_logic;
   signal ddra_clock : std_logic;
   signal test_done  : std_logic := '0'; -- @suppress "Signal test_done is never written"
 
@@ -243,9 +244,9 @@ aximm_clk_delay <= aximm_clk after 10 ps;
 dsp_clk_gen : process
 begin
     dsp_clk <= '0';
-    wait for 30 nS; -- really this should be 550Mhz which is 909.0909pS here, but because we multiplied phy clock by 33 we do the same here.
+    wait for 30.938 nS; -- really this should be 533.33333Mhz but we multiplied by 33 above so we do the same here.
     dsp_clk <= '1';
-    wait for 30 nS;
+    wait for 30.937 nS;
     if test_done='1' then
         wait;
     end if;
@@ -256,9 +257,9 @@ end process dsp_clk_gen;
 dsp_clk_div2_gen : process
 begin
     dsp_clk_div2 <= '0';
-    wait for 60 nS; -- really this should be 550Mhz which is 909.0909pS here, but because we multiplied phy clock by 33 we do the same here.
+    wait for 61.875 nS; 
     dsp_clk_div2 <= '1';
-    wait for 60 nS;
+    wait for 61.875 nS;
     if test_done='1' then
         wait;
     end if;
@@ -267,13 +268,25 @@ end process dsp_clk_div2_gen;
 dsp_clk_div3_gen : process
 begin
     dsp_clk_div3 <= '0';
-    wait for 90 nS; 
+    wait for 92.812 nS; 
     dsp_clk_div3 <= '1';
-    wait for 90 nS;
+    wait for 92.813 nS;
     if test_done='1' then
         wait;
     end if;
 end process dsp_clk_div3_gen;
+
+dsp_clk_625_gen : process
+begin
+    dsp_clk625 <= '0';
+    wait for 26.4 ns;
+    dsp_clk625 <= '0';
+    wait for 26.4 ns;
+    if test_done='1' then
+        wait;
+    end if;
+end process dsp_clk_625_gen;
+
 
 -- DDR clock is nominally 300MHz, which would be 3.333nS period and at 33x, that would be 110nS period 
 -- but let's generate something faster so we can operate in I/Q mode like a real DBE.
@@ -522,6 +535,7 @@ uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
         i_dsp_clk                               => dsp_clk,
         i_dsp_clk_div2                          => dsp_clk_div2,
         i_dsp_clk_div3                          => dsp_clk_div3,
+        i_dsp_clk625                            => dsp_clk625,
         i_ddra_clock                            => ddra_clock,
         i_ddra_reset                            => i_ddra_reset
     );

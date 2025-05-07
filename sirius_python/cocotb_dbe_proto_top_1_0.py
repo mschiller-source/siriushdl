@@ -177,11 +177,15 @@ async def dbe_top_test(dut):
     dut._log.info(f"Waiting for bottom of the second")
 
     await Timer(time=Decimal(value=500), units="us")
-
+    # select the JESD input port
+    await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_MUXCTRL_AXIENABLE,1)
+    
     dut._log.info(f"Enabling JESD A")
     await enable_jesd(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_JESD_MODE30A,0,2,0)
     dut._log.info(f"Enabling JESD B")
     await enable_jesd(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_JESD_MODE30B,0,2,0)
+
+
 
     await start_AXIS_MM_capture(axil_master,dut,0,2**20,0)
     await start_AXIS_MM_capture(axil_master,dut,1,2**20,0)
