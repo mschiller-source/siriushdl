@@ -11,7 +11,6 @@
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
-  use ieee.std_logic_misc.or_reduce; -- @suppress "Non-standard package"
   
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_div_ceil;
@@ -328,7 +327,7 @@ begin
           -- Can distinguish an error strictly from wr_pkt_abort signal if there is only one packet active on a given clock cycle
           abort_on_or_before_eop <= '0'; -- DEFAULT
           for seg in num_segs-1 downto 0  loop
-            if(wr_seg_bus_eop_pipe(1)(seg)='1' and or_reduce(wr_pkt_abort_pipe(1)(num_segs-1 downto seg))='1') then
+            if(wr_seg_bus_eop_pipe(1)(seg)='1' and or(wr_pkt_abort_pipe(1)(num_segs-1 downto seg))='1') then
               abort_on_or_before_eop <='1';
             end if;
           end loop;
@@ -338,7 +337,7 @@ begin
           abort_on_or_after_sop <= '0'; -- DEFAULT
           sop_abort_seg_en_mask <= (others=>'0');
           for seg in num_segs-1 downto 0  loop
-            if(wr_seg_bus_sop_pipe(1)(seg)='1' and or_reduce(wr_pkt_abort_pipe(1)(seg downto 0))='1') then
+            if(wr_seg_bus_sop_pipe(1)(seg)='1' and or(wr_pkt_abort_pipe(1)(seg downto 0))='1') then
               abort_on_or_after_sop <='1';
               sop_abort_seg_en_mask(seg downto 0) <= (others=>'1');
             end if;
@@ -349,7 +348,7 @@ begin
           -- This is used later to find out if a packet is completed in one cycle
           eop_after_sop<='0'; -- DEFAULT
           for seg in num_segs-1 downto 1 loop
-            if(wr_seg_bus_sop_pipe(1)(seg)='1' and or_reduce(wr_seg_bus_eop_pipe(1)(seg-1 downto 0))='1') then
+            if(wr_seg_bus_sop_pipe(1)(seg)='1' and or(wr_seg_bus_eop_pipe(1)(seg-1 downto 0))='1') then
               eop_after_sop<='1';
             end if;
           end loop;
@@ -382,7 +381,7 @@ begin
           -- Only need to look downto to segment 1 since an EOP on segment 0 means that a second packet can't start (hence next_sop_word is 0's)
           next_sop_word <= (others=>'0'); -- DEFAULT
           for seg in num_segs-1 downto 1 loop
-            if(wr_seg_bus_eop_pipe(1)(seg)='1' and or_reduce(wr_seg_bus_sop_pipe(1)(seg-1 downto 0))='1') then
+            if(wr_seg_bus_eop_pipe(1)(seg)='1' and or(wr_seg_bus_sop_pipe(1)(seg-1 downto 0))='1') then
               -- SOP after an EOP
               next_sop_word(seg-1 downto 0) <= (seg-1 downto 0 => '1');
             end if;
