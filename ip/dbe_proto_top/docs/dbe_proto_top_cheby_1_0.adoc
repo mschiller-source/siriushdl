@@ -1763,6 +1763,21 @@
 |REG
 |ClockCheck.ClkCntReset.ResetStatus
 |ClockCheck_ClkCntReset_ResetStatus
+
+|0x8000-0xffff
+|SUBMAP
+|eth_mac_ip
+|eth_mac_ip
+
+|0x8000-0xbfff
+|SUBMAP
+|eth_mac_ip.eth_mac_0_regs
+|eth_mac_ip_eth_mac_0_regs
+
+|0xc000-0xffff
+|SUBMAP
+|eth_mac_ip.eth_mac_1_regs
+|eth_mac_ip_eth_mac_1_regs
 |===
 
 == Registers description

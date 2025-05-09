@@ -3,8 +3,11 @@
 set -e
 echo "Generating DBE Top"
 cheby --gen-hdl=../hdl/dbe_proto_top_cheby_1_0.vhd -i dbe_proto_top_1_0.cheby
+cheby --gen-hdl=../hdl/dbe_proto_top_eth_cheby_1_0.vhd -i dbe_proto_top_eth_1_0.cheby
 cheby --doc=md --gen-doc=../docs/dbe_proto_top_cheby_1_0.adoc -i dbe_proto_top_1_0.cheby
+cheby --doc=md --gen-doc=../docs/dbe_proto_top_eth_cheby_1_0.adoc -i dbe_proto_top_eth_1_0.cheby
 cheby --consts-style=vhdl-ohwr --gen-consts -i dbe_proto_top_1_0.cheby > ../hdl/dbe_proto_top_cheby_consts_pkg_1_0.vhd
+cheby --consts-style=vhdl-ohwr --gen-consts -i dbe_proto_top_eth_1_0.cheby > ../hdl/dbe_proto_top_eth_cheby_consts_pkg_1_0.vhd
 cheby --consts-style=python --gen-consts -i dbe_proto_top_1_0.cheby > ../../../sirius_python/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../jesd_ti_jmode30/cheby/jesd_ti_jmode30_1_0.cheby  >> ../../../sirius_python/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_input_processor/cheby/dbe_input_processor_1_0.cheby  >> ../../../sirius_python/dbe_proto_top_consts.py
@@ -19,3 +22,4 @@ cheby --consts-style=python --gen-consts -i ../../axis_to_aximm/cheby/axis_to_ax
 cheby --consts-style=python --gen-consts -i ../../clock_checker/cheby/clock_checker_1_0.cheby >> ../../../sirius_python/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_subband_generator/cheby/dbe_subband_generator_1_0.cheby >> ../../../sirius_python/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_subband_generator/cheby/dbe_subband_generator_config_ram_1_0.cheby >> ../../../sirius_python/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ./dbe_proto_top_eth_1_0.cheby >> ../../../sirius_python/dbe_proto_top_eth_consts.py

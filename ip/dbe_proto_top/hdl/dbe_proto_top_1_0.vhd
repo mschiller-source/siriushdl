@@ -85,40 +85,45 @@ entity dbe_proto_top_1_0 is
       i_dsp_clk_div3                : in std_logic;
       --i_dsp_reset                   : in std_logic
 
+      --------------------
+      -- All Eth MAC IP Regs
+      --------------------
+      o_eth_mac_ip_aximm_c_to_w         : out t_axi_mm_lite32_c_to_w;
+      i_eth_mac_ip_aximm_w_to_c         : in  t_axi_mm_lite32_w_to_c;
 
       --------------------
       -- 400G Eth MAC 0
       --------------------
       -- Clock/Reset
-      eth_mac_400g_0_if_clk            : in  std_logic;
-      eth_mac_400g_0_if_clk_arst       : in  std_logic;
-      eth_mac_400g_0_if_clk_srst       : in  std_logic;
-      eth_mac_400g_0_sys_clk           : in  std_logic; -- @suppress "Unused port: eth_mac_400g_0_sys_clk is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
-      eth_mac_400g_0_sys_clk_arst      : in  std_logic; -- @suppress "Unused port: eth_mac_400g_0_sys_clk_arst is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
-      eth_mac_400g_0_sys_clk_srst      : in  std_logic; -- @suppress "Unused port: eth_mac_400g_0_sys_clk_srst is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
+      i_eth_mac_400g_0_if_clk           : in  std_logic;
+      i_eth_mac_400g_0_if_clk_arst      : in  std_logic;
+      i_eth_mac_400g_0_if_clk_srst      : in  std_logic;
+      i_eth_mac_400g_0_sys_clk          : in  std_logic;
+      i_eth_mac_400g_0_sys_clk_arst     : in  std_logic;
+      i_eth_mac_400g_0_sys_clk_srst     : in  std_logic;
 
       -- Seg Bus Interfaces
-      eth_mac_400g_0_tx_mac_ready      : in  std_logic;
-      eth_mac_400g_0_seg_bus_tx_if     : out seg_bus_if_record;
-      eth_mac_400g_0_seg_bus_rx_if     : in  seg_bus_if_record;
-      eth_mac_400g_0_seg_bus_rx_abort  : in  std_logic_vector;
+      i_eth_mac_400g_0_tx_mac_ready     : in  std_logic;
+      o_eth_mac_400g_0_seg_bus_tx_if    : out seg_bus_if_record;
+      i_eth_mac_400g_0_seg_bus_rx_if    : in  seg_bus_if_record;
+      i_eth_mac_400g_0_seg_bus_rx_abort : in  std_logic_vector;
 
       --------------------
       -- 400G Eth MAC 1
       --------------------
       -- Clock/Reset
-      eth_mac_400g_1_if_clk            : in  std_logic;
-      eth_mac_400g_1_if_clk_arst       : in  std_logic;
-      eth_mac_400g_1_if_clk_srst       : in  std_logic;
-      eth_mac_400g_1_sys_clk           : in  std_logic; -- @suppress "Unused port: eth_mac_400g_1_sys_clk is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
-      eth_mac_400g_1_sys_clk_arst      : in  std_logic; -- @suppress "Unused port: eth_mac_400g_1_sys_clk_arst is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
-      eth_mac_400g_1_sys_clk_srst      : in  std_logic; -- @suppress "Unused port: eth_mac_400g_1_sys_clk_srst is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
+      i_eth_mac_400g_1_if_clk           : in  std_logic;
+      i_eth_mac_400g_1_if_clk_arst      : in  std_logic;
+      i_eth_mac_400g_1_if_clk_srst      : in  std_logic;
+      i_eth_mac_400g_1_sys_clk          : in  std_logic;
+      i_eth_mac_400g_1_sys_clk_arst     : in  std_logic;
+      i_eth_mac_400g_1_sys_clk_srst     : in  std_logic;
 
       -- Seg Bus Interfaces
-      eth_mac_400g_1_tx_mac_ready      : in  std_logic;
-      eth_mac_400g_1_seg_bus_tx_if     : out seg_bus_if_record;
-      eth_mac_400g_1_seg_bus_rx_if     : in  seg_bus_if_record;
-      eth_mac_400g_1_seg_bus_rx_abort  : in  std_logic_vector;
+      i_eth_mac_400g_1_tx_mac_ready     : in  std_logic;
+      o_eth_mac_400g_1_seg_bus_tx_if    : out seg_bus_if_record;
+      i_eth_mac_400g_1_seg_bus_rx_if    : in  seg_bus_if_record;
+      i_eth_mac_400g_1_seg_bus_rx_abort : in  std_logic_vector;
 
 
       -- Controller Ports (to/from downstream Workers)
@@ -473,8 +478,8 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
   );
 
 -- Create a vector to hold multiple sources for the egress port (in this test example there is only one source)
-egress_port_0_to_1_src_seg_bus_if(0)    <= eth_mac_400g_0_seg_bus_rx_if;
-egress_port_0_to_1_src_seg_bus_abort(0) <= eth_mac_400g_0_seg_bus_rx_abort;
+egress_port_0_to_1_src_seg_bus_if(0)    <= i_eth_mac_400g_0_seg_bus_rx_if;
+egress_port_0_to_1_src_seg_bus_abort(0) <= i_eth_mac_400g_0_seg_bus_rx_abort;
 
 switch_test_port_0_to_1 : entity siriushdl.egress_port_1_0(rtl)
   generic map (
@@ -492,9 +497,9 @@ switch_test_port_0_to_1 : entity siriushdl.egress_port_1_0(rtl)
     ----------------------
     -- Source Interfaces
     ----------------------
-    src_clk                  => eth_mac_400g_0_if_clk,
-    src_arst                 => eth_mac_400g_0_if_clk_arst,
-    src_srst                 => eth_mac_400g_0_if_clk_srst,
+    src_clk                  => i_eth_mac_400g_0_if_clk,
+    src_arst                 => i_eth_mac_400g_0_if_clk_arst,
+    src_srst                 => i_eth_mac_400g_0_if_clk_srst,
     
     -- Source Segmented Buses
     src_seg_bus_if           => egress_port_0_to_1_src_seg_bus_if,
@@ -520,21 +525,21 @@ switch_test_port_0_to_1 : entity siriushdl.egress_port_1_0(rtl)
     ----------------------
     -- Destination Interface
     ----------------------
-    dest_clk                 => eth_mac_400g_1_if_clk,
-    dest_arst                => eth_mac_400g_1_if_clk_arst,
-    dest_srst                => eth_mac_400g_1_if_clk_srst,
+    dest_clk                 => i_eth_mac_400g_1_if_clk,
+    dest_arst                => i_eth_mac_400g_1_if_clk_arst,
+    dest_srst                => i_eth_mac_400g_1_if_clk_srst,
 
     -- Destination Segmented Bus
-    dest_port_ready          => eth_mac_400g_1_tx_mac_ready,
-    dest_seg_bus_if          => eth_mac_400g_1_seg_bus_tx_if,
+    dest_port_ready          => i_eth_mac_400g_1_tx_mac_ready,
+    dest_seg_bus_if          => o_eth_mac_400g_1_seg_bus_tx_if,
 
     -- Destination Status
     dest_mux_err             => open
   );
 
 -- Create a vector to hold multiple sources for the egress port (in this test example there is only one source)
-egress_port_1_to_0_src_seg_bus_if(0)    <= eth_mac_400g_1_seg_bus_rx_if;
-egress_port_1_to_0_src_seg_bus_abort(0) <= eth_mac_400g_1_seg_bus_rx_abort;
+egress_port_1_to_0_src_seg_bus_if(0)    <= i_eth_mac_400g_1_seg_bus_rx_if;
+egress_port_1_to_0_src_seg_bus_abort(0) <= i_eth_mac_400g_1_seg_bus_rx_abort;
 
 switch_test_port_1_to_0 : entity siriushdl.egress_port_1_0(rtl)
   generic map (
@@ -552,9 +557,9 @@ switch_test_port_1_to_0 : entity siriushdl.egress_port_1_0(rtl)
     ----------------------
     -- Source Interfaces
     ----------------------
-    src_clk                  => eth_mac_400g_1_if_clk,
-    src_arst                 => eth_mac_400g_1_if_clk_arst,
-    src_srst                 => eth_mac_400g_1_if_clk_srst,
+    src_clk                  => i_eth_mac_400g_1_if_clk,
+    src_arst                 => i_eth_mac_400g_1_if_clk_arst,
+    src_srst                 => i_eth_mac_400g_1_if_clk_srst,
     
     -- Source Segmented Buses
     src_seg_bus_if           => egress_port_1_to_0_src_seg_bus_if,
@@ -580,13 +585,13 @@ switch_test_port_1_to_0 : entity siriushdl.egress_port_1_0(rtl)
     ----------------------
     -- Destination Interface
     ----------------------
-    dest_clk                 => eth_mac_400g_0_if_clk,
-    dest_arst                => eth_mac_400g_0_if_clk_arst,
-    dest_srst                => eth_mac_400g_0_if_clk_srst,
+    dest_clk                 => i_eth_mac_400g_0_if_clk,
+    dest_arst                => i_eth_mac_400g_0_if_clk_arst,
+    dest_srst                => i_eth_mac_400g_0_if_clk_srst,
 
     -- Destination Segmented Bus
-    dest_port_ready          => eth_mac_400g_0_tx_mac_ready,
-    dest_seg_bus_if          => eth_mac_400g_0_seg_bus_tx_if,
+    dest_port_ready          => i_eth_mac_400g_0_tx_mac_ready,
+    dest_seg_bus_if          => o_eth_mac_400g_0_seg_bus_tx_if,
 
     -- Destination Status
     dest_mux_err             => open
@@ -598,7 +603,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     areset_n                                => not(i_aximm_reset),
     awvalid                                 => i_aximm_c_to_w.awvalid,
     awready                                 => o_aximm_w_to_c.awready,
-    awaddr                                  => std_logic_vector(i_aximm_c_to_w.awaddr(13 downto 2)),
+    awaddr                                  => std_logic_vector(i_aximm_c_to_w.awaddr(15 downto 2)),
     awprot                                  => i_aximm_c_to_w.awprot,
     wvalid                                  => i_aximm_c_to_w.wvalid,
     wready                                  => o_aximm_w_to_c.wready,
@@ -609,7 +614,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     bresp                                   => o_aximm_w_to_c.bresp,
     arvalid                                 => i_aximm_c_to_w.arvalid,
     arready                                 => o_aximm_w_to_c.arready,
-    araddr                                  => std_logic_vector(i_aximm_c_to_w.araddr(13 downto 2)),
+    araddr                                  => std_logic_vector(i_aximm_c_to_w.araddr(15 downto 2)),
     arprot                                  => i_aximm_c_to_w.arprot,
     rvalid                                  => o_aximm_w_to_c.rvalid,
     rready                                  => i_aximm_c_to_w.rready,
@@ -774,7 +779,27 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     ClockCheck_rvalid_i                     => ClockCheck_aximm_w_to_c.rvalid,
     ClockCheck_rready_o                     => ClockCheck_aximm_c_to_w.rready,
     ClockCheck_rdata_i                      => ClockCheck_aximm_w_to_c.rdata,
-    ClockCheck_rresp_i                      => ClockCheck_aximm_w_to_c.rresp
+    ClockCheck_rresp_i                      => ClockCheck_aximm_w_to_c.rresp,
+
+    eth_mac_ip_awvalid_o                    => o_eth_mac_ip_aximm_c_to_w.awvalid,
+    eth_mac_ip_awready_i                    => i_eth_mac_ip_aximm_w_to_c.awready,
+    unsigned(eth_mac_ip_awaddr_o)           => o_eth_mac_ip_aximm_c_to_w.awaddr(14 downto 2),
+    eth_mac_ip_awprot_o                     => o_eth_mac_ip_aximm_c_to_w.awprot,
+    eth_mac_ip_wvalid_o                     => o_eth_mac_ip_aximm_c_to_w.wvalid,
+    eth_mac_ip_wready_i                     => i_eth_mac_ip_aximm_w_to_c.wready,
+    eth_mac_ip_wdata_o                      => o_eth_mac_ip_aximm_c_to_w.wdata,
+    eth_mac_ip_wstrb_o                      => o_eth_mac_ip_aximm_c_to_w.wstrb,
+    eth_mac_ip_bvalid_i                     => i_eth_mac_ip_aximm_w_to_c.bvalid,
+    eth_mac_ip_bready_o                     => o_eth_mac_ip_aximm_c_to_w.bready,
+    eth_mac_ip_bresp_i                      => i_eth_mac_ip_aximm_w_to_c.bresp,
+    eth_mac_ip_arvalid_o                    => o_eth_mac_ip_aximm_c_to_w.arvalid,
+    eth_mac_ip_arready_i                    => i_eth_mac_ip_aximm_w_to_c.arready,
+    unsigned(eth_mac_ip_araddr_o)           => o_eth_mac_ip_aximm_c_to_w.araddr(14 downto 2),
+    eth_mac_ip_arprot_o                     => o_eth_mac_ip_aximm_c_to_w.arprot,
+    eth_mac_ip_rvalid_i                     => i_eth_mac_ip_aximm_w_to_c.rvalid,
+    eth_mac_ip_rready_o                     => o_eth_mac_ip_aximm_c_to_w.rready,
+    eth_mac_ip_rdata_i                      => i_eth_mac_ip_aximm_w_to_c.rdata,
+    eth_mac_ip_rresp_i                      => i_eth_mac_ip_aximm_w_to_c.rresp
 
   );
 

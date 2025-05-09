@@ -1,0 +1,26 @@
+###############################################################################
+# NRAO ngVLA
+# SiriusHDL Library
+###############################################################################
+# Cheby file for Intel F-Tile IP
+################################################################################
+# Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+# Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+################################################################################
+memory-map:
+  bus: axi4-lite-32
+  name: dbe_proto_top_eth
+  description: Intel F-Tile IP
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+    - submap:
+        name: eth_mac_0_regs
+        description: Place holder in the register map for the existing Intel F-Tile 400G Ethernet MAC 0 Registers
+        size: 0x4000
+        interface: avalon-lite-32
+    - submap:
+        name: eth_mac_1_regs
+        description: Place holder in the register map for the existing Intel F-Tile 400G Ethernet MAC 1 Registers
+        size: 0x4000
+        interface: avalon-lite-32

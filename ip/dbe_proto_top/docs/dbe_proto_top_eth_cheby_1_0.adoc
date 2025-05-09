@@ -1,0 +1,18 @@
+== Memory map summary
+Intel F-Tile IP
+
+|===
+|HW address | Type | Name | HDL name
+
+|0x0000-0x3fff
+|SUBMAP
+|eth_mac_0_regs
+|eth_mac_0_regs
+
+|0x4000-0x7fff
+|SUBMAP
+|eth_mac_1_regs
+|eth_mac_1_regs
+|===
+
+== Registers description

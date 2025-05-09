@@ -37,3 +37,7 @@ memory-map:
       name: ClockCheck
       description: Clock Checker
       filename: ../../clock_checker/cheby/clock_checker_1_0.cheby
+  - submap:
+      name: eth_mac_ip
+      description: 400G Ethernet MAC IP
+      filename: ./dbe_proto_top_eth_1_0.cheby

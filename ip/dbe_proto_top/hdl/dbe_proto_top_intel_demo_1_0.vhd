@@ -22,6 +22,7 @@ library cern_general_cores;
 library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
+use siriushdl.pkg_sirius_avl_def.all;
 use siriushdl.seg_bus_package_common.all;
 use siriushdl.seg_bus_package.all;
 
@@ -132,6 +133,16 @@ entity dbe_proto_top_intel_demo_1_0 is
       o_eth_mac_400g_0_tx_arst_n           : out std_logic;
       o_eth_mac_400g_0_rx_arst_n           : out std_logic;
 
+      -- Eth 0 MAC Avalon Bus
+      o_eth_mac_0_regs_address               :  out   std_logic_vector(13 downto 2);
+      o_eth_mac_0_regs_writedata             :  out   std_logic_vector(31 downto 0);
+      o_eth_mac_0_regs_byteenable            :  out   std_logic_vector(3 downto 0);
+      o_eth_mac_0_regs_read                  :  out   std_logic;
+      o_eth_mac_0_regs_write                 :  out   std_logic;
+      i_eth_mac_0_regs_readdata              :  in    std_logic_vector(31 downto 0);
+      i_eth_mac_0_regs_readdatavalid         :  in    std_logic;
+      i_eth_mac_0_regs_waitrequest           :  in    std_logic;
+
       -- Status
       i_eth_mac_400g_0_rst_ack_n             : in  std_logic;
       i_eth_mac_400g_0_tx_rst_ack_n          : in  std_logic;
@@ -175,6 +186,16 @@ entity dbe_proto_top_intel_demo_1_0 is
       o_eth_mac_400g_1_arst_n                : out std_logic;
       o_eth_mac_400g_1_tx_arst_n             : out std_logic;
       o_eth_mac_400g_1_rx_arst_n             : out std_logic;
+
+      -- Eth 1 MAC Avalon Bus
+      o_eth_mac_1_regs_address               :  out   std_logic_vector(13 downto 2);
+      o_eth_mac_1_regs_writedata             :  out   std_logic_vector(31 downto 0);
+      o_eth_mac_1_regs_byteenable            :  out   std_logic_vector(3 downto 0);
+      o_eth_mac_1_regs_read                  :  out   std_logic;
+      o_eth_mac_1_regs_write                 :  out   std_logic;
+      i_eth_mac_1_regs_readdata              :  in    std_logic_vector(31 downto 0);
+      i_eth_mac_1_regs_readdatavalid         :  in    std_logic;
+      i_eth_mac_1_regs_waitrequest           :  in    std_logic;
 
       -- Status
       i_eth_mac_400g_1_rst_ack_n             : in  std_logic;
@@ -294,12 +315,19 @@ signal ddr_aximm_w_to_c                 : t_axi_mm_full_w_to_c(bid(3 downto 0), 
 signal aximm_reset_synced               : std_logic;
 signal pps_simulated                    : std_logic := '0';
 
+-- AXI for 400G Ethernet MAC IP from dbe_proto_top to dbe_proto_top_eth
+signal eth_mac_ip_aximm_c_to_w              : t_axi_mm_lite32_c_to_w;
+signal eth_mac_ip_aximm_w_to_c              : t_axi_mm_lite32_w_to_c;
+
+
 -- 400G Ethernet MAC 0
 --signal reconfig_clk_arst                    : std_logic;
 signal eth_mac_400g_0_if_clk_arst           : std_logic; -- @suppress "Signal eth_mac_400g_0_if_clk_arst is never read"
 signal eth_mac_400g_0_if_clk_srst           : std_logic;
 signal eth_mac_400g_0_sys_clk_arst          : std_logic; -- @suppress "Signal eth_mac_400g_0_sys_clk_arst is never read"
 signal eth_mac_400g_0_sys_clk_srst          : std_logic;
+signal eth_mac_400G_0_avl_c_to_w            : t_avl_mm_c_to_w;
+signal eth_mac_400G_0_avl_w_to_c            : t_avl_mm_w_to_c;
 signal eth_mac_400g_0_sys_tx_mac_ready      : std_logic;
 --signal eth_mac_400g_0_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
 --                                                seg_bus(
@@ -338,6 +366,8 @@ signal eth_mac_400g_1_if_clk_arst           : std_logic; -- @suppress "Signal et
 signal eth_mac_400g_1_if_clk_srst           : std_logic;
 signal eth_mac_400g_1_sys_clk_arst          : std_logic; -- @suppress "Signal eth_mac_400g_1_sys_clk_arst is never read"
 signal eth_mac_400g_1_sys_clk_srst          : std_logic;
+signal eth_mac_400G_1_avl_c_to_w            : t_avl_mm_c_to_w;
+signal eth_mac_400G_1_avl_w_to_c            : t_avl_mm_w_to_c;
 signal eth_mac_400g_1_sys_tx_mac_ready      : std_logic;
 --signal eth_mac_400g_1_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
 --                                                seg_bus(
@@ -497,13 +527,37 @@ j204_phy_data_ready(1)(7)         <= i_j204_phy_data_ready and i_j204_datalane15
 j204_status(15 downto 0)          <= i_lane_lock_to_ref;
 j204_status(31 downto 16)         <= i_lane_lock_to_data;
 
+-- Eth MAC 0 Avalon break outs
+o_eth_mac_0_regs_address                <= std_logic_vector(eth_mac_400g_0_avl_c_to_w.address(13 downto 2));
+o_eth_mac_0_regs_writedata              <= eth_mac_400g_0_avl_c_to_w.writedata;
+o_eth_mac_0_regs_byteenable             <= eth_mac_400g_0_avl_c_to_w.byteenable;
+o_eth_mac_0_regs_read                   <= eth_mac_400g_0_avl_c_to_w.avl_read;
+o_eth_mac_0_regs_write                  <= eth_mac_400g_0_avl_c_to_w.avl_write;
+eth_mac_400g_0_avl_w_to_c.readdata      <= i_eth_mac_0_regs_readdata;
+eth_mac_400g_0_avl_w_to_c.readdatavalid <= i_eth_mac_0_regs_readdatavalid;
+eth_mac_400g_0_avl_w_to_c.waitrequest   <= i_eth_mac_0_regs_waitrequest;
+
+-- Eth MAC 1 Avalon break outs
+o_eth_mac_1_regs_address                <= std_logic_vector(eth_mac_400g_1_avl_c_to_w.address(13 downto 2));
+o_eth_mac_1_regs_writedata              <= eth_mac_400g_1_avl_c_to_w.writedata;
+o_eth_mac_1_regs_byteenable             <= eth_mac_400g_1_avl_c_to_w.byteenable;
+o_eth_mac_1_regs_read                   <= eth_mac_400g_1_avl_c_to_w.avl_read;
+o_eth_mac_1_regs_write                  <= eth_mac_400g_1_avl_c_to_w.avl_write;
+eth_mac_400g_1_avl_w_to_c.readdata      <= i_eth_mac_1_regs_readdata;
+eth_mac_400g_1_avl_w_to_c.readdatavalid <= i_eth_mac_1_regs_readdatavalid;
+eth_mac_400g_1_avl_w_to_c.waitrequest   <= i_eth_mac_1_regs_waitrequest;
+
 eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
   port map(
     -------------------------------
-    -- Reconfig clock/reset
+    -- AXI Interface
     -------------------------------
     i_arst                                 => i_aximm_reset,
     i_reconfig_clk                         => i_aximm_clk,
+
+    -- AXI to/from dbe_proto_top_cheby
+    i_aximm_c_to_w                         => eth_mac_ip_aximm_c_to_w,
+    o_aximm_w_to_c                         => eth_mac_ip_aximm_w_to_c,
 
     -------------------------------
     -- 400G Eth MAC 0 IP IF
@@ -517,6 +571,10 @@ eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
     o_eth_mac_400g_0_arst_n                => o_eth_mac_400g_0_arst_n,
     o_eth_mac_400g_0_tx_arst_n             => o_eth_mac_400g_0_tx_arst_n,
     o_eth_mac_400g_0_rx_arst_n             => o_eth_mac_400g_0_rx_arst_n,
+
+    -- Avalon Regs IF
+    o_eth_mac_0_avl_c_to_w                 => eth_mac_400g_0_avl_c_to_w,
+    i_eth_mac_0_avl_w_to_c                 => eth_mac_400g_0_avl_w_to_c,
                                               
     -- Status
     i_eth_mac_400g_0_rst_ack_n             => i_eth_mac_400g_0_rst_ack_n,
@@ -578,6 +636,10 @@ eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
     o_eth_mac_400g_1_arst_n                => o_eth_mac_400g_1_arst_n,
     o_eth_mac_400g_1_tx_arst_n             => o_eth_mac_400g_1_tx_arst_n,
     o_eth_mac_400g_1_rx_arst_n             => o_eth_mac_400g_1_rx_arst_n,
+
+    -- Avalon Regs IF
+    o_eth_mac_1_avl_c_to_w                 => eth_mac_400g_1_avl_c_to_w,
+    i_eth_mac_1_avl_w_to_c                 => eth_mac_400g_1_avl_w_to_c,
                                               
     -- Status
     i_eth_mac_400g_1_rst_ack_n             => i_eth_mac_400g_1_rst_ack_n,
@@ -691,38 +753,44 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     i_dsp_clk_div3        => i_dsp_clk_div3,
 
     --------------------
+    -- All Eth MAC IP Regs
+    --------------------
+    o_eth_mac_ip_aximm_c_to_w         => eth_mac_ip_aximm_c_to_w,
+    i_eth_mac_ip_aximm_w_to_c         => eth_mac_ip_aximm_w_to_c,
+
+    --------------------
     -- 400G Eth MAC 0
     --------------------
     -- Clock/Reset
-    eth_mac_400g_0_if_clk             => i_eth_mac_400g_0_if_clk,
-    eth_mac_400g_0_if_clk_arst        => '0',
-    eth_mac_400g_0_if_clk_srst        => eth_mac_400g_0_if_clk_srst,
-    eth_mac_400g_0_sys_clk            => i_eth_mac_400g_0_sys_clk,
-    eth_mac_400g_0_sys_clk_arst       => '0',
-    eth_mac_400g_0_sys_clk_srst       => eth_mac_400g_0_sys_clk_srst,
+    i_eth_mac_400g_0_if_clk            => i_eth_mac_400g_0_if_clk,
+    i_eth_mac_400g_0_if_clk_arst       => '0',
+    i_eth_mac_400g_0_if_clk_srst       => eth_mac_400g_0_if_clk_srst,
+    i_eth_mac_400g_0_sys_clk           => i_eth_mac_400g_0_sys_clk,
+    i_eth_mac_400g_0_sys_clk_arst      => '0',
+    i_eth_mac_400g_0_sys_clk_srst      => eth_mac_400g_0_sys_clk_srst,
 
     -- Seg Bus Interfaces
-    eth_mac_400g_0_tx_mac_ready       => eth_mac_400g_0_sys_tx_mac_ready,
-    eth_mac_400g_0_seg_bus_tx_if      => eth_mac_400g_0_seg_bus_tx_if,
-    eth_mac_400g_0_seg_bus_rx_if      => eth_mac_400g_0_seg_bus_rx_if,
-    eth_mac_400g_0_seg_bus_rx_abort   => eth_mac_400g_0_seg_bus_rx_abort,
+    i_eth_mac_400g_0_tx_mac_ready      => eth_mac_400g_0_sys_tx_mac_ready,
+    o_eth_mac_400g_0_seg_bus_tx_if     => eth_mac_400g_0_seg_bus_tx_if,
+    i_eth_mac_400g_0_seg_bus_rx_if     => eth_mac_400g_0_seg_bus_rx_if,
+    i_eth_mac_400g_0_seg_bus_rx_abort  => eth_mac_400g_0_seg_bus_rx_abort,
 
     --------------------
     -- 400G Eth MAC 1
     --------------------
     -- Clock/Reset
-    eth_mac_400g_1_if_clk             => i_eth_mac_400g_1_if_clk,
-    eth_mac_400g_1_if_clk_arst        => '0',
-    eth_mac_400g_1_if_clk_srst        => eth_mac_400g_1_if_clk_srst,
-    eth_mac_400g_1_sys_clk            => i_eth_mac_400g_1_sys_clk,
-    eth_mac_400g_1_sys_clk_arst       => '0',
-    eth_mac_400g_1_sys_clk_srst       => eth_mac_400g_1_sys_clk_srst,
+    i_eth_mac_400g_1_if_clk            => i_eth_mac_400g_1_if_clk,
+    i_eth_mac_400g_1_if_clk_arst       => '0',
+    i_eth_mac_400g_1_if_clk_srst       => eth_mac_400g_1_if_clk_srst,
+    i_eth_mac_400g_1_sys_clk           => i_eth_mac_400g_1_sys_clk,
+    i_eth_mac_400g_1_sys_clk_arst      => '0',
+    i_eth_mac_400g_1_sys_clk_srst      => eth_mac_400g_1_sys_clk_srst,
 
     -- Seg Bus Interfaces
-    eth_mac_400g_1_tx_mac_ready       => eth_mac_400g_1_sys_tx_mac_ready,
-    eth_mac_400g_1_seg_bus_tx_if      => eth_mac_400g_1_seg_bus_tx_if,
-    eth_mac_400g_1_seg_bus_rx_if      => eth_mac_400g_1_seg_bus_rx_if,
-    eth_mac_400g_1_seg_bus_rx_abort   => eth_mac_400g_1_seg_bus_rx_abort,
+    i_eth_mac_400g_1_tx_mac_ready      => eth_mac_400g_1_sys_tx_mac_ready,
+    o_eth_mac_400g_1_seg_bus_tx_if     => eth_mac_400g_1_seg_bus_tx_if,
+    i_eth_mac_400g_1_seg_bus_rx_if     => eth_mac_400g_1_seg_bus_rx_if,
+    i_eth_mac_400g_1_seg_bus_rx_abort  => eth_mac_400g_1_seg_bus_rx_abort,
 
     i_ddra_clock          => i_ddra_clock,
     o_ddra_c_to_w         => host_axi_busI_c_to_w,
