@@ -11,6 +11,7 @@
 --------------------------------------------------------------------------------
 library ieee;
   use ieee.std_logic_1164.all;
+library cern_general_cores;
 
 entity reset_sync_1_0 is
   generic (
@@ -29,24 +30,31 @@ begin
 
   g_reset_sync : if(true) generate
     signal arst_sync_pipe : std_logic_vector(pipe_depth-1 downto 0);
-
-    attribute preserve : boolean;
-    attribute keep     : boolean;
-    attribute maxfan   : integer;
-
-    attribute preserve of arst_sync_pipe : signal is true;
-    attribute keep     of arst_sync_pipe : signal is true;
-    attribute maxfan   of arst_sync_pipe : signal is 1;
+    signal arst_sync_p1 : std_logic;
   begin
-    p_rst_sync : process(clk,arst)
+
+  eth_mac_400g_0_sys_clk_srst_sync : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width     => 1
+    )
+    port map(
+      clk_i     => clk,
+      rst_n_a_i => '0',
+      d_i(0)    => arst,
+      q_o(0)    => arst_sync_p1 
+    );
+
+    p_rst_sync : process(clk)
     begin
-      if(arst=rst_act_lvl) then
-        arst_sync_pipe <= (others=>rst_act_lvl);
-      elsif(clk'event and clk='1') then
+      if(clk'event and clk='1') then
         arst_sync_pipe(0) <= not rst_act_lvl;
         for stage in 0 to pipe_depth-2 loop
             arst_sync_pipe(stage+1) <= arst_sync_pipe(stage);
         end loop;
+        if arst_sync_p1='1' then
+          arst_sync_pipe <= (others=>rst_act_lvl);
+        end if;
       end if;
     end process;
 

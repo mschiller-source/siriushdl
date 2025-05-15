@@ -61,11 +61,12 @@ entity dbe_subband_generator_demo_1_0 is
     o_aximm_w_to_c                        : out   t_axi_mm_lite32_w_to_c;
   
 
-    i_dsp_clk                             : in std_logic;
+    i_dsp550_clk                          : in std_logic;
     i_inputmessage_axis_from_input_proc   : in t_axi_s_c_to_w(tdata((2*g_samples_wide*g_input_bits_per_sample)-1 downto 0),tstrb(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tkeep(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
     o_inputmessage_axis_tready            : out t_axi_s_w_to_c;
 
 
+    i_dsp625_clk                          : in std_logic;
     --debug ports
     o_fftin_debug                         : out t_axi_s_c_to_w(tdata((2*g_samples_wide*g_input_bits_per_sample)-1 downto 0),tstrb(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tkeep(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 
@@ -143,7 +144,9 @@ architecture dbe_subband_generator_demo_1_0_arch of dbe_subband_generator_demo_1
 
   signal arb_mux_buffer_error_axi_reg     : std_logic_vector(31 downto 0) := (others => '0');
   -- DSP Clock Sigs
-  signal dsp_reset                        : std_logic;
+  signal dsp625_reset                     : std_logic;
+  signal dsp550_reset                     : std_logic;
+
   signal err_ovlap_buffer_dsp_clk         : std_logic_vector(9 downto 2) := (others => '0');
   signal axis_to_fft                      : t_axi_s_c_to_w(tdata(c_fftin_data_width-1 downto 0),tstrb(c_fftin_tstrb_length-1 downto 0),tkeep(c_fftin_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
   signal axis_to_fft_tready               : t_axi_s_w_to_c;
@@ -182,8 +185,10 @@ begin
       i_scale_schedule                    => ctl_reg_fft_scale_schedule(15 downto 0),
       i_new_config                        => ctl_reg_new_overlap_config,
       o_cmd_fifo_err                      => err_ovlap_buffer_axi_clk(1 downto 0),
-      i_dsp_clk                           => i_dsp_clk,
-      i_dsp_reset                         => dsp_reset,
+      i_dsp550_clk                        => i_dsp550_clk,
+      i_dsp550_reset                      => dsp550_reset,
+      i_dsp625_clk                        => i_dsp625_clk,
+      i_dsp625_reset                      => dsp625_reset,
       i_inputmessage_axis                 => i_inputmessage_axis_from_input_proc,
       o_inputmessage_axis_tready          => o_inputmessage_axis_tready,
       o_stream_write_error                => err_ovlap_buffer_dsp_clk(2),
@@ -198,8 +203,8 @@ begin
   begin
     cc_pulse_sync_1_0_inst : entity work.cc_pulse_sync_1_0
       port map(
-        i_clkA                 => i_dsp_clk,
-        i_clkA_reset           => dsp_reset,
+        i_clkA                 => i_dsp625_clk,
+        i_clkA_reset           => dsp625_reset,
         i_input_pulse_clkA     => err_ovlap_buffer_dsp_clk(idx),
         o_ready_for_pulse_clkA => open,
         o_pulse_ack_clkA       => open,
@@ -242,8 +247,8 @@ begin
       i_aximm_reset                       => i_aximm_reset,
       o_fft_errors_axi_clk                => fft_errors_axi_clk,
       o_fft_overflow_aximm                => fft_overflow_aximm,
-      i_in_clk                            => i_dsp_clk,
-      i_in_reset                          => dsp_reset,
+      i_in_clk                            => i_dsp625_clk,
+      i_in_reset                          => dsp625_reset,
       i_fft_axis_in                       => axis_to_fft,
       o_fft_axis_in                       => axis_to_fft_tready,
       o_fft_axis_out                      => fft_axis_out,
@@ -286,8 +291,8 @@ begin
       i_subbandconfig_ram_write           => subconfigram_avl_c_to_w.avl_write,
       o_subbandconfig_ram_readdatavalid   => subconfigram_avl_w_to_c.readdatavalid,
       o_subbandconfig_ram_waitrequest     => subconfigram_avl_w_to_c.waitrequest,
-      i_dsp_clk                           => i_dsp_clk,
-      i_dsp_reset                         => dsp_reset,
+      i_dsp_clk                           => i_dsp625_clk,
+      i_dsp_reset                         => dsp625_reset,
       i_inputmessage_axis                 => fft_axis_out,
       o_inputmessage_axis_tready          => fft_axis_out_tready,
       i_live_overflow_flag                => live_fft_overflow_flag,
@@ -325,8 +330,8 @@ begin
         o_ifftprocI_avl_w_to_c            => ifftprocI_avl_w_to_c(ifft_proc_idx),
         i_ifftprocQ_avl_c_to_w            => ifftprocQ_avl_c_to_w(ifft_proc_idx),
         o_ifftprocQ_avl_w_to_c            => ifftprocQ_avl_w_to_c(ifft_proc_idx),
-        i_dsp_clk                         => i_dsp_clk,
-        i_dsp_reset                       => dsp_reset,
+        i_dsp_clk                         => i_dsp625_clk,
+        i_dsp_reset                       => dsp625_reset,
         i_inputmessage_axis               => sched_to_ifftproc_axis(ifft_proc_idx),
         o_inputmessage_axis_tready        => sched_to_ifftproc_tready(ifft_proc_idx),
         o_dbg_ifftin_axis_tdata           => o_dbg_ifftin_axis_tdata(ifft_proc_idx),
@@ -358,7 +363,7 @@ axis_arb_mux_1_0_inst : entity siriushdl.axis_arb_mux_1_0
     g_use_tid                             => FALSE,
     g_use_tuser                           => FALSE,
     g_use_tdest                           => FALSE,
-    g_inp_async_fifo                      => (others => FALSE),
+    g_inp_async_fifo                      => (others => True),
     g_inp_data_buffsize                   => (others => (g_ifft_size*4)/g_samples_wide),
     g_inp_meta_buffsize                   => (others => 32),
     g_inp_data_almost_full_thresh         => (others => (g_ifft_size*2)/g_samples_wide),
@@ -373,12 +378,12 @@ axis_arb_mux_1_0_inst : entity siriushdl.axis_arb_mux_1_0
     g_out_meta_almost_full_thresh         => g_arbmux_meta_almost_full_thresh
   )
   port map(
-    i_input_clk                           => (others => i_dsp_clk),
-    i_input_clk_rst                       => (others => dsp_reset),
+    i_input_clk                           => (others => i_dsp625_clk),
+    i_input_clk_rst                       => (others => dsp625_reset),
     i_input_axis                          => ifftproc_axis,
     o_input_axis_tready                   => ifftproc_axis_tready,
-    i_mux_clk                             => i_dsp_clk,
-    i_mux_clk_rst                         => dsp_reset,
+    i_mux_clk                             => i_dsp550_clk,
+    i_mux_clk_rst                         => dsp550_reset,
     o_buffer_error                        => arb_mux_buffer_error_dsp_clk,
     i_output_clk                          => i_eth_clk,
     i_output_clk_rst                      => eth_reset,
@@ -390,8 +395,8 @@ axi_arb_mux_cc_gen : for idx in arb_mux_buffer_error_dsp_clk'high downto arb_mux
 begin
   cc_pulse_sync_1_0_inst : entity work.cc_pulse_sync_1_0
   port map(
-    i_clkA                 => i_dsp_clk,
-    i_clkA_reset           => dsp_reset,
+    i_clkA                 => i_dsp550_clk,
+    i_clkA_reset           => dsp550_reset,
     i_input_pulse_clkA     => arb_mux_buffer_error_dsp_clk(idx),
     o_ready_for_pulse_clkA => open,
     o_pulse_ack_clkA       => open,
@@ -405,17 +410,19 @@ end generate axi_arb_mux_cc_gen;
 reset_gen : entity work.aximm_reset_1_0
   generic map(
     g_pipereset         => (others => 4),
-    g_num_reset_outputs => 2
+    g_num_reset_outputs => 3
   )
   port map(
     i_aximm_clk         => i_aximm_clock,
     i_aximm_reset       => i_aximm_reset,
     i_aximm_c_to_w      => reset_aximm_c_to_w,
     o_aximm_w_to_c      => reset_aximm_w_to_c,
-    i_reset_clk(0)      => i_dsp_clk,
+    i_reset_clk(0)      => i_dsp550_clk,
     i_reset_clk(1)      => i_eth_clk,
-    o_reset(0)          => dsp_reset,
-    o_reset(1)          => eth_reset
+    i_reset_clk(2)      => i_dsp625_clk,
+    o_reset(0)          => dsp550_reset,
+    o_reset(1)          => eth_reset,
+    o_reset(2)          => dsp625_reset
   );
 
 assert g_num_ifft_blocks<=4 report "Must regenerate cheby interface if using more than 4 IFFT blocks" severity failure;

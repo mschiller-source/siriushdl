@@ -152,7 +152,7 @@ o_fft_errors_axi_clk              <= fft_errors;
 
 -- Input data starts with a header word as documented in the dbe_subband_generator_pkg_1_0 package
 
-tready_int            <= axis_to_prebuf_tready.tready;
+
 o_fft_axis_in.tready  <= tready_int;
 assert g_bitrevoutput report  "AXI block does not support bitrevourder yet, must enable bitrevoutput to get normal mode" severity Failure;
 assert i_fft_axis_in.tdata'length>=c_dbe_subg_header_width report "math_casper_wb_fft_dbe_axi_2_0_arch: Data must be at least as wide as a subband generator header" severity Failure;
@@ -173,6 +173,7 @@ begin
     axis_to_prebuf.tlast      <= '0';
     axis_to_prebuf.tvalid     <= '0';
     trailer_fifo_write        <= '0';
+    tready_int                <= axis_to_prebuf_tready.tready;
     if i_fft_axis_in.tvalid='1' and tready_int='1' then
       
       if i_fft_axis_in.tstart='1' then

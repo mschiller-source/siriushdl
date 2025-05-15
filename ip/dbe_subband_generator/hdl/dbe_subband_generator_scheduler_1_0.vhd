@@ -520,12 +520,14 @@ begin
       -- so we generate a packet start that is the cycle before we truely start
       --subband_start_m1            <= subband_start-g_samples_wide;
       if message_in_d5.tvalid='1' then
-        int_offset                := to_integer(subband_start(c_samples_wide_log2-1 downto 0));
+        
         -- note if subband_start(3 downto 0)>"0000", then we pass through some of the current word instead of introducing a pipe delay here. to get access to the missing words not in the current word.
         stored_tdata              := message_in_d5.tdata & stored_tdata(stored_tdata'length-1 downto c_message_data_width);
         -- chose bits to pass based on the int_offset (lsbits of subband_start)
         data_to_buffer.tdata      <= stored_tdata((((int_offset+g_samples_wide)*(2*g_bits_per_sample))-1) downto int_offset*(2*g_bits_per_sample));     
-      end if;  
+      end if; 
+      int_offset                := to_integer(subband_start(c_samples_wide_log2-1 downto 0));
+
       --form tdata
       
       if message_in_d5.tvalid='1' and message_in_d5.tstart='1' then

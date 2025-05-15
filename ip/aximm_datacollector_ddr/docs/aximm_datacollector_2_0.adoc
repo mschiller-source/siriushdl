@@ -1,0 +1,3693 @@
+== Memory map summary
+(no description)
+
+|===
+|HW address | Type | Name | HDL name
+
+|0x00-0x07
+|SUBMAP
+|DataCollector_Reset
+|DataCollector_Reset
+
+|0x00
+|REG
+|DataCollector_Reset.ResetControl
+|DataCollector_Reset_ResetControl
+
+|0x04
+|REG
+|DataCollector_Reset.ResetStatus
+|DataCollector_Reset_ResetStatus
+
+|0x20-0x3f
+|SUBMAP
+|AXIS_MM_I
+|AXIS_MM_I
+
+|0x20
+|REG
+|AXIS_MM_I.CMD_CONTROL
+|AXIS_MM_I_CMD_CONTROL
+
+|0x24
+|REG
+|AXIS_MM_I.Reserved0
+|AXIS_MM_I_Reserved0
+
+|0x28
+|REG
+|AXIS_MM_I.Reserved1
+|AXIS_MM_I_Reserved1
+
+|0x2c
+|REG
+|AXIS_MM_I.Reserved2
+|AXIS_MM_I_Reserved2
+
+|0x30
+|REG
+|AXIS_MM_I.CMD_ADDR
+|AXIS_MM_I_CMD_ADDR
+
+|0x38
+|REG
+|AXIS_MM_I.CMD_LEN
+|AXIS_MM_I_CMD_LEN
+
+|0x40-0x5f
+|SUBMAP
+|AXIS_MM_Q
+|AXIS_MM_Q
+
+|0x40
+|REG
+|AXIS_MM_Q.CMD_CONTROL
+|AXIS_MM_Q_CMD_CONTROL
+
+|0x44
+|REG
+|AXIS_MM_Q.Reserved0
+|AXIS_MM_Q_Reserved0
+
+|0x48
+|REG
+|AXIS_MM_Q.Reserved1
+|AXIS_MM_Q_Reserved1
+
+|0x4c
+|REG
+|AXIS_MM_Q.Reserved2
+|AXIS_MM_Q_Reserved2
+
+|0x50
+|REG
+|AXIS_MM_Q.CMD_ADDR
+|AXIS_MM_Q_CMD_ADDR
+
+|0x58
+|REG
+|AXIS_MM_Q.CMD_LEN
+|AXIS_MM_Q_CMD_LEN
+
+|0x60-0x9f
+|BLOCK
+|HostDataR
+|HostDataR
+
+|0x60-0x63
+|BLOCK
+|HostDataR.0
+|HostDataR_0
+
+|0x60
+|REG
+|HostDataR.0.HostReadData
+|HostDataR_0_HostReadData
+
+|0x64-0x67
+|BLOCK
+|HostDataR.1
+|HostDataR_1
+
+|0x64
+|REG
+|HostDataR.1.HostReadData
+|HostDataR_1_HostReadData
+
+|0x68-0x6b
+|BLOCK
+|HostDataR.2
+|HostDataR_2
+
+|0x68
+|REG
+|HostDataR.2.HostReadData
+|HostDataR_2_HostReadData
+
+|0x6c-0x6f
+|BLOCK
+|HostDataR.3
+|HostDataR_3
+
+|0x6c
+|REG
+|HostDataR.3.HostReadData
+|HostDataR_3_HostReadData
+
+|0x70-0x73
+|BLOCK
+|HostDataR.4
+|HostDataR_4
+
+|0x70
+|REG
+|HostDataR.4.HostReadData
+|HostDataR_4_HostReadData
+
+|0x74-0x77
+|BLOCK
+|HostDataR.5
+|HostDataR_5
+
+|0x74
+|REG
+|HostDataR.5.HostReadData
+|HostDataR_5_HostReadData
+
+|0x78-0x7b
+|BLOCK
+|HostDataR.6
+|HostDataR_6
+
+|0x78
+|REG
+|HostDataR.6.HostReadData
+|HostDataR_6_HostReadData
+
+|0x7c-0x7f
+|BLOCK
+|HostDataR.7
+|HostDataR_7
+
+|0x7c
+|REG
+|HostDataR.7.HostReadData
+|HostDataR_7_HostReadData
+
+|0x80-0x83
+|BLOCK
+|HostDataR.8
+|HostDataR_8
+
+|0x80
+|REG
+|HostDataR.8.HostReadData
+|HostDataR_8_HostReadData
+
+|0x84-0x87
+|BLOCK
+|HostDataR.9
+|HostDataR_9
+
+|0x84
+|REG
+|HostDataR.9.HostReadData
+|HostDataR_9_HostReadData
+
+|0x88-0x8b
+|BLOCK
+|HostDataR.10
+|HostDataR_10
+
+|0x88
+|REG
+|HostDataR.10.HostReadData
+|HostDataR_10_HostReadData
+
+|0x8c-0x8f
+|BLOCK
+|HostDataR.11
+|HostDataR_11
+
+|0x8c
+|REG
+|HostDataR.11.HostReadData
+|HostDataR_11_HostReadData
+
+|0x90-0x93
+|BLOCK
+|HostDataR.12
+|HostDataR_12
+
+|0x90
+|REG
+|HostDataR.12.HostReadData
+|HostDataR_12_HostReadData
+
+|0x94-0x97
+|BLOCK
+|HostDataR.13
+|HostDataR_13
+
+|0x94
+|REG
+|HostDataR.13.HostReadData
+|HostDataR_13_HostReadData
+
+|0x98-0x9b
+|BLOCK
+|HostDataR.14
+|HostDataR_14
+
+|0x98
+|REG
+|HostDataR.14.HostReadData
+|HostDataR_14_HostReadData
+
+|0x9c-0x9f
+|BLOCK
+|HostDataR.15
+|HostDataR_15
+
+|0x9c
+|REG
+|HostDataR.15.HostReadData
+|HostDataR_15_HostReadData
+
+|0xa0-0xdf
+|BLOCK
+|HostDataW
+|HostDataW
+
+|0xa0-0xa3
+|BLOCK
+|HostDataW.0
+|HostDataW_0
+
+|0xa0
+|REG
+|HostDataW.0.HostWriteData
+|HostDataW_0_HostWriteData
+
+|0xa4-0xa7
+|BLOCK
+|HostDataW.1
+|HostDataW_1
+
+|0xa4
+|REG
+|HostDataW.1.HostWriteData
+|HostDataW_1_HostWriteData
+
+|0xa8-0xab
+|BLOCK
+|HostDataW.2
+|HostDataW_2
+
+|0xa8
+|REG
+|HostDataW.2.HostWriteData
+|HostDataW_2_HostWriteData
+
+|0xac-0xaf
+|BLOCK
+|HostDataW.3
+|HostDataW_3
+
+|0xac
+|REG
+|HostDataW.3.HostWriteData
+|HostDataW_3_HostWriteData
+
+|0xb0-0xb3
+|BLOCK
+|HostDataW.4
+|HostDataW_4
+
+|0xb0
+|REG
+|HostDataW.4.HostWriteData
+|HostDataW_4_HostWriteData
+
+|0xb4-0xb7
+|BLOCK
+|HostDataW.5
+|HostDataW_5
+
+|0xb4
+|REG
+|HostDataW.5.HostWriteData
+|HostDataW_5_HostWriteData
+
+|0xb8-0xbb
+|BLOCK
+|HostDataW.6
+|HostDataW_6
+
+|0xb8
+|REG
+|HostDataW.6.HostWriteData
+|HostDataW_6_HostWriteData
+
+|0xbc-0xbf
+|BLOCK
+|HostDataW.7
+|HostDataW_7
+
+|0xbc
+|REG
+|HostDataW.7.HostWriteData
+|HostDataW_7_HostWriteData
+
+|0xc0-0xc3
+|BLOCK
+|HostDataW.8
+|HostDataW_8
+
+|0xc0
+|REG
+|HostDataW.8.HostWriteData
+|HostDataW_8_HostWriteData
+
+|0xc4-0xc7
+|BLOCK
+|HostDataW.9
+|HostDataW_9
+
+|0xc4
+|REG
+|HostDataW.9.HostWriteData
+|HostDataW_9_HostWriteData
+
+|0xc8-0xcb
+|BLOCK
+|HostDataW.10
+|HostDataW_10
+
+|0xc8
+|REG
+|HostDataW.10.HostWriteData
+|HostDataW_10_HostWriteData
+
+|0xcc-0xcf
+|BLOCK
+|HostDataW.11
+|HostDataW_11
+
+|0xcc
+|REG
+|HostDataW.11.HostWriteData
+|HostDataW_11_HostWriteData
+
+|0xd0-0xd3
+|BLOCK
+|HostDataW.12
+|HostDataW_12
+
+|0xd0
+|REG
+|HostDataW.12.HostWriteData
+|HostDataW_12_HostWriteData
+
+|0xd4-0xd7
+|BLOCK
+|HostDataW.13
+|HostDataW_13
+
+|0xd4
+|REG
+|HostDataW.13.HostWriteData
+|HostDataW_13_HostWriteData
+
+|0xd8-0xdb
+|BLOCK
+|HostDataW.14
+|HostDataW_14
+
+|0xd8
+|REG
+|HostDataW.14.HostWriteData
+|HostDataW_14_HostWriteData
+
+|0xdc-0xdf
+|BLOCK
+|HostDataW.15
+|HostDataW_15
+
+|0xdc
+|REG
+|HostDataW.15.HostWriteData
+|HostDataW_15_HostWriteData
+
+|0xe0
+|REG
+|HostCtrl0
+|HostCtrl0
+
+|0xe4
+|REG
+|HostCtrl1
+|HostCtrl1
+
+|0xe8
+|REG
+|MuxCtrl
+|MuxCtrl
+
+|0xec
+|REG
+|dc_errors
+|dc_errors
+|===
+
+== Registers description
+=== DataCollector_Reset.ResetControl
+[horizontal]
+HDL name:: DataCollector_Reset_ResetControl
+address:: 0x0
+block offset:: 0x0
+access mode:: rw
+
+Controls Reset for a Reset Domain.  Each bit indicates a different staged reset domain
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R1::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R2::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R3::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R4::
+RNegative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R5::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R6::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R7::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R8::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R9::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R10::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R11::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R12::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R13::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R14::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R15::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+
+=== DataCollector_Reset.ResetStatus
+[horizontal]
+HDL name:: DataCollector_Reset_ResetStatus
+address:: 0x4
+block offset:: 0x4
+access mode:: ro
+
+Indicates the current Status of Reset
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R1::
+Postive Asserted Reset Status'1' indicates reset is asserted, '0' indicates reset is not asserted
+R2::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R3::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R4::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R5::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R6::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R7::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R8::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R9::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R10::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R11::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R12::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R13::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R14::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R15::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+
+=== AXIS_MM_I.CMD_CONTROL
+[horizontal]
+HDL name:: AXIS_MM_I_CMD_CONTROL
+address:: 0x20
+block offset:: 0x0
+access mode:: rw
+
+Controls the AXI Write mechanism write 0x26xxxxxx to abort the current cmd
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+s| r_busy
+s| r_err
+s| r_complete
+s| r_continuous
+s| r_increment_n
+s| tlast_syncd_n
+s| Decode_Error
+s| Slave_Error
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+s| Overflow_Error
+s| Abort_in_Progress
+| -
+5+s| LGFIFO_SIZE[4:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+|===
+
+r_busy::
+True if the core is in the middle of a transaction.  Set this bit to one to begin a transaction.
+r_err::
+True if the core has detected an error, such as FIFO overflow while writing, or FIFO overflow in continuous mode. Writing a '1' to this bit while the core is idle will clear it.  New transfers will not start until this bit is cleared.
+r_complete::
+True if the transaction has completed, whether normally or abnormally (error or abort). Any write to the CMD_CONTROL register will clear this flag.
+r_continuous::
+Normally the FIFO gets cleared and reset between operations. However, if you set r_continuous, the core will then expectt a second operation to take place following the first one. In this case, the FIFO doesn't get cleared.  However, if the FIFO fills and the incoming data is both valid and changing, the r_err flag will be set.
+r_increment_n::
+If clear, the core writes to subsequent and incrementing addresses--the normal copy to memory case.  If !r_increment is set, the core writes to the same address throughout the transaction.  This is useful if you want to copy data to a FIFO or other device living at a single address in the memory map. Writes to CMD_CONTROL while the core is idle will adjust this bit.
+tlast_syncd_n::
+Read only status indicator.  Reads 0 if OPT_TLAST_SYNC isn't set.  If OPT_TLAST_SYNC is set, then this bit indicates whether or not the memory transfer is currently aligned with any stream packets, or whether it is out of synchronization and waiting to sync with the incoming stream.  If the IP is out of alignment and OPT_TLAST_SYNC is set, then the core will synchronize itself automatically by holding TREADY high and ignoring data until the first sample after TLAST.
+Decode_Error::
+Read only bit.  True following any AXI decode error.  This will also set the error bit.  When the error bit is cleared, this bit will be automatically cleared as well.
+Slave_Error::
+Read only bit.  True following any AXI slave error.  This will also set the error bit.  When the error bit is cleared, this bit will be automatically cleared as well.
+Overflow_Error::
+Read only bit.  True following any AXI stream overflow.  As with the other two error code bits, this one will also set the error bit.  It will also be cleared whenever the error bit is cleared.
+Abort_in_Progress::
+Read only bit.  This bit will be true following any abort until the bus transactions complete.  Self-clearing.
+LGFIFO_SIZE::
+Size of the FIFO
+
+=== AXIS_MM_I.Reserved0
+[horizontal]
+HDL name:: AXIS_MM_I_Reserved0
+address:: 0x24
+block offset:: 0x4
+access mode:: ro
+
+Unused Register0
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Reserved0[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Reserved0[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Reserved0[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Reserved0[7:0]
+|===
+=== AXIS_MM_I.Reserved1
+[horizontal]
+HDL name:: AXIS_MM_I_Reserved1
+address:: 0x28
+block offset:: 0x8
+access mode:: ro
+
+Unused Register1
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Reserved1[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Reserved1[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Reserved1[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Reserved1[7:0]
+|===
+=== AXIS_MM_I.Reserved2
+[horizontal]
+HDL name:: AXIS_MM_I_Reserved2
+address:: 0x2c
+block offset:: 0xc
+access mode:: ro
+
+Unused Register2
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Reserved2[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Reserved2[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Reserved2[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Reserved2[7:0]
+|===
+=== AXIS_MM_I.CMD_ADDR
+[horizontal]
+HDL name:: AXIS_MM_I_CMD_ADDR
+address:: 0x30
+block offset:: 0x10
+access mode:: ro
+
+Starting address for a command when idle, when busy, next address to write.
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| CMD_ADDR[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| CMD_ADDR[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| CMD_ADDR[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| CMD_ADDR[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| CMD_ADDR[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| CMD_ADDR[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| CMD_ADDR[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| CMD_ADDR[7:0]
+|===
+=== AXIS_MM_I.CMD_LEN
+[horizontal]
+HDL name:: AXIS_MM_I_CMD_LEN
+address:: 0x38
+block offset:: 0x18
+access mode:: ro
+
+Transfer Writes in Bytes
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| CMD_LEN[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| CMD_LEN[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| CMD_LEN[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| CMD_LEN[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| CMD_LEN[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| CMD_LEN[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| CMD_LEN[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| CMD_LEN[7:0]
+|===
+=== AXIS_MM_Q.CMD_CONTROL
+[horizontal]
+HDL name:: AXIS_MM_Q_CMD_CONTROL
+address:: 0x40
+block offset:: 0x0
+access mode:: rw
+
+Controls the AXI Write mechanism write 0x26xxxxxx to abort the current cmd
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+s| r_busy
+s| r_err
+s| r_complete
+s| r_continuous
+s| r_increment_n
+s| tlast_syncd_n
+s| Decode_Error
+s| Slave_Error
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+s| Overflow_Error
+s| Abort_in_Progress
+| -
+5+s| LGFIFO_SIZE[4:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+|===
+
+r_busy::
+True if the core is in the middle of a transaction.  Set this bit to one to begin a transaction.
+r_err::
+True if the core has detected an error, such as FIFO overflow while writing, or FIFO overflow in continuous mode. Writing a '1' to this bit while the core is idle will clear it.  New transfers will not start until this bit is cleared.
+r_complete::
+True if the transaction has completed, whether normally or abnormally (error or abort). Any write to the CMD_CONTROL register will clear this flag.
+r_continuous::
+Normally the FIFO gets cleared and reset between operations. However, if you set r_continuous, the core will then expectt a second operation to take place following the first one. In this case, the FIFO doesn't get cleared.  However, if the FIFO fills and the incoming data is both valid and changing, the r_err flag will be set.
+r_increment_n::
+If clear, the core writes to subsequent and incrementing addresses--the normal copy to memory case.  If !r_increment is set, the core writes to the same address throughout the transaction.  This is useful if you want to copy data to a FIFO or other device living at a single address in the memory map. Writes to CMD_CONTROL while the core is idle will adjust this bit.
+tlast_syncd_n::
+Read only status indicator.  Reads 0 if OPT_TLAST_SYNC isn't set.  If OPT_TLAST_SYNC is set, then this bit indicates whether or not the memory transfer is currently aligned with any stream packets, or whether it is out of synchronization and waiting to sync with the incoming stream.  If the IP is out of alignment and OPT_TLAST_SYNC is set, then the core will synchronize itself automatically by holding TREADY high and ignoring data until the first sample after TLAST.
+Decode_Error::
+Read only bit.  True following any AXI decode error.  This will also set the error bit.  When the error bit is cleared, this bit will be automatically cleared as well.
+Slave_Error::
+Read only bit.  True following any AXI slave error.  This will also set the error bit.  When the error bit is cleared, this bit will be automatically cleared as well.
+Overflow_Error::
+Read only bit.  True following any AXI stream overflow.  As with the other two error code bits, this one will also set the error bit.  It will also be cleared whenever the error bit is cleared.
+Abort_in_Progress::
+Read only bit.  This bit will be true following any abort until the bus transactions complete.  Self-clearing.
+LGFIFO_SIZE::
+Size of the FIFO
+
+=== AXIS_MM_Q.Reserved0
+[horizontal]
+HDL name:: AXIS_MM_Q_Reserved0
+address:: 0x44
+block offset:: 0x4
+access mode:: ro
+
+Unused Register0
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Reserved0[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Reserved0[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Reserved0[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Reserved0[7:0]
+|===
+=== AXIS_MM_Q.Reserved1
+[horizontal]
+HDL name:: AXIS_MM_Q_Reserved1
+address:: 0x48
+block offset:: 0x8
+access mode:: ro
+
+Unused Register1
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Reserved1[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Reserved1[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Reserved1[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Reserved1[7:0]
+|===
+=== AXIS_MM_Q.Reserved2
+[horizontal]
+HDL name:: AXIS_MM_Q_Reserved2
+address:: 0x4c
+block offset:: 0xc
+access mode:: ro
+
+Unused Register2
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Reserved2[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Reserved2[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Reserved2[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Reserved2[7:0]
+|===
+=== AXIS_MM_Q.CMD_ADDR
+[horizontal]
+HDL name:: AXIS_MM_Q_CMD_ADDR
+address:: 0x50
+block offset:: 0x10
+access mode:: ro
+
+Starting address for a command when idle, when busy, next address to write.
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| CMD_ADDR[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| CMD_ADDR[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| CMD_ADDR[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| CMD_ADDR[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| CMD_ADDR[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| CMD_ADDR[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| CMD_ADDR[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| CMD_ADDR[7:0]
+|===
+=== AXIS_MM_Q.CMD_LEN
+[horizontal]
+HDL name:: AXIS_MM_Q_CMD_LEN
+address:: 0x58
+block offset:: 0x18
+access mode:: ro
+
+Transfer Writes in Bytes
+
+[cols="8*^"]
+|===
+
+| 63
+| 62
+| 61
+| 60
+| 59
+| 58
+| 57
+| 56
+
+8+s| CMD_LEN[63:56]
+
+| 55
+| 54
+| 53
+| 52
+| 51
+| 50
+| 49
+| 48
+
+8+s| CMD_LEN[55:48]
+
+| 47
+| 46
+| 45
+| 44
+| 43
+| 42
+| 41
+| 40
+
+8+s| CMD_LEN[47:40]
+
+| 39
+| 38
+| 37
+| 36
+| 35
+| 34
+| 33
+| 32
+
+8+s| CMD_LEN[39:32]
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| CMD_LEN[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| CMD_LEN[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| CMD_LEN[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| CMD_LEN[7:0]
+|===
+=== HostDataR.0.HostReadData
+[horizontal]
+HDL name:: HostDataR_0_HostReadData
+address:: 0x60
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.1.HostReadData
+[horizontal]
+HDL name:: HostDataR_1_HostReadData
+address:: 0x64
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.2.HostReadData
+[horizontal]
+HDL name:: HostDataR_2_HostReadData
+address:: 0x68
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.3.HostReadData
+[horizontal]
+HDL name:: HostDataR_3_HostReadData
+address:: 0x6c
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.4.HostReadData
+[horizontal]
+HDL name:: HostDataR_4_HostReadData
+address:: 0x70
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.5.HostReadData
+[horizontal]
+HDL name:: HostDataR_5_HostReadData
+address:: 0x74
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.6.HostReadData
+[horizontal]
+HDL name:: HostDataR_6_HostReadData
+address:: 0x78
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.7.HostReadData
+[horizontal]
+HDL name:: HostDataR_7_HostReadData
+address:: 0x7c
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.8.HostReadData
+[horizontal]
+HDL name:: HostDataR_8_HostReadData
+address:: 0x80
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.9.HostReadData
+[horizontal]
+HDL name:: HostDataR_9_HostReadData
+address:: 0x84
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.10.HostReadData
+[horizontal]
+HDL name:: HostDataR_10_HostReadData
+address:: 0x88
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.11.HostReadData
+[horizontal]
+HDL name:: HostDataR_11_HostReadData
+address:: 0x8c
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.12.HostReadData
+[horizontal]
+HDL name:: HostDataR_12_HostReadData
+address:: 0x90
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.13.HostReadData
+[horizontal]
+HDL name:: HostDataR_13_HostReadData
+address:: 0x94
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.14.HostReadData
+[horizontal]
+HDL name:: HostDataR_14_HostReadData
+address:: 0x98
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataR.15.HostReadData
+[horizontal]
+HDL name:: HostDataR_15_HostReadData
+address:: 0x9c
+block offset:: 0x0
+access mode:: ro
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostReadData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostReadData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostReadData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostReadData[7:0]
+|===
+=== HostDataW.0.HostWriteData
+[horizontal]
+HDL name:: HostDataW_0_HostWriteData
+address:: 0xa0
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.1.HostWriteData
+[horizontal]
+HDL name:: HostDataW_1_HostWriteData
+address:: 0xa4
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.2.HostWriteData
+[horizontal]
+HDL name:: HostDataW_2_HostWriteData
+address:: 0xa8
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.3.HostWriteData
+[horizontal]
+HDL name:: HostDataW_3_HostWriteData
+address:: 0xac
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.4.HostWriteData
+[horizontal]
+HDL name:: HostDataW_4_HostWriteData
+address:: 0xb0
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.5.HostWriteData
+[horizontal]
+HDL name:: HostDataW_5_HostWriteData
+address:: 0xb4
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.6.HostWriteData
+[horizontal]
+HDL name:: HostDataW_6_HostWriteData
+address:: 0xb8
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.7.HostWriteData
+[horizontal]
+HDL name:: HostDataW_7_HostWriteData
+address:: 0xbc
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.8.HostWriteData
+[horizontal]
+HDL name:: HostDataW_8_HostWriteData
+address:: 0xc0
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.9.HostWriteData
+[horizontal]
+HDL name:: HostDataW_9_HostWriteData
+address:: 0xc4
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.10.HostWriteData
+[horizontal]
+HDL name:: HostDataW_10_HostWriteData
+address:: 0xc8
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.11.HostWriteData
+[horizontal]
+HDL name:: HostDataW_11_HostWriteData
+address:: 0xcc
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.12.HostWriteData
+[horizontal]
+HDL name:: HostDataW_12_HostWriteData
+address:: 0xd0
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.13.HostWriteData
+[horizontal]
+HDL name:: HostDataW_13_HostWriteData
+address:: 0xd4
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.14.HostWriteData
+[horizontal]
+HDL name:: HostDataW_14_HostWriteData
+address:: 0xd8
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostDataW.15.HostWriteData
+[horizontal]
+HDL name:: HostDataW_15_HostWriteData
+address:: 0xdc
+block offset:: 0x0
+access mode:: rw
+
+DataBus for indirect Memory access Data corresponds to bits N*32+31 downto N*32
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| HostWriteData[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| HostWriteData[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| HostWriteData[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| HostWriteData[7:0]
+|===
+=== HostCtrl0
+[horizontal]
+HDL name:: HostCtrl0
+address:: 0xe0
+block offset:: 0xe0
+access mode:: rw
+
+Executes a transaction
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| addressL[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| addressL[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| addressL[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| addressL[7:0]
+|===
+
+addressL::
+Low Address Bits in FPGA ram
+
+=== HostCtrl1
+[horizontal]
+HDL name:: HostCtrl1
+address:: 0xe4
+block offset:: 0xe4
+access mode:: rw
+
+Executes a transaction
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+s| RW_Flag
+s| Busy_Flag
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| RamSelect
+| -
+| -
+| -
+| -
+| -
+| -
+s| SetAddress
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| addressH[7:0]
+|===
+
+addressH::
+Address (bits 39 downto 32) in FPGA ram
+SetAddress::
+When '1', the address will be set by Register AddressL/AddressH, when '0' will auto increment from last used address by 64 bytes
+RamSelect::
+Ram To Control '0' = I, '1'='Q'
+RW_Flag::
+Execute a Read ('0') or Write ('1')
+Busy_Flag::
+Busy Flag '0'=Idle '1'=Busy
+
+=== MuxCtrl
+[horizontal]
+HDL name:: MuxCtrl
+address:: 0xe8
+block offset:: 0xe8
+access mode:: rw
+
+Executes a transaction
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+2+s| AXIEnable[1:0]
+|===
+
+AXIEnable::
+Controls which bus to enable "00" => No bus  "01" => JESD bus "10" => SUBG Bus
+
+=== dc_errors
+[horizontal]
+HDL name:: dc_errors
+address:: 0xec
+block offset:: 0xec
+access mode:: rw
+
+Error Flags and status monitors for the data collector
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+s| of_data_fifo_ovfQ
+s| of_data_fifo_ufQ
+s| of_data_fifo_ovfI
+s| of_data_fifo_ufI
+s| of_out_fifo_ovfQ
+s| of_out_fifo_ovfI
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| wa_data_fifo_ovfQ
+s| wa_data_fifo_ovfI
+s| wa_out_fifo_ufQ
+s| wa_out_fifo_ufI
+s| wa_out_fifo_ovfQ
+s| wa_out_fifo_ovfI
+s| width_adapt_errQ
+s| width_adapt_errI
+|===
+
+width_adapt_errI::
+Width Adapt Error when '1' on I channel
+width_adapt_errQ::
+Width Adapt Error when '1' on Q channel
+wa_out_fifo_ovfI::
+wa_out_fifo_ovf Error when '1' on I channel
+wa_out_fifo_ovfQ::
+wa_out_fifo_ovf Error when '1' on Q channel
+wa_out_fifo_ufI::
+wa_out_fifo_uf Error when '1' on I channel
+wa_out_fifo_ufQ::
+wa_out_fifo_uf Error when '1' on Q channel
+wa_data_fifo_ovfI::
+wa_data_fifo_ovf Error when '1' on I channel
+wa_data_fifo_ovfQ::
+wa_data_fifo_ovf Error when '1' on Q channel
+of_out_fifo_ovfI::
+of_out_fifo_ovfI Error when '1' on I channel
+of_out_fifo_ovfQ::
+of_out_fifo_ovfQ Error when '1' on Q channel
+of_data_fifo_ufI::
+of_data_fifo_uf Error when '1' on I channel
+of_data_fifo_ovfI::
+of_data_fifo_ovf Error when '1' on I Channel
+of_data_fifo_ufQ::
+of_data_fifo_uf Error when '1' on Q channel
+of_data_fifo_ovfQ::
+of_data_fifo_ovf Error when '1' on Q Channel
+

@@ -32,7 +32,11 @@ memory-map:
   - submap:
       name: datacollector
       description: Dual DDR Datacollector
-      filename: ../../aximm_datacollector_ddr/cheby/aximm_datacollector_ddr_1_0.cheby
+      filename: ../../aximm_datacollector_ddr/cheby/aximm_datacollector_ddr_2_0.cheby
+  - submap:
+      name: SubG0
+      description: Subband Generator
+      filename: ../../dbe_subband_generator/cheby/dbe_subband_generator_1_0.cheby
   - submap:
       name: ClockCheck
       description: Clock Checker

@@ -157,8 +157,8 @@ begin
   
   end generate error_cc_gen;
 
-  validated_enable(inp_port_idx) <= mux_inp_axis(inp_port_idx).tvalid and mux_inp_axis_tready(inp_port_idx).tready;
-  mux_inp_axis_tready(inp_port_idx).tready <= out_to_buffer_tready.tready and port_grant(inp_port_idx);
+  validated_enable(inp_port_idx)            <= mux_inp_axis(inp_port_idx).tvalid and mux_inp_axis_tready(inp_port_idx).tready;
+  mux_inp_axis_tready(inp_port_idx).tready  <= out_to_buffer_tready.tready and port_grant(inp_port_idx);
 end generate inp_port_gen;
 
 round_robin_proc : process (i_mux_clk)

@@ -79,14 +79,16 @@ entity dbe_subband_generator_overlap_buffer_1_0 is
     o_cmd_fifo_err                : out std_logic_vector(1 downto 0);
 
 
-    i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 650MHz
-    i_dsp_reset                   : in std_logic;
+    i_dsp550_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 650MHz
+    i_dsp550_reset                   : in std_logic;
 
     -- inputs are assumed to have tstart! and are on dspclk
     i_inputmessage_axis           : in t_axi_s_c_to_w; 
     o_inputmessage_axis_tready    : out t_axi_s_w_to_c;
 
 
+    i_dsp625_clk                  : in std_logic;
+    i_dsp625_reset                : in std_logic;
     -- error bits to AXI Registers
     o_stream_write_error          : out std_logic;
     o_of_error                    : out std_logic_vector(4 downto 0);
@@ -121,14 +123,14 @@ signal validate_next_sample             : std_logic;
 signal write_sample_address             : unsigned(g_circular_buffer_depth_log2-1 downto 0);
 signal next_sample_to_write_temp        : unsigned(63 downto 0);
 signal next_sample_to_write             : unsigned(63 downto 0);
-signal next_sample_to_write_d1          : unsigned(63 downto 0);
-signal next_sample_to_write_d2          : unsigned(63 downto 0);
+--signal next_sample_to_write_d1          : unsigned(63 downto 0);
+--signal next_sample_to_write_d2          : unsigned(63 downto 0);
 signal next_sample_to_write_d3          : unsigned(63 downto 0);
 
 signal stream_write_error               : std_logic;
 signal stream_write_error_d1            : std_logic;
-signal stream_write_error_d2            : std_logic;
-signal stream_write_error_d3            : std_logic;
+--signal stream_write_error_d2            : std_logic;
+--signal stream_write_error_d3            : std_logic;
 
 signal data_to_write                    : std_logic_vector(c_message_data_width+c_header_data_depth_log2-1 downto 0);
 signal data_to_write_enable             : std_logic;
@@ -194,6 +196,8 @@ signal buf_error_d2                     : std_logic;
 signal buf_count                        : signed(63 downto 0) := (others => '0');
 signal init_header                      : std_logic_vector(3 downto 0);
 signal delay_sr                         : std_logic_vector(3 downto 0);
+signal next_sample_update               : std_logic;
+signal sample_number_dsp625             : unsigned((c_dbe_subg_hdr_sampnum_msb - c_dbe_subg_hdr_sampnum_lsb) downto 0);
 begin
 assert c_message_data_width>=c_dbe_subg_header_width report "Must have c_dbe_subg_header_width wide inputs! check g_samples_wide and g_bits_per_sample" severity FAILURE;
 assert (g_samples_wide=8 or g_samples_wide=16 or g_samples_wide=32) report "Sample width must by 8, 16, or 32" severity FAILURE;
@@ -203,7 +207,7 @@ assert (g_samples_wide=8 or g_samples_wide=16 or g_samples_wide=32) report "Samp
 axis_in                                 <= i_inputmessage_axis;
 o_inputmessage_axis_tready.tready       <= '1';
 
-write_buffer_proc : process(i_dsp_clk)
+write_buffer_proc : process(i_dsp550_clk)
 -- This is a really straight forward write logic.
 -- The incoming sample count in the incoming header IS the data write address 
 -- (well we slice it to become a word address, since each word has g_samples_wide samples, 
@@ -214,7 +218,7 @@ write_buffer_proc : process(i_dsp_clk)
 
 variable dbe_subg_header_in             : t_dbe_subg_hdr;
 begin
-  if rising_edge(i_dsp_clk) then
+  if rising_edge(i_dsp550_clk) then
     if data_to_write_enable='1' then
       write_sample_address              <= write_sample_address + 1;
     end if;
@@ -232,11 +236,11 @@ begin
       end if;
     end if;
     stream_write_error_d1               <= stream_write_error;
-    stream_write_error_d2               <= stream_write_error_d1;
-    stream_write_error_d3               <= stream_write_error_d2;
-    o_stream_write_error                <= stream_write_error_d3;
+    --stream_write_error_d2               <= stream_write_error_d1;
+    --stream_write_error_d3               <= stream_write_error_d2;
+    --o_stream_write_error                <= stream_write_error_d3;
     next_sample_to_write_temp           <= dbe_subg_header_to_write.sample_number + dbe_subg_header_to_write.samp_per_pckt;
-
+    next_sample_update                  <= '0';
     if axis_in.tvalid='1' then
       if axis_in.tstart='1' then
         header_write_address            <= header_write_address + 1;
@@ -251,20 +255,74 @@ begin
       end if;
       if axis_in.tlast='1' then
         next_sample_to_write            <= next_sample_to_write_temp;
+        next_sample_update              <= '1';
         allow_next_sample_checks        <= '1';
         assert (dbe_subg_header_to_write.samp_per_pckt)>(3*g_samples_wide) report "Input Packets must be at least 3 word long or the write logic breaks" severity FAILURE;
       end if;
     end if;
-    next_sample_to_write_d1             <= next_sample_to_write;
-    next_sample_to_write_d2             <= next_sample_to_write_d1;
-    next_sample_to_write_d3             <= next_sample_to_write_d2;
-    if i_dsp_reset='1' then
+    --next_sample_to_write_d1             <= next_sample_to_write;
+    --next_sample_to_write_d2             <= next_sample_to_write_d1;
+    --next_sample_to_write_d3             <= next_sample_to_write_d2;
+    if i_dsp550_reset='1' then
       header_write_address              <= (others => '1');
       allow_next_sample_checks          <= '0';
       stream_write_error                <= '0';
     end if;
   end if;
 end process write_buffer_proc;
+
+next_samp_cc : entity work.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 3,
+    g_extra_pipe_regs         => 0,
+    g_data_width              => next_sample_to_write'length
+  )
+  port map(
+    i_clkA            => i_dsp550_clk,
+    i_reset_clkA      => i_dsp550_reset,
+    i_data_clkA       => std_logic_vector(next_sample_to_write),
+    i_data_valid_clkA => next_sample_update,
+    o_data_ready_clkA => open,
+    o_data_ack_clkA   => open,
+    i_clkB            => i_dsp625_clk,
+    i_reset_clkB      => i_dsp625_reset,
+    unsigned(o_data)  => next_sample_to_write_d3,
+    o_data_valid      => open
+  );
+
+
+st_wr_err_cc : entity work.cc_pulse_sync_1_0
+  port map(
+    i_clkA                 => i_dsp550_clk,
+    i_clkA_reset           => i_dsp550_reset,
+    i_input_pulse_clkA     => stream_write_error_d1,
+    o_ready_for_pulse_clkA => open,
+    o_pulse_ack_clkA       => open,
+    i_clkB                 => i_dsp625_clk,
+    i_clkB_reset           => i_dsp625_reset,
+    o_output_pulse_clkB    => o_stream_write_error
+  );
+
+
+sam_num_cc : entity work.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 3,
+    g_extra_pipe_regs         => 0,
+    g_data_width              => dbe_subg_header_to_write.sample_number'length
+  )
+  port map(
+    i_clkA            => i_dsp550_clk,
+    i_reset_clkA      => i_dsp550_reset,
+    i_data_clkA       => std_logic_vector(dbe_subg_header_to_write.sample_number),
+    i_data_valid_clkA => header_write_enable,
+    o_data_ready_clkA => open,
+    o_data_ack_clkA   => open,
+    i_clkB            => i_dsp625_clk,
+    i_reset_clkB      => i_dsp625_reset,
+    unsigned(o_data)  => sample_number_dsp625,
+    o_data_valid      => open
+  );
+
 
 
 header_data_to_write            <= subg_hdr_to_slv(dbe_subg_header_to_write);
@@ -279,19 +337,19 @@ header_circular_buffer_inst : entity siriushdl.dual_port_memory_1_0
     g_with_byte_enable         => false,
     g_addr_conflict_resolution => "dont_care",
     g_init_file                => "",
-    g_dual_clock               => false,
+    g_dual_clock               => true,
     g_fail_if_file_not_found   => false
   )
   port map(
-    i_clkA                   => i_dsp_clk,
-    i_resetA                 => i_dsp_reset,
+    i_clkA                   => i_dsp550_clk,
+    i_resetA                 => i_dsp550_reset,
     i_byte_write_enable_clkA => (others => '1'),
     i_write_enable_clkA      => header_write_enable,
     i_address_clkA           => header_write_address,
     i_wr_data_clkA           => header_data_to_write(c_dbe_subg_hdr_channel_change_flag downto 0),
     o_rd_data_clkA           => open,
-    i_clkB                   => i_dsp_clk,
-    i_resetB                 => i_dsp_reset,
+    i_clkB                   => i_dsp625_clk,
+    i_resetB                 => i_dsp625_reset,
     i_byte_write_enable_clkB => (others => '0'),
     i_write_enable_clkB      => '0',
     i_address_clkB           => header_read_address,
@@ -312,19 +370,19 @@ generic map(
   g_with_byte_enable         => false,
   g_addr_conflict_resolution => "dont_care",
   g_init_file                => "",
-  g_dual_clock               => false,
+  g_dual_clock               => true,
   g_fail_if_file_not_found   => false
 )
 port map(
-  i_clkA                   => i_dsp_clk,
-  i_resetA                 => i_dsp_reset,
+  i_clkA                   => i_dsp550_clk,
+  i_resetA                 => i_dsp550_reset,
   i_byte_write_enable_clkA => (others => '1'),
   i_write_enable_clkA      => data_to_write_enable,
   i_address_clkA           => write_sample_address,
   i_wr_data_clkA           => data_to_write,
   o_rd_data_clkA           => open,
-  i_clkB                   => i_dsp_clk,
-  i_resetB                 => i_dsp_reset,
+  i_clkB                   => i_dsp625_clk,
+  i_resetB                 => i_dsp625_reset,
   i_byte_write_enable_clkB => (others => '0'),
   i_write_enable_clkB      => '0',
   i_address_clkB           => data_read_address,
@@ -354,8 +412,8 @@ cmd_fifo_inst : entity work.fifo_async_1_0
     o_almost_full_wrclk   => open,
     o_count_wrclk         => open,
     o_fifo_overflow_wrclk => o_cmd_fifo_err(0),
-    i_rdclk               => i_dsp_clk,
-    i_rdreset             => i_dsp_reset,
+    i_rdclk               => i_dsp625_clk,
+    i_rdreset             => i_dsp625_reset,
     i_rden                => cmd_fifo_read,
     i_rd_pipe(0)          => init_cmd_fifo_read,
     o_rd_data             => cmd_fifo_rd_data,
@@ -369,8 +427,8 @@ cmd_fifo_inst : entity work.fifo_async_1_0
 
 uf_clock_cross_inst : entity work.cc_pulse_sync_1_0
   port map(
-    i_clkA                 => i_dsp_clk,
-    i_clkA_reset           => i_dsp_reset,
+    i_clkA                 => i_dsp625_clk,
+    i_clkA_reset           => i_dsp625_reset,
     i_input_pulse_clkA     => cmd_fifo_uf_dspclk,
     o_ready_for_pulse_clkA => open,
     o_pulse_ack_clkA       => open,
@@ -382,7 +440,7 @@ uf_clock_cross_inst : entity work.cc_pulse_sync_1_0
 
 
 
-read_buffer_proc : process(i_dsp_clk)
+read_buffer_proc : process(i_dsp625_clk)
 -- The Read buffer process implements a circular buffer read side
 -- The following is assumed to be true as handled by the write side:
 -- 1) next_sample_to_write_d3 is updated after the entire input packet is written, there for (next_sample_to_write_d3-1) is in the buffer
@@ -405,7 +463,7 @@ variable tmp_fp_sample_num  : unsigned(c_sample_num_length-1 downto 0);
 variable tmp_packet_size    : unsigned(c_packet_size_length-1 downto 0);
 
 begin
-  if rising_edge(i_dsp_clk) then
+  if rising_edge(i_dsp625_clk) then
     buf_error_d1              <= buf_error;
     buf_error_d2              <= buf_error_d1;
     header_error_d1           <= header_error;
@@ -479,7 +537,7 @@ begin
     send_valid                <= send_valid(send_valid'length-2 downto 0) & '0';
     cmd_fifo_read             <= '0';
     init_cmd_fifo_read        <= '0';
-    buf_count                 <= signed(resize(dbe_subg_header_to_write.sample_number,64)) - signed(resize(cur_packet_start*g_samples_wide,64));
+    buf_count                 <= signed(resize(sample_number_dsp625,64)) - signed(resize(cur_packet_start*g_samples_wide,64));
     case read_state is
       when idle =>
         if cmd_fifo_empty='0' then
@@ -616,7 +674,7 @@ begin
     
 
 
-    if i_dsp_reset='1' then
+    if i_dsp625_reset='1' then
       read_state                                            <= idle;
       d_to_buffer.tvalid                                    <= '0';
       packet_rdy                                            <= '0';
@@ -650,14 +708,14 @@ out_axi_buffer_inst : entity siriushdl.axis_buffer_1_0
     g_async_fifo              => false
   )
   port map(
-    i_axis_wclk               => i_dsp_clk,
-    i_axis_wreset             => i_dsp_reset,
+    i_axis_wclk               => i_dsp625_clk,
+    i_axis_wreset             => i_dsp625_reset,
     i_w00_axis                => d_to_buffer,
     o_w00_axis                => d_to_buffer_ready,
     o_meta_fifo_ovf           => o_of_error(0),
     o_data_fifo_ovf           => o_of_error(1),
-    i_axis_cclk               => i_dsp_clk,
-    i_axis_creset             => i_dsp_reset,
+    i_axis_cclk               => i_dsp625_clk,
+    i_axis_creset             => i_dsp625_reset,
     o_c00_axis                => o_outmessage_axis,
     i_c00_axis                => i_outmessage_axis_tready,
     o_out_fifo_ovf            => o_of_error(2),
