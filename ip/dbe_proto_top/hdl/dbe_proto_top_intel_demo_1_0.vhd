@@ -764,6 +764,7 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     -- 400G Eth MAC 0
     --------------------
     -- Clock/Reset
+    i_eth_mac_400g_0_if_clk_pll_lock   => i_eth_mac_400g_0_tx_pll_locked,
     i_eth_mac_400g_0_if_clk            => i_eth_mac_400g_0_if_clk,
     i_eth_mac_400g_0_if_clk_arst       => '0',
     i_eth_mac_400g_0_if_clk_srst       => eth_mac_400g_0_if_clk_srst,
@@ -781,6 +782,7 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     -- 400G Eth MAC 1
     --------------------
     -- Clock/Reset
+    i_eth_mac_400g_1_if_clk_pll_lock   => i_eth_mac_400g_1_tx_pll_locked,
     i_eth_mac_400g_1_if_clk            => i_eth_mac_400g_1_if_clk,
     i_eth_mac_400g_1_if_clk_arst       => '0',
     i_eth_mac_400g_1_if_clk_srst       => eth_mac_400g_1_if_clk_srst,

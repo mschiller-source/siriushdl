@@ -96,6 +96,7 @@ entity dbe_proto_top_1_0 is
       -- 400G Eth MAC 0
       --------------------
       -- Clock/Reset
+      i_eth_mac_400g_0_if_clk_pll_lock  : in  std_logic;
       i_eth_mac_400g_0_if_clk           : in  std_logic;
       i_eth_mac_400g_0_if_clk_arst      : in  std_logic;
       i_eth_mac_400g_0_if_clk_srst      : in  std_logic;
@@ -113,6 +114,7 @@ entity dbe_proto_top_1_0 is
       -- 400G Eth MAC 1
       --------------------
       -- Clock/Reset
+      i_eth_mac_400g_1_if_clk_pll_lock  : in  std_logic;
       i_eth_mac_400g_1_if_clk           : in  std_logic;
       i_eth_mac_400g_1_if_clk_arst      : in  std_logic;
       i_eth_mac_400g_1_if_clk_srst      : in  std_logic;
@@ -535,20 +537,24 @@ fpga_ver_inst : entity siriushdl.aximm_fpga_version_1_0
 
 ClockCheck_inst : entity siriushdl.clock_checker_1_0
   port map(
-    i_aximm_clk           => i_aximm_clk,
-    i_aximm_reset         => i_aximm_reset,
-    i_aximm_c_to_w        => ClockCheck_aximm_c_to_w,
-    o_aximm_w_to_c        => ClockCheck_aximm_w_to_c,
-    i_dsp_pll_lock        => i_dsp_pll_lock,
-    i_jesd_fpga_pll_lock  => i_jesd_fpga_pll_lock,
-    i_sys_pll_lock        => i_sys_pll_lock,
-    i_jesd_locked_to_ref  => i_jesd_locked_to_ref,
-    i_jesd_locked_to_data => i_jesd_locked_to_data,
-    i_dsp_clk             => i_dsp_clk_div2,
-    i_jesd_xcvr_clk       => i_j204_phy_clk,
-    i_jesd_frame_clk      => i_j204_frame_clk,
-    i_ddra_clk            => i_ddra_clock,
-    i_ddrb_clk            => i_ddrb_clock
+    i_aximm_clk             => i_aximm_clk,
+    i_aximm_reset           => i_aximm_reset,
+    i_aximm_c_to_w          => ClockCheck_aximm_c_to_w,
+    o_aximm_w_to_c          => ClockCheck_aximm_w_to_c,
+    i_dsp_pll_lock          => i_dsp_pll_lock,
+    i_jesd_fpga_pll_lock    => i_jesd_fpga_pll_lock,
+    i_sys_pll_lock          => i_sys_pll_lock,
+    i_jesd_locked_to_ref    => i_jesd_locked_to_ref,
+    i_jesd_locked_to_data   => i_jesd_locked_to_data,
+    i_dsp_clk               => i_dsp_clk_div2,
+    i_jesd_xcvr_clk         => i_j204_phy_clk,
+    i_jesd_frame_clk        => i_j204_frame_clk,
+    i_ddra_clk              => i_ddra_clock,
+    i_ddrb_clk              => i_ddrb_clock,
+    i_eth_mac_0_tx_pll_lock => i_eth_mac_400g_0_if_clk_pll_lock,
+    i_eth_mac_0_tx_clk      => i_eth_mac_400g_0_if_clk,
+    i_eth_mac_1_tx_pll_lock => i_eth_mac_400g_1_if_clk_pll_lock,
+    i_eth_mac_1_tx_clk      => i_eth_mac_400g_1_if_clk
   );
 
 -- Create a vector to hold multiple sources for the egress port (in this test example there is only one source)
