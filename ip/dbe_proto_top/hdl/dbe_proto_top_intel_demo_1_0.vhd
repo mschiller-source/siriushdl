@@ -188,14 +188,14 @@ entity dbe_proto_top_intel_demo_1_0 is
       o_eth_mac_400g_1_rx_arst_n             : out std_logic;
 
       -- Eth 1 MAC Avalon Bus
-      o_eth_mac_1_regs_address               :  out   std_logic_vector(13 downto 2);
-      o_eth_mac_1_regs_writedata             :  out   std_logic_vector(31 downto 0);
-      o_eth_mac_1_regs_byteenable            :  out   std_logic_vector(3 downto 0);
-      o_eth_mac_1_regs_read                  :  out   std_logic;
-      o_eth_mac_1_regs_write                 :  out   std_logic;
-      i_eth_mac_1_regs_readdata              :  in    std_logic_vector(31 downto 0);
-      i_eth_mac_1_regs_readdatavalid         :  in    std_logic;
-      i_eth_mac_1_regs_waitrequest           :  in    std_logic;
+      o_eth_mac_400g_1_regs_address          :  out   std_logic_vector(13 downto 2);
+      o_eth_mac_400g_1_regs_writedata        :  out   std_logic_vector(31 downto 0);
+      o_eth_mac_400g_1_regs_byteenable       :  out   std_logic_vector(3 downto 0);
+      o_eth_mac_400g_1_regs_read             :  out   std_logic;
+      o_eth_mac_400g_1_regs_write            :  out   std_logic;
+      i_eth_mac_400g_1_regs_readdata         :  in    std_logic_vector(31 downto 0);
+      i_eth_mac_400g_1_regs_readdatavalid    :  in    std_logic;
+      i_eth_mac_400g_1_regs_waitrequest      :  in    std_logic;
 
       -- Status
       i_eth_mac_400g_1_rst_ack_n             : in  std_logic;
