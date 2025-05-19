@@ -124,24 +124,24 @@ entity dbe_proto_top_intel_demo_1_0 is
       -- 400G Eth MAC 0
       --------------------
       -- Clocks
-      i_eth_mac_400g_0_if_clk              : in  std_logic;
-      i_eth_mac_400g_0_sys_clk             : in  std_logic;
+      i_eth_mac_400g_0_if_clk                : in  std_logic;
+      i_eth_mac_400g_0_sys_clk               : in  std_logic;
 
       -- Resets
-      o_eth_mac_400g_0_reconfig_reset      : out std_logic;
-      o_eth_mac_400g_0_arst_n              : out std_logic;
-      o_eth_mac_400g_0_tx_arst_n           : out std_logic;
-      o_eth_mac_400g_0_rx_arst_n           : out std_logic;
+      o_eth_mac_400g_0_reconfig_reset        : out std_logic;
+      o_eth_mac_400g_0_arst_n                : out std_logic;
+      o_eth_mac_400g_0_tx_arst_n             : out std_logic;
+      o_eth_mac_400g_0_rx_arst_n             : out std_logic;
 
       -- Eth 0 MAC Avalon Bus
-      o_eth_mac_0_regs_address               :  out   std_logic_vector(13 downto 2);
-      o_eth_mac_0_regs_writedata             :  out   std_logic_vector(31 downto 0);
-      o_eth_mac_0_regs_byteenable            :  out   std_logic_vector(3 downto 0);
-      o_eth_mac_0_regs_read                  :  out   std_logic;
-      o_eth_mac_0_regs_write                 :  out   std_logic;
-      i_eth_mac_0_regs_readdata              :  in    std_logic_vector(31 downto 0);
-      i_eth_mac_0_regs_readdatavalid         :  in    std_logic;
-      i_eth_mac_0_regs_waitrequest           :  in    std_logic;
+      o_eth_mac_400g_0_regs_address          :  out   std_logic_vector(13 downto 2);
+      o_eth_mac_400g_0_regs_writedata        :  out   std_logic_vector(31 downto 0);
+      o_eth_mac_400g_0_regs_byteenable       :  out   std_logic_vector(3 downto 0);
+      o_eth_mac_400g_0_regs_read             :  out   std_logic;
+      o_eth_mac_400g_0_regs_write            :  out   std_logic;
+      i_eth_mac_400g_0_regs_readdata         :  in    std_logic_vector(31 downto 0);
+      i_eth_mac_400g_0_regs_readdatavalid    :  in    std_logic;
+      i_eth_mac_400g_0_regs_waitrequest      :  in    std_logic;
 
       -- Status
       i_eth_mac_400g_0_rst_ack_n             : in  std_logic;
@@ -529,24 +529,24 @@ j204_status(15 downto 0)          <= i_lane_lock_to_ref;
 j204_status(31 downto 16)         <= i_lane_lock_to_data;
 
 -- Eth MAC 0 Avalon break outs
-o_eth_mac_0_regs_address                <= std_logic_vector(eth_mac_400g_0_avl_c_to_w.address(13 downto 2));
-o_eth_mac_0_regs_writedata              <= eth_mac_400g_0_avl_c_to_w.writedata;
-o_eth_mac_0_regs_byteenable             <= eth_mac_400g_0_avl_c_to_w.byteenable;
-o_eth_mac_0_regs_read                   <= eth_mac_400g_0_avl_c_to_w.avl_read;
-o_eth_mac_0_regs_write                  <= eth_mac_400g_0_avl_c_to_w.avl_write;
-eth_mac_400g_0_avl_w_to_c.readdata      <= i_eth_mac_0_regs_readdata;
-eth_mac_400g_0_avl_w_to_c.readdatavalid <= i_eth_mac_0_regs_readdatavalid;
-eth_mac_400g_0_avl_w_to_c.waitrequest   <= i_eth_mac_0_regs_waitrequest;
+o_eth_mac_400g_0_regs_address                <= std_logic_vector(eth_mac_400g_0_avl_c_to_w.address(13 downto 2));
+o_eth_mac_400g_0_regs_writedata              <= eth_mac_400g_0_avl_c_to_w.writedata;
+o_eth_mac_400g_0_regs_byteenable             <= eth_mac_400g_0_avl_c_to_w.byteenable;
+o_eth_mac_400g_0_regs_read                   <= eth_mac_400g_0_avl_c_to_w.avl_read;
+o_eth_mac_400g_0_regs_write                  <= eth_mac_400g_0_avl_c_to_w.avl_write;
+eth_mac_400g_0_avl_w_to_c.readdata      <= i_eth_mac_400g_0_regs_readdata;
+eth_mac_400g_0_avl_w_to_c.readdatavalid <= i_eth_mac_400g_0_regs_readdatavalid;
+eth_mac_400g_0_avl_w_to_c.waitrequest   <= i_eth_mac_400g_0_regs_waitrequest;
 
 -- Eth MAC 1 Avalon break outs
-o_eth_mac_1_regs_address                <= std_logic_vector(eth_mac_400g_1_avl_c_to_w.address(13 downto 2));
-o_eth_mac_1_regs_writedata              <= eth_mac_400g_1_avl_c_to_w.writedata;
-o_eth_mac_1_regs_byteenable             <= eth_mac_400g_1_avl_c_to_w.byteenable;
-o_eth_mac_1_regs_read                   <= eth_mac_400g_1_avl_c_to_w.avl_read;
-o_eth_mac_1_regs_write                  <= eth_mac_400g_1_avl_c_to_w.avl_write;
-eth_mac_400g_1_avl_w_to_c.readdata      <= i_eth_mac_1_regs_readdata;
-eth_mac_400g_1_avl_w_to_c.readdatavalid <= i_eth_mac_1_regs_readdatavalid;
-eth_mac_400g_1_avl_w_to_c.waitrequest   <= i_eth_mac_1_regs_waitrequest;
+o_eth_mac_400g_1_regs_address                <= std_logic_vector(eth_mac_400g_1_avl_c_to_w.address(13 downto 2));
+o_eth_mac_400g_1_regs_writedata              <= eth_mac_400g_1_avl_c_to_w.writedata;
+o_eth_mac_400g_1_regs_byteenable             <= eth_mac_400g_1_avl_c_to_w.byteenable;
+o_eth_mac_400g_1_regs_read                   <= eth_mac_400g_1_avl_c_to_w.avl_read;
+o_eth_mac_400g_1_regs_write                  <= eth_mac_400g_1_avl_c_to_w.avl_write;
+eth_mac_400g_1_avl_w_to_c.readdata      <= i_eth_mac_400g_1_regs_readdata;
+eth_mac_400g_1_avl_w_to_c.readdatavalid <= i_eth_mac_400g_1_regs_readdatavalid;
+eth_mac_400g_1_avl_w_to_c.waitrequest   <= i_eth_mac_400g_1_regs_waitrequest;
 
 eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
   port map(
