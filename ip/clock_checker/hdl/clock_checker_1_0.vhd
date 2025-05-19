@@ -87,7 +87,7 @@ begin
 aximm_reset_1_0_inst : entity work.aximm_reset_1_0
   generic map(
     g_pipereset         => (others => 0),
-    g_num_reset_outputs => 5
+    g_num_reset_outputs => 7
   )
   port map(
     i_aximm_clk    => i_aximm_clk,
@@ -167,7 +167,7 @@ axi_cheby_inst : entity work.clock_checker_cheby_1_0
     ClkCntReset_rdata_i                  => reset_aximm_w_to_c.rdata,
     ClkCntReset_rresp_i                  => reset_aximm_w_to_c.rresp
   );
-PLLStatus_axi_clk(31 downto 5) <= (others => '0');
+PLLStatus_axi_clk(31 downto 7) <= (others => '0');
 
 axi_cnt : process (i_aximm_clk)
 begin
