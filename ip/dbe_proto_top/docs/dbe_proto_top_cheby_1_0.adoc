@@ -90249,17 +90249,27 @@
 |ClockCheck.ClockCount_DDRB
 |ClockCheck_ClockCount_DDRB
 
-|0x20020-0x20027
+|0x2001c
+|REG
+|ClockCheck.ClockCount_Eth_MAC_0_TX_CLK
+|ClockCheck_ClockCount_Eth_MAC_0_TX_CLK
+
+|0x20020
+|REG
+|ClockCheck.ClockCount_Eth_MAC_1_TX_CLK
+|ClockCheck_ClockCount_Eth_MAC_1_TX_CLK
+
+|0x20028-0x2002f
 |SUBMAP
 |ClockCheck.ClkCntReset
 |ClockCheck_ClkCntReset
 
-|0x20020
+|0x20028
 |REG
 |ClockCheck.ClkCntReset.ResetControl
 |ClockCheck_ClkCntReset_ResetControl
 
-|0x20024
+|0x2002c
 |REG
 |ClockCheck.ClkCntReset.ResetStatus
 |ClockCheck_ClkCntReset_ResetStatus
@@ -772514,8 +772524,8 @@ Indicates the current Status of Reset
 | 0
 
 | -
-| -
-| -
+s| eth_mac_1_tx_pll_lock
+s| eth_mac_0_tx_pll_lock
 s| SYSLock
 s| JESDXCVRPLLLOCKDATA
 s| JESDXCVRPLLLOCKREF
@@ -772533,6 +772543,10 @@ JESDXCVRPLLLOCKDATA::
 JESD PLL Status lock data
 SYSLock::
 SYS PLL Lock
+eth_mac_0_tx_pll_lock::
+Ethernet MAC 0 TX PLL locked
+eth_mac_1_tx_pll_lock::
+Ethernet MAC 1 TX PLL locked
 
 === ClockCheck.ClockCount_AXI
 [horizontal]
@@ -772870,10 +772884,122 @@ Counter on DDRB Clock Domain
 
 8+s| ClockCount_DDRB[7:0]
 |===
+=== ClockCheck.ClockCount_Eth_MAC_0_TX_CLK
+[horizontal]
+HDL name:: ClockCheck_ClockCount_Eth_MAC_0_TX_CLK
+address:: 0x2001c
+block offset:: 0x1c
+access mode:: ro
+
+Counter on Ethernet MAC 0 TX Clock Domain
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ClockCount_Eth_MAC_0_TX_CLK[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ClockCount_Eth_MAC_0_TX_CLK[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ClockCount_Eth_MAC_0_TX_CLK[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ClockCount_Eth_MAC_0_TX_CLK[7:0]
+|===
+=== ClockCheck.ClockCount_Eth_MAC_1_TX_CLK
+[horizontal]
+HDL name:: ClockCheck_ClockCount_Eth_MAC_1_TX_CLK
+address:: 0x20020
+block offset:: 0x20
+access mode:: ro
+
+Counter on Ethernet MAC 1 TX Clock Domain
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ClockCount_Eth_MAC_1_TX_CLK[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ClockCount_Eth_MAC_1_TX_CLK[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ClockCount_Eth_MAC_1_TX_CLK[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ClockCount_Eth_MAC_1_TX_CLK[7:0]
+|===
 === ClockCheck.ClkCntReset.ResetControl
 [horizontal]
 HDL name:: ClockCheck_ClkCntReset_ResetControl
-address:: 0x20020
+address:: 0x20028
 block offset:: 0x0
 access mode:: rw
 
@@ -772955,7 +773081,7 @@ Negative asserted Reset, set to '0' to reset a domain, set to '1' to release res
 === ClockCheck.ClkCntReset.ResetStatus
 [horizontal]
 HDL name:: ClockCheck_ClkCntReset_ResetStatus
-address:: 0x20024
+address:: 0x2002c
 block offset:: 0x4
 access mode:: ro
 
