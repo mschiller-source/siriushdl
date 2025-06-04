@@ -2,7 +2,7 @@
 # NRAO ngVLA
 # SiriusHDL Library
 ###############################################################################
-# Cheby file for Intel F-Tile IP
+# Cheby file for Output Packetizer
 ################################################################################
 # Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
 # Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
@@ -13,390 +13,179 @@ memory-map:
   x-hdl:
     name-suffix: _cheby_1_0
   children:
-  - submap:
-      name: DBESubbandGenResetGen
-      description: TBD
-      filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby
-
-  - reg:
-      name: OverlapBufferSettings
-      description: Settings for the FFT
-      width: 32
-      access: rw
-      x-hdl:
-        write-strobe: True
+  - repeat:
+      name: egress_ports
+      count: 2
       children:
-      - field:
-          name: FFTPacketSize
-          description: This programs the FFTsize/16 (LSB represents 16 samples),  this is typically 512 (which programs a 8192 FFT)
-          range: 15-0
-          type: unsigned
-      - field:
-          name: FFTPacketSamplesAcked  
-          description: Programs the number of samples fully used in each iteration. Typically programmed to 384 which means 6144 samples are acked.
-          range: 31-16
-  - reg:
-      name: FirstPacketStartTime
-      description: Start time of First Packet LSB=16 samples
-      width: 64
-      access: rw
-      x-hdl:
-        write-strobe: True
-  - reg:
-      name: FFTScaleSchedule
-      description: Gain Settings for the FFT each bit (starting from 0) represents a stage of the FFT and if it should apply a /2 gain adjustment, write after FirstPacketStartTime and OverlapBufferSettings
-      width: 32
-      access: rw
-      x-hdl:
-        write-strobe: True
-  - reg:
-      name: OverlapBufferErrors
-      description: Error Flags for the Overlap Buffer
-      width: 32
-      access: rw
-      x-hdl:
-        port: reg
-      children:
-      - field:
-          name: CmdFifoOverflow
-          description: Indicates the Command Fifo has overflown
-          range: 0
-          type: unsigned
-          x-hdl:
-            type: or-clr
-      - field:
-          name: CmdFifoUnderflow
-          description: Indicates the Command Fifo has underflown
-          range: 1
-          type: unsigned
-          x-hdl:
-            type: or-clr
-      - field:
-          name: StreamWriteErr
-          description: A stream write error has occured
-          range: 2
-          type: unsigned
-          x-hdl:
-            type: or-clr
-      - field:
-          name: outputbuf_metafifo_ovf
-          description: The output buffer Meta Fifo has overflown
-          range: 3
-          type: unsigned
-          x-hdl:
-            type: or-clr
-      - field:
-          name: outputbuf_datafifo_ovf
-          description: The output buffer Data Fifo has overflowm
-          range: 4
-          type: unsigned
-          x-hdl:
-            type: or-clr
-      - field:
-          name: outputbuf_outfifo_ovf
-          description: The output buffer Out Fifo has overflown
-          range: 5
-          type: unsigned
-          x-hdl:
-            type: or-clr
-      - field:
-          name: outputbuf_datafifo_uf
-          description: The output buffer data Fifo has underflown
-          range: 6
-          type: unsigned
-          x-hdl:
-            type: or-clr
-      - field:
-          name: outputbuf_metafifo_uf
-          description: The output buffer meta Fifo has underflown
-          range: 7
-          type: unsigned
-          x-hdl:
-            type: or-clr
-      - field:
-          name: HeaderErr
-          description: A Header error has been detected
-          range: 8
-          type: unsigned
-          x-hdl:
-            type: or-clr
-      - field:
-          name: BuffOvfUF
-          description: A Buffer Underflow or overflow as occurred
-          range: 9
-          type: unsigned
-          x-hdl:
-            type: or-clr
-  - reg:
-      name: fft_overflow
-      description: Overflow flags from FFT.
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: fft_errors
-      description: Error Flags for the FFT Wrapper
-      width: 32
-      access: rw
-      x-hdl:
-        port: reg
-      children:
-      - field:
-          name: prebuf_meta_fifo_ovf
-          description: Overflow in prebuf meta fifo
-          range: 0
-          type: unsigned
-          x-hdl:
-            type: or-clr
-      - field:
-          name: prebuf_data_fifo_ovf
-          description: Overflow in prebuf data fifo
-          range: 1
-          x-hdl:
-            type: or-clr
-      - field:
-          name: prebuf_out_fifo_ovf
-          description: Overflow in prebuf output fifo
-          range: 2
-          x-hdl:
-            type: or-clr
-      - field:
-          name: prebuf_data_fifo_uf
-          description: Underflow in prebuf data fifo
-          range: 3
-          x-hdl:
-            type: or-clr
-      - field:
-          name: prebuf_meta_fifo_uf
-          description: Underflow in prebuf meta fifo
-          range: 4
-          x-hdl:
-            type: or-clr
-      - field:
-          name: fft_meta_fifo_ovfA
-          description: Indicates the metafifoA overflow inside FFT block
-          range: 5
-          x-hdl:
-            type: or-clr  
-      - field:
-          name: fft_meta_fifo_ufA
-          description: Indicates the metafifoA underflow inside FFT block
-          range: 6
-          x-hdl:
-            type: or-clr
-      - field:
-          name: fft_unexpected_size
-          description: Indicates the input data was not the pre-programmed FFT size
-          range: 7
-          x-hdl:
-            type: or-clr
-      - field:
-          name: fft_meta_fifo_ovfB
-          description: Indicates the metafifoB overflow inside FFT block
-          range: 8
-          x-hdl:
-            type: or-clr
-      - field:
-          name: fft_data_fifo_ovfB
-          description: Indicates the datafifoB overflow inside FFT block
-          range: 9
-          x-hdl:
-            type: or-clr 
-      - field:
-          name: fft_out_fifo_ovfB
-          description: Indicates the outfifo overflow inside FFT block
-          range: 10
-          x-hdl:
-            type: or-clr
-      - field:
-          name: fft_data_fifo_ufB
-          description: Indicates the datafifoB underflow inside FFT block
-          range: 11
-          x-hdl:
-            type: or-clr  
-      - field:
-          name: fft_meta_fifo_ufB
-          description: Indicates the metafifoB underflow inside FFT block
-          range: 12
-          x-hdl:
-            type: or-clr
-      - field:
-          name: fft_postbuf_meta_fifo_ovf
-          description: Indicates the post buf meta fifo overflown
-          range: 13
-          x-hdl:
-            type: or-clr
-      - field:
-          name: fft_postbuf_data_fifo_ovf
-          description: Indicates the post buf data fifo overflown
-          range: 14
-          x-hdl:
-            type: or-clr
-      - field:
-          name: fft_postbuf_out_fifo_ovf
-          description: Indicates the post buf out fifo overflown
-          range: 15
-          x-hdl:
-            type: or-clr
-      - field:
-          name: fft_postbuf_data_fifo_uf
-          description: Indicates the post buf data fifo underflown
-          range: 16
-          x-hdl:
-            type: or-clr
-      - field:
-          name: fft_postbuf_meta_fifo_uf
-          description: Indicates the post buf meta fifo underflown
-          range: 17
-          x-hdl:
-            type: or-clr
-  - reg:
-      name: SchedulerError
-      description: Scheduler Error flags
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: IFFTProc0ErrorReg
-      description: IFFTProc0 Error regs
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: IFFTProc0FFTErrorReg
-      description: IFFTProc0 FFT Error regs
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: IFFTProc0FFTOverflowReg
-      description: IFFTProc0 FFT Overflow regs
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: IFFTProc1ErrorReg
-      description: IFFTProc\1 Error regs
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: IFFTProc1FFTErrorReg
-      description: IFFTProc1 FFT Error regs
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: IFFTProc1FFTOverflowReg
-      description: IFFTProc1 FFT Overflow regs
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: IFFTProc2ErrorReg
-      description: IFFTProc2 Error regs
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: IFFTProc2FFTErrorReg
-      description: IFFTProc2 FFT Error regs
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: IFFTProc2FFTOverflowReg
-      description: IFFTProc2 FFT Overflow regs
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: IFFTProc3ErrorReg
-      description: IFFTProc3 Error regs
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: IFFTProc3FFTErrorReg
-      description: IFFTProc3 FFT Error regs
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: IFFTProc3FFTOverflowReg
-      description: IFFTProc3 FFT Overflow regs
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: AXIArbMuxErrors
-      description: AXIArbMuxErrors
-      width: 32
-      access: rw
-      x-hdl:
-        type: or-clr
-  - reg:
-      name: SubbandGenScheduleTimestamp
-      description: Timestamp To apply subband config change at
-      width: 64
-      access: rw
-      x-hdl:
-        write-strobe: True
-      children:
-      - field:
-          name: Timestamp
-          description: Timestamp in Sample units.  LSB=16 Samples 
-          range: 59-0
-          type: unsigned
-      - field:
-          name: BankID
-          description: | 
-                          BankID to use in SubbandConfig Memory
-                          The Subband Configuration RAM is divided into 64 Subband Configs each consisting of 32 Bytes of configuration data
-                          The Top address bits are used as follows:
-                          11:10 - BankID  Software will use the SubbandGenatorScheduleTimestamp to indicate when a Bank of configs should begin.  Software will use this to pre-program the next mode of operation
-                          09:08 - IFFT Processor number, each Subband Processor has upto 4 IFFT processors allowing subbands to partially overlap.  Software will distribute subband configs over the 4 processors in such a way to prevent overlaps within one processors
-                          07:05 - Each IFFT Processor can process upto 8 non-overlapping subbands as indicated by a subband_seq_num in these address bits
-                          04:00 - Each Subband is configured via 32 subband configuration as defined below:
-          range: 63-60
+      - reg:
+          name: mac_da_lo
+          description: Lower 32-bits of the Egress Port's MAC DA
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: mac_da_lo
+              description: Lower 32-bits of the Egress Port's MAC DA
+              range: 31-0
+      - reg:
+          name: mac_da_hi
+          description: Upper 16-bits of the Egress Port's MAC DA
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: mac_da_hi
+              description: Upper 16-bits of the Egress Port's MAC DA
+              range: 15-0
+      - reg:
+          name: mac_sa_lo
+          description: Lower 32-bits of the Egress Port's MAC SA
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: mac_sa_lo
+              description: Lower 32-bits of the Egress Port's MAC SA
+              range: 31-0
+      - reg:
+          name: mac_sa_hi
+          description: Upper 16-bits of the Egress Port's MAC SA
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: mac_sa_hi
+              description: Upper 16-bits of the Egress Port's MAC SA
+              range: 15-0
+      - reg:
+          name: vlan_tag_stack
+          description: Configuration for the VLAN tag stack
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: vlan_tag_cnt
+              description: 0 -> No VLAN tags; 1 -> VLAN1 added; 2 -> VLAN1+VLAN2 added
+              range: 1-0
+      - reg:
+          name: vlan1_tag
+          description: Configuration for VLAN1
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: vlan1_vid
+              description: VID used in VLAN1
+              range: 11-0
+          - field:
+              name: vlan1_dei
+              description: Drop Eligibility Indicator used in VLAN1
+              range: 12
+          - field:
+              name: vlan1_pbits
+              description: Prio bits used in VLAN1
+              range: 15-13
+          - field:
+              name: vlan1_tag_type
+              description: Ethertype assigned to VLAN1 (e.g. 0x8100)
+              range: 31-16
+      - reg:
+          name: vlan2_tag
+          description: Configuration for VLAN2
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: vlan2_vid
+              description: VID used in VLAN2
+              range: 11-0
+          - field:
+              name: vlan2_dei
+              description: Drop Eligibility Indicator used in VLAN2
+              range: 12
+          - field:
+              name: vlan2_pbits
+              description: Prio bits used in VLAN2
+              range: 15-13
+          - field:
+              name: vlan2_tag_type
+              description: Ethertype assigned to VLAN2 (e.g. 0x8100)
+              range: 31-16
+      - reg:
+          name: ethertype
+          description: Ethertype
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: ethertype
+              description: Ethertype
+              range: 15-0
+      - reg:
+          name: ip_sa_0
+          description: 32 bits of IP SA; interpretted as either IPv4 or IPv6 based on configured Ethertype
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: ip_sa_0
+              description: Least significant 32 bits of IP SA for IPv4 and IPv6
+              range: 31-0
+      - reg:
+          name: ip_sa_1
+          description: 32 bits of IP SA; interpretted as either IPv4 or IPv6 based on configured Ethertype
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: ip_sa_1
+              description: Most significant 32-bits if IPv4; Next 32 bits of IP SA if Ipv6; 
+              range: 31-0
+      - reg:
+          name: ip_sa_2
+          description: 32 bits of IP SA; only used when Ethertype is set to IPv6 
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: ip_sa_2
+              description: Not used for IPv4; Next 32 bits of IP SA if Ipv6; 
+              range: 31-0
+      - reg:
+          name: ip_sa_3
+          description: 32 bits of IP SA; only used when Ethertype is set to IPv6 
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: ip_sa_3
+              description: Not used for IPv4; Most significant 32 bits of IP SA if Ipv6; 
+              range: 31-0
+      - reg:
+          name: udp_ports
+          description: UDP Port configurations
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: udp_dst_port
+              description: UDP Destination Port
+              range: 15-0
+          - field:
+              name: udp_src_port
+              description: UDP Source Port
+              range: 31-16
+      - reg:
+          name: port_max_l2_rate
+          description: Egress Port's Max Allowed L2 Rate 
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: port_max_l2_rate
+              description: Egress Port's Max Allowed L2 Rate
+              range: 31-0
   - submap:
-      name: SubbandConfigRam
-      filename: dbe_subband_generator_config_ram_1_0.cheby
-  - submap:
-      name: IFFTProcessor0I
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
-  - submap:
-      name: IFFTProcessor0Q
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
-  - submap:
-      name: IFFTProcessor1I
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
-  - submap:
-      name: IFFTProcessor1Q
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
-  - submap:
-      name: IFFTProcessor2I
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
-  - submap:
-      name: IFFTProcessor2Q
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
-  - submap:
-      name: IFFTProcessor3I
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
-  - submap:
-      name: IFFTProcessor3Q
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
+      name: stream_config
+      description: Config for streams
+      filename: ./dbe_output_packetizer_stream_config_1_0.cheby
