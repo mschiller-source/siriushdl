@@ -288,7 +288,7 @@ begin
   eth_reg_ifs : entity siriushdl.dbe_proto_top_eth_cheby_1_0
     port map(
       aclk                                     => i_reconfig_clk,
-      areset_n                                 => reconfig_clk_srst,
+      areset_n                                 => not(reconfig_clk_srst), -- reconfig_clk_srst is a positively asserted reset but cheby requires a negatively asserted reset
 
       awvalid                                  => i_aximm_c_to_w.awvalid,
       awaddr                                   => std_logic_vector(i_aximm_c_to_w.awaddr(14 downto 2)),
@@ -399,9 +399,9 @@ begin
   -----------------------------------------------------------
   -- eth_mac_400g_0 IP adapter
   -----------------------------------------------------------
-  eth_mac_400g_0_ip_adapater : entity siriushdl.eth_mac_ip_adapter_1_0(rtl)
+  eth_mac_400g_0_ip_adapter : entity siriushdl.eth_mac_ip_adapter_1_0(rtl)
     generic map (
-      arst0_srst1   => '0',
+      arst0_srst1   => '1',
       rst_act_lvl   => '1',
       seg_bus_width => seg_bus_width,
       num_segs      => num_segs
@@ -546,7 +546,7 @@ begin
   -----------------------------------------------------------
   eth_mac_400g_1_ip_adapter : entity siriushdl.eth_mac_ip_adapter_1_0(rtl)
     generic map (
-      arst0_srst1   => '0',
+      arst0_srst1   => '1',
       rst_act_lvl   => '1',
       seg_bus_width => seg_bus_width,
       num_segs      => num_segs
