@@ -11,8 +11,8 @@ cheby --consts-style=vhdl-ohwr --gen-consts -i dbe_proto_top_1_0.cheby > ../hdl/
 cheby --consts-style=vhdl-ohwr --gen-consts -i dbe_proto_top_eth_1_0.cheby > ../hdl/dbe_proto_top_eth_cheby_consts_pkg_1_0.vhd
 # Output Cheby constants to a single file to maintain usage in sirius_python cocotbs
 cheby --consts-style=python --gen-consts -i dbe_proto_top_1_0.cheby > ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
-cheby --consts-style=python --gen-consts -i ./dbe_proto_top_eth_1_0.cheby >> ../../../sirius_python/dbe_proto_top_eth_consts.py
-cheby --consts-style=python --gen-consts -i ./eth_mac_ip_regs.cheby >> ../../../sirius_python/dbe_proto_top_eth_consts.py
+cheby --consts-style=python --gen-consts -i ./dbe_proto_top_eth_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ./eth_mac_ip_regs.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../jesd_ti_jmode30/cheby/jesd_ti_jmode30_1_0.cheby  >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_input_processor/cheby/dbe_input_processor_1_0.cheby  >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../aximm_reset/cheby/aximm_reset_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
@@ -26,8 +26,8 @@ cheby --consts-style=python --gen-consts -i ../../axis_to_aximm/cheby/axis_to_ax
 cheby --consts-style=python --gen-consts -i ../../clock_checker/cheby/clock_checker_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_subband_generator/cheby/dbe_subband_generator_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_subband_generator/cheby/dbe_subband_generator_config_ram_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
-
 # Output Cheby constants to an indiviual files for usage in dbe_ip_utils.cores
+cheby --consts-style=python --gen-consts -i ./eth_mac_ip_regs.cheby >> ../../../sirius_python/sirius_mmap/eth_mac_ip_regs_consts.py
 cheby --consts-style=python --gen-consts -i ../../jesd_ti_jmode30/cheby/jesd_ti_jmode30_1_0.cheby  > ../../../sirius_python/sirius_mmap/jesd_ti_jmode30_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_input_processor/cheby/dbe_input_processor_1_0.cheby  > ../../../sirius_python/sirius_mmap/dbe_input_processor_consts.py
 cheby --consts-style=python --gen-consts -i ../../aximm_reset/cheby/aximm_reset_1_0.cheby > ../../../sirius_python/sirius_mmap/aximm_reset_consts.py
