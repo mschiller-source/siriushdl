@@ -23,7 +23,7 @@ from decimal import Decimal
 from dataclasses import dataclass
 import sys
 import copy
-import dbe_proto_top_consts as dbe_mm
+from sirius_mmap import dbe_proto_top_consts as dbe_mm
 from scipy.io import savemat
 # For these functions to work properly.
 # the following must be defined in the COCOTB VHDL:

@@ -21,7 +21,7 @@ import sirius_hdl_coco_helpers_1_0 as sirius_helpers
 
 #from cocotb_subband_generator_helpers import gen_header_word,ifft_filt_write,subband_config_write,start_scheduler,ifft_proc_model
 import cocotb_subband_generator_helpers as sg_helpers
-import dbe_proto_top_consts as dbe_mm
+from sirius_mmap import dbe_proto_top_consts as dbe_mm
 import logging
 import itertools
 import numpy as np
