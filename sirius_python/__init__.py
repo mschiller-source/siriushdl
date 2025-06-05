@@ -35,4 +35,5 @@ from sirius_python.compile_casper import compile_casper
 from sirius_python.compile_cern_general_cores import compile_cern_general_cores
 from sirius_python.compile_siriushdl import compile_siriushdl
 from sirius_python.tb_dbe_subband_generator_demo_1_0 import tb_dbe_subband_generator_demo_1_0
+from sirius_python.sirius_mmap import *
 from sirius_python.tb_seg_bus_bfm_1_0 import tb_seg_bus_bfm_1_0_setup

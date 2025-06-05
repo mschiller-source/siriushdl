@@ -9,7 +9,7 @@
 #--Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
 #-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 #--------------------------------------------------------------------------------
-import dbe_proto_top_consts as dbe_mm
+from sirius_mmap import dbe_proto_top_consts as dbe_mm
 import sirius_hdl_coco_helpers_1_0 as coco_helpers
 import numpy as np
 from casper_r2sdf_fft import twiddle_gen,pfft,roundsat
