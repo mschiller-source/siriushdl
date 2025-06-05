@@ -18,7 +18,7 @@ from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,
 from decimal import Decimal
 from sirius_hdl_coco_helpers_1_0 import reset_dut,sg_sched_params,release_axi_reset,sg_sched_subband_config
 from cocotb_subband_generator_helpers import gen_header_word,subband_config_write,start_scheduler
-import dbe_proto_top_consts as dbe_mm
+from sirius_mmap import dbe_proto_top_consts as dbe_mm
 import logging
 import itertools
 import numpy as np
