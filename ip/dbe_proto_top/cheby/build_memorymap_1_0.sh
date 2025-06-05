@@ -6,10 +6,12 @@ cheby --gen-hdl=../hdl/dbe_proto_top_cheby_1_0.vhd -i dbe_proto_top_1_0.cheby
 cheby --gen-hdl=../hdl/dbe_proto_top_eth_cheby_1_0.vhd -i dbe_proto_top_eth_1_0.cheby
 cheby --doc=md --gen-doc=../docs/dbe_proto_top_cheby_1_0.adoc -i dbe_proto_top_1_0.cheby
 cheby --doc=md --gen-doc=../docs/dbe_proto_top_eth_cheby_1_0.adoc -i dbe_proto_top_eth_1_0.cheby
+cheby --doc=md --gen-doc=../docs/eth_mac_ip_cheby.adoc -i eth_mac_ip_regs.cheby
 cheby --consts-style=vhdl-ohwr --gen-consts -i dbe_proto_top_1_0.cheby > ../hdl/dbe_proto_top_cheby_consts_pkg_1_0.vhd
 cheby --consts-style=vhdl-ohwr --gen-consts -i dbe_proto_top_eth_1_0.cheby > ../hdl/dbe_proto_top_eth_cheby_consts_pkg_1_0.vhd
 cheby --consts-style=python --gen-consts -i dbe_proto_top_1_0.cheby > ../../../sirius_python/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ./dbe_proto_top_eth_1_0.cheby >> ../../../sirius_python/dbe_proto_top_eth_consts.py
+cheby --consts-style=python --gen-consts -i ./eth_mac_ip_regs.cheby >> ../../../sirius_python/dbe_proto_top_eth_consts.py
 cheby --consts-style=python --gen-consts -i ../../jesd_ti_jmode30/cheby/jesd_ti_jmode30_1_0.cheby  >> ../../../sirius_python/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_input_processor/cheby/dbe_input_processor_1_0.cheby  >> ../../../sirius_python/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../aximm_reset/cheby/aximm_reset_1_0.cheby >> ../../../sirius_python/dbe_proto_top_consts.py
