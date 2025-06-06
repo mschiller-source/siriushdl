@@ -311,14 +311,14 @@ begin
 
       -- AXI-4 lite bus eth_mac_0_ip_adapter
       eth_mac_0_ip_adapter_awvalid_o            => eth_mac_ip_adapter_0_aximm_c_to_w.awvalid,
-      eth_mac_0_ip_adapter_awaddr_o             => eth_mac_ip_adapter_0_aximm_c_to_w.awaddr(4 downto 2),
+      unsigned(eth_mac_0_ip_adapter_awaddr_o)   => eth_mac_ip_adapter_0_aximm_c_to_w.awaddr(4 downto 2),
       eth_mac_0_ip_adapter_awprot_o             => eth_mac_ip_adapter_0_aximm_c_to_w.awprot,
       eth_mac_0_ip_adapter_wvalid_o             => eth_mac_ip_adapter_0_aximm_c_to_w.wvalid,
       eth_mac_0_ip_adapter_wdata_o              => eth_mac_ip_adapter_0_aximm_c_to_w.wdata,
       eth_mac_0_ip_adapter_wstrb_o              => eth_mac_ip_adapter_0_aximm_c_to_w.wstrb,
       eth_mac_0_ip_adapter_bready_o             => eth_mac_ip_adapter_0_aximm_c_to_w.bready,
       eth_mac_0_ip_adapter_arvalid_o            => eth_mac_ip_adapter_0_aximm_c_to_w.arvalid,
-      eth_mac_0_ip_adapter_araddr_o             => eth_mac_ip_adapter_0_aximm_c_to_w.araddr(4 downto 2),
+      unsigned(eth_mac_0_ip_adapter_araddr_o)   => eth_mac_ip_adapter_0_aximm_c_to_w.araddr(4 downto 2),
       eth_mac_0_ip_adapter_arprot_o             => eth_mac_ip_adapter_0_aximm_c_to_w.arprot,
       eth_mac_0_ip_adapter_rready_o             => eth_mac_ip_adapter_0_aximm_c_to_w.rready,
                                                                         
@@ -333,14 +333,14 @@ begin
 
       -- AXI-4 lite bus eth_mac_1_ip_adapter
       eth_mac_1_ip_adapter_awvalid_o            => eth_mac_ip_adapter_1_aximm_c_to_w.awvalid,
-      eth_mac_1_ip_adapter_awaddr_o             => eth_mac_ip_adapter_1_aximm_c_to_w.awaddr(4 downto 2),
+      unsigned(eth_mac_1_ip_adapter_awaddr_o)   => eth_mac_ip_adapter_1_aximm_c_to_w.awaddr(4 downto 2),
       eth_mac_1_ip_adapter_awprot_o             => eth_mac_ip_adapter_1_aximm_c_to_w.awprot,
       eth_mac_1_ip_adapter_wvalid_o             => eth_mac_ip_adapter_1_aximm_c_to_w.wvalid,
       eth_mac_1_ip_adapter_wdata_o              => eth_mac_ip_adapter_1_aximm_c_to_w.wdata,
       eth_mac_1_ip_adapter_wstrb_o              => eth_mac_ip_adapter_1_aximm_c_to_w.wstrb,
       eth_mac_1_ip_adapter_bready_o             => eth_mac_ip_adapter_1_aximm_c_to_w.bready,
       eth_mac_1_ip_adapter_arvalid_o            => eth_mac_ip_adapter_1_aximm_c_to_w.arvalid,
-      eth_mac_1_ip_adapter_araddr_o             => eth_mac_ip_adapter_1_aximm_c_to_w.araddr(4 downto 2),
+      unsigned(eth_mac_1_ip_adapter_araddr_o)   => eth_mac_ip_adapter_1_aximm_c_to_w.araddr(4 downto 2),
       eth_mac_1_ip_adapter_arprot_o             => eth_mac_ip_adapter_1_aximm_c_to_w.arprot,
       eth_mac_1_ip_adapter_rready_o             => eth_mac_ip_adapter_1_aximm_c_to_w.rready,
 

@@ -19,6 +19,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.slv_array;
   use siriushdl.seg_bus_package_common.all;
   use siriushdl.seg_bus_package.all;
+  use siriushdl.pkg_sirius_axi_def.all;
 
 library cern_general_cores;
 
@@ -282,14 +283,14 @@ o_rx_arst_n_sync <= '0';
     
       -- AXI-4 lite bus ip_resets
       ip_resets_awvalid_o   => ip_resets_aximm_c_to_w.awvalid,
-      ip_resets_awaddr_o    => unsigned(ip_resets_aximm_c_to_w.awaddr(2 downto 2)),
+      unsigned(ip_resets_awaddr_o) => ip_resets_aximm_c_to_w.awaddr(2 downto 2),
       ip_resets_awprot_o    => ip_resets_aximm_c_to_w.awprot,
       ip_resets_wvalid_o    => ip_resets_aximm_c_to_w.wvalid,
       ip_resets_wdata_o     => ip_resets_aximm_c_to_w.wdata,
       ip_resets_wstrb_o     => ip_resets_aximm_c_to_w.wstrb,
       ip_resets_bready_o    => ip_resets_aximm_c_to_w.bready,
       ip_resets_arvalid_o   => ip_resets_aximm_c_to_w.arvalid,
-      ip_resets_araddr_o    => unsigned(ip_resets_aximm_c_to_w.araddr(2 downto 2)),
+      unsigned(ip_resets_araddr_o) => ip_resets_aximm_c_to_w.araddr(2 downto 2),
       ip_resets_arprot_o    => ip_resets_aximm_c_to_w.arprot,
       ip_resets_rready_o    => ip_resets_aximm_c_to_w.rready,
 
@@ -420,7 +421,7 @@ o_rx_arst_n_sync <= '0';
       -- The significance of the internal seg_bus_if_record flows from left to right byte-wise.
       -- Within each byte, significance is left to right.
       -- E.g. The first transmitted byte of the seg_bus_if_record is data[frag_15][63:0]
-      if(mac_init_done_tx='1') then
+      if(ip_resets_tx_data_path_en_tx_clk_sync='1') then
         for seg in 0 to num_segs-1 loop
           -- data
           for byte in 0 to seg_width_bytes-1 loop
@@ -514,7 +515,7 @@ o_rx_arst_n_sync <= '0';
       -- The significance of the internal seg_bus_if_record flows from left to right byte-wise.
       -- Within each byte, significance is left to right.
       -- E.g. The first received byte of the seg_bus_if_record is data[frag_15][63:0]
-      if(mac_init_done_rx='1') then
+      if(ip_resets_rx_data_path_en_rx_clk_sync='1') then
         for seg in 0 to num_segs-1 loop
           -- data
           for byte in 0 to seg_width_bytes-1 loop
