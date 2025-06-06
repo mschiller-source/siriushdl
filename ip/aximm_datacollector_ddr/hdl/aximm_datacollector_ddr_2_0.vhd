@@ -134,7 +134,7 @@ signal ddrI_messageB                    : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1
 signal ddrQ_messageB                    : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal ddrI_message_treadyB             : t_axi_s_w_to_c;
 signal ddrQ_message_treadyB             : t_axi_s_w_to_c;
-constant c_pipereset_delay              : integer_array(15 downto 0) := (others => 2);
+constant c_pipereset_delay              : integer_array(15 downto 0) := (others => 5);
 
 
 signal ddra_c_to_w                      : t_axi_mm_full_c_to_w(awaddr(63 downto 0), awid(3 downto 0), wdata(511 downto 0), wstrb(63 downto 0), araddr(63 downto 0), arid(3 downto 0));
@@ -682,7 +682,7 @@ ddrI_message_treadyA.tready <= ddrI_message_tready.tready when axi_enable_ddracl
                                '1';              
 ddrQ_message_treadyB.tready <= ddrQ_message_tready.tready when axi_enable_ddrbclk="10" else
                                 '1';
-ddrQ_message_treadyA.tready <= ddrQ_message_tready.tready when axi_enable_ddraclk="01" else
+ddrQ_message_treadyA.tready <= ddrQ_message_tready.tready when axi_enable_ddrbclk="01" else
                                 '1';
 
 I_axis_to_aximm : entity siriushdl.axis_to_aximm_1_0

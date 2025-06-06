@@ -409,7 +409,7 @@ end generate axi_arb_mux_cc_gen;
 
 reset_gen : entity work.aximm_reset_1_0
   generic map(
-    g_pipereset         => (others => 4),
+    g_pipereset         => (others => 6),
     g_num_reset_outputs => 3
   )
   port map(

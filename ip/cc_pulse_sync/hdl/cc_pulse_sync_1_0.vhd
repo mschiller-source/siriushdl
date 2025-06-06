@@ -40,17 +40,23 @@ signal reset_n_clka     : std_logic;
 signal d_p_i_clka       : std_logic;
 signal pulse_ack_clka   : std_logic;
 signal pulse_ready_clka : std_logic;
+signal pulse_ready_clka_d1  : std_logic;
+signal pulse_ack_clka_d1 : std_logic;
+signal input_pulse_clkA : std_logic;
 signal reset_n_clkb     : std_logic;
 signal q_p_o_clkb       : std_logic;
-
+signal q_p_o_clkb_d1    : std_logic;
 begin
 reg_input : process (i_clkA)
 begin
   if rising_edge(i_clkA) then
     reset_n_clka              <= not(i_clkA_reset);
-    d_p_i_clka                <= i_input_pulse_clkA and pulse_ready_clka;
-    o_pulse_ack_clkA          <= pulse_ack_clka;
-    o_ready_for_pulse_clkA    <= pulse_ready_clka;
+    input_pulse_clkA          <= i_input_pulse_clkA;
+    d_p_i_clka                <= input_pulse_clkA and pulse_ready_clka;
+    o_pulse_ack_clkA          <= pulse_ack_clka_d1;
+    pulse_ack_clka_d1         <= pulse_ack_clka;
+    pulse_ready_clka_d1       <= pulse_ready_clka;
+    o_ready_for_pulse_clkA    <= pulse_ready_clka_d1;
     if i_clkA_reset='1' then
       d_p_i_clka              <= '0';
       o_pulse_ack_clkA        <= '0';
@@ -63,7 +69,8 @@ reg_output : process (i_clkB)
 begin
   if rising_edge(i_clkB) then
     reset_n_clkb            <= not(i_clkB_reset);
-    o_output_pulse_clkB     <= q_p_o_clkb;
+    o_output_pulse_clkB     <= q_p_o_clkb_d1;
+    q_p_o_clkb_d1           <= q_p_o_clkb;
     if i_clkB_reset='1' then
       o_output_pulse_clkB   <= '0';
     end if;
