@@ -182,7 +182,7 @@ architecture struct of dbe_proto_top_eth_1_0 is
 
   -- 400G Ethernet MAC 0
   signal eth_mac_ip_adapter_0_aximm_c_to_w    : t_axi_mm_lite32_c_to_w;
-  signal eth_mac_ip_adapter_0_aximm_c_to_w    : t_axi_mm_lite32_w_to_c;
+  signal eth_mac_ip_adapter_0_aximm_w_to_c    : t_axi_mm_lite32_w_to_c;
   signal eth_mac_400g_0_if_clk_arst           : std_logic;
   signal eth_mac_400g_0_if_clk_srst           : std_logic;
   signal eth_mac_400g_0_sys_clk_arst          : std_logic;
@@ -220,8 +220,8 @@ architecture struct of dbe_proto_top_eth_1_0 is
   --                                              );
   
   -- 400G Ethernet MAC 1
-  signal eth_mac_ip_adapter_0_aximm_c_to_w    : t_axi_mm_lite32_c_to_w;
-  signal eth_mac_ip_adapter_0_aximm_c_to_w    : t_axi_mm_lite32_w_to_c;
+  signal eth_mac_ip_adapter_1_aximm_c_to_w    : t_axi_mm_lite32_c_to_w;
+  signal eth_mac_ip_adapter_1_aximm_w_to_c    : t_axi_mm_lite32_w_to_c;
   signal eth_mac_400g_1_if_clk_arst           : std_logic;
   signal eth_mac_400g_1_if_clk_srst           : std_logic;
   signal eth_mac_400g_1_sys_clk_arst          : std_logic;
@@ -351,7 +351,7 @@ begin
       eth_mac_1_ip_adapter_arready_i            => eth_mac_ip_adapter_1_aximm_w_to_c.arready,
       eth_mac_1_ip_adapter_rvalid_i             => eth_mac_ip_adapter_1_aximm_w_to_c.rvalid,
       eth_mac_1_ip_adapter_rdata_i              => eth_mac_ip_adapter_1_aximm_w_to_c.rdata,
-      eth_mac_1_ip_adapter_rresp_i              => eth_mac_ip_adapter_1_aximm_w_to_c.rresp,
+      eth_mac_1_ip_adapter_rresp_i              => eth_mac_ip_adapter_1_aximm_w_to_c.rresp
 
     );
     
@@ -365,7 +365,7 @@ begin
     )
     port map(
       clk       => i_eth_mac_400g_0_if_clk,
-      arst      => i_arst,
+      arst      => i_aximm_reset,
       arst_sync => eth_mac_400g_0_if_clk_arst 
     );
     
@@ -380,7 +380,7 @@ begin
     port map(
       clk_i     => i_eth_mac_400g_0_if_clk,
       rst_n_a_i => '0',
-      d_i(0)    => i_arst,
+      d_i(0)    => i_aximm_reset,
       q_o(0)    => eth_mac_400g_0_if_clk_srst 
     );
     
@@ -396,7 +396,7 @@ begin
     )
     port map(
       clk       => i_eth_mac_400g_0_sys_clk,
-      arst      => i_arst,
+      arst      => i_aximm_reset,
       arst_sync => eth_mac_400g_0_sys_clk_arst 
     );
 
@@ -410,7 +410,7 @@ begin
     port map(
       clk_i     => i_eth_mac_400g_0_sys_clk,
       rst_n_a_i => '0',
-      d_i(0)    => i_arst,
+      d_i(0)    => i_aximm_reset,
       q_o(0)    => eth_mac_400g_0_sys_clk_srst 
     );
 
@@ -509,7 +509,7 @@ begin
     )
     port map(
       clk       => i_eth_mac_400g_1_if_clk,
-      arst      => i_arst,
+      arst      => i_aximm_reset,
       arst_sync => eth_mac_400g_1_if_clk_arst 
     );
     
@@ -523,7 +523,7 @@ begin
     port map(
       clk_i     => i_eth_mac_400g_1_if_clk,
       rst_n_a_i => '0',
-      d_i(0)    => i_arst,
+      d_i(0)    => i_aximm_reset,
       q_o(0)    => eth_mac_400g_1_if_clk_srst 
     );
     
@@ -539,7 +539,7 @@ begin
     )
     port map(
       clk       => i_eth_mac_400g_1_sys_clk,
-      arst      => i_arst,
+      arst      => i_aximm_reset,
       arst_sync => eth_mac_400g_1_sys_clk_arst 
     );
 
@@ -553,7 +553,7 @@ begin
     port map(
       clk_i     => i_eth_mac_400g_1_sys_clk,
       rst_n_a_i => '0',
-      d_i(0)    => i_arst,
+      d_i(0)    => i_aximm_reset,
       q_o(0)    => eth_mac_400g_1_sys_clk_srst 
     );
 
