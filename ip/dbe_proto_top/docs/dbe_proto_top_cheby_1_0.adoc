@@ -90274,20 +90274,100 @@
 |ClockCheck.ClkCntReset.ResetStatus
 |ClockCheck_ClkCntReset_ResetStatus
 
-|0x28000-0x2ffff
+|0x30000-0x3ffff
 |SUBMAP
 |eth_mac_ip
 |eth_mac_ip
 
-|0x28000-0x2bfff
+|0x30000-0x33fff
 |SUBMAP
 |eth_mac_ip.eth_mac_0_regs
 |eth_mac_ip_eth_mac_0_regs
 
-|0x2c000-0x2ffff
+|0x34000-0x37fff
 |SUBMAP
 |eth_mac_ip.eth_mac_1_regs
 |eth_mac_ip_eth_mac_1_regs
+
+|0x38000-0x3801f
+|SUBMAP
+|eth_mac_ip.eth_mac_0_ip_adapter
+|eth_mac_ip_eth_mac_0_ip_adapter
+
+|0x38000-0x38007
+|SUBMAP
+|eth_mac_ip.eth_mac_0_ip_adapter.ip_resets
+|eth_mac_ip_eth_mac_0_ip_adapter_ip_resets
+
+|0x38000
+|REG
+|eth_mac_ip.eth_mac_0_ip_adapter.ip_resets.ResetControl
+|eth_mac_ip_eth_mac_0_ip_adapter_ip_resets_ResetControl
+
+|0x38004
+|REG
+|eth_mac_ip.eth_mac_0_ip_adapter.ip_resets.ResetStatus
+|eth_mac_ip_eth_mac_0_ip_adapter_ip_resets_ResetStatus
+
+|0x38008
+|REG
+|eth_mac_ip.eth_mac_0_ip_adapter.ip_reset_acks
+|eth_mac_ip_eth_mac_0_ip_adapter_ip_reset_acks
+
+|0x3800c
+|REG
+|eth_mac_ip.eth_mac_0_ip_adapter.ip_tx_stats
+|eth_mac_ip_eth_mac_0_ip_adapter_ip_tx_stats
+
+|0x38010
+|REG
+|eth_mac_ip.eth_mac_0_ip_adapter.ip_rx_stats
+|eth_mac_ip_eth_mac_0_ip_adapter_ip_rx_stats
+
+|0x38014
+|REG
+|eth_mac_ip.eth_mac_0_ip_adapter.data_path_ctrl
+|eth_mac_ip_eth_mac_0_ip_adapter_data_path_ctrl
+
+|0x38020-0x3803f
+|SUBMAP
+|eth_mac_ip.eth_mac_1_ip_adapter
+|eth_mac_ip_eth_mac_1_ip_adapter
+
+|0x38020-0x38027
+|SUBMAP
+|eth_mac_ip.eth_mac_1_ip_adapter.ip_resets
+|eth_mac_ip_eth_mac_1_ip_adapter_ip_resets
+
+|0x38020
+|REG
+|eth_mac_ip.eth_mac_1_ip_adapter.ip_resets.ResetControl
+|eth_mac_ip_eth_mac_1_ip_adapter_ip_resets_ResetControl
+
+|0x38024
+|REG
+|eth_mac_ip.eth_mac_1_ip_adapter.ip_resets.ResetStatus
+|eth_mac_ip_eth_mac_1_ip_adapter_ip_resets_ResetStatus
+
+|0x38028
+|REG
+|eth_mac_ip.eth_mac_1_ip_adapter.ip_reset_acks
+|eth_mac_ip_eth_mac_1_ip_adapter_ip_reset_acks
+
+|0x3802c
+|REG
+|eth_mac_ip.eth_mac_1_ip_adapter.ip_tx_stats
+|eth_mac_ip_eth_mac_1_ip_adapter_ip_tx_stats
+
+|0x38030
+|REG
+|eth_mac_ip.eth_mac_1_ip_adapter.ip_rx_stats
+|eth_mac_ip_eth_mac_1_ip_adapter_ip_rx_stats
+
+|0x38034
+|REG
+|eth_mac_ip.eth_mac_1_ip_adapter.data_path_ctrl
+|eth_mac_ip_eth_mac_1_ip_adapter_data_path_ctrl
 |===
 
 == Registers description
@@ -773159,4 +773239,1072 @@ R14::
 Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
 R15::
 Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+
+=== eth_mac_ip.eth_mac_0_ip_adapter.ip_resets.ResetControl
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_0_ip_adapter_ip_resets_ResetControl
+address:: 0x38000
+block offset:: 0x0
+access mode:: rw
+
+Controls Reset for a Reset Domain.  Each bit indicates a different staged reset domain
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R1::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R2::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R3::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R4::
+RNegative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R5::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R6::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R7::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R8::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R9::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R10::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R11::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R12::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R13::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R14::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R15::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+
+=== eth_mac_ip.eth_mac_0_ip_adapter.ip_resets.ResetStatus
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_0_ip_adapter_ip_resets_ResetStatus
+address:: 0x38004
+block offset:: 0x4
+access mode:: ro
+
+Indicates the current Status of Reset
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R1::
+Postive Asserted Reset Status'1' indicates reset is asserted, '0' indicates reset is not asserted
+R2::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R3::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R4::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R5::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R6::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R7::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R8::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R9::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R10::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R11::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R12::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R13::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R14::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R15::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+
+=== eth_mac_ip.eth_mac_0_ip_adapter.ip_reset_acks
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_0_ip_adapter_ip_reset_acks
+address:: 0x38008
+block offset:: 0x8
+access mode:: ro
+
+IP reset ACK_Ns (reset must remain asserted until ACK'd here with 0)
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+s| rx_rst_ack_n
+s| tx_rst_ack_n
+s| rst_ack_n
+|===
+
+rst_ack_n::
+global IP reset ACK_N
+tx_rst_ack_n::
+TX reset ACK_N
+rx_rst_ack_n::
+RX reset ACK_N
+
+=== eth_mac_ip.eth_mac_0_ip_adapter.ip_tx_stats
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_0_ip_adapter_ip_tx_stats
+address:: 0x3800c
+block offset:: 0xc
+access mode:: ro
+
+TX stats from IP necessary to ensure clean IP boot-up
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+s| tx_lanes_stable
+s| tx_pll_locked
+s| sys_pll_locked
+|===
+
+sys_pll_locked::
+System PLL Locked
+tx_pll_locked::
+TX PLL Locked
+tx_lanes_stable::
+TX Lanes Stable
+
+=== eth_mac_ip.eth_mac_0_ip_adapter.ip_rx_stats
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_0_ip_adapter_ip_rx_stats
+address:: 0x38010
+block offset:: 0x10
+access mode:: ro
+
+RX stats from IP necessary to ensure clean IP boot-up
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+s| rx_pcs_ready
+s| rx_pcs_fully_aligned
+s| rx_am_lock
+s| rx_block_lock
+s| rx_cdr_pll_locked
+|===
+
+rx_cdr_pll_locked::
+RX CDR PLL Locked
+rx_block_lock::
+RX Block Locked
+rx_am_lock::
+RX AM Locked
+rx_pcs_fully_aligned::
+RX PCS fully aligned
+rx_pcs_ready::
+RX PCS Ready
+
+=== eth_mac_ip.eth_mac_0_ip_adapter.data_path_ctrl
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_0_ip_adapter_data_path_ctrl
+address:: 0x38014
+block offset:: 0x14
+access mode:: rw
+
+Control reg for interface to/from Ethernet MAC
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+s| rx_data_path_en
+s| tx_data_path_en
+|===
+
+tx_data_path_en::
+Allow FPGA to send packets to the Ethernet MAC's TX interface
+rx_data_path_en::
+Allow FPGA to send packets to the Ethernet MAC's RX interface
+
+=== eth_mac_ip.eth_mac_1_ip_adapter.ip_resets.ResetControl
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_ip_resets_ResetControl
+address:: 0x38020
+block offset:: 0x0
+access mode:: rw
+
+Controls Reset for a Reset Domain.  Each bit indicates a different staged reset domain
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R1::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R2::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R3::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R4::
+RNegative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R5::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R6::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R7::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R8::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R9::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R10::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R11::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R12::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R13::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R14::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R15::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+
+=== eth_mac_ip.eth_mac_1_ip_adapter.ip_resets.ResetStatus
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_ip_resets_ResetStatus
+address:: 0x38024
+block offset:: 0x4
+access mode:: ro
+
+Indicates the current Status of Reset
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R1::
+Postive Asserted Reset Status'1' indicates reset is asserted, '0' indicates reset is not asserted
+R2::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R3::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R4::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R5::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R6::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R7::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R8::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R9::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R10::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R11::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R12::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R13::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R14::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R15::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+
+=== eth_mac_ip.eth_mac_1_ip_adapter.ip_reset_acks
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_ip_reset_acks
+address:: 0x38028
+block offset:: 0x8
+access mode:: ro
+
+IP reset ACK_Ns (reset must remain asserted until ACK'd here with 0)
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+s| rx_rst_ack_n
+s| tx_rst_ack_n
+s| rst_ack_n
+|===
+
+rst_ack_n::
+global IP reset ACK_N
+tx_rst_ack_n::
+TX reset ACK_N
+rx_rst_ack_n::
+RX reset ACK_N
+
+=== eth_mac_ip.eth_mac_1_ip_adapter.ip_tx_stats
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_ip_tx_stats
+address:: 0x3802c
+block offset:: 0xc
+access mode:: ro
+
+TX stats from IP necessary to ensure clean IP boot-up
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+s| tx_lanes_stable
+s| tx_pll_locked
+s| sys_pll_locked
+|===
+
+sys_pll_locked::
+System PLL Locked
+tx_pll_locked::
+TX PLL Locked
+tx_lanes_stable::
+TX Lanes Stable
+
+=== eth_mac_ip.eth_mac_1_ip_adapter.ip_rx_stats
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_ip_rx_stats
+address:: 0x38030
+block offset:: 0x10
+access mode:: ro
+
+RX stats from IP necessary to ensure clean IP boot-up
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+s| rx_pcs_ready
+s| rx_pcs_fully_aligned
+s| rx_am_lock
+s| rx_block_lock
+s| rx_cdr_pll_locked
+|===
+
+rx_cdr_pll_locked::
+RX CDR PLL Locked
+rx_block_lock::
+RX Block Locked
+rx_am_lock::
+RX AM Locked
+rx_pcs_fully_aligned::
+RX PCS fully aligned
+rx_pcs_ready::
+RX PCS Ready
+
+=== eth_mac_ip.eth_mac_1_ip_adapter.data_path_ctrl
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_data_path_ctrl
+address:: 0x38034
+block offset:: 0x14
+access mode:: rw
+
+Control reg for interface to/from Ethernet MAC
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+s| rx_data_path_en
+s| tx_data_path_en
+|===
+
+tx_data_path_en::
+Allow FPGA to send packets to the Ethernet MAC's TX interface
+rx_data_path_en::
+Allow FPGA to send packets to the Ethernet MAC's RX interface
 

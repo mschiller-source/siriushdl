@@ -31,13 +31,11 @@ library siriushdl;
 
 entity dbe_proto_top_eth_1_0 is
   port(
-    -------------------------------
-    -- AXI Interface
-    -------------------------------
-    i_arst                                 : in  std_logic;
-    i_reconfig_clk                         : in  std_logic;
-
-    -- AXI to/from dbe_proto_top_cheby
+    --------------------
+    -- AXI
+    --------------------
+    i_aximm_clk                            : in  std_logic; -- 100 MHz reconfig clk
+    i_aximm_reset                          : in  std_logic; -- Main reset sync'd to reconfig clk 
     i_aximm_c_to_w                         : in  t_axi_mm_lite32_c_to_w;
     o_aximm_w_to_c                         : out t_axi_mm_lite32_w_to_c;
 
@@ -183,6 +181,8 @@ architecture struct of dbe_proto_top_eth_1_0 is
   signal reconfig_clk_srst                    : std_logic;
 
   -- 400G Ethernet MAC 0
+  signal eth_mac_ip_adapter_0_aximm_c_to_w    : t_axi_mm_lite32_c_to_w;
+  signal eth_mac_ip_adapter_0_aximm_c_to_w    : t_axi_mm_lite32_w_to_c;
   signal eth_mac_400g_0_if_clk_arst           : std_logic;
   signal eth_mac_400g_0_if_clk_srst           : std_logic;
   signal eth_mac_400g_0_sys_clk_arst          : std_logic;
@@ -220,6 +220,8 @@ architecture struct of dbe_proto_top_eth_1_0 is
   --                                              );
   
   -- 400G Ethernet MAC 1
+  signal eth_mac_ip_adapter_0_aximm_c_to_w    : t_axi_mm_lite32_c_to_w;
+  signal eth_mac_ip_adapter_0_aximm_c_to_w    : t_axi_mm_lite32_w_to_c;
   signal eth_mac_400g_1_if_clk_arst           : std_logic;
   signal eth_mac_400g_1_if_clk_srst           : std_logic;
   signal eth_mac_400g_1_sys_clk_arst          : std_logic;
@@ -259,46 +261,20 @@ architecture struct of dbe_proto_top_eth_1_0 is
 
 begin
 
-  -----------------------------------------------------------
-  -- Reconfig clk resets (used internally but not exported)
-  -----------------------------------------------------------
-  reconfig_clk_arst_sync : entity siriushdl.reset_sync_1_0
-    generic map(
-      rst_act_lvl => '1',
-      pipe_depth => 6
-    )
-    port map(
-      clk       => i_reconfig_clk,
-      arst      => i_arst,
-      arst_sync => reconfig_clk_arst 
-    );
-    
-  reconfig_clk_srst_sync : entity cern_general_cores.gc_sync_register
-    generic map(
-      g_no_timing => true,
-      g_width     => 1
-    )
-    port map(
-      clk_i     => i_reconfig_clk,
-      rst_n_a_i => '0',
-      d_i(0)    => i_arst,
-      q_o(0)    =>reconfig_clk_srst 
-    );
-
   eth_reg_ifs : entity siriushdl.dbe_proto_top_eth_cheby_1_0
     port map(
-      aclk                                     => i_reconfig_clk,
-      areset_n                                 => not(reconfig_clk_srst), -- reconfig_clk_srst is a positively asserted reset but cheby requires a negatively asserted reset
+      aclk                                     => i_aximm_clk,
+      areset_n                                 => not(i_aximm_reset), -- i_aximm_reset is a positively asserted reset but cheby requires a negatively asserted reset
 
       awvalid                                  => i_aximm_c_to_w.awvalid,
-      awaddr                                   => std_logic_vector(i_aximm_c_to_w.awaddr(14 downto 2)),
+      awaddr                                   => std_logic_vector(i_aximm_c_to_w.awaddr(15 downto 2)),
       awprot                                   => i_aximm_c_to_w.awprot,
       wvalid                                   => i_aximm_c_to_w.wvalid,
       wdata                                    => i_aximm_c_to_w.wdata,
       wstrb                                    => i_aximm_c_to_w.wstrb,
       bready                                   => i_aximm_c_to_w.bready,
       arvalid                                  => i_aximm_c_to_w.arvalid,
-      araddr                                   => std_logic_vector(i_aximm_c_to_w.araddr(14 downto 2)),
+      araddr                                   => std_logic_vector(i_aximm_c_to_w.araddr(15 downto 2)),
       arprot                                   => i_aximm_c_to_w.arprot,
       rready                                   => i_aximm_c_to_w.rready,
 
@@ -331,7 +307,51 @@ begin
 
       eth_mac_1_regs_readdata_i                => i_eth_mac_1_avl_w_to_c.readdata,
       eth_mac_1_regs_readdatavalid_i           => i_eth_mac_1_avl_w_to_c.readdatavalid,
-      eth_mac_1_regs_waitrequest_i             => i_eth_mac_1_avl_w_to_c.waitrequest
+      eth_mac_1_regs_waitrequest_i             => i_eth_mac_1_avl_w_to_c.waitrequest,
+
+      -- AXI-4 lite bus eth_mac_0_ip_adapter
+      eth_mac_0_ip_adapter_awvalid_o            => eth_mac_ip_adapter_0_aximm_c_to_w.awvalid,
+      eth_mac_0_ip_adapter_awaddr_o             => eth_mac_ip_adapter_0_aximm_c_to_w.awaddr(4 downto 2),
+      eth_mac_0_ip_adapter_awprot_o             => eth_mac_ip_adapter_0_aximm_c_to_w.awprot,
+      eth_mac_0_ip_adapter_wvalid_o             => eth_mac_ip_adapter_0_aximm_c_to_w.wvalid,
+      eth_mac_0_ip_adapter_wdata_o              => eth_mac_ip_adapter_0_aximm_c_to_w.wdata,
+      eth_mac_0_ip_adapter_wstrb_o              => eth_mac_ip_adapter_0_aximm_c_to_w.wstrb,
+      eth_mac_0_ip_adapter_bready_o             => eth_mac_ip_adapter_0_aximm_c_to_w.bready,
+      eth_mac_0_ip_adapter_arvalid_o            => eth_mac_ip_adapter_0_aximm_c_to_w.arvalid,
+      eth_mac_0_ip_adapter_araddr_o             => eth_mac_ip_adapter_0_aximm_c_to_w.araddr(4 downto 2),
+      eth_mac_0_ip_adapter_arprot_o             => eth_mac_ip_adapter_0_aximm_c_to_w.arprot,
+      eth_mac_0_ip_adapter_rready_o             => eth_mac_ip_adapter_0_aximm_c_to_w.rready,
+                                                                        
+      eth_mac_0_ip_adapter_awready_i            => eth_mac_ip_adapter_0_aximm_w_to_c.awready,
+      eth_mac_0_ip_adapter_wready_i             => eth_mac_ip_adapter_0_aximm_w_to_c.wready,
+      eth_mac_0_ip_adapter_bvalid_i             => eth_mac_ip_adapter_0_aximm_w_to_c.bvalid,
+      eth_mac_0_ip_adapter_bresp_i              => eth_mac_ip_adapter_0_aximm_w_to_c.bresp,
+      eth_mac_0_ip_adapter_arready_i            => eth_mac_ip_adapter_0_aximm_w_to_c.arready,
+      eth_mac_0_ip_adapter_rvalid_i             => eth_mac_ip_adapter_0_aximm_w_to_c.rvalid,
+      eth_mac_0_ip_adapter_rdata_i              => eth_mac_ip_adapter_0_aximm_w_to_c.rdata,
+      eth_mac_0_ip_adapter_rresp_i              => eth_mac_ip_adapter_0_aximm_w_to_c.rresp,
+
+      -- AXI-4 lite bus eth_mac_1_ip_adapter
+      eth_mac_1_ip_adapter_awvalid_o            => eth_mac_ip_adapter_1_aximm_c_to_w.awvalid,
+      eth_mac_1_ip_adapter_awaddr_o             => eth_mac_ip_adapter_1_aximm_c_to_w.awaddr(4 downto 2),
+      eth_mac_1_ip_adapter_awprot_o             => eth_mac_ip_adapter_1_aximm_c_to_w.awprot,
+      eth_mac_1_ip_adapter_wvalid_o             => eth_mac_ip_adapter_1_aximm_c_to_w.wvalid,
+      eth_mac_1_ip_adapter_wdata_o              => eth_mac_ip_adapter_1_aximm_c_to_w.wdata,
+      eth_mac_1_ip_adapter_wstrb_o              => eth_mac_ip_adapter_1_aximm_c_to_w.wstrb,
+      eth_mac_1_ip_adapter_bready_o             => eth_mac_ip_adapter_1_aximm_c_to_w.bready,
+      eth_mac_1_ip_adapter_arvalid_o            => eth_mac_ip_adapter_1_aximm_c_to_w.arvalid,
+      eth_mac_1_ip_adapter_araddr_o             => eth_mac_ip_adapter_1_aximm_c_to_w.araddr(4 downto 2),
+      eth_mac_1_ip_adapter_arprot_o             => eth_mac_ip_adapter_1_aximm_c_to_w.arprot,
+      eth_mac_1_ip_adapter_rready_o             => eth_mac_ip_adapter_1_aximm_c_to_w.rready,
+
+      eth_mac_1_ip_adapter_awready_i            => eth_mac_ip_adapter_1_aximm_w_to_c.awready,
+      eth_mac_1_ip_adapter_wready_i             => eth_mac_ip_adapter_1_aximm_w_to_c.wready,
+      eth_mac_1_ip_adapter_bvalid_i             => eth_mac_ip_adapter_1_aximm_w_to_c.bvalid,
+      eth_mac_1_ip_adapter_bresp_i              => eth_mac_ip_adapter_1_aximm_w_to_c.bresp,
+      eth_mac_1_ip_adapter_arready_i            => eth_mac_ip_adapter_1_aximm_w_to_c.arready,
+      eth_mac_1_ip_adapter_rvalid_i             => eth_mac_ip_adapter_1_aximm_w_to_c.rvalid,
+      eth_mac_1_ip_adapter_rdata_i              => eth_mac_ip_adapter_1_aximm_w_to_c.rdata,
+      eth_mac_1_ip_adapter_rresp_i              => eth_mac_ip_adapter_1_aximm_w_to_c.rresp,
 
     );
     
@@ -408,18 +428,16 @@ begin
     )
     port map (
       --------------------
-      -- System Clocks/Resets
+      -- AXI
       --------------------
-      i_reconfig_clk                  => i_reconfig_clk,  
-      i_reconfig_clk_arst             => reconfig_clk_arst,
-      i_reconfig_clk_srst             => reconfig_clk_srst,
+      i_aximm_clk                     => i_aximm_clk,
+      i_aximm_reset                   => i_aximm_reset,
+      i_aximm_c_to_w                  => eth_mac_ip_adapter_0_aximm_c_to_w,
+      o_aximm_w_to_c                  => eth_mac_ip_adapter_0_aximm_w_to_c,
     
       --------------------
       -- Sys IF
       --------------------
-      -- Status (synchronous to reconfig_clk)
-      o_mac_init_done                 => open,
-    
       -- TX Seg Bus (sys defined version) synchronous to MAC provided tx_clk
       o_tx_arst_n_sync                => open,
       o_tx_mac_ready                  => o_eth_mac_400g_0_tx_mac_ready,
@@ -553,18 +571,16 @@ begin
     )
     port map (
       --------------------
-      -- System Clocks/Resets
+      -- AXI
       --------------------
-      i_reconfig_clk                  => i_reconfig_clk,  
-      i_reconfig_clk_arst             => reconfig_clk_arst,
-      i_reconfig_clk_srst             => reconfig_clk_srst,
+      i_aximm_clk                     => i_aximm_clk,
+      i_aximm_reset                   => i_aximm_reset,
+      i_aximm_c_to_w                  => eth_mac_ip_adapter_1_aximm_c_to_w,
+      o_aximm_w_to_c                  => eth_mac_ip_adapter_1_aximm_w_to_c,
     
       --------------------
       -- Sys IF
       --------------------
-      -- Status (synchronous to reconfig_clk)
-      o_mac_init_done                 => open,
-    
       -- TX Seg Bus (sys defined version) synchronous to MAC provided tx_clk
       o_tx_arst_n_sync                => open,
       o_tx_mac_ready                  => o_eth_mac_400g_1_tx_mac_ready,

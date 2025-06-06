@@ -529,21 +529,21 @@ j204_status(15 downto 0)          <= i_lane_lock_to_ref;
 j204_status(31 downto 16)         <= i_lane_lock_to_data;
 
 -- Eth MAC 0 Avalon break outs
-o_eth_mac_400g_0_regs_address                <= std_logic_vector(eth_mac_400g_0_avl_c_to_w.address(13 downto 2));
-o_eth_mac_400g_0_regs_writedata              <= eth_mac_400g_0_avl_c_to_w.writedata;
-o_eth_mac_400g_0_regs_byteenable             <= eth_mac_400g_0_avl_c_to_w.byteenable;
-o_eth_mac_400g_0_regs_read                   <= eth_mac_400g_0_avl_c_to_w.avl_read;
-o_eth_mac_400g_0_regs_write                  <= eth_mac_400g_0_avl_c_to_w.avl_write;
+o_eth_mac_400g_0_regs_address           <= std_logic_vector(eth_mac_400g_0_avl_c_to_w.address(13 downto 2));
+o_eth_mac_400g_0_regs_writedata         <= eth_mac_400g_0_avl_c_to_w.writedata;
+o_eth_mac_400g_0_regs_byteenable        <= eth_mac_400g_0_avl_c_to_w.byteenable;
+o_eth_mac_400g_0_regs_read              <= eth_mac_400g_0_avl_c_to_w.avl_read;
+o_eth_mac_400g_0_regs_write             <= eth_mac_400g_0_avl_c_to_w.avl_write;
 eth_mac_400g_0_avl_w_to_c.readdata      <= i_eth_mac_400g_0_regs_readdata;
 eth_mac_400g_0_avl_w_to_c.readdatavalid <= i_eth_mac_400g_0_regs_readdatavalid;
 eth_mac_400g_0_avl_w_to_c.waitrequest   <= i_eth_mac_400g_0_regs_waitrequest;
 
 -- Eth MAC 1 Avalon break outs
-o_eth_mac_400g_1_regs_address                <= std_logic_vector(eth_mac_400g_1_avl_c_to_w.address(13 downto 2));
-o_eth_mac_400g_1_regs_writedata              <= eth_mac_400g_1_avl_c_to_w.writedata;
-o_eth_mac_400g_1_regs_byteenable             <= eth_mac_400g_1_avl_c_to_w.byteenable;
-o_eth_mac_400g_1_regs_read                   <= eth_mac_400g_1_avl_c_to_w.avl_read;
-o_eth_mac_400g_1_regs_write                  <= eth_mac_400g_1_avl_c_to_w.avl_write;
+o_eth_mac_400g_1_regs_address           <= std_logic_vector(eth_mac_400g_1_avl_c_to_w.address(13 downto 2));
+o_eth_mac_400g_1_regs_writedata         <= eth_mac_400g_1_avl_c_to_w.writedata;
+o_eth_mac_400g_1_regs_byteenable        <= eth_mac_400g_1_avl_c_to_w.byteenable;
+o_eth_mac_400g_1_regs_read              <= eth_mac_400g_1_avl_c_to_w.avl_read;
+o_eth_mac_400g_1_regs_write             <= eth_mac_400g_1_avl_c_to_w.avl_write;
 eth_mac_400g_1_avl_w_to_c.readdata      <= i_eth_mac_400g_1_regs_readdata;
 eth_mac_400g_1_avl_w_to_c.readdatavalid <= i_eth_mac_400g_1_regs_readdatavalid;
 eth_mac_400g_1_avl_w_to_c.waitrequest   <= i_eth_mac_400g_1_regs_waitrequest;
@@ -551,12 +551,10 @@ eth_mac_400g_1_avl_w_to_c.waitrequest   <= i_eth_mac_400g_1_regs_waitrequest;
 eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
   port map(
     -------------------------------
-    -- AXI Interface
+    -- AXI
     -------------------------------
-    i_arst                                 => i_aximm_reset,
-    i_reconfig_clk                         => i_aximm_clk,
-
-    -- AXI to/from dbe_proto_top_cheby
+    i_aximm_clk                            => i_aximm_reset,
+    i_aximm_reset                          => i_aximm_clk,
     i_aximm_c_to_w                         => eth_mac_ip_aximm_c_to_w,
     o_aximm_w_to_c                         => eth_mac_ip_aximm_w_to_c,
 

@@ -31,18 +31,16 @@ entity eth_mac_ip_adapter_1_0 is
   );
   port (
     --------------------
-    -- System Clocks/Resets
+    -- AXI
     --------------------
-    i_reconfig_clk                  : in std_logic; -- 100 MHz reconfig clk
-    i_reconfig_clk_arst             : in std_logic; -- Main reset sync'd to reconfig clk 
-    i_reconfig_clk_srst             : in std_logic; -- Main reset sync'd to reconfig clk 
+    i_aximm_clk                     : in  std_logic; -- 100 MHz reconfig clk
+    i_aximm_reset                   : in  std_logic; -- Main reset sync'd to reconfig clk 
+    i_aximm_c_to_w                  : in  t_axi_mm_lite32_c_to_w;
+    o_aximm_w_to_c                  : out t_axi_mm_lite32_w_to_c;
 
     --------------------
     -- Sys IF
     --------------------
-    -- Status (synchronous to reconfig_clk)
-    o_mac_init_done                 : out std_logic;
-
     -- TX Seg Bus (sys defined version) synchronous to MAC provided tx_clk
     o_tx_arst_n_sync                : out std_logic;
     o_tx_mac_ready                  : out std_logic;
@@ -142,31 +140,39 @@ architecture rtl of eth_mac_ip_adapter_1_0 is
   --------------------------------------------
   --------------------------------------------
   
-  -- Reset logic
-  signal settle_cnt                               : unsigned(10 downto 0);
-  signal reset_state                              : t_reset_state; 
+  -- Resets
+  --signal settle_cnt                               : unsigned(10 downto 0);
+  --signal reset_state                              : t_reset_state; 
+  signal ip_resets_aximm_c_to_w                   : t_axi_mm_lite32_c_to_w;
+  signal ip_resets_aximm_w_to_c                   : t_axi_mm_lite32_w_to_c;
+  signal ip_resets_slv                            : std_logic_vector(3 downto 0);
+
+  -- Status
   signal mac_status_slv_async                     : std_logic_vector(10 downto 0);
   signal mac_status_slv_sync                      : std_logic_vector(10 downto 0);
-  signal i_rst_ack_n_reconfig_clk_sync            : std_logic;
-  signal i_tx_rst_ack_n_reconfig_clk_sync         : std_logic;
-  signal i_rx_rst_ack_n_reconfig_clk_sync         : std_logic;
-  signal i_sys_pll_locked_reconfig_clk_sync       : std_logic;
-  signal i_cdr_lock_reconfig_clk_sync             : std_logic;
-  signal i_tx_pll_locked_reconfig_clk_sync        : std_logic;
-  signal i_tx_lanes_stable_reconfig_clk_sync      : std_logic;
-  signal i_rx_pcs_ready_reconfig_clk_sync         : std_logic;
-  signal i_rx_block_lock_reconfig_clk_sync        : std_logic;
-  signal i_rx_am_lock_reconfig_clk_sync           : std_logic;
-  signal i_rx_pcs_fully_aligned_reconfig_clk_sync : std_logic;
-  signal mac_init_done_i                          : std_logic;
-  signal mac_init_done_tx                         : std_logic;
-  signal mac_init_done_rx                         : std_logic;
+  signal i_rst_ack_n_aximm_clk_sync               : std_logic;
+  signal i_tx_rst_ack_n_aximm_clk_sync            : std_logic;
+  signal i_rx_rst_ack_n_aximm_clk_sync            : std_logic;
+  signal i_sys_pll_locked_aximm_clk_sync          : std_logic;
+  signal i_cdr_lock_aximm_clk_sync                : std_logic;
+  signal i_tx_pll_locked_aximm_clk_sync           : std_logic;
+  signal i_tx_lanes_stable_aximm_clk_sync         : std_logic;
+  signal i_rx_pcs_ready_aximm_clk_sync            : std_logic;
+  signal i_rx_block_lock_aximm_clk_sync           : std_logic;
+  signal i_rx_am_lock_aximm_clk_sync              : std_logic;
+  signal i_rx_pcs_fully_aligned_aximm_clk_sync    : std_logic;
 
-  signal o_tx_arst_n_i                            : std_logic;
-  --signal o_tx_arst_n_i_sync                       : std_logic_vector(2 downto 0);
-  signal o_rx_arst_n_i                            : std_logic;
-  --signal o_rx_arst_n_i_sync                       : std_logic_vector(2 downto 0);
+  signal ip_resets_ack_slv                        : std_logic_vector(31 downto 0);
+  signal ip_resets_tx_stats_slv                   : std_logic_vector(31 downto 0);
+  signal ip_resets_rx_stats_slv                   : std_logic_vector(31 downto 0);
 
+  -- Ctrl
+  signal ip_resets_tx_data_path_en                : std_logic;
+  signal ip_resets_tx_data_path_en_tx_clk_sync    : std_logic;
+  signal ip_resets_rx_data_path_en                : std_logic;
+  signal ip_resets_rx_data_path_en_rx_clk_sync    : std_logic;
+
+  -- Rx
   signal rx_mac_seg_bus_if_ctrl                   : seg_bus_if_ctrl_record(
                                                      inframe(num_segs-1 downto 0),
                                                      eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
@@ -212,132 +218,130 @@ o_rx_arst_n_sync <= '0';
     g_width     => mac_status_slv_async'length
   )
   port map(
-    clk_i     => i_reconfig_clk,
+    clk_i     => i_aximm_clk,
     rst_n_a_i => '1',
     d_i       => mac_status_slv_async,
     q_o       => mac_status_slv_sync
   );
 
-  i_rst_ack_n_reconfig_clk_sync            <=  mac_status_slv_sync(0);
-  i_tx_rst_ack_n_reconfig_clk_sync         <=  mac_status_slv_sync(1);
-  i_rx_rst_ack_n_reconfig_clk_sync         <=  mac_status_slv_sync(2);
-  i_sys_pll_locked_reconfig_clk_sync       <=  mac_status_slv_sync(3);
-  i_cdr_lock_reconfig_clk_sync             <=  mac_status_slv_sync(4);
-  i_tx_pll_locked_reconfig_clk_sync        <=  mac_status_slv_sync(5);
-  i_tx_lanes_stable_reconfig_clk_sync      <=  mac_status_slv_sync(6);
-  i_rx_pcs_ready_reconfig_clk_sync         <=  mac_status_slv_sync(7);
-  i_rx_block_lock_reconfig_clk_sync        <=  mac_status_slv_sync(8);
-  i_rx_am_lock_reconfig_clk_sync           <=  mac_status_slv_sync(9);
-  i_rx_pcs_fully_aligned_reconfig_clk_sync <=  mac_status_slv_sync(10);
+  i_rst_ack_n_aximm_clk_sync            <=  mac_status_slv_sync(0);
+  i_tx_rst_ack_n_aximm_clk_sync         <=  mac_status_slv_sync(1);
+  i_rx_rst_ack_n_aximm_clk_sync         <=  mac_status_slv_sync(2);
+  i_sys_pll_locked_aximm_clk_sync       <=  mac_status_slv_sync(3);
+  i_cdr_lock_aximm_clk_sync             <=  mac_status_slv_sync(4);
+  i_tx_pll_locked_aximm_clk_sync        <=  mac_status_slv_sync(5);
+  i_tx_lanes_stable_aximm_clk_sync      <=  mac_status_slv_sync(6);
+  i_rx_pcs_ready_aximm_clk_sync         <=  mac_status_slv_sync(7);
+  i_rx_block_lock_aximm_clk_sync        <=  mac_status_slv_sync(8);
+  i_rx_am_lock_aximm_clk_sync           <=  mac_status_slv_sync(9);
+  i_rx_pcs_fully_aligned_aximm_clk_sync <=  mac_status_slv_sync(10);
 
+
+  ip_resets_ack_slv(0)                  <= i_rst_ack_n_aximm_clk_sync;
+  ip_resets_ack_slv(1)                  <= i_tx_rst_ack_n_aximm_clk_sync;
+  ip_resets_ack_slv(2)                  <= i_rx_rst_ack_n_aximm_clk_sync;
+  ip_resets_ack_slv(31 downto 3)        <= (others=>'0');
+
+  ip_resets_tx_stats_slv(0)             <= i_sys_pll_locked_aximm_clk_sync;
+  ip_resets_tx_stats_slv(1)             <= i_tx_pll_locked_aximm_clk_sync;
+  ip_resets_tx_stats_slv(2)             <= i_tx_lanes_stable_aximm_clk_sync;
+  ip_resets_tx_stats_slv(31 downto 3)   <= (others=>'0');
+
+  ip_resets_rx_stats_slv(0)             <= i_cdr_lock_aximm_clk_sync;
+  ip_resets_rx_stats_slv(1)             <= i_rx_block_lock_aximm_clk_sync;
+  ip_resets_rx_stats_slv(2)             <= i_rx_am_lock_aximm_clk_sync;
+  ip_resets_rx_stats_slv(3)             <= i_rx_pcs_fully_aligned_aximm_clk_sync;
+  ip_resets_rx_stats_slv(4)             <= i_rx_pcs_ready;
+  ip_resets_rx_stats_slv(31 downto 5)   <= (others=>'0');
+
+  eth_mac_ip_adapter_regs : entity siriushdl.eth_mac_ip_adapter_cheby_1_0
+    port map(
+      aclk                 => i_aximm_clk,
+      areset_n             => not(i_aximm_reset),
+
+      awvalid              => i_aximm_c_to_w.awvalid,
+      awaddr               => std_logic_vector(i_aximm_c_to_w.awaddr(4 downto 2)),
+      awprot               => i_aximm_c_to_w.awprot,
+      wvalid               => i_aximm_c_to_w.wvalid,
+      wdata                => i_aximm_c_to_w.wdata,
+      wstrb                => i_aximm_c_to_w.wstrb,
+      bready               => i_aximm_c_to_w.bready,
+      arvalid              => i_aximm_c_to_w.arvalid,
+      araddr               => std_logic_vector(i_aximm_c_to_w.araddr(4 downto 2)),
+      arprot               => i_aximm_c_to_w.arprot,
+      rready               => i_aximm_c_to_w.rready,
+
+      awready              => o_aximm_w_to_c.awready,
+      wready               => o_aximm_w_to_c.wready,
+      bvalid               => o_aximm_w_to_c.bvalid,
+      bresp                => o_aximm_w_to_c.bresp,
+      arready              => o_aximm_w_to_c.arready,
+      rvalid               => o_aximm_w_to_c.rvalid,
+      rdata                => o_aximm_w_to_c.rdata,
+      rresp                => o_aximm_w_to_c.rresp,
+    
+      -- AXI-4 lite bus ip_resets
+      ip_resets_awvalid_o   => ip_resets_aximm_c_to_w.awvalid,
+      ip_resets_awaddr_o    => unsigned(ip_resets_aximm_c_to_w.awaddr(2 downto 2)),
+      ip_resets_awprot_o    => ip_resets_aximm_c_to_w.awprot,
+      ip_resets_wvalid_o    => ip_resets_aximm_c_to_w.wvalid,
+      ip_resets_wdata_o     => ip_resets_aximm_c_to_w.wdata,
+      ip_resets_wstrb_o     => ip_resets_aximm_c_to_w.wstrb,
+      ip_resets_bready_o    => ip_resets_aximm_c_to_w.bready,
+      ip_resets_arvalid_o   => ip_resets_aximm_c_to_w.arvalid,
+      ip_resets_araddr_o    => unsigned(ip_resets_aximm_c_to_w.araddr(2 downto 2)),
+      ip_resets_arprot_o    => ip_resets_aximm_c_to_w.arprot,
+      ip_resets_rready_o    => ip_resets_aximm_c_to_w.rready,
+
+      ip_resets_awready_i   => ip_resets_aximm_w_to_c.awready,
+      ip_resets_wready_i    => ip_resets_aximm_w_to_c.wready,
+      ip_resets_bvalid_i    => ip_resets_aximm_w_to_c.bvalid,
+      ip_resets_bresp_i     => ip_resets_aximm_w_to_c.bresp,
+      ip_resets_arready_i   => ip_resets_aximm_w_to_c.arready,
+      ip_resets_rvalid_i    => ip_resets_aximm_w_to_c.rvalid,
+      ip_resets_rdata_i     => ip_resets_aximm_w_to_c.rdata,
+      ip_resets_rresp_i     => ip_resets_aximm_w_to_c.rresp,
+
+      -- REG ip_reset_acks
+      ip_reset_acks_i       => ip_resets_ack_slv,
+    
+      -- REG ip_tx_stats
+      ip_tx_stats_i        => ip_resets_tx_stats_slv,
+    
+      -- REG ip_rx_stats
+      ip_rx_stats_i        => ip_resets_rx_stats_slv,
+
+      -- REG data_path_ctrl
+      data_path_ctrl_tx_data_path_en_o  => ip_resets_tx_data_path_en,
+      data_path_ctrl_rx_data_path_en_o  => ip_resets_rx_data_path_en
+    );
+
+  ip_reset_controller : entity siriushdl.aximm_reset_1_0
+    generic map(
+      g_pipereset             => (others=>0),
+      g_num_reset_outputs     => 4
+    )
+    port map(
+      i_aximm_clk             => i_aximm_clk,
+      i_aximm_reset           => i_aximm_reset,
+      i_aximm_c_to_w          => ip_resets_aximm_c_to_w,
+      o_aximm_w_to_c          => ip_resets_aximm_w_to_c,
+    
+      i_reset_clk             => (others=>i_aximm_clk),
+      o_reset                 => ip_resets_slv
+    );
   
-  p_rst_gen : process(i_reconfig_clk_arst, i_reconfig_clk)
-    procedure reset is
-  begin
-      settle_cnt         <= (others=>'0');
-      -- State
-      reset_state        <= settle;
-      -- Reset outputs
-      o_arst_n           <= '0';
-      o_tx_arst_n_i      <= '0';
-      o_rx_arst_n_i      <= '0';
-      o_reconfig_reset   <= '1'; -- active high reset
-      -- System output
-      mac_init_done_i    <= '0';
-    end procedure;
-  begin
-    if(arst0_srst1='0' and i_reconfig_clk_arst=rst_act_lvl) then
-       reset;
-    elsif(i_reconfig_clk'event and i_reconfig_clk='1') then
-      if(arst0_srst1='1' and i_reconfig_clk_srst=rst_act_lvl) then
-        reset;
-      else
-        case(reset_state) is
-          when settle =>
-            o_reconfig_reset <= '0';
-            o_tx_arst_n_i    <= '0';
-            o_rx_arst_n_i    <= '0';
-            o_arst_n         <= '0';
-            mac_init_done_i  <= '0';
-            -- Before reading the rst_ack_n signals from the MAC IP,
-            -- wait additional time to ensure that the reset values have been correctly propagated 
-            -- through the synchronizer chains to their initial states
-            settle_cnt <= settle_cnt + 1;
-            if(settle_cnt(10)='1') then 
-              settle_cnt <= to_unsigned(0,settle_cnt'length);
-              reset_state <= wait_for_main_rst_ack;
-            end if;
-
-          when wait_for_main_rst_ack =>
-            o_arst_n          <= '0'; -- DEFAULT
-            if(i_rst_ack_n_reconfig_clk_sync='0') then
-              -- o_rst_n acknowledged --> deassert reset
-              o_arst_n <= '1';
-              reset_state <= wait_for_tx_rst_ack;
-            end if;
-
-          when wait_for_sys_pll_lock =>
-            if(i_sys_pll_locked_reconfig_clk_sync='1') then
-              -- PLL locked which means i_tx_clk and i_rx_clk should be valid now
-              -- will be safe to deassert tx/rx_arst_n and synchronize to the tx/rx_clks now
-              reset_state <= wait_for_rx_rst_ack;
-            end if;
-
-          when wait_for_tx_rst_ack =>
-            o_tx_arst_n_i <= '0'; -- DEFAULT
-            if(i_tx_rst_ack_n_reconfig_clk_sync='0') then
-              -- o_tx_rst_n_i acknowledged --> deassert reset
-              o_tx_arst_n_i <= '1';
-              reset_state <= wait_for_rx_rst_ack;
-            end if;
-
-          when wait_for_rx_rst_ack =>
-            o_rx_arst_n_i <= '0'; -- DEFAULT
-            if(i_rx_rst_ack_n_reconfig_clk_sync='0') then
-              -- o_rx_rst_n_i acknowledged --> deassert reset
-              o_rx_arst_n_i <= '1';
-              reset_state <= wait_for_ready;
-            end if;
-
-          when wait_for_ready =>
-            if(i_sys_pll_locked_reconfig_clk_sync='1'       and
-               i_cdr_lock_reconfig_clk_sync='1'             and
-               i_tx_pll_locked_reconfig_clk_sync='1'        and
-               i_tx_lanes_stable_reconfig_clk_sync='1'      and
-               i_rx_pcs_ready_reconfig_clk_sync='1'         and
-               i_rx_block_lock_reconfig_clk_sync='1'        and
-               i_rx_am_lock_reconfig_clk_sync='1'           and
-               i_rx_pcs_fully_aligned_reconfig_clk_sync='1'    ) then
-              reset_state <= ready;
-            end if;
-
-          when ready =>
-            mac_init_done_i <= '1';
-            if(i_sys_pll_locked_reconfig_clk_sync='0'        or
-               i_cdr_lock_reconfig_clk_sync='0'              or
-               i_tx_pll_locked_reconfig_clk_sync='0'         or
-               i_tx_lanes_stable_reconfig_clk_sync='0'       or
-               i_rx_pcs_ready_reconfig_clk_sync='0'          or
-               i_rx_block_lock_reconfig_clk_sync='0'         or
-               i_rx_am_lock_reconfig_clk_sync='0'            or
-               i_rx_pcs_fully_aligned_reconfig_clk_sync='0'    ) then
-              mac_init_done_i <= '0';
-              reset_state <= settle;
-            end if;
-        end case;
-      end if;
-    end if;
-  end process;
-
-  o_mac_init_done <= mac_init_done_i;
-
+  o_reconfig_reset <= ip_resets_slv(0); -- reconfig_reset is active high
+  o_arst_n         <= not(ip_resets_slv(1));
+  o_tx_arst_n      <= not(ip_resets_slv(2));
+  o_rx_arst_n      <= not(ip_resets_slv(3));
+    
   -----------------------------
   -- TX
   -----------------------------
-  o_tx_arst_n    <= o_tx_arst_n_i;
   o_tx_mac_ready <= i_tx_mac_ready;
 
-  mac_init_done_tx_sync : entity cern_general_cores.gc_sync_register
+  tx_data_path_en_sync : entity cern_general_cores.gc_sync_register
   generic map(
     g_no_timing => false,
     g_width     => 1
@@ -345,8 +349,8 @@ o_rx_arst_n_sync <= '0';
   port map(
     clk_i     => i_tx_clk,
     rst_n_a_i => '1',
-    d_i(0)    => mac_init_done_i,
-    q_o(0)    => mac_init_done_tx 
+    d_i(0)    => ip_resets_tx_data_path_en,
+    q_o(0)    => ip_resets_tx_data_path_en_tx_clk_sync 
   );
 
   p_tx_if_ctrl_xlat : process(i_tx_clk, i_tx_clk_arst)
@@ -372,7 +376,7 @@ o_rx_arst_n_sync <= '0';
         -- The significance of the internal seg_bus_if_record flows from left to right byte-wise.
         -- Within each byte, significance is left to right.
         -- E.g. The first transmitted byte of the seg_bus_if_record is data[frag_15][63:0]
-        if(mac_init_done_tx='1') then
+        if(ip_resets_tx_data_path_en_tx_clk_sync='1') then
           -- valid
           o_tx_mac_valid <= i_tx_mac_seg_bus_if.seg_bus.valid;
 
@@ -438,9 +442,8 @@ o_rx_arst_n_sync <= '0';
   -----------------------------
   -- RX
   -----------------------------
-  o_rx_arst_n <= o_rx_arst_n_i;
 
-  mac_init_done_rx_sync : entity cern_general_cores.gc_sync_register
+  rx_data_path_en_sync : entity cern_general_cores.gc_sync_register
   generic map(
     g_no_timing => false,
     g_width     => 1
@@ -448,8 +451,8 @@ o_rx_arst_n_sync <= '0';
   port map(
     clk_i     => i_rx_clk,
     rst_n_a_i => '1',
-    d_i(0)    => mac_init_done_i,
-    q_o(0)    => mac_init_done_rx 
+    d_i(0)    => ip_resets_rx_data_path_en,
+    q_o(0)    => ip_resets_rx_data_path_en_rx_clk_sync 
   );
 
   p_rx_if_ctrl_xlat : process(i_rx_clk, i_rx_clk_arst)
@@ -475,7 +478,7 @@ o_rx_arst_n_sync <= '0';
         -- Within each byte, significance is left to right.
         -- E.g. The first received byte of the seg_bus_if_record is data[frag_15][63:0]
 
-        if(mac_init_done_rx='1') then
+        if(ip_resets_rx_data_path_en_rx_clk_sync='1') then
           -- valid
           rx_mac_seg_bus_if_ctrl.valid <= i_rx_mac_valid;
 

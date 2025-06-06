@@ -883,7 +883,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
 
     eth_mac_ip_awvalid_o                    => o_eth_mac_ip_aximm_c_to_w.awvalid,
     eth_mac_ip_awready_i                    => i_eth_mac_ip_aximm_w_to_c.awready,
-    unsigned(eth_mac_ip_awaddr_o)           => o_eth_mac_ip_aximm_c_to_w.awaddr(14 downto 2),
+    unsigned(eth_mac_ip_awaddr_o)           => o_eth_mac_ip_aximm_c_to_w.awaddr(15 downto 2),
     eth_mac_ip_awprot_o                     => o_eth_mac_ip_aximm_c_to_w.awprot,
     eth_mac_ip_wvalid_o                     => o_eth_mac_ip_aximm_c_to_w.wvalid,
     eth_mac_ip_wready_i                     => i_eth_mac_ip_aximm_w_to_c.wready,
@@ -894,7 +894,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     eth_mac_ip_bresp_i                      => i_eth_mac_ip_aximm_w_to_c.bresp,
     eth_mac_ip_arvalid_o                    => o_eth_mac_ip_aximm_c_to_w.arvalid,
     eth_mac_ip_arready_i                    => i_eth_mac_ip_aximm_w_to_c.arready,
-    unsigned(eth_mac_ip_araddr_o)           => o_eth_mac_ip_aximm_c_to_w.araddr(14 downto 2),
+    unsigned(eth_mac_ip_araddr_o)           => o_eth_mac_ip_aximm_c_to_w.araddr(15 downto 2),
     eth_mac_ip_arprot_o                     => o_eth_mac_ip_aximm_c_to_w.arprot,
     eth_mac_ip_rvalid_i                     => i_eth_mac_ip_aximm_w_to_c.rvalid,
     eth_mac_ip_rready_o                     => o_eth_mac_ip_aximm_c_to_w.rready,
