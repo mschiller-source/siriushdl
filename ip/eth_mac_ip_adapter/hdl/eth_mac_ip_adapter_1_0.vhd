@@ -252,7 +252,7 @@ o_rx_arst_n_sync <= '0';
   ip_resets_rx_stats_slv(1)             <= i_rx_block_lock_aximm_clk_sync;
   ip_resets_rx_stats_slv(2)             <= i_rx_am_lock_aximm_clk_sync;
   ip_resets_rx_stats_slv(3)             <= i_rx_pcs_fully_aligned_aximm_clk_sync;
-  ip_resets_rx_stats_slv(4)             <= i_rx_pcs_ready;
+  ip_resets_rx_stats_slv(4)             <= i_rx_pcs_ready_aximm_clk_sync;
   ip_resets_rx_stats_slv(31 downto 5)   <= (others=>'0');
 
   eth_mac_ip_adapter_regs : entity siriushdl.eth_mac_ip_adapter_cheby_1_0
