@@ -553,8 +553,8 @@ eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
     -------------------------------
     -- AXI
     -------------------------------
-    i_aximm_clk                            => i_aximm_reset,
-    i_aximm_reset                          => i_aximm_clk,
+    i_aximm_clk                            => i_aximm_clk,
+    i_aximm_reset                          => aximm_reset_synced,
     i_aximm_c_to_w                         => eth_mac_ip_aximm_c_to_w,
     o_aximm_w_to_c                         => eth_mac_ip_aximm_w_to_c,
 
