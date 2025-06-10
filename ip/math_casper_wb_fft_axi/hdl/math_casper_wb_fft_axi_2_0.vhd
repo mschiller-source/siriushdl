@@ -242,9 +242,6 @@ signal fft_shift_reg                    : std_logic_vector(31 DOWNTO 0);
 signal fft_shift_reg_dly                : std_logic_vector(31 DOWNTO 0);
 signal fft_shift_reg_dly_d2             : std_logic_vector(31 DOWNTO 0);
 signal start_holdoff_cnt                : integer range 0 to g_wb_factor+1;
-signal tready_from_axis_buffer_d1       : std_logic;
-signal meta_almost_full_d1              : std_logic;
-signal ready_fifo                       : std_logic;
 --signal meta_reseth                      : std_logic;
 begin
 
@@ -271,18 +268,15 @@ else generate
     );
 end generate tstart_gen;
 
-in_data_axis_tr.tready  <= tready;
+in_data_axis_tr.tready                    <= tready;
 in_data_valid                             <= in_data_axis_p.tvalid and tready;
 in_data_axis                              <= in_data_axis_p;
-tready                  <= not(wb_fft_in_sync) and not(wait_for_data) and ready_fifo and not(start_holdoff); -- we are not ready if we are syncing.
+tready                                    <= (not(wb_fft_in_sync) and not(wait_for_data) and not(meta_almost_full)) and tready_from_axis_buffer.tready and not(start_holdoff); -- we are not ready if we are syncing.
 
 wb_fft_input_interface_proc : process(i_in_clk)
 variable temp_dword : std_logic_vector((g_input_width*2)-1 downto 0);
 begin
   if rising_edge(i_in_clk) then
-    tready_from_axis_buffer_d1                <= tready_from_axis_buffer.tready;
-    meta_almost_full_d1                       <= meta_almost_full;
-    ready_fifo                                <= not(meta_almost_full_d1) and tready_from_axis_buffer_d1 ;
     wb_fft_in_val                             <= in_data_valid;
     wb_fft_in_sync                            <= '0';
     meta_data_fifo_wren                       <= '0';
