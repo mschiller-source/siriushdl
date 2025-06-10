@@ -84,6 +84,7 @@ entity dbe_proto_top_1_0 is
       i_dsp_clk_div2                : in std_logic; -- @suppress "Unused port: i_dsp_clk_div2 is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
       i_dsp_clk_div3                : in std_logic;
       i_dsp_clk625                  : in std_logic;
+      i_clk525                      : in std_logic; -- slower clock for data collector, and a bit more timing margin.
       --i_dsp_reset                   : in std_logic
 
 
@@ -195,6 +196,7 @@ constant c_nci_accum_width              : integer := 52;
 signal speca_out                        : t_axi_s_c_to_w(tdata(31 downto 0),tstrb(3 downto 0),tkeep(3 downto 0),tid(0 downto 0),tuser(c_fftout_tuser_width-1 downto 0),tdest(0 downto 0)); -- @suppress "Signal speca_out is never read"
 
 signal dsp_reset                        : std_logic;
+signal clk525_reset                     : std_logic;
 
 signal j204_phy_reset                   : std_logic;
 
@@ -311,6 +313,19 @@ dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
     o_dsp_axis                => jesd_axis,
     i_dsp_axis_tready         => jesd_axis_tready
   );
+
+ clk525_rst_gen : entity cern_general_cores.gc_sync_register
+  generic map(
+    g_no_timing => True,
+    g_width     => 1
+  )
+  port map(
+    clk_i     => i_clk525,
+    rst_n_a_i => '1',
+    d_i(0)    => dsp_reset,
+    q_o(0)    => clk525_reset
+  );
+ 
 jesd_broadcast_gen : for idx in 0 to (c_jesd_count-1) generate
   jesd_axi_broadcast_inst : entity siriushdl.axis_broadcast_1_0
     generic map(
@@ -329,6 +344,12 @@ jesd_broadcast_gen : for idx in 0 to (c_jesd_count-1) generate
       i_worker_axis_c_to_w      => jesd_axis(idx),
       o_worker_axis_w_to_c      => jesd_axis_tready(idx),
       i_enable_controller       => (others => '1'),
+      i_ctrl_clk(0)             => i_dsp_clk,
+      i_ctrl_clk(1)             => i_clk525,
+      i_ctrl_clk(2)             => i_dsp_clk,
+      i_ctrl_reset(0)           => dsp_reset,
+      i_ctrl_reset(1)           => clk525_reset,
+      i_ctrl_reset(2)           => dsp_reset,   
       o_ctrl_axis_c_to_w(0)     => jesd_axis_to_fft(idx),
       o_ctrl_axis_c_to_w(1)     => jesd_axis_to_dc(idx),
       o_ctrl_axis_c_to_w(2)     => jesd_axis_to_subg(idx),
@@ -355,7 +376,7 @@ subg_inst : entity siriushdl.dbe_subband_generator_demo_1_0
     g_overlap_buff_check_headers                      => true,
     g_overlap_buff_obuf_size                          => 32,
     g_overlap_buff_cb_depth_log2                      => 12,
-    g_arbmux_async_fifo                               => false,
+    g_arbmux_async_fifo                               => true,
     g_arbmux_data_buffsize                            => 1024,
     g_arbmux_meta_buffsize                            => 32,
     g_arbmux_data_almost_full_thresh                  => 128,
@@ -392,7 +413,7 @@ subg_inst : entity siriushdl.dbe_subband_generator_demo_1_0
     o_dbg_ifftproc_tdata                              => open,
     o_dbg_ifftproc_tvalid                             => open,
     o_dbg_ifftproc_tlast                              => open,
-    i_eth_clk                                         => i_dsp_clk,
+    i_eth_clk                                         => i_clk525,
     o_output_axis                                     => subg_message_axis,
     i_output_axis_tready                              => subg_message_axis_tready
   );
@@ -405,7 +426,7 @@ dc_inst : entity siriushdl.aximm_datacollector_ddr_2_0
     g_ddr_address_width        => g_ddr_address_width
   )
   port map(
-    i_dsp_clk                  => i_dsp_clk,
+    i_dsp_clk                  => i_clk525,
     i_jesd_message_axis        => jesd_axis_to_dc(0),
     o_jesd_message_axis_tready => jesd_axis_to_dc_tready(0),
     i_subg_message_axis        => subg_message_axis,

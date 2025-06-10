@@ -218,7 +218,7 @@ signal out_fifo_empty_cclk              : std_logic;
 type t_read_state_machine is (idle,read_meta,read_packet);
 signal read_sm_cclk                     : t_read_state_machine := idle;
 signal packet_length_cclk               : unsigned(c_packet_length_width-1 downto 0);
-
+signal wreset_d1                        : std_logic;
 begin
 
 -- First Let's make sure we have a start bit.
@@ -248,6 +248,7 @@ use_meta_fifo_gen : if g_use_meta_fifo generate
   prep_fifo_inputs : process(i_axis_wclk)
   begin
     if rising_edge(i_axis_wclk) then
+      wreset_d1 <= i_axis_wreset;
       data_fifo_in(c_data_lsb_bit_in_data+i_w00_axis.tdata'length-1 downto c_data_lsb_bit_in_data)          <= start_c00_axis.tdata;
       data_fifo_in(c_data_tstrb_lsb_bin_in_data+c_tusertkeep_length-1 downto c_data_tstrb_lsb_bin_in_data)  <= start_c00_axis.tstrb;
       data_fifo_in(c_data_tkeep_lsb_bin_in_data+c_tusertkeep_length-1 downto c_data_tkeep_lsb_bin_in_data)  <= start_c00_axis.tkeep;
@@ -303,10 +304,10 @@ use_meta_fifo_gen : if g_use_meta_fifo generate
       meta_fifo_in_d1                                                                                       <= meta_fifo_in(c_meta_width-1 downto 0);
       meta_fifo_wren_d1                                                                                     <= meta_fifo_wren;
       data_fifo_wren_d1                                                                                     <= data_fifo_wren;
-      if i_axis_wreset='1' then
+      if wreset_d1='1' then
         data_fifo_wren                                                                                      <= '0';
-        data_fifo_wren_d1                                                                                   <= '0';
-        meta_fifo_wren_d1                                                                                   <= '0';
+        --data_fifo_wren_d1                                                                                   <= '0';
+        --meta_fifo_wren_d1                                                                                   <= '0';
         meta_fifo_wren                                                                                      <= '0';
       end if;     
     end if;
@@ -385,6 +386,7 @@ else generate
   prep_fifo_inputs : process(i_axis_wclk)
   begin
     if rising_edge(i_axis_wclk) then
+      wreset_d1 <= i_axis_wreset;
       data_fifo_in(c_data_lsb_bit_in_data+i_w00_axis.tdata'length-1 downto c_data_lsb_bit_in_data)          <= start_c00_axis.tdata;
       data_fifo_in(c_data_tstrb_lsb_bin_in_data+c_tusertkeep_length-1 downto c_data_tstrb_lsb_bin_in_data)  <= start_c00_axis.tstrb;
       data_fifo_in(c_data_tkeep_lsb_bin_in_data+c_tusertkeep_length-1 downto c_data_tkeep_lsb_bin_in_data)  <= start_c00_axis.tkeep;
@@ -407,9 +409,9 @@ else generate
 
       data_fifo_in_d1                                                                                       <= data_fifo_in(c_data_width-1 downto 0);
       data_fifo_wren_d1                                                                                     <= data_fifo_wren;   
-      if i_axis_wreset='1' then
+      if wreset_d1='1' then
         data_fifo_wren                                                                                      <= '0';
-        data_fifo_wren_d1                                                                                   <= '0';
+        --data_fifo_wren_d1                                                                                   <= '0';
       end if;
     end if;
   end process prep_fifo_inputs;    
