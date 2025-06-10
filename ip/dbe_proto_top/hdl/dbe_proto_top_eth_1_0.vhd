@@ -183,6 +183,8 @@ architecture struct of dbe_proto_top_eth_1_0 is
   -- 400G Ethernet MAC 0
   signal eth_mac_ip_adapter_0_aximm_c_to_w    : t_axi_mm_lite32_c_to_w;
   signal eth_mac_ip_adapter_0_aximm_w_to_c    : t_axi_mm_lite32_w_to_c;
+  signal eth_mac_400g_0_avl_bus_byte_en_inv   : std_logic;
+  signal eth_mac_400g_0_avl_bus_byteenable    : std_logic_vector(3 downto 0);
   signal eth_mac_400g_0_if_clk_arst           : std_logic;
   signal eth_mac_400g_0_if_clk_srst           : std_logic;
   signal eth_mac_400g_0_sys_clk_arst          : std_logic;
@@ -222,6 +224,8 @@ architecture struct of dbe_proto_top_eth_1_0 is
   -- 400G Ethernet MAC 1
   signal eth_mac_ip_adapter_1_aximm_c_to_w    : t_axi_mm_lite32_c_to_w;
   signal eth_mac_ip_adapter_1_aximm_w_to_c    : t_axi_mm_lite32_w_to_c;
+  signal eth_mac_400g_1_avl_bus_byte_en_inv   : std_logic;
+  signal eth_mac_400g_1_avl_bus_byteenable    : std_logic_vector(3 downto 0);
   signal eth_mac_400g_1_if_clk_arst           : std_logic;
   signal eth_mac_400g_1_if_clk_srst           : std_logic;
   signal eth_mac_400g_1_sys_clk_arst          : std_logic;
@@ -290,7 +294,7 @@ begin
       -- Avalon bus eth_mac_0_regs
       unsigned(eth_mac_0_regs_address_o)       => o_eth_mac_0_avl_c_to_w.address(13 downto 2),
       eth_mac_0_regs_writedata_o               => o_eth_mac_0_avl_c_to_w.writedata,
-      eth_mac_0_regs_byteenable_o              => o_eth_mac_0_avl_c_to_w.byteenable,
+      eth_mac_0_regs_byteenable_o              => eth_mac_400g_0_avl_bus_byteenable, --o_eth_mac_0_avl_c_to_w.byteenable,
       eth_mac_0_regs_read_o                    => o_eth_mac_0_avl_c_to_w.avl_read,
       eth_mac_0_regs_write_o                   => o_eth_mac_0_avl_c_to_w.avl_write,
 
@@ -301,7 +305,7 @@ begin
       -- Avalon bus eth_mac_1_regs
       unsigned(eth_mac_1_regs_address_o)       => o_eth_mac_1_avl_c_to_w.address(13 downto 2),
       eth_mac_1_regs_writedata_o               => o_eth_mac_1_avl_c_to_w.writedata,
-      eth_mac_1_regs_byteenable_o              => o_eth_mac_1_avl_c_to_w.byteenable,
+      eth_mac_1_regs_byteenable_o              => eth_mac_400g_1_avl_bus_byteenable, --o_eth_mac_1_avl_c_to_w.byteenable,
       eth_mac_1_regs_read_o                    => o_eth_mac_1_avl_c_to_w.avl_read,
       eth_mac_1_regs_write_o                   => o_eth_mac_1_avl_c_to_w.avl_write,
 
@@ -354,6 +358,12 @@ begin
       eth_mac_1_ip_adapter_rresp_i              => eth_mac_ip_adapter_1_aximm_w_to_c.rresp
 
     );
+   
+    o_eth_mac_0_avl_c_to_w.byteenable <= eth_mac_400g_0_avl_bus_byteenable when eth_mac_400g_0_avl_bus_byte_en_inv='0' else
+                                         not(eth_mac_400g_0_avl_bus_byteenable);
+
+    o_eth_mac_1_avl_c_to_w.byteenable <= eth_mac_400g_1_avl_bus_byteenable when eth_mac_400g_1_avl_bus_byte_en_inv='0' else
+                                         not(eth_mac_400g_1_avl_bus_byteenable);
     
   -----------------------------------------------------------
   -- eth_mac_400g_0 IF clock resets (used internally and exported)
@@ -463,6 +473,8 @@ begin
       o_arst_n                        => o_eth_mac_400g_0_arst_n,
       o_tx_arst_n                     => o_eth_mac_400g_0_tx_arst_n,
       o_rx_arst_n                     => o_eth_mac_400g_0_rx_arst_n,
+
+      o_avl_byte_en_inv               => eth_mac_400g_0_avl_bus_byte_en_inv,
     
       --------------------
       -- IP IF
@@ -606,6 +618,8 @@ begin
       o_arst_n                        => o_eth_mac_400g_1_arst_n,
       o_tx_arst_n                     => o_eth_mac_400g_1_tx_arst_n,
       o_rx_arst_n                     => o_eth_mac_400g_1_rx_arst_n,
+
+      o_avl_byte_en_inv               => eth_mac_400g_1_avl_bus_byte_en_inv,
     
       --------------------
       -- IP IF

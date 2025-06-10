@@ -38,6 +38,11 @@
 |REG
 |data_path_ctrl
 |data_path_ctrl
+
+|0x18
+|REG
+|avl_bus_ctrl
+|avl_bus_ctrl
 |===
 
 == Registers description
@@ -574,4 +579,92 @@ tx_data_path_en::
 Allow FPGA to send packets to the Ethernet MAC's TX interface
 rx_data_path_en::
 Allow FPGA to send packets to the Ethernet MAC's RX interface
+
+=== avl_bus_ctrl
+[horizontal]
+HDL name:: avl_bus_ctrl
+address:: 0x18
+block offset:: 0x18
+access mode:: rw
+
+Control reg for Avalon bus to/from Ethernet MAC
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+s| avl_byte_en_inv
+|===
+
+avl_byte_en_inv::
+Invert Avalon bus byte enable polarity
 

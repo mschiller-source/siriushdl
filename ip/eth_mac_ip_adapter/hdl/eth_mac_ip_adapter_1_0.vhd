@@ -68,6 +68,8 @@ entity eth_mac_ip_adapter_1_0 is
     o_tx_arst_n                     : out std_logic;
     o_rx_arst_n                     : out std_logic;
 
+    o_avl_byte_en_inv               : out std_logic;
+
     --------------------
     -- IP IF
     --------------------
@@ -314,7 +316,10 @@ o_rx_arst_n_sync <= '0';
 
       -- REG data_path_ctrl
       data_path_ctrl_tx_data_path_en_o  => ip_resets_tx_data_path_en,
-      data_path_ctrl_rx_data_path_en_o  => ip_resets_rx_data_path_en
+      data_path_ctrl_rx_data_path_en_o  => ip_resets_rx_data_path_en,
+
+      -- REG avl_bus_ctrl
+      avl_bus_ctrl_avl_byte_en_inv_o => o_avl_byte_en_inv
     );
 
   ip_reset_controller : entity siriushdl.aximm_reset_1_0

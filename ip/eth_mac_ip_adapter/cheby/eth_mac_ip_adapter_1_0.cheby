@@ -104,3 +104,14 @@ memory-map:
             description: Allow FPGA to send packets to the Ethernet MAC's RX interface
             range: 1
             preset: 0
+  - reg:
+      name: avl_bus_ctrl 
+      description: Control reg for Avalon bus to/from Ethernet MAC
+      width: 32
+      access: rw
+      children:
+        - field:
+            name: avl_byte_en_inv
+            description: Invert Avalon bus byte enable polarity
+            range: 0
+            preset: 0

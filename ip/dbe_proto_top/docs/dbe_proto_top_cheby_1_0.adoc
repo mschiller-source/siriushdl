@@ -90329,6 +90329,11 @@
 |eth_mac_ip.eth_mac_0_ip_adapter.data_path_ctrl
 |eth_mac_ip_eth_mac_0_ip_adapter_data_path_ctrl
 
+|0x38018
+|REG
+|eth_mac_ip.eth_mac_0_ip_adapter.avl_bus_ctrl
+|eth_mac_ip_eth_mac_0_ip_adapter_avl_bus_ctrl
+
 |0x38020-0x3803f
 |SUBMAP
 |eth_mac_ip.eth_mac_1_ip_adapter
@@ -90368,6 +90373,11 @@
 |REG
 |eth_mac_ip.eth_mac_1_ip_adapter.data_path_ctrl
 |eth_mac_ip_eth_mac_1_ip_adapter_data_path_ctrl
+
+|0x38038
+|REG
+|eth_mac_ip.eth_mac_1_ip_adapter.avl_bus_ctrl
+|eth_mac_ip_eth_mac_1_ip_adapter_avl_bus_ctrl
 |===
 
 == Registers description
@@ -773774,6 +773784,94 @@ Allow FPGA to send packets to the Ethernet MAC's TX interface
 rx_data_path_en::
 Allow FPGA to send packets to the Ethernet MAC's RX interface
 
+=== eth_mac_ip.eth_mac_0_ip_adapter.avl_bus_ctrl
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_0_ip_adapter_avl_bus_ctrl
+address:: 0x38018
+block offset:: 0x18
+access mode:: rw
+
+Control reg for Avalon bus to/from Ethernet MAC
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+s| avl_byte_en_inv
+|===
+
+avl_byte_en_inv::
+Invert Avalon bus byte enable polarity
+
 === eth_mac_ip.eth_mac_1_ip_adapter.ip_resets.ResetControl
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_ip_resets_ResetControl
@@ -774307,4 +774405,92 @@ tx_data_path_en::
 Allow FPGA to send packets to the Ethernet MAC's TX interface
 rx_data_path_en::
 Allow FPGA to send packets to the Ethernet MAC's RX interface
+
+=== eth_mac_ip.eth_mac_1_ip_adapter.avl_bus_ctrl
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_avl_bus_ctrl
+address:: 0x38038
+block offset:: 0x18
+access mode:: rw
+
+Control reg for Avalon bus to/from Ethernet MAC
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+s| avl_byte_en_inv
+|===
+
+avl_byte_en_inv::
+Invert Avalon bus byte enable polarity
 
