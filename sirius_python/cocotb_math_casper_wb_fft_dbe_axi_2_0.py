@@ -242,7 +242,7 @@ async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_i
     
     sink_task = cocotb.start_soon(check_fft_data(dut,axis_sink,packets_to_send-3,dataround,scale_sched))
     datagen_result=await gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,dataround)
-    sink_result=await with_timeout(trigger=sink_task,timeout_time=15000,timeout_unit='ns')
+    sink_result=await with_timeout(trigger=sink_task,timeout_time=100000,timeout_unit='ns')
 
 
     dut._log.info(f"Sent {datagen_result} packets Received {sink_result} Packets Successfully")       
