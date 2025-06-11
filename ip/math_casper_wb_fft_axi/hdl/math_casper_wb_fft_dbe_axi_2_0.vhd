@@ -271,6 +271,7 @@ fft_inst : entity work.math_casper_wb_fft_axi_2_0
     g_do_fft                  => g_do_fft,
     g_do_dif                  => g_do_dif,
     g_input_has_tstart        => g_input_has_tstart,
+    g_implement_count_chks    => false, -- trust the DBE to generate busses properly
     --g_bitrevoutput            => g_bitrevoutput,
     g_use_fftshift            => g_use_fftshift,
     g_use_seperate            => g_use_seperate,
