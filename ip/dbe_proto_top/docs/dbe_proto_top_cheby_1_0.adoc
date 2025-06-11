@@ -90274,107 +90274,107 @@
 |ClockCheck.ClkCntReset.ResetStatus
 |ClockCheck_ClkCntReset_ResetStatus
 
-|0x30000-0x3ffff
+|0x40000-0x7ffff
 |SUBMAP
 |eth_mac_ip
 |eth_mac_ip
 
-|0x30000-0x33fff
+|0x40000-0x4ffff
 |SUBMAP
 |eth_mac_ip.eth_mac_0_regs
 |eth_mac_ip_eth_mac_0_regs
 
-|0x34000-0x37fff
+|0x50000-0x5ffff
 |SUBMAP
 |eth_mac_ip.eth_mac_1_regs
 |eth_mac_ip_eth_mac_1_regs
 
-|0x38000-0x3801f
+|0x60000-0x6001f
 |SUBMAP
 |eth_mac_ip.eth_mac_0_ip_adapter
 |eth_mac_ip_eth_mac_0_ip_adapter
 
-|0x38000-0x38007
+|0x60000-0x60007
 |SUBMAP
 |eth_mac_ip.eth_mac_0_ip_adapter.ip_resets
 |eth_mac_ip_eth_mac_0_ip_adapter_ip_resets
 
-|0x38000
+|0x60000
 |REG
 |eth_mac_ip.eth_mac_0_ip_adapter.ip_resets.ResetControl
 |eth_mac_ip_eth_mac_0_ip_adapter_ip_resets_ResetControl
 
-|0x38004
+|0x60004
 |REG
 |eth_mac_ip.eth_mac_0_ip_adapter.ip_resets.ResetStatus
 |eth_mac_ip_eth_mac_0_ip_adapter_ip_resets_ResetStatus
 
-|0x38008
+|0x60008
 |REG
 |eth_mac_ip.eth_mac_0_ip_adapter.ip_reset_acks
 |eth_mac_ip_eth_mac_0_ip_adapter_ip_reset_acks
 
-|0x3800c
+|0x6000c
 |REG
 |eth_mac_ip.eth_mac_0_ip_adapter.ip_tx_stats
 |eth_mac_ip_eth_mac_0_ip_adapter_ip_tx_stats
 
-|0x38010
+|0x60010
 |REG
 |eth_mac_ip.eth_mac_0_ip_adapter.ip_rx_stats
 |eth_mac_ip_eth_mac_0_ip_adapter_ip_rx_stats
 
-|0x38014
+|0x60014
 |REG
 |eth_mac_ip.eth_mac_0_ip_adapter.data_path_ctrl
 |eth_mac_ip_eth_mac_0_ip_adapter_data_path_ctrl
 
-|0x38018
+|0x60018
 |REG
 |eth_mac_ip.eth_mac_0_ip_adapter.avl_bus_ctrl
 |eth_mac_ip_eth_mac_0_ip_adapter_avl_bus_ctrl
 
-|0x38020-0x3803f
+|0x60020-0x6003f
 |SUBMAP
 |eth_mac_ip.eth_mac_1_ip_adapter
 |eth_mac_ip_eth_mac_1_ip_adapter
 
-|0x38020-0x38027
+|0x60020-0x60027
 |SUBMAP
 |eth_mac_ip.eth_mac_1_ip_adapter.ip_resets
 |eth_mac_ip_eth_mac_1_ip_adapter_ip_resets
 
-|0x38020
+|0x60020
 |REG
 |eth_mac_ip.eth_mac_1_ip_adapter.ip_resets.ResetControl
 |eth_mac_ip_eth_mac_1_ip_adapter_ip_resets_ResetControl
 
-|0x38024
+|0x60024
 |REG
 |eth_mac_ip.eth_mac_1_ip_adapter.ip_resets.ResetStatus
 |eth_mac_ip_eth_mac_1_ip_adapter_ip_resets_ResetStatus
 
-|0x38028
+|0x60028
 |REG
 |eth_mac_ip.eth_mac_1_ip_adapter.ip_reset_acks
 |eth_mac_ip_eth_mac_1_ip_adapter_ip_reset_acks
 
-|0x3802c
+|0x6002c
 |REG
 |eth_mac_ip.eth_mac_1_ip_adapter.ip_tx_stats
 |eth_mac_ip_eth_mac_1_ip_adapter_ip_tx_stats
 
-|0x38030
+|0x60030
 |REG
 |eth_mac_ip.eth_mac_1_ip_adapter.ip_rx_stats
 |eth_mac_ip_eth_mac_1_ip_adapter_ip_rx_stats
 
-|0x38034
+|0x60034
 |REG
 |eth_mac_ip.eth_mac_1_ip_adapter.data_path_ctrl
 |eth_mac_ip_eth_mac_1_ip_adapter_data_path_ctrl
 
-|0x38038
+|0x60038
 |REG
 |eth_mac_ip.eth_mac_1_ip_adapter.avl_bus_ctrl
 |eth_mac_ip_eth_mac_1_ip_adapter_avl_bus_ctrl
@@ -773253,7 +773253,7 @@ Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates res
 === eth_mac_ip.eth_mac_0_ip_adapter.ip_resets.ResetControl
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_0_ip_adapter_ip_resets_ResetControl
-address:: 0x38000
+address:: 0x60000
 block offset:: 0x0
 access mode:: rw
 
@@ -773335,7 +773335,7 @@ Negative asserted Reset, set to '0' to reset a domain, set to '1' to release res
 === eth_mac_ip.eth_mac_0_ip_adapter.ip_resets.ResetStatus
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_0_ip_adapter_ip_resets_ResetStatus
-address:: 0x38004
+address:: 0x60004
 block offset:: 0x4
 access mode:: ro
 
@@ -773417,7 +773417,7 @@ Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates res
 === eth_mac_ip.eth_mac_0_ip_adapter.ip_reset_acks
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_0_ip_adapter_ip_reset_acks
-address:: 0x38008
+address:: 0x60008
 block offset:: 0x8
 access mode:: ro
 
@@ -773509,7 +773509,7 @@ RX reset ACK_N
 === eth_mac_ip.eth_mac_0_ip_adapter.ip_tx_stats
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_0_ip_adapter_ip_tx_stats
-address:: 0x3800c
+address:: 0x6000c
 block offset:: 0xc
 access mode:: ro
 
@@ -773601,7 +773601,7 @@ TX Lanes Stable
 === eth_mac_ip.eth_mac_0_ip_adapter.ip_rx_stats
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_0_ip_adapter_ip_rx_stats
-address:: 0x38010
+address:: 0x60010
 block offset:: 0x10
 access mode:: ro
 
@@ -773697,7 +773697,7 @@ RX PCS Ready
 === eth_mac_ip.eth_mac_0_ip_adapter.data_path_ctrl
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_0_ip_adapter_data_path_ctrl
-address:: 0x38014
+address:: 0x60014
 block offset:: 0x14
 access mode:: rw
 
@@ -773787,7 +773787,7 @@ Allow FPGA to send packets to the Ethernet MAC's RX interface
 === eth_mac_ip.eth_mac_0_ip_adapter.avl_bus_ctrl
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_0_ip_adapter_avl_bus_ctrl
-address:: 0x38018
+address:: 0x60018
 block offset:: 0x18
 access mode:: rw
 
@@ -773875,7 +773875,7 @@ Invert Avalon bus byte enable polarity
 === eth_mac_ip.eth_mac_1_ip_adapter.ip_resets.ResetControl
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_ip_resets_ResetControl
-address:: 0x38020
+address:: 0x60020
 block offset:: 0x0
 access mode:: rw
 
@@ -773957,7 +773957,7 @@ Negative asserted Reset, set to '0' to reset a domain, set to '1' to release res
 === eth_mac_ip.eth_mac_1_ip_adapter.ip_resets.ResetStatus
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_ip_resets_ResetStatus
-address:: 0x38024
+address:: 0x60024
 block offset:: 0x4
 access mode:: ro
 
@@ -774039,7 +774039,7 @@ Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates res
 === eth_mac_ip.eth_mac_1_ip_adapter.ip_reset_acks
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_ip_reset_acks
-address:: 0x38028
+address:: 0x60028
 block offset:: 0x8
 access mode:: ro
 
@@ -774131,7 +774131,7 @@ RX reset ACK_N
 === eth_mac_ip.eth_mac_1_ip_adapter.ip_tx_stats
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_ip_tx_stats
-address:: 0x3802c
+address:: 0x6002c
 block offset:: 0xc
 access mode:: ro
 
@@ -774223,7 +774223,7 @@ TX Lanes Stable
 === eth_mac_ip.eth_mac_1_ip_adapter.ip_rx_stats
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_ip_rx_stats
-address:: 0x38030
+address:: 0x60030
 block offset:: 0x10
 access mode:: ro
 
@@ -774319,7 +774319,7 @@ RX PCS Ready
 === eth_mac_ip.eth_mac_1_ip_adapter.data_path_ctrl
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_data_path_ctrl
-address:: 0x38034
+address:: 0x60034
 block offset:: 0x14
 access mode:: rw
 
@@ -774409,7 +774409,7 @@ Allow FPGA to send packets to the Ethernet MAC's RX interface
 === eth_mac_ip.eth_mac_1_ip_adapter.avl_bus_ctrl
 [horizontal]
 HDL name:: eth_mac_ip_eth_mac_1_ip_adapter_avl_bus_ctrl
-address:: 0x38038
+address:: 0x60038
 block offset:: 0x18
 access mode:: rw
 

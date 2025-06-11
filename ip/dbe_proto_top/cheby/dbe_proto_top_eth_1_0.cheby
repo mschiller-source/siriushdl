@@ -17,12 +17,12 @@ memory-map:
     - submap:
         name: eth_mac_0_regs
         description: Place holder in the register map for the existing Intel F-Tile 400G Ethernet MAC 0 Registers
-        size: 0x4000
+        size: 0x10000
         interface: avalon-lite-32
     - submap:
         name: eth_mac_1_regs
         description: Place holder in the register map for the existing Intel F-Tile 400G Ethernet MAC 1 Registers
-        size: 0x4000
+        size: 0x10000
         interface: avalon-lite-32
     - submap:
         name: eth_mac_0_ip_adapter

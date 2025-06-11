@@ -4,102 +4,102 @@ Intel F-Tile IP
 |===
 |HW address | Type | Name | HDL name
 
-|0x0000-0x3fff
+|0x00000-0x0ffff
 |SUBMAP
 |eth_mac_0_regs
 |eth_mac_0_regs
 
-|0x4000-0x7fff
+|0x10000-0x1ffff
 |SUBMAP
 |eth_mac_1_regs
 |eth_mac_1_regs
 
-|0x8000-0x801f
+|0x20000-0x2001f
 |SUBMAP
 |eth_mac_0_ip_adapter
 |eth_mac_0_ip_adapter
 
-|0x8000-0x8007
+|0x20000-0x20007
 |SUBMAP
 |eth_mac_0_ip_adapter.ip_resets
 |eth_mac_0_ip_adapter_ip_resets
 
-|0x8000
+|0x20000
 |REG
 |eth_mac_0_ip_adapter.ip_resets.ResetControl
 |eth_mac_0_ip_adapter_ip_resets_ResetControl
 
-|0x8004
+|0x20004
 |REG
 |eth_mac_0_ip_adapter.ip_resets.ResetStatus
 |eth_mac_0_ip_adapter_ip_resets_ResetStatus
 
-|0x8008
+|0x20008
 |REG
 |eth_mac_0_ip_adapter.ip_reset_acks
 |eth_mac_0_ip_adapter_ip_reset_acks
 
-|0x800c
+|0x2000c
 |REG
 |eth_mac_0_ip_adapter.ip_tx_stats
 |eth_mac_0_ip_adapter_ip_tx_stats
 
-|0x8010
+|0x20010
 |REG
 |eth_mac_0_ip_adapter.ip_rx_stats
 |eth_mac_0_ip_adapter_ip_rx_stats
 
-|0x8014
+|0x20014
 |REG
 |eth_mac_0_ip_adapter.data_path_ctrl
 |eth_mac_0_ip_adapter_data_path_ctrl
 
-|0x8018
+|0x20018
 |REG
 |eth_mac_0_ip_adapter.avl_bus_ctrl
 |eth_mac_0_ip_adapter_avl_bus_ctrl
 
-|0x8020-0x803f
+|0x20020-0x2003f
 |SUBMAP
 |eth_mac_1_ip_adapter
 |eth_mac_1_ip_adapter
 
-|0x8020-0x8027
+|0x20020-0x20027
 |SUBMAP
 |eth_mac_1_ip_adapter.ip_resets
 |eth_mac_1_ip_adapter_ip_resets
 
-|0x8020
+|0x20020
 |REG
 |eth_mac_1_ip_adapter.ip_resets.ResetControl
 |eth_mac_1_ip_adapter_ip_resets_ResetControl
 
-|0x8024
+|0x20024
 |REG
 |eth_mac_1_ip_adapter.ip_resets.ResetStatus
 |eth_mac_1_ip_adapter_ip_resets_ResetStatus
 
-|0x8028
+|0x20028
 |REG
 |eth_mac_1_ip_adapter.ip_reset_acks
 |eth_mac_1_ip_adapter_ip_reset_acks
 
-|0x802c
+|0x2002c
 |REG
 |eth_mac_1_ip_adapter.ip_tx_stats
 |eth_mac_1_ip_adapter_ip_tx_stats
 
-|0x8030
+|0x20030
 |REG
 |eth_mac_1_ip_adapter.ip_rx_stats
 |eth_mac_1_ip_adapter_ip_rx_stats
 
-|0x8034
+|0x20034
 |REG
 |eth_mac_1_ip_adapter.data_path_ctrl
 |eth_mac_1_ip_adapter_data_path_ctrl
 
-|0x8038
+|0x20038
 |REG
 |eth_mac_1_ip_adapter.avl_bus_ctrl
 |eth_mac_1_ip_adapter_avl_bus_ctrl
@@ -109,7 +109,7 @@ Intel F-Tile IP
 === eth_mac_0_ip_adapter.ip_resets.ResetControl
 [horizontal]
 HDL name:: eth_mac_0_ip_adapter_ip_resets_ResetControl
-address:: 0x8000
+address:: 0x20000
 block offset:: 0x0
 access mode:: rw
 
@@ -191,7 +191,7 @@ Negative asserted Reset, set to '0' to reset a domain, set to '1' to release res
 === eth_mac_0_ip_adapter.ip_resets.ResetStatus
 [horizontal]
 HDL name:: eth_mac_0_ip_adapter_ip_resets_ResetStatus
-address:: 0x8004
+address:: 0x20004
 block offset:: 0x4
 access mode:: ro
 
@@ -273,7 +273,7 @@ Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates res
 === eth_mac_0_ip_adapter.ip_reset_acks
 [horizontal]
 HDL name:: eth_mac_0_ip_adapter_ip_reset_acks
-address:: 0x8008
+address:: 0x20008
 block offset:: 0x8
 access mode:: ro
 
@@ -365,7 +365,7 @@ RX reset ACK_N
 === eth_mac_0_ip_adapter.ip_tx_stats
 [horizontal]
 HDL name:: eth_mac_0_ip_adapter_ip_tx_stats
-address:: 0x800c
+address:: 0x2000c
 block offset:: 0xc
 access mode:: ro
 
@@ -457,7 +457,7 @@ TX Lanes Stable
 === eth_mac_0_ip_adapter.ip_rx_stats
 [horizontal]
 HDL name:: eth_mac_0_ip_adapter_ip_rx_stats
-address:: 0x8010
+address:: 0x20010
 block offset:: 0x10
 access mode:: ro
 
@@ -553,7 +553,7 @@ RX PCS Ready
 === eth_mac_0_ip_adapter.data_path_ctrl
 [horizontal]
 HDL name:: eth_mac_0_ip_adapter_data_path_ctrl
-address:: 0x8014
+address:: 0x20014
 block offset:: 0x14
 access mode:: rw
 
@@ -643,7 +643,7 @@ Allow FPGA to send packets to the Ethernet MAC's RX interface
 === eth_mac_0_ip_adapter.avl_bus_ctrl
 [horizontal]
 HDL name:: eth_mac_0_ip_adapter_avl_bus_ctrl
-address:: 0x8018
+address:: 0x20018
 block offset:: 0x18
 access mode:: rw
 
@@ -731,7 +731,7 @@ Invert Avalon bus byte enable polarity
 === eth_mac_1_ip_adapter.ip_resets.ResetControl
 [horizontal]
 HDL name:: eth_mac_1_ip_adapter_ip_resets_ResetControl
-address:: 0x8020
+address:: 0x20020
 block offset:: 0x0
 access mode:: rw
 
@@ -813,7 +813,7 @@ Negative asserted Reset, set to '0' to reset a domain, set to '1' to release res
 === eth_mac_1_ip_adapter.ip_resets.ResetStatus
 [horizontal]
 HDL name:: eth_mac_1_ip_adapter_ip_resets_ResetStatus
-address:: 0x8024
+address:: 0x20024
 block offset:: 0x4
 access mode:: ro
 
@@ -895,7 +895,7 @@ Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates res
 === eth_mac_1_ip_adapter.ip_reset_acks
 [horizontal]
 HDL name:: eth_mac_1_ip_adapter_ip_reset_acks
-address:: 0x8028
+address:: 0x20028
 block offset:: 0x8
 access mode:: ro
 
@@ -987,7 +987,7 @@ RX reset ACK_N
 === eth_mac_1_ip_adapter.ip_tx_stats
 [horizontal]
 HDL name:: eth_mac_1_ip_adapter_ip_tx_stats
-address:: 0x802c
+address:: 0x2002c
 block offset:: 0xc
 access mode:: ro
 
@@ -1079,7 +1079,7 @@ TX Lanes Stable
 === eth_mac_1_ip_adapter.ip_rx_stats
 [horizontal]
 HDL name:: eth_mac_1_ip_adapter_ip_rx_stats
-address:: 0x8030
+address:: 0x20030
 block offset:: 0x10
 access mode:: ro
 
@@ -1175,7 +1175,7 @@ RX PCS Ready
 === eth_mac_1_ip_adapter.data_path_ctrl
 [horizontal]
 HDL name:: eth_mac_1_ip_adapter_data_path_ctrl
-address:: 0x8034
+address:: 0x20034
 block offset:: 0x14
 access mode:: rw
 
@@ -1265,7 +1265,7 @@ Allow FPGA to send packets to the Ethernet MAC's RX interface
 === eth_mac_1_ip_adapter.avl_bus_ctrl
 [horizontal]
 HDL name:: eth_mac_1_ip_adapter_avl_bus_ctrl
-address:: 0x8038
+address:: 0x20038
 block offset:: 0x18
 access mode:: rw
 

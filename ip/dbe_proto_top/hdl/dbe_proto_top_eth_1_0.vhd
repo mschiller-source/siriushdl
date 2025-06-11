@@ -271,14 +271,14 @@ begin
       areset_n                                 => not(i_aximm_reset), -- i_aximm_reset is a positively asserted reset but cheby requires a negatively asserted reset
 
       awvalid                                  => i_aximm_c_to_w.awvalid,
-      awaddr                                   => std_logic_vector(i_aximm_c_to_w.awaddr(15 downto 2)),
+      awaddr                                   => std_logic_vector(i_aximm_c_to_w.awaddr(17 downto 2)),
       awprot                                   => i_aximm_c_to_w.awprot,
       wvalid                                   => i_aximm_c_to_w.wvalid,
       wdata                                    => i_aximm_c_to_w.wdata,
       wstrb                                    => i_aximm_c_to_w.wstrb,
       bready                                   => i_aximm_c_to_w.bready,
       arvalid                                  => i_aximm_c_to_w.arvalid,
-      araddr                                   => std_logic_vector(i_aximm_c_to_w.araddr(15 downto 2)),
+      araddr                                   => std_logic_vector(i_aximm_c_to_w.araddr(17 downto 2)),
       arprot                                   => i_aximm_c_to_w.arprot,
       rready                                   => i_aximm_c_to_w.rready,
 
@@ -292,7 +292,7 @@ begin
       rresp                                    => o_aximm_w_to_c.rresp,
 
       -- Avalon bus eth_mac_0_regs
-      unsigned(eth_mac_0_regs_address_o)       => o_eth_mac_0_avl_c_to_w.address(13 downto 2),
+      unsigned(eth_mac_0_regs_address_o)       => o_eth_mac_0_avl_c_to_w.address(15 downto 2),
       eth_mac_0_regs_writedata_o               => o_eth_mac_0_avl_c_to_w.writedata,
       eth_mac_0_regs_byteenable_o              => eth_mac_400g_0_avl_bus_byteenable, --o_eth_mac_0_avl_c_to_w.byteenable,
       eth_mac_0_regs_read_o                    => o_eth_mac_0_avl_c_to_w.avl_read,
@@ -303,7 +303,7 @@ begin
       eth_mac_0_regs_waitrequest_i             => i_eth_mac_0_avl_w_to_c.waitrequest,
 
       -- Avalon bus eth_mac_1_regs
-      unsigned(eth_mac_1_regs_address_o)       => o_eth_mac_1_avl_c_to_w.address(13 downto 2),
+      unsigned(eth_mac_1_regs_address_o)       => o_eth_mac_1_avl_c_to_w.address(15 downto 2),
       eth_mac_1_regs_writedata_o               => o_eth_mac_1_avl_c_to_w.writedata,
       eth_mac_1_regs_byteenable_o              => eth_mac_400g_1_avl_bus_byteenable, --o_eth_mac_1_avl_c_to_w.byteenable,
       eth_mac_1_regs_read_o                    => o_eth_mac_1_avl_c_to_w.avl_read,
