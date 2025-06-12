@@ -90324,6 +90324,11 @@
 |eth_mac_ip.eth_mac_0_regs.rxmac_ehip_cfg
 |eth_mac_ip_eth_mac_0_regs_rxmac_ehip_cfg
 
+|0x46070
+|REG
+|eth_mac_ip.eth_mac_0_regs.xcvr_lbpk
+|eth_mac_ip_eth_mac_0_regs_xcvr_lbpk
+
 |0x50000-0x5ffff
 |SUBMAP
 |eth_mac_ip.eth_mac_1_regs
@@ -90368,6 +90373,11 @@
 |REG
 |eth_mac_ip.eth_mac_1_regs.rxmac_ehip_cfg
 |eth_mac_ip_eth_mac_1_regs_rxmac_ehip_cfg
+
+|0x56070
+|REG
+|eth_mac_ip.eth_mac_1_regs.xcvr_lbpk
+|eth_mac_ip_eth_mac_1_regs_xcvr_lbpk
 
 |0x60000-0x6001f
 |SUBMAP
@@ -774002,7 +774012,95 @@ Configures EHIP specific RX MAC features
 |===
 
 mac_lb_mode::
-0 - Normal operations; 1 - Near End Loopback (MAC TX to MAC RX)
+0 - Normal operations; 1 - Near End Loopback (MAC TX to MAC RX); put MAC into reset to change
+
+=== eth_mac_ip.eth_mac_0_regs.xcvr_lbpk
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_0_regs_xcvr_lbpk
+address:: 0x46070
+block offset:: 0x6070
+access mode:: rw
+
+Sets loopback for the XCVR lane
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+s| lpbk_en
+|===
+
+lpbk_en::
+0 - Normal operations; 1 - Near End Loopback (TX to RX); put MAC into reset to change
 
 === eth_mac_ip.eth_mac_1_regs.gui_options
 [horizontal]
@@ -774676,7 +774774,95 @@ Configures EHIP specific RX MAC features
 |===
 
 mac_lb_mode::
-0 - Normal operations; 1 - Near End Loopback (MAC TX to MAC RX)
+0 - Normal operations; 1 - Near End Loopback (MAC TX to MAC RX); put MAC into reset to change
+
+=== eth_mac_ip.eth_mac_1_regs.xcvr_lbpk
+[horizontal]
+HDL name:: eth_mac_ip_eth_mac_1_regs_xcvr_lbpk
+address:: 0x56070
+block offset:: 0x6070
+access mode:: rw
+
+Sets loopback for the XCVR lane
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+s| lpbk_en
+|===
+
+lpbk_en::
+0 - Normal operations; 1 - Near End Loopback (TX to RX); put MAC into reset to change
 
 === eth_mac_ip.eth_mac_0_ip_adapter.ip_resets.ResetControl
 [horizontal]

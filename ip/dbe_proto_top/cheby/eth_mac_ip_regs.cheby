@@ -145,5 +145,16 @@ memory-map:
       children:
       - field:
           name: mac_lb_mode
-          description: 0 - Normal operations; 1 - Near End Loopback (MAC TX to MAC RX)
+          description: 0 - Normal operations; 1 - Near End Loopback (MAC TX to MAC RX); put MAC into reset to change
           range: 3-2
+  - reg:
+      name: xcvr_lbpk
+      description: Sets loopback for the XCVR lane
+      width: 32
+      access: rw
+      address: 0x6070
+      children:
+      - field:
+          name: lpbk_en
+          description: 0 - Normal operations; 1 - Near End Loopback (TX to RX); put MAC into reset to change
+          range: 0
