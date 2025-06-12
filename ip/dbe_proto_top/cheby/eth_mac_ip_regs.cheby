@@ -12,7 +12,7 @@ memory-map:
   bus: avalon-lite-32
   name: eth_mac_ip_regs
   description: Intel F-Tile Hard Ethernet MAC
-  size: 0x4000
+  size: 0x10000
   x-hdl:
     name-suffix: _cheby_1_0
   children:

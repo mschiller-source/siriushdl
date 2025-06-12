@@ -16,14 +16,12 @@ memory-map:
   children:
     - submap:
         name: eth_mac_0_regs
-        description: Place holder in the register map for the existing Intel F-Tile 400G Ethernet MAC 0 Registers
-        size: 0x10000
-        interface: avalon-lite-32
+        description: Register map for the existing Intel F-Tile 400G Ethernet MAC 0 Registers
+        filename: ./eth_mac_ip_regs.cheby
     - submap:
         name: eth_mac_1_regs
-        description: Place holder in the register map for the existing Intel F-Tile 400G Ethernet MAC 1 Registers
-        size: 0x10000
-        interface: avalon-lite-32
+        description: Register map for the existing Intel F-Tile 400G Ethernet MAC 1 Registers
+        filename: ./eth_mac_ip_regs.cheby
     - submap:
         name: eth_mac_0_ip_adapter
         description: Regs for the eth_mac_ip_adapter for Ethernet MAC 0
