@@ -310,7 +310,7 @@ Riviera_subband_gen_top:
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=rivierapro
-    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2025.04-x64/bin
+    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2024.10-x64/bin
     - export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
     - cd .
     - echo Starting Vunit in python3
@@ -339,7 +339,7 @@ Riviera_mixed_hdl:   # This job runs in the test stage.
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=rivierapro
-    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2025.04-x64/bin
+    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2024.10-x64/bin
     - export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
     - cd .
     - echo Starting Vunit in python3
@@ -372,7 +372,7 @@ Riviera_toplevel:   # This job runs in the test stage.
     - mkdir -p ./vunit_out/test_output/dbe_top_sim
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=rivierapro
-    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2025.04-x64/bin
+    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2024.10-x64/bin
     - export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
     - cd .
     - echo Starting Vunit in python3
