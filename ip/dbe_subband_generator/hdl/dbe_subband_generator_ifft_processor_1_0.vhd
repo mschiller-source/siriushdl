@@ -102,7 +102,7 @@ signal avlread_dataI              : slv_array(g_samples_wide-1 downto 0)(17 down
 signal avl_read_dataQ_valid       : std_logic_vector(g_samples_wide-1 downto 0);
 signal avlread_dataQ              : slv_array(g_samples_wide-1 downto 0)(17 downto 0);
 signal bandshape_addr             : unsigned(f_log2_ceil(c_samples_in_ram)-1 downto 0);
-
+signal bandshape_addr_d1          : unsigned(f_log2_ceil(c_samples_in_ram)-1 downto 0);
 signal input_tready_int           : std_logic;
 signal validated_input_valid      : std_logic;
 
@@ -292,12 +292,15 @@ signal ram_avlQ_wren            : std_logic;
 signal ram_avlQ_rden            : std_logic;
 signal ram_avlQ_rden_d1         : std_logic;
 signal ram_avlQ_rden_d2         : std_logic;
+signal input_dataI              : signed(g_bits_per_sample-1 downto 0);
+signal input_dataQ              : signed(g_bits_per_sample-1 downto 0);
 signal input_dataI_d1           : signed(g_bits_per_sample-1 downto 0);
 signal input_dataQ_d1           : signed(g_bits_per_sample-1 downto 0);
 signal input_dataI_d2           : signed(g_bits_per_sample-1 downto 0);
 signal input_dataQ_d2           : signed(g_bits_per_sample-1 downto 0);
 signal input_dataI_d3           : signed(g_bits_per_sample-1 downto 0);
 signal input_dataQ_d3           : signed(g_bits_per_sample-1 downto 0);
+signal input_data_valid_p1      : std_logic;
 signal input_data_valid         : std_logic;
 signal input_data_valid_d1      : std_logic;
 signal input_data_valid_d2      : std_logic;
@@ -389,7 +392,7 @@ begin
       i_resetB                 => i_dsp_reset,
       i_byte_write_enable_clkB => (others => '1'),
       i_write_enable_clkB      => '0',
-      i_address_clkB           => bandshape_addr,
+      i_address_clkB           => bandshape_addr_d1,
       i_wr_data_clkB           => (others => '0'),
       signed(o_rd_data_clkB)   => bandshape_rd_dataQ
     );
@@ -400,15 +403,19 @@ begin
         bandshape_inI(idx)  <= signed(i_inputmessage_axis.tdata(idx*(2*g_bits_per_sample)+(g_bits_per_sample*2)-1 downto idx*(2*g_bits_per_sample) + g_bits_per_sample));
         bandshape_inQ(idx)  <= signed(i_inputmessage_axis.tdata(idx*(2*g_bits_per_sample)+(g_bits_per_sample)-1 downto idx*(2*g_bits_per_sample)));
         -- mask out the tstart and tlast word as those need to be pipelined through to form the output message, which will happen outside of the generate.
-        input_data_valid    <= validated_input_valid and not(i_inputmessage_axis.tstart) and not(i_inputmessage_axis.tlast);
+        input_data_valid_p1 <= validated_input_valid and not(i_inputmessage_axis.tstart) and not(i_inputmessage_axis.tlast);
         if i_inputmessage_axis.tstart='1' and validated_input_valid='1' then
           bandshape_addr    <= (others => '0');
         elsif validated_input_valid='1' then
           bandshape_addr    <= bandshape_addr + 1;
         end if;
+        bandshape_addr_d1   <= bandshape_addr;
         input_data_valid_d1 <= input_data_valid;
-        input_dataI_d1      <= bandshape_inI(idx);
-        input_dataQ_d1      <= bandshape_inQ(idx);
+        input_dataI         <= bandshape_inI(idx);
+        input_dataQ         <= bandshape_inQ(idx);
+        input_data_valid    <= input_data_valid_p1;
+        input_dataI_d1      <= input_dataI;
+        input_dataQ_d1      <= input_dataQ;
         input_data_valid_d2 <= input_data_valid_d1;
         input_dataI_d2      <= input_dataI_d1;
         input_dataQ_d2      <= input_dataQ_d1;
