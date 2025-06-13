@@ -106,7 +106,7 @@ signal bandshape_addr_d1          : unsigned(f_log2_ceil(c_samples_in_ram)-1 dow
 signal input_tready_int           : std_logic;
 signal validated_input_valid      : std_logic;
 
-constant c_pipe_delay             : integer := 13;
+constant c_pipe_delay             : integer := 14;
 
 
 
@@ -116,7 +116,13 @@ constant c_message_tstrb_length   : integer := c_message_data_width/8;
 
 signal message_to_axi_buf         : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0)); 
 signal message_to_axi_buf_tready  : t_axi_s_w_to_c;
-signal input_message_sr           : t_array_axi_s_c_to_w(c_pipe_delay-1 downto 0)(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0)); 
+signal input_message_sr_start     : std_logic_vector(c_pipe_delay-1 downto 0);
+signal input_message_sr_last      : std_logic_vector(c_pipe_delay-1 downto 0);
+signal input_message_sr_valid     : std_logic_vector(c_pipe_delay-1 downto 0);
+signal input_message_header       : std_logic_vector(c_message_data_width-1 downto 0);
+signal input_message_footer       : std_logic_vector(c_message_data_width-1 downto 0);
+
+--signal input_message_sr           : t_array_axi_s_c_to_w(c_pipe_delay-1 downto 0)(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0)); 
 
 signal bandshape_inI              : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
 signal bandshape_inQ              : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
@@ -252,16 +258,36 @@ variable bandshape_sat_latch    : std_logic;
 variable bandshape_sample_loss  : std_logic;
 begin
   if rising_edge(i_dsp_clk) then
-    input_message_sr(input_message_sr'length-1 downto 1)  <= input_message_sr(input_message_sr'length-2 downto 0);
-    input_message_sr(0)                                   <= i_inputmessage_axis;
-    input_message_sr(0).tvalid                            <= validated_input_valid;
-    input_message_sr(0).tstrb                             <= (others => '0');
-    message_to_axi_buf                                    <= input_message_sr(input_message_sr'length-1);
+
+
+    input_message_sr_start(0)                             <= i_inputmessage_axis.tstart;
+    input_message_sr_start(input_message_sr_start'length-1 downto 1) <= input_message_sr_start(input_message_sr_start'length-2 downto 0);
+    input_message_sr_last(0)                              <= i_inputmessage_axis.tlast;
+    input_message_sr_last(input_message_sr_last'length-1 downto 1) <= input_message_sr_last(input_message_sr_last'length-2 downto 0);
+    input_message_sr_valid(0)                             <= validated_input_valid;
+    input_message_sr_valid(input_message_sr_start'length-1 downto 1) <= input_message_sr_valid(input_message_sr_valid'length-2 downto 0);
+
+    if validated_input_valid='1' and i_inputmessage_axis.tstart='1' then
+      input_message_header                                <= i_inputmessage_axis.tdata;
+    end if;
+    if validated_input_valid='1' and i_inputmessage_axis.tlast='1' then
+      input_message_footer                                <= i_inputmessage_axis.tdata;
+    end if;    
+
+    message_to_axi_buf.tvalid                             <= '0';
+    message_to_axi_buf.tstrb                              <= (others => '1');
+    message_to_axi_buf.tkeep                              <= (others => '1');
+    message_to_axi_buf.tuser                              <= (others => '0');
+    message_to_axi_buf.tdest                              <= (others => '0');
+    message_to_axi_buf.tid                                <= (others => '0');
     if bandshape_round_valid(0)='1' then
       for idx in 0 to g_samples_wide-1 loop
         message_to_axi_buf.tdata(idx*g_bits_per_sample*2+g_bits_per_sample-1 downto idx*g_bits_per_sample*2)  <= std_logic_vector(bandshape_roundQ(idx));
         message_to_axi_buf.tdata(idx*g_bits_per_sample*2+g_bits_per_sample-1+g_bits_per_sample downto g_bits_per_sample+idx*g_bits_per_sample*2)  <= std_logic_vector(bandshape_roundI(idx));
       end loop;
+      message_to_axi_buf.tvalid <= '1';
+      message_to_axi_buf.tstart <= '0';
+      message_to_axi_buf.tlast  <= '0';
     end if;
     for idx in 0 to bandshape_saturated'length-1 loop
       if bandshape_saturated(idx)= '1' then
@@ -272,12 +298,22 @@ begin
       bandshape_sample_loss := '1';
     end if;
 
-    if input_message_sr(input_message_sr'length-1).tvalid='1' and input_message_sr(input_message_sr'length-1).tlast='1' then
+    if input_message_sr_valid(input_message_sr_valid'length-1)='1' and input_message_sr_last(input_message_sr_last'length-1)='1' then
       -- add in the overflow flags to the trailer.
+      message_to_axi_buf.tdata                                      <= input_message_footer;
       message_to_axi_buf.tdata(c_dbe_subg_ftr_chfilt_mathoverflow)  <= bandshape_sat_latch;
       message_to_axi_buf.tdata(c_dbe_subg_ftr_chfilt_sampleloss)    <= bandshape_sample_loss;
       bandshape_sat_latch   := '0'; -- reset for the next word
       bandshape_sample_loss := '0';
+      message_to_axi_buf.tvalid                                     <= '1';
+      message_to_axi_buf.tlast                                      <= '1';
+      message_to_axi_buf.tstart                                     <= '0';
+    end if;
+    if input_message_sr_valid(input_message_sr_valid'length-1)='1' and input_message_sr_start(input_message_sr_start'length-1)='1' then
+      message_to_axi_buf.tdata                                      <= input_message_header;
+      message_to_axi_buf.tvalid                                     <= '1';
+      message_to_axi_buf.tlast                                      <= '0';
+      message_to_axi_buf.tstart                                     <= '1';
     end if;
   end if;
 end process input_message_proc;
@@ -309,6 +345,8 @@ signal bandshape_rd_dataI       : signed(17 downto 0);
 signal bandshape_rd_dataQ       : signed(17 downto 0);
 signal bandshape_rd_dataI_d1    : signed(17 downto 0);
 signal bandshape_rd_dataQ_d1    : signed(17 downto 0);
+--signal bandshape_rd_dataI_d2    : signed(17 downto 0);
+--signal bandshape_rd_dataQ_d2    : signed(17 downto 0);
 signal bandshape_cmult_outI     : signed(g_bits_per_sample+18 downto 0);
 signal bandshape_cmult_outQ     : signed(g_bits_per_sample+18 downto 0);
 signal bandshape_cmult_out_valid: std_logic;
@@ -362,7 +400,7 @@ begin
       i_resetB                 => i_dsp_reset,
       i_byte_write_enable_clkB => (others => '1'),
       i_write_enable_clkB      => '0',
-      i_address_clkB           => bandshape_addr,
+      i_address_clkB           => bandshape_addr_d1,
       i_wr_data_clkB           => (others => '0'),
       signed(o_rd_data_clkB)   => bandshape_rd_dataI
     );
@@ -422,6 +460,8 @@ begin
         input_data_valid_d3 <= input_data_valid_d2;
         bandshape_rd_dataI_d1 <= bandshape_rd_dataI;
         bandshape_rd_dataQ_d1 <= bandshape_rd_dataQ;
+        --andshape_rd_dataI_d2 <= bandshape_rd_dataI_d1;
+        --bandshape_rd_dataQ_d2 <= bandshape_rd_dataQ_d1;        
         input_dataI_d3      <= input_dataI_d2;
         input_dataQ_d3      <= input_dataQ_d2;
 
