@@ -109,7 +109,7 @@ end entity dbe_subband_generator_scheduler_cocotb_1_0;
 architecture dbe_subband_generator_scheduler_cocotb_1_0_arch of dbe_subband_generator_scheduler_cocotb_1_0 is
 constant c_num_iffts                          : integer := 4;
 signal dsp_clk                                : std_logic;
---signal dsp_clk_delay                          : std_logic;
+
 signal dsp_reset                              : std_logic;
 signal aximm_clk                              : std_logic;
 signal test_done                              : std_logic := '0';  -- @suppress "Signal test_done is never written"
