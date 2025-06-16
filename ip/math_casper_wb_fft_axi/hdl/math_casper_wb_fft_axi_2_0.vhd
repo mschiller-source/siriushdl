@@ -45,7 +45,8 @@ entity math_casper_wb_fft_axi_2_0 is
     g_use_seperate              : boolean := false;
     g_input_msb_order           : boolean := true;  -- When true inputs are S0S1S2S3 packed (eg oldest samples is highest bits), when false inputs are S3S2S1S0 packed (latest sample is in highest bit)
     g_output_msb_order          : boolean := true;  -- When true outputs are S0S1S2S3 packed (eg oldest samples is highest bits), when false inputs are S3S2S1S0 packed (latest sample is in highest bit)
-    
+    g_axi_mode_input            : boolean := true;  -- when false, tready does not immediately stop data flow on input.
+    g_axi_mode_output           : boolean := true;  -- when false, tready input is treated as a wait signal and extra valids may flow.
     g_wb_factor                 : integer := 16;    -- how many samples arrive in parallel
     g_fft_size                  : integer := 8192;
     g_input_width               : integer := 12;
@@ -276,7 +277,7 @@ else generate
 end generate tstart_gen;
 
 in_data_axis_tr.tready  <= tready;
-in_data_valid                             <= in_data_axis_p.tvalid and tready;
+in_data_valid                             <= in_data_axis_p.tvalid and tready when g_axi_mode_input else  in_data_axis_p.tvalid;
 in_data_axis                              <= in_data_axis_p;
 tready                  <= not(wb_fft_in_sync) and not(wait_for_data) and ready_fifo and not(start_holdoff); -- we are not ready if we are syncing.
 
@@ -839,6 +840,7 @@ fft_axi_buf : entity siriushdl.axis_buffer_1_0
     g_data_almost_full_thresh => g_data_almost_full_thresh,
     g_meta_almost_full_thresh => 8,
     g_axi_mode_input          => false,
+    g_axi_mode_output         => g_axi_mode_output,
     g_tstart_exists           => true,
     g_packet_mode             => false,
     g_max_packet_size         => g_fft_size,

@@ -37,6 +37,8 @@ entity axis_buffer_1_0 is
 
     g_axi_mode_input          : boolean := true; --when false, Tready acts like a "wait" signal .  Tready='0' means the fifo is almost full, so please stop sending data.  However even when '0' the buffer will still accept incoming data if Tvalid='1'
                                                  -- when true Tready is used as specified by the AXIS specification
+    g_axi_mode_output         : boolean := true; -- When false the input Tready act list a wait signal and the down stream host is assumed to accept N extra valids after tready.name, otherwise a skid buffer is used.
+
     g_tstart_exists           : boolean := false;  -- typically AXI streaming does not have tstart, we'll create it if this is false.
     g_packet_mode             : boolean := false;  -- when true the read-side of the buffer waits for an entire packet to be in the buffer (eg a tlast has been received) before the buffer is read.
                                                    -- when false the buffer is read as quickly as data becomes available
@@ -645,51 +647,76 @@ else generate
   end process read_pipeline;
 end generate read_logic_packet_mode;
 
+use_skid_buff : if g_axi_mode_output generate
+  out_fifo_read_cclk <= '0' when out_fifo_empty_cclk='1' else i_c00_axis.tready;
+  o_c00_axis.tdata <= out_data_cclk(c_data_tstrb_lsb_bin_out_data-1 downto c_data_lsb_bit_out_data);
+  o_c00_axis.tstrb <= out_data_cclk(c_data_tkeep_lsb_bin_out_data-1 downto c_data_tstrb_lsb_bin_out_data);
+  o_c00_axis.tkeep <= out_data_cclk(c_data_tstart_out_data-1 downto c_data_tkeep_lsb_bin_out_data);
+  o_c00_axis.tstart<= out_data_cclk(c_data_tstart_out_data);
+  o_c00_axis.tlast <= out_data_cclk(c_data_tlast_out_data);
+  o_c00_axis.tid   <= out_data_cclk(c_tuser_lsb_bit_out_data-1 downto c_tid_lsb_bit_out_data);
+  o_c00_axis.tuser <= out_data_cclk(c_tdest_lsb_bit_out_data-1 downto c_tuser_lsb_bit_out_data);
+  o_c00_axis.tdest <= out_data_cclk(c_out_data_width-1 downto c_tdest_lsb_bit_out_data);
+  o_c00_axis.tvalid<= not out_fifo_empty_cclk;
 
-out_fifo_read_cclk <= '0' when out_fifo_empty_cclk='1' else i_c00_axis.tready;
-o_c00_axis.tdata <= out_data_cclk(c_data_tstrb_lsb_bin_out_data-1 downto c_data_lsb_bit_out_data);
-o_c00_axis.tstrb <= out_data_cclk(c_data_tkeep_lsb_bin_out_data-1 downto c_data_tstrb_lsb_bin_out_data);
-o_c00_axis.tkeep <= out_data_cclk(c_data_tstart_out_data-1 downto c_data_tkeep_lsb_bin_out_data);
-o_c00_axis.tstart<= out_data_cclk(c_data_tstart_out_data);
-o_c00_axis.tlast <= out_data_cclk(c_data_tlast_out_data);
-o_c00_axis.tid   <= out_data_cclk(c_tuser_lsb_bit_out_data-1 downto c_tid_lsb_bit_out_data);
-o_c00_axis.tuser <= out_data_cclk(c_tdest_lsb_bit_out_data-1 downto c_tuser_lsb_bit_out_data);
-o_c00_axis.tdest <= out_data_cclk(c_out_data_width-1 downto c_tdest_lsb_bit_out_data);
-o_c00_axis.tvalid<= not out_fifo_empty_cclk;
+
+  -- The SiriusHDL FIFO adds substantial pipelining to the cern core
+  -- For this "skid-buffer" application to allow for true show-ahead
+  -- we need lower latenct, so deliberately use the cern core directly
+  -- This should always target distributed or MLAB ram given it's size.
+  outfifo_inst : entity cern_general_cores.inferred_sync_fifo
+    generic map(
+      g_data_width             => data_to_out_fifo_cclk'length,
+      g_size                   => 32,
+      g_show_ahead             => true,
+      g_show_ahead_legacy_mode => false,
+      g_with_empty             => true,
+      g_with_full              => false,
+      g_with_almost_empty      => false,
+      g_with_almost_full       => true,
+      g_with_count             => false,
+      g_almost_empty_threshold => 0,
+      g_almost_full_threshold  => 12,
+      g_register_flag_outputs  => false,
+      g_memory_implementation_hint => "auto"
+    ) 
+    port map(
+      rst_n_i                  => not(i_axis_creset),
+      clk_i                    => i_axis_cclk,
+      d_i                      => data_to_out_fifo_cclk,
+      we_i                     => out_fifo_wren_cclk,
+      q_o                      => out_data_cclk,
+      rd_i                     => out_fifo_read_cclk,
+      empty_o                  => out_fifo_empty_cclk,
+      full_o                   => o_out_fifo_ovf,
+      almost_empty_o           => open,
+      almost_full_o            => out_fifo_almost_full_cclk,
+      count_o                  => open
+    ) ;
+end generate use_skid_buff;
+
+no_skid_buffer : if not(g_axi_mode_output) generate
+  o_out_fifo_ovf <= '0';
+  nobuf_out_proc : process (i_axis_cclk)
+  begin
+    if rising_edge(i_axis_cclk) then
+      o_c00_axis.tdata <= data_to_out_fifo_cclk(c_data_tstrb_lsb_bin_out_data-1 downto c_data_lsb_bit_out_data);
+      o_c00_axis.tstrb <= data_to_out_fifo_cclk(c_data_tkeep_lsb_bin_out_data-1 downto c_data_tstrb_lsb_bin_out_data);
+      o_c00_axis.tkeep <= data_to_out_fifo_cclk(c_data_tstart_out_data-1 downto c_data_tkeep_lsb_bin_out_data);
+      o_c00_axis.tstart<= data_to_out_fifo_cclk(c_data_tstart_out_data);
+      o_c00_axis.tlast <= data_to_out_fifo_cclk(c_data_tlast_out_data);
+      o_c00_axis.tid   <= data_to_out_fifo_cclk(c_tuser_lsb_bit_out_data-1 downto c_tid_lsb_bit_out_data);
+      o_c00_axis.tuser <= data_to_out_fifo_cclk(c_tdest_lsb_bit_out_data-1 downto c_tuser_lsb_bit_out_data);
+      o_c00_axis.tdest <= data_to_out_fifo_cclk(c_out_data_width-1 downto c_tdest_lsb_bit_out_data);
+      o_c00_axis.tvalid<= out_fifo_wren_cclk;
+
+      -- use the almost full connected to the tready to control the block ram fifo reading
+      out_fifo_almost_full_cclk <= not i_c00_axis.tready;
+    end if;
+  end process nobuf_out_proc;
 
 
--- The SiriusHDL FIFO adds substantial pipelining to the cern core
--- For this "skid-buffer" application to allow for true show-ahead
--- we need lower latenct, so deliberately use the cern core directly
--- This should always target distributed or MLAB ram given it's size.
-outfifo_inst : entity cern_general_cores.inferred_sync_fifo
-  generic map(
-    g_data_width             => data_to_out_fifo_cclk'length,
-    g_size                   => 32,
-    g_show_ahead             => true,
-    g_show_ahead_legacy_mode => false,
-    g_with_empty             => true,
-    g_with_full              => false,
-    g_with_almost_empty      => false,
-    g_with_almost_full       => true,
-    g_with_count             => false,
-    g_almost_empty_threshold => 0,
-    g_almost_full_threshold  => 12,
-    g_register_flag_outputs  => false,
-    g_memory_implementation_hint => "auto"
-  ) 
-  port map(
-    rst_n_i                  => not(i_axis_creset),
-    clk_i                    => i_axis_cclk,
-    d_i                      => data_to_out_fifo_cclk,
-    we_i                     => out_fifo_wren_cclk,
-    q_o                      => out_data_cclk,
-    rd_i                     => out_fifo_read_cclk,
-    empty_o                  => out_fifo_empty_cclk,
-    full_o                   => o_out_fifo_ovf,
-    almost_empty_o           => open,
-    almost_full_o            => out_fifo_almost_full_cclk,
-    count_o                  => open
-  ) ;
+end generate no_skid_buffer;
+
   
 end axis_buffer_1_0_arch;

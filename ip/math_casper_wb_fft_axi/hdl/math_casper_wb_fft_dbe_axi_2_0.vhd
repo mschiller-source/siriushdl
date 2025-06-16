@@ -240,6 +240,7 @@ pre_buffer : entity siriushdl.axis_buffer_1_0
     g_data_almost_full_thresh => 16,
     g_meta_almost_full_thresh => 8,
     g_axi_mode_input          => false,
+    g_axi_mode_output         => false,
     g_tstart_exists           => true,
     g_packet_mode             => false,
     g_max_packet_size         => g_fft_size/g_wb_factor,
@@ -277,6 +278,8 @@ fft_inst : entity work.math_casper_wb_fft_axi_2_0
     g_use_seperate            => g_use_seperate,
     g_input_msb_order         => g_input_msb_order,
     g_output_msb_order        => g_output_msb_order,
+    g_axi_mode_input          => False, -- note axis input uses "tready" as a wait signal, not a true tready
+    g_axi_mode_output         => False,
     g_wb_factor               => g_wb_factor,
     g_fft_size                => g_fft_size,
     g_input_width             => g_input_width,
@@ -299,7 +302,7 @@ fft_inst : entity work.math_casper_wb_fft_axi_2_0
   port map(
     i_in_clk                    => i_in_clk,
     i_in_reset                  => i_in_reset,
-    i_fft_axis_in               => data_to_fft_axis,
+    i_fft_axis_in               => data_to_fft_axis, -- note we know that the axi_2_0 block doesn't require full axi eg doesn't require Tready to immediately stop data flow.
     o_fft_axis_in               => data_to_fft_axis_tready,
     o_meta_fifo_overflow        => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_OVFA_OFFSET),
     o_meta_fifo_underflow       => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_UFA_OFFSET),
@@ -317,7 +320,7 @@ fft_inst : entity work.math_casper_wb_fft_axi_2_0
   );
 
   fft_axis_out_tready.tready  <= tready_out_temp and axis_to_postbuf_tready.tready;
-  validated_out_tvalid        <= axis_to_postbuf_tready.tready and tready_out_temp and fft_axis_out.tvalid;
+  validated_out_tvalid        <= fft_axis_out.tvalid; --axis_to_postbuf_tready.tready and tready_out_temp and fft_axis_out.tvalid;
 
 trailer_fifo_inst : entity work.fifo_sync_1_0
   generic map(
@@ -450,6 +453,7 @@ generic map(
   g_data_almost_full_thresh => 16,
   g_meta_almost_full_thresh => 8,
   g_axi_mode_input          => false,
+  g_axi_mode_output         => True,
   g_tstart_exists           => true,
   g_packet_mode             => false,
   g_max_packet_size         => g_fft_size/g_wb_factor,

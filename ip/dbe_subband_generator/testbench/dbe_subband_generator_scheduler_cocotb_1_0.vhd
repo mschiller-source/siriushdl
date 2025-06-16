@@ -109,6 +109,7 @@ end entity dbe_subband_generator_scheduler_cocotb_1_0;
 architecture dbe_subband_generator_scheduler_cocotb_1_0_arch of dbe_subband_generator_scheduler_cocotb_1_0 is
 constant c_num_iffts                          : integer := 4;
 signal dsp_clk                                : std_logic;
+--signal dsp_clk_delay                          : std_logic;
 signal dsp_reset                              : std_logic;
 signal aximm_clk                              : std_logic;
 signal test_done                              : std_logic := '0';  -- @suppress "Signal test_done is never written"
@@ -144,6 +145,8 @@ signal ifftprocessI_avl_c_to_w                : t_array_avl_mm_c_to_w(3 downto 0
 signal ifftprocessI_avl_w_to_c                : t_array_avl_mm_w_to_c(3 downto 0) := (others => c_t_avl_mm_w_to_c_init); -- @suppress "Signal ifftprocessI_avl_w_to_c is never written"
 signal ifftprocessQ_avl_c_to_w                : t_array_avl_mm_c_to_w(3 downto 0) := (others => c_t_avl_mm_c_to_w_init); -- @suppress "Signal ifftprocessQ_avl_c_to_w is never read"
 signal ifftprocessQ_avl_w_to_c                : t_array_avl_mm_w_to_c(3 downto 0) := (others => c_t_avl_mm_w_to_c_init); -- @suppress "Signal ifftprocessQ_avl_w_to_c is never written"
+signal input_message_tvalid_delta : std_logic;
+signal input_message_tlast_delta : std_logic;
 begin
   dsp_clk_gen : process
   begin
@@ -166,14 +169,17 @@ begin
       wait;
     end if;
   end process aximm_clk_gen;
+  
 
   input_message_tready <= input_message_tready_int;
+  input_message_tvalid_delta <= input_message_tvalid;
+  input_message_tlast_delta  <= input_message_tlast;
   inp_message_start_gen : process (dsp_clk)
   begin
     if rising_edge(dsp_clk) then
-      if input_message_tvalid='1' and input_message_tready_int='1' then
+      if input_message_tvalid_delta='1' and input_message_tready_int='1' then
         input_message_tstart <= '0';
-        if input_message_tlast='1' then
+        if input_message_tlast_delta='1' then
           input_message_tstart <= '1';
         end if;
       end if;
