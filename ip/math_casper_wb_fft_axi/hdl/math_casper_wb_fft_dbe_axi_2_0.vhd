@@ -279,7 +279,7 @@ fft_inst : entity work.math_casper_wb_fft_axi_2_0
     g_input_msb_order         => g_input_msb_order,
     g_output_msb_order        => g_output_msb_order,
     g_axi_mode_input          => False, -- note axis input uses "tready" as a wait signal, not a true tready
-    g_axi_mode_output         => False,
+    g_axi_mode_output         => True,
     g_wb_factor               => g_wb_factor,
     g_fft_size                => g_fft_size,
     g_input_width             => g_input_width,
@@ -320,7 +320,7 @@ fft_inst : entity work.math_casper_wb_fft_axi_2_0
   );
 
   fft_axis_out_tready.tready  <= tready_out_temp and axis_to_postbuf_tready.tready;
-  validated_out_tvalid        <= fft_axis_out.tvalid; --axis_to_postbuf_tready.tready and tready_out_temp and fft_axis_out.tvalid;
+  validated_out_tvalid        <= axis_to_postbuf_tready.tready and tready_out_temp and fft_axis_out.tvalid;
 
 trailer_fifo_inst : entity work.fifo_sync_1_0
   generic map(
