@@ -100,24 +100,24 @@ entity dbe_proto_top_iwave_demo_1_0 is
 
 
       aximml_awvalid                : in    std_logic;
-      aximml_awready                : out   std_logic;
+      aximml_awready                : out   std_logic := '1';
       aximml_awaddr                 : in    std_logic_vector(19 downto 0);
       aximml_awprot                 : in    std_logic_vector(2 downto 0);
       aximml_wvalid                 : in    std_logic;
-      aximml_wready                 : out   std_logic;
+      aximml_wready                 : out   std_logic := '1';
       aximml_wdata                  : in    std_logic_vector(31 downto 0);
       aximml_wstrb                  : in    std_logic_vector(3 downto 0);
-      aximml_bvalid                 : out   std_logic;
+      aximml_bvalid                 : out   std_logic := '0';
       aximml_bready                 : in    std_logic;
-      aximml_bresp                  : out   std_logic_vector(1 downto 0);
+      aximml_bresp                  : out   std_logic_vector(1 downto 0) := "00";
       aximml_arvalid                : in    std_logic;
-      aximml_arready                : out   std_logic;
+      aximml_arready                : out   std_logic := '1';
       aximml_araddr                 : in    std_logic_vector(19 downto 0);
       aximml_arprot                 : in    std_logic_vector(2 downto 0);
-      aximml_rvalid                 : out   std_logic;
+      aximml_rvalid                 : out   std_logic := '0';
       aximml_rready                 : in    std_logic;
-      aximml_rdata                  : out   std_logic_vector(31 downto 0);
-      aximml_rresp                  : out   std_logic_vector(1 downto 0);
+      aximml_rdata                  : out   std_logic_vector(31 downto 0) := (others => '0');
+      aximml_rresp                  : out   std_logic_vector(1 downto 0) := "00";
 
       --------------------
       -- 400G Eth MAC 0
@@ -676,14 +676,14 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     i_aximm_c_to_w.araddr      => x"000" & unsigned(aximml_araddr),
     i_aximm_c_to_w.arprot      => aximml_arprot,
     i_aximm_c_to_w.rready      => aximml_rready,
-    o_aximm_w_to_c.awready     => aximml_awready,
-    o_aximm_w_to_c.wready      => aximml_wready,
-    o_aximm_w_to_c.bvalid      => aximml_bvalid,
-    o_aximm_w_to_c.bresp       => aximml_bresp,
-    o_aximm_w_to_c.arready     => aximml_arready,
-    o_aximm_w_to_c.rvalid      => aximml_rvalid,
-    o_aximm_w_to_c.rdata       => aximml_rdata,
-    o_aximm_w_to_c.rresp       => aximml_rresp,
+    o_aximm_w_to_c.awready     => open, --aximml_awready,
+    o_aximm_w_to_c.wready      => open, -- aximml_wready,
+    o_aximm_w_to_c.bvalid      => open, -- aximml_bvalid,
+    o_aximm_w_to_c.bresp       => open, --aximml_bresp,
+    o_aximm_w_to_c.arready     => open, --aximml_arready,
+    o_aximm_w_to_c.rvalid      => open, --aximml_rvalid,
+    o_aximm_w_to_c.rdata       => open, --aximml_rdata,
+    o_aximm_w_to_c.rresp       => open, --aximml_rresp,
 
 
     i_dsp_clk             => i_dsp_clk,
