@@ -9,7 +9,7 @@
 ################################################################################
 memory-map:
   bus: axi4-lite-32
-  name: dbe_subband_generator
+  name: dbe_output_packetizer
   x-hdl:
     name-suffix: _cheby_1_0
   children:
@@ -22,11 +22,6 @@ memory-map:
           description: Lower 32-bits of the Egress Port's MAC DA
           width: 32
           access: rw
-          children:
-          - field:
-              name: mac_da_lo
-              description: Lower 32-bits of the Egress Port's MAC DA
-              range: 31-0
       - reg:
           name: mac_da_hi
           description: Upper 16-bits of the Egress Port's MAC DA
@@ -42,11 +37,6 @@ memory-map:
           description: Lower 32-bits of the Egress Port's MAC SA
           width: 32
           access: rw
-          children:
-          - field:
-              name: mac_sa_lo
-              description: Lower 32-bits of the Egress Port's MAC SA
-              range: 31-0
       - reg:
           name: mac_sa_hi
           description: Upper 16-bits of the Egress Port's MAC SA
@@ -122,45 +112,35 @@ memory-map:
               description: Ethertype
               range: 15-0
       - reg:
-          name: ip_sa_0
-          description: 32 bits of IP SA; interpretted as either IPv4 or IPv6 based on configured Ethertype
+          name: ipv4_dscp
+          description: Ipv4 DSCP
           width: 32
           access: rw
           children:
           - field:
-              name: ip_sa_0
-              description: Least significant 32 bits of IP SA for IPv4 and IPv6
-              range: 31-0
+              name: dscp
+              description: IPv4 DSCP field
+              range: 5-0
+      - reg:
+          name: ip_sa_0
+          description: 32 bits of IP SA; interpretted as either IPv4 or IPv6 based on configured Ethertype
+          width: 32
+          access: rw
       - reg:
           name: ip_sa_1
           description: 32 bits of IP SA; interpretted as either IPv4 or IPv6 based on configured Ethertype
           width: 32
           access: rw
-          children:
-          - field:
-              name: ip_sa_1
-              description: Most significant 32-bits if IPv4; Next 32 bits of IP SA if Ipv6; 
-              range: 31-0
       - reg:
           name: ip_sa_2
           description: 32 bits of IP SA; only used when Ethertype is set to IPv6 
           width: 32
           access: rw
-          children:
-          - field:
-              name: ip_sa_2
-              description: Not used for IPv4; Next 32 bits of IP SA if Ipv6; 
-              range: 31-0
       - reg:
           name: ip_sa_3
           description: 32 bits of IP SA; only used when Ethertype is set to IPv6 
           width: 32
           access: rw
-          children:
-          - field:
-              name: ip_sa_3
-              description: Not used for IPv4; Most significant 32 bits of IP SA if Ipv6; 
-              range: 31-0
       - reg:
           name: udp_ports
           description: UDP Port configurations
@@ -180,11 +160,6 @@ memory-map:
           description: Egress Port's Max Allowed L2 Rate 
           width: 32
           access: rw
-          children:
-          - field:
-              name: port_max_l2_rate
-              description: Egress Port's Max Allowed L2 Rate
-              range: 31-0
   - submap:
       name: stream_config
       description: Config for streams
