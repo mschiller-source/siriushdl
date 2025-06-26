@@ -698,6 +698,7 @@ out_axi_buffer_inst : entity siriushdl.axis_buffer_1_0
     g_data_almost_full_thresh => g_out_buffsize/2,
     g_meta_almost_full_thresh => 8,
     g_axi_mode_input          => false,
+    g_axi_mode_output         => True,
     g_tstart_exists           => true,
     g_packet_mode             => false,
     g_max_packet_size         => 2**(g_circular_buffer_depth_log2-1),

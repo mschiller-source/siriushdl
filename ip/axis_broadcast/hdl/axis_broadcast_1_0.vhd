@@ -134,6 +134,7 @@ begin
       g_data_almost_full_thresh => 32,
       g_meta_almost_full_thresh => 8,
       g_axi_mode_input          => false,
+      g_axi_mode_output         => True,
       g_tstart_exists           => false,
       g_packet_mode             => false,
       g_max_packet_size         => g_max_packet_size,

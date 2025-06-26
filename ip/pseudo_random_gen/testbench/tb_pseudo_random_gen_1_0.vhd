@@ -124,9 +124,9 @@ architecture tb of tb_pseudo_random_gen_1_0 is
   -- Procedures
   --------------------------------------------
   --------------------------------------------
-  procedure run_test_case(       g_test_id   : in    natural;
-                          signal test_flags    : inout test_flags_array;
-                          signal process_flags : inout process_flags_array
+  procedure run_test_case(       g_test_id   : in    natural; -- @suppress "Unused declaration"
+                          signal test_flags    : inout test_flags_array; -- @suppress "Unused declaration"
+                          signal process_flags : inout process_flags_array -- @suppress "Unused declaration"
                          ) is
   begin
   end procedure;
@@ -157,7 +157,7 @@ architecture tb of tb_pseudo_random_gen_1_0 is
   -- Analyzer
   signal o_rand_valid     : std_logic;
   signal o_rand           : std_logic_vector(g_output_bits-1 downto 0);
-  signal o_next_state     : std_logic_vector(g_poly_degree-1 downto 0);
+  signal o_next_state     : std_logic_vector(g_poly_degree-1 downto 0); -- @suppress "Signal o_next_state is never read"
   signal rand_hist        : natural_array(2**g_poly_degree-1 downto 0);
 
   -- Status Monitor

@@ -100,24 +100,24 @@ entity dbe_proto_top_iwave_demo_1_0 is
 
 
       aximml_awvalid                : in    std_logic;
-      aximml_awready                : out   std_logic := '1';
+      aximml_awready                : out   std_logic := '1'; -- @suppress "Unused port: aximml_awready is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
       aximml_awaddr                 : in    std_logic_vector(19 downto 0);
       aximml_awprot                 : in    std_logic_vector(2 downto 0);
       aximml_wvalid                 : in    std_logic;
-      aximml_wready                 : out   std_logic := '1';
+      aximml_wready                 : out   std_logic := '1'; -- @suppress "Unused port: aximml_wready is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
       aximml_wdata                  : in    std_logic_vector(31 downto 0);
       aximml_wstrb                  : in    std_logic_vector(3 downto 0);
-      aximml_bvalid                 : out   std_logic := '0';
+      aximml_bvalid                 : out   std_logic := '0'; -- @suppress "Unused port: aximml_bvalid is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
       aximml_bready                 : in    std_logic;
-      aximml_bresp                  : out   std_logic_vector(1 downto 0) := "00";
+      aximml_bresp                  : out   std_logic_vector(1 downto 0) := "00"; -- @suppress "Unused port: aximml_bresp is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
       aximml_arvalid                : in    std_logic;
-      aximml_arready                : out   std_logic := '1';
+      aximml_arready                : out   std_logic := '1'; -- @suppress "Unused port: aximml_arready is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
       aximml_araddr                 : in    std_logic_vector(19 downto 0);
       aximml_arprot                 : in    std_logic_vector(2 downto 0);
-      aximml_rvalid                 : out   std_logic := '0';
+      aximml_rvalid                 : out   std_logic := '0'; -- @suppress "Unused port: aximml_rvalid is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
       aximml_rready                 : in    std_logic;
-      aximml_rdata                  : out   std_logic_vector(31 downto 0) := (others => '0');
-      aximml_rresp                  : out   std_logic_vector(1 downto 0) := "00";
+      aximml_rdata                  : out   std_logic_vector(31 downto 0) := (others => '0'); -- @suppress "Unused port: aximml_rdata is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
+      aximml_rresp                  : out   std_logic_vector(1 downto 0) := "00"; -- @suppress "Unused port: aximml_rresp is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
 
       --------------------
       -- 400G Eth MAC 0

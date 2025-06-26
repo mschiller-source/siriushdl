@@ -84,11 +84,11 @@ entity dbe_subband_generator_nco_1_0 is
 
     -- Output Data IF
     o_data_complex_axi_s        : out t_axi_s_c_to_w;
-    i_data_complex_axi_s_tready : in  t_axi_s_w_to_c;
+    i_data_complex_axi_s_tready : in  t_axi_s_w_to_c; -- @suppress "Unused port: i_data_complex_axi_s_tready is not used in siriushdl.dbe_subband_generator_nco_1_0(rtl)"
 
     -- Output Sinusoid IF
     o_data_sinusoids_axi_s          : out t_axi_s_c_to_w;
-    i_data_sinusoids_axi_s_tready   : in  t_axi_s_w_to_c;
+    i_data_sinusoids_axi_s_tready   : in  t_axi_s_w_to_c; -- @suppress "Unused port: i_data_sinusoids_axi_s_tready is not used in siriushdl.dbe_subband_generator_nco_1_0(rtl)"
 
     -- Status
     o_axi_hdr_iff_decim_err     : out std_logic;
@@ -223,7 +223,7 @@ architecture rtl of dbe_subband_generator_nco_1_0 is
   -- Assigned in Pre Stage 0
   signal hdr_sample_number_reg          : unsigned(c_dbe_subg_hdr_sampnum_msb-c_dbe_subg_hdr_sampnum_lsb downto 0);
   signal hdr_post_ifft_decim_reg        : unsigned(c_dbe_subg_hdr_postifftdec_msb-c_dbe_subg_hdr_postifftdec_lsb downto 0);
-  signal phase_inc_mult                 : unsigned(c_dbe_subg_hdr_nco_freq_msb-c_dbe_subg_hdr_nco_freq_lsb+c_samples_wide_log2 downto 0);
+  signal phase_inc_mult                 : unsigned(c_dbe_subg_hdr_nco_freq_msb-c_dbe_subg_hdr_nco_freq_lsb+c_samples_wide_log2 downto 0); -- @suppress "Signal phase_inc_mult is never read"
   signal phase_inc_reg                  : unsigned(c_dbe_subg_hdr_nco_freq_msb-c_dbe_subg_hdr_nco_freq_lsb downto 0);
   signal phase_start_reg                : unsigned(c_dbe_subg_hdr_nco_phase_msb-c_dbe_subg_hdr_nco_phase_lsb downto 0);
   signal dither_en_reg                  : unsigned(c_dbe_subg_hdr_nco_dither_msb-c_dbe_subg_hdr_nco_dither_lsb downto 0);
@@ -555,8 +555,8 @@ begin
 
   -- Always pass some data through the wide_mult pipe
   pre_mult_data(c_mult_pipe_ifft_decim_msb  downto c_mult_pipe_ifft_decim_lsb)  <= std_logic_vector(pre_ifft_decim_pipe(c_pre_pipe_lat-1));
-  pre_mult_data(c_mult_pipe_phase_start_msb downto c_mult_pipe_phase_start_lsb) <= std_logic_vector(pre_phase_start_pipe(c_pre_pipe_lat-1));
-  pre_mult_data(c_mult_pipe_dither_en_msb   downto c_mult_pipe_dither_en_lsb)   <= std_logic_vector(pre_dither_en_pipe(c_pre_pipe_lat-1));
+  pre_mult_data(c_mult_pipe_phase_start_msb downto c_mult_pipe_phase_start_lsb) <= std_logic_vector(pre_phase_start_pipe(c_pre_pipe_lat-1)); -- @suppress "Incorrect array size in assignment: expected (<g_phase_bits>) but was (<36>)"
+  pre_mult_data(c_mult_pipe_dither_en_msb   downto c_mult_pipe_dither_en_lsb)   <= std_logic_vector(pre_dither_en_pipe(c_pre_pipe_lat-1)); -- @suppress "Incorrect array size in assignment: expected (<g_max_phase_dither_bits>) but was (<8>)"
   pre_mult_data(c_mult_pipe_phase_inc_msb   downto c_mult_pipe_phase_inc_lsb)   <= std_logic_vector(pre_phase_inc_pipe(c_pre_pipe_lat-1)(g_phase_bits-1 downto 0));
   pre_mult_data(c_mult_pipe_trlr_en_lsb)                                        <= pre_trlr_en_pipe(c_pre_pipe_lat-1);
   pre_mult_data(c_mult_pipe_data_en_lsb)                                        <= pre_data_en_pipe(c_pre_pipe_lat-1);

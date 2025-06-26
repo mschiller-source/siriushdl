@@ -23,7 +23,7 @@ library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
 
-library std;
+--library std;
   use std.textio.all;
 
 library siriushdl;
@@ -144,10 +144,10 @@ architecture tb of dbe_subband_generator_nco_cocotb_1_0 is
   -- Constants
   --------------------------------------------
   --------------------------------------------
-  constant tb_name : string := "dbe_subband_generator_nco_cocotb_1_0.vhd";
+  constant tb_name : string := "dbe_subband_generator_nco_cocotb_1_0.vhd"; -- @suppress "Unused declaration"
 
   constant num_processes : natural := 4;
-  constant p_0_sequencer : natural := 0;
+  constant p_0_sequencer : natural := 0; -- @suppress "Unused declaration"
   constant p_1_config    : natural := 1;
   constant p_2_gen       : natural := 2;
   constant p_3_ana       : natural := 3;
@@ -229,8 +229,8 @@ architecture tb of dbe_subband_generator_nco_cocotb_1_0 is
   signal output_sinusoids_tready_rec  : t_axi_s_w_to_c;
 
   -- Status Signals
-  signal axi_hdr_iff_decim_err      : std_logic;
-  signal serialization_err          : std_logic;
+  signal axi_hdr_iff_decim_err      : std_logic; -- @suppress "Signal axi_hdr_iff_decim_err is never read"
+  signal serialization_err          : std_logic; -- @suppress "Signal serialization_err is never read"
 begin
   -----------------------------
   -- Clocks

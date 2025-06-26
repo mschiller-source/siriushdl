@@ -156,7 +156,7 @@ signal predecI                    : signed_array(g_samples_wide-1 downto 0)(g_bi
 signal predecQ                    : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0); -- @suppress "Signal predecQ is never read"
 signal gain_applied_data          : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 
-signal nc_nco_sinusoids           : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal nc_nco_sinusoids           : t_axi_s_c_to_w(tdata(c_message_data_width-1 downto 0),tstrb(c_message_tstrb_length-1 downto 0),tkeep(c_message_tstrb_length-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0)); -- @suppress "Signal nc_nco_sinusoids is never read"
 
 
 signal word_idx                   : unsigned(f_log2_ceil(g_ifft_size) downto 0);
@@ -959,6 +959,7 @@ ifft_proc_axi_output_inst : entity siriushdl.axis_buffer_1_0
     g_data_almost_full_thresh => 2*(g_ifft_size/g_samples_wide),
     g_meta_almost_full_thresh => 16,
     g_axi_mode_input          => FALSE,
+    g_axi_mode_output         => True,
     g_tstart_exists           => TRUE,
     g_packet_mode             => FALSE,
     g_max_packet_size         => (g_ifft_size/g_samples_wide)+2,

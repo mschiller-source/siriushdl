@@ -375,7 +375,7 @@ package body common_tb_package is
   procedure report_on_test(constant tb_name       : in    string;
                            constant test_select   : in    natural;
                            signal   test_flags : inout test_flags_array) is
-    variable v_vu_pass : boolean;
+    variable v_vu_pass : boolean; -- @suppress "Variable v_vu_pass is never read"
   begin
     v_vu_pass := true;
     if(test_flags(test_select).test_skipped='1') then
