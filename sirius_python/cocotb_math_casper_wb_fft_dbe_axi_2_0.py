@@ -103,7 +103,6 @@ async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sc
             expected_cdata,stagedebug=pfft(np.fft.fftshift(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize]),fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,not(do_fft),"./")
         else:
             expected_cdata,stagedebug=pfft(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize],fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,not(do_fft),"./")            
-        
         matdict = {}
         matdict['vhdl_cdata'] = np.squeeze(vhdl_cdata[packetidx,:])
         matdict['stagedebug'] = stagedebug
