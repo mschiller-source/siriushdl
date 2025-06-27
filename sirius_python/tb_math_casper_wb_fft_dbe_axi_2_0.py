@@ -43,3 +43,7 @@ def tb_math_casper_wb_fft_dbe_axi_2_0(lib,ui,root):
     #testbench.add_config(
     #    name=f"IFFT_test_bitrev_order",
     #    generics=dict(g_do_fft=c_do_fft,g_bitrevoutput=c_bitrevoutput))     
+
+    testbench.add_config(
+        name=f"FFT_test_normal_order_seperate",
+        generics=dict(g_do_fft=c_do_fft,g_bitrevoutput=c_bitrevoutput,g_use_seperate=True,g_use_fftshift=False))
