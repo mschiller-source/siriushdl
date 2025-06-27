@@ -80,7 +80,7 @@ memory-map:
           access: rw
           children:
           - field:
-              name: tx_interval
+              name: tx_rate
               description: Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
               range: 31-0
       - reg:

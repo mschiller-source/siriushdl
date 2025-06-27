@@ -33,8 +33,7 @@ use std.textio.all;
 
 library siriushdl;
   use siriushdl.pkg_sirius_def.slv_array;
-
-use work.protocol_tb_package.all;
+  use siriushdl.protocol_tb_package.all;
 
 package ethernet_tb_package is
     --------------------------------------------

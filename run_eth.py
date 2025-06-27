@@ -56,7 +56,7 @@ cgc=sp.compile_cern_general_cores(vu,script_dir,args)
 shdl = sp.compile_siriushdl(vu,script_dir,None)
 
 ###############################
-# Compile top
+# Add library source files
 ###############################
 verilog_axi = vu.add_library("verilog_axi")
 verilog_axi.add_source_files(join(script_dir,"external_ip/verilog-axi/rtl/axi_adapter_wr.v"))
@@ -83,10 +83,16 @@ shdl.add_source_files("./ip/axis_broadcast/hdl/*.vhd",allow_empty=True)
 shdl.add_source_files("./ip/dbe_proto_top/hdl/*.vhd",allow_empty=True)
 
 ###############################
-# Setup Testbenches
+# Add Testbenches
 ###############################
 # Add Test benches relevant to this script
 shdl.add_source_files("".join([script_dir, "/ip/pkg_ethernet/testbench/*.vhd"]),allow_empty=True)
+
+shdl.add_source_files("".join([script_dir, "/ip/dbe_output_packetizer/testbench/*.vhd"]),allow_empty=True)
+
+###############################
+# Setup Testbenches
+###############################
 
 # Setup the test configurations for tb_math_mult_wide_1_0
 sp.tb_seg_bus_bfm_1_0_setup(shdl)

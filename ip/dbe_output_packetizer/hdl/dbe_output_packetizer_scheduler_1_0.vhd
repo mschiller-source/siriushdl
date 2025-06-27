@@ -23,6 +23,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.unsigned_array;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
   use siriushdl.pkg_sirius_def.f_sum_slv;
+  use siriushdl.stream_config_cheby_1_0_consts_pkg.all;
   use siriushdl.dbe_output_packetizer_package.all;
 
 entity dbe_output_packetizer_scheduler is
@@ -50,9 +51,9 @@ entity dbe_output_packetizer_scheduler is
     i_stream_config_ram_rd_data     : in  std_logic_vector(c_stream_config_ram_width-1 downto 0);
 
     -- Generator Requests
-    i_gen_fifo_wr_rdy               : in  std_logic;
+    i_gen_fifo_full                 : in  std_logic;
     o_gen_fifo_wr_en                : out std_logic;
-    o_gen_fifo_wr_data              : out std_logic_vector((g_num_streams_log+16)-1 downto 0);
+    o_gen_fifo_wr_data              : out std_logic_vector(g_num_streams_log-1 downto 0);
 
     -- Status
     o_client_event_miss             : out std_logic_vector(g_num_clients-1 downto 0);
@@ -71,11 +72,11 @@ architecture rtl of dbe_output_packetizer_scheduler is
   constant c_queue_status_ram_lat     : natural := 3;
   constant c_queue_status_ram_lat_log : natural := f_log2_ceil(c_queue_status_ram_lat);
 
-  constant c_sched_fifo_rd_lat        : natural := 4;
+  constant c_sched_fifo_rd_lat        : natural := 3;
   constant c_sched_fifo_egr_port_lsb  : natural := 0;
   constant c_sched_fifo_egr_port_msb  : natural := c_sched_fifo_egr_port_lsb; -- 1 bit
   constant c_sched_fifo_tx_rate_lsb   : natural := c_sched_fifo_egr_port_msb + 1;
-  constant c_sched_fifo_tx_rate_msb   : natural := c_sched_fifo_tx_rate_lsb + (c_stream_config_ram_tx_rate_msb-c_stream_config_ram_tx_rate_lsb+1) - 1;
+  constant c_sched_fifo_tx_rate_msb   : natural := c_sched_fifo_tx_rate_lsb + (c_STREAM_CONFIG_STREAMS_0_STREAM_CON_5_TX_RATE_WIDTH) - 1;
   constant c_sched_fifo_stream_id_lsb : natural := c_sched_fifo_tx_rate_msb + 1;
   constant c_sched_fifo_stream_id_msb : natural := c_sched_fifo_stream_id_lsb + g_num_streams_log - 1;
   constant c_sched_fifo_data_width    : natural := c_sched_fifo_stream_id_msb + 1;
@@ -107,57 +108,58 @@ architecture rtl of dbe_output_packetizer_scheduler is
   -- Signals
   ----------------------
   -- Queue Status Update Arbitration
-  signal client_reqs                     : std_logic_vector(g_num_clients-1 downto 0);
-  signal client_acks                     : std_logic_vector(g_num_clients-1 downto 0);
-  signal client_stream_id_reg            : unsigned_array(g_num_clients-1 downto 0)(i_client_stream_id(0)'range);
-  signal client_bytes_avail_reg          : unsigned_array(g_num_clients-1 downto 0)(i_client_bytes_avail(0)'range);
+  signal client_reqs                         : std_logic_vector(g_num_clients-1 downto 0);
+  signal client_acks                         : std_logic_vector(g_num_clients-1 downto 0);
+  signal client_stream_id_reg                : unsigned_array(g_num_clients-1 downto 0)(i_client_stream_id(0)'range);
+  signal client_bytes_avail_reg              : unsigned_array(g_num_clients-1 downto 0)(i_client_bytes_avail(0)'range);
 
   -- Queue Status Update Processing
-  signal queue_status_ram_rd_en          : std_logic;
-  signal queue_status_ram_rd_valid       : std_logic_vector(c_queue_status_ram_lat-1 downto 0);
-  signal stream_sched_state              : t_stream_sched_state;
-  signal queue_status_rd_done            : std_logic;
-  signal queue_status_stream_id_reg      : unsigned(i_client_stream_id(0)'range);
-  signal queue_status_bytes_avail_reg    : unsigned(i_client_bytes_avail(0)'range);
-  signal stream_config_rd_done           : std_logic;
-  signal stream_config_ram_egr_port      : std_logic;
-  signal stream_config_ram_pkt_size      : unsigned(c_stream_config_ram_pkt_size_msb-c_stream_config_ram_pkt_size_lsb downto 0);
-  signal stream_config_ram_tx_rate       : unsigned(c_stream_config_ram_tx_rate_msb-c_stream_config_ram_tx_rate_lsb downto 0);
-  signal next_queue_bytes_avail          : unsigned(15 downto 0);
-  signal queue_status_sched_req          : std_logic;
-  signal queue_status_sched_data         : std_logic_vector(c_sched_fifo_data_width-1 downto 0);
+  signal queue_status_ram_rd_en              : std_logic;
+  signal queue_status_ram_rd_valid           : std_logic_vector(c_queue_status_ram_lat-1 downto 0);
+  signal stream_sched_state                  : t_stream_sched_state;
+  signal queue_status_rd_done                : std_logic;
+  signal queue_status_stream_id_reg          : unsigned(i_client_stream_id(0)'range);
+  signal queue_status_client_bytes_avail_reg : unsigned(i_client_bytes_avail(0)'range);
+  signal queue_status_queue_bytes_avail_reg  : unsigned(i_client_bytes_avail(0)'range);
+  signal stream_config_rd_done               : std_logic;
+  signal stream_config_ram_stream_valid      : std_logic;
+  signal stream_config_ram_egr_port          : std_logic;
+  signal stream_config_ram_pkt_size          : unsigned(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_4_PKT_SIZE_WIDTH-1 downto 0);
+  signal stream_config_ram_tx_rate           : unsigned(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_5_TX_RATE_WIDTH-1 downto 0);
+  signal next_queue_bytes_avail              : unsigned(15 downto 0);
+  signal queue_status_sched_req              : std_logic;
+  signal queue_status_sched_data             : std_logic_vector(c_sched_fifo_data_width-1 downto 0);
   
   -- Queue Status RAM
-  signal queue_status_ram_client_wr_en   : std_logic;
-  signal queue_status_ram_client_addr    : unsigned(g_num_streams_log-1 downto 0);
-  signal queue_status_ram_client_wr_data : std_logic_vector(15 downto 0);
-  signal queue_status_ram_client_rd_data : std_logic_vector(15 downto 0);
-  signal current_queue_bytes_avail       : unsigned(15 downto 0);
+  signal queue_status_ram_client_wr_en       : std_logic;
+  signal queue_status_ram_client_addr        : unsigned(g_num_streams_log-1 downto 0);
+  signal queue_status_ram_client_wr_data     : std_logic_vector(15 downto 0);
+  signal queue_status_ram_client_rd_data     : std_logic_vector(15 downto 0);
+  signal current_queue_bytes_avail           : unsigned(15 downto 0);
 
   -- Sched FIFO Arbitration
-  signal queue_status_sched_req_pending  : std_logic;
-  signal queue_status_sched_ack          : std_logic;
+  signal queue_status_sched_req_pending      : std_logic;
+  signal queue_status_sched_ack              : std_logic;
 
   -- Sched FIFO
-  signal sched_fifo_wr_data              : std_logic_vector(queue_status_sched_data'range);
-  signal sched_fifo_wr_en                : std_logic;
-  signal sched_fifo_rd_en                : std_logic;
-  signal sched_fifo_rd_data              : std_logic_vector(queue_status_sched_data'range);
-  signal sched_fifo_rd_valid             : std_logic;
-  signal sched_fifo_empty                : std_logic;
-  signal sched_fifo_full                 : std_logic;
-  signal sched_fifo_cnt                  : unsigned(g_num_streams_log downto 0);
+  signal sched_fifo_wr_data                  : std_logic_vector(queue_status_sched_data'range);
+  signal sched_fifo_wr_en                    : std_logic;
+  signal sched_fifo_rd_data                  : std_logic_vector(queue_status_sched_data'range);
+  signal sched_fifo_rd_valid                 : std_logic;
+  signal sched_fifo_empty                    : std_logic;
+  signal sched_fifo_full                     : std_logic;
+  signal sched_fifo_cnt                      : unsigned(g_num_streams_log downto 0);
 
   -- Shaper
-  signal current_tod                     : unsigned(35 downto 0);
-  signal sched_fifo_rd_en_pipe           : std_logic_vector(c_sched_fifo_rd_lat-1 downto 0);
-  signal shaper_req_pipe                 : std_logic_vector(c_shaper_pipe_lat-1 downto 0);
-  signal shaper_egr_port_pipe            : std_logic_vector(c_shaper_pipe_lat-1  downto 0);
-  signal shaper_tx_rate_pipe             : unsigned_array(c_shaper_pipe_lat-1  downto 0)(c_stream_config_ram_tx_rate_msb-c_stream_config_ram_tx_rate_lsb downto 0);
-  signal shaper_stream_id_pipe           : slv_array(c_shaper_pipe_lat-1  downto 0)(g_num_streams_log-1 downto 0);
-  signal egr_port_0_ndt                  : unsigned(current_tod'range);
-  signal egr_port_1_ndt                  : unsigned(current_tod'range);
-  signal stream_ndt                      : unsigned(current_tod'range);
+  signal current_tod                         : unsigned(35 downto 0);
+  signal sched_fifo_rd_en_pipe               : std_logic_vector(c_sched_fifo_rd_lat-1 downto 0);
+  signal shaper_req_pipe                     : std_logic_vector(c_shaper_pipe_lat-1 downto 0);
+  signal shaper_egr_port_pipe                : std_logic_vector(c_shaper_pipe_lat-1  downto 0);
+  signal shaper_tx_rate_pipe                 : unsigned_array(c_shaper_pipe_lat-1  downto 0)(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_5_TX_RATE_WIDTH-1 downto 0);
+  signal shaper_stream_id_pipe               : slv_array(c_shaper_pipe_lat-1  downto 0)(g_num_streams_log-1 downto 0);
+  signal egr_port_0_ndt                      : unsigned(current_tod'range);
+  signal egr_port_1_ndt                      : unsigned(current_tod'range);
+  signal stream_ndt                          : unsigned(current_tod'range);
   -- Note: The latency wrt to valid stream NDT data is based on the first read to the when the value is updated in RAM
   --       which means the actual latency is longer the shaper pipeline.
   signal stream_ndt_ram_wr_valid_lookback: std_logic_vector(c_shaper_pipe_lat+1 downto 0);
@@ -181,33 +183,35 @@ begin
     procedure reset is
     begin
       -- Request Arbitration
-      client_reqs                      <= (others=>'0');
-      client_stream_id_reg             <= (others=>(others=>'0'));
-      client_bytes_avail_reg           <= (others=>(others=>'0'));
+      client_reqs                         <= (others=>'0');
+      client_stream_id_reg                <= (others=>(others=>'0'));
+      client_bytes_avail_reg              <= (others=>(others=>'0'));
       -- Queue Status Updates
-      queue_status_ram_rd_en           <= '0';
-      queue_status_ram_rd_valid        <= (others=>'0');
-      stream_sched_state               <= idle;
-      client_acks                      <= (others=>'0');
-      o_stream_config_ram_rd_en        <= '0';
-      o_stream_config_ram_addr         <= (others=>'0');
-      queue_status_rd_done             <= '0';
-      queue_status_stream_id_reg       <= (others=>'0');
-      queue_status_bytes_avail_reg     <= (others=>'0');
-      stream_config_rd_done            <= '0';
-      stream_config_ram_egr_port       <= '0';
-      stream_config_ram_pkt_size       <= (others=>'0');
-      stream_config_ram_tx_rate        <= (others=>'0');
-      next_queue_bytes_avail           <= (others=>'0');
-      queue_status_ram_client_wr_en    <= '0';
-      queue_status_ram_client_addr     <= (others=>'0');
-      queue_status_ram_client_wr_data  <= (others=>'0');
-      queue_status_ram_client_rd_data  <= (others=>'0');
-      queue_status_sched_req           <= '0';
-      queue_status_sched_data          <= (others=>'0');
+      queue_status_ram_rd_en              <= '0';
+      queue_status_ram_rd_valid           <= (others=>'0');
+      stream_sched_state                  <= idle;
+      client_acks                         <= (others=>'0');
+      o_stream_config_ram_rd_en           <= '0';
+      o_stream_config_ram_addr            <= (others=>'0');
+      queue_status_rd_done                <= '0';
+      queue_status_stream_id_reg          <= (others=>'0');
+      queue_status_client_bytes_avail_reg <= (others=>'0');
+      queue_status_queue_bytes_avail_reg  <= (others=>'0');
+      stream_config_rd_done               <= '0';
+      stream_config_ram_stream_valid      <= '0';
+      stream_config_ram_egr_port          <= '0';
+      stream_config_ram_pkt_size          <= (others=>'0');
+      stream_config_ram_tx_rate           <= (others=>'0');
+      next_queue_bytes_avail              <= (others=>'0');
+      queue_status_ram_client_wr_en       <= '0';
+      queue_status_ram_client_addr        <= (others=>'0');
+      queue_status_sched_req              <= '0';
+      queue_status_sched_data             <= (others=>'0');
       -- Sched FIFO Arbitration
-      sched_fifo_wr_en                 <= '0';
-      sched_fifo_wr_data               <= (others=>'0');
+      queue_status_sched_req_pending      <= '0';
+      queue_status_sched_ack              <= '0';
+      sched_fifo_wr_en                    <= '0';
+      sched_fifo_wr_data                  <= (others=>'0');
     end procedure;
   begin
     if(i_clk'event and i_clk='1') then
@@ -245,19 +249,19 @@ begin
             queue_status_rd_done            <= '0';
             stream_config_rd_done           <= '0';
             queue_status_ram_client_wr_en   <= '0';
-            queue_status_ram_client_wr_data <= (others=>'0');
 
             -- Select a client with an ctive request
-            client_acks <= (others=>'0'); -- DEFAULT
             queue_status_ram_rd_en <= '0'; -- DEFAULT
             o_stream_config_ram_rd_en <= '0'; -- DEFAULT
+            client_acks <= (others=>'0'); -- DEFAULT
             for client in 0 to g_num_clients-1 loop
               if(client_reqs(client)='1') then
                 -- Ack arbiter
-                client_acks(client)          <= '1';
+                client_acks         <= (others=>'0'); -- Only let one client ACK
+                client_acks(client) <= '1';
                 -- Register data from arbiter
-                queue_status_stream_id_reg   <= client_stream_id_reg(client);
-                queue_status_bytes_avail_reg <= client_bytes_avail_reg(client);
+                queue_status_stream_id_reg <= client_stream_id_reg(client);
+                queue_status_client_bytes_avail_reg <= client_bytes_avail_reg(client);
                 -- Read from the queue status RAM
                 queue_status_ram_rd_en       <= '1';
                 queue_status_ram_client_addr <= client_stream_id_reg(client);
@@ -269,22 +273,25 @@ begin
             end loop;
 
           when sched_rd_wait =>
+            queue_status_ram_rd_en <= '0';
+            o_stream_config_ram_rd_en <= '0';
             client_acks <= (others=>'0');
 
             -- Wait for queue status RAM rd_data to be valid
             queue_status_rd_done <= '0'; -- DEFAULT
             if(queue_status_ram_rd_valid(c_queue_status_ram_lat-1)='1') then
               queue_status_rd_done <= '1';
-              queue_status_bytes_avail_reg <= current_queue_bytes_avail;
+              queue_status_queue_bytes_avail_reg <= current_queue_bytes_avail;
             end if;
 
             -- Wait for stream config RAM rd_data to be valid
             stream_config_rd_done <= '0'; -- DEFAULT
             if(i_stream_config_ram_rd_valid='1') then
-              stream_config_rd_done      <= '1';
-              stream_config_ram_egr_port <= i_stream_config_ram_rd_data(c_stream_config_ram_egr_port_lsb);
-              stream_config_ram_pkt_size <= unsigned(i_stream_config_ram_rd_data(c_stream_config_ram_pkt_size_msb downto c_stream_config_ram_pkt_size_lsb));
-              stream_config_ram_tx_rate  <= unsigned(i_stream_config_ram_rd_data(c_stream_config_ram_tx_rate_msb downto c_stream_config_ram_tx_rate_lsb));
+              stream_config_rd_done          <= '1';
+              stream_config_ram_stream_valid <= i_stream_config_ram_rd_data(c_stream_config_ram_stream_valid_lsb);
+              stream_config_ram_egr_port     <= i_stream_config_ram_rd_data(c_stream_config_ram_egr_port_lsb);
+              stream_config_ram_pkt_size     <= unsigned(i_stream_config_ram_rd_data(c_stream_config_ram_pkt_size_msb downto c_stream_config_ram_pkt_size_lsb));
+              stream_config_ram_tx_rate      <= unsigned(i_stream_config_ram_rd_data(c_stream_config_ram_tx_rate_msb downto c_stream_config_ram_tx_rate_lsb));
             end if;
 
             -- Decide that both rd_data are valid as quickly as possible
@@ -296,13 +303,20 @@ begin
             end if;
 
           when sched_decision =>
+            -- Clean up done status
+            queue_status_rd_done <= '0';
+            stream_config_rd_done <= '0';
             -- Always update the queue status RAM regardless of scheduling decision
             queue_status_ram_client_wr_en <= '1';
 
             queue_status_sched_req <= '0'; -- DEFAULT
-            if((current_queue_bytes_avail+queue_status_bytes_avail_reg)>=unsigned(stream_config_ram_pkt_size)) then
+            if(stream_config_ram_stream_valid='0') then
+              -- Stream is disabled, don't accumlate data for the queue
+              next_queue_bytes_avail <= (others=>'0');
+              stream_sched_state <= idle;
+            elsif((queue_status_queue_bytes_avail_reg + queue_status_client_bytes_avail_reg)>=unsigned(stream_config_ram_pkt_size)) then
               -- Enough data to schedule a packet for the stream
-              next_queue_bytes_avail <= current_queue_bytes_avail + queue_status_bytes_avail_reg - stream_config_ram_pkt_size;
+              next_queue_bytes_avail <= queue_status_queue_bytes_avail_reg + queue_status_client_bytes_avail_reg - stream_config_ram_pkt_size;
               if(queue_status_sched_req_pending='0') then
                 -- Make the request and go back to idle
                 queue_status_sched_req <= '1';
@@ -312,7 +326,7 @@ begin
               end if;
             else
               -- Can't schedule the stream
-              next_queue_bytes_avail <= current_queue_bytes_avail + queue_status_bytes_avail_reg;
+              next_queue_bytes_avail <= queue_status_queue_bytes_avail_reg + queue_status_client_bytes_avail_reg;
               stream_sched_state <= idle;
             end if;
 
@@ -410,7 +424,7 @@ begin
     generic map(
       arst0_srst1         => '1',
       rst_act_lvl         => '1',
-      data_width          => 2**g_num_streams_log,
+      data_width          => sched_fifo_wr_data'length,
       depth               => 2**g_num_streams_log
     )
     port map(
@@ -421,7 +435,7 @@ begin
       wr_data              => sched_fifo_wr_data,
       wr_en                => sched_fifo_wr_en,
 
-      rd_en                => sched_fifo_rd_en,
+      rd_en                => sched_fifo_rd_en_pipe(0),
       rd_data              => sched_fifo_rd_data,
       rd_valid             => sched_fifo_rd_valid,
 
@@ -441,9 +455,23 @@ begin
   p_shaper : process(i_clk)
     procedure reset is
     begin
-      current_tod         <= (others=>'0');
-      egr_port_0_ndt      <= (others=>'0');
-      egr_port_1_ndt      <= (others=>'0');
+      current_tod                          <= (others=>'0');
+      egr_port_0_ndt                       <= (others=>'0');
+      egr_port_1_ndt                       <= (others=>'0');
+      sched_fifo_rd_en_pipe                <= (others=>'0');
+      shaper_req_pipe                      <= (others=>'0');
+      shaper_egr_port_pipe                 <= (others=>'0');
+      shaper_tx_rate_pipe                  <= (others=>(others=>'0'));
+      shaper_stream_id_pipe                <= (others=>(others=>'0'));
+      stream_ndt                           <= (others=>'0');
+      stream_ndt_ram_wr_valid_lookback     <= (others=>'0');
+      stream_ndt_ram_wr_stream_id_lookback <= (others=>(others=>'0'));
+      stream_ndt_ram_wr_data_lookback      <= (others=>(others=>'0'));
+      stream_ndt_ram_rd_addr               <= (others=>'0');
+      sched_fifo_recirc_req                <= '0';
+      sched_fifo_recirc_data               <= (others=>'0');
+      o_gen_fifo_wr_en                     <= '0';
+      o_gen_fifo_wr_data                   <= (others=>'0');
     end procedure;
   begin
     if(i_clk'event and i_clk='1') then
@@ -481,7 +509,7 @@ begin
         end if;
 
         -----------------------------------
-        -- Stage c_stream_ndtr_ram_lat-1
+        -- Stage c_stream_ndt_ram_lat-1
         -----------------------------------
         if(shaper_req_pipe(c_stream_ndt_ram_lat-1)='1') then
           -- Validate RAM data before using it.
@@ -498,13 +526,14 @@ begin
         end if;
 
         -----------------------------------
-        -- Stage c_stream_ndtr_ram_lat
+        -- Stage c_stream_ndt_ram_lat
         -----------------------------------
         -- Pipelines
         stream_ndt_ram_wr_valid_lookback(stream_ndt_ram_wr_data_lookback'left downto 1) <= stream_ndt_ram_wr_valid_lookback(stream_ndt_ram_wr_valid_lookback'left-1 downto 0);
         stream_ndt_ram_wr_stream_id_lookback(stream_ndt_ram_wr_data_lookback'left downto 1) <= stream_ndt_ram_wr_stream_id_lookback(stream_ndt_ram_wr_stream_id_lookback'left-1 downto 0);
         stream_ndt_ram_wr_data_lookback(stream_ndt_ram_wr_data_lookback'left downto 1) <= stream_ndt_ram_wr_data_lookback(stream_ndt_ram_wr_data_lookback'left-1 downto 0);
 
+        o_gen_fifo_wr_en                        <= '0'; -- DEFAULT
         sched_fifo_recirc_req                   <= '0'; -- DEFAULT
         stream_ndt_ram_wr_valid_lookback(0)     <= '0'; -- DEFAULT
         stream_ndt_ram_wr_stream_id_lookback(0) <= (others=>'0'); -- DEFAULT
@@ -513,15 +542,18 @@ begin
           -- Shaping decision
           if(shaper_egr_port_pipe(c_stream_ndt_ram_lat)='0') then
             if(current_tod >= stream_ndt and
-               current_tod >= egr_port_0_ndt) then
+               current_tod >= egr_port_0_ndt and
+               i_gen_fifo_full='0') then
               -- Can be generated!
+              o_gen_fifo_wr_en <= '1';
+              o_gen_fifo_wr_data <= shaper_stream_id_pipe(c_stream_ndt_ram_lat);
               -- Update stream NDT
               stream_ndt_ram_wr_valid_lookback(0) <= '1';
               stream_ndt_ram_wr_stream_id_lookback(0) <= shaper_stream_id_pipe(c_stream_ndt_ram_lat);
               stream_ndt_ram_wr_data_lookback(0) <= current_tod + shaper_tx_rate_pipe(c_stream_ndt_ram_lat);
               egr_port_0_ndt <= current_tod + unsigned(i_egr_port_0_tx_rate);
             else
-              -- Recirculate until tx rate is sufficiently limited
+              -- Recirculate until tx rate is sufficiently limited (or there is room in the gen FIFO)
               sched_fifo_recirc_req  <= '1';
               sched_fifo_recirc_data(c_sched_fifo_egr_port_lsb)                                    <= shaper_egr_port_pipe(c_stream_ndt_ram_lat);
               sched_fifo_recirc_data(c_sched_fifo_tx_rate_msb downto c_sched_fifo_tx_rate_lsb)     <= std_logic_vector(shaper_tx_rate_pipe(c_stream_ndt_ram_lat));
@@ -529,15 +561,18 @@ begin
             end if;
           else
             if(current_tod >= stream_ndt and
-               current_tod >= egr_port_1_ndt) then
+               current_tod >= egr_port_1_ndt and
+               i_gen_fifo_full='0') then
               -- Can be generated!
+              o_gen_fifo_wr_en <= '1';
+              o_gen_fifo_wr_data <= shaper_stream_id_pipe(c_stream_ndt_ram_lat);
               -- Update stream NDT
               stream_ndt_ram_wr_valid_lookback(0) <= '1';
               stream_ndt_ram_wr_stream_id_lookback(0) <= shaper_stream_id_pipe(c_stream_ndt_ram_lat);
               stream_ndt_ram_wr_data_lookback(0) <= current_tod + shaper_tx_rate_pipe(c_stream_ndt_ram_lat);
               egr_port_1_ndt <= current_tod + unsigned(i_egr_port_1_tx_rate);
             else
-              -- Recirculate until tx rate is sufficiently limited
+              -- Recirculate until tx rate is sufficiently limited (or there is room in the gen FIFO)
               sched_fifo_recirc_req  <= '1';
               sched_fifo_recirc_data(c_sched_fifo_egr_port_lsb)                                    <= shaper_egr_port_pipe(c_stream_ndt_ram_lat);
               sched_fifo_recirc_data(c_sched_fifo_tx_rate_msb downto c_sched_fifo_tx_rate_lsb)     <= std_logic_vector(shaper_tx_rate_pipe(c_stream_ndt_ram_lat));
@@ -545,76 +580,6 @@ begin
             end if;
           end if;
         end if;
-
-
-        --case(shaper_state) is
-        --  when idle =>
-        --    sched_fifo_rd_en <= '0'; -- DEFAULT
-        --    if(sched_fifo_empty='0') then
-        --      sched_fifo_rd_en <= '1';
-        --      shaper_state <= shape_rd_wait;
-        --    end if;
-
-        --  when shape_rd_wait =>
-        --    sched_fifo_rd_en <= '0';
-
-        --    -- Wait for stream NDT RAM rd_data to be valid
-        --    stream_ndt_rd_done <= '0'; -- DEFAULT
-        --    if(stream_ndt_ram_rd_valid(c_stream_ndt_ram_lat-1)='1') then
-        --      stream_ndt_rd_done <= '1';
-        --      stream_ndt <= stream_ndt_ram_rd_data;
-        --    end if;
-
-        --    -- Wait for sched FIFO rd_data to be valid
-        --    sched_fifo_rd_done <= '0'; -- DEFAULT
-        --    if(sched_fifo_rd_valid='1') then
-        --      sched_fifo_rd_done <= '1';
-        --      sched_fifo_rd_egr_port   <= sched_fifo_rd_data(c_sched_fifo_egr_port_lsb);
-        --      sched_fifo_rd_tx_rate    <= sched_fifo_rd_data(c_sched_fifo_tx_rate_msb downto c_sched_fifo_tx_rate_lsb);
-        --      sched_fifo_rd_stream_id  <= sched_fifo_rd_data(c_sched_fifo_stream_id_msb downto c_sched_fifo_stream_id_lsb);
-        --    end if;
-
-        --    -- Decide that both rd_data are valid as quickly as possible
-        --    -- No need to wait for both rd_dones to assert before moving on
-        --    if((stream_ndt_ram_rd_valid(c_stream_ndt_ram_lat-1)='1' and sched_fifo_rd_valid='1') or -- Returned at the same time
-        --       (stream_ndt_ram_rd_valid(c_stream_ndt_ram_lat-1)='1' and sched_fifo_rd_done='1') or -- sched FIFO returned first
-        --       (stream_ndt_rd_done ='1' and sched_fifo_rd_valid='1')) then -- stream NDT RAM returned first
-        --      stream_sched_state <= shape_decision;
-        --    end if;
-
-        --  when shape_decision =>
-        --    -- Only update the stream/port NDT if the packet actually uses its credit
-        --    stream_ndt_ram_wr_en <= '0'; -- DEFAULT
-        --    queue_status_sched_req <= '0'; -- DEFAULT
-        --    if(current_tod>=stream_ndt) then
-        --      -- Enough time has elapsed to allow for the stream to depart
-        --      -- Write the stream to the gen FIFO
-        --      -- Update the NDT for the stream
-        --      next_queue_bytes_avail <= current_queue_bytes_avail + queue_status_bytes_avail_reg - stream_config_ram_pkt_size;
-        --      if(queue_status_sched_req_pending='0') then
-        --        -- Make the request and go back to idle
-        --        queue_status_sched_req <= '1';
-        --        stream_sched_state <= idle;
-        --      else
-        --        stream_sched_state <= sched_fifo_wait;
-        --      end if;
-        --    else
-        --      -- Can't schedule the stream
-        --      next_queue_bytes_avail <= current_queue_bytes_avail + queue_status_bytes_avail_reg;
-        --      stream_sched_state <= idle;
-        --    end if;
-
-        --  when sched_fifo_wait =>
-        --    -- Waiting on the sched FIFO arbiter
-        --    queue_status_ram_client_wr_en <= '0';
-
-        --    queue_status_sched_req <= '0'; -- DEFAULT
-        --    if(queue_status_sched_req_pending='0') then
-        --      -- Make the request and go back to idle
-        --      queue_status_sched_req <= '1';
-        --      stream_sched_state <= idle;
-        --    end if;
-        --end case;
       end if;
     end if;
   end process; 

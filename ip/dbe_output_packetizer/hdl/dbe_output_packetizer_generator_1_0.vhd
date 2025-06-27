@@ -21,6 +21,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
   use siriushdl.seg_bus_package_common.seg_bus_if_record;
   use siriushdl.dbe_output_packetizer_package.all;
+  use siriushdl.stream_config_cheby_1_0_consts_pkg.all;
 
 entity dbe_output_packetizer_generator is
   generic (
@@ -90,14 +91,14 @@ entity dbe_output_packetizer_generator is
     -- Stream Config RAM
     -------------------------
     o_stream_config_ram_rd_en    : out std_logic;
-    o_stream_cofnig_ram_addr     : out unsigned(g_num_streams_log-1 downto 0);
+    o_stream_config_ram_addr     : out unsigned(g_num_streams_log-1 downto 0);
     i_stream_config_ram_rd_valid : in  std_logic;
     i_stream_config_ram_rd_data  : in  std_logic_vector(c_stream_config_ram_width-1 downto 0);
 
     -------------------------
     -- Sched FIFO Interface
     -------------------------
-    i_sched_fifo_cnt             : in  unsigned(g_num_streams_log-1 downto 0);
+    i_sched_fifo_cnt             : in  unsigned(g_num_streams_log downto 0);
     o_sched_fifo_rd_en           : out std_logic;
     i_sched_fifo_rd_valid        : in  std_logic;
     i_sched_fifo_stream_id       : in  std_logic_vector(g_num_streams_log-1 downto 0);
@@ -129,6 +130,7 @@ architecture rtl of dbe_output_packetizer_generator is
   ----------------------
   type t_eth_frame_gen_state is (
     idle,
+    sched_fifo_rd_wait,
     stream_config_rd_wait,
     gen
   );
@@ -142,9 +144,8 @@ architecture rtl of dbe_output_packetizer_generator is
                                          inframe(15 downto 0),
                                          eop_empty(15 downto 0)(2 downto 0)
                                       );
-  signal stream_config_ram_ip_da    : std_logic_vector(c_stream_config_ram_ip_da_msb    - c_stream_config_ram_ip_da_lsb    downto 0);
-  signal stream_config_ram_pkt_size : std_logic_vector(c_stream_config_ram_pkt_size_msb - c_stream_config_ram_pkt_size_lsb downto 0);
-  signal stream_config_ram_tx_rate  : std_logic_vector(c_stream_config_ram_tx_rate_msb  - c_stream_config_ram_tx_rate_lsb  downto 0);
+  signal stream_config_ram_ip_da    : std_logic_vector(127 downto 0);
+  signal stream_config_ram_pkt_size : std_logic_vector(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_4_PKT_SIZE_WIDTH-1 downto 0);
   signal stream_config_ram_egr_port : std_logic;
   signal stream_config_ram_bcast    : std_logic;
   signal stream_config_ram_snoop    : std_logic;
@@ -160,7 +161,10 @@ begin
     procedure reset is
     begin
       -- Ethernet Frame Header Engine
-      eth_frame_gen_state <= idle;
+      eth_frame_gen_state        <= idle;
+      o_sched_fifo_rd_en         <= '0';
+      o_stream_config_ram_rd_en  <= '0';
+      o_stream_config_ram_addr   <= (others=>'0');
       eth_frame_seg_bus_tx_if.data(eth_frame_seg_bus_tx_if.data'range)           <= (eth_frame_seg_bus_tx_if.data'range=>(eth_frame_seg_bus_tx_if.data(0)'range=>'0'));
       eth_frame_seg_bus_tx_if.valid                                              <= '0';
       eth_frame_seg_bus_tx_if.inframe(eth_frame_seg_bus_tx_if.inframe'range)     <= (eth_frame_seg_bus_tx_if.inframe'range=>'0');
@@ -188,18 +192,28 @@ begin
             o_sched_fifo_rd_en <= '0'; -- DEFAULT
             if(i_sched_fifo_cnt>0) then
               o_sched_fifo_rd_en <= '1';
+              eth_frame_gen_state <= sched_fifo_rd_wait;
+            end if;
+
+          when sched_fifo_rd_wait =>
+            o_sched_fifo_rd_en <= '0';
+            o_stream_config_ram_rd_en <= i_sched_fifo_rd_valid;
+            o_stream_config_ram_addr  <= unsigned(i_sched_fifo_stream_id);
+            if(i_sched_fifo_rd_valid='1') then
               eth_frame_gen_state <= stream_config_rd_wait;
             end if;
 
           when stream_config_rd_wait =>
-            o_sched_fifo_rd_en <= '0';
+            o_stream_config_ram_rd_en <= '0';
             if(i_stream_config_ram_rd_valid='1') then
-              stream_config_ram_ip_da    <= i_stream_config_ram_rd_data(c_stream_config_ram_ip_da_msb    downto c_stream_config_ram_ip_da_lsb);
-              stream_config_ram_pkt_size <= i_stream_config_ram_rd_data(c_stream_config_ram_pkt_size_msb downto c_stream_config_ram_pkt_size_lsb);
-              stream_config_ram_tx_rate  <= i_stream_config_ram_rd_data(c_stream_config_ram_tx_rate_msb  downto c_stream_config_ram_tx_rate_lsb);
-              stream_config_ram_egr_port <= i_stream_config_ram_rd_data(c_stream_config_ram_egr_port_lsb);
-              stream_config_ram_bcast    <= i_stream_config_ram_rd_data(c_stream_config_ram_bcast_lsb);
-              stream_config_ram_snoop    <= i_stream_config_ram_rd_data(c_stream_config_ram_snoop_lsb);
+              stream_config_ram_ip_da(31 downto 0)   <= i_stream_config_ram_rd_data(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_0_IP_DA_0_OFFSET+c_STREAM_CONFIG_STREAMS_0_STREAM_CON_0_IP_DA_0_WIDTH-1 downto c_STREAM_CONFIG_STREAMS_0_STREAM_CON_0_IP_DA_0_OFFSET);
+              stream_config_ram_ip_da(63 downto 32)  <= i_stream_config_ram_rd_data(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_1_IP_DA_1_OFFSET+c_STREAM_CONFIG_STREAMS_0_STREAM_CON_1_IP_DA_1_WIDTH-1 downto c_STREAM_CONFIG_STREAMS_0_STREAM_CON_1_IP_DA_1_OFFSET);
+              stream_config_ram_ip_da(95 downto 64)  <= i_stream_config_ram_rd_data(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_2_IP_DA_2_OFFSET+c_STREAM_CONFIG_STREAMS_0_STREAM_CON_2_IP_DA_2_WIDTH-1 downto c_STREAM_CONFIG_STREAMS_0_STREAM_CON_2_IP_DA_2_OFFSET);
+              stream_config_ram_ip_da(127 downto 96) <= i_stream_config_ram_rd_data(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_3_IP_DA_3_OFFSET+c_STREAM_CONFIG_STREAMS_0_STREAM_CON_3_IP_DA_3_WIDTH-1 downto c_STREAM_CONFIG_STREAMS_0_STREAM_CON_3_IP_DA_3_OFFSET);
+              stream_config_ram_pkt_size <= i_stream_config_ram_rd_data(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_4_PKT_SIZE_OFFSET+c_STREAM_CONFIG_STREAMS_0_STREAM_CON_4_PKT_SIZE_WIDTH-1 downto c_STREAM_CONFIG_STREAMS_0_STREAM_CON_4_PKT_SIZE_OFFSET);
+              stream_config_ram_egr_port <= i_stream_config_ram_rd_data(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_6_EGR_PORT_OFFSET);
+              stream_config_ram_bcast    <= i_stream_config_ram_rd_data(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_6_BROADCAST_OFFSET);
+              stream_config_ram_snoop    <= i_stream_config_ram_rd_data(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_6_SNOOP_OFFSET);
               eth_frame_gen_state <= gen;
             end if;
 

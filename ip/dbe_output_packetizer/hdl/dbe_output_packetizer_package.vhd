@@ -11,6 +11,10 @@
 library ieee;
   use ieee.std_logic_1164.all;
 
+library siriushdl;
+  use siriushdl.pkg_sirius_def.f_log2_ceil;
+  use siriushdl.stream_config_cheby_1_0_consts_pkg.all;
+
 package dbe_output_packetizer_package is
   ----------------------
   -- Constants
@@ -22,19 +26,28 @@ package dbe_output_packetizer_package is
   constant c_ethertype_ipv6 : std_logic_vector(15 downto 0) := x"86DD";
 
   -- Stream Config RAM
-  constant c_stream_config_ram_ip_da_lsb    : natural := 0;
-  constant c_stream_config_ram_ip_da_msb    : natural := c_stream_config_ram_ip_da_lsb + 128 - 1;
-  constant c_stream_config_ram_pkt_size_lsb : natural := c_stream_config_ram_ip_da_msb + 1;
-  constant c_stream_config_ram_pkt_size_msb : natural := c_stream_config_ram_pkt_size_lsb + 16 - 1;
-  constant c_stream_config_ram_tx_rate_lsb  : natural := c_stream_config_ram_pkt_size_msb + 1;
-  constant c_stream_config_ram_tx_rate_msb  : natural := c_stream_config_ram_tx_rate_lsb + 32 - 1;
-  constant c_stream_config_ram_egr_port_lsb : natural := c_stream_config_ram_tx_rate_msb + 1;
-  constant c_stream_config_ram_egr_port_msb : natural := c_stream_config_ram_egr_port_lsb; -- 1 bit
-  constant c_stream_config_ram_bcast_lsb    : natural := c_stream_config_ram_egr_port_msb + 1;
-  constant c_stream_config_ram_bcast_msb    : natural := c_stream_config_ram_bcast_lsb; -- 1 bit
-  constant c_stream_config_ram_snoop_lsb    : natural := c_stream_config_ram_bcast_msb + 1;
-  constant c_stream_config_ram_snoop_msb    : natural := c_stream_config_ram_snoop_lsb; -- 1 bit
-  constant c_stream_config_ram_width        : natural := c_stream_config_ram_snoop_msb+1;
+  constant c_stream_config_ram_ip_da_0_lsb      : natural := 0;
+  constant c_stream_config_ram_ip_da_0_msb      : natural := c_stream_config_ram_ip_da_0_lsb + c_STREAM_CONFIG_STREAMS_0_STREAM_CON_0_IP_DA_0_WIDTH - 1;
+  constant c_stream_config_ram_ip_da_1_lsb      : natural := c_stream_config_ram_ip_da_0_msb + 1;
+  constant c_stream_config_ram_ip_da_1_msb      : natural := c_stream_config_ram_ip_da_1_lsb + c_STREAM_CONFIG_STREAMS_0_STREAM_CON_1_IP_DA_1_WIDTH - 1;
+  constant c_stream_config_ram_ip_da_2_lsb      : natural := c_stream_config_ram_ip_da_1_msb + 1;
+  constant c_stream_config_ram_ip_da_2_msb      : natural := c_stream_config_ram_ip_da_2_lsb + c_STREAM_CONFIG_STREAMS_0_STREAM_CON_2_IP_DA_2_WIDTH - 1;
+  constant c_stream_config_ram_ip_da_3_lsb      : natural := c_stream_config_ram_ip_da_2_msb + 1;
+  constant c_stream_config_ram_ip_da_3_msb      : natural := c_stream_config_ram_ip_da_3_lsb + c_STREAM_CONFIG_STREAMS_0_STREAM_CON_3_IP_DA_3_WIDTH - 1;
+  constant c_stream_config_ram_pkt_size_lsb     : natural := c_stream_config_ram_ip_da_3_msb + 1;
+  constant c_stream_config_ram_pkt_size_msb     : natural := c_stream_config_ram_pkt_size_lsb + c_STREAM_CONFIG_STREAMS_0_STREAM_CON_4_PKT_SIZE_WIDTH- 1;
+  constant c_stream_config_ram_tx_rate_lsb      : natural := c_stream_config_ram_pkt_size_msb + 1;
+  constant c_stream_config_ram_tx_rate_msb      : natural := c_stream_config_ram_tx_rate_lsb + c_STREAM_CONFIG_STREAMS_0_STREAM_CON_5_TX_RATE_WIDTH- 1;
+  constant c_stream_config_ram_stream_valid_lsb : natural := c_stream_config_ram_tx_rate_msb + 1;
+  constant c_stream_config_ram_stream_valid_msb : natural := c_stream_config_ram_stream_valid_lsb; -- 1 bit
+  constant c_stream_config_ram_egr_port_lsb     : natural := c_stream_config_ram_stream_valid_msb + 1;
+  constant c_stream_config_ram_egr_port_msb     : natural := c_stream_config_ram_egr_port_lsb; -- 1 bit
+  constant c_stream_config_ram_bcast_lsb        : natural := c_stream_config_ram_egr_port_msb + 1;
+  constant c_stream_config_ram_bcast_msb        : natural := c_stream_config_ram_bcast_lsb; -- 1 bit
+  constant c_stream_config_ram_snoop_lsb        : natural := c_stream_config_ram_bcast_msb + 1;
+  constant c_stream_config_ram_snoop_msb        : natural := c_stream_config_ram_snoop_lsb; -- 1 bit
+  constant c_stream_config_ram_width            : natural := c_stream_config_ram_snoop_msb+1;
+  constant c_stream_config_ram_width_log        : natural := f_log2_ceil(c_stream_config_ram_width);
 
   -- Start by calculating header locations assuming the all bit locations are 
   -----------------------------------

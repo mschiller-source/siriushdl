@@ -24,6 +24,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.f_div_ceil;
   use siriushdl.seg_bus_package_common.all;
   use siriushdl.dbe_output_packetizer_package.all;
+  use siriushdl.stream_config_cheby_1_0_consts_pkg.all;
 
 entity dbe_output_packetizer is
   generic (
@@ -71,10 +72,10 @@ architecture rtl of dbe_output_packetizer is
   -- Constants
   ----------------------
   -- Stream Config RAM
-  constant c_stream_config_ram_rd_lat             : natural := 4;
-  constant c_stream_config_ram_rd_lat_log         : natural := f_log2_ceil(c_stream_config_ram_rd_lat);
-  constant c_stream_config_ram_num_byte_words     : natural := f_div_ceil(c_stream_config_ram_width,8);
-  constant c_stream_config_ram_num_byte_words_log : natural := f_log2_ceil(c_stream_config_ram_num_byte_words);
+  constant c_stream_config_ram_rd_lat       : natural := 4;
+  constant c_stream_config_ram_rd_lat_log   : natural := f_log2_ceil(c_stream_config_ram_rd_lat);
+  constant c_stream_config_ram_num_word     : natural := 8;
+  constant c_stream_config_ram_num_word_log : natural := f_log2_ceil(c_stream_config_ram_num_word);
 
   ----------------------
   -- Types
@@ -158,34 +159,30 @@ architecture rtl of dbe_output_packetizer is
   -- Max L2 Rate
   signal egr_port_1_max_l2_rate             : std_logic_vector(31 downto 0);
 
-  -- Stream Config
-  signal stream_config_ram_axi_c_to_w       : t_axi_mm_lite32_c_to_w;
-  signal stream_config_ram_axi_w_to_c       : t_axi_mm_lite32_w_to_c;
-
   -- Stream Config RAM Arbitration
   signal stream_config_ram_state            : t_stream_config_ram_state;
   signal axi_rd_cnt                         : unsigned(c_stream_config_ram_rd_lat_log-1 downto 0);
   signal stream_config_axi_wr_addr_valid    : std_logic;
-  signal stream_config_axi_wr_addr          : unsigned(g_num_streams_log+g_num_clients_log-1 downto 0);
-  signal stream_config_axi_wr_word_sel      : unsigned(c_stream_config_ram_num_byte_words_log-2-1 downto 0);
+  signal stream_config_axi_wr_addr          : unsigned(g_num_streams_log-1 downto 0);
+  signal stream_config_axi_wr_word_sel      : unsigned(c_stream_config_ram_num_word_log-1 downto 0);
   signal stream_config_axi_wr_data_valid    : std_logic;
   signal stream_config_axi_wr_data          : std_logic_vector(31 downto 0);
   signal stream_config_axi_rd_addr_valid    : std_logic;
-  signal stream_config_axi_rd_addr          : unsigned(g_num_streams_log+g_num_clients_log-1 downto 0);
-  signal stream_config_axi_rd_word_sel      : unsigned(c_stream_config_ram_num_byte_words_log-2-1 downto 0);
+  signal stream_config_axi_rd_addr          : unsigned(g_num_streams_log-1 downto 0);
+  signal stream_config_axi_rd_word_sel      : unsigned(c_stream_config_ram_num_word_log-1 downto 0);
   signal pkt_gen_stream_config_ram_rd_en    : std_logic;
-  signal pkt_gen_stream_config_ram_rd_addr  : unsigned(g_num_streams_log+g_num_clients_log-1 downto 0);
+  signal pkt_gen_stream_config_ram_rd_addr  : unsigned(g_num_streams_log-1 downto 0);
   signal pkt_gen_stream_config_ram_rd_valid : std_logic_vector(c_stream_config_ram_rd_lat-1 downto 0);
   signal sched_stream_config_ram_rd_valid   : std_logic_vector(c_stream_config_ram_rd_lat-1 downto 0);
 
   -- Stream Config RAM
   signal arb_stream_config_ram_wr_en        : std_logic;
-  signal arb_stream_config_ram_addr         : unsigned(g_num_streams_log+g_num_clients_log-1 downto 0);
+  signal arb_stream_config_ram_addr         : unsigned(g_num_streams_log-1 downto 0);
   signal arb_stream_config_ram_wr_data      : std_logic_vector(c_stream_config_ram_width-1 downto 0);
   signal arb_stream_config_ram_rd_data      : std_logic_vector(c_stream_config_ram_width-1 downto 0);
 
   signal sched_stream_config_ram_rd_en      : std_logic;
-  signal sched_stream_config_ram_addr       : unsigned(g_num_streams_log+g_num_clients_log-1 downto 0);
+  signal sched_stream_config_ram_addr       : unsigned(g_num_streams_log-1 downto 0);
   signal sched_stream_config_ram_rd_data    : std_logic_vector(c_stream_config_ram_width-1 downto 0);
 
   -- Sched to Gen FIFO
@@ -379,14 +376,28 @@ begin
   process(i_eth_clk)
     procedure reset is
     begin
-      stream_config_axi_w_to_c.awready <= '0';
-      stream_config_axi_w_to_c.wready  <= '0';
-      stream_config_axi_w_to_c.bvalid  <= '0';
-      stream_config_axi_w_to_c.bresp   <= "00";
-      stream_config_axi_w_to_c.arready <= '0';
-      stream_config_axi_w_to_c.rvalid  <= '0';
-      stream_config_axi_w_to_c.rdata   <= (others=>'0');
-      stream_config_axi_w_to_c.rresp   <= "00";
+      pkt_gen_stream_config_ram_rd_valid <= (others=>'0');
+      sched_stream_config_ram_rd_valid   <= (others=>'0');
+      arb_stream_config_ram_wr_en        <= '0';
+      arb_stream_config_ram_addr         <= (others=>'0');
+      arb_stream_config_ram_wr_data      <= (others=>'0');
+      stream_config_axi_w_to_c.awready   <= '0';
+      stream_config_axi_w_to_c.wready    <= '0';
+      stream_config_axi_w_to_c.bvalid    <= '0';
+      stream_config_axi_w_to_c.bresp     <= "00";
+      stream_config_axi_w_to_c.arready   <= '0';
+      stream_config_axi_w_to_c.rvalid    <= '0';
+      stream_config_axi_w_to_c.rdata     <= (others=>'0');
+      stream_config_axi_w_to_c.rresp     <= "00";
+      stream_config_axi_wr_addr_valid    <= '0';
+      stream_config_axi_wr_addr          <= (others=>'0');
+      stream_config_axi_wr_word_sel      <= (others=>'0');
+      stream_config_axi_wr_data_valid    <= '0';
+      stream_config_axi_wr_data          <= (others=>'0');
+      stream_config_axi_rd_addr_valid    <= '0';
+      stream_config_axi_rd_addr          <= (others=>'0');
+      stream_config_axi_rd_word_sel      <= (others=>'0');
+      axi_rd_cnt                         <= (others=>'0');
     end procedure;
   begin
     if(i_eth_clk'event and i_eth_clk='1') then
@@ -400,33 +411,58 @@ begin
         arb_stream_config_ram_addr    <= pkt_gen_stream_config_ram_rd_addr; -- DEFAULT
         case(stream_config_ram_state) is
           when idle =>
-            stream_config_axi_w_to_c.awready <= '1';
-            stream_config_axi_w_to_c.wready  <= '1';
+            axi_rd_cnt <= to_unsigned(0, axi_rd_cnt'length);
             stream_config_axi_w_to_c.bvalid  <= '0';
             stream_config_axi_w_to_c.bresp   <= "00";
-            stream_config_axi_w_to_c.arready <= '0';
             stream_config_axi_w_to_c.rvalid  <= '0';
             stream_config_axi_w_to_c.rdata   <= (others=>'0');
             stream_config_axi_w_to_c.rresp   <= "00";
 
-            if(stream_config_ram_axi_c_to_w.awvalid='1') then
+            -- Capture the wr address
+            if(stream_config_axi_c_to_w.awvalid='1') then
               -- Convert from 32-bit regs to 256-bit regs (which requires read/modify/write on writes)
-              stream_config_axi_wr_addr       <= stream_config_ram_axi_c_to_w.awaddr(g_num_streams_log+g_num_clients_log+c_stream_config_ram_num_byte_words_log-1 downto c_stream_config_ram_num_byte_words_log);
-              stream_config_axi_wr_word_sel   <= stream_config_ram_axi_c_to_w.awaddr(c_stream_config_ram_num_byte_words_log-1 downto 2);
+              stream_config_axi_wr_addr       <= stream_config_axi_c_to_w.awaddr(g_num_streams_log+2+c_stream_config_ram_num_word_log-1 downto 2+c_stream_config_ram_num_word_log);
+              stream_config_axi_wr_word_sel   <= stream_config_axi_c_to_w.awaddr(2+c_stream_config_ram_num_word_log-1 downto 2);
               stream_config_axi_wr_addr_valid <= '1';
             end if;
 
-            if(stream_config_ram_axi_c_to_w.wvalid='1') then
+            -- Hold-off on accepting more wr addresses until the current op is completed
+            if(stream_config_axi_c_to_w.awvalid='1' or
+               stream_config_axi_wr_addr_valid='1') then
+              stream_config_axi_w_to_c.awready <= '0';
+            else
+              stream_config_axi_w_to_c.awready <= '1';
+            end if;
+
+            -- Capture the wr data
+            if(stream_config_axi_c_to_w.wvalid='1') then
               -- Convert from 32-bit regs to 256-bit regs (which requires read/modify/write on writes)
-              stream_config_axi_wr_data       <= stream_config_ram_axi_c_to_w.wdata;
+              stream_config_axi_wr_data       <= stream_config_axi_c_to_w.wdata;
               stream_config_axi_wr_data_valid <= '1';
             end if;
 
-            if(stream_config_ram_axi_c_to_w.arvalid='1') then
+            -- Hold-off on accepting more wr data until the current op is completed
+            if(stream_config_axi_c_to_w.wvalid='1' or
+               stream_config_axi_wr_data_valid='1') then
+              stream_config_axi_w_to_c.wready <= '0';
+            else
+              stream_config_axi_w_to_c.wready  <= '1';
+            end if;
+
+            -- Capture the rd address
+            if(stream_config_axi_c_to_w.arvalid='1') then
               -- Convert from 32-bit regs to 256-bit regs
-              stream_config_axi_rd_addr       <= stream_config_ram_axi_c_to_w.araddr(g_num_streams_log+g_num_clients_log+c_stream_config_ram_num_byte_words_log-1 downto c_stream_config_ram_num_byte_words_log);
-              stream_config_axi_rd_word_sel   <= stream_config_ram_axi_c_to_w.awaddr(c_stream_config_ram_num_byte_words_log-1 downto 2);
+              stream_config_axi_rd_addr       <= stream_config_axi_c_to_w.araddr(g_num_streams_log+2+c_stream_config_ram_num_word_log-1 downto 2+c_stream_config_ram_num_word_log);
+              stream_config_axi_rd_word_sel   <= stream_config_axi_c_to_w.araddr(2+c_stream_config_ram_num_word_log-1 downto 2);
               stream_config_axi_rd_addr_valid <= '1';
+            end if;
+
+            -- Hold-off on accepting more rd addresses until the current op is completed
+            if(stream_config_axi_c_to_w.arvalid='1' or
+               stream_config_axi_rd_addr_valid = '1') then
+              stream_config_axi_w_to_c.arready <= '0';
+            else
+              stream_config_axi_w_to_c.arready <= '1';
             end if;
 
             -- Give packet generator highest prio on reading from the stream config RAM
@@ -438,6 +474,7 @@ begin
               -- Op only takes one cycle to multiplex
               arb_stream_config_ram_wr_en   <= '0';
               arb_stream_config_ram_addr    <= stream_config_axi_rd_addr;
+              stream_config_ram_state <= axi_rd;
             elsif(stream_config_axi_wr_addr_valid='1' and stream_config_axi_wr_data_valid='1') then
               -- Need to read/modify/write to adjust to 256-bit width
               arb_stream_config_ram_wr_en   <= '0';
@@ -447,15 +484,28 @@ begin
 
           when axi_rd =>
             -- Wait for read to come back
-            if(axi_rd_cnt=c_stream_config_ram_rd_lat) then
+            if(axi_rd_cnt=c_stream_config_ram_rd_lat-1) then
               -- Read data now back
               stream_config_ram_state <= axi_rd_ack;
-              stream_config_ram_axi_w_to_c.rvalid <= '1'; -- DEFAULT
-              for word in c_stream_config_ram_num_byte_words-1 downto 0 loop
-                if(stream_config_axi_rd_word_sel = word) then
-                  stream_config_axi_w_to_c.rdata <= arb_stream_config_ram_rd_data((word+1)*32 downto word*32);
-                end if;
-              end loop;
+              stream_config_axi_w_to_c.rvalid <= '1'; -- DEFAULT
+              if(stream_config_axi_wr_word_sel = 0) then
+                stream_config_axi_w_to_c.rdata(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_0_IP_DA_0_OFFSET+c_STREAM_CONFIG_STREAMS_0_STREAM_CON_0_IP_DA_0_WIDTH-1 downto c_STREAM_CONFIG_STREAMS_0_STREAM_CON_0_IP_DA_0_OFFSET) <= arb_stream_config_ram_rd_data(c_stream_config_ram_ip_da_0_msb downto c_stream_config_ram_ip_da_0_lsb);
+              elsif(stream_config_axi_wr_word_sel = 1) then
+                stream_config_axi_w_to_c.rdata(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_1_IP_DA_1_OFFSET+c_STREAM_CONFIG_STREAMS_0_STREAM_CON_1_IP_DA_1_WIDTH-1 downto c_STREAM_CONFIG_STREAMS_0_STREAM_CON_1_IP_DA_1_OFFSET) <= arb_stream_config_ram_rd_data(c_stream_config_ram_ip_da_1_msb downto c_stream_config_ram_ip_da_1_lsb);
+              elsif(stream_config_axi_wr_word_sel = 2) then
+                stream_config_axi_w_to_c.rdata(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_2_IP_DA_2_OFFSET+c_STREAM_CONFIG_STREAMS_0_STREAM_CON_2_IP_DA_2_WIDTH-1 downto c_STREAM_CONFIG_STREAMS_0_STREAM_CON_2_IP_DA_2_OFFSET) <= arb_stream_config_ram_rd_data(c_stream_config_ram_ip_da_2_msb downto c_stream_config_ram_ip_da_2_lsb);
+              elsif(stream_config_axi_wr_word_sel = 3) then
+                stream_config_axi_w_to_c.rdata(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_3_IP_DA_3_OFFSET+c_STREAM_CONFIG_STREAMS_0_STREAM_CON_3_IP_DA_3_WIDTH-1 downto c_STREAM_CONFIG_STREAMS_0_STREAM_CON_3_IP_DA_3_OFFSET) <= arb_stream_config_ram_rd_data(c_stream_config_ram_ip_da_3_msb downto c_stream_config_ram_ip_da_3_lsb);
+              elsif(stream_config_axi_wr_word_sel = 4) then
+                stream_config_axi_w_to_c.rdata(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_4_PKT_SIZE_OFFSET+c_STREAM_CONFIG_STREAMS_0_STREAM_CON_4_PKT_SIZE_WIDTH-1 downto c_STREAM_CONFIG_STREAMS_0_STREAM_CON_4_PKT_SIZE_OFFSET) <= arb_stream_config_ram_rd_data(c_stream_config_ram_pkt_size_msb downto c_stream_config_ram_pkt_size_lsb);
+              elsif(stream_config_axi_wr_word_sel = 5) then
+                stream_config_axi_w_to_c.rdata(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_5_TX_RATE_OFFSET+c_STREAM_CONFIG_STREAMS_0_STREAM_CON_5_TX_RATE_WIDTH-1 downto c_STREAM_CONFIG_STREAMS_0_STREAM_CON_5_TX_RATE_OFFSET) <= arb_stream_config_ram_rd_data(c_stream_config_ram_tx_rate_msb downto c_stream_config_ram_tx_rate_lsb);
+              elsif(stream_config_axi_wr_word_sel = 6) then
+                stream_config_axi_w_to_c.rdata(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_6_STREAM_VALID_OFFSET) <= arb_stream_config_ram_rd_data(c_stream_config_ram_stream_valid_lsb);
+                stream_config_axi_w_to_c.rdata(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_6_EGR_PORT_OFFSET) <= arb_stream_config_ram_rd_data(c_stream_config_ram_egr_port_lsb);
+                stream_config_axi_w_to_c.rdata(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_6_BROADCAST_OFFSET) <= arb_stream_config_ram_rd_data(c_stream_config_ram_bcast_lsb);
+                stream_config_axi_w_to_c.rdata(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_6_SNOOP_OFFSET) <= arb_stream_config_ram_rd_data(c_stream_config_ram_snoop_lsb);
+              end if;
             else
               axi_rd_cnt <= axi_rd_cnt + 1;
             end if;
@@ -465,29 +515,43 @@ begin
             axi_rd_cnt <= to_unsigned(0, axi_rd_cnt'length);
             stream_config_axi_rd_addr_valid <= '0';
             -- Wait until controller is ready to receive rd data
-            if(stream_config_ram_axi_c_to_w.rready='1') then
+            if(stream_config_axi_c_to_w.rready='1') then
               -- rvalid was accepted
-              stream_config_ram_axi_w_to_c.rvalid <= '0';
+              stream_config_axi_w_to_c.rvalid <= '0';
               stream_config_ram_state <= idle;
             end if;
 
           when axi_wr =>
             -- Need a read/modify/write to manage larger word size of RAM
             -- Wait for read to come back first then modify relevant portion of word
-            if(axi_rd_cnt=c_stream_config_ram_rd_lat) then
+            if(axi_rd_cnt=c_stream_config_ram_rd_lat-1) then
               -- Read data now back
               -- Need to make sure the generator isn't accessing the RAM right now
               -- Only execute the write when the interface is free
               if(pkt_gen_stream_config_ram_rd_en='0') then
                 stream_config_ram_state <= axi_wr_ack;
                 arb_stream_config_ram_wr_en   <= '1';
+                arb_stream_config_ram_addr    <= stream_config_axi_wr_addr;
                 arb_stream_config_ram_wr_data <= arb_stream_config_ram_rd_data; -- DEFAULT
-                stream_config_ram_axi_w_to_c.bvalid <= '1'; -- DEFAULT
-                for word in c_stream_config_ram_num_byte_words-1 downto 0 loop
-                  if(stream_config_axi_wr_word_sel = word) then
-                    arb_stream_config_ram_wr_data((word+1)*32 downto word*32) <= stream_config_axi_wr_data;
-                  end if;
-                end loop;
+                stream_config_axi_w_to_c.bvalid <= '1'; -- DEFAULT
+                if(stream_config_axi_wr_word_sel = 0) then
+                  arb_stream_config_ram_wr_data(c_stream_config_ram_ip_da_0_msb downto c_stream_config_ram_ip_da_0_lsb) <= stream_config_axi_wr_data;
+                elsif(stream_config_axi_wr_word_sel = 1) then
+                  arb_stream_config_ram_wr_data(c_stream_config_ram_ip_da_1_msb downto c_stream_config_ram_ip_da_1_lsb) <= stream_config_axi_wr_data;
+                elsif(stream_config_axi_wr_word_sel = 2) then
+                  arb_stream_config_ram_wr_data(c_stream_config_ram_ip_da_2_msb downto c_stream_config_ram_ip_da_2_lsb) <= stream_config_axi_wr_data;
+                elsif(stream_config_axi_wr_word_sel = 3) then
+                  arb_stream_config_ram_wr_data(c_stream_config_ram_ip_da_3_msb downto c_stream_config_ram_ip_da_3_lsb) <= stream_config_axi_wr_data;
+                elsif(stream_config_axi_wr_word_sel = 4) then
+                  arb_stream_config_ram_wr_data(c_stream_config_ram_pkt_size_msb downto c_stream_config_ram_pkt_size_lsb) <= stream_config_axi_wr_data(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_4_PKT_SIZE_OFFSET+c_STREAM_CONFIG_STREAMS_0_STREAM_CON_4_PKT_SIZE_WIDTH-1 downto c_STREAM_CONFIG_STREAMS_0_STREAM_CON_4_PKT_SIZE_OFFSET);
+                elsif(stream_config_axi_wr_word_sel = 5) then
+                  arb_stream_config_ram_wr_data(c_stream_config_ram_tx_rate_msb downto c_stream_config_ram_tx_rate_lsb) <= stream_config_axi_wr_data(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_5_TX_RATE_OFFSET+c_STREAM_CONFIG_STREAMS_0_STREAM_CON_5_TX_RATE_WIDTH-1 downto c_STREAM_CONFIG_STREAMS_0_STREAM_CON_5_TX_RATE_OFFSET);
+                elsif(stream_config_axi_wr_word_sel = 6) then
+                  arb_stream_config_ram_wr_data(c_stream_config_ram_stream_valid_lsb) <= stream_config_axi_wr_data(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_6_STREAM_VALID_OFFSET);
+                  arb_stream_config_ram_wr_data(c_stream_config_ram_egr_port_lsb) <= stream_config_axi_wr_data(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_6_EGR_PORT_OFFSET);
+                  arb_stream_config_ram_wr_data(c_stream_config_ram_bcast_lsb) <= stream_config_axi_wr_data(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_6_BROADCAST_OFFSET);
+                  arb_stream_config_ram_wr_data(c_stream_config_ram_snoop_lsb) <= stream_config_axi_wr_data(c_STREAM_CONFIG_STREAMS_0_STREAM_CON_6_SNOOP_OFFSET);
+                end if;
               end if;
             else
               axi_rd_cnt <= axi_rd_cnt + 1;
@@ -500,9 +564,9 @@ begin
             stream_config_axi_wr_addr_valid <= '0';
             -- Wait until controller is ready to receive wr ACK
             -- bresp is always "00"
-            if(stream_config_ram_axi_c_to_w.bready='1') then
+            if(stream_config_axi_c_to_w.bready='1') then
               -- bvalid was accepted
-              stream_config_ram_axi_w_to_c.bvalid <= '0';
+              stream_config_axi_w_to_c.bvalid <= '0';
               stream_config_ram_state <= idle;
             end if;
         end case;
@@ -513,8 +577,8 @@ begin
   stream_config_ram : entity siriushdl.dual_port_memory_1_0(dual_port_memory_1_0_arch)
     generic map(
       -- standard parameters
-      g_data_width                => 256,
-      g_size                      => 2**(g_num_streams_log+g_num_clients_log),
+      g_data_width                => arb_stream_config_ram_wr_data'length,
+      g_size                      => 2**g_num_streams_log,
       g_reg_inputs_clka           => true,
       g_reg_outputs_clka          => true,
       g_reg_inputs_clkb           => true,
@@ -613,7 +677,7 @@ begin
       -- Stream Config RAM
       -------------------------
       o_stream_config_ram_rd_en     => pkt_gen_stream_config_ram_rd_en,
-      o_stream_cofnig_ram_addr      => pkt_gen_stream_config_ram_rd_addr,
+      o_stream_config_ram_addr      => pkt_gen_stream_config_ram_rd_addr,
       i_stream_config_ram_rd_valid  => pkt_gen_stream_config_ram_rd_valid(c_stream_config_ram_rd_lat-1),
       i_stream_config_ram_rd_data   => arb_stream_config_ram_rd_data,
 
@@ -642,7 +706,7 @@ begin
     generic map(
       arst0_srst1         => '1',
       rst_act_lvl         => '1',
-      data_width          => 2**g_num_streams_log,
+      data_width          => g_num_streams_log,
       depth               => 2**g_num_streams_log
     )
     port map(
@@ -692,7 +756,7 @@ begin
       i_stream_config_ram_rd_data  => sched_stream_config_ram_rd_data,
 
       -- Generator Requests
-      i_gen_fifo_wr_rdy            => '1',
+      i_gen_fifo_full              => sched_to_gen_fifo_full,
       o_gen_fifo_wr_en             => sched_to_gen_fifo_wr_en,
       o_gen_fifo_wr_data           => sched_to_gen_fifo_wr_data,
 
