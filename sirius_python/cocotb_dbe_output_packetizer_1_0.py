@@ -4,7 +4,7 @@
 # Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
 # Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 ##################################################################################
-import cocotb, logging, asyncio
+import cocotb, logging
 from vcst.utils import set_top_level,parameterize_test
 from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import RisingEdge
@@ -97,7 +97,7 @@ for stream in range(numStreamsInTest):
 genConfig.egressPortConfigs[0].portId           = 0
 genConfig.egressPortConfigs[0].macDa            = 0x010203040506
 genConfig.egressPortConfigs[0].macSa            = 0x0708090A0B0C
-genConfig.egressPortConfigs[0].numVlans         = 1
+genConfig.egressPortConfigs[0].numVlans         = 0
 genConfig.egressPortConfigs[0].vlan1.tpid       = 0x8100
 genConfig.egressPortConfigs[0].vlan1.pbit       = 7
 genConfig.egressPortConfigs[0].vlan1.dei        = 0

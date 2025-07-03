@@ -151,7 +151,7 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
   -- AXI connections
   signal axi_mm_c_to_w           : t_axi_mm_lite32_c_to_w;
   signal axi_mm_w_to_c           : t_axi_mm_lite32_w_to_c;
-  signal gen_tx_if               : seg_bus_if_record(
+  signal gen_seg_bus_if          : seg_bus_if_record(
                                       data(15 downto 0)(63 downto 0),
                                       inframe(15 downto 0),
                                       eop_empty(15 downto 0)(2 downto 0)
@@ -410,7 +410,7 @@ begin
   client_bytes_avail(1) <= input_queue_bytes_avail;
 
 
-  uut : entity siriushdl.dbe_output_packetizer
+  uut : entity siriushdl.dbe_output_packetizer_1_0
     generic map(
       g_num_clients          => 2,
       g_num_clients_log      => 1,
@@ -446,7 +446,8 @@ begin
       -------------------------
       -- AXI IF (AXI clock domain)
       -------------------------
-      dest_seg_bus_if        => gen_tx_if
+      i_dest_port_ready      => '1',
+      o_gen_seg_bus_if       => gen_seg_bus_if
     );
 
 end architecture;

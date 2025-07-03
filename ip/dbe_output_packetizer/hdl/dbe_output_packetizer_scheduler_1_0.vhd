@@ -26,7 +26,7 @@ library siriushdl;
   use siriushdl.stream_config_cheby_1_0_consts_pkg.all;
   use siriushdl.dbe_output_packetizer_package.all;
 
-entity dbe_output_packetizer_scheduler is
+entity dbe_output_packetizer_scheduler_1_0 is
   generic (
     g_num_clients                : natural;
     g_num_streams_log            : natural
@@ -65,7 +65,7 @@ entity dbe_output_packetizer_scheduler is
   );
 end entity;
 
-architecture rtl of dbe_output_packetizer_scheduler is
+architecture rtl of dbe_output_packetizer_scheduler_1_0 is
   ----------------------
   -- Constants
   ----------------------

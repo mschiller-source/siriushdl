@@ -26,7 +26,7 @@ library siriushdl;
   use siriushdl.dbe_output_packetizer_package.all;
   use siriushdl.stream_config_cheby_1_0_consts_pkg.all;
 
-entity dbe_output_packetizer is
+entity dbe_output_packetizer_1_0 is
   generic (
     g_num_clients          : natural;
     g_num_clients_log      : natural;
@@ -62,11 +62,12 @@ entity dbe_output_packetizer is
     -------------------------
     -- AXI IF (AXI clock domain)
     -------------------------
-    dest_seg_bus_if        : out seg_bus_if_record
+    i_dest_port_ready      : in  std_logic;
+    o_gen_seg_bus_if       : out seg_bus_if_record
   );
 end entity;
 
-architecture rtl of dbe_output_packetizer is
+architecture rtl of dbe_output_packetizer_1_0 is
 
   ----------------------
   -- Constants
@@ -99,65 +100,9 @@ architecture rtl of dbe_output_packetizer is
   signal stream_config_axi_c_to_w           : t_axi_mm_lite32_c_to_w;
   signal stream_config_axi_w_to_c           : t_axi_mm_lite32_w_to_c;
 
-  -- Egress Port 0 Config
-  -- MACs
-  signal egr_port_0_mac_da                  : std_logic_vector(47 downto 0);
-  signal egr_port_0_mac_sa                  : std_logic_vector(47 downto 0);
-
-  -- VLANs
-  signal egr_port_0_vlan_tag_cnt            : std_logic_vector(1 downto 0);
-  signal egr_port_0_vlan1_tag_type          : std_logic_vector(15 downto 0);
-  signal egr_port_0_vlan1_pbits             : std_logic_vector(2 downto 0);
-  signal egr_port_0_vlan1_dei               : std_logic;
-  signal egr_port_0_vlan1_vid               : std_logic_vector(11 downto 0);
-  signal egr_port_0_vlan2_tag_type          : std_logic_vector(15 downto 0);
-  signal egr_port_0_vlan2_pbits             : std_logic_vector(2 downto 0);
-  signal egr_port_0_vlan2_dei               : std_logic;
-  signal egr_port_0_vlan2_vid               : std_logic_vector(11 downto 0);
-
-  -- Ethertype
-  signal egr_port_0_ethertype               : std_logic_vector(15 downto 0);
-
-  -- IPv4/IPv6 SA
-  signal egr_port_0_ipv4_dscp               : std_logic_vector(5 downto 0);
-  signal egr_port_0_ip_sa                   : std_logic_vector(127 downto 0);
-
-  -- UDP Ports
-  signal egr_port_0_udp_sp                  : std_logic_vector(15 downto 0);
-  signal egr_port_0_udp_dp                  : std_logic_vector(15 downto 0);
-
-  -- Max L2 Rate
-  signal egr_port_0_max_l2_rate             : std_logic_vector(31 downto 0);
-
-  -- Egress Port 1 Config
-  -- MACs
-  signal egr_port_1_mac_da                  : std_logic_vector(47 downto 0);
-  signal egr_port_1_mac_sa                  : std_logic_vector(47 downto 0);
-
-  -- VLANs
-  signal egr_port_1_vlan_tag_cnt            : std_logic_vector(1 downto 0);
-  signal egr_port_1_vlan1_tag_type          : std_logic_vector(15 downto 0);
-  signal egr_port_1_vlan1_pbits             : std_logic_vector(2 downto 0);
-  signal egr_port_1_vlan1_dei               : std_logic;
-  signal egr_port_1_vlan1_vid               : std_logic_vector(11 downto 0);
-  signal egr_port_1_vlan2_tag_type          : std_logic_vector(15 downto 0);
-  signal egr_port_1_vlan2_pbits             : std_logic_vector(2 downto 0);
-  signal egr_port_1_vlan2_dei               : std_logic;
-  signal egr_port_1_vlan2_vid               : std_logic_vector(11 downto 0);
-
-  -- Ethertype
-  signal egr_port_1_ethertype               : std_logic_vector(15 downto 0);
-
-  -- IPv4/IPv6 SA
-  signal egr_port_1_ipv4_dscp               : std_logic_vector(5 downto 0);
-  signal egr_port_1_ip_sa                   : std_logic_vector(127 downto 0);
-
-  -- UDP Ports
-  signal egr_port_1_udp_sp                  : std_logic_vector(15 downto 0);
-  signal egr_port_1_udp_dp                  : std_logic_vector(15 downto 0);
-
-  -- Max L2 Rate
-  signal egr_port_1_max_l2_rate             : std_logic_vector(31 downto 0);
+  -- Egress Port Config
+  signal egr_port_0_config                  : egr_port_config_t;
+  signal egr_port_1_config                  : egr_port_config_t;
 
   -- Stream Config RAM Arbitration
   signal stream_config_ram_state            : t_stream_config_ram_state;
@@ -241,108 +186,108 @@ begin
       rresp                                              => eth_axi_w_to_c.rresp,
 
       -- REG mac_da_lo
-      egress_ports_0_mac_da_lo_o                         => egr_port_0_mac_da(31 downto 0),
+      egress_ports_0_mac_da_lo_o                         => egr_port_0_config.mac_da(31 downto 0),
 
       -- REG mac_da_hi
-      egress_ports_0_mac_da_hi_mac_da_hi_o               => egr_port_0_mac_da(47 downto 32),
+      egress_ports_0_mac_da_hi_mac_da_hi_o               => egr_port_0_config.mac_da(47 downto 32),
 
       -- REG mac_sa_lo
-      egress_ports_0_mac_sa_lo_o                         => egr_port_0_mac_sa(31 downto 0),
+      egress_ports_0_mac_sa_lo_o                         => egr_port_0_config.mac_sa(31 downto 0),
 
       -- REG mac_sa_hi
-      egress_ports_0_mac_sa_hi_mac_sa_hi_o               => egr_port_0_mac_sa(47 downto 32),
+      egress_ports_0_mac_sa_hi_mac_sa_hi_o               => egr_port_0_config.mac_sa(47 downto 32),
 
       -- REG vlan_tag_stack
-      egress_ports_0_vlan_tag_stack_vlan_tag_cnt_o       => egr_port_0_vlan_tag_cnt,
+      egress_ports_0_vlan_tag_stack_vlan_tag_cnt_o       => egr_port_0_config.vlan_tag_cnt,
 
       -- REG vlan1_tag
-      egress_ports_0_vlan1_tag_vlan1_vid_o               => egr_port_0_vlan1_vid,
-      egress_ports_0_vlan1_tag_vlan1_dei_o               => egr_port_0_vlan1_dei,
-      egress_ports_0_vlan1_tag_vlan1_pbits_o             => egr_port_0_vlan1_pbits,
-      egress_ports_0_vlan1_tag_vlan1_tag_type_o          => egr_port_0_vlan1_tag_type,
+      egress_ports_0_vlan1_tag_vlan1_vid_o               => egr_port_0_config.vlan1_vid,
+      egress_ports_0_vlan1_tag_vlan1_dei_o               => egr_port_0_config.vlan1_dei,
+      egress_ports_0_vlan1_tag_vlan1_pbits_o             => egr_port_0_config.vlan1_pbits,
+      egress_ports_0_vlan1_tag_vlan1_tag_type_o          => egr_port_0_config.vlan1_tpid,
 
       -- REG vlan2_tag
-      egress_ports_0_vlan2_tag_vlan2_vid_o               => egr_port_0_vlan2_vid,
-      egress_ports_0_vlan2_tag_vlan2_dei_o               => egr_port_0_vlan2_dei,
-      egress_ports_0_vlan2_tag_vlan2_pbits_o             => egr_port_0_vlan2_pbits,
-      egress_ports_0_vlan2_tag_vlan2_tag_type_o          => egr_port_0_vlan2_tag_type,
+      egress_ports_0_vlan2_tag_vlan2_vid_o               => egr_port_0_config.vlan2_vid,
+      egress_ports_0_vlan2_tag_vlan2_dei_o               => egr_port_0_config.vlan2_dei,
+      egress_ports_0_vlan2_tag_vlan2_pbits_o             => egr_port_0_config.vlan2_pbits,
+      egress_ports_0_vlan2_tag_vlan2_tag_type_o          => egr_port_0_config.vlan2_tpid,
 
       -- REG ethertype
-      egress_ports_0_ethertype_ethertype_o               => egr_port_0_ethertype,
+      egress_ports_0_ethertype_ethertype_o               => egr_port_0_config.ethertype,
 
       -- REG ipv4_dscp
-      egress_ports_0_ipv4_dscp_dscp_o                    => egr_port_0_ipv4_dscp,
+      egress_ports_0_ipv4_dscp_dscp_o                    => egr_port_0_config.ipv4_dscp,
 
       -- REG ip_sa_0
-      egress_ports_0_ip_sa_0_o                           => egr_port_0_ip_sa(31 downto 0),
+      egress_ports_0_ip_sa_0_o                           => egr_port_0_config.ip_sa(31 downto 0),
 
       -- REG ip_sa_1
-      egress_ports_0_ip_sa_1_o                           => egr_port_0_ip_sa(63 downto 32),
+      egress_ports_0_ip_sa_1_o                           => egr_port_0_config.ip_sa(63 downto 32),
 
       -- REG ip_sa_2
-      egress_ports_0_ip_sa_2_o                           => egr_port_0_ip_sa(95 downto 64),
+      egress_ports_0_ip_sa_2_o                           => egr_port_0_config.ip_sa(95 downto 64),
 
       -- REG ip_sa_3
-      egress_ports_0_ip_sa_3_o                           => egr_port_0_ip_sa(127 downto 96),
+      egress_ports_0_ip_sa_3_o                           => egr_port_0_config.ip_sa(127 downto 96),
 
       -- REG udp_ports
-      egress_ports_0_udp_ports_udp_dst_port_o            => egr_port_0_udp_dp,
-      egress_ports_0_udp_ports_udp_src_port_o            => egr_port_0_udp_sp,
+      egress_ports_0_udp_ports_udp_dst_port_o            => egr_port_0_config.udp_dst_port,
+      egress_ports_0_udp_ports_udp_src_port_o            => egr_port_0_config.udp_src_port,
 
       -- REG port_max_l2_rate
-      egress_ports_0_port_max_l2_rate_o                  => egr_port_0_max_l2_rate,
+      egress_ports_0_port_max_l2_rate_o                  => egr_port_0_config.max_l2_rate,
 
       -- REG mac_da_lo
-      egress_ports_1_mac_da_lo_o                         => egr_port_1_mac_da(31 downto 0),
+      egress_ports_1_mac_da_lo_o                         => egr_port_1_config.mac_da(31 downto 0),
 
       -- REG mac_da_hi
-      egress_ports_1_mac_da_hi_mac_da_hi_o               => egr_port_1_mac_da(47 downto 32),
+      egress_ports_1_mac_da_hi_mac_da_hi_o               => egr_port_1_config.mac_da(47 downto 32),
 
       -- REG mac_sa_lo
-      egress_ports_1_mac_sa_lo_o                         => egr_port_1_mac_sa(31 downto 0),
+      egress_ports_1_mac_sa_lo_o                         => egr_port_1_config.mac_sa(31 downto 0),
 
       -- REG mac_sa_hi
-      egress_ports_1_mac_sa_hi_mac_sa_hi_o               => egr_port_1_mac_sa(47 downto 32),
+      egress_ports_1_mac_sa_hi_mac_sa_hi_o               => egr_port_1_config.mac_sa(47 downto 32),
 
       -- REG vlan_tag_stack
-      egress_ports_1_vlan_tag_stack_vlan_tag_cnt_o       => egr_port_1_vlan_tag_cnt,
+      egress_ports_1_vlan_tag_stack_vlan_tag_cnt_o       => egr_port_1_config.vlan_tag_cnt,
 
       -- REG vlan1_tag
-      egress_ports_1_vlan1_tag_vlan1_vid_o               => egr_port_1_vlan1_vid,
-      egress_ports_1_vlan1_tag_vlan1_dei_o               => egr_port_1_vlan1_dei,
-      egress_ports_1_vlan1_tag_vlan1_pbits_o             => egr_port_1_vlan1_pbits,
-      egress_ports_1_vlan1_tag_vlan1_tag_type_o          => egr_port_1_vlan1_tag_type,
+      egress_ports_1_vlan1_tag_vlan1_vid_o               => egr_port_1_config.vlan1_vid,
+      egress_ports_1_vlan1_tag_vlan1_dei_o               => egr_port_1_config.vlan1_dei,
+      egress_ports_1_vlan1_tag_vlan1_pbits_o             => egr_port_1_config.vlan1_pbits,
+      egress_ports_1_vlan1_tag_vlan1_tag_type_o          => egr_port_1_config.vlan1_tpid,
 
       -- REG vlan2_tag
-      egress_ports_1_vlan2_tag_vlan2_vid_o               => egr_port_1_vlan2_vid,
-      egress_ports_1_vlan2_tag_vlan2_dei_o               => egr_port_1_vlan2_dei,
-      egress_ports_1_vlan2_tag_vlan2_pbits_o             => egr_port_1_vlan2_pbits,
-      egress_ports_1_vlan2_tag_vlan2_tag_type_o          => egr_port_1_vlan2_tag_type,
+      egress_ports_1_vlan2_tag_vlan2_vid_o               => egr_port_1_config.vlan2_vid,
+      egress_ports_1_vlan2_tag_vlan2_dei_o               => egr_port_1_config.vlan2_dei,
+      egress_ports_1_vlan2_tag_vlan2_pbits_o             => egr_port_1_config.vlan2_pbits,
+      egress_ports_1_vlan2_tag_vlan2_tag_type_o          => egr_port_1_config.vlan2_tpid,
 
       -- REG ethertype
-      egress_ports_1_ethertype_ethertype_o               => egr_port_1_ethertype,
+      egress_ports_1_ethertype_ethertype_o               => egr_port_1_config.ethertype,
 
       -- REG ipv4_dscp
-      egress_ports_1_ipv4_dscp_dscp_o                    => egr_port_1_ipv4_dscp,
+      egress_ports_1_ipv4_dscp_dscp_o                    => egr_port_1_config.ipv4_dscp,
 
       -- REG ip_sa_0
-      egress_ports_1_ip_sa_0_o                           => egr_port_1_ip_sa(31 downto 0),
+      egress_ports_1_ip_sa_0_o                           => egr_port_1_config.ip_sa(31 downto 0),
 
       -- REG ip_sa_1
-      egress_ports_1_ip_sa_1_o                           => egr_port_1_ip_sa(63 downto 32),
+      egress_ports_1_ip_sa_1_o                           => egr_port_1_config.ip_sa(63 downto 32),
 
       -- REG ip_sa_2
-      egress_ports_1_ip_sa_2_o                           => egr_port_1_ip_sa(95 downto 64),
+      egress_ports_1_ip_sa_2_o                           => egr_port_1_config.ip_sa(95 downto 64),
 
       -- REG ip_sa_3
-      egress_ports_1_ip_sa_3_o                           => egr_port_1_ip_sa(127 downto 96),
+      egress_ports_1_ip_sa_3_o                           => egr_port_1_config.ip_sa(127 downto 96),
 
       -- REG udp_ports
-      egress_ports_1_udp_ports_udp_dst_port_o            => egr_port_1_udp_dp,
-      egress_ports_1_udp_ports_udp_src_port_o            => egr_port_1_udp_sp,
+      egress_ports_1_udp_ports_udp_dst_port_o            => egr_port_1_config.udp_dst_port,
+      egress_ports_1_udp_ports_udp_src_port_o            => egr_port_1_config.udp_src_port,
 
       -- REG port_max_l2_rate
-      egress_ports_1_port_max_l2_rate_o                  => egr_port_1_max_l2_rate,
+      egress_ports_1_port_max_l2_rate_o                  => egr_port_1_config.max_l2_rate,
 
       -- AXI-4 lite bus stream_config
       stream_config_awvalid_o                            => stream_config_axi_c_to_w.awvalid,
@@ -404,11 +349,11 @@ begin
       if(i_eth_rst='1') then
         reset;
       else
-        pkt_gen_stream_config_ram_rd_valid <= pkt_gen_stream_config_ram_rd_valid(c_stream_config_ram_rd_lat-2 downto 0) & pkt_gen_stream_config_ram_rd_en;
+        pkt_gen_stream_config_ram_rd_valid <= pkt_gen_stream_config_ram_rd_valid(c_stream_config_ram_rd_lat-2 downto 0) & sched_to_gen_fifo_rd_valid;
         sched_stream_config_ram_rd_valid <= sched_stream_config_ram_rd_valid(c_stream_config_ram_rd_lat-2 downto 0) & sched_stream_config_ram_rd_en;
         arb_stream_config_ram_wr_en   <= '0'; -- DEFAULT
         arb_stream_config_ram_wr_data <= (others=>'0');
-        arb_stream_config_ram_addr    <= pkt_gen_stream_config_ram_rd_addr; -- DEFAULT
+        arb_stream_config_ram_addr    <= unsigned(sched_to_gen_fifo_rd_data); -- DEFAULT
         case(stream_config_ram_state) is
           when idle =>
             axi_rd_cnt <= to_unsigned(0, axi_rd_cnt'length);
@@ -466,10 +411,10 @@ begin
             end if;
 
             -- Give packet generator highest prio on reading from the stream config RAM
-            if(pkt_gen_stream_config_ram_rd_en='1') then
+            if(sched_to_gen_fifo_rd_valid='1') then
               -- Op only takes one cycle to multiplex
               arb_stream_config_ram_wr_en   <= '0';
-              arb_stream_config_ram_addr    <= pkt_gen_stream_config_ram_rd_addr;
+              arb_stream_config_ram_addr    <= unsigned(sched_to_gen_fifo_rd_data);
             elsif(stream_config_axi_rd_addr_valid='1') then
               -- Op only takes one cycle to multiplex
               arb_stream_config_ram_wr_en   <= '0';
@@ -528,7 +473,7 @@ begin
               -- Read data now back
               -- Need to make sure the generator isn't accessing the RAM right now
               -- Only execute the write when the interface is free
-              if(pkt_gen_stream_config_ram_rd_en='0') then
+              if(sched_to_gen_fifo_rd_valid='0') then
                 stream_config_ram_state <= axi_wr_ack;
                 arb_stream_config_ram_wr_en   <= '1';
                 arb_stream_config_ram_addr    <= stream_config_axi_wr_addr;
@@ -609,7 +554,7 @@ begin
       o_rd_data_clkB              => sched_stream_config_ram_rd_data
     );
 
-  gen : entity siriushdl.dbe_output_packetizer_generator
+  gen : entity siriushdl.dbe_output_packetizer_generator_1_0
     generic map(
       g_num_streams_log => g_num_streams_log
     )
@@ -618,66 +563,14 @@ begin
       i_rst                        => i_eth_rst,
     
       -------------------------
-      -- Port 0 Config
+      -- Egress Port Config
       -------------------------
-      -- MACs
-      i_egr_port_0_mac_da           => egr_port_0_mac_da,
-      i_egr_port_0_mac_sa           => egr_port_0_mac_sa,
-
-      -- VLANs
-      i_egr_port_0_vlan_tag_cnt     => egr_port_0_vlan_tag_cnt,
-      i_egr_port_0_vlan1_vid        => egr_port_0_vlan1_vid,
-      i_egr_port_0_vlan1_dei        => egr_port_0_vlan1_dei,
-      i_egr_port_0_vlan1_pbits      => egr_port_0_vlan1_pbits,
-      i_egr_port_0_vlan1_tpid       => egr_port_0_vlan1_tag_type,
-      i_egr_port_0_vlan2_vid        => egr_port_0_vlan2_vid,
-      i_egr_port_0_vlan2_dei        => egr_port_0_vlan2_dei,
-      i_egr_port_0_vlan2_pbits      => egr_port_0_vlan2_pbits,
-      i_egr_port_0_vlan2_tpid       => egr_port_0_vlan2_tag_type,
-
-      -- Ethertype
-      i_egr_port_0_ethertype        => egr_port_0_ethertype,
-
-      -- IPv4/v6
-      i_egr_port_0_ip_sa            => egr_port_0_ip_sa,
-
-      -- UDP Ports
-      i_egr_port_0_udp_dst_port     => egr_port_0_udp_dp,
-      i_egr_port_0_udp_src_port     => egr_port_0_udp_sp,
-    
-      -------------------------
-      -- Port 1 Config
-      -------------------------
-      -- MACs
-      i_egr_port_1_mac_da          => egr_port_1_mac_da,
-      i_egr_port_1_mac_sa          => egr_port_1_mac_sa,
-
-      -- VLANs
-      i_egr_port_1_vlan_tag_cnt    => egr_port_1_vlan_tag_cnt,
-      i_egr_port_1_vlan1_vid       => egr_port_1_vlan1_vid,
-      i_egr_port_1_vlan1_dei       => egr_port_1_vlan1_dei,
-      i_egr_port_1_vlan1_pbits     => egr_port_1_vlan1_pbits,
-      i_egr_port_1_vlan1_tpid      => egr_port_1_vlan1_tag_type,
-      i_egr_port_1_vlan2_vid       => egr_port_1_vlan2_vid,
-      i_egr_port_1_vlan2_dei       => egr_port_1_vlan2_dei,
-      i_egr_port_1_vlan2_pbits     => egr_port_1_vlan2_pbits,
-      i_egr_port_1_vlan2_tpid      => egr_port_1_vlan2_tag_type,
-
-      -- Ethertype
-      i_egr_port_1_ethertype       => egr_port_1_ethertype,
-
-      -- IPv4/v6
-      i_egr_port_1_ip_sa           => egr_port_1_ip_sa,
-
-      -- UDP Ports
-      i_egr_port_1_udp_dst_port    => egr_port_1_udp_dp,
-      i_egr_port_1_udp_src_port    => egr_port_1_udp_sp,
+      i_egr_port_0_config          => egr_port_0_config,
+      i_egr_port_1_config          => egr_port_1_config,
 
       -------------------------
       -- Stream Config RAM
       -------------------------
-      o_stream_config_ram_rd_en     => pkt_gen_stream_config_ram_rd_en,
-      o_stream_config_ram_addr      => pkt_gen_stream_config_ram_rd_addr,
       i_stream_config_ram_rd_valid  => pkt_gen_stream_config_ram_rd_valid(c_stream_config_ram_rd_lat-1),
       i_stream_config_ram_rd_data   => arb_stream_config_ram_rd_data,
 
@@ -686,13 +579,12 @@ begin
       -------------------------
       i_sched_fifo_cnt              => sched_to_gen_fifo_cnt,
       o_sched_fifo_rd_en            => sched_to_gen_fifo_rd_en,
-      i_sched_fifo_rd_valid         => sched_to_gen_fifo_rd_valid,
-      i_sched_fifo_stream_id        => sched_to_gen_fifo_rd_data,
     
       -------------------------
       -- Segmented Bus Output
       -------------------------
-      o_seg_bus_tx_if               => open,
+      i_port_ready                  => i_dest_port_ready,
+      o_gen_seg_bus_if              => o_gen_seg_bus_if,
     
       -------------------------
       -- Status
@@ -731,7 +623,7 @@ begin
       underflow            => open
     );
 
-  sched : entity siriushdl.dbe_output_packetizer_scheduler
+  sched : entity siriushdl.dbe_output_packetizer_scheduler_1_0
     generic map(
       g_num_clients      => g_num_clients,
       g_num_streams_log  => g_num_streams_log
@@ -741,8 +633,8 @@ begin
       i_rst                        => i_eth_rst,
 
       -- Egress Port Config
-      i_egr_port_0_tx_rate         => egr_port_0_max_l2_rate,
-      i_egr_port_1_tx_rate         => egr_port_1_max_l2_rate,
+      i_egr_port_0_tx_rate         => egr_port_0_config.max_l2_rate,
+      i_egr_port_1_tx_rate         => egr_port_1_config.max_l2_rate,
 
       -- Stream Queue Status Interface
       i_client_req                 => i_client_req,
