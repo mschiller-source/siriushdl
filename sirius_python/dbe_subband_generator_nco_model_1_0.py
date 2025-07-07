@@ -6,8 +6,8 @@
 ## Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
 ## Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 #################################################################################
-from sirius_hdl_coco_helpers_1_0 import sg_sched_params,sg_sched_subband_config
-from cocotb_subband_generator_helpers import gen_header_word
+from sirius_python.sirius_hdl_coco_helpers_1_0 import sg_sched_params,sg_sched_subband_config
+from sirius_python.cocotb_subband_generator_helpers import gen_header_word
 
 import numpy as np
 import math

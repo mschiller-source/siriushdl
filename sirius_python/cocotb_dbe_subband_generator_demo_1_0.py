@@ -17,11 +17,11 @@ from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout
 from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame
 from decimal import Decimal
 #from sirius_hdl_coco_helpers_1_0 import reset_dut,sg_sched_params,release_axi_reset,sirius_helpers.sg_sched_subband_config
-import sirius_hdl_coco_helpers_1_0 as sirius_helpers
+import sirius_python.sirius_hdl_coco_helpers_1_0 as sirius_helpers
 
 #from cocotb_subband_generator_helpers import gen_header_word,ifft_filt_write,subband_config_write,start_scheduler,ifft_proc_model
-import cocotb_subband_generator_helpers as sg_helpers
-from sirius_mmap import dbe_proto_top_consts as dbe_mm
+import sirius_python.cocotb_subband_generator_helpers as sg_helpers
+from sirius_python.sirius_mmap import dbe_proto_top_consts as dbe_mm
 import logging
 import itertools
 import numpy as np
@@ -29,7 +29,7 @@ from casper_r2sdf_fft import twiddle_gen,pfft,roundsat
 from scipy import io
 from scipy.fft import fft, ifft,fftshift
 import math
-from dbe_subband_generator_nco_model_1_0 import DbeSubbandGeneratorNco
+from sirius_python.dbe_subband_generator_nco_model_1_0 import DbeSubbandGeneratorNco
 
 async def tb_load_roms(dut, nco):
   hdlFullCosineLut = np.zeros(2**(nco.lutTableDepthLog+2), dtype=np.int32)

@@ -18,12 +18,12 @@ from cocotbext.axi import AxiStreamBus,AxiBus,AxiLiteBus, AxiLiteMaster,AxiMaste
 import os
 import numpy as np
 import math
-import jesd_mode30_bfm_1_0 as jesd_bfm
+import sirius_python.jesd_mode30_bfm_1_0 as jesd_bfm
 from decimal import Decimal
 from dataclasses import dataclass
 import sys
 import copy
-from sirius_mmap import dbe_proto_top_consts as dbe_mm
+from sirius_python.sirius_mmap import dbe_proto_top_consts as dbe_mm
 from scipy.io import savemat
 # For these functions to work properly.
 # the following must be defined in the COCOTB VHDL:

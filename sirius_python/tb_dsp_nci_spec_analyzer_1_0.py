@@ -23,8 +23,8 @@ from scipy.io import savemat
 #from sirius_python.math_round_sat_1_0 import roundsat as roundsat;
 #from sirius_python.dsp_nci_spec_analyzer_1_0 import dsp_nci_spec_analyzer_1_0_fp as nci_spec;
 
-import math_round_sat_1_0 as math_rs
-import dsp_nci_spec_analyzer_1_0 as dsp_nci
+import sirius_python.math_round_sat_1_0 as math_rs
+import sirius_python.dsp_nci_spec_analyzer_1_0 as dsp_nci
 from scipy.fft import fftshift
 from scipy.fft import fft
 

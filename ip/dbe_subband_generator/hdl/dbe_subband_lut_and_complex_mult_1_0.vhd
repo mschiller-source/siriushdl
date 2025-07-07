@@ -67,8 +67,8 @@ end entity dbe_subband_lut_and_complex_mult_1_0;
 
 architecture dbe_subband_lut_and_complex_mult_1_0_arch of dbe_subband_lut_and_complex_mult_1_0 is
 
-signal avl_read_dataI_valid     : std_logic_vector(1 downto 0);
-signal avl_read_dataQ_valid     : std_logic_vector(1 downto 0);
+signal avl_read_dataI_valid     : std_logic_vector(g_samples_wide-1 downto 0);
+signal avl_read_dataQ_valid     : std_logic_vector(g_samples_wide-1 downto 0);
 signal avlread_dataI            : slv_array(g_samples_wide-1 downto 0)(g_bits_per_sample_coef-1 downto 0);
 signal avlread_dataQ            : slv_array(g_samples_wide-1 downto 0)(g_bits_per_sample_coef-1 downto 0);
 constant c_samples_in_coef_ram  : integer := g_fft_size/g_samples_wide;

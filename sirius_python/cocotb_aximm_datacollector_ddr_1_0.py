@@ -18,13 +18,13 @@ from cocotbext.axi import AxiStreamBus,AxiBus,AxiLiteBus, AxiLiteMaster,AxiMaste
 import os
 import numpy as np
 import math
-import jesd_mode30_bfm_1_0 as jesd_bfm
+import sirius_python.jesd_mode30_bfm_1_0 as jesd_bfm
 from decimal import Decimal
 from dataclasses import dataclass
 import sys
 import copy
 import struct
-from sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,write_axi_int,release_axi_reset,read_axif_bank,write_axif_bank
+from sirius_python.sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,write_axi_int,release_axi_reset,read_axif_bank,write_axif_bank
 import logging
 #logging.basicConfig(filename='/tmp/aximm_datacollector.log',encoding='utf-8', level=logging.DEBUG)
 

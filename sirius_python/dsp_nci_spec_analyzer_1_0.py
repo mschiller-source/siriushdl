@@ -12,8 +12,8 @@ import numpy as np
 #import matplotlib.pyplot as plt
 #import sys
 #import os
-import math_round_sat_1_0 as math_rs
-import math_log10_1_0 as math_log10
+import sirius_python.math_round_sat_1_0 as math_rs
+import sirius_python.math_log10_1_0 as math_log10
 #from math_round_sat_1_0 import roundsat;
 from scipy.fft import fftshift
 from scipy.fft import fft
