@@ -109,7 +109,7 @@ ghdl_sirius_hdl_misc:
     reports:
       junit: ./ghdl_sirius_hdl_misc.xml
 
-ghdl_vcst_subband_gen:   
+ghdl_vcst_subband_gen_ovbuf:   
   stage: GHDLSim    
   image: $GHDL_VCST_IMAGE
   needs: []
@@ -120,7 +120,49 @@ ghdl_vcst_subband_gen:
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - echo Starting Vunit in python3
     - pip install -e .
-    - python3 run_vcst_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads `nproc`
+    - python3 run_vcst_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads `nproc` *_overlap_buffer_cocotb_1_0*
+  artifacts:
+    when: always
+    paths:
+      - ./ghdl_vcst_subband_gen.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./ghdl_vcst_subband_gen.xml
+
+ghdl_vcst_subband_gen_scheduler:   
+  stage: GHDLSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - python3 run_vcst_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads `nproc` *generator_scheduler_cocotb_1_0.Scheduler*
+  artifacts:
+    when: always
+    paths:
+      - ./ghdl_vcst_subband_gen.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./ghdl_vcst_subband_gen.xml
+
+ghdl_vcst_subband_gen_ifft:   
+  stage: GHDLSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - python3 run_vcst_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads `nproc` *ifft_processor_cocotb*
   artifacts:
     when: always
     paths:
