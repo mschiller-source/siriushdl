@@ -103,6 +103,8 @@ validated_input_valid   <= i_datain_axis.tvalid and i_dataout_axis_tready.tready
 mux_avl_readdata_proc : process(i_aximm_clock)
 begin
   if rising_edge(i_aximm_clock) then
+    o_compI_avl_w_to_c.waitrequest                 <= '0';
+    o_compQ_avl_w_to_c.waitrequest                 <= '0';
     o_compI_avl_w_to_c.readdatavalid               <= '0';
     o_compQ_avl_w_to_c.readdatavalid               <= '0';
     for idx in 0 to g_samples_wide-1 loop
