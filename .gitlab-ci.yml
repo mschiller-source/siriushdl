@@ -109,7 +109,7 @@ ghdl_sirius_hdl_misc:
     reports:
       junit: ./ghdl_sirius_hdl_misc.xml
 
-ghdl_vcst_subband_gen_ovbuf:   
+ghdl_vcst_subband_gen:   
   stage: GHDLSim    
   image: $GHDL_VCST_IMAGE
   needs: []
@@ -120,28 +120,7 @@ ghdl_vcst_subband_gen_ovbuf:
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - echo Starting Vunit in python3
     - pip install -e .
-    - python3 run_vcst_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads `nproc` *_overlap_buffer_cocotb_1_0*
-  artifacts:
-    when: always
-    paths:
-      - ./ghdl_vcst_subband_gen.xml
-      - ./vunit_out/**/output.txt
-    expire_in: 1 week
-    reports:
-      junit: ./ghdl_vcst_subband_gen.xml
-
-ghdl_vcst_subband_gen_scheduler:   
-  stage: GHDLSim    
-  image: $GHDL_VCST_IMAGE
-  needs: []
-  variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
-  script:
-    - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
-    - echo Starting Vunit in python3
-    - pip install -e .
-    - python3 run_vcst_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads `nproc` *generator_scheduler_cocotb_1_0.Scheduler*
+    - python3 run_vcst_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads `nproc`
   artifacts:
     when: always
     paths:
@@ -331,7 +310,7 @@ nvc_dbe_input:   # This job runs in the test stage.
 Riviera_subband_gen_top:   
   stage: RivieraSim    
   image: $RIVIERA_IMAGE
-  needs: ["riviera_vcst_subband_gen_ifft"]
+  needs: ["Riviera_mixed_hdl"]
   variables:
     RUNNER_SCRIPT_TIMEOUT: 18h
   tags:
@@ -385,33 +364,6 @@ Riviera_mixed_hdl:   # This job runs in the test stage.
     expire_in: 1 week
     reports:
       junit: ./riviera_mixed_hdl.xml
-
-riviera_vcst_subband_gen_ifft:   
-  stage: RivieraSim    
-  image: $RIVIERA_IMAGE
-  needs: ["Riviera_mixed_hdl"]
-  variables:
-    RUNNER_SCRIPT_TIMEOUT: 2h
-  tags:
-    - nrp_nrao
-  script:
-    - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=rivierapro
-    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2024.10-x64/bin
-    - export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
-    - cd .
-    - echo Starting Vunit in python3
-    - pip install -e .
-    - ./spin_riviera.sh
-    - python3 run_vcst_subg.py --xunit-xml ./riviera_vcst_subband_gen.xml  *ifft_processor_cocotb*
-  artifacts:
-    when: always
-    paths:
-      - ./riviera_vcst_subband_gen.xml
-      - ./vunit_out/**/output.txt
-    expire_in: 1 week
-    reports:
-      junit: ./riviera_vcst_subband_gen.xml
 #
 Riviera_toplevel:   # This job runs in the test stage.
   stage: SimTop    # It only starts when the job in the build stage completes successfully.
