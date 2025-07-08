@@ -331,7 +331,7 @@ nvc_dbe_input:   # This job runs in the test stage.
 Riviera_subband_gen_top:   
   stage: RivieraSim    
   image: $RIVIERA_IMAGE
-  needs: ["Riviera_mixed_hdl"]
+  needs: ["riviera_vcst_subband_gen_ifft"]
   variables:
     RUNNER_SCRIPT_TIMEOUT: 18h
   tags:
@@ -389,9 +389,11 @@ Riviera_mixed_hdl:   # This job runs in the test stage.
 riviera_vcst_subband_gen_ifft:   
   stage: RivieraSim    
   image: $RIVIERA_IMAGE
-  needs: []
+  needs: ["Riviera_mixed_hdl"]
   variables:
     RUNNER_SCRIPT_TIMEOUT: 2h
+  tags:
+    - nrp_nrao
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=rivierapro
