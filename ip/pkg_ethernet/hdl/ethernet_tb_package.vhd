@@ -59,6 +59,11 @@ package ethernet_tb_package is
                                                                6 + -- MAC SA
                                                                2;  -- Ethertype
 
+    -- List of common TPIDs
+    constant c_vlan_tpid1 : std_logic_vector(15 downto 0) := x"8100";
+    constant c_vlan_tpid2 : std_logic_vector(15 downto 0) := x"9100";
+    constant c_vlan_tpid3 : std_logic_vector(15 downto 0) := x"88A8";
+
     constant byte_in_fcs_rem_rom : slv_array(0 to 255)(31 downto 0) := (
       0   => x"00000000",
       1   => x"04C11DB7",
@@ -384,6 +389,7 @@ package ethernet_tb_package is
     -- Functions
     --------------------------------------------
     --------------------------------------------
+    -- Generating Ethernet Frames
     function get_vlan_tag_as_bytes(vlan_tag : vlan_tag_def) return slv_array;
     function get_ethernet_header_as_bytes(ethernet_frame_header : ethernet_frame_header_def) return slv_array;
     function get_fcs_as_bytes(fcs : fcs_def) return slv_array;
@@ -391,12 +397,18 @@ package ethernet_tb_package is
     function add_fcs_to_frame(protocol_frame_no_fcs : protocol_frame_record) return protocol_frame_record;
     function update_fcs(prev_remainder : std_logic_vector; byte : std_logic_vector) return std_logic_vector;
 
+
+
     --------------------------------------------
     --------------------------------------------
     -- Procedures
     --------------------------------------------
     --------------------------------------------
     procedure gen_fcs_rom;
+    procedure parse_ethernet_header(constant fcs_included      : in  boolean;
+                                             frame             : in  protocol_frame_record;
+                                    variable parsed_eth_header : out ethernet_frame_def;
+                                    variable inner_protocol    : out protocol_frame_record);
 
 end package;
 
@@ -641,5 +653,88 @@ package body ethernet_tb_package is
       file_close(fcs_rom_file);
     end procedure;
 
+    procedure parse_ethernet_header(constant fcs_included      : in  boolean;
+                                             frame             : in  protocol_frame_record;
+                                    variable parsed_eth_header : out ethernet_frame_def;
+                                    variable inner_protocol    : out protocol_frame_record) is
+      variable v_etype : std_logic_vector(15 downto 0);
+    begin
+      parsed_eth_header := ethernet_frame_def_null;
+      parsed_eth_header.ethernet_frame_header.mac_da := frame.frame_data(0) &  frame.frame_data(1) &  frame.frame_data(2) &  frame.frame_data(3) &  frame.frame_data(4) &  frame.frame_data(5);
+      parsed_eth_header.ethernet_frame_header.mac_sa := frame.frame_data(6) &  frame.frame_data(7) &  frame.frame_data(8) &  frame.frame_data(9) &  frame.frame_data(10) &  frame.frame_data(11);
+      parsed_eth_header.ethernet_frame_header.mac_sa := frame.frame_data(6) &  frame.frame_data(7) &  frame.frame_data(8) &  frame.frame_data(9) &  frame.frame_data(10) &  frame.frame_data(11);
+
+      -- Grab what is either the Ethertype or the VLAN1 TPID
+      v_etype := frame.frame_data(12) & frame.frame_data(13);
+      if(v_etype = c_vlan_tpid1 or 
+         v_etype = c_vlan_tpid2 or 
+         v_etype = c_vlan_tpid3) then
+        -- This is a VLAN tag
+        parsed_eth_header.ethernet_frame_header.vlan1_tag_valid := '1';
+        parsed_eth_header.ethernet_frame_header.vlan1_tag.tpid := v_etype;
+        parsed_eth_header.ethernet_frame_header.vlan1_tag.prio := frame.frame_data(14)(7 downto 5);
+        parsed_eth_header.ethernet_frame_header.vlan1_tag.dei(0) := frame.frame_data(14)(4);
+        parsed_eth_header.ethernet_frame_header.vlan1_tag.vid  := frame.frame_data(14)(3 downto 0) & frame.frame_data(15);
+        
+        -- Try for a second VLAN
+        -- Grab what is either the Ethertype or the VLAN2 TPID
+        v_etype := frame.frame_data(16) & frame.frame_data(17);
+        if(v_etype = c_vlan_tpid1 or 
+           v_etype = c_vlan_tpid2 or 
+           v_etype = c_vlan_tpid3) then
+          -- This is a VLAN tag
+          parsed_eth_header.ethernet_frame_header.vlan2_tag_valid := '1';
+          parsed_eth_header.ethernet_frame_header.vlan2_tag.tpid := v_etype;
+          parsed_eth_header.ethernet_frame_header.vlan2_tag.prio := frame.frame_data(18)(7 downto 5);
+          parsed_eth_header.ethernet_frame_header.vlan2_tag.dei(0) := frame.frame_data(18)(4);
+          parsed_eth_header.ethernet_frame_header.vlan2_tag.vid  := frame.frame_data(18)(3 downto 0) & frame.frame_data(19);
+
+          -- Stop parsing VLAN tags and assign next as ethertype
+          parsed_eth_header.ethernet_frame_header.ether_type := frame.frame_data(20) &  frame.frame_data(21);
+
+          -- Done parsing Ethernet Header
+          if(fcs_included) then
+            inner_protocol.frame_byte_len := frame.frame_byte_len - 22 - 4;
+            inner_protocol.frame_data(0 to frame.frame_byte_len-22-4-1):= frame.frame_data(22 to frame.frame_byte_len-4-1);
+          else
+            inner_protocol.frame_byte_len := frame.frame_byte_len - 22;
+            inner_protocol.frame_data(0 to frame.frame_byte_len-22-1):= frame.frame_data(22 to frame.frame_byte_len-1);
+          end if;
+        else
+          -- Only one VLAN tag
+          parsed_eth_header.ethernet_frame_header.ether_type := v_etype;
+
+          -- Done parsing Ethernet Header
+          if(fcs_included) then
+            inner_protocol.frame_byte_len := frame.frame_byte_len - 18 - 4;
+            inner_protocol.frame_data(0 to frame.frame_byte_len-18-4-1):= frame.frame_data(18 to frame.frame_byte_len-4-1);
+          else
+            inner_protocol.frame_byte_len := frame.frame_byte_len - 18;
+            inner_protocol.frame_data(0 to frame.frame_byte_len-18-1):= frame.frame_data(18 to frame.frame_byte_len-1);
+          end if;
+        end if;
+      else
+        -- No VLAN tags
+        parsed_eth_header.ethernet_frame_header.ether_type := v_etype;
+
+        -- Done parsing Ethernet Header
+        if(fcs_included) then
+          inner_protocol.frame_byte_len := frame.frame_byte_len - 14 - 4;
+          inner_protocol.frame_data(0 to frame.frame_byte_len-14-4-1):= frame.frame_data(14 to frame.frame_byte_len-4-1);
+        else
+          inner_protocol.frame_byte_len := frame.frame_byte_len - 14;
+          inner_protocol.frame_data(0 to frame.frame_byte_len-14-1):= frame.frame_data(14 to frame.frame_byte_len-1);
+        end if;
+      end if;
+
+      -- Now grab the FCS
+      if(fcs_included) then
+        parsed_eth_header.use_provided_fcs := true;
+        parsed_eth_header.fcs(31 downto 24) := frame.frame_data(frame.frame_byte_len-3-1);
+        parsed_eth_header.fcs(23 downto 16) := frame.frame_data(frame.frame_byte_len-2-1);
+        parsed_eth_header.fcs(15 downto  8) := frame.frame_data(frame.frame_byte_len-1-1);
+        parsed_eth_header.fcs(7  downto  0) := frame.frame_data(frame.frame_byte_len-0-1);
+      end if;
+    end procedure;
 
 end package body;

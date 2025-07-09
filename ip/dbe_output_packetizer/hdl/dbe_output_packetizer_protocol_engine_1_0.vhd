@@ -17,9 +17,13 @@ library ieee;
 
 library siriushdl;
   use siriushdl.pkg_sirius_def.slv_array;
+  use siriushdl.pkg_sirius_def.slv_array_pipe;
   use siriushdl.pkg_sirius_def.unsigned_array;
+  use siriushdl.pkg_sirius_def.unsigned_tensor;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
   use siriushdl.pkg_sirius_def.f_sum_slv;
+  use siriushdl.pkg_sirius_def.f_slv_array_to_slv;
+  use siriushdl.pkg_sirius_def.f_slv_to_slv_array;
   use siriushdl.seg_bus_package_common.seg_bus_if_record;
   use siriushdl.seg_bus_package_common.bytes_to_segs;
   use siriushdl.seg_bus_package_common.segs_to_bytes;
@@ -31,10 +35,11 @@ entity dbe_output_packetizer_protocol_engine_1_0 is
     i_rst                        : in  std_logic;
 
     -------------------------
-    -- Config
+    -- Config/Status
     -------------------------
     i_enabled                    : in  std_logic;
     o_running                    : out std_logic;
+    o_ipv4_checksum_err          : out std_logic;
 
     -------------------------
     -- Bus Control IF
@@ -244,56 +249,129 @@ architecture rtl of dbe_output_packetizer_protocol_engine_1_0 is
   end function;
 
   ----------------------
+  -- Constants
+  ----------------------
+  constant c_checksum_calc_lat : natural := 4;
+
+  ----------------------
   -- Signals
   ----------------------
-  signal eth_gen_en_d        : std_logic;
-  signal eth_gen_end_d       : std_logic;
-  signal eth_frame_gen_state : t_eth_frame_gen_state;
-  signal data_valid          : std_logic;
-  signal sop                 : std_logic;
-  signal eop                 : std_logic;
-  signal raw_data_map        : std_logic_vector(c_num_segs-1 downto 0);
-  signal raw_data            : slv_array(c_num_segs-1 downto 0)(c_bytes_per_seg*8-1 downto 0);
-  signal raw_data_d_map      : std_logic_vector(c_num_segs-1 downto 0);
-  signal raw_data_d          : slv_array(c_num_segs-1 downto 0)(c_bytes_per_seg*8-1 downto 0);
-  signal lane_en             : std_logic_vector(c_num_segs-1 downto 0);
-  signal shift_index         : unsigned_array(c_num_segs-1 downto 0)(c_num_segs_log-1 downto 0);
-  signal eop_empty_bytes     : unsigned(c_max_pkt_size_bytes_log downto 0);
-  signal eop_map             : std_logic_vector(c_num_segs-1 downto 0);
+  -- Pipelines
+  signal raw_data_map_pipe         : slv_array(c_checksum_calc_lat-1 downto 0)(c_num_segs-1 downto 0);
+  signal data_valid_pipe           : std_logic_vector(c_checksum_calc_lat-1 downto 0);
+  signal sop_pipe                  : std_logic_vector(c_checksum_calc_lat-1 downto 0);
+  signal eop_pipe                  : std_logic_vector(c_checksum_calc_lat-1 downto 0);
+  signal eop_map_pipe              : slv_array(c_checksum_calc_lat-1 downto 0)(c_num_segs-1 downto 0);
+  signal lane_en_pipe              : slv_array(c_checksum_calc_lat-1 downto 0)(c_num_segs-1 downto 0);
+  signal vlan_tag_cnt_pipe         : unsigned_array(c_checksum_calc_lat-1 downto 0)(1 downto 0);
+  signal insert_ipv4_checksum_pipe : std_logic_vector(c_checksum_calc_lat-1 downto 0);
+  signal raw_data_pipe             : slv_array_pipe(c_checksum_calc_lat-1 downto 0)(c_num_segs-1 downto 0)(c_bytes_per_seg*8-1 downto 0);
+  signal eop_empty_bytes_pipe      : unsigned_array(c_checksum_calc_lat-1 downto 0)(c_max_pkt_size_bytes_log downto 0);
+  signal shift_index_pipe          : unsigned_tensor(c_checksum_calc_lat-1 downto 0)(c_num_segs-1 downto 0)(c_num_segs_log-1 downto 0);
+  -- Gen signals
+  signal eth_gen_en_d              : std_logic;
+  signal eth_gen_end_d             : std_logic;
+  signal eth_frame_gen_state       : t_eth_frame_gen_state;
+  signal data_valid                : std_logic;
+  signal sop                       : std_logic;
+  signal eop                       : std_logic;
+  signal vlan_tag_cnt              : unsigned(1 downto 0);
+  signal insert_ipv4_checksum      : std_logic;
+  signal raw_data_map              : std_logic_vector(c_num_segs-1 downto 0);
+  signal raw_data                  : slv_array(c_num_segs-1 downto 0)(c_bytes_per_seg*8-1 downto 0);
+  signal raw_data_d_map            : std_logic_vector(c_num_segs-1 downto 0);
+  signal lane_en                   : std_logic_vector(c_num_segs-1 downto 0);
+  signal shift_index               : unsigned_array(c_num_segs-1 downto 0)(c_num_segs_log-1 downto 0);
+  signal eop_empty_bytes           : unsigned(c_max_pkt_size_bytes_log downto 0);
+  signal eop_map                   : std_logic_vector(c_num_segs-1 downto 0);
+  signal ipv4_header               : std_logic_vector(20*8-1 downto 0);
+  signal ipv4_checksum_s0_sum0     : unsigned(19 downto 0);
+  signal ipv4_checksum_s0_sum1     : unsigned(19 downto 0);
+  signal ipv4_checksum_s0_sum2     : unsigned(19 downto 0);
+  signal ipv4_checksum_s1_sum0     : unsigned(19 downto 0);
+  signal ipv4_checksum_s2_sum0     : unsigned(19 downto 0);
+  signal final_raw_data            : slv_array(c_num_segs-1 downto 0)(c_bytes_per_seg*8-1 downto 0);
+  signal final_raw_data_d          : slv_array(c_num_segs-1 downto 0)(c_bytes_per_seg*8-1 downto 0);
 begin
+  -- Process Description:
+  --  - Data Pipelines
+  --  - Does not use reset to save on unnecessary routing resources
+  process(i_clk)
+  begin
+    if(i_clk'event and i_clk='1') then
+      raw_data_pipe        <= raw_data_pipe(c_checksum_calc_lat-2 downto 0) & raw_data;
+      eop_empty_bytes_pipe <= eop_empty_bytes_pipe(c_checksum_calc_lat-2 downto 0) & eop_empty_bytes;
+      vlan_tag_cnt_pipe    <= vlan_tag_cnt_pipe(c_checksum_calc_lat-2 downto 0) & vlan_tag_cnt;
+      shift_index_pipe     <= shift_index_pipe(c_checksum_calc_lat-2 downto 0) & shift_index;
+    end if;
+  end process;
 
   -- Process Description:
-  --  - Ethernet Engine
-  --  - Generates Ethernet Data on command
+  --  - Ethernet + other protocols engine
+  --  - Generates Ethernet packets with underlying protocols (e.g. IPv4, UDP, VDIF)
+  --    data on command.
+  --  - Calculates IPv4 and UDP header checksums
+  --  - Control pipelines
   process(i_clk)
     procedure reset is
     begin
       -- Ethernet Frame Header Engine
       o_running                    <= '0';
+      o_ipv4_checksum_err          <= '0';
+      data_valid_pipe              <= (others=>'0');
+      sop_pipe                     <= (others=>'0');
+      eop_pipe                     <= (others=>'0');
+      raw_data_map_pipe            <= (others=>(others=>'0'));
+      lane_en_pipe                 <= (others=>(others=>'0')); 
+      eop_map_pipe                 <= (others=>(others=>'0'));
+      insert_ipv4_checksum_pipe    <= (others=>'0');
       eth_gen_en_d                 <= '0';
       eth_gen_end_d                <= '0';
       eth_frame_gen_state          <= disabled;
       data_valid                   <= '0';
       sop                          <= '0';
       eop                          <= '0';
+      insert_ipv4_checksum         <= '0';
+      vlan_tag_cnt                 <= "00";
       raw_data_map                 <= (others=>'0');
-      raw_data_d_map               <= (others=>'0');
       raw_data                     <= (others=>(others=>'0'));
-      raw_data_d                   <= (others=>(others=>'0'));
       lane_en                      <= (others=>'0'); 
       eop_map                      <= (others=>'0');
+      ipv4_header                  <= (others=>'0');
       o_prng_req                   <= '0';
+      ipv4_checksum_s0_sum0        <= (others=>'0');
+      ipv4_checksum_s0_sum1        <= (others=>'0');
+      ipv4_checksum_s0_sum2        <= (others=>'0');
+      ipv4_checksum_s1_sum0        <= (others=>'0');
+      ipv4_checksum_s2_sum0        <= (others=>'0');
       o_gen_seg_bus_if.valid       <= '0';
       o_gen_seg_bus_if.inframe     <= (others=>'0');
       o_gen_seg_bus_if.data        <= (others=>(others=>'0'));
       o_gen_seg_bus_if.eop_empty   <= (others=>(others=>'0'));
     end procedure;
-    variable v_data_word        : std_logic_vector(c_data_width-1 downto 0);
+    variable v_data_word         : std_logic_vector(c_data_width-1 downto 0);
+    variable v_checksum_words    : unsigned_array(9 downto 0)(ipv4_checksum_s0_sum0'range);
+    variable v_pre_checksum_slv  : std_logic_vector(c_data_width-1 downto 0);
+    variable v_pre_checksum_slva : slv_array(c_num_segs-1 downto 0)(c_bytes_per_seg*8-1 downto 0);
   begin
     if(i_clk'event and i_clk='1') then
       if(i_rst='1') then
         reset;
       else
+        ---------------
+        -- Pipelines
+        ---------------
+        raw_data_map_pipe         <= raw_data_map_pipe(c_checksum_calc_lat-2 downto 0) & raw_data_map;
+        data_valid_pipe           <= data_valid_pipe(c_checksum_calc_lat-2 downto 0) & data_valid;
+        sop_pipe                  <= sop_pipe(c_checksum_calc_lat-2 downto 0) & sop;
+        eop_pipe                  <= eop_pipe(c_checksum_calc_lat-2 downto 0) & eop;
+        eop_map_pipe              <= eop_map_pipe(c_checksum_calc_lat-2 downto 0) & eop_map;
+        lane_en_pipe              <= lane_en_pipe(c_checksum_calc_lat-2 downto 0) & lane_en;
+        insert_ipv4_checksum_pipe <= insert_ipv4_checksum_pipe(c_checksum_calc_lat-2 downto 0) & insert_ipv4_checksum;
+
+        ---------------
+        -- Engine
+        ---------------
         eth_gen_en_d <= i_eth_gen_en;
         eth_gen_end_d <= i_eth_gen_end;
         case(eth_frame_gen_state) is
@@ -352,11 +430,15 @@ begin
             --  Packets 7-9:   VRT  over UDP over IPv4 w/ {0,1,2} VLAN tags
             --  Packets 10-12: VRT  over UDP over IPv6 w/ {0,1,2} VLAN tags
             o_gen_config_err <= '0'; -- DEFAULT
+            insert_ipv4_checksum <= '0'; -- DEFAULT
             if(i_eth_gen_stream_config.egr_port='0') then
               if(i_egr_port_0_config.vlan_tag_cnt="00") then
+                vlan_tag_cnt <= to_unsigned(0,vlan_tag_cnt'length);
                 if(i_egr_port_0_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
                   v_data_word(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end) := get_protocol_headers(i_egr_port_0_config, i_eth_gen_stream_config)(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end);
+                  ipv4_header <= get_ipv4_header(i_egr_port_0_config, i_eth_gen_stream_config);
+                  insert_ipv4_checksum <= '1';
                   -- Remaining Payload
                   for seg in c_num_segs-1 downto 0 loop
                     if((seg+1)*c_bytes_per_seg*8-1>=c_payload_offset_udp_ipv4_0_vlan_start and seg*c_bytes_per_seg*8<= c_payload_offset_udp_ipv4_0_vlan_start) then
@@ -372,9 +454,12 @@ begin
                   o_gen_config_err <= '1';
                 end if;
               elsif(i_egr_port_0_config.vlan_tag_cnt="01") then
+                vlan_tag_cnt <= to_unsigned(1,vlan_tag_cnt'length);
                 if(i_egr_port_0_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
                   v_data_word(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end-32) := get_protocol_headers(i_egr_port_0_config, i_eth_gen_stream_config)(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end);
+                  ipv4_header <= get_ipv4_header(i_egr_port_0_config, i_eth_gen_stream_config);
+                  insert_ipv4_checksum <= '1';
                   -- Remaining Payload
                   for seg in c_num_segs-1 downto 0 loop
                     if((seg+1)*c_bytes_per_seg*8-1>=c_payload_offset_udp_ipv4_0_vlan_start-32 and seg*c_bytes_per_seg*8<= c_payload_offset_udp_ipv4_0_vlan_start-32) then
@@ -390,9 +475,12 @@ begin
                   o_gen_config_err <= '1';
                 end if;
               else -- fall back to using 2 VLANs for all other cases
+                vlan_tag_cnt <= to_unsigned(2,vlan_tag_cnt'length);
                 if(i_egr_port_0_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
                   v_data_word(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end-64) := get_protocol_headers(i_egr_port_0_config, i_eth_gen_stream_config)(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end);
+                  ipv4_header <= get_ipv4_header(i_egr_port_0_config, i_eth_gen_stream_config);
+                  insert_ipv4_checksum <= '1';
                   -- Remaining Payload
                   for seg in c_num_segs-1 downto 0 loop
                     if((seg+1)*c_bytes_per_seg*8-1>=c_payload_offset_udp_ipv4_0_vlan_start-64 and seg*c_bytes_per_seg*8<= c_payload_offset_udp_ipv4_0_vlan_start-64) then
@@ -410,9 +498,12 @@ begin
               end if;
             else
               if(i_egr_port_1_config.vlan_tag_cnt="00") then
+                vlan_tag_cnt <= to_unsigned(0,vlan_tag_cnt'length);
                 if(i_egr_port_1_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
                   v_data_word(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end) := get_protocol_headers(i_egr_port_1_config, i_eth_gen_stream_config)(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end);
+                  ipv4_header <= get_ipv4_header(i_egr_port_1_config, i_eth_gen_stream_config);
+                  insert_ipv4_checksum <= '1';
                   -- Remaining Payload
                   for seg in c_num_segs-1 downto 0 loop
                     if((seg+1)*c_bytes_per_seg*8-1>=c_payload_offset_udp_ipv4_0_vlan_start and seg*c_bytes_per_seg*8<= c_payload_offset_udp_ipv4_0_vlan_start) then
@@ -428,9 +519,12 @@ begin
                   o_gen_config_err <= '1';
                 end if;
               elsif(i_egr_port_1_config.vlan_tag_cnt="01") then
+                vlan_tag_cnt <= to_unsigned(1,vlan_tag_cnt'length);
                 if(i_egr_port_1_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
                   v_data_word(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end-32) := get_protocol_headers(i_egr_port_1_config, i_eth_gen_stream_config)(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end);
+                  ipv4_header <= get_ipv4_header(i_egr_port_1_config, i_eth_gen_stream_config);
+                  insert_ipv4_checksum <= '1';
                   -- Remaining Payload
                   for seg in c_num_segs-1 downto 0 loop
                     if((seg+1)*c_bytes_per_seg*8-1>=c_payload_offset_udp_ipv4_0_vlan_start-32 and seg*c_bytes_per_seg*8<= c_payload_offset_udp_ipv4_0_vlan_start-32) then
@@ -446,9 +540,12 @@ begin
                   o_gen_config_err <= '1';
                 end if;
               else -- fall back to using 2 VLANs for all other cases
+                vlan_tag_cnt <= to_unsigned(2,vlan_tag_cnt'length);
                 if(i_egr_port_1_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
                   v_data_word(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end-64) := get_protocol_headers(i_egr_port_1_config, i_eth_gen_stream_config)(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end);
+                  ipv4_header <= get_ipv4_header(i_egr_port_1_config, i_eth_gen_stream_config);
+                  insert_ipv4_checksum <= '1';
                   -- Remaining Payload
                   for seg in c_num_segs-1 downto 0 loop
                     if((seg+1)*c_bytes_per_seg*8-1>=c_payload_offset_udp_ipv4_0_vlan_start-64 and seg*c_bytes_per_seg*8<= c_payload_offset_udp_ipv4_0_vlan_start-64) then
@@ -472,6 +569,7 @@ begin
 
           when payload =>
             sop <= '0';
+            insert_ipv4_checksum <= '0';
             for seg in c_num_segs-1 downto 0 loop
               raw_data(seg) <= i_prng_data;
             end loop;
@@ -503,28 +601,89 @@ begin
 
         end case;
 
-        o_gen_seg_bus_if.valid <= data_valid;
+        --------------------------
+        -- Checksum Stage 0
+        --------------------------
+        ---------
+        -- IPv4
+        ---------
+        -- Break up the sum of 16-bit words into equal-sized chunks
+        for checksum_word in v_checksum_words'range loop
+          v_checksum_words(checksum_word) := resize(unsigned(ipv4_header((checksum_word+1)*16-1 downto checksum_word*16)),v_checksum_words(0)'length);
+        end loop;
+        ipv4_checksum_s0_sum0 <= v_checksum_words(0) + v_checksum_words(1) + v_checksum_words(2);
+        ipv4_checksum_s0_sum1 <= v_checksum_words(3) + v_checksum_words(4) + v_checksum_words(5);
+        ipv4_checksum_s0_sum2 <= v_checksum_words(6) + v_checksum_words(7) + v_checksum_words(8) + v_checksum_words(9);
+
+        --------------------------
+        -- Checksum Stage 1
+        --------------------------
+        ---------
+        -- IPv4
+        ---------
+        ipv4_checksum_s1_sum0 <= ipv4_checksum_s0_sum0 + ipv4_checksum_s0_sum1 + ipv4_checksum_s0_sum2;
+
+        --------------------------
+        -- Checksum Stage 2
+        --------------------------
+        ---------
+        -- IPv4
+        ---------
+        ipv4_checksum_s2_sum0 <= resize(ipv4_checksum_s1_sum0(15 downto 0),ipv4_checksum_s2_sum0'length) + resize(ipv4_checksum_s1_sum0(19 downto 16),ipv4_checksum_s2_sum0'length);
+
+        --------------------------
+        -- Checksum Stage 3
+        --------------------------
+        ---------
+        -- IPv4
+        ---------
+        -- Insert requested checksums
+        final_raw_data <= raw_data_pipe(c_checksum_calc_lat-2); -- DEFAULT
+        o_ipv4_checksum_err <= '0'; -- DEFAULT
+        v_pre_checksum_slv := f_slv_array_to_slv(raw_data_pipe(c_checksum_calc_lat-2));
+        if(insert_ipv4_checksum_pipe(c_checksum_calc_lat-2)='1') then
+          if(ipv4_checksum_s2_sum0(ipv4_checksum_s2_sum0'left downto 16)/=to_unsigned(0,ipv4_checksum_s2_sum0'length)) then
+            report "dbe_output_packetizer_protocol_engine_1_0.vhd: Carried more during IPv4 checksum calculation that expected." severity failure;
+            o_ipv4_checksum_err <= '1';
+          end if;
+          if(vlan_tag_cnt_pipe(c_checksum_calc_lat-2)=to_unsigned(0,vlan_tag_cnt'length)) then
+            v_pre_checksum_slv(c_ipv4_offset_0_vlan_checksum_start downto c_ipv4_offset_0_vlan_checksum_end) := not(std_logic_vector(ipv4_checksum_s2_sum0(15 downto 0)));
+            v_pre_checksum_slva := f_slv_to_slv_array(v_pre_checksum_slv,c_bytes_per_seg*8);
+          elsif(vlan_tag_cnt_pipe(c_checksum_calc_lat-2)=to_unsigned(1,vlan_tag_cnt'length)) then
+            v_pre_checksum_slv(c_ipv4_offset_0_vlan_checksum_start-32 downto c_ipv4_offset_0_vlan_checksum_end-32) := not(std_logic_vector(ipv4_checksum_s2_sum0(15 downto 0)));
+            v_pre_checksum_slva := f_slv_to_slv_array(v_pre_checksum_slv,c_bytes_per_seg*8);
+          else
+            v_pre_checksum_slv(c_ipv4_offset_0_vlan_checksum_start-63 downto c_ipv4_offset_0_vlan_checksum_end-63) := not(std_logic_vector(ipv4_checksum_s2_sum0(15 downto 0)));
+            v_pre_checksum_slva := f_slv_to_slv_array(v_pre_checksum_slv,c_bytes_per_seg*8);
+          end if;
+          final_raw_data <= v_pre_checksum_slva;
+        end if;
+
+        --------------------------
+        -- Output
+        --------------------------
+        o_gen_seg_bus_if.valid <= data_valid_pipe(c_checksum_calc_lat-1);
         o_gen_seg_bus_if.inframe <= (others=>'0'); -- DEFAULT
         o_gen_seg_bus_if.data <= (others=>(others=>'0')); -- DEFAULT
-        if(data_valid='1') then
-          raw_data_d <= raw_data;
-          
+        if(data_valid_pipe(c_checksum_calc_lat-1)='1') then
+          final_raw_data_d <= final_raw_data;
+
           -- Create the delayed version of the data map to generate the correct split of data
           -- based on the requested starting location of the packet
-          if(sop='1') then
-            raw_data_d_map  <= not(raw_data_map);
+          if(sop_pipe(c_checksum_calc_lat-1)='1') then
+            raw_data_d_map  <= not(raw_data_map_pipe(c_checksum_calc_lat-1));
           end if;
 
           -- Assign inframe
-          if(sop='1') then
+          if(sop_pipe(c_checksum_calc_lat-1)='1') then
             -- On SOP, the number of enabled lanes may be more selective than all lanes
-            o_gen_seg_bus_if.inframe <= raw_data_map;
-          elsif(eop='1') then
+            o_gen_seg_bus_if.inframe <= raw_data_map_pipe(c_checksum_calc_lat-1);
+          elsif(eop_pipe(c_checksum_calc_lat-1)='1') then
             -- On EOP, the number of enabled lanes may be more selective than all lanes
             -- Also, in for the EOP segment must be '0'
-            o_gen_seg_bus_if.inframe <= raw_data_map; -- DEFAULT
+            o_gen_seg_bus_if.inframe <= raw_data_map_pipe(c_checksum_calc_lat-1); -- DEFAULT
             for seg in c_num_segs-1 downto 0 loop
-              if(eop_map(seg)='1') then
+              if(eop_map_pipe(c_checksum_calc_lat-1)(seg)='1') then
                 o_gen_seg_bus_if.inframe(seg) <= '0';
               end if;
             end loop;
@@ -536,17 +695,17 @@ begin
           -- Assign data and eop_empty
           for dest_seg in c_num_segs-1 downto 0 loop
             -- Assign data based on the data maps
-            if(lane_en(dest_seg)='1') then
-              if(raw_data_map(dest_seg)='1') then
+            if(lane_en_pipe(c_checksum_calc_lat-1)(dest_seg)='1') then
+              if(raw_data_map_pipe(c_checksum_calc_lat-1)(dest_seg)='1') then
                 for src_seg in c_num_segs-1 downto 0 loop
-                  if(shift_index(dest_seg)=src_seg) then
-                    o_gen_seg_bus_if.data(dest_seg) <= raw_data(src_seg);
+                  if(shift_index_pipe(c_checksum_calc_lat-1)(dest_seg)=src_seg) then
+                    o_gen_seg_bus_if.data(dest_seg) <= final_raw_data(src_seg);
                   end if;
                 end loop;
               elsif(raw_data_d_map(dest_seg)='1') then
                 for src_seg in c_num_segs-1 downto 0 loop
-                  if(shift_index(dest_seg)=src_seg) then
-                    o_gen_seg_bus_if.data(dest_seg) <= raw_data_d(src_seg);
+                  if(shift_index_pipe(c_checksum_calc_lat-1)(dest_seg)=src_seg) then
+                    o_gen_seg_bus_if.data(dest_seg) <= final_raw_data_d(src_seg);
                   end if;
                 end loop;
               end if;
@@ -555,8 +714,8 @@ begin
             end if;
 
             -- Assign empty bytes based on the eop map
-            if(eop_map(dest_seg)='1') then
-              o_gen_seg_bus_if.eop_empty(dest_seg) <= std_logic_vector(eop_empty_bytes(c_bytes_per_seg_log-1 downto 0));
+            if(eop_map_pipe(c_checksum_calc_lat-1)(dest_seg)='1') then
+              o_gen_seg_bus_if.eop_empty(dest_seg) <= std_logic_vector(eop_empty_bytes_pipe(c_checksum_calc_lat-1)(c_bytes_per_seg_log-1 downto 0));
             else
               o_gen_seg_bus_if.eop_empty(dest_seg) <= (others=>'0');
             end if;

@@ -81,7 +81,7 @@ async def packetGenTest(dut, genConfig:OutputPacketizerConfig, enableDebug:bool)
 
 
 numEgressPortsInTest = 2
-numStreamsInTest = 2
+numStreamsInTest = 64
 
 genConfig = OutputPacketizerConfig()
 
@@ -89,71 +89,43 @@ genConfig = OutputPacketizerConfig()
 for egressPort in range(numEgressPortsInTest):
   genConfig.addEgressPortConfig(EgressPortConfig())
 
+  # Populate egress port config
+  genConfig.egressPortConfigs[egressPort].portId           = egressPort
+  genConfig.egressPortConfigs[egressPort].macDa            = int(f"0x7E012345678{egressPort}",16)
+  genConfig.egressPortConfigs[egressPort].macSa            = int(f"0x7E9ABCDEF10{egressPort}",16)
+  genConfig.egressPortConfigs[egressPort].numVlans         = egressPort
+  genConfig.egressPortConfigs[egressPort].vlan1.tpid       = 0x8100
+  genConfig.egressPortConfigs[egressPort].vlan1.pbit       = 7
+  genConfig.egressPortConfigs[egressPort].vlan1.dei        = 0
+  genConfig.egressPortConfigs[egressPort].vlan1.vid        = int(f"0x10{egressPort}",16)
+  genConfig.egressPortConfigs[egressPort].vlan2.tpid       = 0x0
+  genConfig.egressPortConfigs[egressPort].vlan2.pbit       = 0
+  genConfig.egressPortConfigs[egressPort].vlan2.dei        = 0
+  genConfig.egressPortConfigs[egressPort].vlan2.vid        = 0x0
+  genConfig.egressPortConfigs[egressPort].etype            = 0x0800 # IPv4
+  genConfig.egressPortConfigs[egressPort].dscp             = 0
+  genConfig.egressPortConfigs[egressPort].ipv4Sa.ipAddrStr = f"192.168.1.{egressPort}"
+  genConfig.egressPortConfigs[egressPort].udpDp            = 0
+  genConfig.egressPortConfigs[egressPort].udpSp            = 0
+  genConfig.egressPortConfigs[egressPort].txRate           = 0
+
 # Initialize the config structure
 for stream in range(numStreamsInTest):
   genConfig.addStreamConfig(StreamConfig())
+  # Populate stream config
+  genConfig.streamConfigs[stream].streamValid          = 1
+  genConfig.streamConfigs[stream].streamId             = stream
+  genConfig.streamConfigs[stream].ipv4Da.ipAddrStr     = f"192.168.2.{stream}"
+  genConfig.streamConfigs[stream].udpDp                = 0
+  genConfig.streamConfigs[stream].udpSp                = 0
+  # Total number of streams shared between clients so keep first half of streams aligned with size used by second half of streams
+  genConfig.streamConfigs[stream].pktSize              = 1000 + 100 * (stream % (numStreamsInTest//2))
+  genConfig.streamConfigs[stream].txRate               = 0
+  genConfig.streamConfigs[stream].egrPortId            = stream % numEgressPortsInTest
+  genConfig.streamConfigs[stream].broadcast            = 0
+  genConfig.streamConfigs[stream].snoop                = 0
 
-# Populate egress port config
-genConfig.egressPortConfigs[0].portId           = 0
-genConfig.egressPortConfigs[0].macDa            = 0x010203040506
-genConfig.egressPortConfigs[0].macSa            = 0x0708090A0B0C
-genConfig.egressPortConfigs[0].numVlans         = 0
-genConfig.egressPortConfigs[0].vlan1.tpid       = 0x8100
-genConfig.egressPortConfigs[0].vlan1.pbit       = 7
-genConfig.egressPortConfigs[0].vlan1.dei        = 0
-genConfig.egressPortConfigs[0].vlan1.vid        = 0x0
-genConfig.egressPortConfigs[0].vlan2.tpid       = 0x0
-genConfig.egressPortConfigs[0].vlan2.pbit       = 0
-genConfig.egressPortConfigs[0].vlan2.dei        = 0
-genConfig.egressPortConfigs[0].vlan2.vid        = 0x0
-genConfig.egressPortConfigs[0].etype            = 0x0800 # IPv4
-genConfig.egressPortConfigs[0].dscp             = 0
-genConfig.egressPortConfigs[0].ipv4Sa.ipAddrStr = "192.168.1.0"
-genConfig.egressPortConfigs[0].udpDp            = 0
-genConfig.egressPortConfigs[0].udpSp            = 0
-genConfig.egressPortConfigs[0].txRate           = 0
 
-genConfig.egressPortConfigs[1].portId           = 1
-genConfig.egressPortConfigs[1].macDa            = 0x111213141516
-genConfig.egressPortConfigs[1].macSa            = 0x1718191A1B1C
-genConfig.egressPortConfigs[1].numVlans         = 0
-genConfig.egressPortConfigs[1].vlan1.tpid       = 0x0
-genConfig.egressPortConfigs[1].vlan1.pbit       = 0
-genConfig.egressPortConfigs[1].vlan1.dei        = 0
-genConfig.egressPortConfigs[1].vlan1.vid        = 0x0
-genConfig.egressPortConfigs[1].vlan2.tpid       = 0x0
-genConfig.egressPortConfigs[1].vlan2.pbit       = 0
-genConfig.egressPortConfigs[1].vlan2.dei        = 0
-genConfig.egressPortConfigs[1].vlan2.vid        = 0x0
-genConfig.egressPortConfigs[1].etype            = 0x0800 # IPv4
-genConfig.egressPortConfigs[1].dscp             = 0
-genConfig.egressPortConfigs[1].ipv4Sa.ipAddrStr = "192.168.1.1"
-genConfig.egressPortConfigs[1].udpDp            = 0
-genConfig.egressPortConfigs[1].udpSp            = 0
-genConfig.egressPortConfigs[1].txRate           = 0
-
-# Populate stream config
-genConfig.streamConfigs[0].streamValid          = 1
-genConfig.streamConfigs[0].streamId             = 0
-genConfig.streamConfigs[0].ipv4Da.ipAddrStr     = "192.168.2.0"
-genConfig.streamConfigs[0].udpDp                = 0
-genConfig.streamConfigs[0].udpSp                = 0
-genConfig.streamConfigs[0].pktSize              = 2000
-genConfig.streamConfigs[0].txRate               = 0
-genConfig.streamConfigs[0].egrPortId            = 0
-genConfig.streamConfigs[0].broadcast            = 0
-genConfig.streamConfigs[0].snoop                = 0
-
-genConfig.streamConfigs[1].streamValid          = 1
-genConfig.streamConfigs[1].streamId             = 32
-genConfig.streamConfigs[1].ipv4Da.ipAddrStr     = "192.168.2.1"
-genConfig.streamConfigs[1].udpDp                = 0
-genConfig.streamConfigs[1].udpSp                = 0
-genConfig.streamConfigs[1].pktSize              = 3000
-genConfig.streamConfigs[1].txRate               = 0
-genConfig.streamConfigs[1].egrPortId            = 0
-genConfig.streamConfigs[1].broadcast            = 0
-genConfig.streamConfigs[1].snoop                = 0
 
 parameterize_test(packetGenTest,"PacketGeneratorTest_Basic", genConfig, False)
 
