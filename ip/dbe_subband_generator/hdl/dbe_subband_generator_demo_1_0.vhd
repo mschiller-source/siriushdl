@@ -163,6 +163,10 @@ architecture dbe_subband_generator_demo_1_0_arch of dbe_subband_generator_demo_1
 
   --Eth Clock Domain
   signal eth_reset                        : std_logic;
+  signal readcoefI_real : std_logic;
+  signal readcoefI_imag : std_logic;
+  signal readcoefQ_real : std_logic;
+  signal readcoefQ_imag : std_logic;
 
 
 
@@ -433,7 +437,7 @@ dbe_subband_generator_cheby_1_0_inst : entity siriushdl.dbe_subband_generator_ch
     areset_n                                    => not(i_aximm_reset),
     awvalid                                     => i_aximm_c_to_w.awvalid,
     awready                                     => o_aximm_w_to_c.awready,
-    awaddr                                      => std_logic_vector(i_aximm_c_to_w.awaddr(15 downto 2)),
+    awaddr                                      => std_logic_vector(i_aximm_c_to_w.awaddr(18 downto 2)),
     awprot                                      => i_aximm_c_to_w.awprot,
     wvalid                                      => i_aximm_c_to_w.wvalid,
     wready                                      => o_aximm_w_to_c.wready,
@@ -574,8 +578,41 @@ dbe_subband_generator_cheby_1_0_inst : entity siriushdl.dbe_subband_generator_ch
     IFFTProcessor3Q_read_o                      => ifftprocQ_avl_c_to_w(3).avl_read,
     IFFTProcessor3Q_write_o                     => ifftprocQ_avl_c_to_w(3).avl_write,
     IFFTProcessor3Q_readdatavalid_i             => ifftprocQ_avl_w_to_c(3).readdatavalid,
-    IFFTProcessor3Q_waitrequest_i               => ifftprocQ_avl_w_to_c(3).waitrequest
+    IFFTProcessor3Q_waitrequest_i               => ifftprocQ_avl_w_to_c(3).waitrequest,
 
+    -- These ports are for the I/Q correction which currently is not released opensource
+    coefI_real_address_o                        => open,
+    coefI_real_readdata_i                       => (others => '0'),
+    coefI_real_writedata_o                      => open,
+    coefI_real_byteenable_o                     => open,
+    coefI_real_read_o                           => readcoefI_real,
+    coefI_real_write_o                          => open,
+    coefI_real_readdatavalid_i                  => readcoefI_real,
+    coefI_real_waitrequest_i                    => '0',
+    coefI_imag_address_o                        => open,
+    coefI_imag_readdata_i                       => (others => '0'),
+    coefI_imag_writedata_o                      => open,
+    coefI_imag_byteenable_o                     => open,
+    coefI_imag_read_o                           => readcoefI_imag,
+    coefI_imag_write_o                          => open,
+    coefI_imag_readdatavalid_i                  => readcoefI_imag,
+    coefI_imag_waitrequest_i                    => '0',
+    coefQ_real_address_o                        => open,
+    coefQ_real_readdata_i                       => (others => '0'),
+    coefQ_real_writedata_o                      => open,
+    coefQ_real_byteenable_o                     => open,
+    coefQ_real_read_o                           => readcoefQ_real,
+    coefQ_real_write_o                          => open,
+    coefQ_real_readdatavalid_i                  => readcoefQ_real,
+    coefQ_real_waitrequest_i                    => '0',
+    coefQ_imag_address_o                        => open,
+    coefQ_imag_readdata_i                       => (others => '0'),
+    coefQ_imag_writedata_o                      => open,
+    coefQ_imag_byteenable_o                     => open,
+    coefQ_imag_read_o                           => readcoefQ_imag,
+    coefQ_imag_write_o                          => open,
+    coefQ_imag_readdatavalid_i                  => readcoefQ_imag,
+    coefQ_imag_waitrequest_i                    => '0'
   );
 
 

@@ -20,6 +20,8 @@ cheby --consts-style=python --gen-consts -i ../../axis_to_aximm/cheby/axis_to_ax
 cheby --consts-style=python --gen-consts -i ../../clock_checker/cheby/clock_checker_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_subband_generator/cheby/dbe_subband_generator_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_subband_generator/cheby/dbe_subband_generator_config_ram_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../dbe_subband_generator/cheby/dbe_subband_generator_IQ_coef_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
+
 # Output Cheby constants to an indiviual files for usage in dbe_ip_utils.cores
 cheby --consts-style=python --gen-consts -i ../../jesd_ti_jmode30/cheby/jesd_ti_jmode30_1_0.cheby  > ../../../sirius_python/sirius_mmap/jesd_ti_jmode30_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_input_processor/cheby/dbe_input_processor_1_0.cheby  > ../../../sirius_python/sirius_mmap/dbe_input_processor_consts.py
@@ -34,3 +36,4 @@ cheby --consts-style=python --gen-consts -i ../../axis_to_aximm/cheby/axis_to_ax
 cheby --consts-style=python --gen-consts -i ../../clock_checker/cheby/clock_checker_1_0.cheby > ../../../sirius_python/sirius_mmap/clock_checker_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_subband_generator/cheby/dbe_subband_generator_1_0.cheby > ../../../sirius_python/sirius_mmap/dbe_subband_generator_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_subband_generator/cheby/dbe_subband_generator_config_ram_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_subband_generator_consts.py
+cheby --consts-style=python --gen-consts -i ../../dbe_subband_generator/cheby/dbe_subband_generator_IQ_coef_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_subband_generator_consts.py

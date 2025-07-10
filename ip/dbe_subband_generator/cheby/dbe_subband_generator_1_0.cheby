@@ -392,3 +392,15 @@ memory-map:
   - submap:
       name: IFFTProcessor3Q
       filename: dbe_subband_generator_ifft_processor_1_0.cheby
+  - submap:
+      name: coefI_real
+      filename: dbe_subband_generator_IQ_coef_1_0.cheby
+  - submap:
+      name: coefI_imag
+      filename: dbe_subband_generator_IQ_coef_1_0.cheby
+  - submap:
+      name: coefQ_real
+      filename: dbe_subband_generator_IQ_coef_1_0.cheby
+  - submap:
+      name: coefQ_imag
+      filename: dbe_subband_generator_IQ_coef_1_0.cheby
