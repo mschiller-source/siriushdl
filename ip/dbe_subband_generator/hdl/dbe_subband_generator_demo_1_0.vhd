@@ -448,7 +448,7 @@ dbe_subband_generator_cheby_1_0_inst : entity siriushdl.dbe_subband_generator_ch
     bresp                                       => o_aximm_w_to_c.bresp,
     arvalid                                     => i_aximm_c_to_w.arvalid,
     arready                                     => o_aximm_w_to_c.arready,
-    araddr                                      => std_logic_vector(i_aximm_c_to_w.araddr(15 downto 2)),
+    araddr                                      => std_logic_vector(i_aximm_c_to_w.araddr(18 downto 2)),
     arprot                                      => i_aximm_c_to_w.arprot,
     rvalid                                      => o_aximm_w_to_c.rvalid,
     rready                                      => i_aximm_c_to_w.rready,

@@ -45,7 +45,7 @@ entity dbe_subband_generator_ifft_processor_cocotb_1_0 is
       aximm_reset          : in std_logic;
       aximm_awvalid        : in    std_logic;
       aximm_awready        : out   std_logic;
-      aximm_awaddr         : in    std_logic_vector(15 downto 0);
+      aximm_awaddr         : in    std_logic_vector(18 downto 0);
       aximm_awprot         : in    std_logic_vector(2 downto 0);
       aximm_wvalid         : in    std_logic;
       aximm_wready         : out   std_logic;
@@ -56,7 +56,7 @@ entity dbe_subband_generator_ifft_processor_cocotb_1_0 is
       aximm_bresp          : out   std_logic_vector(1 downto 0);
       aximm_arvalid        : in    std_logic;
       aximm_arready        : out   std_logic;
-      aximm_araddr         : in    std_logic_vector(15 downto 0);
+      aximm_araddr         : in    std_logic_vector(18 downto 0);
       aximm_arprot         : in    std_logic_vector(2 downto 0);
       aximm_rvalid         : out   std_logic;
       aximm_rready         : in    std_logic;
@@ -119,6 +119,10 @@ signal ifftprocessI_avl_c_to_w                : t_avl_mm_c_to_w;
 signal ifftprocessI_avl_w_to_c                : t_avl_mm_w_to_c;
 signal ifftprocessQ_avl_c_to_w                : t_avl_mm_c_to_w;
 signal ifftprocessQ_avl_w_to_c                : t_avl_mm_w_to_c;
+signal readcoefI_real : std_logic;
+signal readcoefI_imag : std_logic;
+signal readcoefQ_real : std_logic;
+signal readcoefQ_imag : std_logic;
 begin
 
   o_sine_rom <= std_logic_vector(c_full_sine_rom(to_integer(unsigned(i_phase_addr))));
@@ -382,7 +386,40 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     IFFTProc3ErrorReg_i                         => (others => '0'),
     IFFTProc3FFTErrorReg_i                      => (others => '0'),
     IFFTProc3FFTOverflowReg_i                   => (others => '0'),
-    AXIArbMuxErrors_i                           => (others => '0')
+    AXIArbMuxErrors_i                           => (others => '0'),
+    coefI_real_address_o                        => open,
+    coefI_real_readdata_i                       => (others => '0'),
+    coefI_real_writedata_o                      => open,
+    coefI_real_byteenable_o                     => open,
+    coefI_real_read_o                           => readcoefI_real,
+    coefI_real_write_o                          => open,
+    coefI_real_readdatavalid_i                  => readcoefI_real,
+    coefI_real_waitrequest_i                    => '0',
+    coefI_imag_address_o                        => open,
+    coefI_imag_readdata_i                       => (others => '0'),
+    coefI_imag_writedata_o                      => open,
+    coefI_imag_byteenable_o                     => open,
+    coefI_imag_read_o                           => readcoefI_imag,
+    coefI_imag_write_o                          => open,
+    coefI_imag_readdatavalid_i                  => readcoefI_imag,
+    coefI_imag_waitrequest_i                    => '0',
+    coefQ_real_address_o                        => open,
+    coefQ_real_readdata_i                       => (others => '0'),
+    coefQ_real_writedata_o                      => open,
+    coefQ_real_byteenable_o                     => open,
+    coefQ_real_read_o                           => readcoefQ_real,
+    coefQ_real_write_o                          => open,
+    coefQ_real_readdatavalid_i                  => readcoefQ_real,
+    coefQ_real_waitrequest_i                    => '0',
+    coefQ_imag_address_o                        => open,
+    coefQ_imag_readdata_i                       => (others => '0'),
+    coefQ_imag_writedata_o                      => open,
+    coefQ_imag_byteenable_o                     => open,
+    coefQ_imag_read_o                           => readcoefQ_imag,
+    coefQ_imag_write_o                          => open,
+    coefQ_imag_readdatavalid_i                  => readcoefQ_imag,
+    coefQ_imag_waitrequest_i                    => '0',
+    IQOverflowErrors_i                          => (others => '0')
   );
 
 check_error : process(aximm_clk)
