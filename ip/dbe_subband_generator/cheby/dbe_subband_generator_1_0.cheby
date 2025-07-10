@@ -342,6 +342,13 @@ memory-map:
       x-hdl:
         type: or-clr
   - reg:
+      name: IQOverflowErrors
+      description: IQOverflowErrors 
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
       name: SubbandGenScheduleTimestamp
       description: Timestamp To apply subband config change at
       width: 64

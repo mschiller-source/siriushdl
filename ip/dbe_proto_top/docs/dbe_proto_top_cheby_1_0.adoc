@@ -1836,6 +1836,11 @@
 
 |0x080060
 |REG
+|SubG0.IQOverflowErrors
+|SubG0_IQOverflowErrors
+
+|0x080068
+|REG
 |SubG0.SubbandGenScheduleTimestamp
 |SubG0_SubbandGenScheduleTimestamp
 
@@ -763690,11 +763695,67 @@ AXIArbMuxErrors
 
 8+s| AXIArbMuxErrors[7:0]
 |===
+=== SubG0.IQOverflowErrors
+[horizontal]
+HDL name:: SubG0_IQOverflowErrors
+address:: 0x80060
+block offset:: 0x60
+access mode:: rw
+
+IQOverflowErrors
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| IQOverflowErrors[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| IQOverflowErrors[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| IQOverflowErrors[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| IQOverflowErrors[7:0]
+|===
 === SubG0.SubbandGenScheduleTimestamp
 [horizontal]
 HDL name:: SubG0_SubbandGenScheduleTimestamp
-address:: 0x80060
-block offset:: 0x60
+address:: 0x80068
+block offset:: 0x68
 access mode:: rw
 
 Timestamp To apply subband config change at

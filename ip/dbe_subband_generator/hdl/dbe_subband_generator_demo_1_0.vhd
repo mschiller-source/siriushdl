@@ -499,6 +499,7 @@ dbe_subband_generator_cheby_1_0_inst : entity siriushdl.dbe_subband_generator_ch
     IFFTProc3FFTOverflowReg_i                   => ifft_proc_ovf_error_reg(3),
     AXIArbMuxErrors_i                           => arb_mux_buffer_error_axi_reg,
 
+    IQOverflowErrors_i                          => (others => '0'),
     SubbandGenScheduleTimestamp_Timestamp_o     => schedule_timestamp_axireg,
     SubbandGenScheduleTimestamp_BankID_o        => schedule_bankid_axireg,
     SubbandGenScheduleTimestamp_wr_o            => new_bank_timestamp_axireg,
