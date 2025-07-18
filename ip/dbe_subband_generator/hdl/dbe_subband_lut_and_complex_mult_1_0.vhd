@@ -78,6 +78,12 @@ signal bandshape_addr           : unsigned(f_log2_ceil(c_samples_in_coef_ram)-1 
 signal bandshape_addr_d1        : unsigned(f_log2_ceil(c_samples_in_coef_ram)-1 downto 0);
 signal validated_input_valid    : std_logic;
 
+signal input_dataI_d3           : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
+signal input_dataQ_d3           : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
+signal bandshape_rd_dataI_d1    : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample_coef-1 downto 0);
+signal bandshape_rd_dataQ_d1    : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample_coef-1 downto 0);
+signal input_data_valid_d3      : std_logic_vector(g_samples_wide-1 downto 0);
+
 signal bandshape_roundI         : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
 signal bandshape_roundQ         : signed_array(g_samples_wide-1 downto 0)(g_bits_per_sample-1 downto 0);
 signal bandshape_round_valid    : std_logic_vector(g_samples_wide-1 downto 0);
@@ -136,17 +142,15 @@ signal input_dataI_d1           : signed(g_bits_per_sample-1 downto 0);
 signal input_dataQ_d1           : signed(g_bits_per_sample-1 downto 0);
 signal input_dataI_d2           : signed(g_bits_per_sample-1 downto 0);
 signal input_dataQ_d2           : signed(g_bits_per_sample-1 downto 0);
-signal input_dataI_d3           : signed(g_bits_per_sample-1 downto 0);
-signal input_dataQ_d3           : signed(g_bits_per_sample-1 downto 0);
+
 signal input_data_valid_p1      : std_logic;
 signal input_data_valid         : std_logic;
 signal input_data_valid_d1      : std_logic;
 signal input_data_valid_d2      : std_logic;
-signal input_data_valid_d3      : std_logic;
+
 signal bandshape_rd_dataI       : signed(g_bits_per_sample_coef-1 downto 0);
 signal bandshape_rd_dataQ       : signed(g_bits_per_sample_coef-1 downto 0);
-signal bandshape_rd_dataI_d1    : signed(g_bits_per_sample_coef-1 downto 0);
-signal bandshape_rd_dataQ_d1    : signed(g_bits_per_sample_coef-1 downto 0);
+
 --signal bandshape_rd_dataI_d2    : signed(17 downto 0);
 --signal bandshape_rd_dataQ_d2    : signed(17 downto 0);
 signal bandshape_cmult_outI     : signed(g_bits_per_sample+g_bits_per_sample_coef downto 0);
@@ -261,13 +265,13 @@ begin
         input_data_valid_d2 <= input_data_valid_d1;
         input_dataI_d2      <= input_dataI_d1;
         input_dataQ_d2      <= input_dataQ_d1;
-        input_data_valid_d3 <= input_data_valid_d2;
-        bandshape_rd_dataI_d1 <= bandshape_rd_dataI;
-        bandshape_rd_dataQ_d1 <= bandshape_rd_dataQ;
+        input_data_valid_d3(idx) <= input_data_valid_d2;
+        bandshape_rd_dataI_d1(idx) <= bandshape_rd_dataI;
+        bandshape_rd_dataQ_d1(idx) <= bandshape_rd_dataQ;
         --andshape_rd_dataI_d2 <= bandshape_rd_dataI_d1;
         --bandshape_rd_dataQ_d2 <= bandshape_rd_dataQ_d1;        
-        input_dataI_d3      <= input_dataI_d2;
-        input_dataQ_d3      <= input_dataQ_d2;
+        input_dataI_d3(idx) <= input_dataI_d2;
+        input_dataQ_d3(idx) <= input_dataQ_d2;
 
       end if;
     end process input_data_proc;
@@ -282,11 +286,11 @@ begin
       )
       port map(
         i_clk        => i_dsp_clk,
-        i_dataA_real => input_dataI_d3,
-        i_dataA_imag => input_dataQ_d3,
-        i_dataB_real => bandshape_rd_dataI_d1,
-        i_dataB_imag => bandshape_rd_dataQ_d1,
-        i_data_valid => input_data_valid_d3,
+        i_dataA_real => input_dataI_d3(idx),
+        i_dataA_imag => input_dataQ_d3(idx),
+        i_dataB_real => bandshape_rd_dataI_d1(idx),
+        i_dataB_imag => bandshape_rd_dataQ_d1(idx),
+        i_data_valid => input_data_valid_d3(idx),
         i_pipe       => "0",
         o_data_real  => bandshape_cmult_outI,
         o_data_imag  => bandshape_cmult_outQ,
