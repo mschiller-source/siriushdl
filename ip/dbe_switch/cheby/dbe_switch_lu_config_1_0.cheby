@@ -1,0 +1,47 @@
+###############################################################################
+# NRAO ngVLA
+# SiriusHDL Library
+###############################################################################
+# Cheby file for Ingress Port Lookup Config
+# The Lookup Config RAM is accessed through the bus provided here.
+# To connect the wide Lookup Config RAM to the 32-bit cheby registers, the address
+# space of both must align. 1 x 32-bit regs are defined here which allows for
+# the 32-bit regs to map to a 4-byte chunk in a 32-bit word RAM.
+# Arbitration and access to the RAM is handled externally.
+# Extending the number of regs here requires adjustments to the arbitration logic.
+################################################################################
+# Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+# Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+################################################################################
+memory-map:
+  bus: axi4-lite-32
+  name: lu_config
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - repeat:
+      name: lu_tbl_entries
+      count: 64
+      children:
+      - reg:
+          name: lu
+          description: Config for Lookup Table
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: valid
+              description: 0 -> entry isn't valid; 1 -> entry is valid
+              range: 0
+          - field:
+              name: egr_port
+              description: 0 -> Network Port; 1 -> Ring Port; 4 -> Analyzer Port
+              range: 8-1
+          - field:
+              name: broadcast
+              description: 0 -> Use egr_port config exclusively; 1 -> Transmit to all egress ports connected to the ingress port
+              range: 9
+          - field:
+              name: snoop
+              description: 0 -> Use egr_port+broadcast config exclusively; 1 -> Additionally transmit to the on-board anazlyer port
+              range: 10

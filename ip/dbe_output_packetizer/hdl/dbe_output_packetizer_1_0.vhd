@@ -37,33 +37,35 @@ entity dbe_output_packetizer_1_0 is
     -------------------------
     -- AXI Clock/Reset
     -------------------------
-    i_axi_clk              : in  std_logic;
-    i_axi_reset            : in  std_logic;
+    i_axi_clk                : in  std_logic;
+    i_axi_reset              : in  std_logic;
 
     -------------------------
     -- AXI IF (AXI clock domain)
     -------------------------
-    i_axi_c_to_w           : in  t_axi_mm_lite32_c_to_w;
-    o_axi_w_to_c           : out t_axi_mm_lite32_w_to_c;
+    i_axi_c_to_w             : in  t_axi_mm_lite32_c_to_w;
+    o_axi_w_to_c             : out t_axi_mm_lite32_w_to_c;
 
     -------------------------
     -- Ethernet Clock/Reset
     -------------------------
-    i_eth_clk              : in  std_logic;
-    i_eth_rst              : in  std_logic;
+    i_eth_clk                : in  std_logic;
+    i_eth_rst                : in  std_logic;
 
     -------------------------
     -- Stream Queue Status Interface
     -------------------------
-    i_client_req           : in  std_logic_vector(g_num_clients-1 downto 0);
-    i_client_stream_id     : in  slv_array(g_num_clients-1 downto 0)(g_num_streams_log-1 downto 0);
-    i_client_bytes_avail   : in  unsigned_array(g_num_clients-1 downto 0)(15 downto 0);
+    i_client_req             : in  std_logic_vector(g_num_clients-1 downto 0);
+    i_client_stream_id       : in  slv_array(g_num_clients-1 downto 0)(g_num_streams_log-1 downto 0);
+    i_client_bytes_avail     : in  unsigned_array(g_num_clients-1 downto 0)(15 downto 0);
 
     -------------------------
-    -- AXI IF (AXI clock domain)
+    -- Output (Eth clock domain)
     -------------------------
-    i_dest_port_ready      : in  std_logic;
-    o_gen_seg_bus_if       : out seg_bus_if_record
+    i_dest_port_ready        : in  std_logic;
+    o_gen_seg_bus_if         : out seg_bus_if_record;
+    o_gen_pkt_meta_valid     : out std_logic;
+    o_gen_pkt_meta_stream_id : out std_logic_vector(c_stream_config_null.stream_id'range)
   );
 end entity;
 
@@ -118,6 +120,7 @@ architecture rtl of dbe_output_packetizer_1_0 is
   signal pkt_gen_stream_config_ram_rd_en    : std_logic;
   signal pkt_gen_stream_config_ram_rd_addr  : unsigned(g_num_streams_log-1 downto 0);
   signal pkt_gen_stream_config_ram_rd_valid : std_logic_vector(c_stream_config_ram_rd_lat-1 downto 0);
+  signal pkt_gen_stream_config_stream_id    : slv_array(c_stream_config_ram_rd_lat-1 downto 0)(c_stream_config_null.stream_id'range);
   signal sched_stream_config_ram_rd_valid   : std_logic_vector(c_stream_config_ram_rd_lat-1 downto 0);
 
   -- Stream Config RAM
@@ -322,6 +325,7 @@ begin
     procedure reset is
     begin
       pkt_gen_stream_config_ram_rd_valid <= (others=>'0');
+      pkt_gen_stream_config_stream_id    <= (others=>(others=>'0'));
       sched_stream_config_ram_rd_valid   <= (others=>'0');
       arb_stream_config_ram_wr_en        <= '0';
       arb_stream_config_ram_addr         <= (others=>'0');
@@ -350,6 +354,7 @@ begin
         reset;
       else
         pkt_gen_stream_config_ram_rd_valid <= pkt_gen_stream_config_ram_rd_valid(c_stream_config_ram_rd_lat-2 downto 0) & sched_to_gen_fifo_rd_valid;
+        pkt_gen_stream_config_stream_id <= pkt_gen_stream_config_stream_id(c_stream_config_ram_rd_lat-2 downto 0) & std_logic_vector(resize(unsigned(sched_to_gen_fifo_rd_data),c_stream_config_null.stream_id'length));
         sched_stream_config_ram_rd_valid <= sched_stream_config_ram_rd_valid(c_stream_config_ram_rd_lat-2 downto 0) & sched_stream_config_ram_rd_en;
         arb_stream_config_ram_wr_en   <= '0'; -- DEFAULT
         arb_stream_config_ram_wr_data <= (others=>'0');
@@ -559,37 +564,40 @@ begin
       g_num_streams_log => g_num_streams_log
     )
     port map(
-      i_clk                        => i_eth_clk,
-      i_rst                        => i_eth_rst,
+      i_clk                            => i_eth_clk,
+      i_rst                            => i_eth_rst,
     
       -------------------------
       -- Egress Port Config
       -------------------------
-      i_egr_port_0_config          => egr_port_0_config,
-      i_egr_port_1_config          => egr_port_1_config,
+      i_egr_port_0_config              => egr_port_0_config,
+      i_egr_port_1_config              => egr_port_1_config,
 
       -------------------------
       -- Stream Config RAM
       -------------------------
-      i_stream_config_ram_rd_valid  => pkt_gen_stream_config_ram_rd_valid(c_stream_config_ram_rd_lat-1),
-      i_stream_config_ram_rd_data   => arb_stream_config_ram_rd_data,
+      i_stream_config_ram_rd_valid     => pkt_gen_stream_config_ram_rd_valid(c_stream_config_ram_rd_lat-1),
+      i_stream_config_ram_rd_stream_id => pkt_gen_stream_config_stream_id(c_stream_config_ram_rd_lat-1),
+      i_stream_config_ram_rd_data      => arb_stream_config_ram_rd_data,
 
       -------------------------
       -- Sched FIFO Interface
       -------------------------
-      i_sched_fifo_cnt              => sched_to_gen_fifo_cnt,
-      o_sched_fifo_rd_en            => sched_to_gen_fifo_rd_en,
+      i_sched_fifo_cnt                 => sched_to_gen_fifo_cnt,
+      o_sched_fifo_rd_en               => sched_to_gen_fifo_rd_en,
     
       -------------------------
       -- Segmented Bus Output
       -------------------------
-      i_port_ready                  => i_dest_port_ready,
-      o_gen_seg_bus_if              => o_gen_seg_bus_if,
+      i_port_ready                     => i_dest_port_ready,
+      o_gen_seg_bus_if                 => o_gen_seg_bus_if,
+      o_gen_pkt_meta_valid             => o_gen_pkt_meta_valid,
+      o_gen_pkt_meta_stream_id         => o_gen_pkt_meta_stream_id,
     
       -------------------------
       -- Status
       -------------------------
-      o_ethertype_config_err       => open
+      o_ethertype_config_err           => open
     
     );
 

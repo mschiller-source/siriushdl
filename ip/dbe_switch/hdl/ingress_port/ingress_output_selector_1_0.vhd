@@ -1,0 +1,247 @@
+--------------------------------------------------------------------------------
+-- NRAO ngVLA
+-- SiriusHDL Library
+--------------------------------------------------------------------------------
+-- Uses the attributes of the classified packet to determine which output bus
+-- to put each packet on. Also surpresses output for dropped packets.
+--------------------------------------------------------------------------------
+-- Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+--------------------------------------------------------------------------------
+library ieee;
+  use ieee.std_logic_1164.all;
+  use ieee.numeric_std.all;
+
+library siriushdl;
+  use siriushdl.seg_bus_package_common.all;
+  use siriushdl.pkg_sirius_def.f_log2_ceil;
+  use siriushdl.pkg_sirius_def.slv_array;
+  use siriushdl.pkg_sirius_def.unsigned_array;
+
+entity ingress_output_selector_1_0 is
+  generic(
+    g_num_egr_ports : natural
+  );
+  port(
+    i_clk                   : in  std_logic;
+    i_rst                   : in  std_logic;
+
+    -- Source
+    i_src_seg_bus_if        : in  seg_bus_if_record;
+    i_src_pkt_attr_valid    : in  std_logic;
+    i_src_pkt_attr          : in  pkt_attr_record;
+    
+    -- Destination
+    o_dest_seg_bus_if       : out seg_bus_if_record_array(g_num_egr_ports-1 downto 0);
+    o_dest_pkt_attr_valid   : out std_logic_vector(g_num_egr_ports-1 downto 0);
+    o_dest_pkt_attr         : out pkt_attr_record_array(g_num_egr_ports-1 downto 0)
+
+  );
+end entity ingress_output_selector_1_0;
+
+architecture rtl of ingress_output_selector_1_0 is
+  ---------------------------------------------------
+  -- Types
+  ---------------------------------------------------
+  type t_output_state is (
+    idle,
+    in_pkt
+  );
+  
+  ---------------------------------------------------
+  -- Constants
+  ---------------------------------------------------
+  constant c_seg_bus_width      : natural := i_src_seg_bus_if.data'length * i_src_seg_bus_if.data(0)'length;
+  constant c_num_segs           : natural := i_src_seg_bus_if.data'length;
+  constant c_num_segs_log       : natural := f_log2_ceil(c_num_segs);
+  constant c_seg_width_bits     : natural := i_src_seg_bus_if.data(0)'length;
+  constant c_eop_empty_bits     : natural := i_src_seg_bus_if.eop_empty(0)'length;
+  constant c_num_egr_ports_log  : natural := f_log2_ceil(g_num_egr_ports);
+
+  ---------------------------------------------------
+  -- Signals
+  ---------------------------------------------------
+  signal src_seg_bus_if_ctrl    : seg_bus_if_ctrl_record(
+                                             inframe(c_num_segs-1 downto 0),
+                                             eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
+                                            );
+  signal src_seg_bus_if_data    : slv_array(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0);
+  signal src_pkt_attr_valid_reg : std_logic;
+  signal src_pkt_attr_reg       : pkt_attr_record;
+  signal output_state           : t_output_state;
+  signal output_map             : unsigned_array(g_num_egr_ports-1 downto 0)(c_num_segs-1 downto 0);
+  signal egr_port_select        : unsigned(c_num_egr_ports_log-1 downto 0);
+begin
+
+
+  -- Process Description:
+  -- - Uses the egr_port attribute from classification to fwd the packet to the correct destination on a per-packet basis
+  p_output_select : process(i_clk)
+    procedure reset is
+    begin
+      src_seg_bus_if_ctrl.valid     <= '0';
+      src_seg_bus_if_ctrl.inframe   <= (others=>'0');
+      src_seg_bus_if_ctrl.eop_empty <= (others=>(others=>'0'));
+      src_pkt_attr_valid_reg        <= '0';
+      src_pkt_attr_reg              <= c_pkt_attr_record_null;
+      output_state                  <= idle;
+      for egr_port in g_num_egr_ports-1 downto 0 loop
+        output_map(egr_port)                  <= (others=>'0');
+        o_dest_seg_bus_if(egr_port).valid     <= '0';
+        o_dest_seg_bus_if(egr_port).inframe   <= (c_num_segs-1 downto 0=>'0');
+        o_dest_seg_bus_if(egr_port).data      <= (c_num_segs-1 downto 0=>(c_seg_width_bits-1 downto 0=>'0'));
+        o_dest_seg_bus_if(egr_port).eop_empty <= (c_num_segs-1 downto 0=>(c_eop_empty_bits-1 downto 0=>'0'));
+        o_dest_pkt_attr_valid(egr_port)       <= '0';
+        o_dest_pkt_attr(egr_port)             <= c_pkt_attr_record_null;
+      end loop;
+    end procedure;
+    variable v_eop : boolean;
+  begin
+    if(i_clk'event and i_clk='1') then
+      if(i_rst='1') then
+        reset;
+      else
+        -- Split out control vs. data to reduce reset routing
+        src_seg_bus_if_ctrl.valid     <= i_src_seg_bus_if.valid;
+        src_seg_bus_if_ctrl.inframe   <= i_src_seg_bus_if.inframe;
+        src_seg_bus_if_ctrl.eop_empty <= i_src_seg_bus_if.eop_empty;
+        src_pkt_attr_valid_reg        <= i_src_pkt_attr_valid;
+        src_pkt_attr_reg              <= i_src_pkt_attr;
+
+        case(output_state) is
+          when idle =>
+            -- Check for pkt_attr_valid='1' too since a dropped packet won't have pkt_attr_valid='1'
+            output_map <= (others=>(others=>'0')); -- DEFAULT
+            if(i_src_seg_bus_if.valid='1' and i_src_pkt_attr_valid='1') then
+              -- Find which segment has the SOP and enable all words of the lane until you find the EOP
+              for seg in c_num_segs-1 downto 0 loop
+                if(seg=c_num_segs-1) then
+                  -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
+                  if(i_src_seg_bus_if.inframe(seg)='1' and src_seg_bus_if_ctrl.inframe(0)='0') then
+                    for egr_port in g_num_egr_ports-1 downto 0 loop
+                      if(i_src_pkt_attr.egr_port = egr_port) then
+                        output_map(egr_port)(seg downto 0) <= (others=>'1');
+                        egr_port_select <= to_unsigned(egr_port,egr_port_select'length);
+                      end if;
+                    end loop;
+                  end if;
+                else
+                  if(i_src_seg_bus_if.inframe(seg)='1' and i_src_seg_bus_if.inframe(seg+1)='0') then
+                    for egr_port in g_num_egr_ports-1 downto 0 loop
+                      if(i_src_pkt_attr.egr_port = egr_port) then
+                        output_map(egr_port)(seg downto 0) <= (others=>'1');
+                        egr_port_select <= to_unsigned(egr_port,egr_port_select'length);
+                      end if;
+                    end loop;
+                  end if;
+                end if;
+              end loop;
+            end if;
+
+          when in_pkt =>
+            output_map <= (others=>(others=>'0')); -- DEFAULT
+            for egr_port in g_num_egr_ports-1 downto 0 loop
+              if(egr_port_select = egr_port) then
+                output_map(egr_port) <= (others=>'1'); -- Can be overridden below on EOP cycle
+              end if;
+            end loop;
+
+            -- Manage end of current packet
+            v_eop := false; -- DEFAULT
+            if(i_src_seg_bus_if.valid='1') then
+              -- Find which segment has the EOP and enable all words of the lane until the EOP
+              for seg in c_num_segs-1 downto 0 loop
+                if(seg=c_num_segs-1) then
+                  -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
+                  if(i_src_seg_bus_if.inframe(seg)='0' and src_seg_bus_if_ctrl.inframe(0)='1') then
+                    for egr_port in g_num_egr_ports-1 downto 0 loop
+                      if(egr_port_select = egr_port) then
+                        output_map(egr_port)(c_num_segs downto seg) <= (others=>'1');
+                        v_eop := true;
+                      end if;
+                    end loop;
+                  end if;
+                else
+                  if(i_src_seg_bus_if.inframe(seg)='0' and i_src_seg_bus_if.inframe(seg+1)='1') then
+                    for egr_port in g_num_egr_ports-1 downto 0 loop
+                      if(egr_port_select = egr_port) then
+                        output_map(egr_port)(c_num_segs downto seg) <= (others=>'1');
+                        v_eop := true;
+                      end if;
+                    end loop;
+                  end if;
+                end if;
+              end loop;
+            end if;
+
+            -- Replicate idle state logic here to catch next packet on the bus
+            -- Only check on EOP cycle though
+            if(v_eop and i_src_seg_bus_if.valid='1' and i_src_pkt_attr_valid='1') then
+              -- New packet is starting on the same cycle as the EOP of the last packet
+              -- Find which segment has the SOP and enable all words of the lane until the EOP
+              output_state <= in_pkt;
+              for seg in c_num_segs-1 downto 0 loop
+                if(seg=c_num_segs-1) then
+                  -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
+                  if(i_src_seg_bus_if.inframe(seg)='1' and src_seg_bus_if_ctrl.inframe(0)='0') then
+                    for egr_port in g_num_egr_ports-1 downto 0 loop
+                      if(i_src_pkt_attr.egr_port = egr_port) then
+                        output_map(egr_port)(seg downto 0) <= (others=>'1');
+                        egr_port_select <= to_unsigned(egr_port,egr_port_select'length);
+                      end if;
+                    end loop;
+                  end if;
+                else
+                  if(i_src_seg_bus_if.inframe(seg)='1' and i_src_seg_bus_if.inframe(seg+1)='0') then
+                    for egr_port in g_num_egr_ports-1 downto 0 loop
+                      if(i_src_pkt_attr.egr_port = egr_port) then
+                        output_map(egr_port)(seg downto 0) <= (others=>'1');
+                        egr_port_select <= to_unsigned(egr_port,egr_port_select'length);
+                      end if;
+                    end loop;
+                  end if;
+                end if;
+              end loop;
+            elsif(v_eop) then
+              -- No new packet this cycle
+              -- Go back to idle
+              output_state <= idle;
+            end if;
+        end case;
+
+        for egr_port in g_num_egr_ports-1 downto 0 loop
+          o_dest_seg_bus_if(egr_port).valid <= '0'; -- DEFAULT
+          o_dest_pkt_attr_valid(egr_port) <= '0'; -- DEFAULT
+          if(output_map(egr_port)/=to_unsigned(0,c_num_segs)) then
+            o_dest_seg_bus_if(egr_port).valid <= src_seg_bus_if_ctrl.valid;
+            o_dest_pkt_attr_valid(egr_port) <= src_pkt_attr_valid_reg;
+            o_dest_pkt_attr(egr_port) <= src_pkt_attr_reg;
+          end if;
+
+          o_dest_seg_bus_if(egr_port).inframe   <= (c_num_segs-1 downto 0=>'0'); -- DEFAULT
+          o_dest_seg_bus_if(egr_port).data      <= (c_num_segs-1 downto 0=>(c_seg_width_bits-1 downto 0=>'0')); -- DEFAULT
+          o_dest_seg_bus_if(egr_port).eop_empty <= (c_num_segs-1 downto 0=>(c_eop_empty_bits-1 downto 0=>'0')); -- DEFAULT
+          for seg in c_num_segs-1 downto 0 loop
+            if(output_map(egr_port)(seg)='1') then
+              o_dest_seg_bus_if(egr_port).inframe(seg)   <= src_seg_bus_if_ctrl.inframe(seg);
+              o_dest_seg_bus_if(egr_port).data(seg)      <= src_seg_bus_if_data(seg);
+              o_dest_seg_bus_if(egr_port).eop_empty(seg) <= src_seg_bus_if_ctrl.eop_empty(seg);
+            end if;
+          end loop;
+        end loop;
+      end if;
+    end if;
+  end process;
+
+  -- No resets on these pipelines to minimize reset routing
+  -- Data is only used when qualified by a control signal that is reset
+  p_data_pipe : process(i_clk)
+  begin
+    if(i_clk'event and i_clk='1') then
+      ------------------------------
+      -- Pipelines
+      ------------------------------
+      src_seg_bus_if_data <= i_src_seg_bus_if.data;
+    end if;
+  end process;
+end architecture;

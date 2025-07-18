@@ -60,119 +60,6 @@ package dbe_output_packetizer_package is
   constant c_max_pkt_size_segs_log  : natural := f_log2_ceil(c_max_pkt_size_segs);
   constant c_max_pkt_size_segs_repr : natural := c_max_pkt_size_segs_log+1;
 
-  -- Known Ethertypes
-  constant c_ethertype_ipv4 : std_logic_vector(15 downto 0) := x"0800";
-  constant c_ethertype_ipv6 : std_logic_vector(15 downto 0) := x"86DD";
-
-  -- Start by calculating header locations assuming the all bit locations are 
-  -----------------------------------
-  -- Ethernet
-  -----------------------------------
-  -- Packet offsets
-  -- MAC DA
-  constant c_eth_offset_mac_da_start             : natural := c_data_width - 1;
-  constant c_eth_offset_mac_da_end               : natural := c_eth_offset_mac_da_start - 48 + 1;
-
-  -- MAC SA
-  constant c_eth_offset_mac_sa_start             : natural := c_eth_offset_mac_da_end - 1;
-  constant c_eth_offset_mac_sa_end               : natural := c_eth_offset_mac_sa_start - 48 + 1;
-
-  -- Ethertype (no VLANs)
-  constant c_eth_offset_0_vlan_etype_start       : natural := c_eth_offset_mac_sa_end - 1;
-  constant c_eth_offset_0_vlan_etype_end         : natural := c_eth_offset_0_vlan_etype_start - 16 + 1;
-
-  -- One VLAN
-  constant c_eth_offset_vlan1_tpid_start         : natural := c_eth_offset_mac_sa_end - 1;
-  constant c_eth_offset_vlan1_tpid_end           : natural := c_eth_offset_vlan1_tpid_start - 16 + 1;
-  constant c_eth_offset_vlan1_pbit_start         : natural := c_eth_offset_vlan1_tpid_end - 1;
-  constant c_eth_offset_vlan1_pbit_end           : natural := c_eth_offset_vlan1_pbit_start - 3 + 1;
-  constant c_eth_offset_vlan1_dei_start          : natural := c_eth_offset_vlan1_pbit_end - 1;
-  constant c_eth_offset_vlan1_dei_end            : natural := c_eth_offset_vlan1_dei_start - 1 + 1;
-  constant c_eth_offset_vlan1_vid_start          : natural := c_eth_offset_vlan1_dei_end - 1;
-  constant c_eth_offset_vlan1_vid_end            : natural := c_eth_offset_vlan1_vid_start - 12 + 1;
-
-  -----------------------------------
-  -- IPv4
-  -----------------------------------
-  -- Packet offsets
-  -- Already diverged
-  -- Version
-  constant c_ipv4_offset_0_vlan_ver_start        : natural := c_eth_offset_0_vlan_etype_end - 1;
-  constant c_ipv4_offset_0_vlan_ver_end          : natural := c_ipv4_offset_0_vlan_ver_start - 4 + 1;
-
-  -- IHL c_data_width - we don't support options unless a specific provider (requires them
-  constant c_ipv4_offset_0_vlan_ihl_start        : natural := c_ipv4_offset_0_vlan_ver_end - 1;
-  constant c_ipv4_offset_0_vlan_ihl_end          : natural := c_ipv4_offset_0_vlan_ihl_start - 4 + 1;
-
-  -- DSCP
-  constant c_ipv4_offset_0_vlan_dscp_start       : natural := c_ipv4_offset_0_vlan_ihl_end - 1;
-  constant c_ipv4_offset_0_vlan_dscp_end         : natural := c_ipv4_offset_0_vlan_dscp_start - 6 + 1;
-
-  -- ECN
-  constant c_ipv4_offset_0_vlan_ecn_start        : natural := c_ipv4_offset_0_vlan_dscp_end - 1;
-  constant c_ipv4_offset_0_vlan_ecn_end          : natural := c_ipv4_offset_0_vlan_ecn_start - 2 + 1;
-
-  -- Length
-  constant c_ipv4_offset_0_vlan_blen_start       : natural := c_ipv4_offset_0_vlan_ecn_end - 1;
-  constant c_ipv4_offset_0_vlan_blen_end         : natural := c_ipv4_offset_0_vlan_blen_start - 16 + 1;
-
-  -- ID
-  constant c_ipv4_offset_0_vlan_id_start         : natural := c_ipv4_offset_0_vlan_blen_end - 1;
-  constant c_ipv4_offset_0_vlan_id_end           : natural := c_ipv4_offset_0_vlan_id_start - 16 + 1;
-
-  -- Flags
-  constant c_ipv4_offset_0_vlan_flags_start      : natural := c_ipv4_offset_0_vlan_id_end - 1;
-  constant c_ipv4_offset_0_vlan_flags_end        : natural := c_ipv4_offset_0_vlan_flags_start - 3 + 1;
-
-  -- Fragment Offset
-  constant c_ipv4_offset_0_vlan_frag_start       : natural := c_ipv4_offset_0_vlan_flags_end - 1;
-  constant c_ipv4_offset_0_vlan_frag_end         : natural := c_ipv4_offset_0_vlan_frag_start - 13 + 1;
-
-  -- TTL
-  constant c_ipv4_offset_0_vlan_ttl_start        : natural := c_ipv4_offset_0_vlan_frag_end - 1;
-  constant c_ipv4_offset_0_vlan_ttl_end          : natural := c_ipv4_offset_0_vlan_ttl_start - 8 + 1;
-
-  -- Protocol
-  constant c_ipv4_offset_0_vlan_prot_start       : natural := c_ipv4_offset_0_vlan_ttl_end - 1;
-  constant c_ipv4_offset_0_vlan_prot_end         : natural := c_ipv4_offset_0_vlan_prot_start - 8 + 1;
-
-  -- Checksum
-  constant c_ipv4_offset_0_vlan_checksum_start   : natural := c_ipv4_offset_0_vlan_prot_end - 1;
-  constant c_ipv4_offset_0_vlan_checksum_end     : natural := c_ipv4_offset_0_vlan_checksum_start - 16 + 1;
-
-  -- SA
-  constant c_ipv4_offset_0_vlan_sa_start         : natural := c_ipv4_offset_0_vlan_checksum_end - 1;
-  constant c_ipv4_offset_0_vlan_sa_end           : natural := c_ipv4_offset_0_vlan_sa_start - 32 + 1;
-
-  -- DA
-  constant c_ipv4_offset_0_vlan_da_start         : natural := c_ipv4_offset_0_vlan_sa_end - 1;
-  constant c_ipv4_offset_0_vlan_da_end           : natural := c_ipv4_offset_0_vlan_da_start - 32 + 1;
-
-  -----------------------------------
-  -- UDP
-  -----------------------------------
-  -- Source Port
-  constant c_udp_offset_ipv4_0_vlan_sp_start          : natural := c_ipv4_offset_0_vlan_da_end - 1;
-  constant c_udp_offset_ipv4_0_vlan_sp_end            : natural := c_udp_offset_ipv4_0_vlan_sp_start - 16 + 1;
-
-  -- Dest Port
-  constant c_udp_offset_ipv4_0_vlan_dp_start          : natural := c_udp_offset_ipv4_0_vlan_sp_end - 1;
-  constant c_udp_offset_ipv4_0_vlan_dp_end            : natural := c_udp_offset_ipv4_0_vlan_dp_start - 16 + 1;
-
-  -- Length
-  constant c_udp_offset_ipv4_0_vlan_blen_start        : natural := c_udp_offset_ipv4_0_vlan_dp_end - 1;
-  constant c_udp_offset_ipv4_0_vlan_blen_end          : natural := c_udp_offset_ipv4_0_vlan_blen_start - 16 + 1;
-
-  -- Length
-  constant c_udp_offset_ipv4_0_vlan_checksum_start    : natural := c_udp_offset_ipv4_0_vlan_blen_end - 1;
-  constant c_udp_offset_ipv4_0_vlan_checksum_end      : natural := c_udp_offset_ipv4_0_vlan_checksum_start - 16 + 1;
-
-  -----------------------------------
-  -- Payload
-  -----------------------------------
-  constant c_payload_offset_udp_ipv4_0_vlan_start     : natural := c_udp_offset_ipv4_0_vlan_checksum_end - 1;
-  constant c_payload_offset_udp_ipv4_0_vlan_end       : natural := 0;
-
   ----------------------
   -- Types
   ----------------------
@@ -203,6 +90,7 @@ package dbe_output_packetizer_package is
   end record;
 
   type stream_config_t is record
+    stream_id: std_logic_vector(7 downto 0);
     ip_da    : std_logic_vector(127 downto 0);
     blen     : unsigned(c_max_pkt_size_bytes_log downto 0);
     slen     : unsigned(c_max_pkt_size_segs_log downto 0);
@@ -212,6 +100,7 @@ package dbe_output_packetizer_package is
   end record;
 
   constant c_stream_config_null : stream_config_t := (
+    stream_id=> (others=>'0'),
     ip_da    => (others=>'0'),
     blen     => (others=>'0'),
     slen     => (others=>'0'),

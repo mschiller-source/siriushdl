@@ -15,12 +15,24 @@ from dbe_ip_utils.sessions.cocotb_sessions import CocotbAxiLiteSession
 from dbe_ip_utils.fpgas.cocotb_fpga import CocotbDut
 from dbe_ip_utils.cores.output_packetizer import *
 from sirius_mmap import dbe_output_packetizer_consts as gen_mm
+from dbe_ip_utils.cores.switch import *
+from sirius_mmap import dbe_switch_consts as switch_mm
+from cocotb_datapath_models import *
 
+    
 #############################################
 # Sequencing
 #############################################
+# Function to quickly drive all signals cocotb is responsible for at the start of the test
+async def initTbSignals(dut):
+  dut.i_aximm_config_done.value = 0
+  dut.i_data_gen_bytes.value    = 0
+  dut.i_ana0_rx_pkts.value      = 0
+  dut.i_ana1_rx_pkts.value      = 0
+  dut.i_ana2_rx_pkts.value      = 0
+
 # Function to declare that config via AXIMM is not done
-async def configProgress(dut, done:bool):
+async def configDone(dut, done:bool):
   if(done):
     dut.i_aximm_config_done.value = 1
   else:
@@ -35,51 +47,193 @@ async def tbTestDone(dut):
   await RisingEdge(dut.o_test_done)
 
 #############################################
+# Expectation Model
+#############################################
+# Each ingress port of the DBE switch has a packet generator attached to it.
+# This testbench generates 1008 bytes of data per xfer from 2 clients simulatenously.
+# Starting at stream ID 0 and 32, 1008 bytes are "generated" by faux subband generators until AT LEAST dataGenBytes are created by each client.
+# The DBE switch is configured to forward streams to some number of egress ports either explicitly or implicitly (broadcast/snoop)
+def getExpectations(queueChunkBytes:int, totalQueueBytesToSend:int,
+                    outputPacketizer:OutputPacketizer, outputPacketizerConfig:OutputPacketizerConfig,
+                    switch:Switch, switchConfig:SwitchConfig)->tuple[StreamStats,...]:
+
+  numStreams = outputPacketizer.numStreams
+
+  # Model clients that provide queue updates to an output packetizer
+  genClientModel1 = GenClientModel(0, numStreams//2, queueChunkBytes, totalQueueBytesToSend)
+  genClientModel2 = GenClientModel(numStreams//2, numStreams//2, queueChunkBytes, totalQueueBytesToSend)
+  outputPacketizerModel1 = OutputPacketizerModel(outputPacketizerConfig, queueChunkBytes)
+
+  # Run the packetizer model with both clients
+  genStreamStats = outputPacketizerModel1.run(genClientModel1, genClientModel2)
+  
+  # The packetizer is connected to ingPortId = 0 for this test
+  switchModel = DbeSwitchModel(switchConfig, switch.numIngPorts, switch.numEgrPorts, switch.analyzerPortId)
+  switchModel.runIngressPort(0, genStreamStats)
+
+  ana0StreamStats = switchModel.getEgrPortStats(0)
+  ana1StreamStats = switchModel.getEgrPortStats(1)
+  ana2StreamStats = switchModel.getEgrPortStats(2)
+  return (ana0StreamStats, ana1StreamStats, ana2StreamStats)
+
+# Notify the analyzers how many packets to expect for now.
+# Ideally, the analyzers should run for a set amount of time so they don't stop as soon as they get the right answer.
+async def prepareTbRxExpectations(dut, ana0StreamStats:StreamStats, ana1StreamStats:StreamStats, ana2StreamStats:StreamStats):
+  # Drive the expectations
+  dut.i_ana0_rx_pkts.value = ana0StreamStats.pkts
+  dut.i_ana1_rx_pkts.value = ana1StreamStats.pkts
+  dut.i_ana2_rx_pkts.value = ana2StreamStats.pkts
+
+#############################################
+# Validation
+#############################################
+# Verify the analyzers stats match expectations
+async def checkTestResults(dut, ana0StreamStats:StreamStats, ana1StreamStats:StreamStats, ana2StreamStats:StreamStats):
+  error = False
+  errorStr = "TB Errors:\n"
+  
+  #####################
+  # Analyzer 0
+  #####################
+  if(dut.o_ana0_rx_pkts.value != ana0StreamStats.pkts):
+    error = True
+    errorStr += f"Analyzer 0 expected {ana0StreamStats.pkts} pkts but received {dut.o_ana0_rx_pkts.value} pkts instead.\n"
+
+  if(dut.o_ana0_rx_bytes.value != ana0StreamStats.bytes):
+    error = True
+    errorStr += f"Analyzer 0 expected {ana0StreamStats.bytes} bytes but received {dut.o_ana0_rx_bytes.value} bytes instead.\n"
+
+  if(dut.o_ana0_rx_min.value != ana0StreamStats.pktSizeMin):
+    error = True
+    errorStr += f"Analyzer 0 expected minimum packet size of {ana0StreamStats.pktSizeMin} bytes but smallest packet was actually {dut.o_ana0_rx_pktSizeMin.value} bytes instead.\n"
+
+  if(dut.o_ana0_rx_max.value != ana0StreamStats.pktSizeMax):
+    error = True
+    errorStr += f"Analyzer 0 expected maximum packet size of {ana0StreamStats.pktSizeMax} bytes but largest packet was actually {dut.o_ana0_rx_pktSizeMax.value} bytes instead.\n"
+
+  #####################
+  # Analyzer 1
+  #####################
+  if(dut.o_ana1_rx_pkts.value != ana1StreamStats.pkts):
+    error = True
+    errorStr += f"Analyzer 1 expected {ana1StreamStats.pkts} pkts but received {dut.o_ana1_rx_pkts.value} pkts instead.\n"
+
+  if(dut.o_ana1_rx_bytes.value != ana1StreamStats.bytes):
+    error = True
+    errorStr += f"Analyzer 1 expected {ana1StreamStats.bytes} bytes but received {dut.o_ana1_rx_bytes.value} bytes instead.\n"
+
+  if(dut.o_ana1_rx_min.value != ana1StreamStats.pktSizeMin):
+    error = True
+    errorStr += f"Analyzer 1 expected minimum packet size of {ana1StreamStats.pktSizeMin} bytes but smallest packet was actually {dut.o_ana1_rx_pktSizeMin.value} bytes instead.\n"
+
+  if(dut.o_ana1_rx_max.value != ana1StreamStats.pktSizeMax):
+    error = True
+    errorStr += f"Analyzer 1 expected maximum packet size of {ana1StreamStats.pktSizeMax} bytes but largest packet was actually {dut.o_ana1_rx_pktSizeMax.value} bytes instead.\n"
+
+  #####################
+  # Analyzer 2
+  #####################
+  if(dut.o_ana2_rx_pkts.value != ana2StreamStats.pkts):
+    error = True
+    errorStr += f"Analyzer 2 expected {ana2StreamStats.pkts} pkts but received {dut.o_ana2_rx_pkts.value} pkts instead.\n"
+
+  if(dut.o_ana2_rx_bytes.value != ana2StreamStats.bytes):
+    error = True
+    errorStr += f"Analyzer 2 expected {ana2StreamStats.bytes} bytes but received {dut.o_ana2_rx_bytes.value} bytes instead.\n"
+
+  if(dut.o_ana2_rx_min.value != ana2StreamStats.pktSizeMin):
+    error = True
+    errorStr += f"Analyzer 2 expected minimum packet size of {ana2StreamStats.pktSizeMin} bytes but smallest packet was actually {dut.o_ana2_rx_pktSizeMin.value} bytes instead.\n"
+
+  if(dut.o_ana2_rx_max.value != ana2StreamStats.pktSizeMax):
+    error = True
+    errorStr += f"Analyzer 2 expected maximum packet size of {ana2StreamStats.pktSizeMax} bytes but largest packet was actually {dut.o_ana2_rx_pktSizeMax.value} bytes instead.\n"
+
+  if(error):
+    assert False, errorStr
+
+#############################################
 # Test
 #############################################
 @cocotb.coroutine
-async def packetGenTest(dut, genConfig:OutputPacketizerConfig, enableDebug:bool):
+async def packetGenTest(dut, dataGenBytes:int, genConfig:OutputPacketizerConfig, switchConfig:SwitchConfig, enableDebug:bool):
   # Setup root-level logging provided by cocotb
   dut._log.setLevel(logging.INFO)
 
   # Define the components necessary for this testbench
-  # Setup the AXI bus
-  aximm = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximm"), dut.axi_clk, dut.aximm_reset)
-  aximm.write_if.log.setLevel(logging.WARN)
-  aximm.read_if.log.setLevel(logging.WARN)
+  # Setup the AXI buses
+  gen_aximm = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="gen_aximm"), dut.axi_clk, dut.gen_aximm_reset)
+  gen_aximm.write_if.log.setLevel(logging.WARN)
+  gen_aximm.read_if.log.setLevel(logging.WARN)
+
+  switch_aximm = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="switch_aximm"), dut.axi_clk, dut.switch_aximm_reset)
+  switch_aximm.write_if.log.setLevel(logging.WARN)
+  switch_aximm.read_if.log.setLevel(logging.WARN)
 
   # Create a session, fpga, and core (DUT) for this testbench
-  # Use dutPyIf object to interact with the 
+  # Use dutPyIf object to interact with the output packetizer
   dutCore = OutputPacketizer(outputPacketizerAddrOffset=0, fpgaWrFunction=None, fpgaRdFunction=None, generatorId=0)
-  session = CocotbAxiLiteSession(aximm, dutCore.coreAddrBits)
-  dutPyIf = CocotbDut(session, dutCore)
+  genSession = CocotbAxiLiteSession(gen_aximm, dutCore.coreAddrBits)
+  dutPyIf = CocotbDut(genSession, dutCore)
+
+  # Create a session, fpga, and core (DBE Switch) for this testbench
+  # Use switchPyIf object to interact with the switch
+  dbeSwitchCore = Switch(outputPacketizerAddrOffset=0, fpgaWrFunction=None, fpgaRdFunction=None, numIngPorts=1, numEgrPorts=3, analyzerPortId=2)
+  switchSession = CocotbAxiLiteSession(switch_aximm, dbeSwitchCore.coreAddrBits)
+  switchPyIf = CocotbDut(switchSession, dbeSwitchCore)
+
   if(enableDebug):
     LoggedObjectManager.enableDebugging(LoggedObject.DEBUG_CALLS)
     LoggedObjectManager.enableDebugging(LoggedObject.DEBUG_RDS_WRS)
     LoggedObjectManager.enableDebugging(LoggedObject.DEBUG_MSGS)
 
-  # Immediately init all the signals the cocctb portion of the test is responsible for 
-  await configProgress(dut,done=False)
+  # Immediately init all the signals the cocotb portion of the test is responsible for 
+  await initTbSignals(dut)
 
   # Wait for TB to finish initing first
   dut._log.info("Waiting for Testbench to init")
   await tbInitDone(dut)
 
-  # Release aximm_reset
-  await reset_dut(resetsig=dut.aximm_reset,clksig=dut.axi_clk, duration_ns=500)
+  # Release aximm_resets
+  await reset_dut(resetsig=dut.gen_aximm_reset,clksig=dut.axi_clk, duration_ns=500)
+  await reset_dut(resetsig=dut.switch_aximm_reset,clksig=dut.axi_clk, duration_ns=500)
+
+  # Each ingress port of the DBE switch has a packet generator attached to it.
+  # This testbench generates 1008 bytes of data per chunk from 2 clients simulatenously.
+  # Starting at stream ID 0 and 32, 1008 bytes are "generated" by faux subband generators until AT LEAST dataGenBytes are created by each client.
+  # The DBE switch is configured to forward streams to some number of egress ports either explicitly or implicitly (broadcast/snoop)
+  (ana0StreamStats, ana1StreamStats, ana2StreamStats) = getExpectations(queueChunkBytes=1008, totalQueueBytesToSend=dataGenBytes,
+                                                                        outputPacketizer=dutPyIf.dut, outputPacketizerConfig=genConfig,
+                                                                        switch=switchPyIf.dut, switchConfig=switchConfig)
+
+  # Notify the analyzers how many packets to expect for now.
+  # Ideally, the analyzers should run for a set amount of time so they don't stop as soon as they get the right answer.
+  await prepareTbRxExpectations(ana0StreamStats, ana1StreamStats, ana2StreamStats)
 
   dut._log.info("Configuring Output Packetizer")
-  await configProgress(dut, False)
+  await configDone(dut, False)
   await cocotb.external(dutPyIf.dut.configAll)(genConfig)
-  await configProgress(dut, True)
   dut._log.info("Done configuring Output Packetizer")
+  dut._log.info("Configuring DBE Switch")
+  await cocotb.external(switchPyIf.dut.configAll)(switchConfig)
+  dut._log.info("Done configuring DBE Switch")
+  await configDone(dut, True)
 
   dut._log.info("Starting Generator and Analyzer")
 
+  # Wait for generators/analyzers to finish
   await tbTestDone(dut) 
+
+  dut._log.info("Generators and Analyzers! Checking results.")
+
+  # Check results!
+  await checkTestResults(dut, ana0StreamStats, ana1StreamStats, ana2StreamStats)
+
   raise TestSuccess("Test passed.")
 
-
+####################################################
+# Config for the Output Packetizer
+####################################################
 numEgressPortsInTest = 2
 numStreamsInTest = 64
 
@@ -125,9 +279,32 @@ for stream in range(numStreamsInTest):
   genConfig.streamConfigs[stream].broadcast            = 0
   genConfig.streamConfigs[stream].snoop                = 0
 
+####################################################
+# Config for the DBE Switch
+####################################################
+numIngPorts = 1
+numEgrPorts = 3
+numEntries  = 64
+switchConfig = SwitchConfig()
 
+for ingPort in range(numIngPorts):
+  switchConfig.addIngressPortConfig(IngressPortConfig())
+  # Populate the Ingress Port config
+  switchConfig.ingPortConfigs[ingPort].ingPortId = ingPort
+  switchConfig.ingPortConfigs[ingPort].luMode = 1 # 1 = StreamID-based lookups
+  
+  # Populate an entry for each stream configured 
+  for index in range(len(genConfig.streamConfigs)):
+    switchConfig.ingPortConfigs[ingPort].addLookupEntry(LookupEntry())
+    # Mirror generator config for now
+    switchConfig.ingPortConfigs[ingPort].luEntries[index].valid     = genConfig.streamConfigs[index].streamValid
+    switchConfig.ingPortConfigs[ingPort].luEntries[index].entryId   = genConfig.streamConfigs[index].streamId
+    switchConfig.ingPortConfigs[ingPort].luEntries[index].egrPortId = genConfig.streamConfigs[index].egrPortId
+    switchConfig.ingPortConfigs[ingPort].luEntries[index].broadcast = genConfig.streamConfigs[index].broadcast
+    switchConfig.ingPortConfigs[ingPort].luEntries[index].snoop     = genConfig.streamConfigs[index].snoop
 
-parameterize_test(packetGenTest,"PacketGeneratorTest_Basic", genConfig, False)
+dataGenBytes = 64000
+parameterize_test(packetGenTest,"PacketGeneratorTest_Basic", dataGenBytes, genConfig, switchConfig, False)
 
 set_top_level(top_level="dbe_output_packetizer_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")
 

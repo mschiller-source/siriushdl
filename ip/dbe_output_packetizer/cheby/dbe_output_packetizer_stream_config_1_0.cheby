@@ -95,7 +95,7 @@ memory-map:
               range: 0
           - field:
               name: egr_port
-              description: 0 -> Ring Port; 1 -> Network Port
+              description: 0 -> Network Port; 1 -> Ring Port
               range: 1
           - field:
               name: broadcast

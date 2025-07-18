@@ -24,9 +24,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.f_sum_slv;
   use siriushdl.pkg_sirius_def.f_slv_array_to_slv;
   use siriushdl.pkg_sirius_def.f_slv_to_slv_array;
-  use siriushdl.seg_bus_package_common.seg_bus_if_record;
-  use siriushdl.seg_bus_package_common.bytes_to_segs;
-  use siriushdl.seg_bus_package_common.segs_to_bytes;
+  use siriushdl.seg_bus_package_common.all;
   use siriushdl.dbe_output_packetizer_package.all;
 
 entity dbe_output_packetizer_protocol_engine_1_0 is
@@ -72,7 +70,9 @@ entity dbe_output_packetizer_protocol_engine_1_0 is
                                           data(c_num_segs-1 downto 0)(c_bytes_per_seg*8-1 downto 0),
                                           inframe(c_num_segs-1 downto 0),
                                           eop_empty(c_num_segs-1 downto 0)(2 downto 0)
-                                       )
+                                       );
+    o_gen_pkt_meta_valid         : out std_logic;
+    o_gen_pkt_meta_stream_id     : out std_logic_vector(c_stream_config_null.stream_id'range)
   );
 end entity;
 
@@ -114,12 +114,12 @@ architecture rtl of dbe_output_packetizer_protocol_engine_1_0 is
   end function;
 
   function get_udp_header(egr_port_config : egr_port_config_t; stream_config : stream_config_t) return std_logic_vector is
-    variable v_protocol_header : std_logic_vector(c_udp_offset_ipv4_0_vlan_sp_start  downto c_udp_offset_ipv4_0_vlan_checksum_end);
+    variable v_protocol_header : std_logic_vector(c_400g_udp_offset_ipv4_0_vlan_sp_start  downto c_400g_udp_offset_ipv4_0_vlan_checksum_end);
   begin
-    v_protocol_header(c_udp_offset_ipv4_0_vlan_sp_start downto c_udp_offset_ipv4_0_vlan_sp_end)             := egr_port_config.udp_src_port;
-    v_protocol_header(c_udp_offset_ipv4_0_vlan_dp_start downto c_udp_offset_ipv4_0_vlan_dp_end)             := egr_port_config.udp_dst_port;
-    v_protocol_header(c_udp_offset_ipv4_0_vlan_blen_start downto c_udp_offset_ipv4_0_vlan_blen_end)         := std_logic_vector(to_unsigned(get_udp_hdr_blen(egr_port_config, stream_config),16));
-    v_protocol_header(c_udp_offset_ipv4_0_vlan_checksum_start downto c_udp_offset_ipv4_0_vlan_checksum_end) := (others=>'0');
+    v_protocol_header(c_400g_udp_offset_ipv4_0_vlan_sp_start downto c_400g_udp_offset_ipv4_0_vlan_sp_end)             := egr_port_config.udp_src_port;
+    v_protocol_header(c_400g_udp_offset_ipv4_0_vlan_dp_start downto c_400g_udp_offset_ipv4_0_vlan_dp_end)             := egr_port_config.udp_dst_port;
+    v_protocol_header(c_400g_udp_offset_ipv4_0_vlan_blen_start downto c_400g_udp_offset_ipv4_0_vlan_blen_end)         := std_logic_vector(to_unsigned(get_udp_hdr_blen(egr_port_config, stream_config),16));
+    v_protocol_header(c_400g_udp_offset_ipv4_0_vlan_checksum_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end) := (others=>'0');
     return v_protocol_header;
   end function;
 
@@ -141,70 +141,70 @@ architecture rtl of dbe_output_packetizer_protocol_engine_1_0 is
   end function;
 
   function get_ipv4_header(egr_port_config : egr_port_config_t; stream_config : stream_config_t) return std_logic_vector is
-    variable v_protocol_header : std_logic_vector(c_ipv4_offset_0_vlan_ver_start  downto c_ipv4_offset_0_vlan_da_end);
+    variable v_protocol_header : std_logic_vector(c_400g_ipv4_offset_0_vlan_ver_start  downto c_400g_ipv4_offset_0_vlan_da_end);
   begin
-    v_protocol_header(c_ipv4_offset_0_vlan_ver_start downto c_ipv4_offset_0_vlan_ver_end)           := x"4";
-    v_protocol_header(c_ipv4_offset_0_vlan_ihl_start downto c_ipv4_offset_0_vlan_ihl_end)           := x"5";
-    v_protocol_header(c_ipv4_offset_0_vlan_dscp_start downto c_ipv4_offset_0_vlan_dscp_end)         := egr_port_config.ipv4_dscp;
-    v_protocol_header(c_ipv4_offset_0_vlan_ecn_start downto c_ipv4_offset_0_vlan_ecn_end)           := "00";
-    v_protocol_header(c_ipv4_offset_0_vlan_blen_start downto c_ipv4_offset_0_vlan_blen_end)         := std_logic_vector(to_unsigned(get_ipv4_hdr_blen(egr_port_config, stream_config),16));
-    v_protocol_header(c_ipv4_offset_0_vlan_id_start downto c_ipv4_offset_0_vlan_id_end)             := x"0000";
-    v_protocol_header(c_ipv4_offset_0_vlan_flags_start downto c_ipv4_offset_0_vlan_flags_end)       := "000";
-    v_protocol_header(c_ipv4_offset_0_vlan_frag_start downto c_ipv4_offset_0_vlan_frag_end)         := "0000000000000";
-    v_protocol_header(c_ipv4_offset_0_vlan_ttl_start downto c_ipv4_offset_0_vlan_ttl_end)           := x"FF";
-    v_protocol_header(c_ipv4_offset_0_vlan_prot_start downto c_ipv4_offset_0_vlan_prot_end)         := x"11"; -- UDP
-    v_protocol_header(c_ipv4_offset_0_vlan_checksum_start downto c_ipv4_offset_0_vlan_checksum_end) := x"0000";
-    v_protocol_header(c_ipv4_offset_0_vlan_sa_start downto c_ipv4_offset_0_vlan_sa_end)             := egr_port_config.ip_sa(31 downto 0);
-    v_protocol_header(c_ipv4_offset_0_vlan_da_start downto c_ipv4_offset_0_vlan_da_end)             := stream_config.ip_da(31 downto 0);
+    v_protocol_header(c_400g_ipv4_offset_0_vlan_ver_start downto c_400g_ipv4_offset_0_vlan_ver_end)           := x"4";
+    v_protocol_header(c_400g_ipv4_offset_0_vlan_ihl_start downto c_400g_ipv4_offset_0_vlan_ihl_end)           := x"5";
+    v_protocol_header(c_400g_ipv4_offset_0_vlan_dscp_start downto c_400g_ipv4_offset_0_vlan_dscp_end)         := egr_port_config.ipv4_dscp;
+    v_protocol_header(c_400g_ipv4_offset_0_vlan_ecn_start downto c_400g_ipv4_offset_0_vlan_ecn_end)           := "00";
+    v_protocol_header(c_400g_ipv4_offset_0_vlan_blen_start downto c_400g_ipv4_offset_0_vlan_blen_end)         := std_logic_vector(to_unsigned(get_ipv4_hdr_blen(egr_port_config, stream_config),16));
+    v_protocol_header(c_400g_ipv4_offset_0_vlan_id_start downto c_400g_ipv4_offset_0_vlan_id_end)             := x"0000";
+    v_protocol_header(c_400g_ipv4_offset_0_vlan_flags_start downto c_400g_ipv4_offset_0_vlan_flags_end)       := "000";
+    v_protocol_header(c_400g_ipv4_offset_0_vlan_frag_start downto c_400g_ipv4_offset_0_vlan_frag_end)         := "0000000000000";
+    v_protocol_header(c_400g_ipv4_offset_0_vlan_ttl_start downto c_400g_ipv4_offset_0_vlan_ttl_end)           := x"FF";
+    v_protocol_header(c_400g_ipv4_offset_0_vlan_prot_start downto c_400g_ipv4_offset_0_vlan_prot_end)         := x"11"; -- UDP
+    v_protocol_header(c_400g_ipv4_offset_0_vlan_checksum_start downto c_400g_ipv4_offset_0_vlan_checksum_end) := x"0000";
+    v_protocol_header(c_400g_ipv4_offset_0_vlan_sa_start downto c_400g_ipv4_offset_0_vlan_sa_end)             := egr_port_config.ip_sa(31 downto 0);
+    v_protocol_header(c_400g_ipv4_offset_0_vlan_da_start downto c_400g_ipv4_offset_0_vlan_da_end)             := stream_config.ip_da(31 downto 0);
     return v_protocol_header;
   end function;
 
   function get_vlan1_tag(egr_port_config : egr_port_config_t) return std_logic_vector is
-    variable v_protocol_header : std_logic_vector(c_eth_offset_vlan1_tpid_start downto c_eth_offset_vlan1_vid_end);
+    variable v_protocol_header : std_logic_vector(c_400g_eth_offset_vlan1_tpid_start downto c_400g_eth_offset_vlan1_vid_end);
   begin
-    v_protocol_header(c_eth_offset_vlan1_tpid_start downto c_eth_offset_vlan1_tpid_end) := egr_port_config.vlan1_tpid;
-    v_protocol_header(c_eth_offset_vlan1_pbit_start downto c_eth_offset_vlan1_pbit_end) := egr_port_config.vlan1_pbits;
-    v_protocol_header(c_eth_offset_vlan1_dei_end)                                       := egr_port_config.vlan1_dei; -- 1 bit std_logic
-    v_protocol_header(c_eth_offset_vlan1_vid_start downto c_eth_offset_vlan1_vid_end)   := egr_port_config.vlan1_vid;
+    v_protocol_header(c_400g_eth_offset_vlan1_tpid_start downto c_400g_eth_offset_vlan1_tpid_end) := egr_port_config.vlan1_tpid;
+    v_protocol_header(c_400g_eth_offset_vlan1_pbit_start downto c_400g_eth_offset_vlan1_pbit_end) := egr_port_config.vlan1_pbits;
+    v_protocol_header(c_400g_eth_offset_vlan1_dei_end)                                       := egr_port_config.vlan1_dei; -- 1 bit std_logic
+    v_protocol_header(c_400g_eth_offset_vlan1_vid_start downto c_400g_eth_offset_vlan1_vid_end)   := egr_port_config.vlan1_vid;
     return v_protocol_header;
   end function;
 
   -- Reuse the sizing from VLAN1 but offset it later on when pulling the whole protocol header together
   function get_vlan2_tag(egr_port_config : egr_port_config_t) return std_logic_vector is
-    variable v_protocol_header : std_logic_vector(c_eth_offset_vlan1_tpid_start downto c_eth_offset_vlan1_vid_end);
+    variable v_protocol_header : std_logic_vector(c_400g_eth_offset_vlan1_tpid_start downto c_400g_eth_offset_vlan1_vid_end);
   begin
-    v_protocol_header(c_eth_offset_vlan1_tpid_start downto c_eth_offset_vlan1_tpid_end) := egr_port_config.vlan2_tpid;
-    v_protocol_header(c_eth_offset_vlan1_pbit_start downto c_eth_offset_vlan1_pbit_end) := egr_port_config.vlan2_pbits;
-    v_protocol_header(c_eth_offset_vlan1_dei_end)                                       := egr_port_config.vlan2_dei; -- 1 bit std_logic
-    v_protocol_header(c_eth_offset_vlan1_vid_start downto c_eth_offset_vlan1_vid_end)   := egr_port_config.vlan2_vid;
+    v_protocol_header(c_400g_eth_offset_vlan1_tpid_start downto c_400g_eth_offset_vlan1_tpid_end) := egr_port_config.vlan2_tpid;
+    v_protocol_header(c_400g_eth_offset_vlan1_pbit_start downto c_400g_eth_offset_vlan1_pbit_end) := egr_port_config.vlan2_pbits;
+    v_protocol_header(c_400g_eth_offset_vlan1_dei_end)                                       := egr_port_config.vlan2_dei; -- 1 bit std_logic
+    v_protocol_header(c_400g_eth_offset_vlan1_vid_start downto c_400g_eth_offset_vlan1_vid_end)   := egr_port_config.vlan2_vid;
     return v_protocol_header;
   end function;
 
   function get_eth_header(egr_port_config : egr_port_config_t) return std_logic_vector is
     -- Return an SLV assuming the Ethernet header has 2 VLAN tags
-    variable v_protocol_header : std_logic_vector(c_eth_offset_mac_da_start downto c_eth_offset_0_vlan_etype_end-64):=(others=>'0');
+    variable v_protocol_header : std_logic_vector(c_400g_eth_offset_mac_da_start downto c_400g_eth_offset_0_vlan_etype_end-64):=(others=>'0');
   begin
     -- MAC Addresses
-    v_protocol_header(c_eth_offset_mac_da_start downto c_eth_offset_mac_da_end) := egr_port_config.mac_da;
-    v_protocol_header(c_eth_offset_mac_sa_start downto c_eth_offset_mac_sa_end) := egr_port_config.mac_sa;
+    v_protocol_header(c_400g_eth_offset_mac_da_start downto c_400g_eth_offset_mac_da_end) := egr_port_config.mac_da;
+    v_protocol_header(c_400g_eth_offset_mac_sa_start downto c_400g_eth_offset_mac_sa_end) := egr_port_config.mac_sa;
     -- Optional VLANs
     if(egr_port_config.vlan_tag_cnt="00") then
       -- No VLAN tags
       -- Straight to Ethertype and inner protocol
-      v_protocol_header(c_eth_offset_0_vlan_etype_start downto c_eth_offset_0_vlan_etype_end) := egr_port_config.ethertype;
+      v_protocol_header(c_400g_eth_offset_0_vlan_etype_start downto c_400g_eth_offset_0_vlan_etype_end) := egr_port_config.ethertype;
 
     elsif(egr_port_config.vlan_tag_cnt="01") then
       -- 1 VLAN tag
-      v_protocol_header(c_eth_offset_vlan1_tpid_start downto c_eth_offset_vlan1_vid_end) := get_vlan1_tag(egr_port_config);
+      v_protocol_header(c_400g_eth_offset_vlan1_tpid_start downto c_400g_eth_offset_vlan1_vid_end) := get_vlan1_tag(egr_port_config);
       -- Now, all offsets which are in reference to Ethernet w/ 0 VLAN tags using IPv4 are offset by 32 bits due to insertion of 1 VLAN tag
-      v_protocol_header(c_eth_offset_0_vlan_etype_start-32 downto c_eth_offset_0_vlan_etype_end-32) := egr_port_config.ethertype;
+      v_protocol_header(c_400g_eth_offset_0_vlan_etype_start-32 downto c_400g_eth_offset_0_vlan_etype_end-32) := egr_port_config.ethertype;
     else -- fallback to using 2 tags for any other case
       -- 2 VLAN tags
-      v_protocol_header(c_eth_offset_vlan1_tpid_start downto c_eth_offset_vlan1_vid_end) := get_vlan1_tag(egr_port_config);
+      v_protocol_header(c_400g_eth_offset_vlan1_tpid_start downto c_400g_eth_offset_vlan1_vid_end) := get_vlan1_tag(egr_port_config);
       -- Now, VLAN1 offsets can be reused for VLAN2 by offseting it by 32-bits due to insertion of first VLAN tag
-      v_protocol_header(c_eth_offset_vlan1_tpid_start-32 downto c_eth_offset_vlan1_vid_end-32) := get_vlan2_tag(egr_port_config);
+      v_protocol_header(c_400g_eth_offset_vlan1_tpid_start-32 downto c_400g_eth_offset_vlan1_vid_end-32) := get_vlan2_tag(egr_port_config);
       -- Now, all remaining offsets which are in reference to Ethernet w/ 0 VLAN tags using IPv4 are offset by 64 bits due to insertion of 2 VLAN tags
-      v_protocol_header(c_eth_offset_0_vlan_etype_start-64 downto c_eth_offset_0_vlan_etype_end-64) := egr_port_config.ethertype;
+      v_protocol_header(c_400g_eth_offset_0_vlan_etype_start-64 downto c_400g_eth_offset_0_vlan_etype_end-64) := egr_port_config.ethertype;
     end if;
     return v_protocol_header;
   end function;
@@ -212,35 +212,35 @@ architecture rtl of dbe_output_packetizer_protocol_engine_1_0 is
 
   function get_protocol_headers(egr_port_config : egr_port_config_t; stream_config : stream_config_t) return std_logic_vector is
     variable v_data_word     : std_logic_vector(c_data_width-1 downto 0);
-    variable ipv4_header     : std_logic_vector(c_ipv4_offset_0_vlan_ver_start downto c_ipv4_offset_0_vlan_da_end);
-    variable udp_header      : std_logic_vector(c_udp_offset_ipv4_0_vlan_sp_start  downto c_udp_offset_ipv4_0_vlan_checksum_end);
+    variable ipv4_header     : std_logic_vector(c_400g_ipv4_offset_0_vlan_ver_start downto c_400g_ipv4_offset_0_vlan_da_end);
+    variable udp_header      : std_logic_vector(c_400g_udp_offset_ipv4_0_vlan_sp_start  downto c_400g_udp_offset_ipv4_0_vlan_checksum_end);
   begin
     ipv4_header := get_ipv4_header(egr_port_config, stream_config);
     udp_header  := get_udp_header(egr_port_config, stream_config);
 
     if(egr_port_config.vlan_tag_cnt="00") then
-      v_data_word(c_eth_offset_mac_da_start downto c_eth_offset_0_vlan_etype_end) := get_eth_header(egr_port_config)(c_eth_offset_mac_da_start downto c_eth_offset_0_vlan_etype_end);
+      v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_eth_offset_0_vlan_etype_end) := get_eth_header(egr_port_config)(c_400g_eth_offset_mac_da_start downto c_400g_eth_offset_0_vlan_etype_end);
       if(egr_port_config.ethertype=c_ethertype_ipv4) then
-        v_data_word(c_ipv4_offset_0_vlan_ver_start downto c_ipv4_offset_0_vlan_da_end) := ipv4_header;
-        v_data_word(c_udp_offset_ipv4_0_vlan_sp_start  downto c_udp_offset_ipv4_0_vlan_checksum_end) := udp_header;
+        v_data_word(c_400g_ipv4_offset_0_vlan_ver_start downto c_400g_ipv4_offset_0_vlan_da_end) := ipv4_header;
+        v_data_word(c_400g_udp_offset_ipv4_0_vlan_sp_start  downto c_400g_udp_offset_ipv4_0_vlan_checksum_end) := udp_header;
       else
         report "dbe_output_packetizer_protocol_engine_1_0.vhd: Ethertype unsupported" severity failure;
       end if;
     elsif(egr_port_config.vlan_tag_cnt="01") then
-      v_data_word(c_eth_offset_mac_da_start downto c_eth_offset_0_vlan_etype_end-32) := get_eth_header(egr_port_config)(c_eth_offset_mac_da_start downto c_eth_offset_0_vlan_etype_end-32);
+      v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_eth_offset_0_vlan_etype_end-32) := get_eth_header(egr_port_config)(c_400g_eth_offset_mac_da_start downto c_400g_eth_offset_0_vlan_etype_end-32);
       -- Now, all offsets which are in reference to Ethernet w/ 0 VLAN tags using IPv4 are offset by 32 bits due to insertion of 1 VLAN tag
       if(egr_port_config.ethertype=c_ethertype_ipv4) then
-        v_data_word(c_ipv4_offset_0_vlan_ver_start-32 downto c_ipv4_offset_0_vlan_da_end-32) := ipv4_header;
-        v_data_word(c_udp_offset_ipv4_0_vlan_sp_start-32  downto c_udp_offset_ipv4_0_vlan_checksum_end-32) := udp_header;
+        v_data_word(c_400g_ipv4_offset_0_vlan_ver_start-32 downto c_400g_ipv4_offset_0_vlan_da_end-32) := ipv4_header;
+        v_data_word(c_400g_udp_offset_ipv4_0_vlan_sp_start-32  downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-32) := udp_header;
       else
         report "dbe_output_packetizer_protocol_engine_1_0.vhd: Ethertype unsupported" severity failure;
       end if;
     else
-      v_data_word(c_eth_offset_mac_da_start downto c_eth_offset_0_vlan_etype_end-64) := get_eth_header(egr_port_config)(c_eth_offset_mac_da_start downto c_eth_offset_0_vlan_etype_end-64);
+      v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_eth_offset_0_vlan_etype_end-64) := get_eth_header(egr_port_config)(c_400g_eth_offset_mac_da_start downto c_400g_eth_offset_0_vlan_etype_end-64);
       -- Now, all remaining offsets which are in reference to Ethernet w/ 0 VLAN tags using IPv4 are offset by 64 bits due to insertion of 2 VLAN tags
       if(egr_port_config.ethertype=c_ethertype_ipv4) then
-        v_data_word(c_ipv4_offset_0_vlan_ver_start-64 downto c_ipv4_offset_0_vlan_da_end-64) := ipv4_header;
-        v_data_word(c_udp_offset_ipv4_0_vlan_sp_start-64  downto c_udp_offset_ipv4_0_vlan_checksum_end-64) := udp_header;
+        v_data_word(c_400g_ipv4_offset_0_vlan_ver_start-64 downto c_400g_ipv4_offset_0_vlan_da_end-64) := ipv4_header;
+        v_data_word(c_400g_udp_offset_ipv4_0_vlan_sp_start-64  downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-64) := udp_header;
       else
         report "dbe_output_packetizer_protocol_engine_1_0.vhd: Ethertype unsupported" severity failure;
       end if;
@@ -261,6 +261,7 @@ architecture rtl of dbe_output_packetizer_protocol_engine_1_0 is
   signal data_valid_pipe           : std_logic_vector(c_checksum_calc_lat-1 downto 0);
   signal sop_pipe                  : std_logic_vector(c_checksum_calc_lat-1 downto 0);
   signal eop_pipe                  : std_logic_vector(c_checksum_calc_lat-1 downto 0);
+  signal stream_id_pipe            : slv_array(c_checksum_calc_lat-1 downto 0)(c_stream_config_null.stream_id'range);
   signal eop_map_pipe              : slv_array(c_checksum_calc_lat-1 downto 0)(c_num_segs-1 downto 0);
   signal lane_en_pipe              : slv_array(c_checksum_calc_lat-1 downto 0)(c_num_segs-1 downto 0);
   signal vlan_tag_cnt_pipe         : unsigned_array(c_checksum_calc_lat-1 downto 0)(1 downto 0);
@@ -275,6 +276,7 @@ architecture rtl of dbe_output_packetizer_protocol_engine_1_0 is
   signal data_valid                : std_logic;
   signal sop                       : std_logic;
   signal eop                       : std_logic;
+  signal stream_id                 : std_logic_vector(c_stream_config_null.stream_id'range);
   signal vlan_tag_cnt              : unsigned(1 downto 0);
   signal insert_ipv4_checksum      : std_logic;
   signal raw_data_map              : std_logic_vector(c_num_segs-1 downto 0);
@@ -321,6 +323,7 @@ begin
       data_valid_pipe              <= (others=>'0');
       sop_pipe                     <= (others=>'0');
       eop_pipe                     <= (others=>'0');
+      stream_id_pipe               <= (others=>(others=>'0'));
       raw_data_map_pipe            <= (others=>(others=>'0'));
       lane_en_pipe                 <= (others=>(others=>'0')); 
       eop_map_pipe                 <= (others=>(others=>'0'));
@@ -331,6 +334,7 @@ begin
       data_valid                   <= '0';
       sop                          <= '0';
       eop                          <= '0';
+      stream_id                    <= (others=>'0');
       insert_ipv4_checksum         <= '0';
       vlan_tag_cnt                 <= "00";
       raw_data_map                 <= (others=>'0');
@@ -365,6 +369,7 @@ begin
         data_valid_pipe           <= data_valid_pipe(c_checksum_calc_lat-2 downto 0) & data_valid;
         sop_pipe                  <= sop_pipe(c_checksum_calc_lat-2 downto 0) & sop;
         eop_pipe                  <= eop_pipe(c_checksum_calc_lat-2 downto 0) & eop;
+        stream_id_pipe            <= stream_id_pipe(c_checksum_calc_lat-2 downto 0) & stream_id;
         eop_map_pipe              <= eop_map_pipe(c_checksum_calc_lat-2 downto 0) & eop_map;
         lane_en_pipe              <= lane_en_pipe(c_checksum_calc_lat-2 downto 0) & lane_en;
         insert_ipv4_checksum_pipe <= insert_ipv4_checksum_pipe(c_checksum_calc_lat-2 downto 0) & insert_ipv4_checksum;
@@ -421,6 +426,7 @@ begin
 
           when gen_headers =>
             sop <= '1';
+            stream_id <= i_eth_gen_stream_config.stream_id;
             data_valid <= '1';
             eth_frame_gen_state <= payload;
 
@@ -436,15 +442,15 @@ begin
                 vlan_tag_cnt <= to_unsigned(0,vlan_tag_cnt'length);
                 if(i_egr_port_0_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
-                  v_data_word(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end) := get_protocol_headers(i_egr_port_0_config, i_eth_gen_stream_config)(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end);
+                  v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end) := get_protocol_headers(i_egr_port_0_config, i_eth_gen_stream_config)(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end);
                   ipv4_header <= get_ipv4_header(i_egr_port_0_config, i_eth_gen_stream_config);
                   insert_ipv4_checksum <= '1';
                   -- Remaining Payload
                   for seg in c_num_segs-1 downto 0 loop
-                    if((seg+1)*c_bytes_per_seg*8-1>=c_payload_offset_udp_ipv4_0_vlan_start and seg*c_bytes_per_seg*8<= c_payload_offset_udp_ipv4_0_vlan_start) then
+                    if((seg+1)*c_bytes_per_seg*8-1>=c_400g_payload_offset_udp_ipv4_0_vlan_start and seg*c_bytes_per_seg*8<= c_400g_payload_offset_udp_ipv4_0_vlan_start) then
                       -- Need to partially fill a segment with payload
-                      v_data_word(c_udp_offset_ipv4_0_vlan_checksum_end-1 downto seg*c_bytes_per_seg*8) := i_prng_data(((c_udp_offset_ipv4_0_vlan_checksum_end-1)-(seg*c_bytes_per_seg*8)+1)-1 downto 0);
-                    elsif((seg+1)*c_bytes_per_seg*8-1<=c_payload_offset_udp_ipv4_0_vlan_start) then
+                      v_data_word(c_400g_udp_offset_ipv4_0_vlan_checksum_end-1 downto seg*c_bytes_per_seg*8) := i_prng_data(((c_400g_udp_offset_ipv4_0_vlan_checksum_end-1)-(seg*c_bytes_per_seg*8)+1)-1 downto 0);
+                    elsif((seg+1)*c_bytes_per_seg*8-1<=c_400g_payload_offset_udp_ipv4_0_vlan_start) then
                       -- Segment starts completely below where the payload does
                       -- Fill the full segment
                       v_data_word((seg+1)*c_bytes_per_seg*8-1 downto seg*c_bytes_per_seg*8) := i_prng_data;
@@ -457,15 +463,15 @@ begin
                 vlan_tag_cnt <= to_unsigned(1,vlan_tag_cnt'length);
                 if(i_egr_port_0_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
-                  v_data_word(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end-32) := get_protocol_headers(i_egr_port_0_config, i_eth_gen_stream_config)(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end);
+                  v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-32) := get_protocol_headers(i_egr_port_0_config, i_eth_gen_stream_config)(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end);
                   ipv4_header <= get_ipv4_header(i_egr_port_0_config, i_eth_gen_stream_config);
                   insert_ipv4_checksum <= '1';
                   -- Remaining Payload
                   for seg in c_num_segs-1 downto 0 loop
-                    if((seg+1)*c_bytes_per_seg*8-1>=c_payload_offset_udp_ipv4_0_vlan_start-32 and seg*c_bytes_per_seg*8<= c_payload_offset_udp_ipv4_0_vlan_start-32) then
+                    if((seg+1)*c_bytes_per_seg*8-1>=c_400g_payload_offset_udp_ipv4_0_vlan_start-32 and seg*c_bytes_per_seg*8<= c_400g_payload_offset_udp_ipv4_0_vlan_start-32) then
                       -- Need to partially fill a segment with payload
-                      v_data_word(c_udp_offset_ipv4_0_vlan_checksum_end-32-1 downto seg*c_bytes_per_seg*8) := i_prng_data(((c_udp_offset_ipv4_0_vlan_checksum_end-32-1)-(seg*c_bytes_per_seg*8)+1)-1 downto 0);
-                    elsif((seg+1)*c_bytes_per_seg*8-1<=c_payload_offset_udp_ipv4_0_vlan_start-32) then
+                      v_data_word(c_400g_udp_offset_ipv4_0_vlan_checksum_end-32-1 downto seg*c_bytes_per_seg*8) := i_prng_data(((c_400g_udp_offset_ipv4_0_vlan_checksum_end-32-1)-(seg*c_bytes_per_seg*8)+1)-1 downto 0);
+                    elsif((seg+1)*c_bytes_per_seg*8-1<=c_400g_payload_offset_udp_ipv4_0_vlan_start-32) then
                       -- Segment starts completely below where the payload does
                       -- Fill the full segment
                       v_data_word((seg+1)*c_bytes_per_seg*8-1 downto seg*c_bytes_per_seg*8) := i_prng_data;
@@ -478,15 +484,15 @@ begin
                 vlan_tag_cnt <= to_unsigned(2,vlan_tag_cnt'length);
                 if(i_egr_port_0_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
-                  v_data_word(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end-64) := get_protocol_headers(i_egr_port_0_config, i_eth_gen_stream_config)(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end);
+                  v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-64) := get_protocol_headers(i_egr_port_0_config, i_eth_gen_stream_config)(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end);
                   ipv4_header <= get_ipv4_header(i_egr_port_0_config, i_eth_gen_stream_config);
                   insert_ipv4_checksum <= '1';
                   -- Remaining Payload
                   for seg in c_num_segs-1 downto 0 loop
-                    if((seg+1)*c_bytes_per_seg*8-1>=c_payload_offset_udp_ipv4_0_vlan_start-64 and seg*c_bytes_per_seg*8<= c_payload_offset_udp_ipv4_0_vlan_start-64) then
+                    if((seg+1)*c_bytes_per_seg*8-1>=c_400g_payload_offset_udp_ipv4_0_vlan_start-64 and seg*c_bytes_per_seg*8<= c_400g_payload_offset_udp_ipv4_0_vlan_start-64) then
                       -- Need to partially fill a segment with payload
-                      v_data_word(c_udp_offset_ipv4_0_vlan_checksum_end-64-1 downto seg*c_bytes_per_seg*8) := i_prng_data(((c_udp_offset_ipv4_0_vlan_checksum_end-64-1)-(seg*c_bytes_per_seg*8)+1)-1 downto 0);
-                    elsif((seg+1)*c_bytes_per_seg*8-1<=c_payload_offset_udp_ipv4_0_vlan_start-64) then
+                      v_data_word(c_400g_udp_offset_ipv4_0_vlan_checksum_end-64-1 downto seg*c_bytes_per_seg*8) := i_prng_data(((c_400g_udp_offset_ipv4_0_vlan_checksum_end-64-1)-(seg*c_bytes_per_seg*8)+1)-1 downto 0);
+                    elsif((seg+1)*c_bytes_per_seg*8-1<=c_400g_payload_offset_udp_ipv4_0_vlan_start-64) then
                       -- Segment starts completely below where the payload does
                       -- Fill the full segment
                       v_data_word((seg+1)*c_bytes_per_seg*8-1 downto seg*c_bytes_per_seg*8) := i_prng_data;
@@ -501,15 +507,15 @@ begin
                 vlan_tag_cnt <= to_unsigned(0,vlan_tag_cnt'length);
                 if(i_egr_port_1_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
-                  v_data_word(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end) := get_protocol_headers(i_egr_port_1_config, i_eth_gen_stream_config)(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end);
+                  v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end) := get_protocol_headers(i_egr_port_1_config, i_eth_gen_stream_config)(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end);
                   ipv4_header <= get_ipv4_header(i_egr_port_1_config, i_eth_gen_stream_config);
                   insert_ipv4_checksum <= '1';
                   -- Remaining Payload
                   for seg in c_num_segs-1 downto 0 loop
-                    if((seg+1)*c_bytes_per_seg*8-1>=c_payload_offset_udp_ipv4_0_vlan_start and seg*c_bytes_per_seg*8<= c_payload_offset_udp_ipv4_0_vlan_start) then
+                    if((seg+1)*c_bytes_per_seg*8-1>=c_400g_payload_offset_udp_ipv4_0_vlan_start and seg*c_bytes_per_seg*8<= c_400g_payload_offset_udp_ipv4_0_vlan_start) then
                       -- Need to partially fill a segment with payload
-                      v_data_word(c_udp_offset_ipv4_0_vlan_checksum_end-1 downto seg*c_bytes_per_seg*8) := i_prng_data(((c_udp_offset_ipv4_0_vlan_checksum_end-1)-(seg*c_bytes_per_seg*8)+1)-1 downto 0);
-                    elsif((seg+1)*c_bytes_per_seg*8-1<=c_payload_offset_udp_ipv4_0_vlan_start) then
+                      v_data_word(c_400g_udp_offset_ipv4_0_vlan_checksum_end-1 downto seg*c_bytes_per_seg*8) := i_prng_data(((c_400g_udp_offset_ipv4_0_vlan_checksum_end-1)-(seg*c_bytes_per_seg*8)+1)-1 downto 0);
+                    elsif((seg+1)*c_bytes_per_seg*8-1<=c_400g_payload_offset_udp_ipv4_0_vlan_start) then
                       -- Segment starts completely below where the payload does
                       -- Fill the full segment
                       v_data_word((seg+1)*c_bytes_per_seg*8-1 downto seg*c_bytes_per_seg*8) := i_prng_data;
@@ -522,15 +528,15 @@ begin
                 vlan_tag_cnt <= to_unsigned(1,vlan_tag_cnt'length);
                 if(i_egr_port_1_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
-                  v_data_word(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end-32) := get_protocol_headers(i_egr_port_1_config, i_eth_gen_stream_config)(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end);
+                  v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-32) := get_protocol_headers(i_egr_port_1_config, i_eth_gen_stream_config)(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end);
                   ipv4_header <= get_ipv4_header(i_egr_port_1_config, i_eth_gen_stream_config);
                   insert_ipv4_checksum <= '1';
                   -- Remaining Payload
                   for seg in c_num_segs-1 downto 0 loop
-                    if((seg+1)*c_bytes_per_seg*8-1>=c_payload_offset_udp_ipv4_0_vlan_start-32 and seg*c_bytes_per_seg*8<= c_payload_offset_udp_ipv4_0_vlan_start-32) then
+                    if((seg+1)*c_bytes_per_seg*8-1>=c_400g_payload_offset_udp_ipv4_0_vlan_start-32 and seg*c_bytes_per_seg*8<= c_400g_payload_offset_udp_ipv4_0_vlan_start-32) then
                       -- Need to partially fill a segment with payload
-                      v_data_word(c_udp_offset_ipv4_0_vlan_checksum_end-32-1 downto seg*c_bytes_per_seg*8) := i_prng_data(((c_udp_offset_ipv4_0_vlan_checksum_end-32-1)-(seg*c_bytes_per_seg*8)+1)-1 downto 0);
-                    elsif((seg+1)*c_bytes_per_seg*8-1<=c_payload_offset_udp_ipv4_0_vlan_start-32) then
+                      v_data_word(c_400g_udp_offset_ipv4_0_vlan_checksum_end-32-1 downto seg*c_bytes_per_seg*8) := i_prng_data(((c_400g_udp_offset_ipv4_0_vlan_checksum_end-32-1)-(seg*c_bytes_per_seg*8)+1)-1 downto 0);
+                    elsif((seg+1)*c_bytes_per_seg*8-1<=c_400g_payload_offset_udp_ipv4_0_vlan_start-32) then
                       -- Segment starts completely below where the payload does
                       -- Fill the full segment
                       v_data_word((seg+1)*c_bytes_per_seg*8-1 downto seg*c_bytes_per_seg*8) := i_prng_data;
@@ -543,15 +549,15 @@ begin
                 vlan_tag_cnt <= to_unsigned(2,vlan_tag_cnt'length);
                 if(i_egr_port_1_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
-                  v_data_word(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end-64) := get_protocol_headers(i_egr_port_1_config, i_eth_gen_stream_config)(c_eth_offset_mac_da_start downto c_udp_offset_ipv4_0_vlan_checksum_end);
+                  v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-64) := get_protocol_headers(i_egr_port_1_config, i_eth_gen_stream_config)(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end);
                   ipv4_header <= get_ipv4_header(i_egr_port_1_config, i_eth_gen_stream_config);
                   insert_ipv4_checksum <= '1';
                   -- Remaining Payload
                   for seg in c_num_segs-1 downto 0 loop
-                    if((seg+1)*c_bytes_per_seg*8-1>=c_payload_offset_udp_ipv4_0_vlan_start-64 and seg*c_bytes_per_seg*8<= c_payload_offset_udp_ipv4_0_vlan_start-64) then
+                    if((seg+1)*c_bytes_per_seg*8-1>=c_400g_payload_offset_udp_ipv4_0_vlan_start-64 and seg*c_bytes_per_seg*8<= c_400g_payload_offset_udp_ipv4_0_vlan_start-64) then
                       -- Need to partially fill a segment with payload
-                      v_data_word(c_udp_offset_ipv4_0_vlan_checksum_end-64-1 downto seg*c_bytes_per_seg*8) := i_prng_data(((c_udp_offset_ipv4_0_vlan_checksum_end-64-1)-(seg*c_bytes_per_seg*8)+1)-1 downto 0);
-                    elsif((seg+1)*c_bytes_per_seg*8-1<=c_payload_offset_udp_ipv4_0_vlan_start-64) then
+                      v_data_word(c_400g_udp_offset_ipv4_0_vlan_checksum_end-64-1 downto seg*c_bytes_per_seg*8) := i_prng_data(((c_400g_udp_offset_ipv4_0_vlan_checksum_end-64-1)-(seg*c_bytes_per_seg*8)+1)-1 downto 0);
+                    elsif((seg+1)*c_bytes_per_seg*8-1<=c_400g_payload_offset_udp_ipv4_0_vlan_start-64) then
                       -- Segment starts completely below where the payload does
                       -- Fill the full segment
                       v_data_word((seg+1)*c_bytes_per_seg*8-1 downto seg*c_bytes_per_seg*8) := i_prng_data;
@@ -647,13 +653,13 @@ begin
             o_ipv4_checksum_err <= '1';
           end if;
           if(vlan_tag_cnt_pipe(c_checksum_calc_lat-2)=to_unsigned(0,vlan_tag_cnt'length)) then
-            v_pre_checksum_slv(c_ipv4_offset_0_vlan_checksum_start downto c_ipv4_offset_0_vlan_checksum_end) := not(std_logic_vector(ipv4_checksum_s2_sum0(15 downto 0)));
+            v_pre_checksum_slv(c_400g_ipv4_offset_0_vlan_checksum_start downto c_400g_ipv4_offset_0_vlan_checksum_end) := not(std_logic_vector(ipv4_checksum_s2_sum0(15 downto 0)));
             v_pre_checksum_slva := f_slv_to_slv_array(v_pre_checksum_slv,c_bytes_per_seg*8);
           elsif(vlan_tag_cnt_pipe(c_checksum_calc_lat-2)=to_unsigned(1,vlan_tag_cnt'length)) then
-            v_pre_checksum_slv(c_ipv4_offset_0_vlan_checksum_start-32 downto c_ipv4_offset_0_vlan_checksum_end-32) := not(std_logic_vector(ipv4_checksum_s2_sum0(15 downto 0)));
+            v_pre_checksum_slv(c_400g_ipv4_offset_0_vlan_checksum_start-32 downto c_400g_ipv4_offset_0_vlan_checksum_end-32) := not(std_logic_vector(ipv4_checksum_s2_sum0(15 downto 0)));
             v_pre_checksum_slva := f_slv_to_slv_array(v_pre_checksum_slv,c_bytes_per_seg*8);
           else
-            v_pre_checksum_slv(c_ipv4_offset_0_vlan_checksum_start-63 downto c_ipv4_offset_0_vlan_checksum_end-63) := not(std_logic_vector(ipv4_checksum_s2_sum0(15 downto 0)));
+            v_pre_checksum_slv(c_400g_ipv4_offset_0_vlan_checksum_start-63 downto c_400g_ipv4_offset_0_vlan_checksum_end-63) := not(std_logic_vector(ipv4_checksum_s2_sum0(15 downto 0)));
             v_pre_checksum_slva := f_slv_to_slv_array(v_pre_checksum_slv,c_bytes_per_seg*8);
           end if;
           final_raw_data <= v_pre_checksum_slva;
@@ -665,12 +671,15 @@ begin
         o_gen_seg_bus_if.valid <= data_valid_pipe(c_checksum_calc_lat-1);
         o_gen_seg_bus_if.inframe <= (others=>'0'); -- DEFAULT
         o_gen_seg_bus_if.data <= (others=>(others=>'0')); -- DEFAULT
+        o_gen_pkt_meta_valid  <= '0'; -- DEFAULT
         if(data_valid_pipe(c_checksum_calc_lat-1)='1') then
           final_raw_data_d <= final_raw_data;
 
           -- Create the delayed version of the data map to generate the correct split of data
           -- based on the requested starting location of the packet
           if(sop_pipe(c_checksum_calc_lat-1)='1') then
+            o_gen_pkt_meta_valid <= '1';
+            o_gen_pkt_meta_stream_id <= stream_id_pipe(c_checksum_calc_lat-1);
             raw_data_d_map  <= not(raw_data_map_pipe(c_checksum_calc_lat-1));
           end if;
 

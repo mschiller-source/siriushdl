@@ -32,36 +32,39 @@ entity dbe_output_packetizer_generator_1_0 is
     g_num_streams_log : natural
   );
   port (
-    i_clk                        : in  std_logic;
-    i_rst                        : in  std_logic;
+    i_clk                            : in  std_logic;
+    i_rst                            : in  std_logic;
 
     -------------------------
     -- Egress Port Config
     -------------------------
-    i_egr_port_0_config          : in  egr_port_config_t;
-    i_egr_port_1_config          : in  egr_port_config_t;
+    i_egr_port_0_config              : in  egr_port_config_t;
+    i_egr_port_1_config              : in  egr_port_config_t;
 
     -------------------------
     -- Stream Config RAM
     -------------------------
-    i_stream_config_ram_rd_valid : in  std_logic;
-    i_stream_config_ram_rd_data  : in  std_logic_vector(c_stream_config_ram_width-1 downto 0);
+    i_stream_config_ram_rd_valid     : in  std_logic;
+    i_stream_config_ram_rd_stream_id : in  std_logic_vector(c_stream_config_null.stream_id'range);
+    i_stream_config_ram_rd_data      : in  std_logic_vector(c_stream_config_ram_width-1 downto 0);
 
     -------------------------
     -- Sched FIFO Interface
     -------------------------
-    i_sched_fifo_cnt             : in  unsigned(g_num_streams_log downto 0);
-    o_sched_fifo_rd_en           : out std_logic;
+    i_sched_fifo_cnt                 : in  unsigned(g_num_streams_log downto 0);
+    o_sched_fifo_rd_en               : out std_logic;
 
     -------------------------
     -- Segmented Bus Output
     -------------------------
-    i_port_ready                 : in  std_logic;
-    o_gen_seg_bus_if             : out seg_bus_if_record(
-                                          data(c_num_segs-1 downto 0)(c_bytes_per_seg*8-1 downto 0),
-                                          inframe(c_num_segs-1 downto 0),
-                                          eop_empty(c_num_segs-1 downto 0)(2 downto 0)
-                                       );
+    i_port_ready                     : in  std_logic;
+    o_gen_seg_bus_if                 : out seg_bus_if_record(
+                                              data(c_num_segs-1 downto 0)(c_bytes_per_seg*8-1 downto 0),
+                                              inframe(c_num_segs-1 downto 0),
+                                              eop_empty(c_num_segs-1 downto 0)(2 downto 0)
+                                           );
+    o_gen_pkt_meta_valid             : out std_logic;
+    o_gen_pkt_meta_stream_id         : out std_logic_vector(c_stream_config_null.stream_id'range);
 
     -------------------------
     -- Status
@@ -132,8 +135,13 @@ architecture rtl of dbe_output_packetizer_generator_1_0 is
                                           inframe(c_num_segs-1 downto 0),
                                           eop_empty(c_num_segs-1 downto 0)(c_bytes_per_seg_log-1 downto 0)
                                        );
+  signal eth_frame_gen_pkt_meta_valid     : std_logic_vector(c_num_prot_engines-1 downto 0);
+  signal eth_frame_gen_pkt_meta_stream_id : slv_array(c_num_prot_engines-1 downto 0)(c_stream_config_null.stream_id'range);
 
 begin
+  -- Process Description:
+  --  - Responsible for generating requests to the appropriate protocol engine
+  --    subject to packet availability from the scheduler.
   p_bus_packing : process(i_clk)
     procedure reset is
     begin
@@ -162,13 +170,17 @@ begin
       o_gen_seg_bus_if.inframe    <= (others=>'0');
       o_gen_seg_bus_if.data       <= (others=>(others=>'0'));
       o_gen_seg_bus_if.eop_empty  <= (others=>(others=>'0'));
+      o_gen_pkt_meta_valid        <= '0';
+      o_gen_pkt_meta_stream_id    <= (others=>'0');
     end procedure;
     variable v_c_req_queue_depth : unsigned(wr_req_id_req'range);
-    variable v_next_sop_index  : unsigned(c_num_segs_log-1 downto 0);
-    variable v_valid     : std_logic;
-    variable v_inframe   : std_logic_vector(c_num_segs-1 downto 0);
-    variable v_data      : slv_array(c_num_segs-1 downto 0)(c_bytes_per_seg*8-1 downto 0);
-    variable v_eop_empty : slv_array(c_num_segs-1 downto 0)(c_bytes_per_seg_log-1 downto 0);
+    variable v_next_sop_index    : unsigned(c_num_segs_log-1 downto 0);
+    variable v_valid             : std_logic;
+    variable v_inframe           : std_logic_vector(c_num_segs-1 downto 0);
+    variable v_data              : slv_array(c_num_segs-1 downto 0)(c_bytes_per_seg*8-1 downto 0);
+    variable v_eop_empty         : slv_array(c_num_segs-1 downto 0)(c_bytes_per_seg_log-1 downto 0);
+    variable v_meta_valid        : std_logic;
+    variable v_meta_stream_id    : std_logic_vector(c_stream_config_null.stream_id'range);
   begin
     if(i_clk'event and i_clk='1') then
       if(i_rst='1') then
@@ -199,6 +211,7 @@ begin
           wr_req_id_valid <= wr_req_id_valid + 1;
           for req in c_req_queue_depth-1 downto 0 loop
             if(wr_req_id_valid(c_req_queue_depth_log-1 downto 0)=req) then
+              gen_req_queue(req).stream_id<= i_stream_config_ram_rd_stream_id;
               gen_req_queue(req).ip_da    <= i_stream_config_ram_rd_data(c_stream_config_ram_ip_da_3_msb downto c_stream_config_ram_ip_da_0_lsb);
               gen_req_queue(req).blen     <= unsigned(stream_config_ram_blen);
               gen_req_queue(req).slen     <= bytes_to_segs(unsigned(stream_config_ram_blen),c_bytes_per_seg);
@@ -312,10 +325,21 @@ begin
 
         -- Combine outputs from the two protocol engines
         v_valid := '0';
+        v_meta_valid := '0';
         for eng in c_num_prot_engines-1 downto 0 loop
           v_valid := v_valid or eth_frame_gen_seg_bus_if(eng).valid;
+          v_meta_valid := v_meta_valid or eth_frame_gen_pkt_meta_valid(eng);
         end loop;
         o_gen_seg_bus_if.valid <= v_valid;
+        o_gen_pkt_meta_valid <= v_meta_valid;
+
+        v_meta_stream_id := (others=>'0');
+        for stream_id_bit in v_meta_stream_id'range loop
+          for eng in c_num_prot_engines-1 downto 0 loop
+            v_meta_stream_id(stream_id_bit) := v_meta_stream_id(stream_id_bit) or eth_frame_gen_pkt_meta_stream_id(eng)(stream_id_bit);
+          end loop;
+        end loop;
+        o_gen_pkt_meta_stream_id <= v_meta_stream_id;
 
         v_inframe   := (others=>'0'); -- DEFAULT
         v_data      := (others=>(others=>'0')); -- DEFAULT
@@ -330,6 +354,7 @@ begin
           o_gen_seg_bus_if.data(seg)      <= v_data(seg);
           o_gen_seg_bus_if.eop_empty(seg) <= v_eop_empty(seg);
         end loop;
+
       end if;
     end if;
   end process;

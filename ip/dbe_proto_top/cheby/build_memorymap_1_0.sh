@@ -28,6 +28,8 @@ cheby --consts-style=python --gen-consts -i ../../dbe_subband_generator/cheby/db
 cheby --consts-style=python --gen-consts -i ../../eth_mac_ip_adapter/cheby/eth_mac_ip_adapter_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_output_packetizer/cheby/dbe_output_packetizer_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_output_packetizer/cheby/dbe_output_packetizer_stream_config_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../dbe_switch/cheby/dbe_switch_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
+cheby --consts-style=python --gen-consts -i ../../dbe_switch/cheby/dbe_switch_lu_config_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_proto_top_consts.py
 # Output Cheby constants to an indiviual files for usage in dbe_ip_utils.cores
 cheby --consts-style=python --gen-consts -i ./eth_mac_ip_regs.cheby > ../../../sirius_python/sirius_mmap/eth_mac_ip_regs_consts.py
 cheby --consts-style=python --gen-consts -i ../../jesd_ti_jmode30/cheby/jesd_ti_jmode30_1_0.cheby  > ../../../sirius_python/sirius_mmap/jesd_ti_jmode30_consts.py
@@ -46,3 +48,5 @@ cheby --consts-style=python --gen-consts -i ../../dbe_subband_generator/cheby/db
 cheby --consts-style=python --gen-consts -i ../../eth_mac_ip_adapter/cheby/eth_mac_ip_adapter_1_0.cheby > ../../../sirius_python/sirius_mmap/eth_mac_ip_adapter_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_output_packetizer/cheby/dbe_output_packetizer_1_0.cheby > ../../../sirius_python/sirius_mmap/dbe_output_packetizer_consts.py
 cheby --consts-style=python --gen-consts -i ../../dbe_output_packetizer/cheby/dbe_output_packetizer_stream_config_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_output_packetizer_consts.py
+cheby --consts-style=python --gen-consts -i ../../dbe_switch/cheby/dbe_switch_1_0.cheby > ../../../sirius_python/sirius_mmap/dbe_switch_consts.py
+cheby --consts-style=python --gen-consts -i ../../dbe_switch/cheby/dbe_switch_lu_config_1_0.cheby >> ../../../sirius_python/sirius_mmap/dbe_switch_consts.py

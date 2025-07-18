@@ -16,7 +16,8 @@
 --  - Process 0: Sequencer
 --  - Process 1: Configurer
 --  - Process 2: Generator
---  - Process 3: Analyzer
+--  - Process 3: Analyzer (Egress Port 0)
+--  - Process 4: Analyzer (Egress Port 1)
 --  - The indexing on the process_flags_record follows the indexing shown here (i.e. process_flags(1) --> configurer)
 --					
 --------------------------------------------------------------------------------
@@ -33,6 +34,7 @@ library ieee;
 library siriushdl;
   -- Fill in libraries as needed
   use siriushdl.common_tb_package.all;
+  use siriushdl.seg_bus_tb_package.all;
   use siriushdl.seg_bus_package_common.all;
   use siriushdl.pkg_sirius_def.slv_array;
   use siriushdl.pkg_sirius_def.unsigned_array;
@@ -41,7 +43,6 @@ library siriushdl;
 
 entity dbe_output_packetizer_cocotb_1_0 is
   generic(
-    g_data_gen_bytes  : natural;
     g_num_streams_log : natural
     --runner_cfg        : string -- Required by VUnit
   );
@@ -51,28 +52,71 @@ entity dbe_output_packetizer_cocotb_1_0 is
     o_init_done          : out std_logic;
     o_test_done          : out std_logic;
 
-    -- AXI MM Interface
-    aximm_reset          : in  std_logic;
-    aximm_awvalid        : in  std_logic;
-    aximm_awready        : out std_logic;
-    aximm_awaddr         : in  std_logic_vector(31 downto 0);
-    aximm_awprot         : in  std_logic_vector(2 downto 0);
-    aximm_wvalid         : in  std_logic;
-    aximm_wready         : out std_logic;
-    aximm_wdata          : in  std_logic_vector(31 downto 0);
-    aximm_wstrb          : in  std_logic_vector(3 downto 0);
-    aximm_bvalid         : out std_logic;
-    aximm_bready         : in  std_logic;
-    aximm_bresp          : out std_logic_vector(1 downto 0);
-    aximm_arvalid        : in  std_logic;
-    aximm_arready        : out std_logic;
-    aximm_araddr         : in  std_logic_vector(31 downto 0);
-    aximm_arprot         : in  std_logic_vector(2 downto 0);
-    aximm_rvalid         : out std_logic;
-    aximm_rready         : in  std_logic;
-    aximm_rdata          : out std_logic_vector(31 downto 0);
-    aximm_rresp          : out std_logic_vector(1 downto 0)
+    -- Test Config
+    i_data_gen_bytes     : in  natural;
+    i_ana0_rx_pkts       : in  natural;
+    i_ana1_rx_pkts       : in  natural;
+    i_ana2_rx_pkts       : in  natural;
 
+    -- Test Results
+    o_ana0_rx_pkts       : out natural;
+    o_ana0_rx_bytes      : out natural;
+    o_ana0_rx_min        : out natural;
+    o_ana0_rx_max        : out natural;
+
+    o_ana1_rx_pkts       : out natural;
+    o_ana1_rx_bytes      : out natural;
+    o_ana1_rx_min        : out natural;
+    o_ana1_rx_max        : out natural;
+
+    o_ana2_rx_pkts       : out natural;
+    o_ana2_rx_bytes      : out natural;
+    o_ana2_rx_min        : out natural;
+    o_ana2_rx_max        : out natural;
+
+    -- Generator AXI MM Interface
+    gen_aximm_reset      : in  std_logic;
+    gen_aximm_awvalid    : in  std_logic;
+    gen_aximm_awready    : out std_logic;
+    gen_aximm_awaddr     : in  std_logic_vector(31 downto 0);
+    gen_aximm_awprot     : in  std_logic_vector(2 downto 0);
+    gen_aximm_wvalid     : in  std_logic;
+    gen_aximm_wready     : out std_logic;
+    gen_aximm_wdata      : in  std_logic_vector(31 downto 0);
+    gen_aximm_wstrb      : in  std_logic_vector(3 downto 0);
+    gen_aximm_bvalid     : out std_logic;
+    gen_aximm_bready     : in  std_logic;
+    gen_aximm_bresp      : out std_logic_vector(1 downto 0);
+    gen_aximm_arvalid    : in  std_logic;
+    gen_aximm_arready    : out std_logic;
+    gen_aximm_araddr     : in  std_logic_vector(31 downto 0);
+    gen_aximm_arprot     : in  std_logic_vector(2 downto 0);
+    gen_aximm_rvalid     : out std_logic;
+    gen_aximm_rready     : in  std_logic;
+    gen_aximm_rdata      : out std_logic_vector(31 downto 0);
+    gen_aximm_rresp      : out std_logic_vector(1 downto 0);
+
+    -- DBE Switch AXI MM Interface
+    switch_aximm_reset   : in  std_logic;
+    switch_aximm_awvalid : in  std_logic;
+    switch_aximm_awready : out std_logic;
+    switch_aximm_awaddr  : in  std_logic_vector(31 downto 0);
+    switch_aximm_awprot  : in  std_logic_vector(2 downto 0);
+    switch_aximm_wvalid  : in  std_logic;
+    switch_aximm_wready  : out std_logic;
+    switch_aximm_wdata   : in  std_logic_vector(31 downto 0);
+    switch_aximm_wstrb   : in  std_logic_vector(3 downto 0);
+    switch_aximm_bvalid  : out std_logic;
+    switch_aximm_bready  : in  std_logic;
+    switch_aximm_bresp   : out std_logic_vector(1 downto 0);
+    switch_aximm_arvalid : in  std_logic;
+    switch_aximm_arready : out std_logic;
+    switch_aximm_araddr  : in  std_logic_vector(31 downto 0);
+    switch_aximm_arprot  : in  std_logic_vector(2 downto 0);
+    switch_aximm_rvalid  : out std_logic;
+    switch_aximm_rready  : in  std_logic;
+    switch_aximm_rdata   : out std_logic_vector(31 downto 0);
+    switch_aximm_rresp   : out std_logic_vector(1 downto 0)
 
   );
 end entity;
@@ -91,11 +135,12 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
   --------------------------------------------
   constant tb_name : string := "dbe_output_packetizer_cocotb_1_0.vhd";
 
-  constant num_processes : natural := 4;
+  constant num_processes : natural := 5;
   --constant p_0_sequencer : natural := 0;
   constant p_1_config    : natural := 1;
   constant p_2_gen       : natural := 2;
-  constant p_3_ana       : natural := 3;
+  constant p_3_ana0      : natural := 3;
+  constant p_4_ana1      : natural := 3;
 
   constant num_tests     : natural := 1;
 
@@ -103,12 +148,20 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
     0 => true
   );
 
-  constant num_clks : natural := 2;
+  constant c_mac_tx_clk_mhz            : real := 415.078125;
+  constant c_mac_tx_clk_period_ns      : time := (1.0/(c_mac_tx_clk_mhz/1.0E3)) * 1.0 ns;
+
+  constant c_eth_400g_tx_clk_mhz       : real := 390.625;
+  constant c_eth_400g_tx_clk_period_ns : time := (1.0/(c_eth_400g_tx_clk_mhz/1.0E3)) * 1.0 ns;
+
+  constant num_clks : natural := 3;
   constant clk_config : clk_config_array(num_clks-1 downto 0) := (
-    0 => (period_ns      => 10.0 ns, -- 100 MHz
-          duty_cycle_pct => 0.50),   -- 50% duty cycle
-    1 => (period_ns      => 2.56 ns, -- 390.625 MHz
-          duty_cycle_pct => 0.50)    -- 50% duty cycle
+    0 => (period_ns      => 10.0 ns,                     -- 100 MHz
+          duty_cycle_pct => 0.50),                       -- 50% duty cycle
+    1 => (period_ns      => c_eth_400g_tx_clk_period_ns, -- 390.625 MHz
+          duty_cycle_pct => 0.50),                       -- 50% duty cycle
+    2 => (period_ns      => c_mac_tx_clk_period_ns,      -- 415.078125 MHz
+          duty_cycle_pct => 0.50)                        -- 50% duty cycle
   );
 
   constant rst_config : rst_config_record := (
@@ -117,6 +170,12 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
     rst_duration_ns     => 100.0 ns
   );
 
+  -- Config for the DBE Switch
+  constant c_num_ing_ports        : natural := 1;
+  constant c_num_egr_ports        : natural := 3;
+
+  -- Parameters to emulate the subband generator
+  -- Controls how much data is written per stream in a single xfer from the subband generator
   constant c_data_bytes_per_chunk : natural := 1008;
   constant c_chunk_words          : natural := 16;
 
@@ -125,18 +184,26 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
   -- Signals
   --------------------------------------------
   --------------------------------------------
-  signal clk_slv          : std_logic_vector(num_clks-1 downto 0);
-  signal arst             : std_logic := rst_config.active_lvl;
-  signal clk_arst         : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl); -- @suppress "Signal clk_arst is never read"
-  signal clk_srst         : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl); -- @suppress "Signal clk_srst is never read"
-  signal process_flags    : process_flags_array(num_processes-1 downto 0) := (others=>process_flags_z);
-  signal test_flags       : test_flags_array(num_tests-1 downto 0) := (others=>test_flags_z);
+  signal clk_slv                 : std_logic_vector(num_clks-1 downto 0);
+  signal arst                    : std_logic := rst_config.active_lvl;
+  signal clk_arst                : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl); -- @suppress "Signal clk_arst is never read"
+  signal clk_srst                : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl); -- @suppress "Signal clk_srst is never read"
+  signal process_flags           : process_flags_array(num_processes-1 downto 0) := (others=>process_flags_z);
+  signal test_flags              : test_flags_array(num_tests-1 downto 0) := (others=>test_flags_z);
+  signal now_ns                  : std_logic_vector(31 downto 0);
 
-  signal axi_clk          : std_logic; 
-  signal axi_srst         : std_logic; 
+  signal axi_clk                 : std_logic; 
+  signal axi_srst                : std_logic; 
 
-  signal eth_clk          : std_logic; 
-  signal eth_srst         : std_logic; 
+  signal gen_clk                 : std_logic; 
+  signal gen_srst                : std_logic; 
+
+  signal eth_clk                 : std_logic; 
+  signal eth_srst                : std_logic; 
+
+  -- Configurer
+  signal ana0_rx_config          : rx_config_record := rx_config_null;
+  signal ana1_rx_config          : rx_config_record := rx_config_null;
   
   -- Generator
   signal input_queue_req         : std_logic;
@@ -146,12 +213,43 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
   signal client_req              : std_logic_vector(1 downto 0);
   signal client_stream_id        : slv_array(1 downto 0)(g_num_streams_log-1 downto 0);
   signal client_bytes_avail      : unsigned_array(1 downto 0)(15 downto 0);
+  
+  -- Analyzers
+  signal ana0_rx_error           : std_logic_vector(15 downto 0);
+  signal ana0_rx_stats           : rx_stats_record;
+  signal ana0_seg_bus_ready      : std_logic;
+  signal ana0_seg_bus_rx_if      : seg_bus_if_record(
+                                      data(15 downto 0)(63 downto 0),
+                                      inframe(15 downto 0),
+                                      eop_empty(15 downto 0)(2 downto 0)
+                                   );
 
+  signal ana1_rx_error           : std_logic_vector(15 downto 0);
+  signal ana1_rx_stats           : rx_stats_record;
+  signal ana1_seg_bus_ready      : std_logic;
+  signal ana1_seg_bus_rx_if      : seg_bus_if_record(
+                                      data(15 downto 0)(63 downto 0),
+                                      inframe(15 downto 0),
+                                      eop_empty(15 downto 0)(2 downto 0)
+                                   );
+                                 
   -- UUT
   -- AXI connections
-  signal axi_mm_c_to_w           : t_axi_mm_lite32_c_to_w;
-  signal axi_mm_w_to_c           : t_axi_mm_lite32_w_to_c;
+  signal gen_axi_mm_c_to_w       : t_axi_mm_lite32_c_to_w;
+  signal gen_axi_mm_w_to_c       : t_axi_mm_lite32_w_to_c;
   signal gen_seg_bus_if          : seg_bus_if_record(
+                                      data(15 downto 0)(63 downto 0),
+                                      inframe(15 downto 0),
+                                      eop_empty(15 downto 0)(2 downto 0)
+                                   );
+  signal gen_pkt_meta_valid      : std_logic;
+  signal gen_pkt_meta_stream_id  : std_logic_vector(c_pkt_attr_record_null.stream_id'range);
+
+  -- DBE Switch                                 
+  signal switch_axi_mm_c_to_w    : t_axi_mm_lite32_c_to_w;
+  signal switch_axi_mm_w_to_c    : t_axi_mm_lite32_w_to_c;
+  signal egr_port_seg_bus_ready  : std_logic_vector(c_num_egr_ports-1 downto 0);
+  signal egr_port_seg_bus_if     : seg_bus_if_record_array(c_num_egr_ports-1 downto 0)(
                                       data(15 downto 0)(63 downto 0),
                                       inframe(15 downto 0),
                                       eop_empty(15 downto 0)(2 downto 0)
@@ -189,8 +287,20 @@ begin
   axi_clk  <= clk_slv(0);
   axi_srst <= clk_srst(0);
 
-  eth_clk  <= clk_slv(1);
-  eth_srst <= clk_srst(1);
+  gen_clk  <= clk_slv(1);
+  gen_srst <= clk_srst(1);
+
+  eth_clk  <= clk_slv(2);
+  eth_srst <= clk_srst(2);
+
+  -----------------------------
+  -- Timestamp
+  -----------------------------
+  p_timestamp : process
+  begin
+    run_timestamp(now_ns);
+    wait;
+  end process;
 
   -----------------------------
   -- Sequencer
@@ -220,11 +330,12 @@ begin
         wait_for_process_to_finish(p_1_config, process_flags);
 
         -- Start the test generator/analyzer
-        start_selected_processes((p_2_gen, p_3_ana), process_flags);
+        start_selected_processes((p_2_gen, p_3_ana0, p_4_ana1), process_flags);
 
         -- Wait for the test case to complete
         wait_for_process_to_finish(p_2_gen, process_flags);
-        wait_for_process_to_finish(p_3_ana, process_flags);
+        wait_for_process_to_finish(p_3_ana0, process_flags);
+        wait_for_process_to_finish(p_4_ana1, process_flags);
 
         -- Check for errors
         check_test_results(test_select, process_flags, test_flags);
@@ -252,10 +363,16 @@ begin
   -- Config
   -----------------------------
   p_config : process
+    variable v_ana0_rx_config : rx_config_record;
+    variable v_ana1_rx_config : rx_config_record;
   begin
     -- Start setup and control sequence here
     init_process_status_flags(p_1_config, process_flags);
 
+    v_ana0_rx_config := rx_config_null;
+    v_ana1_rx_config := rx_config_null;
+    ana0_rx_config <= v_ana0_rx_config;
+    ana1_rx_config <= v_ana1_rx_config;
     for test_select in 0 to num_tests-1 loop
       if(run_test(test_select)) then
         -- Let the sequencer tell the configurer when to start
@@ -264,9 +381,28 @@ begin
         -- Configurer stimulus
         
         -- Wait for Python to finish writing to config registers
+        -- and providing access to key parameters via the TB ports
         while i_aximm_config_done/='1' loop
           wait for 100 ns;
         end loop;
+
+        -- Now that the Python portion of the test config has finished,
+        -- it is safe to use the values provided to inform the receivers how long to run
+
+        -- Configure the receivers
+        v_ana0_rx_config                            := rx_config_null; -- DEFAULT
+        v_ana0_rx_config.seg_bus_width              := 1024;
+        v_ana0_rx_config.num_segs                   := 16;
+        v_ana0_rx_config.actual_seg_bus_clk_mhz     := c_mac_tx_clk_mhz;
+        v_ana0_rx_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
+        v_ana0_rx_config.num_rx_pkts                := i_ana0_rx_pkts;	
+
+        v_ana1_rx_config                            := rx_config_null; -- DEFAULT
+        v_ana1_rx_config.seg_bus_width              := 1024;
+        v_ana1_rx_config.num_segs                   := 16;
+        v_ana1_rx_config.actual_seg_bus_clk_mhz     := c_mac_tx_clk_mhz;
+        v_ana1_rx_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
+        v_ana1_rx_config.num_rx_pkts                := i_ana0_rx_pkts;	
 
         -- Let the other processes know the configurer has finished
         process_done(p_1_config, process_flags);
@@ -307,15 +443,15 @@ begin
         -- Generator stimulus
         v_bytes := 0;
         v_stream_id := 0;
-        while v_bytes < g_data_gen_bytes loop
+        while v_bytes < i_data_gen_bytes loop
           v_chunk_cnt := 0;
           while v_chunk_cnt < c_chunk_words-1 loop 
-            wait until eth_clk'event and eth_clk='1';
+            wait until gen_clk'event and gen_clk='1';
             v_chunk_cnt := v_chunk_cnt + 1;
           end loop;
           input_queue_req   <= '1';
 
-          wait until eth_clk'event and eth_clk='1';
+          wait until gen_clk'event and gen_clk='1';
           input_queue_req   <= '0';
           
           -- Only allow one input queue to consume half of all available streams
@@ -344,60 +480,107 @@ begin
   end process;
 
   -----------------------------
-  -- Analyzer
+  -- Analyzers
   -----------------------------
-  p_ana : process
+  p_ana0 : process
   begin
     -- Start setup and control sequence here
-    init_process_status_flags(p_3_ana, process_flags);
+    init_process_status_flags(p_3_ana0, process_flags);
 
     for test_select in 0 to num_tests-1 loop
       if(run_test(test_select)) then
         -- Let the sequencer tell the analyzer when to start
-        wait_for_process_start(p_3_ana, process_flags);
+        wait_for_process_start(p_3_ana0, process_flags);
 
         -- Analyzer stimulus
+        seg_bus_rx(ana0_rx_config,
+                   now_ns,
+                   eth_clk,
+                   ana0_seg_bus_ready,
+                   ana0_seg_bus_rx_if,
+                   ana0_rx_error,
+                   ana0_rx_stats);
 
         -- Let the other processes know the analyzer has finished
-        process_done(p_3_ana, process_flags);
+        process_done(p_3_ana0, process_flags);
 
         -- Now wait for all remaining components of the test to finish
         wait_for_test_to_complete(test_select, test_flags);
 
         -- Clear the process status and wrap up for this test
-        init_process_status_flags(p_3_ana, process_flags);
+        init_process_status_flags(p_3_ana0, process_flags);
       end if;
     end loop;
 
     -- Final wait to end process
     wait;
   end process;
+  ana0_rx_error <= x"0000";
+  ana0_seg_bus_ready <= egr_port_seg_bus_ready(0);
+  ana0_seg_bus_rx_if <= egr_port_seg_bus_if(0);
+
+  p_ana1 : process
+  begin
+    -- Start setup and control sequence here
+    init_process_status_flags(p_4_ana1, process_flags);
+
+    for test_select in 0 to num_tests-1 loop
+      if(run_test(test_select)) then
+        -- Let the sequencer tell the analyzer when to start
+        wait_for_process_start(p_4_ana1, process_flags);
+
+        -- Analyzer stimulus
+        seg_bus_rx(ana1_rx_config,
+                   now_ns,
+                   eth_clk,
+                   ana1_seg_bus_ready,
+                   ana1_seg_bus_rx_if,
+                   ana1_rx_error,
+                   ana1_rx_stats);
+
+        -- Let the other processes know the analyzer has finished
+        process_done(p_4_ana1, process_flags);
+
+        -- Now wait for all remaining components of the test to finish
+        wait_for_test_to_complete(test_select, test_flags);
+
+        -- Clear the process status and wrap up for this test
+        init_process_status_flags(p_4_ana1, process_flags);
+      end if;
+    end loop;
+
+    -- Final wait to end process
+    wait;
+  end process;
+  ana1_rx_error <= x"0000";
+  ana1_seg_bus_ready <= egr_port_seg_bus_ready(1);
+  ana1_seg_bus_rx_if <= egr_port_seg_bus_if(1);
 
   -----------------------------
   -- UUT
   -----------------------------
     
   -- AXI connections
-  axi_mm_c_to_w.awvalid   <= aximm_awvalid;
-  axi_mm_c_to_w.awaddr    <= unsigned(aximm_awaddr);
-  axi_mm_c_to_w.awprot    <= aximm_awprot;
-  axi_mm_c_to_w.wvalid    <= aximm_wvalid;
-  axi_mm_c_to_w.wdata     <= aximm_wdata;
-  axi_mm_c_to_w.wstrb     <= aximm_wstrb;
-  axi_mm_c_to_w.bready    <= aximm_bready;
-  axi_mm_c_to_w.arvalid   <= aximm_arvalid;
-  axi_mm_c_to_w.araddr    <= unsigned(aximm_araddr);
-  axi_mm_c_to_w.arprot    <= aximm_arprot;
-  axi_mm_c_to_w.rready    <= aximm_rready;
+  gen_axi_mm_c_to_w.awvalid   <= gen_aximm_awvalid;
+  gen_axi_mm_c_to_w.awaddr    <= unsigned(gen_aximm_awaddr);
+  gen_axi_mm_c_to_w.awprot    <= gen_aximm_awprot;
+  gen_axi_mm_c_to_w.wvalid    <= gen_aximm_wvalid;
+  gen_axi_mm_c_to_w.wdata     <= gen_aximm_wdata;
+  gen_axi_mm_c_to_w.wstrb     <= gen_aximm_wstrb;
+  gen_axi_mm_c_to_w.bready    <= gen_aximm_bready;
+  gen_axi_mm_c_to_w.arvalid   <= gen_aximm_arvalid;
+  gen_axi_mm_c_to_w.araddr    <= unsigned(gen_aximm_araddr);
+  gen_axi_mm_c_to_w.arprot    <= gen_aximm_arprot;
+  gen_axi_mm_c_to_w.rready    <= gen_aximm_rready;
 
-  aximm_awready          <= axi_mm_w_to_c.awready;
-  aximm_wready           <= axi_mm_w_to_c.wready;
-  aximm_bvalid           <= axi_mm_w_to_c.bvalid;
-  aximm_bresp            <= axi_mm_w_to_c.bresp;
-  aximm_arready          <= axi_mm_w_to_c.arready;
-  aximm_rvalid           <= axi_mm_w_to_c.rvalid;
-  aximm_rdata            <= axi_mm_w_to_c.rdata;
-  aximm_rresp            <= axi_mm_w_to_c.rresp;
+  gen_aximm_awready          <= gen_axi_mm_w_to_c.awready;
+  gen_aximm_wready           <= gen_axi_mm_w_to_c.wready;
+  gen_aximm_bvalid           <= gen_axi_mm_w_to_c.bvalid;
+  gen_aximm_bresp            <= gen_axi_mm_w_to_c.bresp;
+  gen_aximm_arready          <= gen_axi_mm_w_to_c.arready;
+  gen_aximm_rvalid           <= gen_axi_mm_w_to_c.rvalid;
+  gen_aximm_rdata            <= gen_axi_mm_w_to_c.rdata;
+  gen_aximm_rresp            <= gen_axi_mm_w_to_c.rresp;
 
   -- Client Interface (from input queues)
   -- Just attach the input queue to both clients for now
@@ -421,33 +604,106 @@ begin
       -------------------------
       -- AXI Clock/Reset
       -------------------------
-      i_axi_clk              => axi_clk,
-      i_axi_reset            => aximm_reset, -- Use aximm_reset instead of axi_srst because the cocotb uses the reset it produces (still sync to axi_clk though)
+      i_axi_clk                 => axi_clk,
+      i_axi_reset               => gen_aximm_reset, -- Use aximm_reset instead of axi_srst because the cocotb uses the reset it produces (still sync to axi_clk though)
 
       -------------------------
       -- AXI IF (AXI clock domain)
       -------------------------
-      i_axi_c_to_w           => axi_mm_c_to_w,
-      o_axi_w_to_c           => axi_mm_w_to_c,
+      i_axi_c_to_w              => gen_axi_mm_c_to_w,
+      o_axi_w_to_c              => gen_axi_mm_w_to_c,
 
       -------------------------
       -- Ethernet Clock/Reset
       -------------------------
-      i_eth_clk              => eth_clk,
-      i_eth_rst              => eth_srst,
+      i_eth_clk                 => gen_clk,
+      i_eth_rst                 => gen_srst,
 
       -------------------------
       -- Stream Queue Status Interface
       -------------------------
-      i_client_req           => client_req,
-      i_client_stream_id     => client_stream_id,
-      i_client_bytes_avail   => client_bytes_avail,
+      i_client_req              => client_req,
+      i_client_stream_id        => client_stream_id,
+      i_client_bytes_avail      => client_bytes_avail,
+
+      -------------------------
+      -- Output (Eth clock domain)
+      -------------------------
+      i_dest_port_ready         => '1',
+      o_gen_seg_bus_if          => gen_seg_bus_if,
+      o_gen_pkt_meta_valid      => gen_pkt_meta_valid,
+      o_gen_pkt_meta_stream_id  => gen_pkt_meta_stream_id
+    );
+
+  -----------------------------
+  -- DBE Switch
+  -----------------------------
+    
+  -- AXI connections
+  switch_axi_mm_c_to_w.awvalid   <= switch_aximm_awvalid;
+  switch_axi_mm_c_to_w.awaddr    <= unsigned(switch_aximm_awaddr);
+  switch_axi_mm_c_to_w.awprot    <= switch_aximm_awprot;
+  switch_axi_mm_c_to_w.wvalid    <= switch_aximm_wvalid;
+  switch_axi_mm_c_to_w.wdata     <= switch_aximm_wdata;
+  switch_axi_mm_c_to_w.wstrb     <= switch_aximm_wstrb;
+  switch_axi_mm_c_to_w.bready    <= switch_aximm_bready;
+  switch_axi_mm_c_to_w.arvalid   <= switch_aximm_arvalid;
+  switch_axi_mm_c_to_w.araddr    <= unsigned(switch_aximm_araddr);
+  switch_axi_mm_c_to_w.arprot    <= switch_aximm_arprot;
+  switch_axi_mm_c_to_w.rready    <= switch_aximm_rready;
+
+  switch_aximm_awready          <= switch_axi_mm_w_to_c.awready;
+  switch_aximm_wready           <= switch_axi_mm_w_to_c.wready;
+  switch_aximm_bvalid           <= switch_axi_mm_w_to_c.bvalid;
+  switch_aximm_bresp            <= switch_axi_mm_w_to_c.bresp;
+  switch_aximm_arready          <= switch_axi_mm_w_to_c.arready;
+  switch_aximm_rvalid           <= switch_axi_mm_w_to_c.rvalid;
+  switch_aximm_rdata            <= switch_axi_mm_w_to_c.rdata;
+  switch_aximm_rresp            <= switch_axi_mm_w_to_c.rresp;
+
+  switch : entity siriushdl.dbe_switch_1_0
+    generic map(
+      g_num_ing_ports        => c_num_ing_ports,
+      g_dist_pipe_len        => 3,
+      g_num_egr_ports        => c_num_egr_ports,
+      g_num_streams_log      => 6,
+      g_buffer_depth_bytes   => 65536,
+      g_max_frame_size_bytes => 16384,
+      g_min_frame_size_bytes => 128,
+      g_async                => true
+    )
+    port map(
+      -------------------------
+      -- AXI Clock/Reset
+      -------------------------
+      i_axi_clk                   => axi_clk,
+      i_axi_reset                 => switch_aximm_reset,
 
       -------------------------
       -- AXI IF (AXI clock domain)
       -------------------------
-      i_dest_port_ready      => '1',
-      o_gen_seg_bus_if       => gen_seg_bus_if
-    );
+      i_axi_c_to_w                => switch_axi_mm_c_to_w,
+      o_axi_w_to_c                => switch_axi_mm_w_to_c,
 
+      -------------------------
+      -- Source Ethernet Clock/Reset
+      -------------------------
+      i_src_clk                   => gen_clk,
+      i_src_rst                   => gen_srst,
+
+      i_src_seg_bus_if(0)         => gen_seg_bus_if,
+      i_src_pkt_abort(0)          => x"0000",
+      i_src_pkt_meta_valid(0)     => gen_pkt_meta_valid,
+      i_src_pkt_meta_stream_id(0) => gen_pkt_meta_stream_id,
+
+      -------------------------
+      -- Dest Ethernet Clock/Reset
+      -------------------------
+      i_dest_clk                  => eth_clk,
+      i_dest_rst                  => eth_srst,
+
+      i_dest_port_ready           => egr_port_seg_bus_ready,
+      o_dest_seg_bus_if           => egr_port_seg_bus_if
+
+    );
 end architecture;
