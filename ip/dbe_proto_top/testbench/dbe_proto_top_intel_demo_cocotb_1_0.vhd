@@ -364,7 +364,8 @@ uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
         g_build_minor_version                   => g_build_minor_version,
         g_build_patch_version                   => g_build_patch_version,
         g_build_git_hash                        => g_build_git_hash,
-        g_build_rom_filename                    => g_build_rom_filename
+        g_build_rom_filename                    => g_build_rom_filename,
+        g_use_patented                          => false
     )
     port map(
         i_sys_ref                               => i_sys_ref,

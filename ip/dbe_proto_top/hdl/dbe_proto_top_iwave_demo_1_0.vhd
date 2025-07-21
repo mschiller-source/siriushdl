@@ -39,8 +39,8 @@ entity dbe_proto_top_iwave_demo_1_0 is
       g_build_minor_version         : natural;
       g_build_patch_version         : natural;
       g_build_git_hash              : std_logic_vector(31 downto 0);  
-      g_build_rom_filename          : string
-      
+      g_build_rom_filename          : string;
+      g_use_patented                : boolean := false
   );
   port(
       -- no defined clock for pps
@@ -643,7 +643,8 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     g_build_git_hash      => g_build_git_hash,
     g_build_rom_filename  => g_build_rom_filename,
     g_is_xilinx           => false,
-    g_fft_size            => 8192,
+    g_nci_fft_size        => 8192,
+    g_use_patented        => g_use_patented,
     g_ddr_address_width   => 33
   )
   port map(

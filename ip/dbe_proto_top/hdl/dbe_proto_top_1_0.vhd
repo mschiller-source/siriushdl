@@ -43,7 +43,8 @@ entity dbe_proto_top_1_0 is
       g_build_git_hash              : std_logic_vector(31 downto 0);  
       g_build_rom_filename          : string;
       g_is_xilinx                   : boolean := false;
-      g_fft_size                    : integer := 8192;
+      g_nci_fft_size                : integer := 8192;
+      g_use_patented                : boolean := false;
       --g_output_samples_wide         : integer := 16;
       g_ddr_address_width           : integer := 33
 
@@ -238,6 +239,64 @@ constant c_subg_out_tstrb_len           : integer := c_subg_out_dlen/8; --intege
 
 signal subg_message_axis                : t_axi_s_c_to_w(tdata(c_subg_out_dlen-1 downto 0),tstrb(c_subg_out_tstrb_len-1 downto 0),tkeep(c_subg_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal subg_message_axis_tready         : t_axi_s_w_to_c;
+
+-- This component is for the siriushdl_private subband generator which is not opensource due to patented content.
+component dbe_subband_generator_1_0
+  generic(
+    g_fft_size                       : integer := 8192;
+    g_ifft_size                      : integer := 512;
+    g_samples_wide                   : integer := 16;
+    g_input_bits_per_sample          : integer := 12;
+    g_fft_output_bits                : integer := 18;
+    g_num_ifft_blocks                : integer := 4;
+    g_overlap_buff_check_headers     : boolean := true;
+    g_overlap_buff_obuf_size         : integer := 32;
+    g_overlap_buff_cb_depth_log2     : integer := 11;
+    g_arbmux_async_fifo              : boolean := true;
+    g_arbmux_data_buffsize           : natural := 1024;
+    g_arbmux_meta_buffsize           : natural := 32;
+    g_arbmux_data_almost_full_thresh : natural := 128;
+    g_arbmux_meta_almost_full_thresh : natural := 8
+  );
+  port(
+    i_aximm_clock                       : in  std_logic;
+    i_aximm_reset                       : in  std_logic;
+    i_aximm_c_to_w                      : in  t_axi_mm_lite32_c_to_w;
+    o_aximm_w_to_c                      : out t_axi_mm_lite32_w_to_c;
+    i_dsp550_clk                        : in  std_logic;
+    i_inputmessage_axis_from_input_proc : in  t_axi_s_c_to_w(tdata((2*g_samples_wide*g_input_bits_per_sample)-1 downto 0),tstrb(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tkeep(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+    o_inputmessage_axis_tready          : out t_axi_s_w_to_c;
+    i_dsp625_clk                        : in  std_logic;
+    o_fftin_debug                       : out t_axi_s_c_to_w(tdata((2*g_samples_wide*g_input_bits_per_sample)-1 downto 0),tstrb(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tkeep(((2*g_samples_wide*g_input_bits_per_sample)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+    o_dbg_fftout_tdata                  : out std_logic_vector((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_fftout_tvalid                 : out std_logic;
+    o_dbg_fftout_tlast                  : out std_logic;
+    o_dbg_iq_axis_tdata                 : out std_logic_vector((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_iq_axis_tvalid                : out std_logic;
+    o_dbg_iq_axis_tlast                 : out std_logic;
+    o_dbg_ifftproc_in_tdata             : out slv_array(g_num_ifft_blocks-1 downto 0)((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_ifftproc_in_tvalid            : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_ifftproc_in_tlast             : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_ifftin_axis_tdata             : out slv_array(g_num_ifft_blocks-1 downto 0)((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_ifftin_axis_tvalid            : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_ifftin_axis_tlast             : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_ifft_axis_tdata               : out slv_array(g_num_ifft_blocks-1 downto 0)((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_ifft_axis_tvalid              : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_ifft_axis_tlast               : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_dec_tdata                     : out slv_array(g_num_ifft_blocks-1 downto 0)((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_dec_tvalid                    : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_dec_tlast                     : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_nco_tdata                     : out slv_array(g_num_ifft_blocks-1 downto 0)((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_nco_tvalid                    : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_nco_tlast                     : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_ifftproc_tdata                : out slv_array(g_num_ifft_blocks-1 downto 0)((g_fft_output_bits*2*g_samples_wide)-1 downto 0);
+    o_dbg_ifftproc_tvalid               : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    o_dbg_ifftproc_tlast                : out std_logic_vector(g_num_ifft_blocks-1 downto 0);
+    i_eth_clk                           : in  std_logic;
+    o_output_axis                       : out t_axi_s_c_to_w(tdata((2*g_samples_wide*g_fft_output_bits)-1 downto 0),tstrb(((2*g_samples_wide*g_fft_output_bits)/8)-1 downto 0),tkeep(((2*g_samples_wide*g_fft_output_bits)/8)-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+    i_output_axis_tready                : in  t_axi_s_w_to_c
+  );
+end component dbe_subband_generator_1_0;
 begin
 assert c_jesd_count=1 report "Only 2 JESD channels are supported in this version of dbe_proto_top!" severity failure;
 
@@ -365,59 +424,125 @@ jesd_broadcast_gen : for idx in 0 to (c_jesd_count-1) generate
   
 end generate jesd_broadcast_gen;
 
-subg_inst : entity siriushdl.dbe_subband_generator_demo_1_0
-  generic map(
-    g_fft_size                                        => 16384,
-    g_ifft_size                                       => 1024,
-    g_samples_wide                                    => c_output_samples_wide,
-    g_input_bits_per_sample                           => c_sample_width,
-    g_fft_output_bits                                 => c_subg_output_sample_width,
-    g_num_ifft_blocks                                 => 4,
-    g_overlap_buff_check_headers                      => true,
-    g_overlap_buff_obuf_size                          => 32,
-    g_overlap_buff_cb_depth_log2                      => 12,
-    g_arbmux_async_fifo                               => true,
-    g_arbmux_data_buffsize                            => 1024,
-    g_arbmux_meta_buffsize                            => 32,
-    g_arbmux_data_almost_full_thresh                  => 128,
-    g_arbmux_meta_almost_full_thresh                  => 8
-  )
-  port map(
-    i_aximm_clock                                     => i_aximm_clk,
-    i_aximm_reset                                     => i_aximm_reset,
-    i_aximm_c_to_w                                    => subg0_aximm_c_to_w,
-    o_aximm_w_to_c                                    => subg0_aximm_w_to_c,
-    i_dsp550_clk                                      => i_dsp_clk,
-    i_inputmessage_axis_from_input_proc               => jesd_axis_to_subg(0),
-    o_inputmessage_axis_tready                        => jesd_axis_to_subg_tready(0),
-    i_dsp625_clk                                      => i_dsp_clk625,
-    o_fftin_debug                                     => open,
-    o_dbg_fftout_tdata                                => open,
-    o_dbg_fftout_tvalid                               => open,
-    o_dbg_fftout_tlast                                => open,
-    o_dbg_ifftproc_in_tdata                           => open,
-    o_dbg_ifftproc_in_tvalid                          => open,
-    o_dbg_ifftproc_in_tlast                           => open,
-    o_dbg_ifftin_axis_tdata                           => open,
-    o_dbg_ifftin_axis_tvalid                          => open,
-    o_dbg_ifftin_axis_tlast                           => open,
-    o_dbg_ifft_axis_tdata                             => open,
-    o_dbg_ifft_axis_tvalid                            => open,
-    o_dbg_ifft_axis_tlast                             => open,
-    o_dbg_dec_tdata                                   => open,
-    o_dbg_dec_tvalid                                  => open,
-    o_dbg_dec_tlast                                   => open,
-    o_dbg_nco_tdata                                   => open,
-    o_dbg_nco_tvalid                                  => open,
-    o_dbg_nco_tlast                                   => open,
-    o_dbg_ifftproc_tdata                              => open,
-    o_dbg_ifftproc_tvalid                             => open,
-    o_dbg_ifftproc_tlast                              => open,
-    i_eth_clk                                         => i_clk525,
-    o_output_axis                                     => subg_message_axis,
-    i_output_axis_tready                              => subg_message_axis_tready
-  );
 
+-- the Subband generator has two implemented versions
+-- dbe_subband_Generator_demo which is patent free
+-- and dbe_subband_generator, stored in siriushdl_private which includes the patented
+-- portion of the DBE algorithm.  At this time the patented algorithm is not released as open source
+-- By using a component for the patented version, this should still simulate and synthesize when
+-- g_use_patented = false
+patent_free_subg_gen : if g_use_patented=false generate
+  subg_inst : entity siriushdl.dbe_subband_generator_demo_1_0
+    generic map(
+      g_fft_size                                        => 16384,
+      g_ifft_size                                       => 1024,
+      g_samples_wide                                    => c_output_samples_wide,
+      g_input_bits_per_sample                           => c_sample_width,
+      g_fft_output_bits                                 => c_subg_output_sample_width,
+      g_num_ifft_blocks                                 => 4,
+      g_overlap_buff_check_headers                      => true,
+      g_overlap_buff_obuf_size                          => 32,
+      g_overlap_buff_cb_depth_log2                      => 12,
+      g_arbmux_async_fifo                               => true,
+      g_arbmux_data_buffsize                            => 1024,
+      g_arbmux_meta_buffsize                            => 32,
+      g_arbmux_data_almost_full_thresh                  => 128,
+      g_arbmux_meta_almost_full_thresh                  => 8
+    )
+    port map(
+      i_aximm_clock                                     => i_aximm_clk,
+      i_aximm_reset                                     => i_aximm_reset,
+      i_aximm_c_to_w                                    => subg0_aximm_c_to_w,
+      o_aximm_w_to_c                                    => subg0_aximm_w_to_c,
+      i_dsp550_clk                                      => i_dsp_clk,
+      i_inputmessage_axis_from_input_proc               => jesd_axis_to_subg(0),
+      o_inputmessage_axis_tready                        => jesd_axis_to_subg_tready(0),
+      i_dsp625_clk                                      => i_dsp_clk625,
+      o_fftin_debug                                     => open,
+      o_dbg_fftout_tdata                                => open,
+      o_dbg_fftout_tvalid                               => open,
+      o_dbg_fftout_tlast                                => open,
+      o_dbg_ifftproc_in_tdata                           => open,
+      o_dbg_ifftproc_in_tvalid                          => open,
+      o_dbg_ifftproc_in_tlast                           => open,
+      o_dbg_ifftin_axis_tdata                           => open,
+      o_dbg_ifftin_axis_tvalid                          => open,
+      o_dbg_ifftin_axis_tlast                           => open,
+      o_dbg_ifft_axis_tdata                             => open,
+      o_dbg_ifft_axis_tvalid                            => open,
+      o_dbg_ifft_axis_tlast                             => open,
+      o_dbg_dec_tdata                                   => open,
+      o_dbg_dec_tvalid                                  => open,
+      o_dbg_dec_tlast                                   => open,
+      o_dbg_nco_tdata                                   => open,
+      o_dbg_nco_tvalid                                  => open,
+      o_dbg_nco_tlast                                   => open,
+      o_dbg_ifftproc_tdata                              => open,
+      o_dbg_ifftproc_tvalid                             => open,
+      o_dbg_ifftproc_tlast                              => open,
+      i_eth_clk                                         => i_clk525,
+      o_output_axis                                     => subg_message_axis,
+      i_output_axis_tready                              => subg_message_axis_tready
+    );
+end generate patent_free_subg_gen;
+patented_subg_gen : if g_use_patented generate
+  -- we use a component so this should always be "black box" if the patented code isn't compiled.
+  subg_inst : component dbe_subband_generator_1_0
+    generic map(
+      g_fft_size                                        => 16384,
+      g_ifft_size                                       => 1024,
+      g_samples_wide                                    => c_output_samples_wide,
+      g_input_bits_per_sample                           => c_sample_width,
+      g_fft_output_bits                                 => c_subg_output_sample_width,
+      g_num_ifft_blocks                                 => 4,
+      g_overlap_buff_check_headers                      => true,
+      g_overlap_buff_obuf_size                          => 32,
+      g_overlap_buff_cb_depth_log2                      => 12,
+      g_arbmux_async_fifo                               => true,
+      g_arbmux_data_buffsize                            => 1024,
+      g_arbmux_meta_buffsize                            => 32,
+      g_arbmux_data_almost_full_thresh                  => 128,
+      g_arbmux_meta_almost_full_thresh                  => 8
+    )
+    port map(
+      i_aximm_clock                                     => i_aximm_clk,
+      i_aximm_reset                                     => i_aximm_reset,
+      i_aximm_c_to_w                                    => subg0_aximm_c_to_w,
+      o_aximm_w_to_c                                    => subg0_aximm_w_to_c,
+      i_dsp550_clk                                      => i_dsp_clk,
+      i_inputmessage_axis_from_input_proc               => jesd_axis_to_subg(0),
+      o_inputmessage_axis_tready                        => jesd_axis_to_subg_tready(0),
+      i_dsp625_clk                                      => i_dsp_clk625,
+      o_fftin_debug                                     => open,
+      o_dbg_fftout_tdata                                => open,
+      o_dbg_fftout_tvalid                               => open,
+      o_dbg_fftout_tlast                                => open,
+      o_dbg_iq_axis_tdata                               => open,
+      o_dbg_iq_axis_tvalid                              => open,
+      o_dbg_iq_axis_tlast                               => open,
+      o_dbg_ifftproc_in_tdata                           => open,
+      o_dbg_ifftproc_in_tvalid                          => open,
+      o_dbg_ifftproc_in_tlast                           => open,
+      o_dbg_ifftin_axis_tdata                           => open,
+      o_dbg_ifftin_axis_tvalid                          => open,
+      o_dbg_ifftin_axis_tlast                           => open,
+      o_dbg_ifft_axis_tdata                             => open,
+      o_dbg_ifft_axis_tvalid                            => open,
+      o_dbg_ifft_axis_tlast                             => open,
+      o_dbg_dec_tdata                                   => open,
+      o_dbg_dec_tvalid                                  => open,
+      o_dbg_dec_tlast                                   => open,
+      o_dbg_nco_tdata                                   => open,
+      o_dbg_nco_tvalid                                  => open,
+      o_dbg_nco_tlast                                   => open,
+      o_dbg_ifftproc_tdata                              => open,
+      o_dbg_ifftproc_tvalid                             => open,
+      o_dbg_ifftproc_tlast                              => open,
+      i_eth_clk                                         => i_clk525,
+      o_output_axis                                     => subg_message_axis,
+      i_output_axis_tready                              => subg_message_axis_tready
+    ); 
+end generate patented_subg_gen;
 
 dc_inst : entity siriushdl.aximm_datacollector_ddr_2_0
   generic map(
@@ -458,7 +583,7 @@ fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
     g_use_seperate            => false,
     g_output_msb_order        => false,
     g_wb_factor               => c_output_samples_wide,
-    g_fft_size                => g_fft_size,
+    g_fft_size                => g_nci_fft_size,
     g_input_width             => c_sample_width,
     g_output_width            => c_fftout_sample_width,
     g_guard_w                 => 0,
@@ -508,8 +633,8 @@ nci_proc_inst : entity siriushdl.dsp_nci_spec_analyzer_1_0
     g_is_xilinx               => g_is_xilinx,
     g_wb_factor               => c_output_samples_wide,
     g_accum_width             => c_nci_accum_width,
-    g_max_cells               => g_fft_size,
-    g_engine_buffer_depth     => 2*g_fft_size/c_output_samples_wide,
+    g_max_cells               => g_nci_fft_size,
+    g_engine_buffer_depth     => 2*g_nci_fft_size/c_output_samples_wide,
     g_use_tid                 => false,
     g_use_tuser               => true,
     g_use_tdest               => false
