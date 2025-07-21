@@ -76,7 +76,7 @@ entity dbe_proto_top_intel_demo_cocotb_1_0 is
 
       aximml_awvalid                : in    std_logic;
       aximml_awready                : out   std_logic;
-      aximml_awaddr                 : in    std_logic_vector(19 downto 0);
+      aximml_awaddr                 : in    std_logic_vector(20 downto 0);
       aximml_awprot                 : in    std_logic_vector(2 downto 0);
       aximml_wvalid                 : in    std_logic;
       aximml_wready                 : out   std_logic;
@@ -87,7 +87,7 @@ entity dbe_proto_top_intel_demo_cocotb_1_0 is
       aximml_bresp                  : out   std_logic_vector(1 downto 0);
       aximml_arvalid                : in    std_logic;
       aximml_arready                : out   std_logic;
-      aximml_araddr                 : in    std_logic_vector(19 downto 0);
+      aximml_araddr                 : in    std_logic_vector(20 downto 0);
       aximml_arprot                 : in    std_logic_vector(2 downto 0);
       aximml_rvalid                 : out   std_logic;
       aximml_rready                 : in    std_logic;
