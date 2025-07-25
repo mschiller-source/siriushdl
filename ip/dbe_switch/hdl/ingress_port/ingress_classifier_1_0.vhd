@@ -52,7 +52,7 @@ architecture rtl of ingress_classifier_1_0 is
   ---------------------------------------------------
   -- Constants
   ---------------------------------------------------
-  constant c_classifier_lat     : natural := 4;
+  constant c_classifier_lat     : natural := 5;
   constant c_seg_bus_width      : natural := i_src_seg_bus_if.data'length * i_src_seg_bus_if.data(0)'length;
   constant c_num_segs           : natural := i_src_seg_bus_if.data'length;
   constant c_num_segs_log       : natural := f_log2_ceil(c_num_segs);
@@ -122,7 +122,7 @@ begin
         end if;
 
         o_dest_pkt_attr_valid <= '0'; -- DEFAULT
-        o_dest_pkt_attr <= src_pkt_attr_pipe(c_classifier_lat-1); -- DEFAULT
+        o_dest_pkt_attr <= src_pkt_attr_pipe(c_classifier_lat-2); -- DEFAULT
         if(i_lu_result='1') then
           o_dest_pkt_attr_valid <= lu_tbl_result_valid;
           if(lu_tbl_result_valid='1') then

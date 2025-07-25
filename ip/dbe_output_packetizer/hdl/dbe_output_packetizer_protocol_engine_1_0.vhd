@@ -352,6 +352,8 @@ begin
       o_gen_seg_bus_if.inframe     <= (others=>'0');
       o_gen_seg_bus_if.data        <= (others=>(others=>'0'));
       o_gen_seg_bus_if.eop_empty   <= (others=>(others=>'0'));
+      o_gen_pkt_meta_valid         <= '0';
+      o_gen_pkt_meta_stream_id     <= (others=>'0');
     end procedure;
     variable v_data_word         : std_logic_vector(c_data_width-1 downto 0);
     variable v_checksum_words    : unsigned_array(9 downto 0)(ipv4_checksum_s0_sum0'range);
@@ -671,7 +673,9 @@ begin
         o_gen_seg_bus_if.valid <= data_valid_pipe(c_checksum_calc_lat-1);
         o_gen_seg_bus_if.inframe <= (others=>'0'); -- DEFAULT
         o_gen_seg_bus_if.data <= (others=>(others=>'0')); -- DEFAULT
+        o_gen_seg_bus_if.eop_empty <= (others=>(others=>'0')); -- DEFAULT
         o_gen_pkt_meta_valid  <= '0'; -- DEFAULT
+        o_gen_pkt_meta_stream_id <= (others=>'0');
         if(data_valid_pipe(c_checksum_calc_lat-1)='1') then
           final_raw_data_d <= final_raw_data;
 

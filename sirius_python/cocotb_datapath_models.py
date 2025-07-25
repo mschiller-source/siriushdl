@@ -17,6 +17,15 @@ class StreamStats:
     self.pkts                   = 0
     self.bytes                  = 0
 
+  def __str__(self):
+    statsStr = f"Stream ID {self.streamId} Statistics\n"
+    statsStr += f"Current Queue Depth = {self.currentQueueDepthBytes} Bytes\n"
+    statsStr += f"Completed Pkts      = {self.pkts}\n"
+    statsStr += f"Completed Bytes     = {self.bytes}\n"
+    statsStr += f"Min Pkt Size        = {self.pktSizeMin} Bytes\n"
+    statsStr += f"Max Pkt Size        = {self.pktSizeMax} Bytes\n"
+    return statsStr
+
 class QueueUpdateEvent:
   def __init__(self, streamId:int, queueChunkBytes:int, lastEvent:bool):
     self.streamId = streamId
@@ -34,7 +43,7 @@ class GenClientModel:
 
   def __getNextStreamId(self)->int:
     next = self.nextStreamId
-    if(self.nextStreamId==self.numStreams-1):
+    if(self.nextStreamId==self.startStreamId+self.numStreams-1):
       self.nextStreamId = self.startStreamId
     else:
       self.nextStreamId += 1
@@ -59,17 +68,19 @@ class OutputPacketizerModel:
   def __populateStreams(self):
     for stream in self.config.streamConfigs:
       if(stream.streamValid):
-        self.streamStats[stream.streamId] = StreamStats()
+        self.streamStats[stream.streamId] = StreamStats(stream.streamId)
 
   def isStreamGenerated(self,streamId:int)->bool:
     return (streamId in self.streamStats)
 
   def __updateStreamStats(self, queueUpdate:QueueUpdateEvent):
-    self.streamStats[queueUpdate.streamId].currenQueueDepthBytes += queueUpdate.queueChunkBytes
+    self.streamStats[queueUpdate.streamId].currentQueueDepthBytes += queueUpdate.queueChunkBytes
 
     # Check to see if this stream has accumulated enough data to generate a scheduling event
-    if(self.streamStats[queueUpdate.streamId].currenQueueDepthBytes>=self.config.streamConfigs[queueUpdate.streamId].pktSize):
+    if(self.streamStats[queueUpdate.streamId].currentQueueDepthBytes>=self.config.streamConfigs[queueUpdate.streamId].pktSize):
       # A packet can be scheduled!
+      # Update the current queue depth
+      self.streamStats[queueUpdate.streamId].currentQueueDepthBytes -= self.config.streamConfigs[queueUpdate.streamId].pktSize
       # Update pkt count
       self.streamStats[queueUpdate.streamId].pkts  += 1
       # Update byte count
@@ -81,18 +92,22 @@ class OutputPacketizerModel:
       if(self.config.streamConfigs[queueUpdate.streamId].pktSize<self.streamStats[queueUpdate.streamId].pktSizeMin):
         self.streamStats[queueUpdate.streamId].pktSizeMin = self.config.streamConfigs[queueUpdate.streamId].pktSize
 
-  def run(self, client1:GenClientModel, client2:GenClientModel)->dict[StreamStats]:
+  def run(self, dut, client1:GenClientModel, client2:GenClientModel)->dict[StreamStats]:
     lastEvent = False
     while not lastEvent:
       # Check to see if we should track this stream's queue depth
       clientQueueUpdate= client1.step()
       if self.isStreamGenerated(clientQueueUpdate.streamId):
         self.__updateStreamStats(clientQueueUpdate)
+        #dut._log.info(f"Update from stream {clientQueueUpdate.streamId}: last={clientQueueUpdate.lastEvent}")
+        #dut._log.info(str(self.streamStats[clientQueueUpdate.streamId]))
       lastEvent = clientQueueUpdate.lastEvent
 
       clientQueueUpdate= client2.step()
       if self.isStreamGenerated(clientQueueUpdate.streamId):
         self.__updateStreamStats(clientQueueUpdate)
+        #dut._log.info(f"Update from stream {clientQueueUpdate.streamId}: last={clientQueueUpdate.lastEvent}")
+        #dut._log.info(str(self.streamStats[clientQueueUpdate.streamId]))
       lastEvent = clientQueueUpdate.lastEvent
 
     return self.streamStats
@@ -103,11 +118,13 @@ class DbeSwitchModel:
     self.numEgrPorts = numEgrPorts
     self.analyzerPortId = analyzerPortId
     self.config = config
-    self.streamStats = [{}] * numEgrPorts
+    self.streamStats = []
+    for ep in range(self.numEgrPorts):
+      self.streamStats.append({})
 
   def __updateStreamStats(self, egrPortId:int, newStats:StreamStats):
-    if(self.streamStats[egrPortId][newStats.streamId]==None):
-      self.streamStats[egrPortId][newStats.streamId] = StreamStats()
+    if(newStats.streamId not in self.streamStats[egrPortId]):
+      self.streamStats[egrPortId][newStats.streamId] = StreamStats(newStats.streamId)
 
     # Update pkt count
     self.streamStats[egrPortId][newStats.streamId].pkts  += newStats.pkts
@@ -162,7 +179,7 @@ class DbeSwitchModel:
 
   def getEgrPortStats(self, egrPortId:int)->StreamStats:
     # Aggregate stats from all the streams
-    egrPortStats = StreamStats()
+    egrPortStats = StreamStats(streamId=-1)
 
     for streamId in self.streamStats[egrPortId]:
       # Update pkt count

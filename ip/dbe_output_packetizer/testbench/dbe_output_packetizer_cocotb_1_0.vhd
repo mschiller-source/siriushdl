@@ -12,12 +12,16 @@
 --  - Supports any number of test cases
 --  - Supports any number of processes that need to be run in parallel
 --
--- In this example template there are 4 processes, 3 of which are managed by the sequencer
+-- In this example template there are 9 processes, 8 of which are managed by the sequencer
 --  - Process 0: Sequencer
 --  - Process 1: Configurer
 --  - Process 2: Generator
 --  - Process 3: Analyzer (Egress Port 0)
 --  - Process 4: Analyzer (Egress Port 1)
+--  - Process 5: Packet Collector (Egress Port 0)
+--  - Process 6: Packet Collector (Egress Port 1)
+--  - Process 7: Packet Parser (Egress Port 0)
+--  - Process 8: Packet Parser (Egress Port 1)
 --  - The indexing on the process_flags_record follows the indexing shown here (i.e. process_flags(1) --> configurer)
 --					
 --------------------------------------------------------------------------------
@@ -135,12 +139,16 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
   --------------------------------------------
   constant tb_name : string := "dbe_output_packetizer_cocotb_1_0.vhd";
 
-  constant num_processes : natural := 5;
+  constant num_processes : natural := 9;
   --constant p_0_sequencer : natural := 0;
   constant p_1_config    : natural := 1;
   constant p_2_gen       : natural := 2;
   constant p_3_ana0      : natural := 3;
-  constant p_4_ana1      : natural := 3;
+  constant p_4_ana1      : natural := 4;
+  constant p_5_data_log0 : natural := 5;
+  constant p_6_data_log1 : natural := 6;
+  constant p_7_parser0   : natural := 7;
+  constant p_8_parser1   : natural := 8;
 
   constant num_tests     : natural := 1;
 
@@ -233,6 +241,22 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
                                       eop_empty(15 downto 0)(2 downto 0)
                                    );
                                  
+  -- Data logging Utilities
+  signal data_log_0_frame_valid  : std_logic;
+  signal data_log_0_frame        : protocol_frame_record;
+
+  signal data_log_1_frame_valid  : std_logic;
+  signal data_log_1_frame        : protocol_frame_record;
+
+  -- Monitors
+  signal parser0_etype_err_cnt     : natural;
+  signal parser0_ipv4_hdr_err_cnt  : natural;
+  signal parser0_ipv4_prot_err_cnt : natural;
+
+  signal parser1_etype_err_cnt     : natural;
+  signal parser1_ipv4_hdr_err_cnt  : natural;
+  signal parser1_ipv4_prot_err_cnt : natural;
+
   -- UUT
   -- AXI connections
   signal gen_axi_mm_c_to_w       : t_axi_mm_lite32_c_to_w;
@@ -324,18 +348,20 @@ begin
         -- Wait for all signals to init first then give the Python code control to finish
         -- configuration of the register-space
         o_init_done <= '1';
-      
+        
         -- Setup config for the test first
         start_process(p_1_config, process_flags);
         wait_for_process_to_finish(p_1_config, process_flags);
 
         -- Start the test generator/analyzer
-        start_selected_processes((p_2_gen, p_3_ana0, p_4_ana1), process_flags);
+        start_selected_processes((p_2_gen, p_3_ana0, p_4_ana1, p_5_data_log0, p_6_data_log1), process_flags);
 
         -- Wait for the test case to complete
-        wait_for_process_to_finish(p_2_gen, process_flags);
-        wait_for_process_to_finish(p_3_ana0, process_flags);
-        wait_for_process_to_finish(p_4_ana1, process_flags);
+        wait_for_process_to_finish(p_2_gen,     process_flags);
+        wait_for_process_to_finish(p_3_ana0,    process_flags);
+        wait_for_process_to_finish(p_4_ana1,    process_flags);
+        wait_for_process_to_finish(p_5_data_log0, process_flags);
+        wait_for_process_to_finish(p_6_data_log1, process_flags);
 
         -- Check for errors
         check_test_results(test_select, process_flags, test_flags);
@@ -402,7 +428,11 @@ begin
         v_ana1_rx_config.num_segs                   := 16;
         v_ana1_rx_config.actual_seg_bus_clk_mhz     := c_mac_tx_clk_mhz;
         v_ana1_rx_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
-        v_ana1_rx_config.num_rx_pkts                := i_ana0_rx_pkts;	
+        v_ana1_rx_config.num_rx_pkts                := i_ana1_rx_pkts;	
+        
+        -- Make the final assignment to the signals
+        ana0_rx_config <= v_ana0_rx_config;
+        ana1_rx_config <= v_ana1_rx_config;
 
         -- Let the other processes know the configurer has finished
         process_done(p_1_config, process_flags);
@@ -484,6 +514,10 @@ begin
   -----------------------------
   p_ana0 : process
   begin
+    o_ana0_rx_pkts  <= 0;
+    o_ana0_rx_bytes <= 0;
+    o_ana0_rx_min   <= 0;
+    o_ana0_rx_max   <= 0;
     -- Start setup and control sequence here
     init_process_status_flags(p_3_ana0, process_flags);
 
@@ -501,6 +535,13 @@ begin
                    ana0_rx_error,
                    ana0_rx_stats);
 
+        wait for 10 ns;
+
+        o_ana0_rx_pkts  <= ana0_rx_stats.rx_pkts;
+        o_ana0_rx_bytes <= ana0_rx_stats.rx_bytes;
+        o_ana0_rx_min   <= ana0_rx_stats.min_rx_frame;
+        o_ana0_rx_max   <= ana0_rx_stats.max_rx_frame;
+
         -- Let the other processes know the analyzer has finished
         process_done(p_3_ana0, process_flags);
 
@@ -516,11 +557,15 @@ begin
     wait;
   end process;
   ana0_rx_error <= x"0000";
-  ana0_seg_bus_ready <= egr_port_seg_bus_ready(0);
   ana0_seg_bus_rx_if <= egr_port_seg_bus_if(0);
+  egr_port_seg_bus_ready(0) <= ana0_seg_bus_ready;
 
   p_ana1 : process
   begin
+    o_ana1_rx_pkts  <= 0;
+    o_ana1_rx_bytes <= 0;
+    o_ana1_rx_min   <= 0;
+    o_ana1_rx_max   <= 0;
     -- Start setup and control sequence here
     init_process_status_flags(p_4_ana1, process_flags);
 
@@ -538,6 +583,13 @@ begin
                    ana1_rx_error,
                    ana1_rx_stats);
 
+        wait for 10 ns;
+
+        o_ana1_rx_pkts  <= ana1_rx_stats.rx_pkts;
+        o_ana1_rx_bytes <= ana1_rx_stats.rx_bytes;
+        o_ana1_rx_min   <= ana1_rx_stats.min_rx_frame;
+        o_ana1_rx_max   <= ana1_rx_stats.max_rx_frame;
+
         -- Let the other processes know the analyzer has finished
         process_done(p_4_ana1, process_flags);
 
@@ -553,8 +605,179 @@ begin
     wait;
   end process;
   ana1_rx_error <= x"0000";
-  ana1_seg_bus_ready <= egr_port_seg_bus_ready(1);
   ana1_seg_bus_rx_if <= egr_port_seg_bus_if(1);
+  egr_port_seg_bus_ready(1) <= ana1_seg_bus_ready;
+
+  o_ana2_rx_pkts  <= 0;
+  o_ana2_rx_bytes <= 0;
+  -- Temporarily assign default values that match the cocotb python StreamStats class default values
+  -- Replace once we have a HW analyzer
+  o_ana2_rx_min   <= 16384;
+  o_ana2_rx_max   <= 64;
+
+  -----------------------------
+  -- Data Logging Utilities
+  -----------------------------
+  p_packet_data_log_0 : process
+  begin
+    -- Start setup and control sequence here
+    init_process_status_flags(p_5_data_log0, process_flags);
+
+    for test_select in 0 to num_tests-1 loop
+      if(run_test(test_select)) then
+        -- Let the sequencer tell the analyzer when to start
+        wait_for_process_start(p_5_data_log0, process_flags);
+
+        -- Wrap packets into a covenient format
+        collect_packets(ana0_rx_config,
+                        eth_clk,
+                        ana0_seg_bus_rx_if,
+                        data_log_0_frame_valid,
+                        data_log_0_frame);
+
+        -- Let the other processes know the analyzer has finished
+        process_done(p_5_data_log0, process_flags);
+
+        -- Now wait for all remaining components of the test to finish
+        wait_for_test_to_complete(test_select, test_flags);
+
+        -- Clear the process status and wrap up for this test
+        init_process_status_flags(p_5_data_log0, process_flags);
+      end if;
+    end loop;
+
+    -- Final wait to end process
+    wait;
+  end process;
+
+  p_packet_data_log_1 : process
+  begin
+    -- Start setup and control sequence here
+    init_process_status_flags(p_6_data_log1, process_flags);
+
+    for test_select in 0 to num_tests-1 loop
+      if(run_test(test_select)) then
+        -- Let the sequencer tell the analyzer when to start
+        wait_for_process_start(p_6_data_log1, process_flags);
+
+        -- Wrap packets into a covenient format
+        collect_packets(ana1_rx_config,
+                        eth_clk,
+                        ana1_seg_bus_rx_if,
+                        data_log_1_frame_valid,
+                        data_log_1_frame);
+
+        -- Let the other processes know the analyzer has finished
+        process_done(p_6_data_log1, process_flags);
+
+        -- Now wait for all remaining components of the test to finish
+        wait_for_test_to_complete(test_select, test_flags);
+
+        -- Clear the process status and wrap up for this test
+        init_process_status_flags(p_6_data_log1, process_flags);
+      end if;
+    end loop;
+
+    -- Final wait to end process
+    wait;
+  end process;
+
+  -----------------------------
+  -- Monitors
+  -----------------------------
+  p_packet_parser_0 : process
+    variable v_pkt_cnt             : natural;
+    variable v_eth_hdr             : ethernet_frame_def;
+    variable v_eth_inner_protocol  : protocol_frame_record;
+    variable v_ipv4_hdr            : ipv4_header_def;
+    variable v_ipv4_inner_protocol : protocol_frame_record;
+    variable v_ipv4_checksum_err   : boolean
+  begin
+    -- Start setup and control sequence here
+    parser0_etype_err_cnt <= 0;
+    parser0_ipv4_hdr_err_cnt <= 0;
+    parser0_ipv4_prot_err_cnt <= 0;
+    init_process_status_flags(p_7_parser0, process_flags);
+
+    for test_select in 0 to num_tests-1 loop
+      if(run_test(test_select)) then
+        -- Let the sequencer tell the analyzer when to start
+        wait_for_process_start(p_7_parser0, process_flags);
+
+        -- Parse packets and check for errors and expectations
+        v_pkt_cnt := 0;
+        while v_pkt_cnt < ana0_rx_config.num_rx_pkts loop
+          wait until eth_clk'event and eth_clk='1';
+          if(data_log_0_frame_valid='1') then
+            v_pkt_cnt := v_pkt_cnt + 1;
+            parse_ethernet_header(false, data_log_0_frame, v_eth_hdr, v_eth_inner_protocol);
+
+            -- Check for unexpected protocols
+            if(v_eth_hdr.ethernet_frame_header.ether_type/=x"0800") then
+              -- Only expecting IPv4 in this test
+              parser0_etype_err_cnt <= parser0_etype_err_cnt + 1;
+            else
+              -- Must be an IPv4 packet
+              parse_ipv4_frame(v_eth_inner_protocol, v_ipv4_hdr, v_ipv4_inner_protocol, v_ipv4_checksum_err);
+              if(v_ipv4_checksum_err) then
+                parser0_ipv4_hdr_err_cnt <= parser0_ipv4_hdr_err_cnt + 1;
+              else
+                -- Header is good so prot is reliable
+                if(v_ipv4_hdr.prot/=x"11") then
+                  parser0_ipv4_prot_err_cnt <= parser0_ipv4_prot_err_cnt + 1;
+                end if;
+              end if;
+
+            end if;
+          end if;
+        end loop;
+
+        -- Let the other processes know the analyzer has finished
+        process_done(p_7_parser0, process_flags);
+
+        -- Now wait for all remaining components of the test to finish
+        wait_for_test_to_complete(test_select, test_flags);
+
+        -- Clear the process status and wrap up for this test
+        init_process_status_flags(p_7_parser0, process_flags);
+      end if;
+    end loop;
+
+    -- Final wait to end process
+    wait;
+  end process;
+
+  p_packet_data_log_1 : process
+  begin
+    -- Start setup and control sequence here
+    init_process_status_flags(p_6_data_log1, process_flags);
+
+    for test_select in 0 to num_tests-1 loop
+      if(run_test(test_select)) then
+        -- Let the sequencer tell the analyzer when to start
+        wait_for_process_start(p_6_data_log1, process_flags);
+
+        -- Wrap packets into a covenient format
+        collect_packets(ana1_rx_config,
+                        eth_clk,
+                        ana1_seg_bus_rx_if,
+                        data_log_1_frame_valid,
+                        data_log_1_frame);
+
+        -- Let the other processes know the analyzer has finished
+        process_done(p_6_data_log1, process_flags);
+
+        -- Now wait for all remaining components of the test to finish
+        wait_for_test_to_complete(test_select, test_flags);
+
+        -- Clear the process status and wrap up for this test
+        init_process_status_flags(p_6_data_log1, process_flags);
+      end if;
+    end loop;
+
+    -- Final wait to end process
+    wait;
+  end process;
 
   -----------------------------
   -- UUT
@@ -670,6 +893,8 @@ begin
       g_buffer_depth_bytes   => 65536,
       g_max_frame_size_bytes => 16384,
       g_min_frame_size_bytes => 128,
+      g_stats_bits           => 38,
+      g_tod_bits             => 32,
       g_async                => true
     )
     port map(

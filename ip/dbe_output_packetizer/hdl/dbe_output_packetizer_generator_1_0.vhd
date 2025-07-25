@@ -402,7 +402,9 @@ begin
         -------------------------
         -- Engine Output
         -------------------------
-        o_gen_seg_bus_if             => eth_frame_gen_seg_bus_if(eng)
+        o_gen_seg_bus_if             => eth_frame_gen_seg_bus_if(eng),
+        o_gen_pkt_meta_valid         => eth_frame_gen_pkt_meta_valid(eng),
+        o_gen_pkt_meta_stream_id     => eth_frame_gen_pkt_meta_stream_id(eng)
       );
   end generate;
 

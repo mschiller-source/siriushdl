@@ -76,13 +76,13 @@ architecture rtl of ingress_port_1_0 is
   ---------------------------------------------------
   -- Constants
   ---------------------------------------------------
-  constant c_pkt_filt_lat           : natural := 8;
+  constant c_pkt_filt_lat           : natural := 6;
   constant c_seg_bus_width          : natural := i_src_seg_bus_if.data'length * i_src_seg_bus_if.data(0)'length;
   constant c_num_segs               : natural := i_src_seg_bus_if.data'length;
   constant c_num_segs_log           : natural := f_log2_ceil(c_num_segs);
   constant c_seg_width_bits         : natural := i_src_seg_bus_if.data(0)'length;
   constant c_eop_empty_bits         : natural := i_src_seg_bus_if.eop_empty(0)'length;
-  constant c_lu_tbl_ram_rd_lat      : natural := 3;
+  constant c_lu_tbl_ram_rd_lat      : natural := 4;
   constant c_lu_tbl_ram_rd_lat_log  : natural := f_log2_ceil(c_lu_tbl_ram_rd_lat);
 
   ----------------------
@@ -300,7 +300,6 @@ begin
       if(i_axi_reset='1') then
         reset;
       else
-        lu_tbl_result <= lu_tbl_result(c_lu_tbl_ram_rd_lat-2 downto 0) & lu_tbl_search;
         lu_tbl_ram_wr_en   <= '0'; -- DEFAULT
         lu_tbl_ram_wr_data <= (others=>'0');
         lu_tbl_ram_addr    <= (others=>'0');
@@ -316,7 +315,7 @@ begin
             -- Capture the wr address
             if(i_lu_tbl_axi_c_to_w.awvalid='1') then
               -- Convert from 32-bit regs to 256-bit regs (which requires read/modify/write on writes)
-              lu_tbl_axi_wr_addr       <= i_lu_tbl_axi_c_to_w.awaddr(g_num_streams_log-1 downto 0);
+              lu_tbl_axi_wr_addr       <= i_lu_tbl_axi_c_to_w.awaddr(g_num_streams_log+2-1 downto 2); -- Convert from byte-addr to word-addr
               lu_tbl_axi_wr_addr_valid <= '1';
             end if;
 
@@ -346,7 +345,7 @@ begin
             -- Capture the rd address
             if(i_lu_tbl_axi_c_to_w.arvalid='1') then
               -- Convert from 32-bit regs to 256-bit regs
-              lu_tbl_axi_rd_addr       <= i_lu_tbl_axi_c_to_w.araddr(g_num_streams_log-1 downto 0);
+              lu_tbl_axi_rd_addr       <= i_lu_tbl_axi_c_to_w.araddr(g_num_streams_log+2-1 downto 2); -- Convert from byte-addr to word-addr
               lu_tbl_axi_rd_addr_valid <= '1';
             end if;
 
@@ -417,7 +416,7 @@ begin
     end if;
   end process;
 
-  lut_tbl : entity siriushdl.dual_port_memory_1_0(dual_port_memory_1_0_arch)
+  lu_tbl : entity siriushdl.dual_port_memory_1_0(dual_port_memory_1_0_arch)
     generic map(
       -- standard parameters
       g_data_width                => lu_tbl_ram_wr_data'length,
@@ -429,7 +428,7 @@ begin
       g_with_byte_enable          => false,
       g_addr_conflict_resolution  => "read_first",
       g_init_file                 => "",
-      g_dual_clock                => false,
+      g_dual_clock                => true,
       g_fail_if_file_not_found    => false
     )
     port map(
@@ -451,6 +450,23 @@ begin
       i_wr_data_clkB              => (others=>'0'),
       o_rd_data_clkB              => lu_tbl_result_data
     );
+
+  -- Process Description:
+  -- - Delay-matches output of the LUT result data
+  p_lut_delay_match : process(i_eth_clk)
+    procedure reset is
+    begin
+      lu_tbl_result <= (others=>'0');
+    end procedure;
+  begin
+    if(i_eth_clk'event and i_eth_clk='1') then
+      if(i_eth_rst='1') then
+        reset;
+      else
+        lu_tbl_result(c_lu_tbl_ram_rd_lat-1 downto 1) <= lu_tbl_result(c_lu_tbl_ram_rd_lat-2 downto 1) & lu_tbl_search;
+      end if;
+    end if;
+  end process;
 
   ing_output_selector : entity siriushdl.ingress_output_selector_1_0
     generic map(

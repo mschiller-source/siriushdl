@@ -145,6 +145,7 @@ package seg_bus_tb_package is
     bp_min_off                   : natural;
     bp_max_off                   : natural;
     check_fcs                    : boolean;
+    output_pkt                   : boolean;
   end record;
 
   type rx_config_record_array is array (natural range <>) of rx_config_record;
@@ -215,7 +216,8 @@ package seg_bus_tb_package is
     bp_max_on                   => 0,
     bp_min_off                  => 0,
     bp_max_off                  => 0,
-    check_fcs                   => true
+    check_fcs                   => true,
+    output_pkt                  => false
   );
   
   constant rx_stats_null : rx_stats_record := (
@@ -279,6 +281,16 @@ package seg_bus_tb_package is
                        signal seg_bus_rx_if : in  seg_bus_if_record;
                        signal rx_error      : in  std_logic_vector;
                        signal rx_stats      : out rx_stats_record);
+
+  -- seg_bus_rx receives Ethernet frames over-and-over using expectations provided by the rx_config
+  -- outputs rx_frames as protocol_frame_records to allow for additional parsing/processing
+  procedure collect_packets(       rx_config     : in  rx_config_record;
+                            signal seg_bus_clk   : in  std_logic;
+                            signal seg_bus_rx_if : in  seg_bus_if_record;
+                            signal rx_frame_valid: out std_logic;
+                            signal rx_frame      : out protocol_frame_record);
+
+
 end package;
 
 package body seg_bus_tb_package is
@@ -801,7 +813,9 @@ package body seg_bus_tb_package is
                        signal seg_bus_ready : out std_logic;
                        signal seg_bus_rx_if : in  seg_bus_if_record;
                        signal rx_error      : in  std_logic_vector;
-                       signal rx_stats      : out rx_stats_record) is
+                       signal rx_stats      : out rx_stats_record;
+                       signal rx_frame_valid: out std_logic;
+                       signal rx_frame_bytes: out slv_array) is
     constant bits_per_seg           : natural := rx_config.seg_bus_width/rx_config.num_segs;
     constant bytes_per_seg          : natural := bits_per_seg/8;
     --constant num_segs_log           : natural := f_log2_ceil(rx_config.num_segs);
@@ -985,11 +999,148 @@ package body seg_bus_tb_package is
           end if;
 
           seg_in_frame_d := seg_in_frame;
-          rx_stats <= rx_stats_i;
+        end loop;
+      end if;
+      rx_stats <= rx_stats_i;
+    end loop;
+    seg_bus_ready <= '0';
+    wait for 1 ps; -- Make sure delta delay on stats assignment after last packet has a chance to happen before returning
+  end procedure;
+
+  -- seg_bus_rx receives Ethernet frames over-and-over using expectations provided by the rx_config
+  -- outputs rx_frames as protocol_frame_records to allow for additional parsing/processing
+  procedure collect_packets(       rx_config     : in  rx_config_record;
+                            signal seg_bus_clk   : in  std_logic;
+                            signal seg_bus_rx_if : in  seg_bus_if_record;
+                            signal rx_frame_valid: out std_logic;
+                            signal rx_frame      : out protocol_frame_record) is
+    constant bits_per_seg           : natural := rx_config.seg_bus_width/rx_config.num_segs;
+    constant bytes_per_seg          : natural := bits_per_seg/8;
+    -- Control and Reception
+    variable pkt_cnt                : natural;
+    variable seg_data               : std_logic_vector(seg_bus_rx_if.data(0)'range);
+    variable frame_byte             : slv_array(0 to 0)(7 downto 0);
+    variable seg_in_frame           : std_logic_vector(seg_bus_rx_if.data'range);
+    variable seg_in_frame_d         : std_logic_vector(seg_bus_rx_if.data'range);
+    variable seg_eop_empty          : natural_array(seg_bus_rx_if.data'range);
+    variable sop                    : std_logic;
+    variable in_frame               : std_logic;
+    variable eop                    : std_logic;
+    --variable eop_seg_loc            : natural;
+    variable seg_cnt                : natural;
+    variable byte_index             : natural;
+    variable final_byte_cnt         : natural;
+  begin
+
+    ---------------------------------------
+    -- Initialize a few things
+    ---------------------------------------
+    rx_frame_valid   <= '0';
+    -- The SOP indication for the seg_bus is inferred by the location of '0' and '1' on the inframe port
+    -- Seed the delayed copies to detect SOP/EOP right away
+    seg_in_frame     := (others=>'0');
+    seg_in_frame_d   := (others=>'0');
+    seg_eop_empty    := (others=>0);
+
+    seg_cnt := 0;
+    pkt_cnt := 0;
+    byte_index := 0;
+
+    while(pkt_cnt<rx_config.num_rx_pkts) loop
+      ---------------------------------------
+      -- Manage Backpressure and Process Frame
+      ---------------------------------------
+      wait until (seg_bus_clk'event and seg_bus_clk='1');
+      rx_frame_valid <= '0'; -- DEFAULT
+      if(seg_bus_rx_if.valid='1') then
+
+        for seg in rx_config.num_segs-1 downto 0 loop
+          -- Assign to variables for consistency with nomenclature below
+          seg_in_frame(seg)  := seg_bus_rx_if.inframe(seg);
+          seg_eop_empty(seg) := to_integer(unsigned(seg_bus_rx_if.eop_empty(seg)));
+          seg_data           := seg_bus_rx_if.data(seg);
+      
+          -- Look for frame boundaries on the bus
+          if(seg=rx_config.num_segs-1) then
+            if(seg_in_frame(seg)='1' and seg_in_frame_d(0)='0') then
+              sop := '1';
+              eop := '0';
+              in_frame := '1';
+            elsif(seg_in_frame(seg)='0' and seg_in_frame_d(0)='1') then
+              sop := '0';
+              eop := '1';
+              in_frame := '1';
+            elsif(seg_in_frame(seg)='1' and seg_in_frame_d(0)='1') then
+              sop := '0';
+              eop := '0';
+              in_frame := '1';
+            else
+              sop := '0';
+              eop := '0';
+              in_frame := '0';
+            end if;
+          else
+            if(seg_in_frame(seg)='1' and seg_in_frame(seg+1)='0') then
+              sop := '1';
+              eop := '0';
+              in_frame := '1';
+            elsif(seg_in_frame(seg)='0' and seg_in_frame(seg+1)='1') then
+              sop := '0';
+              eop := '1';
+              in_frame := '1';
+            elsif(seg_in_frame(seg)='1' and seg_in_frame(seg+1)='1') then
+              sop := '0';
+              eop := '0';
+              in_frame := '1';
+            else
+              sop := '0';
+              eop := '0';
+              in_frame := '0';
+            end if;
+          end if;
+
+          if(in_frame='1') then
+            seg_cnt := seg_cnt + 1;
+
+            if(sop='1') then
+              -- Gather frame bytes
+              for byte in bytes_per_seg-1 downto 0 loop
+                rx_frame.frame_data(byte_index) := seg_data((byte+1)*8-1 downto byte*8);
+                byte_index := byte_index + 1;
+              end loop;
+            elsif(eop='1') then
+              final_byte_cnt := seg_cnt*bytes_per_seg - seg_eop_empty(seg);
+
+              -- Update the FCS
+              for byte in bytes_per_seg-1 downto 0 loop
+                rx_frame_valid <= '1';
+                rx_frame.frame_data(byte_index) := seg_data((byte+1)*8-1 downto byte*8);
+                byte_index := byte_index + 1;
+                if(byte_index=final_byte_cnt) then
+                  exit;
+                end if;
+              end loop;
+
+              ---------------------------------------
+              -- Clean Up
+              ---------------------------------------
+              seg_cnt := 0;
+              pkt_cnt := pkt_cnt + 1;
+              byte_index := 0;
+            else
+              -- Update the FCS
+              for byte in bytes_per_seg-1 downto 0 loop
+                rx_frame.frame_data(byte_index) := seg_data((byte+1)*8-1 downto byte*8);
+                byte_index := byte_index + 1;
+              end loop;
+            end if;
+          end if;
+
+          seg_in_frame_d := seg_in_frame;
         end loop;
       end if;
     end loop;
-    seg_bus_ready <= '0';
+    wait for 1 ps; -- Make sure delta delay on stats assignment after last packet has a chance to happen before returning
   end procedure;
 
 end package body;

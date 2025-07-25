@@ -19,6 +19,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.unsigned_array;
   use siriushdl.pkg_sirius_def.slv_array;
   use siriushdl.pkg_sirius_def.slv_array_pipe;
+  use siriushdl.pkg_sirius_def.f_slv_array_to_slv;
 
 entity ingress_parser_1_0 is
   generic(
@@ -52,7 +53,7 @@ architecture rtl of ingress_parser_1_0 is
   ---------------------------------------------------
   -- Constants
   ---------------------------------------------------
-  constant c_parser_lat                   : natural := 3;
+  constant c_parser_lat                   : natural := 4;
   constant c_seg_bus_width                : natural := i_src_seg_bus_if.data'length * i_src_seg_bus_if.data(0)'length;
   constant c_num_segs                     : natural := i_src_seg_bus_if.data'length;
   constant c_num_segs_log                 : natural := f_log2_ceil(c_num_segs);
@@ -133,14 +134,15 @@ begin
         ------------------------------
         -- Pipelines
         ------------------------------
-        meta_valid_pipe(c_parser_lat downto 0) <= meta_valid_pipe(c_parser_lat-1 downto 0) & i_src_pkt_meta_valid;
-        meta_stream_id_pipe(c_parser_lat downto 0) <= meta_stream_id_pipe(c_parser_lat-1 downto 0) & i_src_pkt_meta_stream_id;
-        -- Assigned in Stage 0
+        meta_valid_pipe(c_parser_lat downto 1) <= meta_valid_pipe(c_parser_lat-1 downto 1) & i_src_pkt_meta_valid;
+        meta_stream_id_pipe(c_parser_lat downto 1) <= meta_stream_id_pipe(c_parser_lat-1 downto 1) & i_src_pkt_meta_stream_id;
         src_seg_bus_if_ctrl_pipe(c_parser_lat downto 1) <= src_seg_bus_if_ctrl_pipe(c_parser_lat-1 downto 1) & src_seg_bus_if_ctrl; -- DEFAULT (overriden in in Stage 3)
+        -- Assigned in Stage 0
         src_seg_bus_sop_pipe(c_parser_lat downto 2) <= src_seg_bus_sop_pipe(c_parser_lat-1 downto 1);
         src_seg_bus_eop_pipe(c_parser_lat downto 2) <= src_seg_bus_eop_pipe(c_parser_lat-1 downto 1);
         src_seg_bus_sop_any_pipe(c_parser_lat downto 2) <= src_seg_bus_sop_any_pipe(c_parser_lat-1 downto 1);
         src_seg_bus_eop_any_pipe(c_parser_lat downto 2) <= src_seg_bus_eop_any_pipe(c_parser_lat-1 downto 1);
+        any_abort_pipe(c_parser_lat downto 2) <= any_abort_pipe(c_parser_lat-1 downto 1);
 
         ------------------------------
         -- Stage 0
@@ -289,6 +291,8 @@ begin
       end if;
     end if;
   end process;
+
+  sop_word_slv <= f_slv_array_to_slv(sop_word);
 
   -- No resets on these pipelines to minimize reset routing
   -- Data is only used when qualified by a control signal that is reset
