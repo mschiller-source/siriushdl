@@ -813,9 +813,7 @@ package body seg_bus_tb_package is
                        signal seg_bus_ready : out std_logic;
                        signal seg_bus_rx_if : in  seg_bus_if_record;
                        signal rx_error      : in  std_logic_vector;
-                       signal rx_stats      : out rx_stats_record;
-                       signal rx_frame_valid: out std_logic;
-                       signal rx_frame_bytes: out slv_array) is
+                       signal rx_stats      : out rx_stats_record ) is
     constant bits_per_seg           : natural := rx_config.seg_bus_width/rx_config.num_segs;
     constant bytes_per_seg          : natural := bits_per_seg/8;
     --constant num_segs_log           : natural := f_log2_ceil(rx_config.num_segs);
@@ -1030,6 +1028,7 @@ package body seg_bus_tb_package is
     variable seg_cnt                : natural;
     variable byte_index             : natural;
     variable final_byte_cnt         : natural;
+    variable v_rx_frame             : protocol_frame_record;
   begin
 
     ---------------------------------------
@@ -1046,6 +1045,8 @@ package body seg_bus_tb_package is
     pkt_cnt := 0;
     byte_index := 0;
 
+    v_rx_frame.frame_byte_len := 0;
+    v_rx_frame.frame_data := (others=>(others=>'0'));
     while(pkt_cnt<rx_config.num_rx_pkts) loop
       ---------------------------------------
       -- Manage Backpressure and Process Frame
@@ -1103,23 +1104,30 @@ package body seg_bus_tb_package is
             seg_cnt := seg_cnt + 1;
 
             if(sop='1') then
+              -- Reset the temp v_rx_frame variable to prevent stale parts of a potentially larger previous packet from lingering
+              v_rx_frame.frame_byte_len := 0;
+              v_rx_frame.frame_data := (others=>(others=>'0'));
               -- Gather frame bytes
               for byte in bytes_per_seg-1 downto 0 loop
-                rx_frame.frame_data(byte_index) := seg_data((byte+1)*8-1 downto byte*8);
+                v_rx_frame.frame_data(byte_index) := seg_data((byte+1)*8-1 downto byte*8);
                 byte_index := byte_index + 1;
               end loop;
             elsif(eop='1') then
               final_byte_cnt := seg_cnt*bytes_per_seg - seg_eop_empty(seg);
+              v_rx_frame.frame_byte_len := final_byte_cnt;
 
               -- Update the FCS
               for byte in bytes_per_seg-1 downto 0 loop
-                rx_frame_valid <= '1';
-                rx_frame.frame_data(byte_index) := seg_data((byte+1)*8-1 downto byte*8);
+                v_rx_frame.frame_data(byte_index) := seg_data((byte+1)*8-1 downto byte*8);
                 byte_index := byte_index + 1;
                 if(byte_index=final_byte_cnt) then
                   exit;
                 end if;
               end loop;
+
+              -- Only update the output signal when the final bits of the packet are collected
+              rx_frame_valid <= '1';
+              rx_frame <= v_rx_frame;
 
               ---------------------------------------
               -- Clean Up
@@ -1130,7 +1138,7 @@ package body seg_bus_tb_package is
             else
               -- Update the FCS
               for byte in bytes_per_seg-1 downto 0 loop
-                rx_frame.frame_data(byte_index) := seg_data((byte+1)*8-1 downto byte*8);
+                v_rx_frame.frame_data(byte_index) := seg_data((byte+1)*8-1 downto byte*8);
                 byte_index := byte_index + 1;
               end loop;
             end if;

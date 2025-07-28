@@ -141,7 +141,8 @@ package body ipv4_tb_package is
     -- Invert computation
     v_checksum := not v_checksum;
 
-    if(v_checksum=to_unsigned(0,v_checksum'length)) then
+    -- Ignore extra carry bits at this point
+    if(v_checksum(15 downto 0)=to_unsigned(0,16)) then
       return true;
     else
       return false;
@@ -183,7 +184,7 @@ package body ipv4_tb_package is
     
     -- Done parsing IPv4 Header
     inner_protocol.frame_byte_len := ipv4_frame.frame_byte_len - ipv4_header_byte_len;
-    inner_protocol.frame_data(0 to ipv4_frame.frame_byte_len-ipv4_header_byte_len-1):= ipv4_frame.frame_data(ipv4_header_byte_len to ipv4_frame.frame_byte_len);
+    inner_protocol.frame_data(0 to ipv4_frame.frame_byte_len-ipv4_header_byte_len-1):= ipv4_frame.frame_data(ipv4_header_byte_len to ipv4_frame.frame_byte_len-1);
   
     ipv4_hdr_checksum_err := not is_ipv4_hdr_valid(ipv4_frame);
 

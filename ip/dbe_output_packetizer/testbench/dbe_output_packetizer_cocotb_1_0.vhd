@@ -39,6 +39,9 @@ library siriushdl;
   -- Fill in libraries as needed
   use siriushdl.common_tb_package.all;
   use siriushdl.seg_bus_tb_package.all;
+  use siriushdl.protocol_tb_package.all;
+  use siriushdl.ethernet_tb_package.all;
+  use siriushdl.ipv4_tb_package.all;
   use siriushdl.seg_bus_package_common.all;
   use siriushdl.pkg_sirius_def.slv_array;
   use siriushdl.pkg_sirius_def.unsigned_array;
@@ -52,75 +55,83 @@ entity dbe_output_packetizer_cocotb_1_0 is
   );
   port(
     -- Test Sequencing
-    i_aximm_config_done  : in  std_logic;
-    o_init_done          : out std_logic;
-    o_test_done          : out std_logic;
+    i_aximm_config_done         : in  std_logic;
+    o_init_done                 : out std_logic;
+    o_test_done                 : out std_logic;
 
     -- Test Config
-    i_data_gen_bytes     : in  natural;
-    i_ana0_rx_pkts       : in  natural;
-    i_ana1_rx_pkts       : in  natural;
-    i_ana2_rx_pkts       : in  natural;
+    i_data_gen_bytes            : in  natural;
+    i_ana0_rx_pkts              : in  natural;
+    i_ana1_rx_pkts              : in  natural;
+    i_ana2_rx_pkts              : in  natural;
 
     -- Test Results
-    o_ana0_rx_pkts       : out natural;
-    o_ana0_rx_bytes      : out natural;
-    o_ana0_rx_min        : out natural;
-    o_ana0_rx_max        : out natural;
+    o_ana0_rx_pkts              : out natural;
+    o_ana0_rx_bytes             : out natural;
+    o_ana0_rx_min               : out natural;
+    o_ana0_rx_max               : out natural;
 
-    o_ana1_rx_pkts       : out natural;
-    o_ana1_rx_bytes      : out natural;
-    o_ana1_rx_min        : out natural;
-    o_ana1_rx_max        : out natural;
+    o_ana1_rx_pkts              : out natural;
+    o_ana1_rx_bytes             : out natural;
+    o_ana1_rx_min               : out natural;
+    o_ana1_rx_max               : out natural;
 
-    o_ana2_rx_pkts       : out natural;
-    o_ana2_rx_bytes      : out natural;
-    o_ana2_rx_min        : out natural;
-    o_ana2_rx_max        : out natural;
+    o_ana2_rx_pkts              : out natural;
+    o_ana2_rx_bytes             : out natural;
+    o_ana2_rx_min               : out natural;
+    o_ana2_rx_max               : out natural;
+
+    o_parser0_etype_err_cnt     : out natural;
+    o_parser0_ipv4_hdr_err_cnt  : out natural;
+    o_parser0_ipv4_prot_err_cnt : out natural;
+
+    o_parser1_etype_err_cnt     : out natural;
+    o_parser1_ipv4_hdr_err_cnt  : out natural;
+    o_parser1_ipv4_prot_err_cnt : out natural;
 
     -- Generator AXI MM Interface
-    gen_aximm_reset      : in  std_logic;
-    gen_aximm_awvalid    : in  std_logic;
-    gen_aximm_awready    : out std_logic;
-    gen_aximm_awaddr     : in  std_logic_vector(31 downto 0);
-    gen_aximm_awprot     : in  std_logic_vector(2 downto 0);
-    gen_aximm_wvalid     : in  std_logic;
-    gen_aximm_wready     : out std_logic;
-    gen_aximm_wdata      : in  std_logic_vector(31 downto 0);
-    gen_aximm_wstrb      : in  std_logic_vector(3 downto 0);
-    gen_aximm_bvalid     : out std_logic;
-    gen_aximm_bready     : in  std_logic;
-    gen_aximm_bresp      : out std_logic_vector(1 downto 0);
-    gen_aximm_arvalid    : in  std_logic;
-    gen_aximm_arready    : out std_logic;
-    gen_aximm_araddr     : in  std_logic_vector(31 downto 0);
-    gen_aximm_arprot     : in  std_logic_vector(2 downto 0);
-    gen_aximm_rvalid     : out std_logic;
-    gen_aximm_rready     : in  std_logic;
-    gen_aximm_rdata      : out std_logic_vector(31 downto 0);
-    gen_aximm_rresp      : out std_logic_vector(1 downto 0);
+    gen_aximm_reset             : in  std_logic;
+    gen_aximm_awvalid           : in  std_logic;
+    gen_aximm_awready           : out std_logic;
+    gen_aximm_awaddr            : in  std_logic_vector(31 downto 0);
+    gen_aximm_awprot            : in  std_logic_vector(2 downto 0);
+    gen_aximm_wvalid            : in  std_logic;
+    gen_aximm_wready            : out std_logic;
+    gen_aximm_wdata             : in  std_logic_vector(31 downto 0);
+    gen_aximm_wstrb             : in  std_logic_vector(3 downto 0);
+    gen_aximm_bvalid            : out std_logic;
+    gen_aximm_bready            : in  std_logic;
+    gen_aximm_bresp             : out std_logic_vector(1 downto 0);
+    gen_aximm_arvalid           : in  std_logic;
+    gen_aximm_arready           : out std_logic;
+    gen_aximm_araddr            : in  std_logic_vector(31 downto 0);
+    gen_aximm_arprot            : in  std_logic_vector(2 downto 0);
+    gen_aximm_rvalid            : out std_logic;
+    gen_aximm_rready            : in  std_logic;
+    gen_aximm_rdata             : out std_logic_vector(31 downto 0);
+    gen_aximm_rresp             : out std_logic_vector(1 downto 0);
 
     -- DBE Switch AXI MM Interface
-    switch_aximm_reset   : in  std_logic;
-    switch_aximm_awvalid : in  std_logic;
-    switch_aximm_awready : out std_logic;
-    switch_aximm_awaddr  : in  std_logic_vector(31 downto 0);
-    switch_aximm_awprot  : in  std_logic_vector(2 downto 0);
-    switch_aximm_wvalid  : in  std_logic;
-    switch_aximm_wready  : out std_logic;
-    switch_aximm_wdata   : in  std_logic_vector(31 downto 0);
-    switch_aximm_wstrb   : in  std_logic_vector(3 downto 0);
-    switch_aximm_bvalid  : out std_logic;
-    switch_aximm_bready  : in  std_logic;
-    switch_aximm_bresp   : out std_logic_vector(1 downto 0);
-    switch_aximm_arvalid : in  std_logic;
-    switch_aximm_arready : out std_logic;
-    switch_aximm_araddr  : in  std_logic_vector(31 downto 0);
-    switch_aximm_arprot  : in  std_logic_vector(2 downto 0);
-    switch_aximm_rvalid  : out std_logic;
-    switch_aximm_rready  : in  std_logic;
-    switch_aximm_rdata   : out std_logic_vector(31 downto 0);
-    switch_aximm_rresp   : out std_logic_vector(1 downto 0)
+    switch_aximm_reset          : in  std_logic;
+    switch_aximm_awvalid        : in  std_logic;
+    switch_aximm_awready        : out std_logic;
+    switch_aximm_awaddr         : in  std_logic_vector(31 downto 0);
+    switch_aximm_awprot         : in  std_logic_vector(2 downto 0);
+    switch_aximm_wvalid         : in  std_logic;
+    switch_aximm_wready         : out std_logic;
+    switch_aximm_wdata          : in  std_logic_vector(31 downto 0);
+    switch_aximm_wstrb          : in  std_logic_vector(3 downto 0);
+    switch_aximm_bvalid         : out std_logic;
+    switch_aximm_bready         : in  std_logic;
+    switch_aximm_bresp          : out std_logic_vector(1 downto 0);
+    switch_aximm_arvalid        : in  std_logic;
+    switch_aximm_arready        : out std_logic;
+    switch_aximm_araddr         : in  std_logic_vector(31 downto 0);
+    switch_aximm_arprot         : in  std_logic_vector(2 downto 0);
+    switch_aximm_rvalid         : out std_logic;
+    switch_aximm_rready         : in  std_logic;
+    switch_aximm_rdata          : out std_logic_vector(31 downto 0);
+    switch_aximm_rresp          : out std_logic_vector(1 downto 0)
 
   );
 end entity;
@@ -354,14 +365,16 @@ begin
         wait_for_process_to_finish(p_1_config, process_flags);
 
         -- Start the test generator/analyzer
-        start_selected_processes((p_2_gen, p_3_ana0, p_4_ana1, p_5_data_log0, p_6_data_log1), process_flags);
+        start_selected_processes((p_2_gen, p_3_ana0, p_4_ana1, p_5_data_log0, p_6_data_log1, p_7_parser0, p_8_parser1), process_flags);
 
         -- Wait for the test case to complete
-        wait_for_process_to_finish(p_2_gen,     process_flags);
-        wait_for_process_to_finish(p_3_ana0,    process_flags);
-        wait_for_process_to_finish(p_4_ana1,    process_flags);
+        wait_for_process_to_finish(p_2_gen,       process_flags);
+        wait_for_process_to_finish(p_3_ana0,      process_flags);
+        wait_for_process_to_finish(p_4_ana1,      process_flags);
         wait_for_process_to_finish(p_5_data_log0, process_flags);
         wait_for_process_to_finish(p_6_data_log1, process_flags);
+        wait_for_process_to_finish(p_7_parser0,   process_flags);
+        wait_for_process_to_finish(p_8_parser1,   process_flags);
 
         -- Check for errors
         check_test_results(test_select, process_flags, test_flags);
@@ -691,7 +704,7 @@ begin
     variable v_eth_inner_protocol  : protocol_frame_record;
     variable v_ipv4_hdr            : ipv4_header_def;
     variable v_ipv4_inner_protocol : protocol_frame_record;
-    variable v_ipv4_checksum_err   : boolean
+    variable v_ipv4_checksum_err   : boolean;
   begin
     -- Start setup and control sequence here
     parser0_etype_err_cnt <= 0;
@@ -747,37 +760,75 @@ begin
     wait;
   end process;
 
-  p_packet_data_log_1 : process
+  o_parser0_etype_err_cnt      <= parser0_etype_err_cnt;
+  o_parser0_ipv4_hdr_err_cnt   <= parser0_ipv4_hdr_err_cnt;
+  o_parser0_ipv4_prot_err_cnt  <= parser0_ipv4_prot_err_cnt;
+
+  p_packet_parser_1 : process
+    variable v_pkt_cnt             : natural;
+    variable v_eth_hdr             : ethernet_frame_def;
+    variable v_eth_inner_protocol  : protocol_frame_record;
+    variable v_ipv4_hdr            : ipv4_header_def;
+    variable v_ipv4_inner_protocol : protocol_frame_record;
+    variable v_ipv4_checksum_err   : boolean;
   begin
     -- Start setup and control sequence here
-    init_process_status_flags(p_6_data_log1, process_flags);
+    parser1_etype_err_cnt <= 0;
+    parser1_ipv4_hdr_err_cnt <= 0;
+    parser1_ipv4_prot_err_cnt <= 0;
+    init_process_status_flags(p_8_parser1, process_flags);
 
     for test_select in 0 to num_tests-1 loop
       if(run_test(test_select)) then
         -- Let the sequencer tell the analyzer when to start
-        wait_for_process_start(p_6_data_log1, process_flags);
+        wait_for_process_start(p_8_parser1, process_flags);
 
-        -- Wrap packets into a covenient format
-        collect_packets(ana1_rx_config,
-                        eth_clk,
-                        ana1_seg_bus_rx_if,
-                        data_log_1_frame_valid,
-                        data_log_1_frame);
+        -- Parse packets and check for errors and expectations
+        v_pkt_cnt := 0;
+        while v_pkt_cnt < ana0_rx_config.num_rx_pkts loop
+          wait until eth_clk'event and eth_clk='1';
+          if(data_log_1_frame_valid='1') then
+            v_pkt_cnt := v_pkt_cnt + 1;
+            parse_ethernet_header(false, data_log_1_frame, v_eth_hdr, v_eth_inner_protocol);
+
+            -- Check for unexpected protocols
+            if(v_eth_hdr.ethernet_frame_header.ether_type/=x"0800") then
+              -- Only expecting IPv4 in this test
+              parser1_etype_err_cnt <= parser1_etype_err_cnt + 1;
+            else
+              -- Must be an IPv4 packet
+              parse_ipv4_frame(v_eth_inner_protocol, v_ipv4_hdr, v_ipv4_inner_protocol, v_ipv4_checksum_err);
+              if(v_ipv4_checksum_err) then
+                parser1_ipv4_hdr_err_cnt <= parser1_ipv4_hdr_err_cnt + 1;
+              else
+                -- Header is good so prot is reliable
+                if(v_ipv4_hdr.prot/=x"11") then
+                  parser1_ipv4_prot_err_cnt <= parser1_ipv4_prot_err_cnt + 1;
+                end if;
+              end if;
+
+            end if;
+          end if;
+        end loop;
 
         -- Let the other processes know the analyzer has finished
-        process_done(p_6_data_log1, process_flags);
+        process_done(p_8_parser1, process_flags);
 
         -- Now wait for all remaining components of the test to finish
         wait_for_test_to_complete(test_select, test_flags);
 
         -- Clear the process status and wrap up for this test
-        init_process_status_flags(p_6_data_log1, process_flags);
+        init_process_status_flags(p_8_parser1, process_flags);
       end if;
     end loop;
 
     -- Final wait to end process
     wait;
   end process;
+
+  o_parser1_etype_err_cnt      <= parser1_etype_err_cnt;
+  o_parser1_ipv4_hdr_err_cnt   <= parser1_ipv4_hdr_err_cnt;
+  o_parser1_ipv4_prot_err_cnt  <= parser1_ipv4_prot_err_cnt;
 
   -----------------------------
   -- UUT

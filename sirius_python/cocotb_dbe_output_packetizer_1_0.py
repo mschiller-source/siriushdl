@@ -216,6 +216,36 @@ async def checkTestResults(dut,
     error = True
     errorStr += f"Analyzer 2 expected maximum packet size of {ana2StreamStats.pktSizeMax} bytes but largest packet was actually {dut.o_ana2_rx_max.value} bytes instead.\n"
 
+  #####################
+  # Parser 0
+  #####################
+  if(dut.o_parser0_etype_err_cnt.value != 0):
+    error = True
+    errorStr += f"Parser 0 expected an IPv4 ethertype but received {dut.o_parser0_etype_err_cnt.value} packets with an unexpected ethertype.\n"
+
+  if(dut.o_parser0_ipv4_hdr_err_cnt.value != 0):
+    error = True
+    errorStr += f"Parser 0 received {dut.o_parser0_ipv4_hdr_err_cnt.value} packets with an invalid IPv4 header checksum.\n"
+
+  if(dut.o_parser0_ipv4_prot_err_cnt.value != 0):
+    error = True
+    errorStr += f"Parser 0 expected IPv4 packets with an inner protocol of UDP but received {dut.o_parser0_ipv4_prot_err_cnt.value} packets with an unexpected IPv4 inner protocol.\n"
+
+  #####################
+  # Parser 1
+  #####################
+  if(dut.o_parser1_etype_err_cnt.value != 0):
+    error = True
+    errorStr += f"Parser 1 expected an IPv4 ethertype but received {dut.o_parser1_etype_err_cnt.value} packets with an unexpected ethertype.\n"
+
+  if(dut.o_parser1_ipv4_hdr_err_cnt.value != 0):
+    error = True
+    errorStr += f"Parser 1 received {dut.o_parser1_ipv4_hdr_err_cnt.value} packets with an invalid IPv4 header checksum.\n"
+
+  if(dut.o_parser1_ipv4_prot_err_cnt.value != 0):
+    error = True
+    errorStr += f"Parser 1 expected IPv4 packets with an inner protocol of UDP but received {dut.o_parser1_ipv4_prot_err_cnt.value} packets with an unexpected IPv4 inner protocol.\n"
+
   if(error):
     assert False, errorStr
 
