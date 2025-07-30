@@ -612,9 +612,9 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
       -------------------------
       -- Stream Queue Status Interface
       -------------------------
-      i_client_req              => (g_num_clients=1 downto 0=>'0'), -- Using the internal client for now
-      i_client_stream_id        => (g_num_clients=1 downto 0=>(g_num_streams_log-1 downto 0 => '0')),
-      i_client_bytes_avail      => (g_num_clients=1 downto 0=>(15 downto 0 => '0')),
+      i_client_req              => (1 downto 0=>'0'), -- Using the internal client for now
+      i_client_stream_id        => (1 downto 0=>(5 downto 0 => '0')),
+      i_client_bytes_avail      => (1 downto 0=>(15 downto 0 => '0')),
 
       -------------------------
       -- Output (Eth clock domain)
@@ -638,7 +638,7 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
 
   egr_port_clk(0)                <= i_eth_mac_400g_0_if_clk;
   egr_port_srst(0)               <= i_eth_mac_400g_0_if_clk_srst;
-  egr_port_ready(0)              <= i_eth_mac_400g_0_tx_mac_ready;
+  egr_port_rdy(0)                <= i_eth_mac_400g_0_tx_mac_ready;
   o_eth_mac_400g_0_seg_bus_tx_if <= egr_port_dst_seg_bus_if(0);
 
   ---------------------
@@ -653,7 +653,7 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
 
   egr_port_clk(1)                <= i_eth_mac_400g_1_if_clk;
   egr_port_srst(1)               <= i_eth_mac_400g_1_if_clk_srst;
-  egr_port_ready(1)              <= i_eth_mac_400g_1_tx_mac_ready;
+  egr_port_rdy(1)                <= i_eth_mac_400g_1_tx_mac_ready;
   o_eth_mac_400g_1_seg_bus_tx_if <= egr_port_dst_seg_bus_if(1);
 
   ---------------------
@@ -665,7 +665,7 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
 
   egr_port_clk(2)                <= i_eth_mac_400g_0_if_clk;
   egr_port_srst(2)               <= i_eth_mac_400g_0_if_clk_srst;
-  egr_port_ready(2)              <= '1';
+  egr_port_rdy(2)                <= '1';
 
 
   switch : entity siriushdl.dbe_switch_1_0
@@ -697,8 +697,8 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
       -------------------------
       -- Source Ethernet Clock/Reset
       -------------------------
-      i_src_clk                   => ing_clk_input,
-      i_src_rst                   => ing_srst_input,
+      i_src_clk                   => ing_port_clk,
+      i_src_rst                   => ing_port_srst,
 
       i_src_seg_bus_if            => ing_port_src_seg_bus_if,
       i_src_pkt_abort             => ing_port_src_seg_bus_abort,
@@ -708,11 +708,11 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
       -------------------------
       -- Dest Ethernet Clock/Reset
       -------------------------
-      i_dest_clk                  => egr_clk_input,
-      i_dest_rst                  => egr_srst_input,
+      i_dest_clk                  => egr_port_clk,
+      i_dest_rst                  => egr_port_srst,
 
-      i_dest_port_ready           => egr_port_seg_bus_ready,
-      o_dest_seg_bus_if           => egr_port_seg_bus_if
+      i_dest_port_ready           => egr_port_rdy,
+      o_dest_seg_bus_if           => egr_port_dst_seg_bus_if
 
     );
 
