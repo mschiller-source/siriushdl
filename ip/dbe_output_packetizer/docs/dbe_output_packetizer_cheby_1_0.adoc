@@ -4,167 +4,177 @@
 |===
 |HW address | Type | Name | HDL name
 
-|0x0000-0x007f
+|0x0000
+|REG
+|gen_ctrl
+|gen_ctrl
+
+|0x0004
+|REG
+|gen_stats
+|gen_stats
+
+|0x0080-0x00ff
 |BLOCK
 |egress_ports
 |egress_ports
 
-|0x0000-0x003b
+|0x0080-0x00bb
 |BLOCK
 |egress_ports.0
 |egress_ports_0
 
-|0x0000
+|0x0080
 |REG
 |egress_ports.0.mac_da_lo
 |egress_ports_0_mac_da_lo
 
-|0x0004
+|0x0084
 |REG
 |egress_ports.0.mac_da_hi
 |egress_ports_0_mac_da_hi
 
-|0x0008
+|0x0088
 |REG
 |egress_ports.0.mac_sa_lo
 |egress_ports_0_mac_sa_lo
 
-|0x000c
+|0x008c
 |REG
 |egress_ports.0.mac_sa_hi
 |egress_ports_0_mac_sa_hi
 
-|0x0010
+|0x0090
 |REG
 |egress_ports.0.vlan_tag_stack
 |egress_ports_0_vlan_tag_stack
 
-|0x0014
+|0x0094
 |REG
 |egress_ports.0.vlan1_tag
 |egress_ports_0_vlan1_tag
 
-|0x0018
+|0x0098
 |REG
 |egress_ports.0.vlan2_tag
 |egress_ports_0_vlan2_tag
 
-|0x001c
+|0x009c
 |REG
 |egress_ports.0.ethertype
 |egress_ports_0_ethertype
 
-|0x0020
+|0x00a0
 |REG
 |egress_ports.0.ipv4_dscp
 |egress_ports_0_ipv4_dscp
 
-|0x0024
+|0x00a4
 |REG
 |egress_ports.0.ip_sa_0
 |egress_ports_0_ip_sa_0
 
-|0x0028
+|0x00a8
 |REG
 |egress_ports.0.ip_sa_1
 |egress_ports_0_ip_sa_1
 
-|0x002c
+|0x00ac
 |REG
 |egress_ports.0.ip_sa_2
 |egress_ports_0_ip_sa_2
 
-|0x0030
+|0x00b0
 |REG
 |egress_ports.0.ip_sa_3
 |egress_ports_0_ip_sa_3
 
-|0x0034
+|0x00b4
 |REG
 |egress_ports.0.udp_ports
 |egress_ports_0_udp_ports
 
-|0x0038
+|0x00b8
 |REG
 |egress_ports.0.port_max_l2_rate
 |egress_ports_0_port_max_l2_rate
 
-|0x003c-0x0077
+|0x00bc-0x00f7
 |BLOCK
 |egress_ports.1
 |egress_ports_1
 
-|0x003c
+|0x00bc
 |REG
 |egress_ports.1.mac_da_lo
 |egress_ports_1_mac_da_lo
 
-|0x0040
+|0x00c0
 |REG
 |egress_ports.1.mac_da_hi
 |egress_ports_1_mac_da_hi
 
-|0x0044
+|0x00c4
 |REG
 |egress_ports.1.mac_sa_lo
 |egress_ports_1_mac_sa_lo
 
-|0x0048
+|0x00c8
 |REG
 |egress_ports.1.mac_sa_hi
 |egress_ports_1_mac_sa_hi
 
-|0x004c
+|0x00cc
 |REG
 |egress_ports.1.vlan_tag_stack
 |egress_ports_1_vlan_tag_stack
 
-|0x0050
+|0x00d0
 |REG
 |egress_ports.1.vlan1_tag
 |egress_ports_1_vlan1_tag
 
-|0x0054
+|0x00d4
 |REG
 |egress_ports.1.vlan2_tag
 |egress_ports_1_vlan2_tag
 
-|0x0058
+|0x00d8
 |REG
 |egress_ports.1.ethertype
 |egress_ports_1_ethertype
 
-|0x005c
+|0x00dc
 |REG
 |egress_ports.1.ipv4_dscp
 |egress_ports_1_ipv4_dscp
 
-|0x0060
+|0x00e0
 |REG
 |egress_ports.1.ip_sa_0
 |egress_ports_1_ip_sa_0
 
-|0x0064
+|0x00e4
 |REG
 |egress_ports.1.ip_sa_1
 |egress_ports_1_ip_sa_1
 
-|0x0068
+|0x00e8
 |REG
 |egress_ports.1.ip_sa_2
 |egress_ports_1_ip_sa_2
 
-|0x006c
+|0x00ec
 |REG
 |egress_ports.1.ip_sa_3
 |egress_ports_1_ip_sa_3
 
-|0x0070
+|0x00f0
 |REG
 |egress_ports.1.udp_ports
 |egress_ports_1_udp_ports
 
-|0x0074
+|0x00f4
 |REG
 |egress_ports.1.port_max_l2_rate
 |egress_ports_1_port_max_l2_rate
@@ -5941,10 +5951,186 @@
 |===
 
 == Registers description
+=== gen_ctrl
+[horizontal]
+HDL name:: gen_ctrl
+address:: 0x0
+block offset:: 0x0
+access mode:: rw
+
+Control for the entire generator
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+s| enable
+|===
+
+enable::
+Allows packets to be generated; Only change config when generator is disabled and not running.
+
+=== gen_stats
+[horizontal]
+HDL name:: gen_stats
+address:: 0x4
+block offset:: 0x4
+access mode:: ro
+
+Status for the entire generator
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+s| running
+|===
+
+running::
+0 -> generator isn't running so safe to change config; 1 -> generator is running so don't change config
+
 === egress_ports.0.mac_da_lo
 [horizontal]
 HDL name:: egress_ports_0_mac_da_lo
-address:: 0x0
+address:: 0x80
 block offset:: 0x0
 access mode:: rw
 
@@ -6000,7 +6186,7 @@ Lower 32-bits of the Egress Port's MAC DA
 === egress_ports.0.mac_da_hi
 [horizontal]
 HDL name:: egress_ports_0_mac_da_hi
-address:: 0x4
+address:: 0x84
 block offset:: 0x4
 access mode:: rw
 
@@ -6074,7 +6260,7 @@ Upper 16-bits of the Egress Port's MAC DA
 === egress_ports.0.mac_sa_lo
 [horizontal]
 HDL name:: egress_ports_0_mac_sa_lo
-address:: 0x8
+address:: 0x88
 block offset:: 0x8
 access mode:: rw
 
@@ -6130,7 +6316,7 @@ Lower 32-bits of the Egress Port's MAC SA
 === egress_ports.0.mac_sa_hi
 [horizontal]
 HDL name:: egress_ports_0_mac_sa_hi
-address:: 0xc
+address:: 0x8c
 block offset:: 0xc
 access mode:: rw
 
@@ -6204,7 +6390,7 @@ Upper 16-bits of the Egress Port's MAC SA
 === egress_ports.0.vlan_tag_stack
 [horizontal]
 HDL name:: egress_ports_0_vlan_tag_stack
-address:: 0x10
+address:: 0x90
 block offset:: 0x10
 access mode:: rw
 
@@ -6291,7 +6477,7 @@ vlan_tag_cnt::
 === egress_ports.0.vlan1_tag
 [horizontal]
 HDL name:: egress_ports_0_vlan1_tag
-address:: 0x14
+address:: 0x94
 block offset:: 0x14
 access mode:: rw
 
@@ -6359,7 +6545,7 @@ Ethertype assigned to VLAN1 (e.g. 0x8100)
 === egress_ports.0.vlan2_tag
 [horizontal]
 HDL name:: egress_ports_0_vlan2_tag
-address:: 0x18
+address:: 0x98
 block offset:: 0x18
 access mode:: rw
 
@@ -6427,7 +6613,7 @@ Ethertype assigned to VLAN2 (e.g. 0x8100)
 === egress_ports.0.ethertype
 [horizontal]
 HDL name:: egress_ports_0_ethertype
-address:: 0x1c
+address:: 0x9c
 block offset:: 0x1c
 access mode:: rw
 
@@ -6501,7 +6687,7 @@ Ethertype
 === egress_ports.0.ipv4_dscp
 [horizontal]
 HDL name:: egress_ports_0_ipv4_dscp
-address:: 0x20
+address:: 0xa0
 block offset:: 0x20
 access mode:: rw
 
@@ -6584,7 +6770,7 @@ IPv4 DSCP field
 === egress_ports.0.ip_sa_0
 [horizontal]
 HDL name:: egress_ports_0_ip_sa_0
-address:: 0x24
+address:: 0xa4
 block offset:: 0x24
 access mode:: rw
 
@@ -6640,7 +6826,7 @@ access mode:: rw
 === egress_ports.0.ip_sa_1
 [horizontal]
 HDL name:: egress_ports_0_ip_sa_1
-address:: 0x28
+address:: 0xa8
 block offset:: 0x28
 access mode:: rw
 
@@ -6696,7 +6882,7 @@ access mode:: rw
 === egress_ports.0.ip_sa_2
 [horizontal]
 HDL name:: egress_ports_0_ip_sa_2
-address:: 0x2c
+address:: 0xac
 block offset:: 0x2c
 access mode:: rw
 
@@ -6752,7 +6938,7 @@ access mode:: rw
 === egress_ports.0.ip_sa_3
 [horizontal]
 HDL name:: egress_ports_0_ip_sa_3
-address:: 0x30
+address:: 0xb0
 block offset:: 0x30
 access mode:: rw
 
@@ -6808,7 +6994,7 @@ access mode:: rw
 === egress_ports.0.udp_ports
 [horizontal]
 HDL name:: egress_ports_0_udp_ports
-address:: 0x34
+address:: 0xb4
 block offset:: 0x34
 access mode:: rw
 
@@ -6870,7 +7056,7 @@ UDP Source Port
 === egress_ports.0.port_max_l2_rate
 [horizontal]
 HDL name:: egress_ports_0_port_max_l2_rate
-address:: 0x38
+address:: 0xb8
 block offset:: 0x38
 access mode:: rw
 
@@ -6926,7 +7112,7 @@ Egress Port's Max Allowed L2 Rate
 === egress_ports.1.mac_da_lo
 [horizontal]
 HDL name:: egress_ports_1_mac_da_lo
-address:: 0x3c
+address:: 0xbc
 block offset:: 0x0
 access mode:: rw
 
@@ -6982,7 +7168,7 @@ Lower 32-bits of the Egress Port's MAC DA
 === egress_ports.1.mac_da_hi
 [horizontal]
 HDL name:: egress_ports_1_mac_da_hi
-address:: 0x40
+address:: 0xc0
 block offset:: 0x4
 access mode:: rw
 
@@ -7056,7 +7242,7 @@ Upper 16-bits of the Egress Port's MAC DA
 === egress_ports.1.mac_sa_lo
 [horizontal]
 HDL name:: egress_ports_1_mac_sa_lo
-address:: 0x44
+address:: 0xc4
 block offset:: 0x8
 access mode:: rw
 
@@ -7112,7 +7298,7 @@ Lower 32-bits of the Egress Port's MAC SA
 === egress_ports.1.mac_sa_hi
 [horizontal]
 HDL name:: egress_ports_1_mac_sa_hi
-address:: 0x48
+address:: 0xc8
 block offset:: 0xc
 access mode:: rw
 
@@ -7186,7 +7372,7 @@ Upper 16-bits of the Egress Port's MAC SA
 === egress_ports.1.vlan_tag_stack
 [horizontal]
 HDL name:: egress_ports_1_vlan_tag_stack
-address:: 0x4c
+address:: 0xcc
 block offset:: 0x10
 access mode:: rw
 
@@ -7273,7 +7459,7 @@ vlan_tag_cnt::
 === egress_ports.1.vlan1_tag
 [horizontal]
 HDL name:: egress_ports_1_vlan1_tag
-address:: 0x50
+address:: 0xd0
 block offset:: 0x14
 access mode:: rw
 
@@ -7341,7 +7527,7 @@ Ethertype assigned to VLAN1 (e.g. 0x8100)
 === egress_ports.1.vlan2_tag
 [horizontal]
 HDL name:: egress_ports_1_vlan2_tag
-address:: 0x54
+address:: 0xd4
 block offset:: 0x18
 access mode:: rw
 
@@ -7409,7 +7595,7 @@ Ethertype assigned to VLAN2 (e.g. 0x8100)
 === egress_ports.1.ethertype
 [horizontal]
 HDL name:: egress_ports_1_ethertype
-address:: 0x58
+address:: 0xd8
 block offset:: 0x1c
 access mode:: rw
 
@@ -7483,7 +7669,7 @@ Ethertype
 === egress_ports.1.ipv4_dscp
 [horizontal]
 HDL name:: egress_ports_1_ipv4_dscp
-address:: 0x5c
+address:: 0xdc
 block offset:: 0x20
 access mode:: rw
 
@@ -7566,7 +7752,7 @@ IPv4 DSCP field
 === egress_ports.1.ip_sa_0
 [horizontal]
 HDL name:: egress_ports_1_ip_sa_0
-address:: 0x60
+address:: 0xe0
 block offset:: 0x24
 access mode:: rw
 
@@ -7622,7 +7808,7 @@ access mode:: rw
 === egress_ports.1.ip_sa_1
 [horizontal]
 HDL name:: egress_ports_1_ip_sa_1
-address:: 0x64
+address:: 0xe4
 block offset:: 0x28
 access mode:: rw
 
@@ -7678,7 +7864,7 @@ access mode:: rw
 === egress_ports.1.ip_sa_2
 [horizontal]
 HDL name:: egress_ports_1_ip_sa_2
-address:: 0x68
+address:: 0xe8
 block offset:: 0x2c
 access mode:: rw
 
@@ -7734,7 +7920,7 @@ access mode:: rw
 === egress_ports.1.ip_sa_3
 [horizontal]
 HDL name:: egress_ports_1_ip_sa_3
-address:: 0x6c
+address:: 0xec
 block offset:: 0x30
 access mode:: rw
 
@@ -7790,7 +7976,7 @@ access mode:: rw
 === egress_ports.1.udp_ports
 [horizontal]
 HDL name:: egress_ports_1_udp_ports
-address:: 0x70
+address:: 0xf0
 block offset:: 0x34
 access mode:: rw
 
@@ -7852,7 +8038,7 @@ UDP Source Port
 === egress_ports.1.port_max_l2_rate
 [horizontal]
 HDL name:: egress_ports_1_port_max_l2_rate
-address:: 0x74
+address:: 0xf4
 block offset:: 0x38
 access mode:: rw
 
@@ -8240,7 +8426,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -8251,7 +8437,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -8262,7 +8448,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -8273,10 +8459,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.0.stream_con_6
@@ -8367,7 +8553,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -8764,7 +8950,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -8775,7 +8961,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -8786,7 +8972,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -8797,10 +8983,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.1.stream_con_6
@@ -8891,7 +9077,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -9288,7 +9474,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -9299,7 +9485,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -9310,7 +9496,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -9321,10 +9507,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.2.stream_con_6
@@ -9415,7 +9601,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -9812,7 +9998,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -9823,7 +10009,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -9834,7 +10020,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -9845,10 +10031,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.3.stream_con_6
@@ -9939,7 +10125,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -10336,7 +10522,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -10347,7 +10533,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -10358,7 +10544,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -10369,10 +10555,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.4.stream_con_6
@@ -10463,7 +10649,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -10860,7 +11046,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -10871,7 +11057,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -10882,7 +11068,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -10893,10 +11079,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.5.stream_con_6
@@ -10987,7 +11173,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -11384,7 +11570,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -11395,7 +11581,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -11406,7 +11592,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -11417,10 +11603,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.6.stream_con_6
@@ -11511,7 +11697,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -11908,7 +12094,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -11919,7 +12105,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -11930,7 +12116,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -11941,10 +12127,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.7.stream_con_6
@@ -12035,7 +12221,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -12432,7 +12618,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -12443,7 +12629,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -12454,7 +12640,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -12465,10 +12651,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.8.stream_con_6
@@ -12559,7 +12745,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -12956,7 +13142,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -12967,7 +13153,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -12978,7 +13164,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -12989,10 +13175,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.9.stream_con_6
@@ -13083,7 +13269,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -13480,7 +13666,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -13491,7 +13677,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -13502,7 +13688,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -13513,10 +13699,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.10.stream_con_6
@@ -13607,7 +13793,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -14004,7 +14190,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -14015,7 +14201,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -14026,7 +14212,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -14037,10 +14223,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.11.stream_con_6
@@ -14131,7 +14317,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -14528,7 +14714,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -14539,7 +14725,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -14550,7 +14736,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -14561,10 +14747,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.12.stream_con_6
@@ -14655,7 +14841,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -15052,7 +15238,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -15063,7 +15249,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -15074,7 +15260,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -15085,10 +15271,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.13.stream_con_6
@@ -15179,7 +15365,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -15576,7 +15762,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -15587,7 +15773,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -15598,7 +15784,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -15609,10 +15795,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.14.stream_con_6
@@ -15703,7 +15889,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -16100,7 +16286,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -16111,7 +16297,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -16122,7 +16308,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -16133,10 +16319,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.15.stream_con_6
@@ -16227,7 +16413,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -16624,7 +16810,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -16635,7 +16821,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -16646,7 +16832,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -16657,10 +16843,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.16.stream_con_6
@@ -16751,7 +16937,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -17148,7 +17334,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -17159,7 +17345,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -17170,7 +17356,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -17181,10 +17367,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.17.stream_con_6
@@ -17275,7 +17461,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -17672,7 +17858,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -17683,7 +17869,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -17694,7 +17880,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -17705,10 +17891,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.18.stream_con_6
@@ -17799,7 +17985,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -18196,7 +18382,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -18207,7 +18393,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -18218,7 +18404,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -18229,10 +18415,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.19.stream_con_6
@@ -18323,7 +18509,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -18720,7 +18906,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -18731,7 +18917,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -18742,7 +18928,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -18753,10 +18939,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.20.stream_con_6
@@ -18847,7 +19033,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -19244,7 +19430,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -19255,7 +19441,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -19266,7 +19452,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -19277,10 +19463,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.21.stream_con_6
@@ -19371,7 +19557,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -19768,7 +19954,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -19779,7 +19965,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -19790,7 +19976,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -19801,10 +19987,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.22.stream_con_6
@@ -19895,7 +20081,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -20292,7 +20478,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -20303,7 +20489,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -20314,7 +20500,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -20325,10 +20511,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.23.stream_con_6
@@ -20419,7 +20605,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -20816,7 +21002,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -20827,7 +21013,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -20838,7 +21024,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -20849,10 +21035,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.24.stream_con_6
@@ -20943,7 +21129,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -21340,7 +21526,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -21351,7 +21537,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -21362,7 +21548,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -21373,10 +21559,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.25.stream_con_6
@@ -21467,7 +21653,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -21864,7 +22050,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -21875,7 +22061,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -21886,7 +22072,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -21897,10 +22083,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.26.stream_con_6
@@ -21991,7 +22177,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -22388,7 +22574,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -22399,7 +22585,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -22410,7 +22596,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -22421,10 +22607,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.27.stream_con_6
@@ -22515,7 +22701,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -22912,7 +23098,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -22923,7 +23109,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -22934,7 +23120,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -22945,10 +23131,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.28.stream_con_6
@@ -23039,7 +23225,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -23436,7 +23622,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -23447,7 +23633,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -23458,7 +23644,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -23469,10 +23655,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.29.stream_con_6
@@ -23563,7 +23749,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -23960,7 +24146,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -23971,7 +24157,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -23982,7 +24168,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -23993,10 +24179,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.30.stream_con_6
@@ -24087,7 +24273,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -24484,7 +24670,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -24495,7 +24681,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -24506,7 +24692,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -24517,10 +24703,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.31.stream_con_6
@@ -24611,7 +24797,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -25008,7 +25194,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -25019,7 +25205,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -25030,7 +25216,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -25041,10 +25227,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.32.stream_con_6
@@ -25135,7 +25321,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -25532,7 +25718,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -25543,7 +25729,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -25554,7 +25740,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -25565,10 +25751,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.33.stream_con_6
@@ -25659,7 +25845,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -26056,7 +26242,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -26067,7 +26253,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -26078,7 +26264,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -26089,10 +26275,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.34.stream_con_6
@@ -26183,7 +26369,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -26580,7 +26766,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -26591,7 +26777,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -26602,7 +26788,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -26613,10 +26799,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.35.stream_con_6
@@ -26707,7 +26893,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -27104,7 +27290,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -27115,7 +27301,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -27126,7 +27312,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -27137,10 +27323,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.36.stream_con_6
@@ -27231,7 +27417,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -27628,7 +27814,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -27639,7 +27825,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -27650,7 +27836,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -27661,10 +27847,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.37.stream_con_6
@@ -27755,7 +27941,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -28152,7 +28338,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -28163,7 +28349,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -28174,7 +28360,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -28185,10 +28371,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.38.stream_con_6
@@ -28279,7 +28465,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -28676,7 +28862,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -28687,7 +28873,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -28698,7 +28884,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -28709,10 +28895,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.39.stream_con_6
@@ -28803,7 +28989,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -29200,7 +29386,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -29211,7 +29397,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -29222,7 +29408,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -29233,10 +29419,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.40.stream_con_6
@@ -29327,7 +29513,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -29724,7 +29910,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -29735,7 +29921,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -29746,7 +29932,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -29757,10 +29943,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.41.stream_con_6
@@ -29851,7 +30037,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -30248,7 +30434,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -30259,7 +30445,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -30270,7 +30456,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -30281,10 +30467,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.42.stream_con_6
@@ -30375,7 +30561,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -30772,7 +30958,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -30783,7 +30969,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -30794,7 +30980,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -30805,10 +30991,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.43.stream_con_6
@@ -30899,7 +31085,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -31296,7 +31482,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -31307,7 +31493,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -31318,7 +31504,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -31329,10 +31515,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.44.stream_con_6
@@ -31423,7 +31609,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -31820,7 +32006,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -31831,7 +32017,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -31842,7 +32028,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -31853,10 +32039,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.45.stream_con_6
@@ -31947,7 +32133,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -32344,7 +32530,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -32355,7 +32541,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -32366,7 +32552,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -32377,10 +32563,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.46.stream_con_6
@@ -32471,7 +32657,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -32868,7 +33054,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -32879,7 +33065,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -32890,7 +33076,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -32901,10 +33087,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.47.stream_con_6
@@ -32995,7 +33181,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -33392,7 +33578,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -33403,7 +33589,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -33414,7 +33600,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -33425,10 +33611,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.48.stream_con_6
@@ -33519,7 +33705,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -33916,7 +34102,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -33927,7 +34113,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -33938,7 +34124,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -33949,10 +34135,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.49.stream_con_6
@@ -34043,7 +34229,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -34440,7 +34626,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -34451,7 +34637,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -34462,7 +34648,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -34473,10 +34659,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.50.stream_con_6
@@ -34567,7 +34753,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -34964,7 +35150,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -34975,7 +35161,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -34986,7 +35172,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -34997,10 +35183,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.51.stream_con_6
@@ -35091,7 +35277,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -35488,7 +35674,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -35499,7 +35685,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -35510,7 +35696,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -35521,10 +35707,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.52.stream_con_6
@@ -35615,7 +35801,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -36012,7 +36198,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -36023,7 +36209,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -36034,7 +36220,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -36045,10 +36231,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.53.stream_con_6
@@ -36139,7 +36325,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -36536,7 +36722,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -36547,7 +36733,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -36558,7 +36744,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -36569,10 +36755,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.54.stream_con_6
@@ -36663,7 +36849,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -37060,7 +37246,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -37071,7 +37257,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -37082,7 +37268,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -37093,10 +37279,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.55.stream_con_6
@@ -37187,7 +37373,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -37584,7 +37770,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -37595,7 +37781,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -37606,7 +37792,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -37617,10 +37803,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.56.stream_con_6
@@ -37711,7 +37897,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -38108,7 +38294,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -38119,7 +38305,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -38130,7 +38316,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -38141,10 +38327,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.57.stream_con_6
@@ -38235,7 +38421,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -38632,7 +38818,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -38643,7 +38829,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -38654,7 +38840,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -38665,10 +38851,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.58.stream_con_6
@@ -38759,7 +38945,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -39156,7 +39342,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -39167,7 +39353,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -39178,7 +39364,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -39189,10 +39375,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.59.stream_con_6
@@ -39283,7 +39469,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -39680,7 +39866,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -39691,7 +39877,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -39702,7 +39888,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -39713,10 +39899,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.60.stream_con_6
@@ -39807,7 +39993,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -40204,7 +40390,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -40215,7 +40401,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -40226,7 +40412,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -40237,10 +40423,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.61.stream_con_6
@@ -40331,7 +40517,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -40728,7 +40914,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -40739,7 +40925,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -40750,7 +40936,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -40761,10 +40947,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.62.stream_con_6
@@ -40855,7 +41041,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -41252,7 +41438,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -41263,7 +41449,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -41274,7 +41460,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -41285,10 +41471,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.63.stream_con_6
@@ -41379,7 +41565,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -41776,7 +41962,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -41787,7 +41973,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -41798,7 +41984,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -41809,10 +41995,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.64.stream_con_6
@@ -41903,7 +42089,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -42300,7 +42486,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -42311,7 +42497,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -42322,7 +42508,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -42333,10 +42519,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.65.stream_con_6
@@ -42427,7 +42613,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -42824,7 +43010,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -42835,7 +43021,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -42846,7 +43032,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -42857,10 +43043,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.66.stream_con_6
@@ -42951,7 +43137,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -43348,7 +43534,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -43359,7 +43545,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -43370,7 +43556,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -43381,10 +43567,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.67.stream_con_6
@@ -43475,7 +43661,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -43872,7 +44058,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -43883,7 +44069,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -43894,7 +44080,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -43905,10 +44091,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.68.stream_con_6
@@ -43999,7 +44185,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -44396,7 +44582,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -44407,7 +44593,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -44418,7 +44604,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -44429,10 +44615,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.69.stream_con_6
@@ -44523,7 +44709,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -44920,7 +45106,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -44931,7 +45117,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -44942,7 +45128,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -44953,10 +45139,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.70.stream_con_6
@@ -45047,7 +45233,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -45444,7 +45630,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -45455,7 +45641,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -45466,7 +45652,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -45477,10 +45663,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.71.stream_con_6
@@ -45571,7 +45757,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -45968,7 +46154,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -45979,7 +46165,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -45990,7 +46176,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -46001,10 +46187,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.72.stream_con_6
@@ -46095,7 +46281,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -46492,7 +46678,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -46503,7 +46689,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -46514,7 +46700,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -46525,10 +46711,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.73.stream_con_6
@@ -46619,7 +46805,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -47016,7 +47202,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -47027,7 +47213,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -47038,7 +47224,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -47049,10 +47235,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.74.stream_con_6
@@ -47143,7 +47329,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -47540,7 +47726,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -47551,7 +47737,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -47562,7 +47748,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -47573,10 +47759,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.75.stream_con_6
@@ -47667,7 +47853,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -48064,7 +48250,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -48075,7 +48261,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -48086,7 +48272,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -48097,10 +48283,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.76.stream_con_6
@@ -48191,7 +48377,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -48588,7 +48774,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -48599,7 +48785,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -48610,7 +48796,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -48621,10 +48807,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.77.stream_con_6
@@ -48715,7 +48901,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -49112,7 +49298,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -49123,7 +49309,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -49134,7 +49320,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -49145,10 +49331,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.78.stream_con_6
@@ -49239,7 +49425,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -49636,7 +49822,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -49647,7 +49833,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -49658,7 +49844,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -49669,10 +49855,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.79.stream_con_6
@@ -49763,7 +49949,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -50160,7 +50346,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -50171,7 +50357,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -50182,7 +50368,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -50193,10 +50379,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.80.stream_con_6
@@ -50287,7 +50473,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -50684,7 +50870,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -50695,7 +50881,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -50706,7 +50892,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -50717,10 +50903,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.81.stream_con_6
@@ -50811,7 +50997,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -51208,7 +51394,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -51219,7 +51405,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -51230,7 +51416,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -51241,10 +51427,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.82.stream_con_6
@@ -51335,7 +51521,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -51732,7 +51918,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -51743,7 +51929,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -51754,7 +51940,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -51765,10 +51951,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.83.stream_con_6
@@ -51859,7 +52045,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -52256,7 +52442,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -52267,7 +52453,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -52278,7 +52464,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -52289,10 +52475,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.84.stream_con_6
@@ -52383,7 +52569,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -52780,7 +52966,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -52791,7 +52977,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -52802,7 +52988,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -52813,10 +52999,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.85.stream_con_6
@@ -52907,7 +53093,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -53304,7 +53490,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -53315,7 +53501,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -53326,7 +53512,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -53337,10 +53523,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.86.stream_con_6
@@ -53431,7 +53617,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -53828,7 +54014,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -53839,7 +54025,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -53850,7 +54036,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -53861,10 +54047,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.87.stream_con_6
@@ -53955,7 +54141,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -54352,7 +54538,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -54363,7 +54549,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -54374,7 +54560,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -54385,10 +54571,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.88.stream_con_6
@@ -54479,7 +54665,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -54876,7 +55062,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -54887,7 +55073,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -54898,7 +55084,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -54909,10 +55095,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.89.stream_con_6
@@ -55003,7 +55189,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -55400,7 +55586,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -55411,7 +55597,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -55422,7 +55608,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -55433,10 +55619,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.90.stream_con_6
@@ -55527,7 +55713,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -55924,7 +56110,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -55935,7 +56121,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -55946,7 +56132,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -55957,10 +56143,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.91.stream_con_6
@@ -56051,7 +56237,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -56448,7 +56634,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -56459,7 +56645,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -56470,7 +56656,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -56481,10 +56667,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.92.stream_con_6
@@ -56575,7 +56761,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -56972,7 +57158,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -56983,7 +57169,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -56994,7 +57180,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -57005,10 +57191,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.93.stream_con_6
@@ -57099,7 +57285,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -57496,7 +57682,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -57507,7 +57693,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -57518,7 +57704,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -57529,10 +57715,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.94.stream_con_6
@@ -57623,7 +57809,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -58020,7 +58206,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -58031,7 +58217,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -58042,7 +58228,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -58053,10 +58239,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.95.stream_con_6
@@ -58147,7 +58333,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -58544,7 +58730,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -58555,7 +58741,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -58566,7 +58752,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -58577,10 +58763,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.96.stream_con_6
@@ -58671,7 +58857,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -59068,7 +59254,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -59079,7 +59265,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -59090,7 +59276,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -59101,10 +59287,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.97.stream_con_6
@@ -59195,7 +59381,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -59592,7 +59778,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -59603,7 +59789,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -59614,7 +59800,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -59625,10 +59811,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.98.stream_con_6
@@ -59719,7 +59905,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -60116,7 +60302,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -60127,7 +60313,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -60138,7 +60324,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -60149,10 +60335,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.99.stream_con_6
@@ -60243,7 +60429,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -60640,7 +60826,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -60651,7 +60837,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -60662,7 +60848,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -60673,10 +60859,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.100.stream_con_6
@@ -60767,7 +60953,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -61164,7 +61350,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -61175,7 +61361,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -61186,7 +61372,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -61197,10 +61383,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.101.stream_con_6
@@ -61291,7 +61477,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -61688,7 +61874,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -61699,7 +61885,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -61710,7 +61896,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -61721,10 +61907,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.102.stream_con_6
@@ -61815,7 +62001,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -62212,7 +62398,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -62223,7 +62409,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -62234,7 +62420,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -62245,10 +62431,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.103.stream_con_6
@@ -62339,7 +62525,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -62736,7 +62922,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -62747,7 +62933,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -62758,7 +62944,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -62769,10 +62955,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.104.stream_con_6
@@ -62863,7 +63049,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -63260,7 +63446,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -63271,7 +63457,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -63282,7 +63468,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -63293,10 +63479,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.105.stream_con_6
@@ -63387,7 +63573,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -63784,7 +63970,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -63795,7 +63981,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -63806,7 +63992,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -63817,10 +64003,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.106.stream_con_6
@@ -63911,7 +64097,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -64308,7 +64494,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -64319,7 +64505,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -64330,7 +64516,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -64341,10 +64527,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.107.stream_con_6
@@ -64435,7 +64621,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -64832,7 +65018,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -64843,7 +65029,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -64854,7 +65040,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -64865,10 +65051,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.108.stream_con_6
@@ -64959,7 +65145,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -65356,7 +65542,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -65367,7 +65553,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -65378,7 +65564,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -65389,10 +65575,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.109.stream_con_6
@@ -65483,7 +65669,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -65880,7 +66066,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -65891,7 +66077,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -65902,7 +66088,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -65913,10 +66099,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.110.stream_con_6
@@ -66007,7 +66193,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -66404,7 +66590,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -66415,7 +66601,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -66426,7 +66612,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -66437,10 +66623,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.111.stream_con_6
@@ -66531,7 +66717,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -66928,7 +67114,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -66939,7 +67125,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -66950,7 +67136,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -66961,10 +67147,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.112.stream_con_6
@@ -67055,7 +67241,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -67452,7 +67638,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -67463,7 +67649,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -67474,7 +67660,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -67485,10 +67671,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.113.stream_con_6
@@ -67579,7 +67765,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -67976,7 +68162,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -67987,7 +68173,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -67998,7 +68184,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -68009,10 +68195,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.114.stream_con_6
@@ -68103,7 +68289,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -68500,7 +68686,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -68511,7 +68697,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -68522,7 +68708,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -68533,10 +68719,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.115.stream_con_6
@@ -68627,7 +68813,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -69024,7 +69210,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -69035,7 +69221,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -69046,7 +69232,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -69057,10 +69243,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.116.stream_con_6
@@ -69151,7 +69337,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -69548,7 +69734,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -69559,7 +69745,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -69570,7 +69756,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -69581,10 +69767,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.117.stream_con_6
@@ -69675,7 +69861,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -70072,7 +70258,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -70083,7 +70269,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -70094,7 +70280,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -70105,10 +70291,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.118.stream_con_6
@@ -70199,7 +70385,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -70596,7 +70782,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -70607,7 +70793,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -70618,7 +70804,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -70629,10 +70815,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.119.stream_con_6
@@ -70723,7 +70909,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -71120,7 +71306,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -71131,7 +71317,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -71142,7 +71328,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -71153,10 +71339,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.120.stream_con_6
@@ -71247,7 +71433,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -71644,7 +71830,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -71655,7 +71841,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -71666,7 +71852,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -71677,10 +71863,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.121.stream_con_6
@@ -71771,7 +71957,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -72168,7 +72354,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -72179,7 +72365,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -72190,7 +72376,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -72201,10 +72387,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.122.stream_con_6
@@ -72295,7 +72481,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -72692,7 +72878,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -72703,7 +72889,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -72714,7 +72900,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -72725,10 +72911,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.123.stream_con_6
@@ -72819,7 +73005,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -73216,7 +73402,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -73227,7 +73413,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -73238,7 +73424,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -73249,10 +73435,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.124.stream_con_6
@@ -73343,7 +73529,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -73740,7 +73926,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -73751,7 +73937,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -73762,7 +73948,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -73773,10 +73959,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.125.stream_con_6
@@ -73867,7 +74053,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -74264,7 +74450,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -74275,7 +74461,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -74286,7 +74472,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -74297,10 +74483,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.126.stream_con_6
@@ -74391,7 +74577,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::
@@ -74788,7 +74974,7 @@ Config for a Stream
 | 25
 | 24
 
-8+s| tx_interval[31:24]
+8+s| tx_rate[31:24]
 
 | 23
 | 22
@@ -74799,7 +74985,7 @@ Config for a Stream
 | 17
 | 16
 
-8+s| tx_interval[23:16]
+8+s| tx_rate[23:16]
 
 | 15
 | 14
@@ -74810,7 +74996,7 @@ Config for a Stream
 | 9
 | 8
 
-8+s| tx_interval[15:8]
+8+s| tx_rate[15:8]
 
 | 7
 | 6
@@ -74821,10 +75007,10 @@ Config for a Stream
 | 1
 | 0
 
-8+s| tx_interval[7:0]
+8+s| tx_rate[7:0]
 |===
 
-tx_interval::
+tx_rate::
 Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
 
 === stream_config.streams.127.stream_con_6
@@ -74915,7 +75101,7 @@ s| stream_valid
 stream_valid::
 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
 egr_port::
-0 -> Ring Port; 1 -> Network Port
+0 -> Network Port; 1 -> Ring Port
 broadcast::
 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
 snoop::

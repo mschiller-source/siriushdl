@@ -27,6 +27,7 @@ use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 use siriushdl.seg_bus_package_common.all;
 use siriushdl.seg_bus_package.all;
+use siriushdl.dbe_output_packetizer_package.c_stream_config_null;
 
 entity dbe_proto_top_1_0 is
   generic (     
@@ -198,6 +199,12 @@ signal subg0_aximm_w_to_c               : t_axi_mm_lite32_w_to_c := c_t_axi_mm_l
 signal datacollector_aximm_c_to_w       : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal datacollector_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 
+signal switch_aximm_c_to_w              : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal switch_aximm_w_to_c              : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
+
+signal output_packetizer1_aximm_c_to_w  : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal output_packetizer1_aximm_w_to_c  : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
+
 constant c_nci_accum_width              : integer := 52;
 signal speca_out                        : t_axi_s_c_to_w(tdata(31 downto 0),tstrb(3 downto 0),tkeep(3 downto 0),tid(0 downto 0),tuser(c_fftout_tuser_width-1 downto 0),tdest(0 downto 0)); -- @suppress "Signal speca_out is never read"
 
@@ -213,19 +220,37 @@ signal j204c_rx_cmd_valid               : std_logic_vector(1 downto 0);
 
 signal validated_pps                    : std_logic_vector(1 downto 0); -- @suppress "Signal validated_pps is never read"
 
-signal egress_port_0_to_1_src_seg_bus_if: seg_bus_if_record_array(0 downto 0)(
-                                            data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                                            inframe(num_segs-1 downto 0),
-                                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
-                                          );
-signal egress_port_0_to_1_src_seg_bus_abort : slv_array(0 downto 0)(num_segs-1 downto 0);
 
-signal egress_port_1_to_0_src_seg_bus_if: seg_bus_if_record_array(0 downto 0)(
-                                            data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                                            inframe(num_segs-1 downto 0),
-                                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+constant c_num_switch_ports             : natural := 3;
+signal ing_port_clk                     : std_logic_vector(c_num_switch_ports-1 downto 0);
+signal ing_port_srst                    : std_logic_vector(c_num_switch_ports-1 downto 0);
+signal ing_port_src_seg_bus_if          : seg_bus_if_record_array(c_num_switch_ports-1 downto 0)(
+                                            data(i_eth_mac_400g_0_seg_bus_rx_if.data'range)(i_eth_mac_400g_0_seg_bus_rx_if.data(0)'range),
+                                            inframe(i_eth_mac_400g_0_seg_bus_rx_if.inframe'range),
+                                            eop_empty(i_eth_mac_400g_0_seg_bus_rx_if.eop_empty'range)(i_eth_mac_400g_0_seg_bus_rx_if.eop_empty(0)'range)
                                           );
-signal egress_port_1_to_0_src_seg_bus_abort : slv_array(0 downto 0)(num_segs-1 downto 0);
+signal ing_port_src_seg_bus_abort       : slv_array(c_num_switch_ports-1 downto 0)(i_eth_mac_400g_0_seg_bus_rx_if.inframe'range);
+signal ing_port_meta_valid              : std_logic_vector(c_num_switch_ports-1 downto 0);
+signal ing_port_meta_stream_id          : slv_array(c_num_switch_ports-1 downto 0)(i_eth_mac_400g_0_seg_bus_rx_if.inframe'range);
+
+signal egr_port_clk                     : std_logic_vector(c_num_switch_ports-1 downto 0);
+signal egr_port_srst                    : std_logic_vector(c_num_switch_ports-1 downto 0);
+signal egr_port_rdy                     : std_logic_vector(c_num_switch_ports-1 downto 0);
+signal egr_port_dst_seg_bus_if          : seg_bus_if_record_array(1 downto 0)(
+                                            data(i_eth_mac_400g_0_seg_bus_rx_if.data'range)(i_eth_mac_400g_0_seg_bus_rx_if.data(0)'range),
+                                            inframe(i_eth_mac_400g_0_seg_bus_rx_if.inframe'range),
+                                            eop_empty(i_eth_mac_400g_0_seg_bus_rx_if.eop_empty'range)(i_eth_mac_400g_0_seg_bus_rx_if.eop_empty(0)'range)
+                                          );
+
+constant c_num_streams                  : natural := 64;
+constant c_num_streams_log              : natural := f_log2_ceil(c_num_streams);
+signal output_packetizer1_seg_bus_if    : seg_bus_if_record(
+                                            data(i_eth_mac_400g_0_seg_bus_rx_if.data'range)(i_eth_mac_400g_0_seg_bus_rx_if.data(0)'range),
+                                            inframe(i_eth_mac_400g_0_seg_bus_rx_if.inframe'range),
+                                            eop_empty(i_eth_mac_400g_0_seg_bus_rx_if.eop_empty'range)(i_eth_mac_400g_0_seg_bus_rx_if.eop_empty(0)'range)
+                                          );
+signal output_packetizer1_meta_valid    : std_logic;
+signal output_packetizer1_meta_stream_id: std_logic_vector(c_stream_config_null.stream_id'range);
 
 signal fft_in_data                      : std_logic_vector(c_jesd_out_dlen-1 downto 0); -- @suppress "Signal fft_in_data is never read"
 signal fft_in_tvalid                    : std_logic; -- @suppress "Signal fft_in_tvalid is never read"
@@ -557,125 +582,139 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
     i_eth_mac_1_tx_clk      => i_eth_mac_400g_1_if_clk
   );
 
--- Create a vector to hold multiple sources for the egress port (in this test example there is only one source)
-egress_port_0_to_1_src_seg_bus_if(0)    <= i_eth_mac_400g_0_seg_bus_rx_if;
-egress_port_0_to_1_src_seg_bus_abort(0) <= i_eth_mac_400g_0_seg_bus_rx_abort;
+  output_packetizer1 : entity siriushdl.dbe_output_packetizer_1_0
+    generic map(
+      g_use_internal_client  => true,
+      g_num_clients          => 2,
+      g_num_clients_log      => 1,
+      g_num_streams_log      => c_num_streams_log
+    )
+    port map(
 
-switch_test_port_0_to_1 : entity siriushdl.egress_port_1_0(rtl)
-  generic map (
-    arst0_srst1          => '1',
-    rst_act_lvl          => '1',
-    num_srcs             => 1,
-    seg_bus_width        => seg_bus_width,
-    num_segs             => num_segs,
-    buffer_depth_bytes   => 64*1024, -- This is the largest byte depth for 32xM20Ks required by the width alone (M20Ks are 40 x 512)
-    max_frame_size_bytes => max_frame_size_bytes,
-    min_frame_size_bytes => min_frame_size_bytes,
-    async                => true
-  )
-  port map(
-    ----------------------
-    -- Source Interfaces
-    ----------------------
-    src_clk                  => i_eth_mac_400g_0_if_clk,
-    src_arst                 => i_eth_mac_400g_0_if_clk_arst,
-    src_srst                 => i_eth_mac_400g_0_if_clk_srst,
-    
-    -- Source Segmented Buses
-    src_seg_bus_if           => egress_port_0_to_1_src_seg_bus_if,
-    src_pkt_abort            => egress_port_0_to_1_src_seg_bus_abort,
+      -------------------------
+      -- AXI Clock/Reset
+      -------------------------
+      i_axi_clk                 => i_aximm_clk,
+      i_axi_reset               => not(i_aximm_reset),
 
-    -- Source Status
-    src_buf_depth_max_clr    => open,
-    src_buf_depth_max        => open,
-    src_drop_event           => open,
-    src_drop_cnt             => open,
-    src_drop_2_sops          => open,
-    src_drop_2_eops          => open,
-    src_drop_congestion      => open,
-    src_drop_abort           => open,
-    src_sop_err              => open,
-    src_eop_err              => open,
-    src_req_overflow         => open,
-    src_pkt_ram_overflow     => open,
-    src_pkt_ram_underflow    => open,
-    src_meta_fifo_overflow   => open,
-    src_meta_fifo_underflow  => open,
+      -------------------------
+      -- AXI IF (AXI clock domain)
+      -------------------------
+      i_axi_c_to_w              => output_packetizer1_aximm_c_to_w,
+      o_axi_w_to_c              => output_packetizer1_aximm_w_to_c,
 
-    ----------------------
-    -- Destination Interface
-    ----------------------
-    dest_clk                 => i_eth_mac_400g_1_if_clk,
-    dest_arst                => i_eth_mac_400g_1_if_clk_arst,
-    dest_srst                => i_eth_mac_400g_1_if_clk_srst,
+      -------------------------
+      -- Ethernet Clock/Reset
+      -------------------------
+      i_eth_clk                 => i_eth_mac_400g_0_if_clk,
+      i_eth_rst                 => i_eth_mac_400g_0_if_clk_srst,
 
-    -- Destination Segmented Bus
-    dest_port_ready          => i_eth_mac_400g_1_tx_mac_ready,
-    dest_seg_bus_if          => o_eth_mac_400g_1_seg_bus_tx_if,
+      -------------------------
+      -- Stream Queue Status Interface
+      -------------------------
+      i_client_req              => (g_num_clients=1 downto 0=>'0'), -- Using the internal client for now
+      i_client_stream_id        => (g_num_clients=1 downto 0=>(g_num_streams_log-1 downto 0 => '0')),
+      i_client_bytes_avail      => (g_num_clients=1 downto 0=>(15 downto 0 => '0')),
 
-    -- Destination Status
-    dest_mux_err             => open
-  );
+      -------------------------
+      -- Output (Eth clock domain)
+      -------------------------
+      i_dest_port_ready         => '1',
+      o_gen_seg_bus_if          => output_packetizer1_seg_bus_if,
+      o_gen_pkt_meta_valid      => output_packetizer1_meta_valid,
+      o_gen_pkt_meta_stream_id  => output_packetizer1_meta_stream_id
+    );
 
--- Create a vector to hold multiple sources for the egress port (in this test example there is only one source)
-egress_port_1_to_0_src_seg_bus_if(0)    <= i_eth_mac_400g_1_seg_bus_rx_if;
-egress_port_1_to_0_src_seg_bus_abort(0) <= i_eth_mac_400g_1_seg_bus_rx_abort;
+  -- Collect clocks/resets/IFs for the different ingress/egress ports
+  ---------------------
+  -- Eth MAC 0
+  ---------------------
+  ing_port_clk(0)                <= i_eth_mac_400g_0_if_clk;
+  ing_port_srst(0)               <= i_eth_mac_400g_0_if_clk_srst;
+  ing_port_src_seg_bus_if(0)     <= i_eth_mac_400g_0_seg_bus_rx_if;
+  ing_port_src_seg_bus_abort(0)  <= i_eth_mac_400g_0_seg_bus_rx_abort;
+  ing_port_meta_valid(0)         <= '0'; -- Eth MAC 0 uses port-based lookups instead of providing stread ID
+  ing_port_meta_stream_id(0)     <= (others=>'0'); -- Eth MAC 0 uses port-based lookups instead of providing stread ID
 
-switch_test_port_1_to_0 : entity siriushdl.egress_port_1_0(rtl)
-  generic map (
-    arst0_srst1          => '1',
-    rst_act_lvl          => '1',
-    num_srcs             => 1,
-    seg_bus_width        => seg_bus_width,
-    num_segs             => num_segs,
-    buffer_depth_bytes   => 64*1024, -- This is the largest byte depth for 32xM20Ks required by the width alone (M20Ks are 40 x 512)
-    max_frame_size_bytes => max_frame_size_bytes,
-    min_frame_size_bytes => min_frame_size_bytes,
-    async                => true
-  )
-  port map(
-    ----------------------
-    -- Source Interfaces
-    ----------------------
-    src_clk                  => i_eth_mac_400g_1_if_clk,
-    src_arst                 => i_eth_mac_400g_1_if_clk_arst,
-    src_srst                 => i_eth_mac_400g_1_if_clk_srst,
-    
-    -- Source Segmented Buses
-    src_seg_bus_if           => egress_port_1_to_0_src_seg_bus_if,
-    src_pkt_abort            => egress_port_1_to_0_src_seg_bus_abort,
+  egr_port_clk(0)                <= i_eth_mac_400g_0_if_clk;
+  egr_port_srst(0)               <= i_eth_mac_400g_0_if_clk_srst;
+  egr_port_ready(0)              <= i_eth_mac_400g_0_tx_mac_ready;
+  o_eth_mac_400g_0_seg_bus_tx_if <= egr_port_dst_seg_bus_if(0);
 
-    -- Source Status
-    src_buf_depth_max_clr    => open,
-    src_buf_depth_max        => open,
-    src_drop_event           => open,
-    src_drop_cnt             => open,
-    src_drop_2_sops          => open,
-    src_drop_2_eops          => open,
-    src_drop_congestion      => open,
-    src_drop_abort           => open,
-    src_sop_err              => open,
-    src_eop_err              => open,
-    src_req_overflow         => open,
-    src_pkt_ram_overflow     => open,
-    src_pkt_ram_underflow    => open,
-    src_meta_fifo_overflow   => open,
-    src_meta_fifo_underflow  => open,
+  ---------------------
+  -- Eth MAC 1
+  ---------------------
+  ing_port_clk(1)                <= i_eth_mac_400g_1_if_clk;
+  ing_port_srst(1)               <= i_eth_mac_400g_1_if_clk_srst;
+  ing_port_src_seg_bus_if(1)     <= i_eth_mac_400g_1_seg_bus_rx_if;
+  ing_port_src_seg_bus_abort(1)  <= i_eth_mac_400g_1_seg_bus_rx_abort;
+  ing_port_meta_valid(1)         <= '0'; -- Eth MAC 1 uses port-based lookups instead of providing stread ID
+  ing_port_meta_stream_id(1)     <= (others=>'0'); -- Eth MAC 1 uses port-based lookups instead of providing stread ID
 
-    ----------------------
-    -- Destination Interface
-    ----------------------
-    dest_clk                 => i_eth_mac_400g_0_if_clk,
-    dest_arst                => i_eth_mac_400g_0_if_clk_arst,
-    dest_srst                => i_eth_mac_400g_0_if_clk_srst,
+  egr_port_clk(1)                <= i_eth_mac_400g_1_if_clk;
+  egr_port_srst(1)               <= i_eth_mac_400g_1_if_clk_srst;
+  egr_port_ready(1)              <= i_eth_mac_400g_1_tx_mac_ready;
+  o_eth_mac_400g_1_seg_bus_tx_if <= egr_port_dst_seg_bus_if(1);
 
-    -- Destination Segmented Bus
-    dest_port_ready          => i_eth_mac_400g_0_tx_mac_ready,
-    dest_seg_bus_if          => o_eth_mac_400g_0_seg_bus_tx_if,
+  ---------------------
+  -- Output Packetizer 1
+  ---------------------
+  ing_port_clk(2)                <= i_eth_mac_400g_0_if_clk;
+  ing_port_srst(2)               <= i_eth_mac_400g_0_if_clk_srst;
+  ing_port_src_seg_bus_if(2)     <= output_packetizer1_seg_bus_if;
 
-    -- Destination Status
-    dest_mux_err             => open
-  );
+  egr_port_clk(2)                <= i_eth_mac_400g_0_if_clk;
+  egr_port_srst(2)               <= i_eth_mac_400g_0_if_clk_srst;
+  egr_port_ready(2)              <= '1';
+
+
+  switch : entity siriushdl.dbe_switch_1_0
+    generic map(
+      g_num_ing_ports        => c_num_switch_ports,
+      g_dist_pipe_len        => 3,
+      g_num_egr_ports        => c_num_switch_ports,
+      g_num_streams_log      => 6,
+      g_buffer_depth_bytes   => 64*1024, -- This is the largest byte depth for 32xM20Ks required by the width alone (M20Ks are 40 x 512)
+      g_max_frame_size_bytes => 16384,
+      g_min_frame_size_bytes => 128,
+      g_stats_bits           => 41, -- 41 bits of stats --> ~45 seconds until byte counters roll-over at full 400G
+      g_tod_bits             => 34, -- 34 bits of tods --> ~40 seconds until TOD rolls-over at Eth MAC TX clk rate of ~415MHz
+      g_async                => true
+    )
+    port map(
+      -------------------------
+      -- AXI Clock/Reset
+      -------------------------
+      i_axi_clk                   => i_aximm_clk,
+      i_axi_reset                 => not(i_aximm_reset),
+
+      -------------------------
+      -- AXI IF (AXI clock domain)
+      -------------------------
+      i_axi_c_to_w                => switch_aximm_c_to_w,
+      o_axi_w_to_c                => switch_aximm_w_to_c,
+
+      -------------------------
+      -- Source Ethernet Clock/Reset
+      -------------------------
+      i_src_clk                   => ing_clk_input,
+      i_src_rst                   => ing_srst_input,
+
+      i_src_seg_bus_if            => ing_port_src_seg_bus_if,
+      i_src_pkt_abort             => ing_port_src_seg_bus_abort,
+      i_src_pkt_meta_valid        => ing_port_meta_valid,
+      i_src_pkt_meta_stream_id    => ing_port_meta_stream_id,
+
+      -------------------------
+      -- Dest Ethernet Clock/Reset
+      -------------------------
+      i_dest_clk                  => egr_clk_input,
+      i_dest_rst                  => egr_srst_input,
+
+      i_dest_port_ready           => egr_port_seg_bus_ready,
+      o_dest_seg_bus_if           => egr_port_seg_bus_if
+
+    );
 
 dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
   port map(
@@ -683,7 +722,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     areset_n                                => not(i_aximm_reset),
     awvalid                                 => i_aximm_c_to_w.awvalid,
     awready                                 => o_aximm_w_to_c.awready,
-    awaddr                                  => std_logic_vector(i_aximm_c_to_w.awaddr(18 downto 2)),
+    awaddr                                  => std_logic_vector(i_aximm_c_to_w.awaddr(19 downto 2)),
     awprot                                  => i_aximm_c_to_w.awprot,
     wvalid                                  => i_aximm_c_to_w.wvalid,
     wready                                  => o_aximm_w_to_c.wready,
@@ -694,7 +733,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     bresp                                   => o_aximm_w_to_c.bresp,
     arvalid                                 => i_aximm_c_to_w.arvalid,
     arready                                 => o_aximm_w_to_c.arready,
-    araddr                                  => std_logic_vector(i_aximm_c_to_w.araddr(18 downto 2)),
+    araddr                                  => std_logic_vector(i_aximm_c_to_w.araddr(19 downto 2)),
     arprot                                  => i_aximm_c_to_w.arprot,
     rvalid                                  => o_aximm_w_to_c.rvalid,
     rready                                  => i_aximm_c_to_w.rready,
@@ -899,8 +938,49 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     eth_mac_ip_rvalid_i                     => i_eth_mac_ip_aximm_w_to_c.rvalid,
     eth_mac_ip_rready_o                     => o_eth_mac_ip_aximm_c_to_w.rready,
     eth_mac_ip_rdata_i                      => i_eth_mac_ip_aximm_w_to_c.rdata,
-    eth_mac_ip_rresp_i                      => i_eth_mac_ip_aximm_w_to_c.rresp
+    eth_mac_ip_rresp_i                      => i_eth_mac_ip_aximm_w_to_c.rresp,
 
+    -- AXI-4 lite bus dbe_switch
+    dbe_switch_awvalid_o                    => switch_aximm_c_to_w.awvalid,
+    dbe_switch_awready_i                    => switch_aximm_w_to_c.awready,
+    unsigned(dbe_switch_awaddr_o)           => switch_aximm_c_to_w.awaddr(10 downto 2),
+    dbe_switch_awprot_o                     => switch_aximm_c_to_w.awprot,
+    dbe_switch_wvalid_o                     => switch_aximm_c_to_w.wvalid,
+    dbe_switch_wready_i                     => switch_aximm_w_to_c.wready,
+    dbe_switch_wdata_o                      => switch_aximm_c_to_w.wdata,
+    dbe_switch_wstrb_o                      => switch_aximm_c_to_w.wstrb,
+    dbe_switch_bvalid_i                     => switch_aximm_w_to_c.bvalid,
+    dbe_switch_bready_o                     => switch_aximm_c_to_w.bready,
+    dbe_switch_bresp_i                      => switch_aximm_w_to_c.bresp,
+    dbe_switch_arvalid_o                    => switch_aximm_c_to_w.arvalid,
+    dbe_switch_arready_i                    => switch_aximm_w_to_c.arready,
+    unsigned(dbe_switch_araddr_o)           => switch_aximm_c_to_w.araddr(10 downto 2),
+    dbe_switch_arprot_o                     => switch_aximm_c_to_w.arprot,
+    dbe_switch_rvalid_i                     => switch_aximm_w_to_c.rvalid,
+    dbe_switch_rready_o                     => switch_aximm_c_to_w.rready,
+    dbe_switch_rdata_i                      => switch_aximm_w_to_c.rdata,
+    dbe_switch_rresp_i                      => switch_aximm_w_to_c.rresp,
+
+    -- AXI-4 lite bus output_packetizer1
+    output_packetizer1_awvalid_o            => output_packetizer1_aximm_c_to_w.awvalid,
+    output_packetizer1_awready_i            => output_packetizer1_aximm_w_to_c.awready,
+    unsigned(output_packetizer1_awaddr_o)   => output_packetizer1_aximm_c_to_w.awaddr(12 downto 2),
+    output_packetizer1_awprot_o             => output_packetizer1_aximm_c_to_w.awprot,
+    output_packetizer1_wvalid_o             => output_packetizer1_aximm_c_to_w.wvalid,
+    output_packetizer1_wready_i             => output_packetizer1_aximm_w_to_c.wready,
+    output_packetizer1_wdata_o              => output_packetizer1_aximm_c_to_w.wdata,
+    output_packetizer1_wstrb_o              => output_packetizer1_aximm_c_to_w.wstrb,
+    output_packetizer1_bvalid_i             => output_packetizer1_aximm_w_to_c.bvalid,
+    output_packetizer1_bready_o             => output_packetizer1_aximm_c_to_w.bready,
+    output_packetizer1_bresp_i              => output_packetizer1_aximm_w_to_c.bresp,
+    output_packetizer1_arvalid_o            => output_packetizer1_aximm_c_to_w.arvalid,
+    output_packetizer1_arready_i            => output_packetizer1_aximm_w_to_c.arready,
+    unsigned(output_packetizer1_araddr_o)   => output_packetizer1_aximm_c_to_w.araddr(12 downto 2),
+    output_packetizer1_arprot_o             => output_packetizer1_aximm_c_to_w.arprot,
+    output_packetizer1_rvalid_i             => output_packetizer1_aximm_w_to_c.rvalid,
+    output_packetizer1_rready_o             => output_packetizer1_aximm_c_to_w.rready,
+    output_packetizer1_rdata_i              => output_packetizer1_aximm_w_to_c.rdata,
+    output_packetizer1_rresp_i              => output_packetizer1_aximm_w_to_c.rresp
   );
 
 

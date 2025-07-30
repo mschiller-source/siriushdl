@@ -13,6 +13,26 @@ memory-map:
   x-hdl:
     name-suffix: _cheby_1_0
   children:
+  - reg:
+      name: gen_ctrl
+      description: Control for the entire generator
+      width: 32
+      access: rw
+      children:
+      - field:
+          name: enable
+          description: Allows packets to be generated; Only change config when generator is disabled and not running.
+          range: 0
+  - reg:
+      name: gen_stats
+      description: Status for the entire generator
+      width: 32
+      access: ro
+      children:
+      - field:
+          name: running
+          description: 0 -> generator isn't running so safe to change config; 1 -> generator is running so don't change config
+          range: 0
   - repeat:
       name: egress_ports
       count: 2

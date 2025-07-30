@@ -12,7 +12,7 @@ from cocotbext.axi import AxiLiteBus, AxiLiteMaster
 from sirius_hdl_coco_helpers_1_0 import reset_dut, write_axi_int, read_axi_int
 from dbe_ip_utils.driver_utils.object_logging import LoggedObjectManager, LoggedObject
 from dbe_ip_utils.sessions.cocotb_sessions import CocotbAxiLiteSession
-from dbe_ip_utils.fpgas.cocotb_fpga import CocotbDut
+from dbe_ip_utils.fpgas.cocotb_fpga import CocotbCoreInterface
 from dbe_ip_utils.cores.output_packetizer import *
 from sirius_mmap import dbe_output_packetizer_consts as gen_mm
 from dbe_ip_utils.cores.switch import *
@@ -25,6 +25,7 @@ from cocotb_datapath_models import *
 #############################################
 # Function to quickly drive all signals cocotb is responsible for at the start of the test
 async def initTbSignals(dut):
+  dut.i_start_ext_client.value  = 0
   dut.i_aximm_config_done.value = 0
   dut.i_data_gen_bytes.value    = 0
   dut.i_ana0_rx_pkts.value      = 0
@@ -41,6 +42,10 @@ async def configDone(dut, done:bool):
 # Function to wait for the tb o_init_done signal to be asserted
 async def tbInitDone(dut):
   await RisingEdge(dut.o_init_done)
+
+# Function to start the external client after the generator/switch have been configured
+async def tbStartExtClient(dut):
+  dut.i_start_ext_client.value = 1
 
 # Function to wait for the tb o_test_done signal to be asserted
 async def tbTestDone(dut):
@@ -84,7 +89,11 @@ def getRxExpectations(dut,
 
   # The packetizer is connected to ingPortId = 0 for this test
   switchModel = DbeSwitchModel(switchConfig, switch.numIngPorts, switch.numEgrPorts, switch.analyzerPortId)
+  # Use the StreamStats dictionary from the generator to run against Ingress Port 0's Classifier
   interimStreamStats = switchModel.runIngressPort(0, genStreamStats)
+  # Use the StreamStats dictionary from Egress Port 0 to run against Ingress Port 1's Classifier
+  # because the TB loops back everything from Egress Port 0 (Analyzer 0) to Ingress Port 1
+  interimStreamStats = switchModel.runIngressPort(1, switchModel.streamStats[0])
   ana0StreamStats = switchModel.getEgrPortStats(0)
   ana1StreamStats = switchModel.getEgrPortStats(1)
   ana2StreamStats = switchModel.getEgrPortStats(2)
@@ -129,35 +138,58 @@ async def checkTestResults(dut,
   #####################
   # Ingress Port 0
   #####################
-  if(switchPyIf.dut.ingPortStats[0].getPortPkts() != ingPort0ExpectedStats.pkts):
+  if(switchPyIf.core.ingPortStats[0].getPortPkts() != ingPort0ExpectedStats.pkts):
     error = True
-    errorStr += f"DBE Switch Ingress Port 0 expected {ingPort0ExpectedStats.pkts} pkts but received {switchPyIf.dut.ingPortStats[0].getPortPkts()} pkts instead.\n"
+    errorStr += f"DBE Switch Ingress Port 0 expected {ingPort0ExpectedStats.pkts} pkts but received {switchPyIf.core.ingPortStats[0].getPortPkts()} pkts instead.\n"
 
-  if(switchPyIf.dut.ingPortStats[0].getPortBytes() != ingPort0ExpectedStats.bytes):
+  if(switchPyIf.core.ingPortStats[0].getPortBytes() != ingPort0ExpectedStats.bytes):
     error = True
-    errorStr += f"DBE Switch Ingress Port 0 expected {ingPort0ExpectedStats.bytes} bytes but received {switchPyIf.dut.ingPortStats[0].getPortBytes()} bytes instead.\n"
+    errorStr += f"DBE Switch Ingress Port 0 expected {ingPort0ExpectedStats.bytes} bytes but received {switchPyIf.core.ingPortStats[0].getPortBytes()} bytes instead.\n"
+
+  #####################
+  # Ingress Port 1
+  #####################
+  # Ingress Port 1 is looped back from Egress Port 0 (Analyzer 0) so Ingress Port 1 stats should match Analyzer 0 expected stats
+  if(switchPyIf.core.ingPortStats[1].getPortPkts() != ana0StreamStats.pkts):
+    error = True
+    errorStr += f"DBE Switch Ingress Port 1 expected {ana0StreamStats.pkts} pkts but received {switchPyIf.core.ingPortStats[1].getPortPkts()} pkts instead.\n"
+
+  if(switchPyIf.core.ingPortStats[1].getPortBytes() != ana0StreamStats.bytes):
+    error = True
+    errorStr += f"DBE Switch Ingress Port 1 expected {ana0StreamStats.bytes} bytes but received {switchPyIf.core.ingPortStats[1].getPortBytes()} bytes instead.\n"
 
   #####################
   # Egress Port 0
   #####################
-  if(switchPyIf.dut.egrPortStats[0].getPortPkts() != ana0StreamStats.pkts):
+  if(switchPyIf.core.egrPortStats[0].getPortPkts() != ana0StreamStats.pkts):
     error = True
-    errorStr += f"DBE Switch Egress Port 0 expected {ana0StreamStats.pkts} pkts but received {switchPyIf.dut.egrPortStats[0].getPortPkts()} pkts instead.\n"
+    errorStr += f"DBE Switch Egress Port 0 expected {ana0StreamStats.pkts} pkts but received {switchPyIf.core.egrPortStats[0].getPortPkts()} pkts instead.\n"
 
-  if(switchPyIf.dut.egrPortStats[0].getPortBytes() != ana0StreamStats.bytes):
+  if(switchPyIf.core.egrPortStats[0].getPortBytes() != ana0StreamStats.bytes):
     error = True
-    errorStr += f"DBE Switch Egress Port 0 expected {ana0StreamStats.bytes} bytes but received {switchPyIf.dut.egrPortStats[0].getPortBytes()} bytes instead.\n"
+    errorStr += f"DBE Switch Egress Port 0 expected {ana0StreamStats.bytes} bytes but received {switchPyIf.core.egrPortStats[0].getPortBytes()} bytes instead.\n"
 
   #####################
   # Egress Port 1
   #####################
-  if(switchPyIf.dut.egrPortStats[1].getPortPkts() != ana1StreamStats.pkts):
+  if(switchPyIf.core.egrPortStats[1].getPortPkts() != ana1StreamStats.pkts):
     error = True
-    errorStr += f"DBE Switch Egress Port 1 expected {ana1StreamStats.pkts} pkts but received {switchPyIf.dut.egrPortStats[1].getPortPkts()} pkts instead.\n"
+    errorStr += f"DBE Switch Egress Port 1 expected {ana1StreamStats.pkts} pkts but received {switchPyIf.core.egrPortStats[1].getPortPkts()} pkts instead.\n"
 
-  if(switchPyIf.dut.egrPortStats[1].getPortBytes() != ana1StreamStats.bytes):
+  if(switchPyIf.core.egrPortStats[1].getPortBytes() != ana1StreamStats.bytes):
     error = True
-    errorStr += f"DBE Switch Egress Port 1 expected {ana1StreamStats.bytes} bytes but received {switchPyIf.dut.egrPortStats[1].getPortBytes()} bytes instead.\n"
+    errorStr += f"DBE Switch Egress Port 1 expected {ana1StreamStats.bytes} bytes but received {switchPyIf.core.egrPortStats[1].getPortBytes()} bytes instead.\n"
+
+  #####################
+  # Egress Port 2
+  #####################
+  if(switchPyIf.core.egrPortStats[2].getPortPkts() != ana2StreamStats.pkts):
+    error = True
+    errorStr += f"DBE Switch Egress Port 2 expected {ana2StreamStats.pkts} pkts but received {switchPyIf.core.egrPortStats[2].getPortPkts()} pkts instead.\n"
+
+  if(switchPyIf.core.egrPortStats[2].getPortBytes() != ana2StreamStats.bytes):
+    error = True
+    errorStr += f"DBE Switch Egress Port 2 expected {ana2StreamStats.bytes} bytes but received {switchPyIf.core.egrPortStats[2].getPortBytes()} bytes instead.\n"
   
   #####################
   # Analyzer 0
@@ -246,6 +278,21 @@ async def checkTestResults(dut,
     error = True
     errorStr += f"Parser 1 expected IPv4 packets with an inner protocol of UDP but received {dut.o_parser1_ipv4_prot_err_cnt.value} packets with an unexpected IPv4 inner protocol.\n"
 
+  #####################
+  # Parser 2
+  #####################
+  if(dut.o_parser2_etype_err_cnt.value != 0):
+    error = True
+    errorStr += f"Parser 2 expected an IPv4 ethertype but received {dut.o_parser2_etype_err_cnt.value} packets with an unexpected ethertype.\n"
+
+  if(dut.o_parser2_ipv4_hdr_err_cnt.value != 0):
+    error = True
+    errorStr += f"Parser 2 received {dut.o_parser2_ipv4_hdr_err_cnt.value} packets with an invalid IPv4 header checksum.\n"
+
+  if(dut.o_parser2_ipv4_prot_err_cnt.value != 0):
+    error = True
+    errorStr += f"Parser 2 expected IPv4 packets with an inner protocol of UDP but received {dut.o_parser2_ipv4_prot_err_cnt.value} packets with an unexpected IPv4 inner protocol.\n"
+
   if(error):
     assert False, errorStr
 
@@ -271,13 +318,13 @@ async def packetGenTest(dut, dataGenBytes:int, genConfig:OutputPacketizerConfig,
   # Use dutPyIf object to interact with the output packetizer
   dutCore = OutputPacketizer(outputPacketizerAddrOffset=0, fpgaWrFunction=None, fpgaRdFunction=None, generatorId=0)
   genSession = CocotbAxiLiteSession(gen_aximm, dutCore.coreAddrBits)
-  dutPyIf = CocotbDut(genSession, dutCore)
+  dutPyIf = CocotbCoreInterface(genSession, dutCore)
 
   # Create a session, fpga, and core (DBE Switch) for this testbench
   # Use switchPyIf object to interact with the switch
-  dbeSwitchCore = Switch(switchAddrOffset=0, fpgaWrFunction=None, fpgaRdFunction=None, numIngPorts=1, numEgrPorts=3, numStreams=64, analyzerPortId=2)
+  dbeSwitchCore = Switch(switchAddrOffset=0, fpgaWrFunction=None, fpgaRdFunction=None, numIngPorts=2, numEgrPorts=3, numStreams=64, analyzerPortId=2)
   switchSession = CocotbAxiLiteSession(switch_aximm, dbeSwitchCore.coreAddrBits)
-  switchPyIf = CocotbDut(switchSession, dbeSwitchCore)
+  switchPyIf = CocotbCoreInterface(switchSession, dbeSwitchCore)
 
   if(enableDebug):
     LoggedObjectManager.enableDebugging(LoggedObject.DEBUG_CALLS)
@@ -300,11 +347,11 @@ async def packetGenTest(dut, dataGenBytes:int, genConfig:OutputPacketizerConfig,
   # Starting at stream ID 0 and 32, 1008 bytes are "generated" by faux subband generators until AT LEAST dataGenBytes are created by each client.
   # The DBE switch is configured to forward streams to some number of egress ports either explicitly or implicitly (broadcast/snoop)
   gen0StreamStats = getTxExpectations(dut, queueChunkBytes=1008, totalQueueBytesToSend=dataGenBytes,
-                                      outputPacketizer=dutPyIf.dut, outputPacketizerConfig=genConfig)
+                                      outputPacketizer=dutPyIf.core, outputPacketizerConfig=genConfig)
 
   (ana0StreamStats, ana1StreamStats, ana2StreamStats) = getRxExpectations(dut,
                                                                           gen0StreamStats,
-                                                                          switch=switchPyIf.dut, switchConfig=switchConfig)
+                                                                          switch=switchPyIf.core, switchConfig=switchConfig)
 
   # Notify the analyzers how many packets to expect for now.
   # Ideally, the analyzers should run for a set amount of time so they don't stop as soon as they get the right answer.
@@ -313,14 +360,18 @@ async def packetGenTest(dut, dataGenBytes:int, genConfig:OutputPacketizerConfig,
 
   dut._log.info("Configuring Output Packetizer")
   await configDone(dut, False)
-  await cocotb.external(dutPyIf.dut.configAll)(genConfig)
+  await cocotb.external(dutPyIf.core.configAll)(genConfig)
   dut._log.info("Done configuring Output Packetizer")
   dut._log.info("Configuring DBE Switch")
-  await cocotb.external(switchPyIf.dut.configAll)(switchConfig)
+  await cocotb.external(switchPyIf.core.configAll)(switchConfig)
   dut._log.info("Done configuring DBE Switch")
   await configDone(dut, True)
 
   dut._log.info("Starting Generator and Analyzer")
+  await cocotb.external(dutPyIf.core.enable)()
+
+  # Start the external client (might not be used depending on the output_packetizer configuration)
+  await tbStartExtClient(dut) 
 
   # Wait for generators/analyzers to finish
   await tbTestDone(dut) 
@@ -328,10 +379,10 @@ async def packetGenTest(dut, dataGenBytes:int, genConfig:OutputPacketizerConfig,
   dut._log.info("Generators and Analyzers Finished! Checking results.")
 
   # Check the Switch Port Stats
-  await cocotb.external(switchPyIf.dut.updatePortStats)()
-  portStatsStr = await cocotb.external(switchPyIf.dut.getIngPortStatsInfo)()
+  await cocotb.external(switchPyIf.core.updatePortStats)()
+  portStatsStr = await cocotb.external(switchPyIf.core.getIngPortStatsInfo)()
   dut._log.info(portStatsStr)
-  portStatsStr = await cocotb.external(switchPyIf.dut.getEgrPortStatsInfo)()
+  portStatsStr = await cocotb.external(switchPyIf.core.getEgrPortStatsInfo)()
   dut._log.info(portStatsStr)
 
   # Check results!
@@ -390,26 +441,47 @@ for stream in range(numStreamsInTest):
 ####################################################
 # Config for the DBE Switch
 ####################################################
-numIngPorts = 1
+numIngPorts = 2
 numEgrPorts = 3
 numEntries  = 64
 switchConfig = SwitchConfig()
 
-for ingPort in range(numIngPorts):
-  switchConfig.addIngressPortConfig(SwitchIngressPortConfig())
-  # Populate the Ingress Port config
-  switchConfig.ingPortConfigs[ingPort].ingPortId = ingPort
-  switchConfig.ingPortConfigs[ingPort].luMode = 1 # 1 = StreamID-based lookups
-  
-  # Populate an entry for each stream configured 
-  for index in range(len(genConfig.streamConfigs)):
-    switchConfig.ingPortConfigs[ingPort].addLookupEntry(SwitchLookupEntry())
-    # Mirror generator config for now
-    switchConfig.ingPortConfigs[ingPort].luEntries[index].valid     = genConfig.streamConfigs[index].streamValid
-    switchConfig.ingPortConfigs[ingPort].luEntries[index].entryId   = genConfig.streamConfigs[index].streamId
-    switchConfig.ingPortConfigs[ingPort].luEntries[index].egrPortId = genConfig.streamConfigs[index].egrPortId
-    switchConfig.ingPortConfigs[ingPort].luEntries[index].broadcast = genConfig.streamConfigs[index].broadcast
-    switchConfig.ingPortConfigs[ingPort].luEntries[index].snoop     = genConfig.streamConfigs[index].snoop
+#############################
+# Ing Port 0 (Generator)
+#############################
+ingPort = 0
+switchConfig.addIngressPortConfig(SwitchIngressPortConfig())
+# Populate the Ingress Port config
+switchConfig.ingPortConfigs[ingPort].ingPortId = ingPort
+switchConfig.ingPortConfigs[ingPort].luMode = 1 # 1 = StreamID-based lookups
+
+# Populate an entry for each stream configured 
+for index in range(len(genConfig.streamConfigs)):
+  switchConfig.ingPortConfigs[ingPort].addLookupEntry(SwitchLookupEntry())
+  # Mirror generator config for now
+  switchConfig.ingPortConfigs[ingPort].luEntries[index].valid     = genConfig.streamConfigs[index].streamValid
+  switchConfig.ingPortConfigs[ingPort].luEntries[index].entryId   = genConfig.streamConfigs[index].streamId
+  switchConfig.ingPortConfigs[ingPort].luEntries[index].egrPortId = genConfig.streamConfigs[index].egrPortId
+  switchConfig.ingPortConfigs[ingPort].luEntries[index].broadcast = genConfig.streamConfigs[index].broadcast
+  switchConfig.ingPortConfigs[ingPort].luEntries[index].snoop     = genConfig.streamConfigs[index].snoop
+
+#############################
+# Ing Port 1 (Analyzer 0 Loopback)
+#############################
+ingPort = 1
+switchConfig.addIngressPortConfig(SwitchIngressPortConfig())
+# Populate the Ingress Port config
+switchConfig.ingPortConfigs[ingPort].ingPortId = ingPort
+switchConfig.ingPortConfigs[ingPort].luMode = 0 # 0 = Ingress Port-based lookups
+
+# Populate an entry for the corresponding Ingress Port (only 1 entry needed)
+switchConfig.ingPortConfigs[ingPort].addLookupEntry(SwitchLookupEntry())
+# Mirror generator config for now
+switchConfig.ingPortConfigs[ingPort].luEntries[0].valid     = 1
+switchConfig.ingPortConfigs[ingPort].luEntries[0].entryId   = ingPort
+switchConfig.ingPortConfigs[ingPort].luEntries[0].egrPortId = 2
+switchConfig.ingPortConfigs[ingPort].luEntries[0].broadcast = 0
+switchConfig.ingPortConfigs[ingPort].luEntries[0].snoop     = 0
 
 dataGenBytes = int(1E6)
 parameterize_test(packetGenTest,"PacketGeneratorTest_Basic", dataGenBytes, genConfig, switchConfig, False)

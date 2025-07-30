@@ -45,3 +45,11 @@ memory-map:
       name: eth_mac_ip
       description: 400G Ethernet MAC IP
       filename: ./dbe_proto_top_eth_1_0.cheby
+  - submap:
+      name: dbe_switch
+      description: Multi-port 400G Ethernet Switch
+      filename: ../../dbe_switch/cheby/dbe_switch_1_0.cheby
+  - submap:
+      name: output_packetizer1
+      description: Packetizer of the Subband Generator
+      filename: ../../dbe_output_packetizer/cheby/dbe_output_packetizer_1_0.cheby

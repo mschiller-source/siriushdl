@@ -53,8 +53,8 @@ entity dbe_switch_1_0 is
     -------------------------
     -- Source Ethernet Clock/Reset
     -------------------------
-    i_src_clk               : in  std_logic;
-    i_src_rst               : in  std_logic;
+    i_src_clk               : in  std_logic_vector(g_num_ing_ports-1 downto 0);
+    i_src_rst               : in  std_logic_vector(g_num_ing_ports-1 downto 0);
 
     i_src_seg_bus_if        : in  seg_bus_if_record_array(g_num_ing_ports-1 downto 0);
     i_src_pkt_abort         : in  slv_array(g_num_ing_ports-1 downto 0);
@@ -64,8 +64,8 @@ entity dbe_switch_1_0 is
     -------------------------
     -- Dest Ethernet Clock/Reset
     -------------------------
-    i_dest_clk               : in  std_logic;
-    i_dest_rst               : in  std_logic;
+    i_dest_clk               : in  std_logic_vector(g_num_egr_ports-1 downto 0);
+    i_dest_rst               : in  std_logic_vector(g_num_egr_ports-1 downto 0);
 
     i_dest_port_ready        : in  std_logic_vector(g_num_egr_ports-1 downto 0);
     o_dest_seg_bus_if        : out seg_bus_if_record_array(g_num_egr_ports-1 downto 0)
@@ -120,8 +120,6 @@ architecture rtl of dbe_switch_1_0 is
   signal lu_tbl_axi_c_to_w                 : t_array_axi_mm_lite32_c_to_w(3 downto 0);
   signal lu_tbl_axi_w_to_c                 : t_array_axi_mm_lite32_w_to_c(3 downto 0);
 
-  -- TOD
-  signal tod_src                           : unsigned(g_tod_bits-1 downto 0);
   signal tod_dest                          : unsigned(g_tod_bits-1 downto 0);
 
   -- Distribution Pipeline
@@ -130,7 +128,7 @@ architecture rtl of dbe_switch_1_0 is
                                               data(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0),
                                               eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
                                              );
-  signal dist_pipe_seg_bus_if              : seg_bus_if_record_tensor_pipe(g_dist_pipe_len-1 downto 0)(g_num_ing_ports-1 downto 0)(g_num_egr_ports-1 downto 0)(
+  signal dist_pipe_seg_bus_if              : seg_bus_if_record_tensor_pipe(g_num_ing_ports-1 downto 0)(g_dist_pipe_len-1 downto 0)(g_num_egr_ports-1 downto 0)(
                                               inframe(c_num_segs-1 downto 0),
                                               data(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0),
                                               eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
@@ -516,39 +514,7 @@ begin
 
     );
 
-  -- Process Description:
-  --  - Free-running counter based on the source eth clock to provide rudimentary TOD
-  p_tod_src : process(i_src_clk)
-    procedure reset is
-    begin
-      tod_src <= (others=>'0');
-    end procedure;
-  begin
-    if(i_src_clk'event and i_src_clk='1') then
-      if(i_src_rst='1') then
-        reset;
-      else
-        tod_src <= tod_src + 1;
-      end if;
-    end if;
-  end process;
 
-  -- Process Description:
-  --  - Free-running counter based on the destination eth clock to provide rudimentary TOD
-  p_tod_dest : process(i_dest_clk)
-    procedure reset is
-    begin
-      tod_dest <= (others=>'0');
-    end procedure;
-  begin
-    if(i_dest_clk'event and i_dest_clk='1') then
-      if(i_dest_rst='1') then
-        reset;
-      else
-        tod_dest <= tod_dest + 1;
-      end if;
-    end if;
-  end process;
 
   assert (g_num_ing_ports<=c_max_ing_ports) report "dbe_switch_1_0.vhd: Cheby regs only generated for up to 4 ingress ports!" severity failure;
 
@@ -591,6 +557,9 @@ begin
       signal   ing_port_regs_cc_eth_to_axi_slv_axi   : std_logic_vector(c_ing_port_regs_cc_eth_to_axi_slv_len-1 downto 0);
       signal   ing_port_regs_cc_eth_to_axi_slv_eth   : std_logic_vector(c_ing_port_regs_cc_eth_to_axi_slv_len-1 downto 0);
       signal   eth_to_axi_req                        : std_logic;
+
+      -- TOD
+      signal tod_src                                 : unsigned(g_tod_bits-1 downto 0);
     begin
 
       ingress_port : entity siriushdl.ingress_port_1_0
@@ -617,8 +586,8 @@ begin
           -------------------------
           -- Eth Clock/Reset
           -------------------------
-          i_eth_clk               => i_src_clk,
-          i_eth_rst               => i_src_rst,
+          i_eth_clk               => i_src_clk(ing_port),
+          i_eth_rst               => i_src_rst(ing_port),
 
           -- Config
           i_lu_mode               => unsigned(ing_port_lu_mode_eth),
@@ -646,6 +615,23 @@ begin
 
         );
 
+      -- Process Description:
+      --  - Free-running counter based on the source eth clock to provide rudimentary TOD
+      p_tod_src : process(i_src_clk(ing_port))
+        procedure reset is
+        begin
+          tod_src <= (others=>'0');
+        end procedure;
+      begin
+        if(i_src_clk(ing_port)'event and i_src_clk(ing_port)='1') then
+          if(i_src_rst(ing_port)='1') then
+            reset;
+          else
+            tod_src <= tod_src + 1;
+          end if;
+        end if;
+      end process;
+
       ing_port_stats : entity siriushdl.eth_stats_1_0
         generic map(
           g_include_pkts  => true,
@@ -655,8 +641,8 @@ begin
           g_tod_bits      => g_tod_bits
         )
         port map(
-          i_clk                    => i_src_clk,
-          i_rst                    => i_src_rst,
+          i_clk                    => i_src_clk(ing_port),
+          i_rst                    => i_src_rst(ing_port),
 
           -- Control
           i_stats_req_clear        => ing_port_eth_stats_req_clear_eth,
@@ -696,8 +682,8 @@ begin
           o_data_ready_clkA             => axi_to_eth_req,
           o_data_ack_clkA               => open,
 
-          i_clkB                        => i_src_clk,
-          i_reset_clkB                  => i_src_rst,
+          i_clkB                        => i_src_clk(ing_port),
+          i_reset_clkB                  => i_src_rst(ing_port),
           o_data                        => ing_port_regs_cc_axi_to_eth_slv_eth,
           o_data_valid                  => open
         );
@@ -720,8 +706,8 @@ begin
           g_data_width                  => c_ing_port_regs_cc_eth_to_axi_slv_len
         )
         port map(
-          i_clkA                        => i_src_clk,
-          i_reset_clkA                  => i_src_rst,
+          i_clkA                        => i_src_clk(ing_port),
+          i_reset_clkA                  => i_src_rst(ing_port),
           i_data_clkA                   => ing_port_regs_cc_eth_to_axi_slv_eth,
           i_data_valid_clkA             => eth_to_axi_req,
           o_data_ready_clkA             => eth_to_axi_req,
@@ -738,6 +724,21 @@ begin
       ing_port_eth_stats_bytes_axi(ing_port)     <= f_resize_slv(ing_port_regs_cc_eth_to_axi_slv_axi(c_ing_port_eth_stats_bytes_msb downto c_ing_port_eth_stats_bytes_lsb),ing_port_eth_stats_bytes_axi(ing_port)'length);
       ing_port_eth_stats_tod_first_axi(ing_port) <= f_resize_slv(ing_port_regs_cc_eth_to_axi_slv_axi(c_ing_port_eth_stats_tod_first_msb downto c_ing_port_eth_stats_tod_first_lsb),ing_port_eth_stats_tod_first_axi(ing_port)'length);
       ing_port_eth_stats_tod_last_axi(ing_port)  <= f_resize_slv(ing_port_regs_cc_eth_to_axi_slv_axi(c_ing_port_eth_stats_tod_last_msb downto c_ing_port_eth_stats_tod_last_lsb),ing_port_eth_stats_tod_last_axi(ing_port)'length);
+
+      gen_dist_pipe : if g_dist_pipe_len = 0 generate
+      begin
+        dist_pipe_seg_bus_output(ing_port) <= dist_pipe_seg_bus_input(ing_port);
+      else generate
+      begin
+        p_dist_pipe : process(i_src_clk(ing_port))
+        begin
+          if(i_src_clk(ing_port)'event and i_src_clk(ing_port)='1') then
+            dist_pipe_seg_bus_if(ing_port) <= dist_pipe_seg_bus_if(ing_port)(g_dist_pipe_len-2 downto 0) & dist_pipe_seg_bus_input(ing_port);
+          end if;
+        end process;
+
+        dist_pipe_seg_bus_output(ing_port) <= dist_pipe_seg_bus_if(ing_port)(g_dist_pipe_len-1);
+      end generate;
     else generate
       -- Assign ouptuts for AXI ports of unused ing_ports as these confuse the top-level cheby regs if undriven
       lu_tbl_axi_w_to_c(ing_port) <= c_t_axi_mm_lite32_w_to_c_init;
@@ -747,28 +748,17 @@ begin
       ing_port_eth_stats_tod_first_axi(ing_port) <= (others=>'0');
       ing_port_eth_stats_tod_last_axi(ing_port)  <= (others=>'0');
     end generate;
+
   end generate;
 
-  gen_dist_pipe : if g_dist_pipe_len = 0 generate
-  begin
-    dist_pipe_seg_bus_output <= dist_pipe_seg_bus_input;
-  else generate
-  begin
-    p_dist_pipe : process(i_src_clk)
-    begin
-      if(i_src_clk'event and i_src_clk='1') then
-        dist_pipe_seg_bus_if <= dist_pipe_seg_bus_if(g_dist_pipe_len-2 downto 0) & dist_pipe_seg_bus_input;
-      end if;
-    end process;
-
-    dist_pipe_seg_bus_output <= dist_pipe_seg_bus_if(g_dist_pipe_len-1);
-  end generate;
 
   assert (g_num_egr_ports<=c_max_egr_ports) report "dbe_switch_1_0.vhd: Cheby regs only generated for up to 4 egress ports!" severity failure;
 
   gen_max_egr_ports : for egr_port in c_max_egr_ports-1 downto 0 generate
   begin
     gen_reqd_egr_ports : if egr_port <= g_num_egr_ports-1 generate
+      signal egress_port_src_clk_inputs : std_logic_vector(g_num_ing_ports-1 downto 0);
+      signal egress_port_src_rst_inputs : std_logic_vector(g_num_ing_ports-1 downto 0);
       signal egress_port_seg_bus_inputs : seg_bus_if_record_array(g_num_ing_ports-1 downto 0)(
                                            inframe(c_num_segs-1 downto 0),
                                            data(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0),
@@ -815,70 +805,91 @@ begin
                                                         data(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0),
                                                         eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
                                                        );
+      -- TOD
+      signal tod_dest                                : unsigned(g_tod_bits-1 downto 0);
     begin
       gen_egress_port_inputs : for ing_port in g_num_ing_ports-1 downto 0 generate
       begin
+        egress_port_src_clk_inputs(ing_port) <= i_src_clk(ing_port);
+        egress_port_src_rst_inputs(ing_port) <= i_src_rst(ing_port);
         egress_port_seg_bus_inputs(ing_port) <= dist_pipe_seg_bus_output(ing_port)(egr_port);
       end generate;
 
       egress_port : entity siriushdl.egress_port_1_0
         generic map(
-          arst0_srst1          => '1',
-          rst_act_lvl          => '1',
-          num_srcs             => g_num_ing_ports,
-          seg_bus_width        => c_seg_bus_width,
-          num_segs             => c_num_segs,
-          buffer_depth_bytes   => g_buffer_depth_bytes,
-          max_frame_size_bytes => g_max_frame_size_bytes,
-          min_frame_size_bytes => g_min_frame_size_bytes,
-          async                => g_async
+          g_arst0_srst1          => '1',
+          g_rst_act_lvl          => '1',
+          g_num_srcs             => g_num_ing_ports,
+          g_seg_bus_width        => c_seg_bus_width,
+          g_num_segs             => c_num_segs,
+          g_buffer_depth_bytes   => g_buffer_depth_bytes,
+          g_max_frame_size_bytes => g_max_frame_size_bytes,
+          g_min_frame_size_bytes => g_min_frame_size_bytes,
+          g_async                => g_async
         )
         port map(
           ----------------------
           -- Source Interfaces
           ----------------------
-          src_clk                  => i_src_clk,
-          src_arst                 => '0',
-          src_srst                 => i_src_rst,
+          i_src_clk                  => egress_port_src_clk_inputs,
+          i_src_arst                 => (others=>'0'),
+          i_src_srst                 => egress_port_src_rst_inputs, 
 
           -- Source Segmented Buses
-          src_seg_bus_if           => egress_port_seg_bus_inputs,
-          src_pkt_abort            => (others=>(others=>'0')), -- for now
+          i_src_seg_bus_if           => egress_port_seg_bus_inputs,
+          i_src_pkt_abort            => (others=>(others=>'0')), -- for now
 
           -- Source Status
-          src_buf_depth_max_clr    => open,
-          src_buf_depth_max        => open,
-          src_drop_event           => open,
-          src_drop_cnt             => open,
-          src_drop_2_sops          => open,
-          src_drop_2_eops          => open,
-          src_drop_congestion      => open,
-          src_drop_abort           => open,
-          src_sop_err              => open,
-          src_eop_err              => open,
-          src_req_overflow         => open,
-          src_pkt_ram_overflow     => open,
-          src_pkt_ram_underflow    => open,
-          src_meta_fifo_overflow   => open,
-          src_meta_fifo_underflow  => open,
+          i_src_buf_depth_max_clr    => (others=>'0'),
+          o_src_buf_depth_max        => open,
+          o_src_drop_event           => open,
+          o_src_drop_cnt             => open,
+          o_src_drop_2_sops          => open,
+          o_src_drop_2_eops          => open,
+          o_src_drop_congestion      => open,
+          o_src_drop_abort           => open,
+          o_src_sop_err              => open,
+          o_src_eop_err              => open,
+          o_src_req_overflow         => open,
+          o_src_pkt_ram_overflow     => open,
+          o_src_pkt_ram_underflow    => open,
+          o_src_meta_fifo_overflow   => open,
+          o_src_meta_fifo_underflow  => open,
 
           ----------------------
           -- Destination Interface
           ----------------------
-          dest_clk                 => i_dest_clk,
-          dest_arst                => '0',
-          dest_srst                => i_dest_rst,
+          i_dest_clk                 => i_dest_clk(egr_port),
+          i_dest_arst                => '0',
+          i_dest_srst                => i_dest_rst(egr_port),
 
           -- Destination Segmented Bus
-          dest_port_ready          => i_dest_port_ready(egr_port),
-          dest_seg_bus_if          => egr_port_seg_bus_output,
+          i_dest_port_ready          => i_dest_port_ready(egr_port),
+          o_dest_seg_bus_if          => egr_port_seg_bus_output,
 
           -- Destination Status
-          dest_mux_err             => open
+          o_dest_mux_err             => open
 
         );
 
       o_dest_seg_bus_if(egr_port) <= egr_port_seg_bus_output;
+
+      -- Process Description:
+      --  - Free-running counter based on the destination eth clock to provide rudimentary TOD
+      p_tod_dest : process(i_dest_clk(egr_port))
+        procedure reset is
+        begin
+          tod_dest <= (others=>'0');
+        end procedure;
+      begin
+        if(i_dest_clk(egr_port)'event and i_dest_clk(egr_port)='1') then
+          if(i_dest_rst(egr_port)='1') then
+            reset;
+          else
+            tod_dest <= tod_dest + 1;
+          end if;
+        end if;
+      end process;
 
       egr_port_stats : entity siriushdl.eth_stats_1_0
         generic map(
@@ -889,8 +900,8 @@ begin
           g_tod_bits      => g_tod_bits
         )
         port map(
-          i_clk                    => i_dest_clk,
-          i_rst                    => i_dest_rst,
+          i_clk                    => i_dest_clk(egr_port),
+          i_rst                    => i_dest_rst(egr_port),
 
           -- Control
           i_stats_req_clear        => egr_port_eth_stats_req_clear_eth,
@@ -929,8 +940,8 @@ begin
           o_data_ready_clkA             => axi_to_eth_req,
           o_data_ack_clkA               => open,
 
-          i_clkB                        => i_dest_clk,
-          i_reset_clkB                  => i_dest_rst,
+          i_clkB                        => i_dest_clk(egr_port),
+          i_reset_clkB                  => i_dest_rst(egr_port),
           o_data                        => egr_port_regs_cc_axi_to_eth_slv_eth,
           o_data_valid                  => open
         );
@@ -952,8 +963,8 @@ begin
           g_data_width                  => c_egr_port_regs_cc_eth_to_axi_slv_len
         )
         port map(
-          i_clkA                        => i_dest_clk,
-          i_reset_clkA                  => i_dest_rst,
+          i_clkA                        => i_dest_clk(egr_port),
+          i_reset_clkA                  => i_dest_rst(egr_port),
           i_data_clkA                   => egr_port_regs_cc_eth_to_axi_slv_eth,
           i_data_valid_clkA             => eth_to_axi_req,
           o_data_ready_clkA             => eth_to_axi_req,

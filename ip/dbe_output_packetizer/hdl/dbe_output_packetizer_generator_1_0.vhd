@@ -36,6 +36,12 @@ entity dbe_output_packetizer_generator_1_0 is
     i_rst                            : in  std_logic;
 
     -------------------------
+    -- Control/Stats
+    -------------------------
+    i_enabled                        : in  std_logic;
+    o_running                        : out std_logic;
+
+    -------------------------
     -- Egress Port Config
     -------------------------
     i_egr_port_0_config              : in  egr_port_config_t;
@@ -119,6 +125,7 @@ architecture rtl of dbe_output_packetizer_generator_1_0 is
   signal next_sop_index              : unsigned(c_num_segs_log-1 downto 0);
   signal gen_sop_loc                 : unsigned(c_num_segs_log-1 downto 0);
   signal gen_eop_loc                 : unsigned(c_num_segs_log-1 downto 0);
+  signal eng_running                 : std_logic_vector(c_num_prot_engines-1 downto 0);
   signal eth_frame_gen_start         : std_logic_vector(c_num_prot_engines-1 downto 0);
   signal eth_frame_gen_en            : std_logic_vector(c_num_prot_engines-1 downto 0);
   signal eth_frame_gen_end           : std_logic_vector(c_num_prot_engines-1 downto 0);
@@ -145,6 +152,7 @@ begin
   p_bus_packing : process(i_clk)
     procedure reset is
     begin
+      o_running                   <= '0';
       -- Port Scheduler
       gen_fifo_rd_en_pipe         <= (others=>'0');
       -- Request Pipeline
@@ -324,6 +332,8 @@ begin
         end case;
 
         -- Combine outputs from the two protocol engines
+        o_running <= or(eng_running);
+
         v_valid := '0';
         v_meta_valid := '0';
         for eng in c_num_prot_engines-1 downto 0 loop
@@ -374,7 +384,8 @@ begin
         -------------------------
         -- Config
         -------------------------
-        i_enabled                    => '1',
+        i_enabled                    => i_enabled,
+        o_running                    => eng_running(eng),
       
         -------------------------
         -- Bus Control IF

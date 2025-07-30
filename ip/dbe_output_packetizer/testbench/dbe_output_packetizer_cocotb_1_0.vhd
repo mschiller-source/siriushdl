@@ -58,6 +58,7 @@ entity dbe_output_packetizer_cocotb_1_0 is
     i_aximm_config_done         : in  std_logic;
     o_init_done                 : out std_logic;
     o_test_done                 : out std_logic;
+    i_start_ext_client          : in  std_logic;
 
     -- Test Config
     i_data_gen_bytes            : in  natural;
@@ -88,6 +89,10 @@ entity dbe_output_packetizer_cocotb_1_0 is
     o_parser1_etype_err_cnt     : out natural;
     o_parser1_ipv4_hdr_err_cnt  : out natural;
     o_parser1_ipv4_prot_err_cnt : out natural;
+
+    o_parser2_etype_err_cnt     : out natural;
+    o_parser2_ipv4_hdr_err_cnt  : out natural;
+    o_parser2_ipv4_prot_err_cnt : out natural;
 
     -- Generator AXI MM Interface
     gen_aximm_reset             : in  std_logic;
@@ -150,16 +155,19 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
   --------------------------------------------
   constant tb_name : string := "dbe_output_packetizer_cocotb_1_0.vhd";
 
-  constant num_processes : natural := 9;
+  constant num_processes : natural := 12;
   --constant p_0_sequencer : natural := 0;
   constant p_1_config    : natural := 1;
   constant p_2_gen       : natural := 2;
   constant p_3_ana0      : natural := 3;
   constant p_4_ana1      : natural := 4;
-  constant p_5_data_log0 : natural := 5;
-  constant p_6_data_log1 : natural := 6;
-  constant p_7_parser0   : natural := 7;
-  constant p_8_parser1   : natural := 8;
+  constant p_5_ana2      : natural := 5;
+  constant p_6_data_log0 : natural := 6;
+  constant p_7_data_log1 : natural := 7;
+  constant p_8_data_log2 : natural := 8;
+  constant p_9_parser0   : natural := 9;
+  constant p_10_parser1  : natural := 10;
+  constant p_11_parser2  : natural := 11;
 
   constant num_tests     : natural := 1;
 
@@ -167,19 +175,34 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
     0 => true
   );
 
-  constant c_mac_tx_clk_mhz            : real := 415.078125;
-  constant c_mac_tx_clk_period_ns      : time := (1.0/(c_mac_tx_clk_mhz/1.0E3)) * 1.0 ns;
-
   constant c_eth_400g_tx_clk_mhz       : real := 390.625;
   constant c_eth_400g_tx_clk_period_ns : time := (1.0/(c_eth_400g_tx_clk_mhz/1.0E3)) * 1.0 ns;
 
-  constant num_clks : natural := 3;
+  constant c_mac0_tx_clk_mhz            : real := 415.078125;
+  constant c_mac0_tx_clk_period_ns      : time := (1.0/(c_mac0_tx_clk_mhz/1.0E3)) * 1.0 ns;
+
+  constant c_mac1_tx_clk_mhz            : real := 400.0; -- Just something different than MAC 0
+  constant c_mac1_tx_clk_period_ns      : time := (1.0/(c_mac1_tx_clk_mhz/1.0E3)) * 1.0 ns;
+
+  constant c_mac2_tx_clk_mhz            : real := 405.0; -- Just something different than MAC 0 and MAC 1
+  constant c_mac2_tx_clk_period_ns      : time := (1.0/(c_mac2_tx_clk_mhz/1.0E3)) * 1.0 ns;
+
+  constant num_clks : natural := 5;
   constant clk_config : clk_config_array(num_clks-1 downto 0) := (
+    -- AXI clock
     0 => (period_ns      => 10.0 ns,                     -- 100 MHz
           duty_cycle_pct => 0.50),                       -- 50% duty cycle
+    -- Generator clock
     1 => (period_ns      => c_eth_400g_tx_clk_period_ns, -- 390.625 MHz
           duty_cycle_pct => 0.50),                       -- 50% duty cycle
-    2 => (period_ns      => c_mac_tx_clk_period_ns,      -- 415.078125 MHz
+    -- Analyzer 0 clock
+    2 => (period_ns      => c_mac0_tx_clk_period_ns,     -- 415.078125 MHz
+          duty_cycle_pct => 0.50),                       -- 50% duty cycle
+    -- Analyzer 1 clock
+    3 => (period_ns      => c_mac1_tx_clk_period_ns,     -- 400 MHz
+          duty_cycle_pct => 0.50),                       -- 50% duty cycle
+    -- Analyzer 1 clock
+    4 => (period_ns      => c_mac2_tx_clk_period_ns,     -- 405 MHz
           duty_cycle_pct => 0.50)                        -- 50% duty cycle
   );
 
@@ -190,7 +213,7 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
   );
 
   -- Config for the DBE Switch
-  constant c_num_ing_ports        : natural := 1;
+  constant c_num_ing_ports        : natural := 2;
   constant c_num_egr_ports        : natural := 3;
 
   -- Parameters to emulate the subband generator
@@ -203,92 +226,118 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
   -- Signals
   --------------------------------------------
   --------------------------------------------
-  signal clk_slv                 : std_logic_vector(num_clks-1 downto 0);
-  signal arst                    : std_logic := rst_config.active_lvl;
-  signal clk_arst                : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl); -- @suppress "Signal clk_arst is never read"
-  signal clk_srst                : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl); -- @suppress "Signal clk_srst is never read"
-  signal process_flags           : process_flags_array(num_processes-1 downto 0) := (others=>process_flags_z);
-  signal test_flags              : test_flags_array(num_tests-1 downto 0) := (others=>test_flags_z);
-  signal now_ns                  : std_logic_vector(31 downto 0);
+  signal clk_slv                     : std_logic_vector(num_clks-1 downto 0);
+  signal arst                        : std_logic := rst_config.active_lvl;
+  signal clk_arst                    : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl); -- @suppress "Signal clk_arst is never read"
+  signal clk_srst                    : std_logic_vector(num_clks-1 downto 0) := (others=>rst_config.active_lvl); -- @suppress "Signal clk_srst is never read"
+  signal process_flags               : process_flags_array(num_processes-1 downto 0) := (others=>process_flags_z);
+  signal test_flags                  : test_flags_array(num_tests-1 downto 0) := (others=>test_flags_z);
+  signal now_ns                      : std_logic_vector(31 downto 0);
 
-  signal axi_clk                 : std_logic; 
-  signal axi_srst                : std_logic; 
+  signal axi_clk                     : std_logic; 
+  signal axi_srst                    : std_logic; 
 
-  signal gen_clk                 : std_logic; 
-  signal gen_srst                : std_logic; 
+  signal ing_clk_inputs              : std_logic_vector(c_num_ing_ports-1 downto 0); 
+  signal ing_srst_inputs             : std_logic_vector(c_num_ing_ports-1 downto 0); 
 
-  signal eth_clk                 : std_logic; 
-  signal eth_srst                : std_logic; 
+  signal egr_clk_inputs              : std_logic_vector(c_num_egr_ports-1 downto 0); 
+  signal egr_srst_inputs             : std_logic_vector(c_num_egr_ports-1 downto 0); 
 
   -- Configurer
-  signal ana0_rx_config          : rx_config_record := rx_config_null;
-  signal ana1_rx_config          : rx_config_record := rx_config_null;
+  signal ana0_rx_config              : rx_config_record := rx_config_null;
+  signal ana1_rx_config              : rx_config_record := rx_config_null;
+  signal ana2_rx_config              : rx_config_record := rx_config_null;
   
   -- Generator
-  signal input_queue_req         : std_logic;
-  signal input_queue_stream_id   : unsigned(g_num_streams_log-1 downto 0);
-  signal input_queue_bytes_avail : unsigned(15 downto 0);
+  signal input_queue_req             : std_logic;
+  signal input_queue_stream_id       : unsigned(g_num_streams_log-1 downto 0);
+  signal input_queue_bytes_avail     : unsigned(15 downto 0);
 
-  signal client_req              : std_logic_vector(1 downto 0);
-  signal client_stream_id        : slv_array(1 downto 0)(g_num_streams_log-1 downto 0);
-  signal client_bytes_avail      : unsigned_array(1 downto 0)(15 downto 0);
+  signal client_req                  : std_logic_vector(1 downto 0);
+  signal client_stream_id            : slv_array(1 downto 0)(g_num_streams_log-1 downto 0);
+  signal client_bytes_avail          : unsigned_array(1 downto 0)(15 downto 0);
   
   -- Analyzers
-  signal ana0_rx_error           : std_logic_vector(15 downto 0);
-  signal ana0_rx_stats           : rx_stats_record;
-  signal ana0_seg_bus_ready      : std_logic;
-  signal ana0_seg_bus_rx_if      : seg_bus_if_record(
-                                      data(15 downto 0)(63 downto 0),
-                                      inframe(15 downto 0),
-                                      eop_empty(15 downto 0)(2 downto 0)
-                                   );
+  signal ana0_rx_error               : std_logic_vector(15 downto 0);
+  signal ana0_rx_stats               : rx_stats_record;
+  signal ana0_seg_bus_ready          : std_logic;
+  signal ana0_seg_bus_rx_if          : seg_bus_if_record(
+                                          data(15 downto 0)(63 downto 0),
+                                          inframe(15 downto 0),
+                                          eop_empty(15 downto 0)(2 downto 0)
+                                       );
 
-  signal ana1_rx_error           : std_logic_vector(15 downto 0);
-  signal ana1_rx_stats           : rx_stats_record;
-  signal ana1_seg_bus_ready      : std_logic;
-  signal ana1_seg_bus_rx_if      : seg_bus_if_record(
-                                      data(15 downto 0)(63 downto 0),
-                                      inframe(15 downto 0),
-                                      eop_empty(15 downto 0)(2 downto 0)
-                                   );
+  signal ana1_rx_error               : std_logic_vector(15 downto 0);
+  signal ana1_rx_stats               : rx_stats_record;
+  signal ana1_seg_bus_ready          : std_logic;
+  signal ana1_seg_bus_rx_if          : seg_bus_if_record(
+                                          data(15 downto 0)(63 downto 0),
+                                          inframe(15 downto 0),
+                                          eop_empty(15 downto 0)(2 downto 0)
+                                       );
+
+  signal ana2_rx_error               : std_logic_vector(15 downto 0);
+  signal ana2_rx_stats               : rx_stats_record;
+  signal ana2_seg_bus_ready          : std_logic;
+  signal ana2_seg_bus_rx_if          : seg_bus_if_record(
+                                          data(15 downto 0)(63 downto 0),
+                                          inframe(15 downto 0),
+                                          eop_empty(15 downto 0)(2 downto 0)
+                                       );
                                  
   -- Data logging Utilities
-  signal data_log_0_frame_valid  : std_logic;
-  signal data_log_0_frame        : protocol_frame_record;
+  signal data_log_0_frame_valid      : std_logic;
+  signal data_log_0_frame            : protocol_frame_record;
 
-  signal data_log_1_frame_valid  : std_logic;
-  signal data_log_1_frame        : protocol_frame_record;
+  signal data_log_1_frame_valid      : std_logic;
+  signal data_log_1_frame            : protocol_frame_record;
+
+  signal data_log_2_frame_valid      : std_logic;
+  signal data_log_2_frame            : protocol_frame_record;
 
   -- Monitors
-  signal parser0_etype_err_cnt     : natural;
-  signal parser0_ipv4_hdr_err_cnt  : natural;
-  signal parser0_ipv4_prot_err_cnt : natural;
+  signal parser0_etype_err_cnt       : natural;
+  signal parser0_ipv4_hdr_err_cnt    : natural;
+  signal parser0_ipv4_prot_err_cnt   : natural;
 
-  signal parser1_etype_err_cnt     : natural;
-  signal parser1_ipv4_hdr_err_cnt  : natural;
-  signal parser1_ipv4_prot_err_cnt : natural;
+  signal parser1_etype_err_cnt       : natural;
+  signal parser1_ipv4_hdr_err_cnt    : natural;
+  signal parser1_ipv4_prot_err_cnt   : natural;
+
+  signal parser2_etype_err_cnt       : natural;
+  signal parser2_ipv4_hdr_err_cnt    : natural;
+  signal parser2_ipv4_prot_err_cnt   : natural;
 
   -- UUT
   -- AXI connections
-  signal gen_axi_mm_c_to_w       : t_axi_mm_lite32_c_to_w;
-  signal gen_axi_mm_w_to_c       : t_axi_mm_lite32_w_to_c;
-  signal gen_seg_bus_if          : seg_bus_if_record(
-                                      data(15 downto 0)(63 downto 0),
-                                      inframe(15 downto 0),
-                                      eop_empty(15 downto 0)(2 downto 0)
-                                   );
-  signal gen_pkt_meta_valid      : std_logic;
-  signal gen_pkt_meta_stream_id  : std_logic_vector(c_pkt_attr_record_null.stream_id'range);
+  signal gen_axi_mm_c_to_w           : t_axi_mm_lite32_c_to_w;
+  signal gen_axi_mm_w_to_c           : t_axi_mm_lite32_w_to_c;
+  signal gen_seg_bus_if              : seg_bus_if_record(
+                                          data(15 downto 0)(63 downto 0),
+                                          inframe(15 downto 0),
+                                          eop_empty(15 downto 0)(2 downto 0)
+                                       );
+  signal gen_pkt_meta_valid          : std_logic;
+  signal gen_pkt_meta_stream_id      : std_logic_vector(c_pkt_attr_record_null.stream_id'range);
 
-  -- DBE Switch                                 
-  signal switch_axi_mm_c_to_w    : t_axi_mm_lite32_c_to_w;
-  signal switch_axi_mm_w_to_c    : t_axi_mm_lite32_w_to_c;
-  signal egr_port_seg_bus_ready  : std_logic_vector(c_num_egr_ports-1 downto 0);
-  signal egr_port_seg_bus_if     : seg_bus_if_record_array(c_num_egr_ports-1 downto 0)(
-                                      data(15 downto 0)(63 downto 0),
-                                      inframe(15 downto 0),
-                                      eop_empty(15 downto 0)(2 downto 0)
-                                   );
+  -- DBE Switch                                     
+  signal switch_axi_mm_c_to_w        : t_axi_mm_lite32_c_to_w;
+  signal switch_axi_mm_w_to_c        : t_axi_mm_lite32_w_to_c;
+  signal ing_port_seg_bus_if         : seg_bus_if_record_array(c_num_ing_ports-1 downto 0)(
+                                          data(15 downto 0)(63 downto 0),
+                                          inframe(15 downto 0),
+                                          eop_empty(15 downto 0)(2 downto 0)
+                                       );
+  signal ing_port_seg_bus_abort      : slv_array(c_num_ing_ports-1 downto 0)(15 downto 0);
+  signal ing_port_meta_valid         : std_logic_vector(c_num_ing_ports-1 downto 0);
+  signal ing_port_meta_stream_id     : slv_array(c_num_ing_ports-1 downto 0)(c_pkt_attr_record_null.stream_id'range);
+
+  signal egr_port_seg_bus_ready      : std_logic_vector(c_num_egr_ports-1 downto 0);
+  signal egr_port_seg_bus_if         : seg_bus_if_record_array(c_num_egr_ports-1 downto 0)(
+                                          data(15 downto 0)(63 downto 0),
+                                          inframe(15 downto 0),
+                                          eop_empty(15 downto 0)(2 downto 0)
+                                       );
 
 begin
   -----------------------------
@@ -322,11 +371,25 @@ begin
   axi_clk  <= clk_slv(0);
   axi_srst <= clk_srst(0);
 
-  gen_clk  <= clk_slv(1);
-  gen_srst <= clk_srst(1);
+  -- Ingres Port 0 (Generator)
+  ing_clk_inputs(0)  <= clk_slv(1);
+  ing_srst_inputs(0) <= clk_srst(1);
 
-  eth_clk  <= clk_slv(2);
-  eth_srst <= clk_srst(2);
+  -- Ingres Port 1 (Analyzer 0 Loopback which uses same clock/rst as Analyzer 0)
+  ing_clk_inputs(1)  <= clk_slv(2);
+  ing_srst_inputs(1) <= clk_srst(2);
+
+  -- Egress Port 0 (Analyzer 0)
+  egr_clk_inputs(0)  <= clk_slv(2);
+  egr_srst_inputs(0) <= clk_srst(2);
+                        
+  -- Egress Port 1 (Analyzer 1)
+  egr_clk_inputs(1)  <= clk_slv(3);
+  egr_srst_inputs(1) <= clk_srst(3);
+                        
+  -- Egress Port 2 (Analyzer 2)
+  egr_clk_inputs(2)  <= clk_slv(4);
+  egr_srst_inputs(2) <= clk_srst(4);
 
   -----------------------------
   -- Timestamp
@@ -365,16 +428,29 @@ begin
         wait_for_process_to_finish(p_1_config, process_flags);
 
         -- Start the test generator/analyzer
-        start_selected_processes((p_2_gen, p_3_ana0, p_4_ana1, p_5_data_log0, p_6_data_log1, p_7_parser0, p_8_parser1), process_flags);
+        start_selected_processes((p_2_gen,
+                                  p_3_ana0,
+                                  p_4_ana1,
+                                  p_5_ana2,
+                                  p_6_data_log0,
+                                  p_7_data_log1,
+                                  p_8_data_log2,
+                                  p_9_parser0,
+                                  p_10_parser1,
+                                  p_11_parser2),
+                                  process_flags);
 
         -- Wait for the test case to complete
         wait_for_process_to_finish(p_2_gen,       process_flags);
         wait_for_process_to_finish(p_3_ana0,      process_flags);
         wait_for_process_to_finish(p_4_ana1,      process_flags);
-        wait_for_process_to_finish(p_5_data_log0, process_flags);
-        wait_for_process_to_finish(p_6_data_log1, process_flags);
-        wait_for_process_to_finish(p_7_parser0,   process_flags);
-        wait_for_process_to_finish(p_8_parser1,   process_flags);
+        wait_for_process_to_finish(p_5_ana2,      process_flags);
+        wait_for_process_to_finish(p_6_data_log0, process_flags);
+        wait_for_process_to_finish(p_7_data_log1, process_flags);
+        wait_for_process_to_finish(p_8_data_log2, process_flags);
+        wait_for_process_to_finish(p_9_parser0,   process_flags);
+        wait_for_process_to_finish(p_10_parser1,  process_flags);
+        wait_for_process_to_finish(p_11_parser2,  process_flags);
 
         -- Check for errors
         check_test_results(test_select, process_flags, test_flags);
@@ -404,14 +480,17 @@ begin
   p_config : process
     variable v_ana0_rx_config : rx_config_record;
     variable v_ana1_rx_config : rx_config_record;
+    variable v_ana2_rx_config : rx_config_record;
   begin
     -- Start setup and control sequence here
     init_process_status_flags(p_1_config, process_flags);
 
     v_ana0_rx_config := rx_config_null;
     v_ana1_rx_config := rx_config_null;
+    v_ana2_rx_config := rx_config_null;
     ana0_rx_config <= v_ana0_rx_config;
     ana1_rx_config <= v_ana1_rx_config;
+    ana2_rx_config <= v_ana2_rx_config;
     for test_select in 0 to num_tests-1 loop
       if(run_test(test_select)) then
         -- Let the sequencer tell the configurer when to start
@@ -432,20 +511,28 @@ begin
         v_ana0_rx_config                            := rx_config_null; -- DEFAULT
         v_ana0_rx_config.seg_bus_width              := 1024;
         v_ana0_rx_config.num_segs                   := 16;
-        v_ana0_rx_config.actual_seg_bus_clk_mhz     := c_mac_tx_clk_mhz;
+        v_ana0_rx_config.actual_seg_bus_clk_mhz     := c_mac0_tx_clk_mhz;
         v_ana0_rx_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
         v_ana0_rx_config.num_rx_pkts                := i_ana0_rx_pkts;	
 
         v_ana1_rx_config                            := rx_config_null; -- DEFAULT
         v_ana1_rx_config.seg_bus_width              := 1024;
         v_ana1_rx_config.num_segs                   := 16;
-        v_ana1_rx_config.actual_seg_bus_clk_mhz     := c_mac_tx_clk_mhz;
+        v_ana1_rx_config.actual_seg_bus_clk_mhz     := c_mac1_tx_clk_mhz;
         v_ana1_rx_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
         v_ana1_rx_config.num_rx_pkts                := i_ana1_rx_pkts;	
+        
+        v_ana2_rx_config                            := rx_config_null; -- DEFAULT
+        v_ana2_rx_config.seg_bus_width              := 1024;
+        v_ana2_rx_config.num_segs                   := 16;
+        v_ana2_rx_config.actual_seg_bus_clk_mhz     := c_mac0_tx_clk_mhz;
+        v_ana2_rx_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
+        v_ana2_rx_config.num_rx_pkts                := i_ana2_rx_pkts;	
         
         -- Make the final assignment to the signals
         ana0_rx_config <= v_ana0_rx_config;
         ana1_rx_config <= v_ana1_rx_config;
+        ana2_rx_config <= v_ana2_rx_config;
 
         -- Let the other processes know the configurer has finished
         process_done(p_1_config, process_flags);
@@ -483,18 +570,22 @@ begin
         -- Let the sequencer tell the generator when to start
         wait_for_process_start(p_2_gen, process_flags);
 
+        while(i_start_ext_client/='1') loop
+          wait until ing_clk_inputs(0)'event and ing_clk_inputs(0)='1';
+        end loop;
+
         -- Generator stimulus
         v_bytes := 0;
         v_stream_id := 0;
         while v_bytes < i_data_gen_bytes loop
           v_chunk_cnt := 0;
           while v_chunk_cnt < c_chunk_words-1 loop 
-            wait until gen_clk'event and gen_clk='1';
+            wait until ing_clk_inputs(0)'event and ing_clk_inputs(0)='1';
             v_chunk_cnt := v_chunk_cnt + 1;
           end loop;
           input_queue_req   <= '1';
 
-          wait until gen_clk'event and gen_clk='1';
+          wait until ing_clk_inputs(0)'event and ing_clk_inputs(0)='1';
           input_queue_req   <= '0';
           
           -- Only allow one input queue to consume half of all available streams
@@ -542,7 +633,7 @@ begin
         -- Analyzer stimulus
         seg_bus_rx(ana0_rx_config,
                    now_ns,
-                   eth_clk,
+                   egr_clk_inputs(0),
                    ana0_seg_bus_ready,
                    ana0_seg_bus_rx_if,
                    ana0_rx_error,
@@ -590,7 +681,7 @@ begin
         -- Analyzer stimulus
         seg_bus_rx(ana1_rx_config,
                    now_ns,
-                   eth_clk,
+                   egr_clk_inputs(1),
                    ana1_seg_bus_ready,
                    ana1_seg_bus_rx_if,
                    ana1_rx_error,
@@ -621,12 +712,53 @@ begin
   ana1_seg_bus_rx_if <= egr_port_seg_bus_if(1);
   egr_port_seg_bus_ready(1) <= ana1_seg_bus_ready;
 
-  o_ana2_rx_pkts  <= 0;
-  o_ana2_rx_bytes <= 0;
-  -- Temporarily assign default values that match the cocotb python StreamStats class default values
-  -- Replace once we have a HW analyzer
-  o_ana2_rx_min   <= 16384;
-  o_ana2_rx_max   <= 64;
+  p_ana2 : process
+  begin
+    o_ana2_rx_pkts  <= 0;
+    o_ana2_rx_bytes <= 0;
+    o_ana2_rx_min   <= 0;
+    o_ana2_rx_max   <= 0;
+    -- Start setup and control sequence here
+    init_process_status_flags(p_5_ana2, process_flags);
+
+    for test_select in 0 to num_tests-1 loop
+      if(run_test(test_select)) then
+        -- Let the sequencer tell the analyzer when to start
+        wait_for_process_start(p_5_ana2, process_flags);
+
+        -- Analyzer stimulus
+        seg_bus_rx(ana2_rx_config,
+                   now_ns,
+                   egr_clk_inputs(2),
+                   ana2_seg_bus_ready,
+                   ana2_seg_bus_rx_if,
+                   ana2_rx_error,
+                   ana2_rx_stats);
+
+        wait for 10 ns;
+
+        o_ana2_rx_pkts  <= ana2_rx_stats.rx_pkts;
+        o_ana2_rx_bytes <= ana2_rx_stats.rx_bytes;
+        o_ana2_rx_min   <= ana2_rx_stats.min_rx_frame;
+        o_ana2_rx_max   <= ana2_rx_stats.max_rx_frame;
+
+        -- Let the other processes know the analyzer has finished
+        process_done(p_5_ana2, process_flags);
+
+        -- Now wait for all remaining components of the test to finish
+        wait_for_test_to_complete(test_select, test_flags);
+
+        -- Clear the process status and wrap up for this test
+        init_process_status_flags(p_5_ana2, process_flags);
+      end if;
+    end loop;
+
+    -- Final wait to end process
+    wait;
+  end process;
+  ana2_rx_error <= x"0000";
+  ana2_seg_bus_rx_if <= egr_port_seg_bus_if(2);
+  egr_port_seg_bus_ready(2) <= ana2_seg_bus_ready;
 
   -----------------------------
   -- Data Logging Utilities
@@ -634,28 +766,28 @@ begin
   p_packet_data_log_0 : process
   begin
     -- Start setup and control sequence here
-    init_process_status_flags(p_5_data_log0, process_flags);
+    init_process_status_flags(p_6_data_log0, process_flags);
 
     for test_select in 0 to num_tests-1 loop
       if(run_test(test_select)) then
         -- Let the sequencer tell the analyzer when to start
-        wait_for_process_start(p_5_data_log0, process_flags);
+        wait_for_process_start(p_6_data_log0, process_flags);
 
         -- Wrap packets into a covenient format
         collect_packets(ana0_rx_config,
-                        eth_clk,
+                        egr_clk_inputs(0),
                         ana0_seg_bus_rx_if,
                         data_log_0_frame_valid,
                         data_log_0_frame);
 
         -- Let the other processes know the analyzer has finished
-        process_done(p_5_data_log0, process_flags);
+        process_done(p_6_data_log0, process_flags);
 
         -- Now wait for all remaining components of the test to finish
         wait_for_test_to_complete(test_select, test_flags);
 
         -- Clear the process status and wrap up for this test
-        init_process_status_flags(p_5_data_log0, process_flags);
+        init_process_status_flags(p_6_data_log0, process_flags);
       end if;
     end loop;
 
@@ -666,28 +798,60 @@ begin
   p_packet_data_log_1 : process
   begin
     -- Start setup and control sequence here
-    init_process_status_flags(p_6_data_log1, process_flags);
+    init_process_status_flags(p_7_data_log1, process_flags);
 
     for test_select in 0 to num_tests-1 loop
       if(run_test(test_select)) then
         -- Let the sequencer tell the analyzer when to start
-        wait_for_process_start(p_6_data_log1, process_flags);
+        wait_for_process_start(p_7_data_log1, process_flags);
 
         -- Wrap packets into a covenient format
         collect_packets(ana1_rx_config,
-                        eth_clk,
+                        egr_clk_inputs(1),
                         ana1_seg_bus_rx_if,
                         data_log_1_frame_valid,
                         data_log_1_frame);
 
         -- Let the other processes know the analyzer has finished
-        process_done(p_6_data_log1, process_flags);
+        process_done(p_7_data_log1, process_flags);
 
         -- Now wait for all remaining components of the test to finish
         wait_for_test_to_complete(test_select, test_flags);
 
         -- Clear the process status and wrap up for this test
-        init_process_status_flags(p_6_data_log1, process_flags);
+        init_process_status_flags(p_7_data_log1, process_flags);
+      end if;
+    end loop;
+
+    -- Final wait to end process
+    wait;
+  end process;
+
+  p_packet_data_log_2 : process
+  begin
+    -- Start setup and control sequence here
+    init_process_status_flags(p_8_data_log2, process_flags);
+
+    for test_select in 0 to num_tests-1 loop
+      if(run_test(test_select)) then
+        -- Let the sequencer tell the analyzer when to start
+        wait_for_process_start(p_8_data_log2, process_flags);
+
+        -- Wrap packets into a covenient format
+        collect_packets(ana2_rx_config,
+                        egr_clk_inputs(2),
+                        ana2_seg_bus_rx_if,
+                        data_log_2_frame_valid,
+                        data_log_2_frame);
+
+        -- Let the other processes know the analyzer has finished
+        process_done(p_8_data_log2, process_flags);
+
+        -- Now wait for all remaining components of the test to finish
+        wait_for_test_to_complete(test_select, test_flags);
+
+        -- Clear the process status and wrap up for this test
+        init_process_status_flags(p_8_data_log2, process_flags);
       end if;
     end loop;
 
@@ -710,17 +874,17 @@ begin
     parser0_etype_err_cnt <= 0;
     parser0_ipv4_hdr_err_cnt <= 0;
     parser0_ipv4_prot_err_cnt <= 0;
-    init_process_status_flags(p_7_parser0, process_flags);
+    init_process_status_flags(p_9_parser0, process_flags);
 
     for test_select in 0 to num_tests-1 loop
       if(run_test(test_select)) then
         -- Let the sequencer tell the analyzer when to start
-        wait_for_process_start(p_7_parser0, process_flags);
+        wait_for_process_start(p_9_parser0, process_flags);
 
         -- Parse packets and check for errors and expectations
         v_pkt_cnt := 0;
         while v_pkt_cnt < ana0_rx_config.num_rx_pkts loop
-          wait until eth_clk'event and eth_clk='1';
+          wait until egr_clk_inputs(0)'event and egr_clk_inputs(0)='1';
           if(data_log_0_frame_valid='1') then
             v_pkt_cnt := v_pkt_cnt + 1;
             parse_ethernet_header(false, data_log_0_frame, v_eth_hdr, v_eth_inner_protocol);
@@ -746,13 +910,13 @@ begin
         end loop;
 
         -- Let the other processes know the analyzer has finished
-        process_done(p_7_parser0, process_flags);
+        process_done(p_9_parser0, process_flags);
 
         -- Now wait for all remaining components of the test to finish
         wait_for_test_to_complete(test_select, test_flags);
 
         -- Clear the process status and wrap up for this test
-        init_process_status_flags(p_7_parser0, process_flags);
+        init_process_status_flags(p_9_parser0, process_flags);
       end if;
     end loop;
 
@@ -776,17 +940,17 @@ begin
     parser1_etype_err_cnt <= 0;
     parser1_ipv4_hdr_err_cnt <= 0;
     parser1_ipv4_prot_err_cnt <= 0;
-    init_process_status_flags(p_8_parser1, process_flags);
+    init_process_status_flags(p_10_parser1, process_flags);
 
     for test_select in 0 to num_tests-1 loop
       if(run_test(test_select)) then
         -- Let the sequencer tell the analyzer when to start
-        wait_for_process_start(p_8_parser1, process_flags);
+        wait_for_process_start(p_10_parser1, process_flags);
 
         -- Parse packets and check for errors and expectations
         v_pkt_cnt := 0;
         while v_pkt_cnt < ana0_rx_config.num_rx_pkts loop
-          wait until eth_clk'event and eth_clk='1';
+          wait until egr_clk_inputs(2)'event and egr_clk_inputs(2)='1';
           if(data_log_1_frame_valid='1') then
             v_pkt_cnt := v_pkt_cnt + 1;
             parse_ethernet_header(false, data_log_1_frame, v_eth_hdr, v_eth_inner_protocol);
@@ -812,13 +976,13 @@ begin
         end loop;
 
         -- Let the other processes know the analyzer has finished
-        process_done(p_8_parser1, process_flags);
+        process_done(p_10_parser1, process_flags);
 
         -- Now wait for all remaining components of the test to finish
         wait_for_test_to_complete(test_select, test_flags);
 
         -- Clear the process status and wrap up for this test
-        init_process_status_flags(p_8_parser1, process_flags);
+        init_process_status_flags(p_10_parser1, process_flags);
       end if;
     end loop;
 
@@ -829,6 +993,72 @@ begin
   o_parser1_etype_err_cnt      <= parser1_etype_err_cnt;
   o_parser1_ipv4_hdr_err_cnt   <= parser1_ipv4_hdr_err_cnt;
   o_parser1_ipv4_prot_err_cnt  <= parser1_ipv4_prot_err_cnt;
+
+  p_packet_parser_2 : process
+    variable v_pkt_cnt             : natural;
+    variable v_eth_hdr             : ethernet_frame_def;
+    variable v_eth_inner_protocol  : protocol_frame_record;
+    variable v_ipv4_hdr            : ipv4_header_def;
+    variable v_ipv4_inner_protocol : protocol_frame_record;
+    variable v_ipv4_checksum_err   : boolean;
+  begin
+    -- Start setup and control sequence here
+    parser2_etype_err_cnt <= 0;
+    parser2_ipv4_hdr_err_cnt <= 0;
+    parser2_ipv4_prot_err_cnt <= 0;
+    init_process_status_flags(p_11_parser2, process_flags);
+
+    for test_select in 0 to num_tests-1 loop
+      if(run_test(test_select)) then
+        -- Let the sequencer tell the analyzer when to start
+        wait_for_process_start(p_11_parser2, process_flags);
+
+        -- Parse packets and check for errors and expectations
+        v_pkt_cnt := 0;
+        while v_pkt_cnt < ana0_rx_config.num_rx_pkts loop
+          wait until egr_clk_inputs(2)'event and egr_clk_inputs(2)='1';
+          if(data_log_1_frame_valid='1') then
+            v_pkt_cnt := v_pkt_cnt + 1;
+            parse_ethernet_header(false, data_log_1_frame, v_eth_hdr, v_eth_inner_protocol);
+
+            -- Check for unexpected protocols
+            if(v_eth_hdr.ethernet_frame_header.ether_type/=x"0800") then
+              -- Only expecting IPv4 in this test
+              parser2_etype_err_cnt <= parser2_etype_err_cnt + 1;
+            else
+              -- Must be an IPv4 packet
+              parse_ipv4_frame(v_eth_inner_protocol, v_ipv4_hdr, v_ipv4_inner_protocol, v_ipv4_checksum_err);
+              if(v_ipv4_checksum_err) then
+                parser2_ipv4_hdr_err_cnt <= parser2_ipv4_hdr_err_cnt + 1;
+              else
+                -- Header is good so prot is reliable
+                if(v_ipv4_hdr.prot/=x"11") then
+                  parser2_ipv4_prot_err_cnt <= parser2_ipv4_prot_err_cnt + 1;
+                end if;
+              end if;
+
+            end if;
+          end if;
+        end loop;
+
+        -- Let the other processes know the analyzer has finished
+        process_done(p_11_parser2, process_flags);
+
+        -- Now wait for all remaining components of the test to finish
+        wait_for_test_to_complete(test_select, test_flags);
+
+        -- Clear the process status and wrap up for this test
+        init_process_status_flags(p_11_parser2, process_flags);
+      end if;
+    end loop;
+
+    -- Final wait to end process
+    wait;
+  end process;
+
+  o_parser2_etype_err_cnt      <= parser2_etype_err_cnt;
+  o_parser2_ipv4_hdr_err_cnt   <= parser2_ipv4_hdr_err_cnt;
+  o_parser2_ipv4_prot_err_cnt  <= parser2_ipv4_prot_err_cnt;
 
   -----------------------------
   -- UUT
@@ -869,6 +1099,7 @@ begin
 
   uut : entity siriushdl.dbe_output_packetizer_1_0
     generic map(
+      g_use_internal_client  => false,
       g_num_clients          => 2,
       g_num_clients_log      => 1,
       g_num_streams_log      => g_num_streams_log
@@ -890,8 +1121,8 @@ begin
       -------------------------
       -- Ethernet Clock/Reset
       -------------------------
-      i_eth_clk                 => gen_clk,
-      i_eth_rst                 => gen_srst,
+      i_eth_clk                 => ing_clk_inputs(0),
+      i_eth_rst                 => ing_srst_inputs(0),
 
       -------------------------
       -- Stream Queue Status Interface
@@ -935,6 +1166,22 @@ begin
   switch_aximm_rdata            <= switch_axi_mm_w_to_c.rdata;
   switch_aximm_rresp            <= switch_axi_mm_w_to_c.rresp;
 
+  ---------------------------
+  -- Ing Port 0 (Generator)
+  ---------------------------
+  ing_port_seg_bus_if(0)     <= gen_seg_bus_if;
+  ing_port_seg_bus_abort(0)  <= x"0000";
+  ing_port_meta_valid(0)     <= gen_pkt_meta_valid;
+  ing_port_meta_stream_id(0) <= gen_pkt_meta_stream_id;
+
+  ---------------------------
+  -- Ing Port 1 (Analyzer 0 Loopback)
+  ---------------------------
+  ing_port_seg_bus_if(1)     <= egr_port_seg_bus_if(0);
+  ing_port_seg_bus_abort(1)  <= x"0000";
+  ing_port_meta_valid(1)     <= '0';
+  ing_port_meta_stream_id(1) <= (others=>'0');
+
   switch : entity siriushdl.dbe_switch_1_0
     generic map(
       g_num_ing_ports        => c_num_ing_ports,
@@ -964,19 +1211,19 @@ begin
       -------------------------
       -- Source Ethernet Clock/Reset
       -------------------------
-      i_src_clk                   => gen_clk,
-      i_src_rst                   => gen_srst,
+      i_src_clk                   => ing_clk_inputs,
+      i_src_rst                   => ing_srst_inputs,
 
-      i_src_seg_bus_if(0)         => gen_seg_bus_if,
-      i_src_pkt_abort(0)          => x"0000",
-      i_src_pkt_meta_valid(0)     => gen_pkt_meta_valid,
-      i_src_pkt_meta_stream_id(0) => gen_pkt_meta_stream_id,
+      i_src_seg_bus_if            => ing_port_seg_bus_if,
+      i_src_pkt_abort             => ing_port_seg_bus_abort,
+      i_src_pkt_meta_valid        => ing_port_meta_valid,
+      i_src_pkt_meta_stream_id    => ing_port_meta_stream_id,
 
       -------------------------
       -- Dest Ethernet Clock/Reset
       -------------------------
-      i_dest_clk                  => eth_clk,
-      i_dest_rst                  => eth_srst,
+      i_dest_clk                  => egr_clk_inputs,
+      i_dest_rst                  => egr_srst_inputs,
 
       i_dest_port_ready           => egr_port_seg_bus_ready,
       o_dest_seg_bus_if           => egr_port_seg_bus_if

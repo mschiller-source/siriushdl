@@ -28,6 +28,7 @@ library siriushdl;
 
 entity dbe_output_packetizer_1_0 is
   generic (
+    g_use_internal_client  : boolean;
     g_num_clients          : natural;
     g_num_clients_log      : natural;
     g_num_streams_log      : natural
@@ -102,6 +103,10 @@ architecture rtl of dbe_output_packetizer_1_0 is
   signal stream_config_axi_c_to_w           : t_axi_mm_lite32_c_to_w;
   signal stream_config_axi_w_to_c           : t_axi_mm_lite32_w_to_c;
 
+  -- Gen ctrl/stats
+  signal gen_enable                         : std_logic;
+  signal gen_running                        : std_logic;
+
   -- Egress Port Config
   signal egr_port_0_config                  : egr_port_config_t;
   signal egr_port_1_config                  : egr_port_config_t;
@@ -142,6 +147,11 @@ architecture rtl of dbe_output_packetizer_1_0 is
   signal sched_to_gen_fifo_empty            : std_logic;
   signal sched_to_gen_fifo_full             : std_logic;
   signal sched_to_gen_fifo_cnt              : unsigned(g_num_streams_log downto 0);
+
+  -- Client connections
+  signal client_req_src                     : std_logic_vector(g_num_clients-1 downto 0);
+  signal client_stream_id_src               : slv_array(g_num_clients-1 downto 0)(g_num_streams_log-1 downto 0);
+  signal client_bytes_avail_src             : unsigned_array(g_num_clients-1 downto 0)(15 downto 0);
 
 begin
   axi_cc : entity siriushdl.axilmm_cc_1_0
@@ -187,6 +197,12 @@ begin
       rvalid                                             => eth_axi_w_to_c.rvalid,
       rdata                                              => eth_axi_w_to_c.rdata,
       rresp                                              => eth_axi_w_to_c.rresp,
+
+      -- REG gen_ctrl
+      gen_ctrl_enable_o                                  => gen_enable, 
+
+      -- REG gen_stats
+      gen_stats_running_i                                => gen_running,
 
       -- REG mac_da_lo
       egress_ports_0_mac_da_lo_o                         => egr_port_0_config.mac_da(31 downto 0),
@@ -559,13 +575,52 @@ begin
       o_rd_data_clkB              => sched_stream_config_ram_rd_data
     );
 
-  gen : entity siriushdl.dbe_output_packetizer_generator_1_0
+  gen_client_src : if(g_use_internal_client) generate
+  begin
+    simple_client : entity siriushdl.dbe_output_packetizer_simple_client_1_0
+      generic map(
+        g_num_clients         => g_num_clients,
+        g_num_clients_log     => g_num_clients_log,
+        g_num_streams_log     => g_num_streams_log,
+        g_queue_update_cycles => 17,
+        g_queue_update_bytes  => 1008
+      )
+      port map(
+        i_clk                        => i_eth_clk,
+        i_rst                        => i_eth_rst,
+      
+        -------------------------
+        -- Config/Status
+        -------------------------
+        i_enabled                    => gen_enable,
+      
+        -------------------------
+        -- Stream Queue Status Interface
+        -------------------------
+        o_client_req                 => client_req_src,
+        o_client_stream_id           => client_stream_id_src,
+        o_client_bytes_avail         => client_bytes_avail_src
+      );
+  else generate
+  begin
+    client_req_src         <= i_client_req;
+    client_stream_id_src   <= i_client_stream_id;
+    client_bytes_avail_src <= i_client_bytes_avail;
+  end generate;
+
+  pkt_gen : entity siriushdl.dbe_output_packetizer_generator_1_0
     generic map(
       g_num_streams_log => g_num_streams_log
     )
     port map(
       i_clk                            => i_eth_clk,
       i_rst                            => i_eth_rst,
+
+      -------------------------
+      -- Control/Stats
+      -------------------------
+      i_enabled                        => gen_enable,
+      o_running                        => gen_running,
     
       -------------------------
       -- Egress Port Config
@@ -645,9 +700,9 @@ begin
       i_egr_port_1_tx_rate         => egr_port_1_config.max_l2_rate,
 
       -- Stream Queue Status Interface
-      i_client_req                 => i_client_req,
-      i_client_stream_id           => i_client_stream_id,
-      i_client_bytes_avail         => i_client_bytes_avail,
+      i_client_req                 => client_req_src,
+      i_client_stream_id           => client_stream_id_src,
+      i_client_bytes_avail         => client_bytes_avail_src,
 
       -- Stream Config RAM
       o_stream_config_ram_rd_en    => sched_stream_config_ram_rd_en,
