@@ -465,7 +465,7 @@ begin
                 vlan_tag_cnt <= to_unsigned(1,vlan_tag_cnt'length);
                 if(i_egr_port_0_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
-                  v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-32) := get_protocol_headers(i_egr_port_0_config, i_eth_gen_stream_config)(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end);
+                  v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-32) := get_protocol_headers(i_egr_port_0_config, i_eth_gen_stream_config)(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-32);
                   ipv4_header <= get_ipv4_header(i_egr_port_0_config, i_eth_gen_stream_config);
                   insert_ipv4_checksum <= '1';
                   -- Remaining Payload
@@ -486,7 +486,7 @@ begin
                 vlan_tag_cnt <= to_unsigned(2,vlan_tag_cnt'length);
                 if(i_egr_port_0_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
-                  v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-64) := get_protocol_headers(i_egr_port_0_config, i_eth_gen_stream_config)(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end);
+                  v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-64) := get_protocol_headers(i_egr_port_0_config, i_eth_gen_stream_config)(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-64);
                   ipv4_header <= get_ipv4_header(i_egr_port_0_config, i_eth_gen_stream_config);
                   insert_ipv4_checksum <= '1';
                   -- Remaining Payload
@@ -530,7 +530,7 @@ begin
                 vlan_tag_cnt <= to_unsigned(1,vlan_tag_cnt'length);
                 if(i_egr_port_1_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
-                  v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-32) := get_protocol_headers(i_egr_port_1_config, i_eth_gen_stream_config)(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end);
+                  v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-32) := get_protocol_headers(i_egr_port_1_config, i_eth_gen_stream_config)(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-32);
                   ipv4_header <= get_ipv4_header(i_egr_port_1_config, i_eth_gen_stream_config);
                   insert_ipv4_checksum <= '1';
                   -- Remaining Payload
@@ -551,7 +551,7 @@ begin
                 vlan_tag_cnt <= to_unsigned(2,vlan_tag_cnt'length);
                 if(i_egr_port_1_config.ethertype=c_ethertype_ipv4) then
                   -- Get protocol headers
-                  v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-64) := get_protocol_headers(i_egr_port_1_config, i_eth_gen_stream_config)(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end);
+                  v_data_word(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-64) := get_protocol_headers(i_egr_port_1_config, i_eth_gen_stream_config)(c_400g_eth_offset_mac_da_start downto c_400g_udp_offset_ipv4_0_vlan_checksum_end-64);
                   ipv4_header <= get_ipv4_header(i_egr_port_1_config, i_eth_gen_stream_config);
                   insert_ipv4_checksum <= '1';
                   -- Remaining Payload

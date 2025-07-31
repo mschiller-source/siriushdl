@@ -231,12 +231,12 @@ signal ing_port_src_seg_bus_if          : seg_bus_if_record_array(c_num_switch_p
                                           );
 signal ing_port_src_seg_bus_abort       : slv_array(c_num_switch_ports-1 downto 0)(i_eth_mac_400g_0_seg_bus_rx_if.inframe'range);
 signal ing_port_meta_valid              : std_logic_vector(c_num_switch_ports-1 downto 0);
-signal ing_port_meta_stream_id          : slv_array(c_num_switch_ports-1 downto 0)(i_eth_mac_400g_0_seg_bus_rx_if.inframe'range);
+signal ing_port_meta_stream_id          : slv_array(c_num_switch_ports-1 downto 0)(7 downto 0);
 
 signal egr_port_clk                     : std_logic_vector(c_num_switch_ports-1 downto 0);
 signal egr_port_srst                    : std_logic_vector(c_num_switch_ports-1 downto 0);
 signal egr_port_rdy                     : std_logic_vector(c_num_switch_ports-1 downto 0);
-signal egr_port_dst_seg_bus_if          : seg_bus_if_record_array(1 downto 0)(
+signal egr_port_dst_seg_bus_if          : seg_bus_if_record_array(c_num_switch_ports-1 downto 0)(
                                             data(i_eth_mac_400g_0_seg_bus_rx_if.data'range)(i_eth_mac_400g_0_seg_bus_rx_if.data(0)'range),
                                             inframe(i_eth_mac_400g_0_seg_bus_rx_if.inframe'range),
                                             eop_empty(i_eth_mac_400g_0_seg_bus_rx_if.eop_empty'range)(i_eth_mac_400g_0_seg_bus_rx_if.eop_empty(0)'range)
