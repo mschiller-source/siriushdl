@@ -671,7 +671,7 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
   switch : entity siriushdl.dbe_switch_1_0
     generic map(
       g_num_ing_ports        => c_num_switch_ports,
-      g_dist_pipe_len        => 3,
+      g_dist_pipe_len        => 6,
       g_num_egr_ports        => c_num_switch_ports,
       g_num_streams_log      => 6,
       g_buffer_depth_bytes   => 64*1024, -- This is the largest byte depth for 32xM20Ks required by the width alone (M20Ks are 40 x 512)

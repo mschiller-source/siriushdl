@@ -67,6 +67,7 @@ entity eth_mac_ip_adapter_1_0 is
     o_arst_n                        : out std_logic;
     o_tx_arst_n                     : out std_logic;
     o_rx_arst_n                     : out std_logic;
+    o_mac_tx_clk_srst               : out std_logic;
 
     o_avl_byte_en_inv               : out std_logic;
 
@@ -148,7 +149,11 @@ architecture rtl of eth_mac_ip_adapter_1_0 is
   --signal reset_state                              : t_reset_state; 
   signal ip_resets_aximm_c_to_w                   : t_axi_mm_lite32_c_to_w;
   signal ip_resets_aximm_w_to_c                   : t_axi_mm_lite32_w_to_c;
-  signal ip_resets_slv                            : std_logic_vector(3 downto 0);
+  signal ip_reset_clks_slv                        : std_logic_vector(4 downto 0);
+  signal ip_resets_slv                            : std_logic_vector(4 downto 0);
+  signal mac_tx_clk_srst0                         : std_logic;
+  signal mac_tx_clk_srst1                         : std_logic;
+  signal mac_tx_clk_srst2                         : std_logic;
 
   -- Status
   signal mac_status_slv_async                     : std_logic_vector(10 downto 0);
@@ -325,7 +330,7 @@ o_rx_arst_n_sync <= '0';
   ip_reset_controller : entity siriushdl.aximm_reset_1_0
     generic map(
       g_pipereset             => (others=>0),
-      g_num_reset_outputs     => 4
+      g_num_reset_outputs     => 5
     )
     port map(
       i_aximm_clk             => i_aximm_clk,
@@ -333,14 +338,31 @@ o_rx_arst_n_sync <= '0';
       i_aximm_c_to_w          => ip_resets_aximm_c_to_w,
       o_aximm_w_to_c          => ip_resets_aximm_w_to_c,
     
-      i_reset_clk             => (others=>i_aximm_clk),
+      i_reset_clk             => ip_reset_clks_slv,
       o_reset                 => ip_resets_slv
     );
+
+  ip_reset_clks_slv(0) <= i_aximm_clk;
+  ip_reset_clks_slv(1) <= i_aximm_clk;
+  ip_reset_clks_slv(2) <= i_aximm_clk;
+  ip_reset_clks_slv(3) <= i_aximm_clk;
+  ip_reset_clks_slv(4) <= i_tx_clk;
   
   o_reconfig_reset <= ip_resets_slv(0); -- reconfig_reset is active high
   o_arst_n         <= not(ip_resets_slv(1));
   o_tx_arst_n      <= not(ip_resets_slv(2));
   o_rx_arst_n      <= not(ip_resets_slv(3));
+
+  p_mac_tx_clk_sync : process(i_tx_clk)
+  begin
+    if(i_tx_clk'event and i_tx_clk='1') then
+        mac_tx_clk_srst0 <= ip_resets_slv(4);
+        mac_tx_clk_srst1 <= mac_tx_clk_srst0;
+        mac_tx_clk_srst2 <= mac_tx_clk_srst1;
+    end if;
+  end process;
+
+  o_mac_tx_clk_srst <= mac_tx_clk_srst2; 
     
   -----------------------------
   -- TX

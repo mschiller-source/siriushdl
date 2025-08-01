@@ -15,7 +15,7 @@ memory-map:
   children:
   - submap:
       name: ip_resets
-      description: bit 0 = reconfig reset; bit 1 = global IP reset; bit 2 = tx reset; bit3 = rx reset;
+      description: bit 0 = reconfig reset; bit 1 = global IP reset; bit 2 = tx reset; bit3 = rx reset; bit4 = main reset for clock domain attached to this MAC
       filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby
   - reg:
       name: ip_reset_acks

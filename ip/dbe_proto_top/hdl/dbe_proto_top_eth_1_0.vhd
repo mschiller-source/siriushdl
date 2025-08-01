@@ -394,7 +394,7 @@ begin
       q_o(0)    => eth_mac_400g_0_if_clk_srst 
     );
     
-  o_eth_mac_400g_0_if_clk_srst <= eth_mac_400g_0_if_clk_srst;
+  --o_eth_mac_400g_0_if_clk_srst <= eth_mac_400g_0_if_clk_srst;
     
   -----------------------------------------------------------
   -- eth_mac_400g_0 system clock resets (used internally and exported)
@@ -424,7 +424,7 @@ begin
       q_o(0)    => eth_mac_400g_0_sys_clk_srst 
     );
 
-  o_eth_mac_400g_0_sys_clk_srst <= eth_mac_400g_0_sys_clk_srst;
+  --o_eth_mac_400g_0_sys_clk_srst <= eth_mac_400g_0_sys_clk_srst;
     
   -----------------------------------------------------------
   -- eth_mac_400g_0 IP adapter
@@ -473,6 +473,7 @@ begin
       o_arst_n                        => o_eth_mac_400g_0_arst_n,
       o_tx_arst_n                     => o_eth_mac_400g_0_tx_arst_n,
       o_rx_arst_n                     => o_eth_mac_400g_0_rx_arst_n,
+      o_mac_tx_clk_srst               => o_eth_mac_400g_0_if_clk_srst,
 
       o_avl_byte_en_inv               => eth_mac_400g_0_avl_bus_byte_en_inv,
     
@@ -539,7 +540,7 @@ begin
       q_o(0)    => eth_mac_400g_1_if_clk_srst 
     );
     
-  o_eth_mac_400g_1_if_clk_srst <= eth_mac_400g_1_if_clk_srst;
+  --o_eth_mac_400g_1_if_clk_srst <= eth_mac_400g_1_if_clk_srst;
 
   -----------------------------------------------------------
   -- eth_mac_400g_1 system clock resets (used internally and exported)
@@ -569,7 +570,7 @@ begin
       q_o(0)    => eth_mac_400g_1_sys_clk_srst 
     );
 
-  o_eth_mac_400g_1_sys_clk_srst <= eth_mac_400g_1_sys_clk_srst;
+  --o_eth_mac_400g_1_sys_clk_srst <= eth_mac_400g_1_sys_clk_srst;
     
   -----------------------------------------------------------
   -- eth_mac_400g_1 IP adapter
@@ -618,6 +619,7 @@ begin
       o_arst_n                        => o_eth_mac_400g_1_arst_n,
       o_tx_arst_n                     => o_eth_mac_400g_1_tx_arst_n,
       o_rx_arst_n                     => o_eth_mac_400g_1_rx_arst_n,
+      o_mac_tx_clk_srst               => o_eth_mac_400g_1_if_clk_srst,
 
       o_avl_byte_en_inv               => eth_mac_400g_1_avl_bus_byte_en_inv,
     
