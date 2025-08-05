@@ -222,7 +222,7 @@ o_j204_phy_reset <= '1';
 o_jesd_pllreset <= '1';
 
 gen_jesd_axi_mm : for jesd_port in 1 downto 0 generate
-  jesd_axi_mm : entity siriushdl.aximm_fake
+  jesd_axi_mm : entity siriushdl.aximm_fake_1_0
     port map(
       -------------------------
       -- AXI Clock/Reset
@@ -238,7 +238,7 @@ gen_jesd_axi_mm : for jesd_port in 1 downto 0 generate
     );
 end generate;
 
-dbe_input_processor_axi_mm : entity siriushdl.aximm_fake
+dbe_input_processor_axi_mm : entity siriushdl.aximm_fake_1_0
   port map(
     -------------------------
     -- AXI Clock/Reset
@@ -253,7 +253,7 @@ dbe_input_processor_axi_mm : entity siriushdl.aximm_fake
     o_axi_mm_w_to_c           => dbe_input_processor_aximm_w_to_c
   );
 
-fft_processor_axi_mm : entity siriushdl.aximm_fake
+fft_processor_axi_mm : entity siriushdl.aximm_fake_1_0
   port map(
     -------------------------
     -- AXI Clock/Reset
@@ -268,7 +268,7 @@ fft_processor_axi_mm : entity siriushdl.aximm_fake
     o_axi_mm_w_to_c           => fft_processor_aximm_w_to_c
   );
 
-nci_processor_axi_mm : entity siriushdl.aximm_fake
+nci_processor_axi_mm : entity siriushdl.aximm_fake_1_0
   port map(
     -------------------------
     -- AXI Clock/Reset
@@ -283,7 +283,7 @@ nci_processor_axi_mm : entity siriushdl.aximm_fake
     o_axi_mm_w_to_c           => nci_processor_aximm_w_to_c
   );
 
-subg0_axi_mm : entity siriushdl.aximm_fake
+subg0_axi_mm : entity siriushdl.aximm_fake_1_0
   port map(
     -------------------------
     -- AXI Clock/Reset
@@ -298,7 +298,7 @@ subg0_axi_mm : entity siriushdl.aximm_fake
     o_axi_mm_w_to_c           => subg0_aximm_w_to_c
   );
 
-datacollector_axi_mm : entity siriushdl.aximm_fake
+datacollector_axi_mm : entity siriushdl.aximm_fake_1_0
   port map(
     -------------------------
     -- AXI Clock/Reset
