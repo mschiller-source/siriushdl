@@ -217,6 +217,8 @@ signal dsp_div2_cntr                    : unsigned(3 downto 0) := (others=>'0');
 signal axi_cntr2                        : std_logic_vector(31 downto 0) := (others=>'0');
 signal dsp_div3_cntr                    : unsigned(3 downto 0) := (others=>'0');
 signal axi_cntr3                        : std_logic_vector(31 downto 0) := (others=>'0');
+signal dsp_625_cntr                     : unsigned(3 downto 0) := (others=>'0');
+signal axi_cntr4                        : std_logic_vector(31 downto 0) := (others=>'0');
 
 begin
 
@@ -312,7 +314,7 @@ subg0_axi_mm : entity siriushdl.aximm_fake_1_0
     i_axi_mm_c_to_w           => subg0_aximm_c_to_w,
     o_axi_mm_w_to_c           => subg0_aximm_w_to_c,
       
-    i_axi_mm_fake_rd_data     => (others=>'0')
+    i_axi_mm_fake_rd_data     => axi_cntr4
   );
 
 datacollector_axi_mm : entity siriushdl.aximm_fake_1_0
@@ -394,6 +396,26 @@ datacollector_axi_mm : entity siriushdl.aximm_fake_1_0
       q_o       => axi_cntr3(3 downto 0)
     );
   axi_cntr3(31 downto 4) <= (others=>'0');
+
+  process(i_dsp_clk625)
+  begin
+    if(i_dsp_clk625'event and i_dsp_clk625='1') then
+      dsp_625_cntr <= dsp_625_cntr + 1;
+    end if;
+  end process;
+
+  dsp_625_to_axi_mm : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width     => 4
+    )
+    port map(
+      clk_i     => i_aximm_clk,
+      rst_n_a_i => '1',
+      d_i       => std_logic_vector(dsp_625_cntr),
+      q_o       => axi_cntr4(3 downto 0)
+    );
+  axi_cntr4(31 downto 4) <= (others=>'0');
 
 o_ddra_c_to_w.awvalid                                <= '0';
 o_ddra_c_to_w.awaddr(g_ddr_address_width-1 downto 0) <= (others=>'0');
