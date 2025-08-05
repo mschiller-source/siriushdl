@@ -148,6 +148,100 @@ memory-map:
           description: 0 - Normal operations; 1 - Near End Loopback (MAC TX to MAC RX); put MAC into reset to change
           range: 3-2
   - reg:
+      name: cntr_tx_config
+      description: Configures bits to control behavior of the TX stats counters
+      width: 32
+      access: rw
+      address: 0x1274
+      children:
+      - field:
+          name: rst_tx_stats
+          description: 1 - Reset all TX stats counters
+          range: 0
+  - reg:
+      name: cntr_rx_config
+      description: Configures bits to control behavior of the RX stats counters
+      width: 32
+      access: rw
+      address: 0x1278
+      children:
+      - field:
+          name: rst_rx_stats
+          description: 1 - Reset all RX stats counters
+          range: 0
+  - reg:
+      name: cntr_tx_1519b_to_maxb_lo
+      description: Least significant 32 bits of counter for TX frames of 1519-bytes to max-bytes
+      width: 32
+      access: ro
+      address: 0x1888
+  - reg:
+      name: cntr_tx_1519b_to_maxb_hi
+      description: Most significant 32 bits of counter for TX frames of 1519-bytes to max-bytes
+      width: 32
+      access: ro
+      address: 0x188C
+  - reg:
+      name: cntr_tx_ucast_data_ok_lo
+      description: Least significant 32 bits of counter for TX unicast data frames without errors
+      width: 32
+      access: ro
+      address: 0x18A8
+  - reg:
+      name: cntr_tx_ucast_data_ok_hi
+      description: Most significant 32 bits of counter for TX unicast data frames without errors
+      width: 32
+      access: ro
+      address: 0x18AC
+  - reg:
+      name: cntr_tx_dropped_lo
+      description: Least significant 32 bits of counter for TX frames dropped due to errors
+      width: 32
+      access: ro
+      address: 0x1910
+  - reg:
+      name: cntr_tx_dropped_hi
+      description: Most significant 32 bits of counter for TX frames dropped due to errors
+      width: 32
+      access: ro
+      address: 0x1914
+  - reg:
+      name: cntr_rx_1519b_to_maxb_lo
+      description: Least significant 32 bits of counter for RX frames of 1519-bytes to max-bytes
+      width: 32
+      access: ro
+      address: 0x19BC
+  - reg:
+      name: cntr_rx_1519b_to_maxb_hi
+      description: Most significant 32 bits of counter for RX frames of 1519-bytes to max-bytes
+      width: 32
+      access: ro
+      address: 0x19C0
+  - reg:
+      name: cntr_rx_ucast_data_ok_lo
+      description: Least significant 32 bits of counter for RX unicast data frames without errors
+      width: 32
+      access: ro
+      address: 0x19DC
+  - reg:
+      name: cntr_rx_ucast_data_ok_hi
+      description: Most significant 32 bits of counter for RX unicast data frames without errors
+      width: 32
+      access: ro
+      address: 0x19E0
+  - reg:
+      name: cntr_rx_dropped_lo
+      description: Least significant 32 bits of counter for RX frames dropped due to errors
+      width: 32
+      access: ro
+      address: 0x1A44
+  - reg:
+      name: cntr_rx_dropped_hi
+      description: Most significant 32 bits of counter for RX frames dropped due to errors
+      width: 32
+      access: ro
+      address: 0x1A48
+  - reg:
       name: xcvr_lbpk
       description: Sets loopback for the XCVR lane
       width: 32
