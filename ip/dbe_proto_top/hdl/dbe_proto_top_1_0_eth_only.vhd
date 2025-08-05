@@ -211,6 +211,13 @@ signal output_packetizer1_seg_bus_if    : seg_bus_if_record(
 signal output_packetizer1_meta_valid    : std_logic;
 signal output_packetizer1_meta_stream_id: std_logic_vector(c_stream_config_null.stream_id'range);
 
+signal dsp_cntr                         : unsigned(3 downto 0) := (others=>'0');
+signal axi_cntr1                        : std_logic_vector(31 downto 0) := (others=>'0');
+signal dsp_div2_cntr                    : unsigned(3 downto 0) := (others=>'0');
+signal axi_cntr2                        : std_logic_vector(31 downto 0) := (others=>'0');
+signal dsp_div3_cntr                    : unsigned(3 downto 0) := (others=>'0');
+signal axi_cntr3                        : std_logic_vector(31 downto 0) := (others=>'0');
+
 begin
 
 --------------------------------------------------------
@@ -234,7 +241,9 @@ gen_jesd_axi_mm : for jesd_port in 1 downto 0 generate
       -- AXI IF (AXI clock domain)
       -------------------------
       i_axi_mm_c_to_w           => jesd_mode30_aximm_c_to_w(jesd_port),
-      o_axi_mm_w_to_c           => jesd_mode30_aximm_w_to_c(jesd_port)
+      o_axi_mm_w_to_c           => jesd_mode30_aximm_w_to_c(jesd_port),
+      
+      i_axi_mm_fake_rd_data     => (others=>'0')
     );
 end generate;
 
@@ -250,7 +259,9 @@ dbe_input_processor_axi_mm : entity siriushdl.aximm_fake_1_0
     -- AXI IF (AXI clock domain)
     -------------------------
     i_axi_mm_c_to_w           => dbe_input_processor_aximm_c_to_w,
-    o_axi_mm_w_to_c           => dbe_input_processor_aximm_w_to_c
+    o_axi_mm_w_to_c           => dbe_input_processor_aximm_w_to_c,
+      
+    i_axi_mm_fake_rd_data     => axi_cntr1
   );
 
 fft_processor_axi_mm : entity siriushdl.aximm_fake_1_0
@@ -265,7 +276,9 @@ fft_processor_axi_mm : entity siriushdl.aximm_fake_1_0
     -- AXI IF (AXI clock domain)
     -------------------------
     i_axi_mm_c_to_w           => fft_processor_aximm_c_to_w,
-    o_axi_mm_w_to_c           => fft_processor_aximm_w_to_c
+    o_axi_mm_w_to_c           => fft_processor_aximm_w_to_c,
+      
+    i_axi_mm_fake_rd_data     => axi_cntr2
   );
 
 nci_processor_axi_mm : entity siriushdl.aximm_fake_1_0
@@ -280,7 +293,9 @@ nci_processor_axi_mm : entity siriushdl.aximm_fake_1_0
     -- AXI IF (AXI clock domain)
     -------------------------
     i_axi_mm_c_to_w           => nci_processor_aximm_c_to_w,
-    o_axi_mm_w_to_c           => nci_processor_aximm_w_to_c
+    o_axi_mm_w_to_c           => nci_processor_aximm_w_to_c,
+      
+    i_axi_mm_fake_rd_data     => axi_cntr3
   );
 
 subg0_axi_mm : entity siriushdl.aximm_fake_1_0
@@ -295,7 +310,9 @@ subg0_axi_mm : entity siriushdl.aximm_fake_1_0
     -- AXI IF (AXI clock domain)
     -------------------------
     i_axi_mm_c_to_w           => subg0_aximm_c_to_w,
-    o_axi_mm_w_to_c           => subg0_aximm_w_to_c
+    o_axi_mm_w_to_c           => subg0_aximm_w_to_c,
+      
+    i_axi_mm_fake_rd_data     => (others=>'0')
   );
 
 datacollector_axi_mm : entity siriushdl.aximm_fake_1_0
@@ -310,8 +327,73 @@ datacollector_axi_mm : entity siriushdl.aximm_fake_1_0
     -- AXI IF (AXI clock domain)
     -------------------------
     i_axi_mm_c_to_w           => datacollector_aximm_c_to_w,
-    o_axi_mm_w_to_c           => datacollector_aximm_w_to_c
+    o_axi_mm_w_to_c           => datacollector_aximm_w_to_c,
+      
+    i_axi_mm_fake_rd_data     => (others=>'0')
   );
+
+  -- Quartus wants at least one clock from the DSP clk PLL connected
+  -- i_dsp_clk_div2 already was connected but create fake logic for each input clock
+  -- from the DSP PLL and connect it as fake AXI rd data to various aximm_fake blocks
+  process(i_dsp_clk)
+  begin
+    if(i_dsp_clk'event and i_dsp_clk='1') then
+      dsp_cntr <= dsp_cntr + 1;
+    end if;
+  end process;
+
+  dsp_to_axi_mm : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width     => 4
+    )
+    port map(
+      clk_i     => i_aximm_clk,
+      rst_n_a_i => '1',
+      d_i       => std_logic_vector(dsp_cntr),
+      q_o       => axi_cntr1(3 downto 0)
+    );
+  axi_cntr1(31 downto 4) <= (others=>'0');
+
+  process(i_dsp_clk_div2)
+  begin
+    if(i_dsp_clk_div2'event and i_dsp_clk_div2='1') then
+      dsp_div2_cntr <= dsp_div2_cntr + 1;
+    end if;
+  end process;
+
+  dsp_div2_to_axi_mm : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width     => 4
+    )
+    port map(
+      clk_i     => i_aximm_clk,
+      rst_n_a_i => '1',
+      d_i       => std_logic_vector(dsp_div2_cntr),
+      q_o       => axi_cntr2(3 downto 0)
+    );
+  axi_cntr2(31 downto 4) <= (others=>'0');
+
+  process(i_dsp_clk_div3)
+  begin
+    if(i_dsp_clk_div3'event and i_dsp_clk_div3='1') then
+      dsp_div3_cntr <= dsp_div3_cntr + 1;
+    end if;
+  end process;
+
+  dsp_div3_to_axi_mm : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width     => 4
+    )
+    port map(
+      clk_i     => i_aximm_clk,
+      rst_n_a_i => '1',
+      d_i       => std_logic_vector(dsp_div3_cntr),
+      q_o       => axi_cntr3(3 downto 0)
+    );
+  axi_cntr3(31 downto 4) <= (others=>'0');
 
 o_ddra_c_to_w.awvalid                                <= '0';
 o_ddra_c_to_w.awaddr(g_ddr_address_width-1 downto 0) <= (others=>'0');

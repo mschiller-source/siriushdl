@@ -29,7 +29,9 @@ entity aximm_fake_1_0 is
     -- AXI IF (AXI clock domain)
     -------------------------
     i_axi_mm_c_to_w           : in  t_axi_mm_lite32_c_to_w;
-    o_axi_mm_w_to_c           : out t_axi_mm_lite32_w_to_c
+    o_axi_mm_w_to_c           : out t_axi_mm_lite32_w_to_c;
+
+    i_axi_mm_fake_rd_data     : in  std_logic_vector(31 downto 0)
   );
 end entity aximm_fake_1_0;
 
@@ -47,7 +49,7 @@ architecture rtl of aximm_fake_1_0 is
 begin
 
   -- AXI-MM fake read response is always 0's
-  o_axi_mm_w_to_c.rdata   <= (others=>'0');
+  o_axi_mm_w_to_c.rdata   <= i_axi_mm_fake_rd_data;
   o_axi_mm_w_to_c.rresp   <= (others=>'0');
 
   -- AXI-MM fake write response is always 0's
