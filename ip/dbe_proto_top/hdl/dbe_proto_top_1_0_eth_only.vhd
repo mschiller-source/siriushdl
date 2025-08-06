@@ -532,7 +532,7 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
       -- AXI Clock/Reset
       -------------------------
       i_axi_clk                 => i_aximm_clk,
-      i_axi_reset               => not(i_aximm_reset),
+      i_axi_reset               => i_aximm_reset,
 
       -------------------------
       -- AXI IF (AXI clock domain)
@@ -623,7 +623,7 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
       -- AXI Clock/Reset
       -------------------------
       i_axi_clk                   => i_aximm_clk,
-      i_axi_reset                 => not(i_aximm_reset),
+      i_axi_reset                 => i_aximm_reset,
 
       -------------------------
       -- AXI IF (AXI clock domain)
