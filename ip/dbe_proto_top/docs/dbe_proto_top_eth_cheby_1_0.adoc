@@ -44,6 +44,11 @@ Intel F-Tile IP
 |eth_mac_0_regs.pcs_status
 |eth_mac_0_regs_pcs_status
 
+|0x01000
+|REG
+|eth_mac_0_regs.config_ctrl
+|eth_mac_0_regs_config_ctrl
+
 |0x01228
 |REG
 |eth_mac_0_regs.rxmac_ehip_cfg
@@ -163,6 +168,11 @@ Intel F-Tile IP
 |REG
 |eth_mac_1_regs.pcs_status
 |eth_mac_1_regs_pcs_status
+
+|0x11000
+|REG
+|eth_mac_1_regs.config_ctrl
+|eth_mac_1_regs_config_ctrl
 
 |0x11228
 |REG
@@ -922,6 +932,96 @@ tx_lanes_stable::
 1 - TX datapath is ready
 rx_pcs_ready::
 3 - RX datapath is ready
+
+=== eth_mac_0_regs.config_ctrl
+[horizontal]
+HDL name:: eth_mac_0_regs_config_ctrl
+address:: 0x1000
+block offset:: 0x1000
+access mode:: rw
+
+Configures control register
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+s| rx_shadow_req
+s| tx_shadow_req
+|===
+
+tx_shadow_req::
+0 - Normal operations; 1 - Freeze all TX stats (resets internal counters)
+rx_shadow_req::
+0 - Normal operations; 1 - Freeze all RX stats (resets internal counters)
 
 === eth_mac_0_regs.rxmac_ehip_cfg
 [horizontal]
@@ -2532,6 +2632,96 @@ tx_lanes_stable::
 1 - TX datapath is ready
 rx_pcs_ready::
 3 - RX datapath is ready
+
+=== eth_mac_1_regs.config_ctrl
+[horizontal]
+HDL name:: eth_mac_1_regs_config_ctrl
+address:: 0x11000
+block offset:: 0x1000
+access mode:: rw
+
+Configures control register
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+s| rx_shadow_req
+s| tx_shadow_req
+|===
+
+tx_shadow_req::
+0 - Normal operations; 1 - Freeze all TX stats (resets internal counters)
+rx_shadow_req::
+0 - Normal operations; 1 - Freeze all RX stats (resets internal counters)
 
 === eth_mac_1_regs.rxmac_ehip_cfg
 [horizontal]

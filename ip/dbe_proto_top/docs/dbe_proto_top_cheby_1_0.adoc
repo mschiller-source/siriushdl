@@ -90319,6 +90319,11 @@
 |eth_mac_ip.eth_mac_0_regs.pcs_status
 |eth_mac_ip_eth_mac_0_regs_pcs_status
 
+|0x41000
+|REG
+|eth_mac_ip.eth_mac_0_regs.config_ctrl
+|eth_mac_ip_eth_mac_0_regs_config_ctrl
+
 |0x41228
 |REG
 |eth_mac_ip.eth_mac_0_regs.rxmac_ehip_cfg
@@ -90438,6 +90443,11 @@
 |REG
 |eth_mac_ip.eth_mac_1_regs.pcs_status
 |eth_mac_ip_eth_mac_1_regs_pcs_status
+
+|0x51000
+|REG
+|eth_mac_ip.eth_mac_1_regs.config_ctrl
+|eth_mac_ip_eth_mac_1_regs_config_ctrl
 
 |0x51228
 |REG

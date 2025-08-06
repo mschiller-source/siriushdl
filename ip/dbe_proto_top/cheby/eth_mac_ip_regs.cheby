@@ -137,6 +137,21 @@ memory-map:
           description: 3 - RX datapath is ready
           range: 3
   - reg:
+      name: config_ctrl
+      description: Configures control register
+      width: 32
+      access: rw
+      address: 0x1000
+      children:
+      - field:
+          name: tx_shadow_req
+          description: 0 - Normal operations; 1 - Freeze all TX stats (resets internal counters)
+          range: 0
+      - field:
+          name: rx_shadow_req
+          description: 0 - Normal operations; 1 - Freeze all RX stats (resets internal counters)
+          range: 1
+  - reg:
       name: rxmac_ehip_cfg
       description: Configures EHIP specific RX MAC features
       width: 32
