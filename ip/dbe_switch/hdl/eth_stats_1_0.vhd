@@ -18,6 +18,9 @@
 --    39-bit counters --> 11.018 seconds
 --    40-bit counters --> 22.036 seconds
 --    41-bit counters --> 44.072 seconds
+--    42-bit counters --> 88.144 seconds
+--    ...
+--    54-bit counters --> ~100 hours
 --
 -- The width of the counters should ultimately be decided by the software implementation.
 -- If the software cannot read the counters for all stats blocks within the given interval,

@@ -614,8 +614,8 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
       g_buffer_depth_bytes   => 64*1024, -- This is the largest byte depth for 32xM20Ks required by the width alone (M20Ks are 40 x 512)
       g_max_frame_size_bytes => 16384,
       g_min_frame_size_bytes => 128,
-      g_stats_bits           => 41, -- 41 bits of stats --> ~45 seconds until byte counters roll-over at full 400G
-      g_tod_bits             => 34, -- 34 bits of tods --> ~40 seconds until TOD rolls-over at Eth MAC TX clk rate of ~415MHz
+      g_stats_bits           => 54, -- 54 bits of stats --> ~100 hours until byte counters roll-over at full 400G
+      g_tod_bits             => 48, -- 48 bits of tod needed to match other stats
       g_async                => true
     )
     port map(
