@@ -11,8 +11,13 @@
 
 |0x0004
 |REG
-|gen_stats
-|gen_stats
+|gen_status
+|gen_status
+
+|0x0008
+|REG
+|gen_errors
+|gen_errors
 
 |0x0080-0x00ff
 |BLOCK
@@ -6039,14 +6044,14 @@ s| enable
 enable::
 Allows packets to be generated; Only change config when generator is disabled and not running.
 
-=== gen_stats
+=== gen_status
 [horizontal]
-HDL name:: gen_stats
+HDL name:: gen_status
 address:: 0x4
 block offset:: 0x4
 access mode:: ro
 
-Status for the entire generator
+Important status bits for the generator
 
 [cols="8*^"]
 |===
@@ -6126,6 +6131,108 @@ s| running
 
 running::
 0 -> generator isn't running so safe to change config; 1 -> generator is running so don't change config
+
+=== gen_errors
+[horizontal]
+HDL name:: gen_errors
+address:: 0x8
+block offset:: 0x8
+access mode:: rw
+
+Errors from various components of the generator
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| sched_fifo_underflow
+s| sched_fifo_overflow
+s| shaper_fifo_underflow
+s| shaper_fifo_overflow
+s| shaper_fifo_recirc_event_miss
+s| queue_status_event_miss
+s| client1_event_miss
+s| client0_event_miss
+|===
+
+client0_event_miss::
+1 -> Scheduler missed a queue status update from a client 0
+client1_event_miss::
+1 -> Scheduler missed a queue status update from a client 1
+queue_status_event_miss::
+1 -> Shaper FIFO arbiter missed a sched event from the queue status process
+shaper_fifo_recirc_event_miss::
+1 -> Shaper FIFO arbiter missed a recirc event from the shaper process
+shaper_fifo_overflow::
+1 -> Shaper FIFO overflowed
+shaper_fifo_underflow::
+1 -> Shaper FIFO underflowed
+sched_fifo_overflow::
+1 -> Sched FIFO overflowed
+sched_fifo_underflow::
+1 -> Sched FIFO underflowed
 
 === egress_ports.0.mac_da_lo
 [horizontal]

@@ -1,0 +1,79 @@
+###############################################################################
+# NRAO ngVLA
+# SiriusHDL Library
+###############################################################################
+# Cheby file for DBE Switch Ingress Ports
+################################################################################
+# Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+# Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+################################################################################
+memory-map:
+  bus: axi4-lite-32
+  name: eth_stats
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+    - reg:
+        name: eth_stats_ctrl
+        description: Control register for collecting stats
+        width: 32
+        access: rw
+        children:
+        - field:
+            name: stats_req_clear
+            description: 0-to-1 transition to reset all eth stats; must confirm stats_req_done=0 after setting to 0 first
+            range: 0
+        - field:
+            name: stats_req_sample
+            description: 0-to-1 transition to capture all eth stats; must confirm stats_req_done=0 after setting to 0 first
+            range: 1
+    - reg:
+        name: eth_stats_status
+        description: Status register for collecting stats
+        width: 32
+        access: ro
+        children:
+        - field:
+            name: stats_req_done
+            description: 0 --> stats aren't valid from previous op; 1 --> stats are valid from previous op; confirm this bit is 0 before proceeding with 0-to-1 req
+            range: 0
+    - reg:
+        name: eth_stats_pkts_lo
+        description: Least significant 32-bits of the pkt count
+        width: 32
+        access: ro
+    - reg:
+        name: eth_stats_pkts_hi
+        description: Most significant 32-bits of the pkt count
+        width: 32
+        access: ro
+    - reg:
+        name: eth_stats_bytes_lo
+        description: Least significant 32-bits of the byte count
+        width: 32
+        access: ro
+    - reg:
+        name: eth_stats_bytes_hi
+        description: Most significant 32-bits of the byte count
+        width: 32
+        access: ro
+    - reg:
+        name: eth_stats_tod_first_lo
+        description: Least significant 32-bits of the TOD of the first packet
+        width: 32
+        access: ro
+    - reg:
+        name: eth_stats_tod_first_hi
+        description: Most significant 32-bits of the TOD of the first packet
+        width: 32
+        access: ro
+    - reg:
+        name: eth_stats_tod_last_lo
+        description: Least significant 32-bits of the TOD of the most recent packet
+        width: 32
+        access: ro
+    - reg:
+        name: eth_stats_tod_last_hi
+        description: Most significant 32-bits of the TOD of the most recent packet
+        width: 32
+        access: ro

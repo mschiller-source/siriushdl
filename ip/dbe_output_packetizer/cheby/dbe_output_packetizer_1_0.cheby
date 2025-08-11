@@ -24,8 +24,8 @@ memory-map:
           description: Allows packets to be generated; Only change config when generator is disabled and not running.
           range: 0
   - reg:
-      name: gen_stats
-      description: Status for the entire generator
+      name: gen_status
+      description: Important status bits for the generator
       width: 32
       access: ro
       children:
@@ -33,6 +33,60 @@ memory-map:
           name: running
           description: 0 -> generator isn't running so safe to change config; 1 -> generator is running so don't change config
           range: 0
+  - reg:
+      name: gen_errors
+      description: Errors from various components of the generator
+      width: 32
+      access: rw
+      children:
+      - field:
+          name: client0_event_miss
+          description: 1 -> Scheduler missed a queue status update from a client 0
+          range: 0
+          x-hdl:
+            type: or-clr
+      - field:
+          name: client1_event_miss
+          description: 1 -> Scheduler missed a queue status update from a client 1
+          range: 1
+          x-hdl:
+            type: or-clr
+      - field:
+          name: queue_status_event_miss
+          description: 1 -> Shaper FIFO arbiter missed a sched event from the queue status process
+          range: 2
+          x-hdl:
+            type: or-clr
+      - field:
+          name: shaper_fifo_recirc_event_miss
+          description: 1 -> Shaper FIFO arbiter missed a recirc event from the shaper process
+          range: 3
+          x-hdl:
+            type: or-clr
+      - field:
+          name: shaper_fifo_overflow
+          description: 1 -> Shaper FIFO overflowed
+          range: 4
+          x-hdl:
+            type: or-clr
+      - field:
+          name: shaper_fifo_underflow
+          description: 1 -> Shaper FIFO underflowed
+          range: 5
+          x-hdl:
+            type: or-clr
+      - field:
+          name: sched_fifo_overflow
+          description: 1 -> Sched FIFO overflowed
+          range: 6
+          x-hdl:
+            type: or-clr
+      - field:
+          name: sched_fifo_underflow
+          description: 1 -> Sched FIFO underflowed
+          range: 7
+          x-hdl:
+            type: or-clr
   - repeat:
       name: egress_ports
       count: 2

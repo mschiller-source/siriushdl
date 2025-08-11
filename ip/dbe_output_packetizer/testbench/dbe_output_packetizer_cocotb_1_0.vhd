@@ -1199,14 +1199,14 @@ begin
       -------------------------
       -- AXI Clock/Reset
       -------------------------
-      i_axi_clk                   => axi_clk,
-      i_axi_reset                 => switch_aximm_reset,
+      i_aximm_clk                 => axi_clk,
+      i_aximm_reset               => switch_aximm_reset,
 
       -------------------------
       -- AXI IF (AXI clock domain)
       -------------------------
-      i_axi_c_to_w                => switch_axi_mm_c_to_w,
-      o_axi_w_to_c                => switch_axi_mm_w_to_c,
+      i_aximm_c_to_w              => switch_axi_mm_c_to_w,
+      o_aximm_w_to_c              => switch_axi_mm_w_to_c,
 
       -------------------------
       -- Source Ethernet Clock/Reset

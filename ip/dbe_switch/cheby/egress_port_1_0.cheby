@@ -1,0 +1,153 @@
+###############################################################################
+# NRAO ngVLA
+# SiriusHDL Library
+###############################################################################
+# Cheby file for DBE Switch
+################################################################################
+# Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+# Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+################################################################################
+memory-map:
+  bus: axi4-lite-32
+  name: dbe_switch_egress_port
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+    - reg:
+        name: eth_stats_ctrl
+        description: Control register for collecting stats
+        width: 32
+        access: rw
+        children:
+        - field:
+            name: stats_req_clear
+            description: 0-to-1 transition to reset all eth stats; must confirm stats_req_done=0 after setting to 0 first
+            range: 0
+        - field:
+            name: stats_req_sample
+            description: 0-to-1 transition to capture all eth stats; must confirm stats_req_done=0 after setting to 0 first
+            range: 1
+    - reg:
+        name: drops
+        description: Drop bits for the egress port
+        width: 32
+        access: rw
+        children:
+        - field:
+            name: pkt_filt_drop_2_sops
+            description: 1 --> egress port pkt_filter dropped a packet because there were 2 SOPs on the same clock cycle
+            range: 3-0
+            x-hdl:
+              type: or-clr
+        - field:
+            name: pkt_filt_drop_2_eops
+            description: 1 --> egress port pkt_filter dropped a packet because there were 2 EOPs on the same clock cycle
+            range: 7-4
+            x-hdl:
+              type: or-clr
+        - field:
+            name: pkt_filt_drop_congestion
+            description: 1 --> egress port pkt_filter dropped a packet because the packet buffer was too full
+            range: 11-8
+            x-hdl:
+              type: or-clr
+        - field:
+            name: pkt_filt_drop_short
+            description: 1 --> egress port pkt_filter dropped a packet because the packet was smaller than 1 word
+            range: 15-12
+            x-hdl:
+              type: or-clr
+        - field:
+            name: pkt_filt_drop_prev_pad
+            description: 1 --> egress port pkt_filter dropped a packet because a prior packet was padded to be at least one word
+            range: 19-16
+            x-hdl:
+              type: or-clr
+    - reg:
+        name: pb_status
+        description: Various status bits for the egress_port packet_buffer
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: pb_sop_err
+              description: 1 --> egress port packet buffer SOP rule violated
+              range: 3-0
+              x-hdl:
+                type: or-clr
+          - field:
+              name: pb_eop_err
+              description: 1 --> egress port packet buffer EOP rule violated
+              range: 7-4
+              x-hdl:
+                type: or-clr
+          - field:
+              name: pb_pkt_ram_overflow
+              description: 1 --> egress port packet buffer packet RAM overflowed
+              range: 11-8
+              x-hdl:
+                type: or-clr
+          - field:
+              name: pb_meta_fifo_overflow
+              description: 1 --> egress port packet buffer meta FIFO overflowed
+              range: 15-12
+              x-hdl:
+                type: or-clr
+          - field:
+              name: pb_rd_req_err
+              description: 1 --> egress port scheduler requested another packet before the packet buffer was ready
+              range: 19-16
+              x-hdl:
+                type: or-clr
+          - field:
+              name: pb_pkt_ram_underflow
+              description: 1 --> egress port packet buffer had more data read from packet RAM than anticipated
+              range: 23-20
+              x-hdl:
+                type: or-clr
+          - field:
+              name: pb_meta_fifo_underflow
+              description: 1 --> egress port packet buffer had more meta data read from the FIFO than anticipated
+              range: 27-24
+              x-hdl:
+                type: or-clr
+    - reg:
+        name: sched_status
+        description: Various status bits for the egress_port scheduler
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: sched_src_fifo_overflow
+              description: 1 --> egress port scheduler src FIFO overflowed
+              range: 3-0
+              x-hdl:
+                type: or-clr
+          - field:
+              name: sched_src_fifo_underflow
+              description: 1 --> egress port scheduler src FIFO underflowed
+              range: 7-4
+              x-hdl:
+                type: or-clr
+          - field:
+              name: sched_port_fifo_overflow
+              description: 1 --> egress port scheduler port FIFO overflowed
+              range: 8
+              x-hdl:
+                type: or-clr
+          - field:
+              name: sched_port_fifo_underflow
+              description: 1 --> egress port scheduler port FIFO underflowed
+              range: 9
+              x-hdl:
+                type: or-clr
+          - field:
+              name: dest_mux_err
+              description: 1 --> egress port destination mux had one of its segments enabled from multiple sources
+              range: 10
+              x-hdl:
+                type: or-clr
+    - submap:
+        name: eth_stats
+        description: Ethernet Statistics
+        filename: ./eth_stats_1_0.cheby

@@ -88,7 +88,7 @@ def getRxExpectations(dut,
                       switch:Switch, switchConfig:SwitchConfig)->tuple[StreamStats,...]:
 
   # The packetizer is connected to ingPortId = 0 for this test
-  switchModel = DbeSwitchModel(switchConfig, switch.numIngPorts, switch.numEgrPorts, switch.analyzerPortId)
+  switchModel = DbeSwitchModel(switchConfig, switch.numIngPorts, switch.numEgrPorts, -1)
   # Use the StreamStats dictionary from the generator to run against Ingress Port 0's Classifier
   interimStreamStats = switchModel.runIngressPort(0, genStreamStats)
   # Use the StreamStats dictionary from Egress Port 0 to run against Ingress Port 1's Classifier
@@ -138,59 +138,77 @@ async def checkTestResults(dut,
   #####################
   # Ingress Port 0
   #####################
-  if(switchPyIf.core.ingPortStats[0].getPortPkts() != ingPort0ExpectedStats.pkts):
+  if(switchPyIf.core.ingPorts[0].portStats.getPortPkts() != ingPort0ExpectedStats.pkts):
     error = True
-    errorStr += f"DBE Switch Ingress Port 0 expected {ingPort0ExpectedStats.pkts} pkts but received {switchPyIf.core.ingPortStats[0].getPortPkts()} pkts instead.\n"
+    errorStr += f"DBE Switch Ingress Port 0 expected {ingPort0ExpectedStats.pkts} pkts but received {switchPyIf.core.ingPorts[0].portStats.getPortPkts()} pkts instead.\n"
 
-  if(switchPyIf.core.ingPortStats[0].getPortBytes() != ingPort0ExpectedStats.bytes):
+  if(switchPyIf.core.ingPorts[0].portStats.getPortBytes() != ingPort0ExpectedStats.bytes):
     error = True
-    errorStr += f"DBE Switch Ingress Port 0 expected {ingPort0ExpectedStats.bytes} bytes but received {switchPyIf.core.ingPortStats[0].getPortBytes()} bytes instead.\n"
+    errorStr += f"DBE Switch Ingress Port 0 expected {ingPort0ExpectedStats.bytes} bytes but received {switchPyIf.core.ingPorts[0].portStats.getPortBytes()} bytes instead.\n"
 
   #####################
   # Ingress Port 1
   #####################
   # Ingress Port 1 is looped back from Egress Port 0 (Analyzer 0) so Ingress Port 1 stats should match Analyzer 0 expected stats
-  if(switchPyIf.core.ingPortStats[1].getPortPkts() != ana0StreamStats.pkts):
+  if(switchPyIf.core.ingPorts[1].portStats.getPortPkts() != ana0StreamStats.pkts):
     error = True
-    errorStr += f"DBE Switch Ingress Port 1 expected {ana0StreamStats.pkts} pkts but received {switchPyIf.core.ingPortStats[1].getPortPkts()} pkts instead.\n"
+    errorStr += f"DBE Switch Ingress Port 1 expected {ana0StreamStats.pkts} pkts but received {switchPyIf.core.ingPorts[1].portStats.getPortPkts()} pkts instead.\n"
 
-  if(switchPyIf.core.ingPortStats[1].getPortBytes() != ana0StreamStats.bytes):
+  if(switchPyIf.core.ingPorts[1].portStats.getPortBytes() != ana0StreamStats.bytes):
     error = True
-    errorStr += f"DBE Switch Ingress Port 1 expected {ana0StreamStats.bytes} bytes but received {switchPyIf.core.ingPortStats[1].getPortBytes()} bytes instead.\n"
+    errorStr += f"DBE Switch Ingress Port 1 expected {ana0StreamStats.bytes} bytes but received {switchPyIf.core.ingPorts[1].portStats.getPortBytes()} bytes instead.\n"
 
   #####################
   # Egress Port 0
   #####################
-  if(switchPyIf.core.egrPortStats[0].getPortPkts() != ana0StreamStats.pkts):
+  if(switchPyIf.core.egrPorts[0].portStats.getPortPkts() != ana0StreamStats.pkts):
     error = True
-    errorStr += f"DBE Switch Egress Port 0 expected {ana0StreamStats.pkts} pkts but received {switchPyIf.core.egrPortStats[0].getPortPkts()} pkts instead.\n"
+    errorStr += f"DBE Switch Egress Port 0 expected {ana0StreamStats.pkts} pkts but received {switchPyIf.core.egrPorts[0].portStats.getPortPkts()} pkts instead.\n"
 
-  if(switchPyIf.core.egrPortStats[0].getPortBytes() != ana0StreamStats.bytes):
+  if(switchPyIf.core.egrPorts[0].portStats.getPortBytes() != ana0StreamStats.bytes):
     error = True
-    errorStr += f"DBE Switch Egress Port 0 expected {ana0StreamStats.bytes} bytes but received {switchPyIf.core.egrPortStats[0].getPortBytes()} bytes instead.\n"
+    errorStr += f"DBE Switch Egress Port 0 expected {ana0StreamStats.bytes} bytes but received {switchPyIf.core.egrPorts[0].portStats.getPortBytes()} bytes instead.\n"
+
+  egrPortError = await cocotb.external(switchPyIf.core.egrPorts[0].anyErrors)()
+  if(egrPortError):
+    error = True
+    errorStr += f"DBE Switch Egress Port 0 had errors.\n"
+    errorStr += await cocotb.external(switchPyIf.core.egrPorts[0].getErrorStatusInfo)()
 
   #####################
   # Egress Port 1
   #####################
-  if(switchPyIf.core.egrPortStats[1].getPortPkts() != ana1StreamStats.pkts):
+  if(switchPyIf.core.egrPorts[1].portStats.getPortPkts() != ana1StreamStats.pkts):
     error = True
-    errorStr += f"DBE Switch Egress Port 1 expected {ana1StreamStats.pkts} pkts but received {switchPyIf.core.egrPortStats[1].getPortPkts()} pkts instead.\n"
+    errorStr += f"DBE Switch Egress Port 1 expected {ana1StreamStats.pkts} pkts but received {switchPyIf.core.egrPorts[1].portStats.getPortPkts()} pkts instead.\n"
 
-  if(switchPyIf.core.egrPortStats[1].getPortBytes() != ana1StreamStats.bytes):
+  if(switchPyIf.core.egrPorts[1].portStats.getPortBytes() != ana1StreamStats.bytes):
     error = True
-    errorStr += f"DBE Switch Egress Port 1 expected {ana1StreamStats.bytes} bytes but received {switchPyIf.core.egrPortStats[1].getPortBytes()} bytes instead.\n"
+    errorStr += f"DBE Switch Egress Port 1 expected {ana1StreamStats.bytes} bytes but received {switchPyIf.core.egrPorts[1].portStats.getPortBytes()} bytes instead.\n"
+
+  egrPortError = await cocotb.external(switchPyIf.core.egrPorts[1].anyErrors)()
+  if(egrPortError):
+    error = True
+    errorStr += f"DBE Switch Egress Port 1 had errors.\n"
+    errorStr += await cocotb.external(switchPyIf.core.egrPorts[1].getErrorStatusInfo)()
 
   #####################
   # Egress Port 2
   #####################
-  if(switchPyIf.core.egrPortStats[2].getPortPkts() != ana2StreamStats.pkts):
+  if(switchPyIf.core.egrPorts[2].portStats.getPortPkts() != ana2StreamStats.pkts):
     error = True
-    errorStr += f"DBE Switch Egress Port 2 expected {ana2StreamStats.pkts} pkts but received {switchPyIf.core.egrPortStats[2].getPortPkts()} pkts instead.\n"
+    errorStr += f"DBE Switch Egress Port 2 expected {ana2StreamStats.pkts} pkts but received {switchPyIf.core.egrPorts[2].portStats.getPortPkts()} pkts instead.\n"
 
-  if(switchPyIf.core.egrPortStats[2].getPortBytes() != ana2StreamStats.bytes):
+  if(switchPyIf.core.egrPorts[2].portStats.getPortBytes() != ana2StreamStats.bytes):
     error = True
-    errorStr += f"DBE Switch Egress Port 2 expected {ana2StreamStats.bytes} bytes but received {switchPyIf.core.egrPortStats[2].getPortBytes()} bytes instead.\n"
+    errorStr += f"DBE Switch Egress Port 2 expected {ana2StreamStats.bytes} bytes but received {switchPyIf.core.egrPorts[2].portStats.getPortBytes()} bytes instead.\n"
   
+  egrPortError = await cocotb.external(switchPyIf.core.egrPorts[2].anyErrors)()
+  if(egrPortError):
+    error = True
+    errorStr += f"DBE Switch Egress Port 2 had errors.\n"
+    errorStr += await cocotb.external(switchPyIf.core.egrPorts[2].getErrorStatusInfo)()
+
   #####################
   # Analyzer 0
   #####################
@@ -322,7 +340,7 @@ async def packetGenTest(dut, dataGenBytes:int, genConfig:OutputPacketizerConfig,
 
   # Create a session, fpga, and core (DBE Switch) for this testbench
   # Use switchPyIf object to interact with the switch
-  dbeSwitchCore = Switch(switchAddrOffset=0, fpgaWrFunction=None, fpgaRdFunction=None, numIngPorts=2, numEgrPorts=3, numStreams=64, analyzerPortId=2)
+  dbeSwitchCore = Switch(switchAddrOffset=0, fpgaWrFunction=None, fpgaRdFunction=None, numIngPorts=2, numEgrPorts=3, numStreams=64)
   switchSession = CocotbAxiLiteSession(switch_aximm, dbeSwitchCore.coreAddrBits)
   switchPyIf = CocotbCoreInterface(switchSession, dbeSwitchCore)
 
@@ -393,13 +411,13 @@ async def packetGenTest(dut, dataGenBytes:int, genConfig:OutputPacketizerConfig,
 ####################################################
 # Config for the Output Packetizer
 ####################################################
-numEgressPortsInTest = 2
+numExternalEthMacs= 2
 numStreamsInTest = 64
 
 genConfig = OutputPacketizerConfig()
 
 # Initialize the config structure
-for egressPort in range(numEgressPortsInTest):
+for egressPort in range(numExternalEthMacs):
   genConfig.addEgressPortConfig(OutputPacketizerEgressPortConfig())
 
   # Populate egress port config
@@ -432,9 +450,9 @@ for stream in range(numStreamsInTest):
   genConfig.streamConfigs[stream].udpDp                = 0
   genConfig.streamConfigs[stream].udpSp                = 0
   # Total number of streams shared between clients so keep first half of streams aligned with size used by second half of streams
-  genConfig.streamConfigs[stream].pktSize              = 1000 + 100 * (stream % (numStreamsInTest//2))
+  genConfig.streamConfigs[stream].pktSize              = 2000 + 10 * stream
   genConfig.streamConfigs[stream].txRate               = 0
-  genConfig.streamConfigs[stream].egrPortId            = stream % numEgressPortsInTest
+  genConfig.streamConfigs[stream].egrPortId            = stream % numExternalEthMacs
   genConfig.streamConfigs[stream].broadcast            = 0
   genConfig.streamConfigs[stream].snoop                = 0
 

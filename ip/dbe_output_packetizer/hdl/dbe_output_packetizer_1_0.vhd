@@ -138,20 +138,29 @@ architecture rtl of dbe_output_packetizer_1_0 is
   signal sched_stream_config_ram_addr       : unsigned(g_num_streams_log-1 downto 0);
   signal sched_stream_config_ram_rd_data    : std_logic_vector(c_stream_config_ram_width-1 downto 0);
 
-  -- Sched to Gen FIFO
-  signal sched_to_gen_fifo_wr_data          : std_logic_vector(g_num_streams_log-1 downto 0);
-  signal sched_to_gen_fifo_wr_en            : std_logic;
-  signal sched_to_gen_fifo_rd_en            : std_logic;
-  signal sched_to_gen_fifo_rd_data          : std_logic_vector(g_num_streams_log-1 downto 0);
-  signal sched_to_gen_fifo_rd_valid         : std_logic;
-  signal sched_to_gen_fifo_empty            : std_logic;
-  signal sched_to_gen_fifo_full             : std_logic;
-  signal sched_to_gen_fifo_cnt              : unsigned(g_num_streams_log downto 0);
+  -- Sched FIFO
+  signal sched_fifo_wr_data                 : std_logic_vector(g_num_streams_log-1 downto 0);
+  signal sched_fifo_wr_en                   : std_logic;
+  signal sched_fifo_rd_en                   : std_logic;
+  signal sched_fifo_rd_data                 : std_logic_vector(g_num_streams_log-1 downto 0);
+  signal sched_fifo_rd_valid                : std_logic;
+  signal sched_fifo_empty                   : std_logic;
+  signal sched_fifo_full                    : std_logic;
+  signal sched_fifo_cnt                     : unsigned(g_num_streams_log downto 0);
+  signal sched_fifo_overflow                : std_logic;
+  signal sched_fifo_underflow               : std_logic;
 
   -- Client connections
   signal client_req_src                     : std_logic_vector(g_num_clients-1 downto 0);
   signal client_stream_id_src               : slv_array(g_num_clients-1 downto 0)(g_num_streams_log-1 downto 0);
   signal client_bytes_avail_src             : unsigned_array(g_num_clients-1 downto 0)(15 downto 0);
+
+  -- Scheduler
+  signal client_event_miss                  : std_logic_vector(g_num_clients-1 downto 0);
+  signal queue_status_sched_event_miss      : std_logic;
+  signal shaper_fifo_recirc_event_miss      : std_logic;
+  signal shaper_fifo_overflow               : std_logic;
+  signal shaper_fifo_underflow              : std_logic;
 
 begin
   axi_cc : entity siriushdl.axilmm_cc_1_0
@@ -201,8 +210,18 @@ begin
       -- REG gen_ctrl
       gen_ctrl_enable_o                                  => gen_enable, 
 
-      -- REG gen_stats
-      gen_stats_running_i                                => gen_running,
+      -- REG gen_status
+      gen_status_running_i                               => gen_running,
+
+      -- REG gen_errors
+      gen_errors_client0_event_miss_i                    => client_event_miss(0),
+      gen_errors_client1_event_miss_i                    => client_event_miss(1),
+      gen_errors_queue_status_event_miss_i               => queue_status_sched_event_miss,
+      gen_errors_shaper_fifo_recirc_event_miss_i         => shaper_fifo_recirc_event_miss,
+      gen_errors_shaper_fifo_overflow_i                  => shaper_fifo_overflow ,
+      gen_errors_shaper_fifo_underflow_i                 => shaper_fifo_underflow,
+      gen_errors_sched_fifo_overflow_i                   => sched_fifo_overflow,
+      gen_errors_sched_fifo_underflow_i                  => sched_fifo_underflow,
 
       -- REG mac_da_lo
       egress_ports_0_mac_da_lo_o                         => egr_port_0_config.mac_da(31 downto 0),
@@ -369,12 +388,12 @@ begin
       if(i_eth_rst='1') then
         reset;
       else
-        pkt_gen_stream_config_ram_rd_valid <= pkt_gen_stream_config_ram_rd_valid(c_stream_config_ram_rd_lat-2 downto 0) & sched_to_gen_fifo_rd_valid;
-        pkt_gen_stream_config_stream_id <= pkt_gen_stream_config_stream_id(c_stream_config_ram_rd_lat-2 downto 0) & std_logic_vector(resize(unsigned(sched_to_gen_fifo_rd_data),c_stream_config_null.stream_id'length));
+        pkt_gen_stream_config_ram_rd_valid <= pkt_gen_stream_config_ram_rd_valid(c_stream_config_ram_rd_lat-2 downto 0) & sched_fifo_rd_valid;
+        pkt_gen_stream_config_stream_id <= pkt_gen_stream_config_stream_id(c_stream_config_ram_rd_lat-2 downto 0) & std_logic_vector(resize(unsigned(sched_fifo_rd_data),c_stream_config_null.stream_id'length));
         sched_stream_config_ram_rd_valid <= sched_stream_config_ram_rd_valid(c_stream_config_ram_rd_lat-2 downto 0) & sched_stream_config_ram_rd_en;
         arb_stream_config_ram_wr_en   <= '0'; -- DEFAULT
         arb_stream_config_ram_wr_data <= (others=>'0');
-        arb_stream_config_ram_addr    <= unsigned(sched_to_gen_fifo_rd_data); -- DEFAULT
+        arb_stream_config_ram_addr    <= unsigned(sched_fifo_rd_data); -- DEFAULT
         case(stream_config_ram_state) is
           when idle =>
             axi_rd_cnt <= to_unsigned(0, axi_rd_cnt'length);
@@ -432,10 +451,10 @@ begin
             end if;
 
             -- Give packet generator highest prio on reading from the stream config RAM
-            if(sched_to_gen_fifo_rd_valid='1') then
+            if(sched_fifo_rd_valid='1') then
               -- Op only takes one cycle to multiplex
               arb_stream_config_ram_wr_en   <= '0';
-              arb_stream_config_ram_addr    <= unsigned(sched_to_gen_fifo_rd_data);
+              arb_stream_config_ram_addr    <= unsigned(sched_fifo_rd_data);
             elsif(stream_config_axi_rd_addr_valid='1') then
               -- Op only takes one cycle to multiplex
               arb_stream_config_ram_wr_en   <= '0';
@@ -494,7 +513,7 @@ begin
               -- Read data now back
               -- Need to make sure the generator isn't accessing the RAM right now
               -- Only execute the write when the interface is free
-              if(sched_to_gen_fifo_rd_valid='0') then
+              if(sched_fifo_rd_valid='0') then
                 stream_config_ram_state <= axi_wr_ack;
                 arb_stream_config_ram_wr_en   <= '1';
                 arb_stream_config_ram_addr    <= stream_config_axi_wr_addr;
@@ -638,8 +657,8 @@ begin
       -------------------------
       -- Sched FIFO Interface
       -------------------------
-      i_sched_fifo_cnt                 => sched_to_gen_fifo_cnt,
-      o_sched_fifo_rd_en               => sched_to_gen_fifo_rd_en,
+      i_sched_fifo_cnt                 => sched_fifo_cnt,
+      o_sched_fifo_rd_en               => sched_fifo_rd_en,
     
       -------------------------
       -- Segmented Bus Output
@@ -657,7 +676,7 @@ begin
     );
 
   -- Stores the local stream ID of a stream with enough data to form a packet of appropriate size
-  sched_to_gen_fifo : entity siriushdl.sched_fifo_1_0
+  sched_fifo : entity siriushdl.sched_fifo_1_0
     generic map(
       arst0_srst1         => '1',
       rst_act_lvl         => '1',
@@ -669,58 +688,59 @@ begin
       arst                 => '0',
       srst                 => i_eth_rst,
 
-      wr_data              => sched_to_gen_fifo_wr_data,
-      wr_en                => sched_to_gen_fifo_wr_en,
+      wr_data              => sched_fifo_wr_data,
+      wr_en                => sched_fifo_wr_en,
 
-      rd_en                => sched_to_gen_fifo_rd_en,
-      rd_data              => sched_to_gen_fifo_rd_data,
-      rd_valid             => sched_to_gen_fifo_rd_valid,
+      rd_en                => sched_fifo_rd_en,
+      rd_data              => sched_fifo_rd_data,
+      rd_valid             => sched_fifo_rd_valid,
 
       -- Status Flags
-      empty                => sched_to_gen_fifo_empty,
-      full                 => sched_to_gen_fifo_full,
-      count                => sched_to_gen_fifo_cnt,
+      empty                => sched_fifo_empty,
+      full                 => sched_fifo_full,
+      count                => sched_fifo_cnt,
 
       -- Error Flags
-      overflow             => open,
-      underflow            => open
+      overflow             => sched_fifo_overflow,
+      underflow            => sched_fifo_underflow
     );
 
   sched : entity siriushdl.dbe_output_packetizer_scheduler_1_0
     generic map(
+      g_include_shaper   => false,
       g_num_clients      => g_num_clients,
       g_num_streams_log  => g_num_streams_log
     )
     port map(
-      i_clk                        => i_eth_clk,
-      i_rst                        => i_eth_rst,
+      i_clk                           => i_eth_clk,
+      i_rst                           => i_eth_rst,
 
       -- Egress Port Config
-      i_egr_port_0_tx_rate         => egr_port_0_config.max_l2_rate,
-      i_egr_port_1_tx_rate         => egr_port_1_config.max_l2_rate,
+      i_egr_port_0_tx_rate            => egr_port_0_config.max_l2_rate,
+      i_egr_port_1_tx_rate            => egr_port_1_config.max_l2_rate,
 
       -- Stream Queue Status Interface
-      i_client_req                 => client_req_src,
-      i_client_stream_id           => client_stream_id_src,
-      i_client_bytes_avail         => client_bytes_avail_src,
+      i_client_req                    => client_req_src,
+      i_client_stream_id              => client_stream_id_src,
+      i_client_bytes_avail            => client_bytes_avail_src,
 
       -- Stream Config RAM
-      o_stream_config_ram_rd_en    => sched_stream_config_ram_rd_en,
-      o_stream_config_ram_addr     => sched_stream_config_ram_addr,
-      i_stream_config_ram_rd_valid => sched_stream_config_ram_rd_valid(c_stream_config_ram_rd_lat-1),
-      i_stream_config_ram_rd_data  => sched_stream_config_ram_rd_data,
+      o_stream_config_ram_rd_en       => sched_stream_config_ram_rd_en,
+      o_stream_config_ram_addr        => sched_stream_config_ram_addr,
+      i_stream_config_ram_rd_valid    => sched_stream_config_ram_rd_valid(c_stream_config_ram_rd_lat-1),
+      i_stream_config_ram_rd_data     => sched_stream_config_ram_rd_data,
 
       -- Generator Requests
-      i_gen_fifo_full              => sched_to_gen_fifo_full,
-      o_gen_fifo_wr_en             => sched_to_gen_fifo_wr_en,
-      o_gen_fifo_wr_data           => sched_to_gen_fifo_wr_data,
+      i_sched_fifo_full               => sched_fifo_full,
+      o_sched_fifo_wr_en              => sched_fifo_wr_en,
+      o_sched_fifo_wr_data            => sched_fifo_wr_data,
 
       -- Status
-      o_client_event_miss             => open,
-      o_queue_status_sched_event_miss => open,
-      o_sched_fifo_recirc_event_miss  => open,
-      o_sched_fifo_overflow           => open,
-      o_sched_fifo_underflow          => open
+      o_client_event_miss             => client_event_miss,
+      o_queue_status_sched_event_miss => queue_status_sched_event_miss,
+      o_shaper_fifo_recirc_event_miss => shaper_fifo_recirc_event_miss,
+      o_shaper_fifo_overflow          => shaper_fifo_overflow,
+      o_shaper_fifo_underflow         => shaper_fifo_underflow
     );
 
 end architecture;
