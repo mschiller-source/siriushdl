@@ -180,7 +180,7 @@ signal switch_aximm_w_to_c              : t_axi_mm_lite32_w_to_c := c_t_axi_mm_l
 signal output_packetizer1_aximm_c_to_w  : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal output_packetizer1_aximm_w_to_c  : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 
-constant c_num_switch_ports             : natural := 3;
+constant c_num_switch_ports             : natural := 4;
 signal ing_port_clk                     : std_logic_vector(c_num_switch_ports-1 downto 0);
 signal ing_port_srst                    : std_logic_vector(c_num_switch_ports-1 downto 0);
 signal ing_port_src_seg_bus_if          : seg_bus_if_record_array(c_num_switch_ports-1 downto 0)(
@@ -210,6 +210,11 @@ signal output_packetizer1_seg_bus_if    : seg_bus_if_record(
                                           );
 signal output_packetizer1_meta_valid    : std_logic;
 signal output_packetizer1_meta_stream_id: std_logic_vector(c_stream_config_null.stream_id'range);
+signal internal_loopback_seg_bus_if     : seg_bus_if_record(
+                                            data(i_eth_mac_400g_0_seg_bus_rx_if.data'range)(i_eth_mac_400g_0_seg_bus_rx_if.data(0)'range),
+                                            inframe(i_eth_mac_400g_0_seg_bus_rx_if.inframe'range),
+                                            eop_empty(i_eth_mac_400g_0_seg_bus_rx_if.eop_empty'range)(i_eth_mac_400g_0_seg_bus_rx_if.eop_empty(0)'range)
+                                          );
 
 signal dsp_cntr                         : unsigned(3 downto 0) := (others=>'0');
 signal axi_cntr1                        : std_logic_vector(31 downto 0) := (others=>'0');
@@ -604,6 +609,18 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
   egr_port_srst(2)               <= i_eth_mac_400g_0_if_clk_srst;
   egr_port_rdy(2)                <= '1';
 
+  ---------------------
+  -- Internal Loopback
+  ---------------------
+  ing_port_clk(3)                <= i_eth_mac_400g_0_if_clk;
+  ing_port_srst(3)               <= i_eth_mac_400g_0_if_clk_srst;
+  ing_port_src_seg_bus_if(3)     <= internal_loopback_seg_bus_if;
+
+  egr_port_clk(3)                <= i_eth_mac_400g_0_if_clk;
+  egr_port_srst(3)               <= i_eth_mac_400g_0_if_clk_srst;
+  egr_port_rdy(3)                <= '1';
+  internal_loopback_seg_bus_if   <= egr_port_dst_seg_bus_if(3);
+
 
   switch : entity siriushdl.dbe_switch_1_0
     generic map(
@@ -622,14 +639,14 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
       -------------------------
       -- AXI Clock/Reset
       -------------------------
-      i_axi_clk                   => i_aximm_clk,
-      i_axi_reset                 => i_aximm_reset,
+      i_aximm_clk                 => i_aximm_clk,
+      i_aximm_reset               => i_aximm_reset,
 
       -------------------------
       -- AXI IF (AXI clock domain)
       -------------------------
-      i_axi_c_to_w                => switch_aximm_c_to_w,
-      o_axi_w_to_c                => switch_aximm_w_to_c,
+      i_aximm_c_to_w              => switch_aximm_c_to_w,
+      o_aximm_w_to_c              => switch_aximm_w_to_c,
 
       -------------------------
       -- Source Ethernet Clock/Reset
@@ -880,7 +897,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     -- AXI-4 lite bus dbe_switch
     dbe_switch_awvalid_o                    => switch_aximm_c_to_w.awvalid,
     dbe_switch_awready_i                    => switch_aximm_w_to_c.awready,
-    unsigned(dbe_switch_awaddr_o)           => switch_aximm_c_to_w.awaddr(10 downto 2),
+    unsigned(dbe_switch_awaddr_o)           => switch_aximm_c_to_w.awaddr(11 downto 2),
     dbe_switch_awprot_o                     => switch_aximm_c_to_w.awprot,
     dbe_switch_wvalid_o                     => switch_aximm_c_to_w.wvalid,
     dbe_switch_wready_i                     => switch_aximm_w_to_c.wready,
@@ -891,7 +908,7 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     dbe_switch_bresp_i                      => switch_aximm_w_to_c.bresp,
     dbe_switch_arvalid_o                    => switch_aximm_c_to_w.arvalid,
     dbe_switch_arready_i                    => switch_aximm_w_to_c.arready,
-    unsigned(dbe_switch_araddr_o)           => switch_aximm_c_to_w.araddr(10 downto 2),
+    unsigned(dbe_switch_araddr_o)           => switch_aximm_c_to_w.araddr(11 downto 2),
     dbe_switch_arprot_o                     => switch_aximm_c_to_w.arprot,
     dbe_switch_rvalid_i                     => switch_aximm_w_to_c.rvalid,
     dbe_switch_rready_o                     => switch_aximm_c_to_w.rready,
