@@ -512,11 +512,11 @@ begin
           );
       end generate;
 
-      sched_status_src_sched_fifo_overflow_axi(src)   <= dest_pulse_slv(0);
-      sched_status_src_sched_fifo_underflow_axi(src)  <= dest_pulse_slv(1);
-      pb_status_pb_rd_req_err_axi(src)                <= dest_pulse_slv(2);
-      pb_status_pb_pkt_ram_underflow_axi(src)         <= dest_pulse_slv(3);
-      pb_status_pb_meta_fifo_underflow_axi(src)       <= dest_pulse_slv(4);
+      sched_status_src_sched_fifo_overflow_axi(src)   <= dest_axi_pulse_slv(0);
+      sched_status_src_sched_fifo_underflow_axi(src)  <= dest_axi_pulse_slv(1);
+      pb_status_pb_rd_req_err_axi(src)                <= dest_axi_pulse_slv(2);
+      pb_status_pb_pkt_ram_underflow_axi(src)         <= dest_axi_pulse_slv(3);
+      pb_status_pb_meta_fifo_underflow_axi(src)       <= dest_axi_pulse_slv(4);
 
     else generate
     begin
