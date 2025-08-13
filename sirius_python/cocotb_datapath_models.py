@@ -9,13 +9,19 @@ from dbe_ip_utils.cores.switch import *
 
 # Container class for stream stats
 class StreamStats:
-  def __init__(self,streamId):
+  def __init__(self,streamId:int, clockRateMHz:float):
     self.streamId = streamId
     self.currentQueueDepthBytes = 0
     self.pktSizeMin             = 16384 # Set to largest expected value so first packet size seen immediately overrides
     self.pktSizeMax             = 64 # Set to smallest expected value so first packet size seen immediately overrides
     self.pkts                   = 0
     self.bytes                  = 0
+    self.firstPacketTimestamp   = 0
+    self.lastPacketTimestamp    = 0
+    self.clockPeriod            = 1/(clockRateMHz*1E6)
+    
+  def __getStreamRateGbps(self):
+    return (self.bytes*8)/(self.lastPacketTimestamp-self.firstPacketTimestamp)/self.clockPeriod/1E9
 
   def __str__(self):
     statsStr = f"Stream ID {self.streamId} Statistics\n"
@@ -24,20 +30,24 @@ class StreamStats:
     statsStr += f"Completed Bytes     = {self.bytes}\n"
     statsStr += f"Min Pkt Size        = {self.pktSizeMin} Bytes\n"
     statsStr += f"Max Pkt Size        = {self.pktSizeMax} Bytes\n"
+    statsStr += f"Rate                = {self.__getStreamRateGbps()} Gbps\n"
     return statsStr
 
 class QueueUpdateEvent:
-  def __init__(self, streamId:int, queueChunkBytes:int, lastEvent:bool):
+  def __init__(self, streamId:int, clockTimeStamp:int, queueUpdateBytes:int, lastEvent:bool):
+    self.clockTimestamp = clockTimeStamp
     self.streamId = streamId
-    self.queueChunkBytes = queueChunkBytes
+    self.queueUpdateBytes = queueUpdateBytes
     self.lastEvent = lastEvent
 
 class GenClientModel:
-  def __init__(self, startStreamId:int, numStreams:int, queueChunkBytes:int, totalQueueBytesToSend:int):
+  def __init__(self, startStreamId:int, numStreams:int, queueUpdateRateCycles:int, queueUpdateBytes:int, totalQueueBytesToSend:int):
     self.nextStreamId = startStreamId
     self.startStreamId = startStreamId
     self.numStreams = numStreams
-    self.queueChunkBytes = queueChunkBytes
+    self.queueUpdateRateCycles = queueUpdateRateCycles
+    self.queueUpdateBytes = queueUpdateBytes
+    self.clockTimestamp = 0
     self.queueBytesSent = 0
     self.totalQueueBytesToSend = totalQueueBytesToSend
 
@@ -49,38 +59,49 @@ class GenClientModel:
       self.nextStreamId += 1
     return next
 
+  def __getNextClock(self)->int:
+    next = self.clockTimestamp
+    self.clockTimestamp += self.queueUpdateRateCycles
+    return next
+
   def step(self)->QueueUpdateEvent:
     if(self.queueBytesSent<self.totalQueueBytesToSend):
       streamId = self.__getNextStreamId()
-      self.queueBytesSent += self.queueChunkBytes
+      currentTime = self.__getNextClock()
+      self.queueBytesSent += self.queueUpdateBytes
       lastEvent = (self.queueBytesSent>=self.totalQueueBytesToSend)
-      return QueueUpdateEvent(streamId, self.queueChunkBytes, lastEvent)
+      return QueueUpdateEvent(streamId, currentTime, self.queueUpdateBytes, lastEvent)
     else:
       raise Exception("QueueClietModel: Did not honor lastEvent from previous QueueUpdateEvent")
 
 class OutputPacketizerModel:
-  def __init__(self, config:OutputPacketizerConfig, queueChunkBytes:int):
+  def __init__(self, config:OutputPacketizerConfig, clockRateMHz:float):
     self.config = config
-    self.queueChunkBytes = queueChunkBytes
     self.streamStats = {}
+    self.clockRateMhz = clockRateMHz
     self.__populateStreams()
 
   def __populateStreams(self):
     for stream in self.config.streamConfigs:
       if(stream.streamValid):
-        self.streamStats[stream.streamId] = StreamStats(stream.streamId)
+        self.streamStats[stream.streamId] = StreamStats(stream.streamId, self.clockRateMhz)
 
   def isStreamGenerated(self,streamId:int)->bool:
     return (streamId in self.streamStats)
 
   def __updateStreamStats(self, queueUpdate:QueueUpdateEvent):
-    self.streamStats[queueUpdate.streamId].currentQueueDepthBytes += queueUpdate.queueChunkBytes
+    self.streamStats[queueUpdate.streamId].currentQueueDepthBytes += queueUpdate.queueUpdateBytes
 
     # Check to see if this stream has accumulated enough data to generate a scheduling event
     if(self.streamStats[queueUpdate.streamId].currentQueueDepthBytes>=self.config.streamConfigs[queueUpdate.streamId].pktSize):
       # A packet can be scheduled!
       # Update the current queue depth
       self.streamStats[queueUpdate.streamId].currentQueueDepthBytes -= self.config.streamConfigs[queueUpdate.streamId].pktSize
+
+      # Only update the first packet timestamp for the first packet
+      if(self.streamStats[queueUpdate.streamId].pkts == 0):
+        self.streamStats[queueUpdate.streamId].firstPacketTimestamp = queueUpdate.clockTimestamp
+
       # Update pkt count
       self.streamStats[queueUpdate.streamId].pkts  += 1
       # Update byte count
@@ -91,6 +112,8 @@ class OutputPacketizerModel:
       # Update min pktSize
       if(self.config.streamConfigs[queueUpdate.streamId].pktSize<self.streamStats[queueUpdate.streamId].pktSizeMin):
         self.streamStats[queueUpdate.streamId].pktSizeMin = self.config.streamConfigs[queueUpdate.streamId].pktSize
+      # Always Update last packet timestamp
+      self.streamStats[queueUpdate.streamId].lastPacketTimestamp = queueUpdate.clockTimestamp
 
   def run(self, dut, client1:GenClientModel, client2:GenClientModel)->dict[StreamStats]:
     lastEvent = False
@@ -113,7 +136,8 @@ class OutputPacketizerModel:
     return self.streamStats
 
 class DbeSwitchModel:
-  def __init__(self, config:SwitchConfig, numIngPorts:int, numEgrPorts:int, analyzerPortId:int):
+  def __init__(self, config:SwitchConfig, clockRateMHz:float, numIngPorts:int, numEgrPorts:int, analyzerPortId:int):
+    self.clockRateMHz = clockRateMHz
     self.numIngPorts = numIngPorts
     self.numEgrPorts = numEgrPorts
     self.analyzerPortId = analyzerPortId
@@ -124,7 +148,11 @@ class DbeSwitchModel:
 
   def __updateStreamStats(self, egrPortId:int, newStats:StreamStats):
     if(newStats.streamId not in self.streamStats[egrPortId]):
-      self.streamStats[egrPortId][newStats.streamId] = StreamStats(newStats.streamId)
+      self.streamStats[egrPortId][newStats.streamId] = StreamStats(newStats.streamId, self.clockRateMHz)
+
+    # Only update the first packet timestamp on the first packet
+    if(self.streamStats[egrPortId][newStats.streamId].pkts==0):
+      self.streamStats[egrPortId][newStats.streamId].firstPacketTimestamp = newStats.firstPacketTimestamp
 
     # Update pkt count
     self.streamStats[egrPortId][newStats.streamId].pkts  += newStats.pkts
@@ -136,6 +164,13 @@ class DbeSwitchModel:
     # Update min pktSize
     if(newStats.pktSizeMin<self.streamStats[egrPortId][newStats.streamId].pktSizeMin):
       self.streamStats[egrPortId][newStats.streamId].pktSizeMin = newStats.pktSizeMin
+    # The lowest timestamp is the one transmitted first
+    if(newStats.firstPacketTimestamp<self.streamStats[egrPortId][newStats.streamId].firstPacketTimestamp):
+      self.streamStats[egrPortId][newStats.streamId].firstPacketTimestamp = newStats.firstPacketTimestamp
+    # The highest timestamp is the one transmitted last
+    if(newStats.lastPacketTimestamp>self.streamStats[egrPortId][newStats.streamId].lastPacketTimestamp):
+      self.streamStats[egrPortId][newStats.streamId].lastPacketTimestamp = newStats.lastPacketTimestamp
+
 
   def runIngressPort(self, ingPortId:int, ingStreamStats:dict[StreamStats])->list[dict[StreamStats]]:
     for ip in self.config.ingPortConfigs:
@@ -179,9 +214,13 @@ class DbeSwitchModel:
 
   def getEgrPortStats(self, egrPortId:int)->StreamStats:
     # Aggregate stats from all the streams
-    egrPortStats = StreamStats(streamId=-1)
+    egrPortStats = StreamStats(streamId=-1, clockRateMHz=self.clockRateMHz)
 
     for streamId in self.streamStats[egrPortId]:
+      # Give a default first timestamp using the first packet, then find the smallest
+      if(egrPortStats.pkts==0):
+        egrPortStats.firstPacketTimestamp = self.streamStats[egrPortId][streamId].firstPacketTimestamp
+
       # Update pkt count
       egrPortStats.pkts += self.streamStats[egrPortId][streamId].pkts
       # Update byte count
@@ -192,5 +231,11 @@ class DbeSwitchModel:
       # Update min pktSize
       if(self.streamStats[egrPortId][streamId].pktSizeMin<egrPortStats.pktSizeMin):
         egrPortStats.pktSizeMin = self.streamStats[egrPortId][streamId].pktSizeMin
+      # The lowest timestamp is the one transmitted first
+      if(self.streamStats[egrPortId][streamId].firstPacketTimestamp<egrPortStats.firstPacketTimestamp):
+        egrPortStats.firstPacketTimestamp = self.streamStats[egrPortId][streamId].firstPacketTimestamp
+      # The highest timestamp is the one transmitted last
+      if(self.streamStats[egrPortId][streamId].lastPacketTimestamp>egrPortStats.lastPacketTimestamp):
+        egrPortStats.lastPacketTimestamp = self.streamStats[egrPortId][streamId].lastPacketTimestamp
 
     return egrPortStats

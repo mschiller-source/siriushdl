@@ -39,6 +39,9 @@ entity eth_mac_ip_adapter_1_0 is
     i_aximm_c_to_w                  : in  t_axi_mm_lite32_c_to_w;
     o_aximm_w_to_c                  : out t_axi_mm_lite32_w_to_c;
 
+    o_xcvr_regs_select              : out std_logic_vector(3 downto 0);
+    o_xcvr_regs_addr_ext            : out std_logic_vector(3 downto 0);
+
     --------------------
     -- Sys IF
     --------------------
@@ -324,7 +327,11 @@ o_rx_arst_n_sync <= '0';
       data_path_ctrl_rx_data_path_en_o  => ip_resets_rx_data_path_en,
 
       -- REG avl_bus_ctrl
-      avl_bus_ctrl_avl_byte_en_inv_o => o_avl_byte_en_inv
+      avl_bus_ctrl_avl_byte_en_inv_o => o_avl_byte_en_inv,
+
+      -- REG xcvr_regs_ctrl
+      xcvr_regs_ctrl_xcvr_select_o => o_xcvr_regs_select,
+      xcvr_regs_ctrl_avl_addr_ext_o => o_xcvr_regs_addr_ext
     );
 
   ip_reset_controller : entity siriushdl.aximm_reset_1_0

@@ -54,27 +54,53 @@ async def tbTestDone(dut):
 #############################################
 # Expectation Models
 #############################################
+def aggregateStreamStats(stats:dict[StreamStats], clockRateMHz:float)->StreamStats:
+  # Aggregate results from the generator to compare against the DBE Switch stats
+  aggregateStats = StreamStats(streamId=-1, clockRateMHz=clockRateMHz)
+  for streamId in stats:
+    # Assign any valid timestamp on the first packet
+    if(aggregateStats.pkts==0):
+      aggregateStats.firstPacketTimestamp = stats[streamId].firstPacketTimestamp
+
+    aggregateStats.pkts  += stats[streamId].pkts
+    aggregateStats.bytes += stats[streamId].bytes
+
+    if(stats[streamId].pktSizeMin<aggregateStats.pktSizeMin):
+      aggregateStats.pktSizeMin = stats[streamId].pktSizeMin
+
+    if(stats[streamId].pktSizeMax>aggregateStats.pktSizeMax):
+      aggregateStats.pktSizeMax = stats[streamId].pktSizeMax
+
+    # The smallest timestamp is the one transmitted first
+    if(stats[streamId].firstPacketTimestamp<aggregateStats.firstPacketTimestamp):
+      aggregateStats.firstPacketTimestamp = stats[streamId].firstPacketTimestamp
+
+    # The largest timestamp is the one transmitted last
+    if(stats[streamId].lastPacketTimestamp>aggregateStats.lastPacketTimestamp):
+      aggregateStats.lastPacketTimestamp = stats[streamId].lastPacketTimestamp
+  return aggregateStats
+
 # Each ingress port of the DBE switch has a packet generator attached to it.
 # This testbench generates 1008 bytes of data per xfer from 2 clients simulatenously.
 # Starting at stream ID 0 and 32, 1008 bytes are "generated" by faux subband generators until AT LEAST dataGenBytes are created by each client.
 # The DBE switch is configured to forward streams to some number of egress ports either explicitly or implicitly (broadcast/snoop).
 # This function determines how many packets the generator produces.
 def getTxExpectations(dut,
-                      queueChunkBytes:int, totalQueueBytesToSend:int,
+                      queueUpdateRateCycles:int, queueUpdateBytes:int, totalQueueBytesToSend:int,
                       outputPacketizer:OutputPacketizer, outputPacketizerConfig:OutputPacketizerConfig)->dict[StreamStats]:
 
   numStreams = outputPacketizer.numStreams
 
   # Model clients that provide queue updates to an output packetizer
-  genClientModel1 = GenClientModel(0, numStreams//2, queueChunkBytes, totalQueueBytesToSend)
-  genClientModel2 = GenClientModel(numStreams//2, numStreams//2, queueChunkBytes, totalQueueBytesToSend)
-  outputPacketizerModel1 = OutputPacketizerModel(outputPacketizerConfig, queueChunkBytes)
+  genClientModel1 = GenClientModel(0, numStreams//2, queueUpdateRateCycles, queueUpdateBytes, totalQueueBytesToSend)
+  genClientModel2 = GenClientModel(numStreams//2, numStreams//2, queueUpdateRateCycles, queueUpdateBytes, totalQueueBytesToSend)
+  outputPacketizerModel1 = OutputPacketizerModel(outputPacketizerConfig, clockRateMHz=390.625)
 
   # Run the packetizer model with both clients
   genStreamStats = outputPacketizerModel1.run(dut, genClientModel1, genClientModel2)
-  #dut._log.info("Packetizer Stats")
-  #for stream in genStreamStats:
-  #  dut._log.info(str(genStreamStats[stream]))
+  portStats = aggregateStreamStats(genStreamStats, clockRateMHz=390.625)
+  dut._log.info("Packetizer Tx Stats")
+  dut._log.info(str(portStats))
   
   return genStreamStats
 
@@ -88,7 +114,7 @@ def getRxExpectations(dut,
                       switch:Switch, switchConfig:SwitchConfig)->tuple[StreamStats,...]:
 
   # The packetizer is connected to ingPortId = 0 for this test
-  switchModel = DbeSwitchModel(switchConfig, switch.numIngPorts, switch.numEgrPorts, -1)
+  switchModel = DbeSwitchModel(switchConfig, 415.78125, switch.numIngPorts, switch.numEgrPorts, -1)
   # Use the StreamStats dictionary from the generator to run against Ingress Port 0's Classifier
   interimStreamStats = switchModel.runIngressPort(0, genStreamStats)
   # Use the StreamStats dictionary from Egress Port 0 to run against Ingress Port 1's Classifier
@@ -364,7 +390,8 @@ async def packetGenTest(dut, dataGenBytes:int, genConfig:OutputPacketizerConfig,
   # This testbench generates 1008 bytes of data per chunk from 2 clients simulatenously.
   # Starting at stream ID 0 and 32, 1008 bytes are "generated" by faux subband generators until AT LEAST dataGenBytes are created by each client.
   # The DBE switch is configured to forward streams to some number of egress ports either explicitly or implicitly (broadcast/snoop)
-  gen0StreamStats = getTxExpectations(dut, queueChunkBytes=1008, totalQueueBytesToSend=dataGenBytes,
+  gen0StreamStats = getTxExpectations(dut,
+                                      queueUpdateRateCycles=17, queueUpdateBytes=1008, totalQueueBytesToSend=dataGenBytes,
                                       outputPacketizer=dutPyIf.core, outputPacketizerConfig=genConfig)
 
   (ana0StreamStats, ana1StreamStats, ana2StreamStats) = getRxExpectations(dut,
@@ -450,7 +477,7 @@ for stream in range(numStreamsInTest):
   genConfig.streamConfigs[stream].udpDp                = 0
   genConfig.streamConfigs[stream].udpSp                = 0
   # Total number of streams shared between clients so keep first half of streams aligned with size used by second half of streams
-  genConfig.streamConfigs[stream].pktSize              = 2000 + 10 * stream
+  genConfig.streamConfigs[stream].pktSize              = 3024 # 2000 + 10 * stream
   genConfig.streamConfigs[stream].txRate               = 0
   genConfig.streamConfigs[stream].egrPortId            = stream % numExternalEthMacs
   genConfig.streamConfigs[stream].broadcast            = 0
@@ -501,7 +528,7 @@ switchConfig.ingPortConfigs[ingPort].luEntries[0].egrPortId = 2
 switchConfig.ingPortConfigs[ingPort].luEntries[0].broadcast = 0
 switchConfig.ingPortConfigs[ingPort].luEntries[0].snoop     = 0
 
-dataGenBytes = int(1E6)
+dataGenBytes = int(1E9)
 parameterize_test(packetGenTest,"PacketGeneratorTest_Basic", dataGenBytes, genConfig, switchConfig, False)
 
 set_top_level(top_level="dbe_output_packetizer_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")

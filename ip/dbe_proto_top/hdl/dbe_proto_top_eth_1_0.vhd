@@ -103,7 +103,7 @@ entity dbe_proto_top_eth_1_0 is
     -- RX Seg Bus (system defined version) synchronous to eth_mac_400g_0_if_clk
     o_eth_mac_400g_0_seg_bus_rx_if         : out seg_bus_if_record;
     o_eth_mac_400g_0_seg_bus_rx_abort      : out std_logic_vector;
-    
+
     -------------------------------
     -- 400G Eth MAC 1 IP IF
     -------------------------------
@@ -167,7 +167,15 @@ entity dbe_proto_top_eth_1_0 is
 
     -- RX Seg Bus (system defined version) synchronous to eth_mac_400g_1_if_clk
     o_eth_mac_400g_1_seg_bus_rx_if         : out seg_bus_if_record;
-    o_eth_mac_400g_1_seg_bus_rx_abort      : out std_logic_vector 
+    o_eth_mac_400g_1_seg_bus_rx_abort      : out std_logic_vector;
+
+    -------------------------------
+    -- XCVR IP IF
+    -------------------------------
+    -- Avalon Regs IF
+    o_xcvrs_avl_c_to_w                     : out t_array_avl_mm_c_to_w(7 downto 0);
+    i_xcvrs_avl_w_to_c                     : in  t_array_avl_mm_w_to_c(7 downto 0)
+    
   );
 end entity dbe_proto_top_eth_1_0;
 
@@ -176,6 +184,11 @@ architecture struct of dbe_proto_top_eth_1_0 is
   --------------------------------------------
   -- Signals
   --------------------------------------------
+  signal xcvr_regs_select                     : std_logic_vector(3 downto 0);
+  signal xcvr_regs_addr_ext                   : std_logic_vector(3 downto 0);
+  signal eth_xcvr_n_avl_c_to_w                : t_avl_mm_c_to_w;
+  signal eth_xcvr_n_avl_w_to_c                : t_avl_mm_w_to_c;
+
   -- Sync the main async reset to the reconfig clk domain
   signal reconfig_clk_arst                    : std_logic;
   signal reconfig_clk_srst                    : std_logic;
@@ -313,6 +326,17 @@ begin
       eth_mac_1_regs_readdatavalid_i           => i_eth_mac_1_avl_w_to_c.readdatavalid,
       eth_mac_1_regs_waitrequest_i             => i_eth_mac_1_avl_w_to_c.waitrequest,
 
+      -- Avalon bus eth_xcvr_n_regs
+      unsigned(eth_xcvr_n_regs_address_o)       => eth_xcvr_n_avl_c_to_w.address(15 downto 2),
+      eth_xcvr_n_regs_writedata_o               => eth_xcvr_n_avl_c_to_w.writedata,
+      eth_xcvr_n_regs_byteenable_o              => eth_mac_400g_0_avl_bus_byteenable, --o_eth_xcvr_n_avl_c_to_w.byteenable,
+      eth_xcvr_n_regs_read_o                    => eth_xcvr_n_avl_c_to_w.avl_read,
+      eth_xcvr_n_regs_write_o                   => eth_xcvr_n_avl_c_to_w.avl_write,
+
+      eth_xcvr_n_regs_readdata_i                => eth_xcvr_n_avl_w_to_c.readdata,
+      eth_xcvr_n_regs_readdatavalid_i           => eth_xcvr_n_avl_w_to_c.readdatavalid,
+      eth_xcvr_n_regs_waitrequest_i             => eth_xcvr_n_avl_w_to_c.waitrequest,
+
       -- AXI-4 lite bus eth_mac_0_ip_adapter
       eth_mac_0_ip_adapter_awvalid_o            => eth_mac_ip_adapter_0_aximm_c_to_w.awvalid,
       unsigned(eth_mac_0_ip_adapter_awaddr_o)   => eth_mac_ip_adapter_0_aximm_c_to_w.awaddr(4 downto 2),
@@ -364,6 +388,30 @@ begin
 
     o_eth_mac_1_avl_c_to_w.byteenable <= eth_mac_400g_1_avl_bus_byteenable when eth_mac_400g_1_avl_bus_byte_en_inv='0' else
                                          not(eth_mac_400g_1_avl_bus_byteenable);
+
+  -----------------------------------------------------------
+  -- XCVR IP Regs selection
+  -----------------------------------------------------------
+  -- Extend the address to fully span the XCVR address range
+  eth_xcvr_n_avl_c_to_w.address(19 downto 16) <= unsigned(xcvr_regs_addr_ext);
+  o_xcvrs_avl_c_to_w(0) <= eth_xcvr_n_avl_c_to_w when xcvr_regs_select=x"0" else c_t_avl_mm_c_to_w_init;
+  o_xcvrs_avl_c_to_w(1) <= eth_xcvr_n_avl_c_to_w when xcvr_regs_select=x"1" else c_t_avl_mm_c_to_w_init;
+  o_xcvrs_avl_c_to_w(2) <= eth_xcvr_n_avl_c_to_w when xcvr_regs_select=x"2" else c_t_avl_mm_c_to_w_init;
+  o_xcvrs_avl_c_to_w(3) <= eth_xcvr_n_avl_c_to_w when xcvr_regs_select=x"3" else c_t_avl_mm_c_to_w_init;
+  o_xcvrs_avl_c_to_w(4) <= eth_xcvr_n_avl_c_to_w when xcvr_regs_select=x"4" else c_t_avl_mm_c_to_w_init;
+  o_xcvrs_avl_c_to_w(5) <= eth_xcvr_n_avl_c_to_w when xcvr_regs_select=x"5" else c_t_avl_mm_c_to_w_init;
+  o_xcvrs_avl_c_to_w(6) <= eth_xcvr_n_avl_c_to_w when xcvr_regs_select=x"6" else c_t_avl_mm_c_to_w_init;
+  o_xcvrs_avl_c_to_w(7) <= eth_xcvr_n_avl_c_to_w when xcvr_regs_select=x"7" else c_t_avl_mm_c_to_w_init;
+
+  eth_xcvr_n_avl_w_to_c <= i_xcvrs_avl_w_to_c(0) when xcvr_regs_select=x"0" else
+                           i_xcvrs_avl_w_to_c(1) when xcvr_regs_select=x"1" else
+                           i_xcvrs_avl_w_to_c(2) when xcvr_regs_select=x"2" else
+                           i_xcvrs_avl_w_to_c(3) when xcvr_regs_select=x"3" else
+                           i_xcvrs_avl_w_to_c(4) when xcvr_regs_select=x"4" else
+                           i_xcvrs_avl_w_to_c(5) when xcvr_regs_select=x"5" else
+                           i_xcvrs_avl_w_to_c(6) when xcvr_regs_select=x"6" else
+                           i_xcvrs_avl_w_to_c(7) when xcvr_regs_select=x"7" else
+                           c_t_avl_mm_w_to_c_init;
     
   -----------------------------------------------------------
   -- eth_mac_400g_0 IF clock resets (used internally and exported)
@@ -444,6 +492,9 @@ begin
       i_aximm_reset                   => i_aximm_reset,
       i_aximm_c_to_w                  => eth_mac_ip_adapter_0_aximm_c_to_w,
       o_aximm_w_to_c                  => eth_mac_ip_adapter_0_aximm_w_to_c,
+
+      o_xcvr_regs_select              => xcvr_regs_select,
+      o_xcvr_regs_addr_ext            => xcvr_regs_addr_ext,
     
       --------------------
       -- Sys IF
@@ -590,6 +641,8 @@ begin
       i_aximm_reset                   => i_aximm_reset,
       i_aximm_c_to_w                  => eth_mac_ip_adapter_1_aximm_c_to_w,
       o_aximm_w_to_c                  => eth_mac_ip_adapter_1_aximm_w_to_c,
+
+      o_xcvr_regs_select              => open,
     
       --------------------
       -- Sys IF

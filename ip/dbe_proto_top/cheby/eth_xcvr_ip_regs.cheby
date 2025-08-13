@@ -1,0 +1,17 @@
+###############################################################################
+# NRAO ngVLA
+# SiriusHDL Library
+###############################################################################
+# Cheby file for Intel F-Tile Hard Ethernet MAC
+# Note: This is not an exhaustive definition of registers and fields
+################################################################################
+# Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+# Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+################################################################################
+memory-map:
+  bus: avalon-lite-32
+  name: eth_xcvr_ip_regs
+  description: Intel F-Tile Hard Ethernet MAC
+  size: 0x10000
+  x-hdl:
+    name-suffix: _cheby_1_0

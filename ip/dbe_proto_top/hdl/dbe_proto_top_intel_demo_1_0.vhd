@@ -228,6 +228,102 @@ entity dbe_proto_top_intel_demo_1_0 is
       i_eth_mac_400g_1_rx_mac_error          : in  std_logic_vector(num_segs*2-1 downto 0);
       i_eth_mac_400g_1_rx_mac_status         : in  std_logic_vector(num_segs*3-1 downto 0);
 
+      --------------------
+      -- 400G Eth XCVR 0
+      --------------------
+      o_eth_xcvr_0_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_0_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_0_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_0_regs_read                 :  out   std_logic;
+      o_eth_xcvr_0_regs_write                :  out   std_logic;
+      i_eth_xcvr_0_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_0_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_0_regs_waitrequest          :  in    std_logic;
+
+      --------------------
+      -- 400G Eth XCVR 1
+      --------------------
+      o_eth_xcvr_1_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_1_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_1_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_1_regs_read                 :  out   std_logic;
+      o_eth_xcvr_1_regs_write                :  out   std_logic;
+      i_eth_xcvr_1_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_1_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_1_regs_waitrequest          :  in    std_logic;
+
+      --------------------
+      -- 400G Eth XCVR 2
+      --------------------
+      o_eth_xcvr_2_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_2_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_2_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_2_regs_read                 :  out   std_logic;
+      o_eth_xcvr_2_regs_write                :  out   std_logic;
+      i_eth_xcvr_2_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_2_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_2_regs_waitrequest          :  in    std_logic;
+
+      --------------------
+      -- 400G Eth XCVR 3
+      --------------------
+      o_eth_xcvr_3_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_3_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_3_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_3_regs_read                 :  out   std_logic;
+      o_eth_xcvr_3_regs_write                :  out   std_logic;
+      i_eth_xcvr_3_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_3_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_3_regs_waitrequest          :  in    std_logic;
+
+      --------------------
+      -- 400G Eth XCVR 4
+      --------------------
+      o_eth_xcvr_4_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_4_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_4_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_4_regs_read                 :  out   std_logic;
+      o_eth_xcvr_4_regs_write                :  out   std_logic;
+      i_eth_xcvr_4_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_4_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_4_regs_waitrequest          :  in    std_logic;
+
+      --------------------
+      -- 400G Eth XCVR 5
+      --------------------
+      o_eth_xcvr_5_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_5_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_5_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_5_regs_read                 :  out   std_logic;
+      o_eth_xcvr_5_regs_write                :  out   std_logic;
+      i_eth_xcvr_5_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_5_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_5_regs_waitrequest          :  in    std_logic;
+
+      --------------------
+      -- 400G Eth XCVR 6
+      --------------------
+      o_eth_xcvr_6_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_6_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_6_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_6_regs_read                 :  out   std_logic;
+      o_eth_xcvr_6_regs_write                :  out   std_logic;
+      i_eth_xcvr_6_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_6_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_6_regs_waitrequest          :  in    std_logic;
+
+      --------------------
+      -- 400G Eth XCVR 7
+      --------------------
+      o_eth_xcvr_7_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_7_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_7_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_7_regs_read                 :  out   std_logic;
+      o_eth_xcvr_7_regs_write                :  out   std_logic;
+      i_eth_xcvr_7_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_7_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_7_regs_waitrequest          :  in    std_logic;
+
 
       -- Controller Ports (to/from downstream Workers)
       --DDRA Memery Controller ports
@@ -369,6 +465,8 @@ signal eth_mac_400g_1_sys_clk_arst          : std_logic; -- @suppress "Signal et
 signal eth_mac_400g_1_sys_clk_srst          : std_logic;
 signal eth_mac_400G_1_avl_c_to_w            : t_avl_mm_c_to_w;
 signal eth_mac_400G_1_avl_w_to_c            : t_avl_mm_w_to_c;
+signal eth_xcvrs_avl_c_to_w                 : t_array_avl_mm_c_to_w(7 downto 0);
+signal eth_xcvrs_avl_w_to_c                 : t_array_avl_mm_w_to_c(7 downto 0);
 signal eth_mac_400g_1_sys_tx_mac_ready      : std_logic;
 --signal eth_mac_400g_1_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
 --                                                seg_bus(
@@ -548,6 +646,86 @@ eth_mac_400g_1_avl_w_to_c.readdata      <= i_eth_mac_400g_1_regs_readdata;
 eth_mac_400g_1_avl_w_to_c.readdatavalid <= i_eth_mac_400g_1_regs_readdatavalid;
 eth_mac_400g_1_avl_w_to_c.waitrequest   <= i_eth_mac_400g_1_regs_waitrequest;
 
+-- Eth XCVR 0 Avalon break outs
+o_eth_xcvr_0_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(0).address(19 downto 2));
+o_eth_xcvr_0_regs_writedata             <= eth_xcvrs_avl_c_to_w(0).writedata;
+o_eth_xcvr_0_regs_byteenable            <= eth_xcvrs_avl_c_to_w(0).byteenable;
+o_eth_xcvr_0_regs_read                  <= eth_xcvrs_avl_c_to_w(0).avl_read;
+o_eth_xcvr_0_regs_write                 <= eth_xcvrs_avl_c_to_w(0).avl_write;
+eth_xcvrs_avl_w_to_c(0).readdata        <= i_eth_xcvr_0_regs_readdata;
+eth_xcvrs_avl_w_to_c(0).readdatavalid   <= i_eth_xcvr_0_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(0).waitrequest     <= i_eth_xcvr_0_regs_waitrequest;
+
+-- Eth XCVR 1 Avalon break outs
+o_eth_xcvr_1_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(1).address(19 downto 2));
+o_eth_xcvr_1_regs_writedata             <= eth_xcvrs_avl_c_to_w(1).writedata;
+o_eth_xcvr_1_regs_byteenable            <= eth_xcvrs_avl_c_to_w(1).byteenable;
+o_eth_xcvr_1_regs_read                  <= eth_xcvrs_avl_c_to_w(1).avl_read;
+o_eth_xcvr_1_regs_write                 <= eth_xcvrs_avl_c_to_w(1).avl_write;
+eth_xcvrs_avl_w_to_c(1).readdata        <= i_eth_xcvr_1_regs_readdata;
+eth_xcvrs_avl_w_to_c(1).readdatavalid   <= i_eth_xcvr_1_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(1).waitrequest     <= i_eth_xcvr_1_regs_waitrequest;
+
+-- Eth XCVR 2 Avalon break outs
+o_eth_xcvr_2_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(2).address(19 downto 2));
+o_eth_xcvr_2_regs_writedata             <= eth_xcvrs_avl_c_to_w(2).writedata;
+o_eth_xcvr_2_regs_byteenable            <= eth_xcvrs_avl_c_to_w(2).byteenable;
+o_eth_xcvr_2_regs_read                  <= eth_xcvrs_avl_c_to_w(2).avl_read;
+o_eth_xcvr_2_regs_write                 <= eth_xcvrs_avl_c_to_w(2).avl_write;
+eth_xcvrs_avl_w_to_c(2).readdata        <= i_eth_xcvr_2_regs_readdata;
+eth_xcvrs_avl_w_to_c(2).readdatavalid   <= i_eth_xcvr_2_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(2).waitrequest     <= i_eth_xcvr_2_regs_waitrequest;
+
+-- Eth XCVR 3 Avalon break outs
+o_eth_xcvr_3_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(3).address(19 downto 2));
+o_eth_xcvr_3_regs_writedata             <= eth_xcvrs_avl_c_to_w(3).writedata;
+o_eth_xcvr_3_regs_byteenable            <= eth_xcvrs_avl_c_to_w(3).byteenable;
+o_eth_xcvr_3_regs_read                  <= eth_xcvrs_avl_c_to_w(3).avl_read;
+o_eth_xcvr_3_regs_write                 <= eth_xcvrs_avl_c_to_w(3).avl_write;
+eth_xcvrs_avl_w_to_c(3).readdata        <= i_eth_xcvr_3_regs_readdata;
+eth_xcvrs_avl_w_to_c(3).readdatavalid   <= i_eth_xcvr_3_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(3).waitrequest     <= i_eth_xcvr_3_regs_waitrequest;
+
+-- Eth XCVR 4 Avalon break outs
+o_eth_xcvr_4_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(4).address(19 downto 2));
+o_eth_xcvr_4_regs_writedata             <= eth_xcvrs_avl_c_to_w(4).writedata;
+o_eth_xcvr_4_regs_byteenable            <= eth_xcvrs_avl_c_to_w(4).byteenable;
+o_eth_xcvr_4_regs_read                  <= eth_xcvrs_avl_c_to_w(4).avl_read;
+o_eth_xcvr_4_regs_write                 <= eth_xcvrs_avl_c_to_w(4).avl_write;
+eth_xcvrs_avl_w_to_c(4).readdata        <= i_eth_xcvr_4_regs_readdata;
+eth_xcvrs_avl_w_to_c(4).readdatavalid   <= i_eth_xcvr_4_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(4).waitrequest     <= i_eth_xcvr_4_regs_waitrequest;
+
+-- Eth XCVR 5 Avalon break outs
+o_eth_xcvr_5_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(5).address(19 downto 2));
+o_eth_xcvr_5_regs_writedata             <= eth_xcvrs_avl_c_to_w(5).writedata;
+o_eth_xcvr_5_regs_byteenable            <= eth_xcvrs_avl_c_to_w(5).byteenable;
+o_eth_xcvr_5_regs_read                  <= eth_xcvrs_avl_c_to_w(5).avl_read;
+o_eth_xcvr_5_regs_write                 <= eth_xcvrs_avl_c_to_w(5).avl_write;
+eth_xcvrs_avl_w_to_c(5).readdata        <= i_eth_xcvr_5_regs_readdata;
+eth_xcvrs_avl_w_to_c(5).readdatavalid   <= i_eth_xcvr_5_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(5).waitrequest     <= i_eth_xcvr_5_regs_waitrequest;
+
+-- Eth XCVR 6 Avalon break outs
+o_eth_xcvr_6_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(6).address(19 downto 2));
+o_eth_xcvr_6_regs_writedata             <= eth_xcvrs_avl_c_to_w(6).writedata;
+o_eth_xcvr_6_regs_byteenable            <= eth_xcvrs_avl_c_to_w(6).byteenable;
+o_eth_xcvr_6_regs_read                  <= eth_xcvrs_avl_c_to_w(6).avl_read;
+o_eth_xcvr_6_regs_write                 <= eth_xcvrs_avl_c_to_w(6).avl_write;
+eth_xcvrs_avl_w_to_c(6).readdata        <= i_eth_xcvr_6_regs_readdata;
+eth_xcvrs_avl_w_to_c(6).readdatavalid   <= i_eth_xcvr_6_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(6).waitrequest     <= i_eth_xcvr_6_regs_waitrequest;
+
+-- Eth XCVR 7 Avalon break outs
+o_eth_xcvr_7_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(7).address(19 downto 2));
+o_eth_xcvr_7_regs_writedata             <= eth_xcvrs_avl_c_to_w(7).writedata;
+o_eth_xcvr_7_regs_byteenable            <= eth_xcvrs_avl_c_to_w(7).byteenable;
+o_eth_xcvr_7_regs_read                  <= eth_xcvrs_avl_c_to_w(7).avl_read;
+o_eth_xcvr_7_regs_write                 <= eth_xcvrs_avl_c_to_w(7).avl_write;
+eth_xcvrs_avl_w_to_c(7).readdata        <= i_eth_xcvr_7_regs_readdata;
+eth_xcvrs_avl_w_to_c(7).readdatavalid   <= i_eth_xcvr_7_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(7).waitrequest     <= i_eth_xcvr_7_regs_waitrequest;
+
 eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
   port map(
     -------------------------------
@@ -686,7 +864,15 @@ eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
                                              
     -- RX Seg Bus (system defined version) synchronous to eth_mac_400g_1_if_clk
     o_eth_mac_400g_1_seg_bus_rx_if         => eth_mac_400g_1_seg_bus_rx_if,
-    o_eth_mac_400g_1_seg_bus_rx_abort      => eth_mac_400g_1_seg_bus_rx_abort
+    o_eth_mac_400g_1_seg_bus_rx_abort      => eth_mac_400g_1_seg_bus_rx_abort,
+
+    -------------------------------
+    -- XCVR IP IF
+    -------------------------------
+    -- Avalon Regs IF
+    o_xcvrs_avl_c_to_w                     => eth_xcvrs_avl_c_to_w,
+    i_xcvrs_avl_w_to_c                     => eth_xcvrs_avl_w_to_c
+    
   );
 
 dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0

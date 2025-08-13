@@ -43,6 +43,11 @@
 |REG
 |avl_bus_ctrl
 |avl_bus_ctrl
+
+|0x1c
+|REG
+|xcvr_regs_ctrl
+|xcvr_regs_ctrl
 |===
 
 == Registers description
@@ -667,4 +672,88 @@ s| avl_byte_en_inv
 
 avl_byte_en_inv::
 Invert Avalon bus byte enable polarity
+
+=== xcvr_regs_ctrl
+[horizontal]
+HDL name:: xcvr_regs_ctrl
+address:: 0x1c
+block offset:: 0x1c
+access mode:: rw
+
+Control over AXI bus connected to the XCVR register interfaces
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+4+s| avl_addr_ext[3:0]
+4+s| xcvr_select[3:0]
+|===
+
+xcvr_select::
+Select which XCVR to connect the AXI bus to
+avl_addr_ext::
+There aren't enough address bits to properly include the XCVR address space into the current design
 

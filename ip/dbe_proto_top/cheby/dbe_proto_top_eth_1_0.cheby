@@ -23,6 +23,10 @@ memory-map:
         description: Register map for the existing Intel F-Tile 400G Ethernet MAC 1 Registers
         filename: ./eth_mac_ip_regs.cheby
     - submap:
+        name: eth_xcvr_n_regs
+        description: Register map for the Intel F-Tile XCVR N Registers
+        filename: ./eth_xcvr_ip_regs.cheby
+    - submap:
         name: eth_mac_0_ip_adapter
         description: Regs for the eth_mac_ip_adapter for Ethernet MAC 0
         filename: ../../eth_mac_ip_adapter/cheby/eth_mac_ip_adapter_1_0.cheby

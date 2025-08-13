@@ -115,3 +115,17 @@ memory-map:
             description: Invert Avalon bus byte enable polarity
             range: 0
             preset: 0
+  - reg:
+      name: xcvr_regs_ctrl
+      description: Control over AXI bus connected to the XCVR register interfaces
+      width: 32
+      access: rw
+      children:
+        - field:
+            name: xcvr_select
+            description: Select which XCVR to connect the AXI bus to
+            range: 3-0
+        - field:
+            name: avl_addr_ext
+            description: There aren't enough address bits to properly include the XCVR address space into the current design
+            range: 7-4
