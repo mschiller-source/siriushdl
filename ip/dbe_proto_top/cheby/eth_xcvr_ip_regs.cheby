@@ -15,3 +15,49 @@ memory-map:
   size: 0x10000
   x-hdl:
     name-suffix: _cheby_1_0
+  children:
+  - reg: 
+      name: xcvr_link_test_ctrl
+      description: XCVR link test reg (upperAddr:0x9)
+      width: 32
+      access: rw
+      address: 0x003C
+      children:
+      - field:
+          name: cmd
+          description: Command (Commands undocumented by Intel)
+          range: 15-0
+      - field:
+          name: data
+          description: Data (Data undocumented by Intel)
+          range: 31-16
+  - reg: 
+      name: xcvr_phy_test_ctrl
+      description: XCVR phy test reg (upperAddr:0x9)
+      width: 32
+      access: rw
+      address: 0x0040
+      children:
+      - field:
+          name: cmd
+          description: Command (Commands undocumented by Intel)
+          range: 15-0
+      - field:
+          name: data
+          description: Data (Data undocumented by Intel)
+          range: 31-16
+  - reg: 
+      name: cfg_lane_number
+      description: Lane identifiers for the XCVR (upperAddr:0xF)
+      width: 32
+      access: ro
+      address: 0xFFFC
+      children:
+      - field:
+          name: lane_id
+          description: Lane number assigned to the XCVR
+          range: 1-0
+      - field:
+          name: quad_id
+          description: Quad the lane exists in
+          range: 3-2

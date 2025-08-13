@@ -2,9 +2,8 @@
 # NRAO ngVLA
 # SiriusHDL Library
 ###############################################################################
-# Cheby file for Intel F-Tile Ethernet XCVRs
-# Note: This is place holder for 1 XCVR
-# This bus must be demultiplexed/multiplexed externally
+# Cheby file for Intel F-Tile Hard Ethernet MAC
+# Note: This is not an exhaustive definition of registers and fields
 ################################################################################
 # Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
 # Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
@@ -16,3 +15,255 @@ memory-map:
   size: 0x10000
   x-hdl:
     name-suffix: _cheby_1_0
+  children:
+  - reg: 
+      name: gui_options
+      description: IP config as specified in Quartus
+      width: 32
+      access: ro
+      address: 0x100
+      children:
+      - field:
+          name: device_name
+          description: 0 - Reserved; 1 - Intel Agilex
+          range: 1-0
+      - field:
+          name: tile_name
+          description: 0...2 - Reserved; 3 - F-Tile; 4...7 - Reserved
+          range: 4-2
+      - field:
+          name: eth_rate
+          description: 0 - 10G; 1 - 25G; 2 - 40G; 3 - 50G; 4 - 100G; 5 - 200G; 6 - 400G; 7 - Reserved
+          range: 7-5
+      - field:
+          name: anlt_enable
+          description: 0 - disabled; 1 - enabled
+          range: 8
+      - field:
+          name: modulation_type
+          description: 0 - NRS; 1 - PAM-4
+          range: 9
+      - field:
+          name: xcvr_type
+          description: 0 - FGT; 1 - FHT
+          range: 20
+      - field:
+          name: num_lanes
+          description: number of lanes
+          range: 24-21
+  - reg: 
+      name: qhip_scratch
+      description: scratch register
+      width: 32
+      access: rw
+      address: 0x104
+  - reg:
+      name: soft_reset_ctrl
+      description: Soft resets
+      width: 32
+      access: rw
+      address: 0x108
+      children:
+      - field:
+          name: eio_sys_rst
+          description: 1 - soft global reset (datapath and all CSR registers)
+          range: 0
+      - field:
+          name: tx_rst
+          description: 1 - soft tx datapath reset
+          range: 1
+      - field:
+          name: rx_rst
+          description: 1 - soft rx datapath reset
+          range: 2
+  - reg:
+      name: reset_status
+      description: Reset Status
+      width: 32
+      access: rw
+      address: 0x10C
+      children:
+      - field:
+          name: rst_ack_n
+          description: 1 - ACK that reset completed
+          range: 0
+      - field:
+          name: tx_rst_ack_n
+          description: 1 - ACK that reset completed
+          range: 1
+      - field:
+          name: rx_rst_ack_n
+          description: 1 - ACK that reset completed
+          range: 2
+  - reg:
+      name: phy_tx_pll_locked
+      description: TX PLL Locked Status
+      width: 32
+      access: ro
+      address: 0x110
+      children:
+      - field:
+          name: tx_pll_locked
+          description: one TX PLL per physical lane; 1 - PLL is locked
+          range: 7-0
+  - reg:
+      name: phy_rx_cdr_pll_locked
+      description: RX CDR PLL Locked Status
+      width: 32
+      access: ro
+      address: 0x114
+      children:
+      - field:
+          name: rx_cdr_pll_locked
+          description: one RX CDR PLL per physical lane; 1 - PLL is locked
+          range: 7-0
+  - reg:
+      name: pcs_status
+      description: PCS Status
+      width: 32
+      access: ro
+      address: 0x118
+      children:
+      - field:
+          name: deskew_status
+          description: 0 - RX EMIB not currently deskewed; 1 - RX EMIB is deskewed
+          range: 0
+      - field:
+          name: tx_lanes_stable
+          description: 1 - TX datapath is ready
+          range: 2
+      - field:
+          name: rx_pcs_ready
+          description: 3 - RX datapath is ready
+          range: 3
+  - reg:
+      name: config_ctrl
+      description: Configures control register
+      width: 32
+      access: rw
+      address: 0x1000
+      children:
+      - field:
+          name: tx_shadow_req
+          description: 0 - Normal operations; 1 - Freeze all TX stats (resets internal counters)
+          range: 0
+      - field:
+          name: rx_shadow_req
+          description: 0 - Normal operations; 1 - Freeze all RX stats (resets internal counters)
+          range: 1
+  - reg:
+      name: rxmac_ehip_cfg
+      description: Configures EHIP specific RX MAC features
+      width: 32
+      access: rw
+      address: 0x1228
+      children:
+      - field:
+          name: mac_lb_mode
+          description: 0 - Normal operations; 1 - Near End Loopback (MAC TX to MAC RX); put MAC into reset to change
+          range: 3-2
+  - reg:
+      name: cntr_tx_config
+      description: Configures bits to control behavior of the TX stats counters
+      width: 32
+      access: rw
+      address: 0x1274
+      children:
+      - field:
+          name: rst_tx_stats
+          description: 1 - Reset all TX stats counters
+          range: 0
+  - reg:
+      name: cntr_rx_config
+      description: Configures bits to control behavior of the RX stats counters
+      width: 32
+      access: rw
+      address: 0x1278
+      children:
+      - field:
+          name: rst_rx_stats
+          description: 1 - Reset all RX stats counters
+          range: 0
+  - reg:
+      name: cntr_tx_1519b_to_maxb_lo
+      description: Least significant 32 bits of counter for TX frames of 1519-bytes to max-bytes
+      width: 32
+      access: ro
+      address: 0x1888
+  - reg:
+      name: cntr_tx_1519b_to_maxb_hi
+      description: Most significant 32 bits of counter for TX frames of 1519-bytes to max-bytes
+      width: 32
+      access: ro
+      address: 0x188C
+  - reg:
+      name: cntr_tx_ucast_data_ok_lo
+      description: Least significant 32 bits of counter for TX unicast data frames without errors
+      width: 32
+      access: ro
+      address: 0x18A8
+  - reg:
+      name: cntr_tx_ucast_data_ok_hi
+      description: Most significant 32 bits of counter for TX unicast data frames without errors
+      width: 32
+      access: ro
+      address: 0x18AC
+  - reg:
+      name: cntr_tx_dropped_lo
+      description: Least significant 32 bits of counter for TX frames dropped due to errors
+      width: 32
+      access: ro
+      address: 0x1910
+  - reg:
+      name: cntr_tx_dropped_hi
+      description: Most significant 32 bits of counter for TX frames dropped due to errors
+      width: 32
+      access: ro
+      address: 0x1914
+  - reg:
+      name: cntr_rx_1519b_to_maxb_lo
+      description: Least significant 32 bits of counter for RX frames of 1519-bytes to max-bytes
+      width: 32
+      access: ro
+      address: 0x19BC
+  - reg:
+      name: cntr_rx_1519b_to_maxb_hi
+      description: Most significant 32 bits of counter for RX frames of 1519-bytes to max-bytes
+      width: 32
+      access: ro
+      address: 0x19C0
+  - reg:
+      name: cntr_rx_ucast_data_ok_lo
+      description: Least significant 32 bits of counter for RX unicast data frames without errors
+      width: 32
+      access: ro
+      address: 0x19DC
+  - reg:
+      name: cntr_rx_ucast_data_ok_hi
+      description: Most significant 32 bits of counter for RX unicast data frames without errors
+      width: 32
+      access: ro
+      address: 0x19E0
+  - reg:
+      name: cntr_rx_dropped_lo
+      description: Least significant 32 bits of counter for RX frames dropped due to errors
+      width: 32
+      access: ro
+      address: 0x1A44
+  - reg:
+      name: cntr_rx_dropped_hi
+      description: Most significant 32 bits of counter for RX frames dropped due to errors
+      width: 32
+      access: ro
+      address: 0x1A48
+  - reg:
+      name: xcvr_lbpk
+      description: Sets loopback for the XCVR lane
+      width: 32
+      access: rw
+      address: 0x6070
+      children:
+      - field:
+          name: lpbk_en
+          description: 0 - Normal operations; 1 - Near End Loopback (TX to RX); put MAC into reset to change
+          range: 0
