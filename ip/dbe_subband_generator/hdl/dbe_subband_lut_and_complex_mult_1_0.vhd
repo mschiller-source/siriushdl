@@ -41,10 +41,8 @@ entity dbe_subband_lut_and_complex_mult_1_0 is
   port(
     i_aximm_clock               : in std_logic;
     i_aximm_reset               : in std_logic;
-    i_compi_avl_c_to_w          : in t_avl_mm_c_to_w;
-    o_compi_avl_w_to_c          : out t_avl_mm_w_to_c;
-    i_compq_avl_c_to_w          : in t_avl_mm_c_to_w;
-    o_compq_avl_w_to_c          : out t_avl_mm_w_to_c;
+    i_aximm_c_to_w              : in    t_axi_mm_lite32_c_to_w; -- addresses are assumed to be decoded already, ie only the least significant bits will be used.
+    o_aximm_w_to_c              : out   t_axi_mm_lite32_w_to_c;
 
 
     i_dsp_clk                   : in std_logic;
@@ -96,6 +94,21 @@ signal footer_selected          : std_logic_vector(g_samples_wide*2*g_bits_per_s
 signal header_selected          : std_logic_vector(g_samples_wide*2*g_bits_per_sample-1 downto 0);
 signal footer_store             : std_logic_vector(g_samples_wide*2*g_bits_per_sample-1 downto 0);
 signal header_store             : std_logic_vector(g_samples_wide*2*g_bits_per_sample-1 downto 0);
+signal sample_num               : unsigned(19 downto 0);
+signal sample_num_from_axi      : std_logic_vector(19 downto 0);
+signal self_inc_flag : std_logic;
+signal self_inc_flag_from_axi : std_logic;
+signal control_update : std_logic;
+signal DataRegI_to_axi : std_logic_vector(31 downto 0);
+signal DataRegI_from_axi : std_logic_vector(31 downto 0);
+signal DataRegI_wr : std_logic;
+signal DataRegI_rd : std_logic;
+signal DataRegI_rack : std_logic;
+signal DataRegQ_to_axi : std_logic_vector(31 downto 0);
+signal DataRegQ_from_axi : std_logic_vector(31 downto 0);
+signal DataRegQ_wr : std_logic;
+signal DataRegQ_rd : std_logic;
+signal DataRegQ_rack : std_logic;
 
 
 
@@ -105,26 +118,81 @@ o_datain_axis_tready    <= i_dataout_axis_tready;
 
 validated_input_valid   <= i_datain_axis.tvalid and i_dataout_axis_tready.tready;
 
+dbe_subband_lut_and_complex_mult_cheby_1_0_inst : entity work.dbe_subband_lut_and_complex_mult_cheby_1_0
+  port map(
+    aclk                               => i_aximm_clock,
+    areset_n                           => not(i_aximm_reset),
+    awvalid                            => i_aximm_c_to_w.awvalid,
+    awready                            => o_aximm_w_to_c.awready,
+    awaddr                             => std_logic_vector(i_aximm_c_to_w.awaddr(3 downto 2)),
+    awprot                             => i_aximm_c_to_w.awprot,
+    wvalid                             => i_aximm_c_to_w.wvalid,
+    wready                             => o_aximm_w_to_c.wready,
+    wdata                              => i_aximm_c_to_w.wdata,
+    wstrb                              => i_aximm_c_to_w.wstrb,
+    bvalid                             => o_aximm_w_to_c.bvalid,
+    bready                             => i_aximm_c_to_w.bready,
+    bresp                              => o_aximm_w_to_c.bresp,
+    arvalid                            => i_aximm_c_to_w.arvalid,
+    arready                            => o_aximm_w_to_c.arready,
+    araddr                             => std_logic_vector(i_aximm_c_to_w.araddr(3 downto 2)),
+    arprot                             => i_aximm_c_to_w.arprot,
+    rvalid                             => o_aximm_w_to_c.rvalid,
+    rready                             => i_aximm_c_to_w.rready,
+    rdata                              => o_aximm_w_to_c.rdata,
+    rresp                              => o_aximm_w_to_c.rresp,
+    LUT_Control_Status_SampleNum_i     => std_logic_vector(sample_num),
+    LUT_Control_Status_SampleNum_o     => sample_num_from_axi,
+    LUT_Control_Status_SelfIncrement_i => self_inc_flag,
+    LUT_Control_Status_SelfIncrement_o => self_inc_flag_from_axi,
+    LUT_Control_Status_wr_o            => control_update,
+    DataRegI_i                         => DataRegI_to_axi,
+    DataRegI_o                         => DataRegI_from_axi,
+    DataRegI_wr_o                      => DataRegI_wr,
+    DataRegI_rd_o                      => DataRegI_rd,
+    DataRegI_rack_i                    => DataRegI_rack,
+    DataRegQ_i                         => DataRegQ_to_axi,
+    DataRegQ_o                         => DataRegQ_from_axi,
+    DataRegQ_wr_o                      => DataRegQ_wr,
+    DataRegQ_rd_o                      => DataRegQ_rd,
+    DataRegQ_rack_i                    => DataRegQ_rack
+  );
+
+  control_reg_proc : process (i_aximm_clock)
+  begin
+    if rising_edge(i_aximm_clock) then
+      if control_update='1' then
+        self_inc_flag       <= self_inc_flag_from_axi;
+        sample_num          <= unsigned(sample_num_from_axi);
+      end if;
+      if self_inc_flag='1' and (DataRegQ_wr='1' or DataRegQ_rack='1') then
+        if sample_num<(g_fft_size-1) then
+          sample_num        <= sample_num + 1;
+        else
+          sample_num        <= (others => '0');
+        end if;
+      end if;
+    end if;
+  end process control_reg_proc;
 
 mux_avl_readdata_proc : process(i_aximm_clock)
 begin
   if rising_edge(i_aximm_clock) then
-    o_compI_avl_w_to_c.waitrequest                 <= '0';
-    o_compQ_avl_w_to_c.waitrequest                 <= '0';
-    o_compI_avl_w_to_c.readdatavalid               <= '0';
-    o_compQ_avl_w_to_c.readdatavalid               <= '0';
+    DataRegI_rack                                            <= '0';
+    DataRegQ_rack                                            <= '0';
     for idx in 0 to g_samples_wide-1 loop
       if avl_read_dataI_valid(idx)='1' then
-        o_compI_avl_w_to_c.readdatavalid           <= '1';
-        o_compI_avl_w_to_c.readdata(g_bits_per_sample_coef-1 downto 0)   <= avlread_dataI(idx);
+        DataRegI_rack                                        <= '1';
+        DataRegI_to_axi(g_bits_per_sample_coef-1 downto 0)   <= avlread_dataI(idx);
       end if;
       if avl_read_dataQ_valid(idx)='1' then
-        o_compQ_avl_w_to_c.readdatavalid           <= '1';
-        o_compQ_avl_w_to_c.readdata(g_bits_per_sample_coef-1 downto 0)   <= avlread_dataQ(idx);
+        DataRegQ_rack                                        <= '1';
+        DataRegQ_to_axi(g_bits_per_sample_coef-1 downto 0)   <= avlread_dataQ(idx);
       end if;
     end loop;
   end if;
 end process mux_avl_readdata_proc;
+
 
 iq_coef_gen : for idx in 0 to (g_samples_wide-1) generate
 
@@ -161,13 +229,13 @@ signal bandshape_cmult_out_valid: std_logic;
 begin
 
 
-  ram_avlI_wren <=  '1' when i_compI_avl_c_to_w.avl_write='1' and  i_compI_avl_c_to_w.address(f_log2_ceil(c_samples_in_coef_ram)+1+f_log2_ceil(g_samples_wide) downto f_log2_ceil(c_samples_in_coef_ram)+2)=idx else
+  ram_avlI_wren <=  '1' when DataRegI_wr='1' and sample_num(f_log2_ceil(g_samples_wide)-1 downto 0)=idx else
                     '0';
-  ram_avlI_rden <=  '1' when i_compI_avl_c_to_w.avl_read='1' and  i_compI_avl_c_to_w.address(f_log2_ceil(c_samples_in_coef_ram)+1+f_log2_ceil(g_samples_wide) downto f_log2_ceil(c_samples_in_coef_ram)+2)=idx else
+  ram_avlI_rden <=  '1' when DataRegI_rd='1' and sample_num(f_log2_ceil(g_samples_wide)-1 downto 0)=idx else
                     '0';                  
-  ram_avlQ_wren <=  '1' when i_compQ_avl_c_to_w.avl_write='1' and  i_compQ_avl_c_to_w.address(f_log2_ceil(c_samples_in_coef_ram)+1+f_log2_ceil(g_samples_wide) downto f_log2_ceil(c_samples_in_coef_ram)+2)=idx else
+  ram_avlQ_wren <=  '1' when DataRegQ_wr='1' and sample_num(f_log2_ceil(g_samples_wide)-1 downto 0)=idx else
                     '0';
-  ram_avlQ_rden <=  '1' when i_compQ_avl_c_to_w.avl_read='1' and  i_compQ_avl_c_to_w.address(f_log2_ceil(c_samples_in_coef_ram)+1+f_log2_ceil(g_samples_wide) downto f_log2_ceil(c_samples_in_coef_ram)+2)=idx else
+  ram_avlQ_rden <=  '1' when DataRegQ_rd='1' and sample_num(f_log2_ceil(g_samples_wide)-1 downto 0)=idx else
                     '0';                  
   
   read_avl_proc : process (i_aximm_clock)
@@ -201,8 +269,8 @@ begin
       i_resetA                 => i_aximm_reset,
       i_byte_write_enable_clkA => (others => '1'),
       i_write_enable_clkA      => ram_avlI_wren,
-      i_address_clkA           => i_compI_avl_c_to_w.address(f_log2_ceil(c_samples_in_coef_ram)+1 downto 2),
-      i_wr_data_clkA           => i_compI_avl_c_to_w.writedata(g_bits_per_sample_coef-1 downto 0),
+      i_address_clkA           => sample_num(f_log2_ceil(c_samples_in_coef_ram)+f_log2_ceil(g_samples_wide)-1 downto f_log2_ceil(g_samples_wide)),
+      i_wr_data_clkA           => DataRegI_from_axi(g_bits_per_sample_coef-1 downto 0),
       o_rd_data_clkA           => avlread_dataI(idx),
       i_clkB                   => i_dsp_clk,
       i_resetB                 => i_dsp_reset,
@@ -231,8 +299,8 @@ begin
       i_resetA                 => i_aximm_reset,
       i_byte_write_enable_clkA => (others => '1'),
       i_write_enable_clkA      => ram_avlQ_wren,
-      i_address_clkA           => i_compQ_avl_c_to_w.address(f_log2_ceil(c_samples_in_coef_ram)+1 downto 2),
-      i_wr_data_clkA           => i_compQ_avl_c_to_w.writedata(g_bits_per_sample_coef-1 downto 0),
+      i_address_clkA           => sample_num(f_log2_ceil(c_samples_in_coef_ram)+f_log2_ceil(g_samples_wide)-1 downto f_log2_ceil(g_samples_wide)),
+      i_wr_data_clkA           => DataRegQ_from_axi(g_bits_per_sample_coef-1 downto 0),
       o_rd_data_clkA           => avlread_dataQ(idx),
       i_clkB                   => i_dsp_clk,
       i_resetB                 => i_dsp_reset,

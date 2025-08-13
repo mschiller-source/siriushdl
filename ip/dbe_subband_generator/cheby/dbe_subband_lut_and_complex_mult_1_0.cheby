@@ -1,0 +1,47 @@
+#Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+memory-map:
+  bus: axi4-lite-32
+  name: dbe_subband_lut_and_complex_mult
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - reg:
+      name: LUT_Control_Status
+      description: Implements addressing for reading/writing from the Coefficient LUT
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+        type: wire
+      children:
+      - field:
+          name: SampleNum
+          description: Write the address, or samplenum (eg fft cell number) for the LUT (the actual read/write will occur when the DataRegI or DataRegQ is accessed)
+          range: 19-0
+          type: unsigned
+      - field:
+          name: SelfIncrement
+          description: When set to '1' address will auto increment after each write/read of the DataRegQ Register (Read or Write Q last)
+          range: 31
+  - reg:
+      name: DataRegI
+      description: Data to or From the Coefficient I memory for the current SampleNum (eg fft cell)
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+        read-strobe: True
+        write-strobe: True
+        read-ack: True
+        type: wire
+  - reg:
+      name: DataRegQ
+      description: Data to or From the Coefficient Q memory for the current SampleNum (eg fft cell)
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+        read-strobe: True
+        write-strobe: True
+        read-ack: True
+        type: wire

@@ -47,10 +47,8 @@ entity dbe_subband_generator_ifft_processor_1_0 is
     o_error                       : out std_logic_vector(31 downto 0) := (others => '0');
     o_fft_error                   : out std_logic_vector(31 downto 0) := (others => '0');
     o_fft_ovf_error               : out std_logic_vector(31 downto 0) := (others => '0');
-    i_ifftprocI_avl_c_to_w        : in t_avl_mm_c_to_w;
-    o_ifftprocI_avl_w_to_c        : out t_avl_mm_w_to_c;
-    i_ifftprocQ_avl_c_to_w        : in t_avl_mm_c_to_w;
-    o_ifftprocQ_avl_w_to_c        : out t_avl_mm_w_to_c;
+    i_aximm_c_to_w                : in    t_axi_mm_lite32_c_to_w; -- addresses are assumed to be decoded already, ie only the least significant bits will be used.
+    o_aximm_w_to_c                : out   t_axi_mm_lite32_w_to_c;
        
     
     i_dsp_clk                     : in std_logic; -- dspclock > 500MHz (8GSPS) or >437.5 (7GSPS)  nominally 650MHz
@@ -220,10 +218,8 @@ band_shape_inst : entity work.dbe_subband_lut_and_complex_mult_1_0
   port map(
     i_aximm_clock               => i_aximm_clk,
     i_aximm_reset               => i_aximm_reset,
-    i_compi_avl_c_to_w          => i_ifftprocI_avl_c_to_w,
-    o_compi_avl_w_to_c          => o_ifftprocI_avl_w_to_c,
-    i_compq_avl_c_to_w          => i_ifftprocQ_avl_c_to_w,
-    o_compq_avl_w_to_c          => o_ifftprocQ_avl_w_to_c,
+    i_aximm_c_to_w              => i_aximm_c_to_w,
+    o_aximm_w_to_c              => o_aximm_w_to_c,
     i_dsp_clk                   => i_dsp_clk,
     i_dsp_reset                 => i_dsp_reset,
     i_header_external           => (others => '0'),

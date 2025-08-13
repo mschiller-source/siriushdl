@@ -58,22 +58,17 @@ async def subg_cal_coef_write(axil_master,dut,baseaddr,samples_wide,coefI_real,c
         await coco_helpers.write_axi_int(axil_master,addr_to_writeI,coef_to_writeI)
         await coco_helpers.write_axi_int(axil_master,addr_to_writeQ,coef_to_writeQ)
 
-async def ifft_filt_write(axil_master,dut,baseaddr,ifftprocnum,samples_wide,coefI,coefQ):
-    addrI = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0I + ifftprocnum*2*dbe_mm.DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0I_SIZE
-    addrQ = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0Q + ifftprocnum*2*dbe_mm.DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0I_SIZE
-    depth_of_ram = (dbe_mm.DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0I_SIZE//4)//samples_wide
-    ram_spacing = len(coefI)//samples_wide
-    assert depth_of_ram>=ram_spacing,"Coef Ram not large enough for coefficients"
-    print(f"CoefI len: {len(coefI)} CoefQ len: {len(coefQ)} Addrsize: {dbe_mm.DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0I_SIZE} depth_ram: {depth_of_ram}")
+async def ifft_filt_write(axil_master,dut,baseaddr,coefI,coefQ):
+    print(f"Writing CoefI len: {len(coefI)} CoefQ len: {len(coefQ)} Addr: {baseaddr}")
+    print(f"Configuring block for auto write starting from 0")
+    data_to_write = dbe_mm.DBE_SUBBAND_LUT_AND_COMPLEX_MULT_LUT_CONTROL_STATUS_SELFINCREMENT
+    addr_to_writeI = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_DATAREGQ
+    addr_to_writeQ = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_DATAREGQ
+
+    await coco_helpers.write_axi_int(axil_master,baseaddr+dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_LUT_CONTROL_STATUS,data_to_write)
     for idx in range(len(coefI)):
         coef_to_writeI = coefI[idx]
         coef_to_writeQ = coefQ[idx]
-        ram_to_write = (idx%samples_wide)
-        idx_to_write = idx//samples_wide
-        addr_to_writeI = addrI + 4*(ram_to_write*ram_spacing + idx_to_write)
-        addr_to_writeQ = addrQ + 4*(ram_to_write*ram_spacing + idx_to_write)
-        if idx%64==0:
-            print(f"idx={idx} ram_to_write={ram_to_write} idx_to_write={idx_to_write} samples_wide={samples_wide} addr_I={addr_to_writeI} addr_Q={addr_to_writeQ} coefI={coef_to_writeI} coefQ={coef_to_writeQ}")
         await coco_helpers.write_axi_int(axil_master,addr_to_writeI,coef_to_writeI)
         await coco_helpers.write_axi_int(axil_master,addr_to_writeQ,coef_to_writeQ)
 

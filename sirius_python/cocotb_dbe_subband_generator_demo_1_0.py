@@ -414,10 +414,10 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
     coef_imag_unsigned = np.where(coef_imag<0,coef_imag+(2**18),coef_imag)
     coefI = coef_real_unsigned.tolist()
     coefQ = coef_imag_unsigned.tolist()
-    await sg_helpers.ifft_filt_write(axil_master,dut,0,0,16,coefI,coefQ)
-    await sg_helpers.ifft_filt_write(axil_master,dut,0,1,16,coefI,coefQ)
-    await sg_helpers.ifft_filt_write(axil_master,dut,0,2,16,coefI,coefQ)
-    await sg_helpers.ifft_filt_write(axil_master,dut,0,3,16,coefI,coefQ)
+    await sg_helpers.ifft_filt_write(axil_master,dut,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0,coefI,coefQ)
+    await sg_helpers.ifft_filt_write(axil_master,dut,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR1,coefI,coefQ)
+    await sg_helpers.ifft_filt_write(axil_master,dut,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR2,coefI,coefQ)
+    await sg_helpers.ifft_filt_write(axil_master,dut,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR3,coefI,coefQ)
     await Timer(time=Decimal(value=1000), units="ns")
 
     for ov_bufidx in range(len(test_config.ovbuff_params.first_packet_sample_num)):

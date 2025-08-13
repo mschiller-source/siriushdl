@@ -279,7 +279,7 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,nco,idle_inserter=No
     coef_imag_unsigned = np.where(coef_imag<0,coef_imag+(2**18),coef_imag)
     coefI = coef_real_unsigned.tolist()
     coefQ = coef_imag_unsigned.tolist()
-    await sg_helpers.ifft_filt_write(axil_master,dut,0,0,16,coefI,coefQ)
+    await sg_helpers.ifft_filt_write(axil_master,dut,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0,coefI,coefQ)
     await Timer(time=Decimal(value=1000), units="ns")
     
     #sinkb_task = cocotb.start_soon(check_sg_sched_data(dut,axis_sinkB,test_config,1))
