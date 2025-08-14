@@ -25,38 +25,28 @@ async def start_scheduler(axil_master,dut,baseaddr,bankid,timestamp):
     await coco_helpers.write_axi_int(axil_master,baseaddr+dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_SUBBANDGENSCHEDULETIMESTAMP,word_to_write,8)
 
 
-async def subg_cal_coef_write(axil_master,dut,baseaddr,samples_wide,coefI_real,coefI_imag,coefQ_real,coefQ_imag):
-    addrI_real = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_COEFI_REAL
-    addrI_imag = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_COEFI_IMAG
-    addrQ_real = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_COEFQ_REAL
-    addrQ_imag = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_COEFQ_IMAG
+async def subg_cal_coef_write(axil_master,dut,baseaddrI,baseaddrQ,coefI_real,coefI_imag,coefQ_real,coefQ_imag):
+    addrI_real = baseaddrI + dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_DATAREGI
+    addrI_imag = baseaddrI + dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_DATAREGQ
+    addrQ_real = baseaddrQ + dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_DATAREGI
+    addrQ_imag = baseaddrQ + dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_DATAREGQ
 
-    depth_of_ram = (dbe_mm.DBE_SUBBAND_GENERATOR_COEFI_REAL_SIZE//4)//samples_wide
-    ram_spacing = len(coefI_real)//samples_wide
-    assert depth_of_ram>=ram_spacing,"Coef Ram not large enough for coefficients"
-    print(f"CoefI len: {len(coefI_real)} CoefQ len: {len(coefQ_real)} Addrsize: {dbe_mm.DBE_SUBBAND_GENERATOR_COEFI_REAL_SIZE} depth_ram: {depth_of_ram}")
+    data_to_write = dbe_mm.DBE_SUBBAND_LUT_AND_COMPLEX_MULT_LUT_CONTROL_STATUS_SELFINCREMENT
+    await coco_helpers.write_axi_int(axil_master,baseaddrI+dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_LUT_CONTROL_STATUS,data_to_write)
+    await coco_helpers.write_axi_int(axil_master,baseaddrQ+dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_LUT_CONTROL_STATUS,data_to_write)
+
+    print(f"Writing subgcalcoefI CoefI len: {len(coefI_real)} CoefQ len: {len(coefQ_real)}}")
     for idx in range(len(coefI_real)):
         coef_to_writeI = coefI_real[idx]
         coef_to_writeQ = coefI_imag[idx]
-        ram_to_write = (idx%samples_wide)
-        idx_to_write = idx//samples_wide
-        addr_to_writeI = addrI_real + 4*(ram_to_write*ram_spacing + idx_to_write)
-        addr_to_writeQ = addrI_imag + 4*(ram_to_write*ram_spacing + idx_to_write)
-        #if idx%64==0:
-        print(f"Icoef idx={idx} ram_to_write={ram_to_write} idx_to_write={idx_to_write} samples_wide={samples_wide} addr_I={addr_to_writeI} addr_Q={addr_to_writeQ} coefI={coef_to_writeI} coefQ={coef_to_writeQ}")
-        await coco_helpers.write_axi_int(axil_master,addr_to_writeI,coef_to_writeI)
-        await coco_helpers.write_axi_int(axil_master,addr_to_writeQ,coef_to_writeQ)
+        await coco_helpers.write_axi_int(axil_master,addrI_real,coef_to_writeI)
+        await coco_helpers.write_axi_int(axil_master,addrI_imag,coef_to_writeQ)
+    print(f"Writing subgcalcoefQ CoefI len: {len(coefI_real)} CoefQ len: {len(coefQ_real)}}")
     for idx in range(len(coefI_real)):
         coef_to_writeI = coefQ_real[idx]
         coef_to_writeQ = coefQ_imag[idx]
-        ram_to_write = (idx%samples_wide)
-        idx_to_write = idx//samples_wide
-        addr_to_writeI = addrQ_real + 4*(ram_to_write*ram_spacing + idx_to_write)
-        addr_to_writeQ = addrQ_imag + 4*(ram_to_write*ram_spacing + idx_to_write)
-        if idx%64==0:
-            print(f"Qcoef idx={idx} ram_to_write={ram_to_write} idx_to_write={idx_to_write} samples_wide={samples_wide} addr_I={addr_to_writeI} addr_Q={addr_to_writeQ} coefI={coef_to_writeI} coefQ={coef_to_writeQ}")
-        await coco_helpers.write_axi_int(axil_master,addr_to_writeI,coef_to_writeI)
-        await coco_helpers.write_axi_int(axil_master,addr_to_writeQ,coef_to_writeQ)
+        await coco_helpers.write_axi_int(axil_master,addrQ_real,coef_to_writeI)
+        await coco_helpers.write_axi_int(axil_master,addrQ_imag,coef_to_writeQ)
 
 async def ifft_filt_write(axil_master,dut,baseaddr,coefI,coefQ):
     print(f"Writing CoefI len: {len(coefI)} CoefQ len: {len(coefQ)} Addr: {baseaddr}")
