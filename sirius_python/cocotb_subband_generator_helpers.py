@@ -35,13 +35,13 @@ async def subg_cal_coef_write(axil_master,dut,baseaddrI,baseaddrQ,coefI_real,coe
     await coco_helpers.write_axi_int(axil_master,baseaddrI+dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_LUT_CONTROL_STATUS,data_to_write)
     await coco_helpers.write_axi_int(axil_master,baseaddrQ+dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_LUT_CONTROL_STATUS,data_to_write)
 
-    print(f"Writing subgcalcoefI CoefI len: {len(coefI_real)} CoefQ len: {len(coefQ_real)}}")
+    print(f"Writing subgcalcoefI CoefI len: {len(coefI_real)} CoefQ len: {len(coefQ_real)}")
     for idx in range(len(coefI_real)):
         coef_to_writeI = coefI_real[idx]
         coef_to_writeQ = coefI_imag[idx]
         await coco_helpers.write_axi_int(axil_master,addrI_real,coef_to_writeI)
         await coco_helpers.write_axi_int(axil_master,addrI_imag,coef_to_writeQ)
-    print(f"Writing subgcalcoefQ CoefI len: {len(coefI_real)} CoefQ len: {len(coefQ_real)}}")
+    print(f"Writing subgcalcoefQ CoefI len: {len(coefI_real)} CoefQ len: {len(coefQ_real)}")
     for idx in range(len(coefI_real)):
         coef_to_writeI = coefQ_real[idx]
         coef_to_writeQ = coefQ_imag[idx]
