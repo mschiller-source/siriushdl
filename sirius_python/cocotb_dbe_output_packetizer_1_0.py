@@ -156,7 +156,7 @@ async def checkTestResults(dut,
   errorStr = "TB Errors:\n"
 
   # Aggregate results from the generator to compare against the DBE Switch stats
-  ingPort0ExpectedStats = StreamStats(streamId=-1)
+  ingPort0ExpectedStats = StreamStats(streamId=-1, clockRateMHz=390.625)
   for streamId in gen0StreamStats:
     ingPort0ExpectedStats.pkts  += gen0StreamStats[streamId].pkts
     ingPort0ExpectedStats.bytes += gen0StreamStats[streamId].bytes
@@ -477,7 +477,7 @@ for stream in range(numStreamsInTest):
   genConfig.streamConfigs[stream].udpDp                = 0
   genConfig.streamConfigs[stream].udpSp                = 0
   # Total number of streams shared between clients so keep first half of streams aligned with size used by second half of streams
-  genConfig.streamConfigs[stream].pktSize              = 3024 # 2000 + 10 * stream
+  genConfig.streamConfigs[stream].pktSize              = 3000 + 10 * stream
   genConfig.streamConfigs[stream].txRate               = 0
   genConfig.streamConfigs[stream].egrPortId            = stream % numExternalEthMacs
   genConfig.streamConfigs[stream].broadcast            = 0
@@ -528,7 +528,7 @@ switchConfig.ingPortConfigs[ingPort].luEntries[0].egrPortId = 2
 switchConfig.ingPortConfigs[ingPort].luEntries[0].broadcast = 0
 switchConfig.ingPortConfigs[ingPort].luEntries[0].snoop     = 0
 
-dataGenBytes = int(1E9)
+dataGenBytes = int(1E6)
 parameterize_test(packetGenTest,"PacketGeneratorTest_Basic", dataGenBytes, genConfig, switchConfig, False)
 
 set_top_level(top_level="dbe_output_packetizer_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")

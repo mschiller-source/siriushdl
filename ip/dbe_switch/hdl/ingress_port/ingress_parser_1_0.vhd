@@ -76,6 +76,7 @@ architecture rtl of ingress_parser_1_0 is
                                              inframe(c_num_segs-1 downto 0),
                                              eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
                                             );
+  signal last_valid_inframe               : std_logic_vector(c_num_segs-1 downto 0);
   signal src_seg_bus_sop_pipe             : slv_array(c_parser_lat downto 1)(c_num_segs-1 downto 0);
   signal sop_word_map                          : std_logic_vector(c_num_segs-1 downto 0);
   signal sop_word_map_d                        : std_logic_vector(c_num_segs-1 downto 0);
@@ -117,6 +118,7 @@ begin
       meta_valid_pipe                 <= (others=>'0');
       meta_stream_id_pipe             <= (others=>(others=>'0'));
       sop_index                       <= to_unsigned(0,sop_index'length);
+      last_valid_inframe              <= (others=>'0');
       src_seg_bus_sop_pipe            <= (others=>(others=>'0'));
       src_seg_bus_eop_pipe            <= (others=>(others=>'0'));
       src_seg_bus_sop_any_pipe        <= (others=>'0');
@@ -156,17 +158,18 @@ begin
         src_pkt_abort_pipe(1)       <= (others=>'0'); -- DEFAULT
         sop_index                   <= to_unsigned(0,sop_index'length); -- DEFAULT
         if(i_src_seg_bus_if.valid='1') then
+          last_valid_inframe <= i_src_seg_bus_if.inframe;
           for seg in 0 to c_num_segs-1 loop
             if(seg=c_num_segs-1) then
               -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
               -- SOP segments
-              if(i_src_seg_bus_if.inframe(seg)='1' and src_seg_bus_if_ctrl_pipe(1).inframe(0)='0') then
+              if(i_src_seg_bus_if.inframe(seg)='1' and last_valid_inframe(0)='0') then
                 sop_index <= to_unsigned(seg,sop_index'length);
                 src_seg_bus_sop_pipe(1)(seg) <= '1';
                 src_seg_bus_sop_any_pipe(1)  <= '1';
               end if;
               -- EOP segments
-              if(i_src_seg_bus_if.inframe(seg)='0' and src_seg_bus_if_ctrl_pipe(1).inframe(0)='1') then
+              if(i_src_seg_bus_if.inframe(seg)='0' and last_valid_inframe(0)='1') then
                 src_seg_bus_eop_pipe(1)(seg) <= '1';
                 src_seg_bus_eop_any_pipe(1)  <= '1';
               end if;

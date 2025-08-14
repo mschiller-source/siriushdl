@@ -511,22 +511,37 @@ begin
         v_ana0_rx_config                            := rx_config_null; -- DEFAULT
         v_ana0_rx_config.seg_bus_width              := 1024;
         v_ana0_rx_config.num_segs                   := 16;
-        v_ana0_rx_config.actual_seg_bus_clk_mhz     := c_mac0_tx_clk_mhz;
-        v_ana0_rx_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
+        v_ana0_rx_config.seed1                      := 1;
+        v_ana0_rx_config.seed2                      := 2;
+        v_ana0_rx_config.bp_mode                    := 1;
+        v_ana0_rx_config.bp_min_on                  := 0;
+        v_ana0_rx_config.bp_max_on                  := 10;
+        v_ana0_rx_config.bp_min_off                 := 0;
+        v_ana0_rx_config.bp_max_off                 := 20;
         v_ana0_rx_config.num_rx_pkts                := i_ana0_rx_pkts;	
 
         v_ana1_rx_config                            := rx_config_null; -- DEFAULT
         v_ana1_rx_config.seg_bus_width              := 1024;
         v_ana1_rx_config.num_segs                   := 16;
-        v_ana1_rx_config.actual_seg_bus_clk_mhz     := c_mac1_tx_clk_mhz;
-        v_ana1_rx_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
+        v_ana1_rx_config.seed1                      := 3;
+        v_ana1_rx_config.seed2                      := 4;
+        v_ana1_rx_config.bp_mode                    := 1;
+        v_ana1_rx_config.bp_min_on                  := 0;
+        v_ana1_rx_config.bp_max_on                  := 10;
+        v_ana1_rx_config.bp_min_off                 := 0;
+        v_ana1_rx_config.bp_max_off                 := 20;
         v_ana1_rx_config.num_rx_pkts                := i_ana1_rx_pkts;	
         
         v_ana2_rx_config                            := rx_config_null; -- DEFAULT
         v_ana2_rx_config.seg_bus_width              := 1024;
         v_ana2_rx_config.num_segs                   := 16;
-        v_ana2_rx_config.actual_seg_bus_clk_mhz     := c_mac0_tx_clk_mhz;
-        v_ana2_rx_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
+        v_ana2_rx_config.seed1                      := 5;
+        v_ana2_rx_config.seed2                      := 6;
+        v_ana2_rx_config.bp_mode                    := 1;
+        v_ana2_rx_config.bp_min_on                  := 0;
+        v_ana2_rx_config.bp_max_on                  := 10;
+        v_ana2_rx_config.bp_min_off                 := 0;
+        v_ana2_rx_config.bp_max_off                 := 20;
         v_ana2_rx_config.num_rx_pkts                := i_ana2_rx_pkts;	
         
         -- Make the final assignment to the signals

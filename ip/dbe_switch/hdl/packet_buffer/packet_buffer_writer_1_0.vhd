@@ -117,6 +117,7 @@ architecture rtl of packet_buffer_writer_1_0 is
                                               inframe(num_segs-1 downto 0),
                                               eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                                             );
+  signal last_valid_inframe               : std_logic_vector(num_segs-1 downto 0);
   signal wr_pkt_abort_pipe                : slv_array(wr_pipe_lat downto 1)(num_segs-1 downto 0);
   signal wr_seg_bus_sop_pipe              : slv_array(wr_pipe_lat downto 1)(num_segs-1 downto 0);
   signal wr_seg_bus_eop_pipe              : slv_array(wr_pipe_lat downto 1)(num_segs-1 downto 0);
@@ -178,6 +179,7 @@ begin
         wr_seg_bus_if_ctrl_pipe(stage).inframe   <= (others=>'0');
         wr_seg_bus_if_ctrl_pipe(stage).eop_empty <= (others=>(others=>'0'));
       end loop;
+      last_valid_inframe             <= (others=>'0');
       wr_pkt_abort_pipe              <= (others=>(others=>'0'));
       wr_seg_bus_sop_pipe            <= (others=>(others=>'0'));
       wr_seg_bus_eop_pipe            <= (others=>(others=>'0'));
@@ -256,28 +258,31 @@ begin
         any_abort_pipe(1)          <= '0'; -- DEFAULT
         wr_pkt_abort_pipe(1)       <= (others=>'0'); -- DEFAULT
         for seg in 0 to num_segs-1 loop
-          if(seg=num_segs-1) then
-            -- If looking at the most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
-            -- SOP segments
-            if(wr_seg_bus_if.inframe(seg)='1' and wr_seg_bus_if_ctrl_pipe(1).inframe(0)='0') then
-              wr_seg_bus_sop_pipe(1)(seg) <= '1';
-              wr_seg_bus_sop_any_pipe(1)  <= '1';
-            end if;
-            -- EOP segments
-            if(wr_seg_bus_if.inframe(seg)='0' and wr_seg_bus_if_ctrl_pipe(1).inframe(0)='1') then
-              wr_seg_bus_eop_pipe(1)(seg) <= '1';
-              wr_seg_bus_eop_any_pipe(1)  <= '1';
-            end if;
-          else
-            -- SOP segments
-            if(wr_seg_bus_if.inframe(seg)='1' and wr_seg_bus_if.inframe(seg+1)='0') then
-              wr_seg_bus_sop_pipe(1)(seg) <= '1';
-              wr_seg_bus_sop_any_pipe(1)  <= '1';
-            end if;
-            -- EOP segments
-            if(wr_seg_bus_if.inframe(seg)='0' and wr_seg_bus_if.inframe(seg+1)='1') then
-              wr_seg_bus_eop_pipe(1)(seg) <= '1';
-              wr_seg_bus_eop_any_pipe(1)  <= '1';
+          if(wr_seg_bus_if.valid='1') then
+            last_valid_inframe <= wr_seg_bus_if.inframe;
+            if(seg=num_segs-1) then
+              -- If looking at the most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
+              -- SOP segments
+              if(wr_seg_bus_if.inframe(seg)='1' and last_valid_inframe(0)='0') then
+                wr_seg_bus_sop_pipe(1)(seg) <= '1';
+                wr_seg_bus_sop_any_pipe(1)  <= '1';
+              end if;
+              -- EOP segments
+              if(wr_seg_bus_if.inframe(seg)='0' and last_valid_inframe(0)='1') then
+                wr_seg_bus_eop_pipe(1)(seg) <= '1';
+                wr_seg_bus_eop_any_pipe(1)  <= '1';
+              end if;
+            else
+              -- SOP segments
+              if(wr_seg_bus_if.inframe(seg)='1' and wr_seg_bus_if.inframe(seg+1)='0') then
+                wr_seg_bus_sop_pipe(1)(seg) <= '1';
+                wr_seg_bus_sop_any_pipe(1)  <= '1';
+              end if;
+              -- EOP segments
+              if(wr_seg_bus_if.inframe(seg)='0' and wr_seg_bus_if.inframe(seg+1)='1') then
+                wr_seg_bus_eop_pipe(1)(seg) <= '1';
+                wr_seg_bus_eop_any_pipe(1)  <= '1';
+              end if;
             end if;
           end if;
 

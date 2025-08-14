@@ -33,7 +33,6 @@
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
-  use ieee.std_logic_misc.or_reduce; -- @suppress "Non-standard package"
 
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
@@ -45,6 +44,8 @@ library siriushdl;
   use siriushdl.seg_bus_package_common.all;
   use siriushdl.seg_bus_package.all;
   use siriushdl.seg_bus_tb_package.all;
+  use siriushdl.pkg_sirius_axi_def.t_axi_mm_lite32_c_to_w;
+  use siriushdl.pkg_sirius_axi_def.t_axi_mm_lite32_w_to_c;
 
 entity tb_eth_mac_ip_adapter_1_0 is
   generic (
@@ -53,6 +54,39 @@ entity tb_eth_mac_ip_adapter_1_0 is
     use_external_ip : boolean
   );
   port (
+    --------------------
+    -- Test Sequencing
+    --------------------
+    i_aximm_config_done         : in  std_logic;
+    o_init_done                 : out std_logic;
+    o_config_req                : out std_logic;
+    o_test_case_done            : out std_logic;
+    o_test_done                 : out std_logic;
+
+    --------------------
+    -- AXI-MM
+    --------------------
+    -- Adapter AXI-MM Interface
+    adapter_aximm_reset                    : in  std_logic;
+    adapter_aximm_awvalid                  : in  std_logic;
+    adapter_aximm_awready                  : out std_logic;
+    adapter_aximm_awaddr                   : in  std_logic_vector(31 downto 0);
+    adapter_aximm_awprot                   : in  std_logic_vector(2 downto 0);
+    adapter_aximm_wvalid                   : in  std_logic;
+    adapter_aximm_wready                   : out std_logic;
+    adapter_aximm_wdata                    : in  std_logic_vector(31 downto 0);
+    adapter_aximm_wstrb                    : in  std_logic_vector(3 downto 0);
+    adapter_aximm_bvalid                   : out std_logic;
+    adapter_aximm_bready                   : in  std_logic;
+    adapter_aximm_bresp                    : out std_logic_vector(1 downto 0);
+    adapter_aximm_arvalid                  : in  std_logic;
+    adapter_aximm_arready                  : out std_logic;
+    adapter_aximm_araddr                   : in  std_logic_vector(31 downto 0);
+    adapter_aximm_arprot                   : in  std_logic_vector(2 downto 0);
+    adapter_aximm_rvalid                   : out std_logic;
+    adapter_aximm_rready                   : in  std_logic;
+    adapter_aximm_rdata                    : out std_logic_vector(31 downto 0);
+    adapter_aximm_rresp                    : out std_logic_vector(1 downto 0);
     --------------------
     -- IP IF
     --------------------
@@ -242,9 +276,9 @@ architecture tb of tb_eth_mac_ip_adapter_1_0 is
   signal tx_stats      : tx_stats_record;
   
   -- Clocks/Resets
-  signal reconfig_clk          : std_logic;
-  signal reconfig_clk_arst     : std_logic;
-  signal reconfig_clk_srst     : std_logic;
+  signal aximm_clk          : std_logic;
+  signal aximm_clk_arst     : std_logic;
+  signal aximm_clk_srst     : std_logic;
   signal eth_mac_pll_clk       : std_logic;
   signal eth_mac_pll_srst      : std_logic;
   signal tx_clk                : std_logic;
@@ -293,7 +327,9 @@ architecture tb of tb_eth_mac_ip_adapter_1_0 is
   signal fake_ip_o_rx_mac_status           : std_logic_vector(num_segs*3-1 downto 0);
 
   -- UUT
-  signal mac_ip_ready                      : std_logic; -- MAC is ready for use (synchronous to reconfig_clk)
+  signal adapter_axi_mm_c_to_w             : t_axi_mm_lite32_c_to_w;
+  signal adapter_axi_mm_w_to_c             : t_axi_mm_lite32_w_to_c;
+
   signal tx_mac_seg_bus_tx_ready           : std_logic;
   signal tx_mac_seg_bus_if                 : tx_mac_seg_bus_if_record(
                                               seg_bus(
@@ -380,9 +416,9 @@ begin
   eth_mac_pll_clk   <= clk_slv(0);
   eth_mac_pll_srst  <= clk_srst(0);
 
-  reconfig_clk      <= clk_slv(1);
-  reconfig_clk_arst <= clk_arst(1);
-  reconfig_clk_srst <= clk_srst(1);
+  aximm_clk      <= clk_slv(1);
+  aximm_clk_arst <= clk_arst(1);
+  aximm_clk_srst <= clk_srst(1);
 
   -----------------------------
   -- Timestamp
@@ -401,6 +437,10 @@ begin
     -- Control flow of tests here
     init_all_test_flags(test_flags);
     init_all_process_sequencer_flags(process_flags);
+    o_init_done  <= '0';
+    o_config_req <= '0';
+    o_test_case_done <= '0';
+    o_test_done <= '0';
     
     -- Reset
     async_reset(rst_config, arst);
@@ -409,12 +449,22 @@ begin
       if(run_test(test_select)) then
         -- Give user feedback by showing the test is in progress
         test_in_progress(test_select, test_flags);
-      
-        -- Nothing can proceed until the 400G MAC is stable
-        wait until (reconfig_clk'event and reconfig_clk='1');
-        while(mac_ip_ready/='1') loop
-          wait until (reconfig_clk'event and reconfig_clk='1');
+
+        o_init_done  <= '1'; -- Python waits on this to make sure the TB is in a stable state
+
+        -- Wait for all signals to init first then give the Python code control to finish
+        -- configuration of the register-space
+        o_config_req <= '1'; -- Python waits on this before configuring regs
+
+        -- Wait for Python to tell us the config is done
+        wait until (aximm_clk'event and aximm_clk='1');
+        while(i_aximm_config_done/='1') loop
+          wait until (aximm_clk'event and aximm_clk='1');
         end loop;
+      
+        -- Clear these out now that the config for this iteration is done
+        o_config_req <= '0';
+        o_test_case_done <= '0';
 
         -- Setup config for the test first
         start_process(p_1_config, process_flags);
@@ -438,10 +488,12 @@ begin
       end if;
 
       -- Final test reporting
+      o_test_case_done <= '1'; -- Python waits to see this before proceeding
       report_on_test(tb_name, test_select, test_flags);
     end loop;
 
     -- Summarize the results
+    o_test_done <= '1'; -- Python waits on this before finalizing test
     report_test_summary(tb_name, test_flags);
 
     -- Final wait to end process
@@ -678,7 +730,7 @@ begin
   g_fake_ip : if(not use_external_ip) generate
   begin
     -- Clock assignments
-    ip_i_reconfig_clk <= reconfig_clk; -- Make an assignment again to keep delta delays sync'd
+    ip_i_reconfig_clk <= aximm_clk; -- Make an assignment again to keep delta delays sync'd
 
     tx_clk            <= eth_mac_pll_clk;
     tx_clk_srst       <= eth_mac_pll_srst;
@@ -957,6 +1009,29 @@ begin
   -----------------------------
   -- UUT
   -----------------------------
+  -- AXI connections
+  adapter_axi_mm_c_to_w.awvalid   <= adapter_aximm_awvalid;
+  adapter_axi_mm_c_to_w.awaddr    <= unsigned(adapter_aximm_awaddr);
+  adapter_axi_mm_c_to_w.awprot    <= adapter_aximm_awprot;
+  adapter_axi_mm_c_to_w.wvalid    <= adapter_aximm_wvalid;
+  adapter_axi_mm_c_to_w.wdata     <= adapter_aximm_wdata;
+  adapter_axi_mm_c_to_w.wstrb     <= adapter_aximm_wstrb;
+  adapter_axi_mm_c_to_w.bready    <= adapter_aximm_bready;
+  adapter_axi_mm_c_to_w.arvalid   <= adapter_aximm_arvalid;
+  adapter_axi_mm_c_to_w.araddr    <= unsigned(adapter_aximm_araddr);
+  adapter_axi_mm_c_to_w.arprot    <= adapter_aximm_arprot;
+  adapter_axi_mm_c_to_w.rready    <= adapter_aximm_rready;
+
+  adapter_aximm_awready          <= adapter_axi_mm_w_to_c.awready;
+  adapter_aximm_wready           <= adapter_axi_mm_w_to_c.wready;
+  adapter_aximm_bvalid           <= adapter_axi_mm_w_to_c.bvalid;
+  adapter_aximm_bresp            <= adapter_axi_mm_w_to_c.bresp;
+  adapter_aximm_arready          <= adapter_axi_mm_w_to_c.arready;
+  adapter_aximm_rvalid           <= adapter_axi_mm_w_to_c.rvalid;
+  adapter_aximm_rdata            <= adapter_axi_mm_w_to_c.rdata;
+  adapter_aximm_rresp            <= adapter_axi_mm_w_to_c.rresp;
+
+  -- Seg Bus
   tx_mac_seg_bus_if.seg_bus  <= seg_bus_tx_if;
   tx_mac_seg_bus_if.error    <= tx_error;
   tx_mac_seg_bus_if.skip_crc <= (others=>'0');
@@ -964,7 +1039,7 @@ begin
   seg_bus_rx_if              <= rx_mac_seg_bus_if.seg_bus;
   g_rx_error : for seg in num_segs-1 downto 0 generate
   begin
-    rx_error(seg) <= or_reduce(rx_mac_seg_bus_if.error(seg)) or rx_mac_seg_bus_if.fcs_error(seg);
+    rx_error(seg) <= or(rx_mac_seg_bus_if.error(seg)) or rx_mac_seg_bus_if.fcs_error(seg);
   end generate;
 
   uut : entity siriushdl.eth_mac_ip_adapter_1_0(rtl)
@@ -976,18 +1051,19 @@ begin
     )
     port map (
       --------------------
-      -- System Clocks/Resets
+      -- AXI
       --------------------
-      i_reconfig_clk                  => ip_i_reconfig_clk,
-      i_reconfig_clk_arst             => reconfig_clk_arst,
-      i_reconfig_clk_srst             => reconfig_clk_srst,
+      i_aximm_clk                     => ip_i_reconfig_clk,
+      i_aximm_reset                   => adapter_aximm_reset,
+      i_aximm_c_to_w                  => adapter_axi_mm_c_to_w,
+      o_aximm_w_to_c                  => adapter_axi_mm_w_to_c,
+
+      o_xcvr_regs_select              => open,
+      o_xcvr_regs_addr_ext            => open,
 
       --------------------
       -- Sys IF
       --------------------
-      -- Status (synchronous to reconfig_clk)
-      o_mac_init_done                 => mac_ip_ready,
-
       -- TX Seg Bus (sys defined version) synchronous to MAC provided tx_clk
       o_tx_arst_n_sync                => open,
       o_tx_mac_ready                  => tx_mac_seg_bus_tx_ready,
@@ -1004,6 +1080,7 @@ begin
       i_tx_clk                        => tx_clk,
       i_tx_clk_arst                   => not(rst_config.active_lvl),
       i_tx_clk_srst                   => tx_clk_srst,
+
       i_rx_clk                        => rx_clk,
       i_rx_clk_arst                   => not(rst_config.active_lvl),
       i_rx_clk_srst                   => rx_clk_srst,

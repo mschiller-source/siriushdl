@@ -132,6 +132,7 @@ architecture rtl of packet_filter_1_0 is
                                             );
 
   -- Stage 0
+  signal last_valid_inframe_s0            : std_logic_vector(num_segs-1 downto 0);
   signal src_seg_bus_if_data_pipe         : slv_array_pipe(pipe_lat downto 1)(num_segs-1 downto 0)(seg_width_bits-1 downto 0);
   signal src_seg_bus_if_ctrl_pipe         : seg_bus_if_ctrl_record_array(pipe_lat downto 1)(
                                              inframe(num_segs-1 downto 0),
@@ -154,6 +155,7 @@ architecture rtl of packet_filter_1_0 is
   signal src_drop_2_eops_i                : std_logic;
 
   -- Stage 3 recomputes existing signals so no new ones are added
+  signal last_valid_inframe_s3            : std_logic_vector(num_segs-1 downto 0);
 
   -- Stage 4
   signal eop_after_sop                    : std_logic;
@@ -185,12 +187,13 @@ begin
         src_seg_bus_if_ctrl_pipe(stage).inframe   <= (others=>'0');
         src_seg_bus_if_ctrl_pipe(stage).eop_empty <= (others=>(others=>'0'));
       end loop;
+      last_valid_inframe_s0          <= (others=>'0');
       any_abort_pipe                 <= (others=>'0');
-      src_pkt_abort_pipe              <= (others=>(others=>'0'));
-      src_seg_bus_sop_pipe            <= (others=>(others=>'0'));
-      src_seg_bus_eop_pipe            <= (others=>(others=>'0'));
-      src_seg_bus_sop_any_pipe        <= (others=>'0');
-      src_seg_bus_eop_any_pipe        <= (others=>'0');
+      src_pkt_abort_pipe             <= (others=>(others=>'0'));
+      src_seg_bus_sop_pipe           <= (others=>(others=>'0'));
+      src_seg_bus_eop_pipe           <= (others=>(others=>'0'));
+      src_seg_bus_sop_any_pipe       <= (others=>'0');
+      src_seg_bus_eop_any_pipe       <= (others=>'0');
       -- Stage 1
       pkt1_one_cycle_mask            <= (others=>'0');
       pkt2_one_cycle_mask            <= (others=>'0');
@@ -199,6 +202,7 @@ begin
       src_drop_2_sops_i              <= '0';
       src_drop_2_eops_i              <= '0';
       -- Stage 3 recomputes existing signals so no new ones are added
+      last_valid_inframe_s3          <= (others=>'0');
       -- Stage 4
       eop_after_sop                  <= '0';
       -- Stage 5
@@ -251,16 +255,17 @@ begin
         any_abort_pipe(1)           <= '0'; -- DEFAULT
         src_pkt_abort_pipe(1)       <= (others=>'0'); -- DEFAULT
         if(src_seg_bus_if.valid='1') then
+          last_valid_inframe_s0 <= src_seg_bus_if.inframe;
           for seg in 0 to num_segs-1 loop
             if(seg=num_segs-1) then
               -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
               -- SOP segments
-              if(src_seg_bus_if.inframe(seg)='1' and src_seg_bus_if_ctrl_pipe(1).inframe(0)='0') then
+              if(src_seg_bus_if.inframe(seg)='1' and last_valid_inframe_s0(0)='0') then
                 src_seg_bus_sop_pipe(1)(seg) <= '1';
                 src_seg_bus_sop_any_pipe(1)  <= '1';
               end if;
               -- EOP segments
-              if(src_seg_bus_if.inframe(seg)='0' and src_seg_bus_if_ctrl_pipe(1).inframe(0)='1') then
+              if(src_seg_bus_if.inframe(seg)='0' and last_valid_inframe_s0(0)='1') then
                 src_seg_bus_eop_pipe(1)(seg) <= '1';
                 src_seg_bus_eop_any_pipe(1)  <= '1';
               end if;
@@ -382,16 +387,17 @@ begin
         src_seg_bus_eop_pipe(4)     <= (others=>'0'); -- DEFAULT
         src_seg_bus_eop_any_pipe(4) <= '0'; -- DEFAULT
         if(src_seg_bus_if_ctrl_pipe(3).valid='1') then
+          last_valid_inframe_s3 <= src_seg_bus_if_ctrl_pipe(3).inframe;
           for seg in 0 to num_segs-1 loop
             if(seg=num_segs-1) then
               -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
               -- SOP segments
-              if((src_seg_bus_if_ctrl_pipe(3).inframe(seg)='1' and seg_bus_if_filt_mask(seg)='0')and src_seg_bus_if_ctrl_pipe(4).inframe(0)='0') then
+              if((src_seg_bus_if_ctrl_pipe(3).inframe(seg)='1' and seg_bus_if_filt_mask(seg)='0')and last_valid_inframe_s3(0)='0') then
                 src_seg_bus_sop_pipe(4)(seg) <= '1';
                 src_seg_bus_sop_any_pipe(4)  <= '1';
               end if;
               -- EOP segments
-              if((src_seg_bus_if_ctrl_pipe(3).inframe(seg)='0' and seg_bus_if_filt_mask(seg)='0')and src_seg_bus_if_ctrl_pipe(4).inframe(0)='1') then
+              if((src_seg_bus_if_ctrl_pipe(3).inframe(seg)='0' and seg_bus_if_filt_mask(seg)='0')and last_valid_inframe_s3(0)='1') then
                 src_seg_bus_eop_pipe(4)(seg) <= '1';
                 src_seg_bus_eop_any_pipe(4)  <= '1';
               end if;

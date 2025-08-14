@@ -165,6 +165,7 @@ architecture rtl of packet_buffer_reader_1_0 is
   signal bytes_on_eop            : unsigned(max_frame_size_bytes_log downto 0);
   signal segs_on_eop             : unsigned(max_frame_size_segs_log downto 0);
   signal rd_en_raw_pipe          : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
+  signal rd_en_real_pipe         : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
   signal eop_abort_mask_pipe     : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
   signal use_eop_abort_mask_pipe : std_logic_vector(rd_lat-1 downto 1);
   signal sop_abort_mask_pipe     : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
@@ -220,6 +221,7 @@ begin
       segs_on_eop              <= (others=>'0');
       rd_valid_pipe            <= (others=>'0');
       rd_en_raw_pipe           <= (others=>(others=>'0'));
+      rd_en_real_pipe          <= (others=>(others=>'0'));
       abort_mask_pipe          <= (others=>'0');
       eop_abort_mask_pipe      <= (others=>(others=>'0'));
       use_eop_abort_mask_pipe  <= (others=>'0');
@@ -275,6 +277,7 @@ begin
 
         -- Valid from Stage 1
         rd_en_raw_pipe(rd_lat-1 downto 2)          <= rd_en_raw_pipe(rd_lat-2 downto 1);
+        rd_en_real_pipe(rd_lat-1 downto 2)         <= rd_en_real_pipe(rd_lat-2 downto 1);
         abort_mask_pipe(rd_lat-1 downto 2)         <= abort_mask_pipe(rd_lat-2 downto 1);
         eop_abort_mask_pipe(rd_lat-1 downto 2)     <= eop_abort_mask_pipe(rd_lat-2 downto 1);
         use_eop_abort_mask_pipe(rd_lat-1 downto 2) <= use_eop_abort_mask_pipe(rd_lat-2 downto 1);
@@ -301,7 +304,7 @@ begin
           -- rd_seg_length % num_segs --> number of remaining segments on the last cycle (assuming the packet starts on the first segment 15)
           -- next_sop_loc finds the location of the next packet possible packet on the bus (not the pkt RAM)
           -- next_sop_loc resets with every packet
-          -- It is used to find the correct number of rd_en_raws on the EOP cycle of the current packet
+          -- It is used to find the correct number of rd_en_reals on the EOP cycle of the current packet
           req_data.next_sop_loc <= unsigned(rd_sop_loc) - bytes_to_segs(unsigned(rd_byte_length),seg_width_bytes)(num_segs_log-1 downto 0);
           req_data.blen         <= unsigned(rd_byte_length);
           req_data.slen         <= bytes_to_segs(unsigned(rd_byte_length),seg_width_bytes);
@@ -320,7 +323,7 @@ begin
             sop_abort_mask_pipe(1) <= (others=>'0');
             use_sop_abort_mask_pipe(1) <= '0';
 
-            rd_en_raw_pipe(1)  <= (others=>'0'); -- DEFAULT
+            rd_en_real_pipe(1)  <= (others=>'0'); -- DEFAULT
             rd_valid_pipe(1)   <= '0'; -- DEFAULT
             rd_sop_raw_pipe(1) <= (others=>'0'); -- DEFAULT
             if(rd_req_i='1') then
@@ -330,12 +333,14 @@ begin
                 if(req_data.short='0') then
                   -- Guaranteed to take more than one cycle
                   if(seg<=req_data.sop_loc) then
+                    rd_en_real_pipe(1)(seg) <= '1';
                     rd_en_raw_pipe(1)(seg) <= '1';
                   end if;
                 else
                   -- Guaranteed to finish this cycle (which means next_sop_loc is applicable)
                   -- If next_sop_loc is not taken into account, the buffer will underflow
                   if(seg<=req_data.sop_loc and seg>req_data.next_sop_loc) then
+                    rd_en_real_pipe(1)(seg) <= '1';
                     rd_en_raw_pipe(1)(seg) <= '1';
                     use_eop_abort_mask_pipe(1) <= '1';
                     eop_abort_mask_pipe(1)(seg) <= req_data.abort;
@@ -363,9 +368,9 @@ begin
               end if;
 
               for dst_seg in num_segs-1 downto 0 loop
-                -- For each "destination" segment of the pkt_ram, generate source segments indices from the rd_en_raw (which is formatted based on rd_sop_loc).
-                -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_raw needs to be applied to the read address of the dst_seg pkt RAM.
-                -- For example if shift_index_pipe(1)(13)=3, rd_en_raw(3) should be applied to the read address of the pkt RAM for segment 13 (internal)
+                -- For each "destination" segment of the pkt_ram, generate source segments indices from the rd_en_real (which is formatted based on rd_sop_loc).
+                -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_real needs to be applied to the read address of the dst_seg pkt RAM.
+                -- For example if shift_index_pipe(1)(13)=3, rd_en_real(3) should be applied to the read address of the pkt RAM for segment 13 (internal)
                 shift_index_pipe(1)(dst_seg) <= dst_seg - (num_segs-1-rd_offset-req_data.sop_loc);
               end loop;
 
@@ -378,7 +383,7 @@ begin
               -- rd_seg_length % num_segs --> number of remaining segments on the last cycle (assuming the packet starts on the first segment 15)
               -- sop_index_raw finds the location of the next packet possible packet on the bus (not the pkt RAM)
               -- sop_index_raw resets with every packet
-              -- It is used to find the correct number of rd_en_raws on the EOP cycle of the current packet
+              -- It is used to find the correct number of rd_en_reals on the EOP cycle of the current packet
               --next_sop_index_raw <= req_data.sop_loc - req_data.slen(num_segs_log-1 downto 0);
               next_sop_index_raw <= req_data.next_sop_loc;
 
@@ -442,7 +447,7 @@ begin
             sop_abort_mask_pipe(1) <= (others=>'0'); -- DEFAULT
             use_sop_abort_mask_pipe(1) <= '0'; -- DEFAULT
             rd_valid_pipe(1)   <= '0'; -- DEFAULT
-            rd_en_raw_pipe(1)  <= (others=>'0'); -- DEFAULT
+            rd_en_real_pipe(1)  <= (others=>'0'); -- DEFAULT
             rd_sop_raw_pipe(1) <=  (others=>'0'); -- DEFAULT
             rd_eop_raw_pipe(1) <= (others=>'0'); -- DEFAULT
             rd_req_err         <= '0'; -- DEFAULT
@@ -457,11 +462,13 @@ begin
                     rd_eop_raw_pipe(1)(seg) <= '1';
                   end if;
                   -- Note: next_sop_index_raw wraps to 15 when the last valid segment of a packet is on segment 0
-                  --       Still need the rd_en_raw for segment 0 so need an additional criterion to catch it
+                  --       Still need the rd_en_real for segment 0 so need an additional criterion to catch it
                   if(to_unsigned(seg,next_sop_index_raw'length)>next_sop_index_raw or seg_cnt=num_segs) then
+                    rd_en_real_pipe(1)(seg) <= '1';
                     rd_en_raw_pipe(1)(seg) <= '1';
                     eop_abort_mask_pipe(1)(seg) <= rd_abort_reg;
                   else
+                    rd_en_real_pipe(1)(seg) <= '0';
                     rd_en_raw_pipe(1)(seg) <= '0';
                   end if;
                 end loop;
@@ -496,7 +503,7 @@ begin
                   -- rd_seg_length % num_segs --> number of remaining segments on the last cycle (assuming the packet starts on the first segment 15)
                   -- sop_index_raw finds the location of the next packet possible packet on the bus (not the pkt RAM)
                   -- sop_index_raw resets with every packet
-                  -- It is used to find the correct number of rd_en_raws on the EOP cycle of the current packet
+                  -- It is used to find the correct number of rd_en_reals on the EOP cycle of the current packet
                   ---next_sop_index_raw <= req_data.sop_loc - req_data.slen(num_segs_log-1 downto 0);
                   next_sop_index_raw <= req_data.next_sop_loc;
 
@@ -508,15 +515,16 @@ begin
                   seg_cnt <= req_data.slen - req_data.sop_segs; -- OVERRIDE
 
                   for dst_seg in num_segs-1 downto 0 loop
-                    -- For each "destination" segment of the pkt_ram, generate source segments indices from the rd_en_raw (which is formatted based on rd_sop_loc).
-                    -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_raw needs to be applied to the read address of the dst_seg pkt RAM.
-                    -- For example if shift_index_pipe(1)(13)=3, rd_en_raw(3) should be applied to the read address of the pkt RAM for segment 13 (internal)
+                    -- For each "destination" segment of the pkt_ram, generate source segments indices from the rd_en_real (which is formatted based on rd_sop_loc).
+                    -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_real needs to be applied to the read address of the dst_seg pkt RAM.
+                    -- For example if shift_index_pipe(1)(13)=3, rd_en_real(3) should be applied to the read address of the pkt RAM for segment 13 (internal)
                     v_next_shift_index := dst_seg - (num_segs-1-next_rd_offset-req_data.sop_loc);
                     assert (shift_index_pipe(1)(dst_seg)=v_next_shift_index) report "packet_buffer_reader.vhd: Unexpected v_next_shift_index." severity failure;
                     shift_index_pipe(1)(dst_seg) <= v_next_shift_index;
                   end loop;
 
                   -- Continue formatting seg_bus_if and debug signals
+                  rd_en_real_pipe(1)  <= (others=>'1'); -- OVERRIDE (Guaranteed to use all segments because we don't currently allow packets < 1 word)
                   rd_en_raw_pipe(1)  <= (others=>'1'); -- OVERRIDE (Guaranteed to use all segments because we don't currently allow packets < 1 word)
                   for seg in num_segs-1 downto 0 loop
                     -- Format an SOP signal
@@ -538,6 +546,7 @@ begin
                 end if;
                 rd_valid_pipe(1)   <= '1';
                 abort_mask_pipe(1) <= rd_abort_reg;
+                rd_en_real_pipe(1)  <= (others=>'1');
                 rd_en_raw_pipe(1)  <= (others=>'1');
                 seg_cnt            <= seg_cnt - num_segs;
               end if;
@@ -547,11 +556,11 @@ begin
         ------------------------------
         -- Stage 1
         ------------------------------
-        -- Shift the rd_en_raw to match to offset into the pkt RAM
+        -- Shift the rd_en_real to match to offset into the pkt RAM
         rd_en_shifted <= (others=>'0'); -- DEFAULT
         if(rd_valid_pipe(1)='1') then
           for seg in num_segs-1 downto 0 loop
-            rd_en_shifted(seg) <= rd_en_raw_pipe(1)(to_integer(shift_index_pipe(1)(seg)));
+            rd_en_shifted(seg) <= rd_en_real_pipe(1)(to_integer(shift_index_pipe(1)(seg)));
             if(rd_eop_raw_pipe(1)(seg)='1') then
               eop_empty_bytes_full(seg) <= segs_to_bytes(segs_on_eop,seg_width_bytes) - bytes_on_eop;
             else
@@ -575,14 +584,14 @@ begin
         ------------------------------
         rd_seg_bus_if_ctrl.valid <= rd_valid_pipe(3) and not abort_mask_pipe(3);
         rd_sop    <= rd_sop_raw_pipe(3);
-        rd_seg_en <= rd_en_raw_pipe(3);
+        rd_seg_en <= rd_en_real_pipe(3);
         rd_eop    <= rd_eop_raw_pipe(3);
 
         -- Handle Controls in this process with a reset
         -- Handle rd_data separately in a process without a reset
         for dst_seg in num_segs-1 downto 0 loop
           -- Format the seg_bus_if
-          if(rd_en_raw_pipe(3)(dst_seg)='1') then
+          --if(rd_en_real_pipe(3)(dst_seg)='1') then
             -- The *_raw signals were computed based on the requested SOP location
             -- Use them directly
             if(rd_eop_raw_pipe(3)(dst_seg)='1') then
@@ -590,16 +599,16 @@ begin
               rd_seg_bus_if_ctrl.eop_empty(dst_seg) <= std_logic_vector(eop_empty_bytes_trunc(dst_seg));
             else
               if(use_sop_abort_mask_pipe(3)='1') then
-                rd_seg_bus_if_ctrl.inframe(dst_seg) <= '1' and not sop_abort_mask_pipe(3)(dst_seg); -- IF aborting, to zero out asserted segments on the SOP cycle (it could be sharing valid with an unerrored packet that is ending)
+                rd_seg_bus_if_ctrl.inframe(dst_seg) <= rd_en_raw_pipe(3)(dst_seg) and not sop_abort_mask_pipe(3)(dst_seg); -- IF aborting, to zero out asserted segments on the SOP cycle (it could be sharing valid with an unerrored packet that is ending)
               else
-                rd_seg_bus_if_ctrl.inframe(dst_seg) <= '1' and not eop_abort_mask_pipe(3)(dst_seg); -- IF aborting, zero out asserted segments on the EOP cycle (it could be sharing valid with an unerrored packet that is starting)
+                rd_seg_bus_if_ctrl.inframe(dst_seg) <= rd_en_raw_pipe(3)(dst_seg) and not eop_abort_mask_pipe(3)(dst_seg); -- IF aborting, zero out asserted segments on the EOP cycle (it could be sharing valid with an unerrored packet that is starting)
               end if;
               rd_seg_bus_if_ctrl.eop_empty(dst_seg) <= (rd_seg_bus_if_ctrl.eop_empty(0)'range=>'0');
             end if;
-          else
-            rd_seg_bus_if_ctrl.inframe(dst_seg) <= '0';
-            rd_seg_bus_if_ctrl.eop_empty(dst_seg) <= (rd_seg_bus_if_ctrl.eop_empty(0)'range=>'0');
-          end if;
+          --else
+          --  rd_seg_bus_if_ctrl.inframe(dst_seg) <= '0';
+          --  rd_seg_bus_if_ctrl.eop_empty(dst_seg) <= (rd_seg_bus_if_ctrl.eop_empty(0)'range=>'0');
+          --end if;
         end loop;
       end if;
     end if;
@@ -615,7 +624,7 @@ begin
         -- Handle Controls in this process with a reset
         for dst_seg in num_segs-1 downto 0 loop
           if(rd_en_raw_pipe(3)(dst_seg)='1') then
-            -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_raw was applied to the address of the dst_seg pkt RAM.
+            -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_real was applied to the address of the dst_seg pkt RAM.
             -- Do a reverse look-up.
             -- Find which pkt RAM segment (src_seg) needs to go to the requested output location of the seg_bus_if (dst_seg)
             for src_seg in num_segs-1 downto 0 loop
