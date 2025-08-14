@@ -62,7 +62,7 @@ async def ifft_filt_write(axil_master,dut,baseaddr,coefI,coefQ):
     print(f"Writing CoefI len: {len(coefI)} CoefQ len: {len(coefQ)} Addr: {baseaddr}")
     print(f"Configuring block for auto write starting from 0")
     data_to_write = dbe_mm.DBE_SUBBAND_LUT_AND_COMPLEX_MULT_LUT_CONTROL_STATUS_SELFINCREMENT
-    addr_to_writeI = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_DATAREGQ
+    addr_to_writeI = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_DATAREGI
     addr_to_writeQ = baseaddr + dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_DATAREGQ
 
     await coco_helpers.write_axi_int(axil_master,baseaddr+dbe_mm.ADDR_DBE_SUBBAND_LUT_AND_COMPLEX_MULT_LUT_CONTROL_STATUS,data_to_write)
