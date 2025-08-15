@@ -14,7 +14,7 @@ entity dbe_subband_generator_cheby_1_0 is
     awvalid              : in    std_logic;
     awready              : out   std_logic;
     awaddr               : in    std_logic_vector(13 downto 2);
-    awprot               : in    std_logic_vector(2 downto 0);
+    awprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: awprot is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
     wvalid               : in    std_logic;
     wready               : out   std_logic;
     wdata                : in    std_logic_vector(31 downto 0);
@@ -25,7 +25,7 @@ entity dbe_subband_generator_cheby_1_0 is
     arvalid              : in    std_logic;
     arready              : out   std_logic;
     araddr               : in    std_logic_vector(13 downto 2);
-    arprot               : in    std_logic_vector(2 downto 0);
+    arprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: arprot is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
     rvalid               : out   std_logic;
     rready               : in    std_logic;
     rdata                : out   std_logic_vector(31 downto 0);
@@ -42,7 +42,7 @@ entity dbe_subband_generator_cheby_1_0 is
     DBESubbandGenResetGen_wstrb_o : out   std_logic_vector(3 downto 0);
     DBESubbandGenResetGen_bvalid_i : in    std_logic;
     DBESubbandGenResetGen_bready_o : out   std_logic;
-    DBESubbandGenResetGen_bresp_i : in    std_logic_vector(1 downto 0);
+    DBESubbandGenResetGen_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: DBESubbandGenResetGen_bresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
     DBESubbandGenResetGen_arvalid_o : out   std_logic;
     DBESubbandGenResetGen_arready_i : in    std_logic;
     DBESubbandGenResetGen_araddr_o : out   std_logic_vector(2 downto 2);
@@ -50,7 +50,7 @@ entity dbe_subband_generator_cheby_1_0 is
     DBESubbandGenResetGen_rvalid_i : in    std_logic;
     DBESubbandGenResetGen_rready_o : out   std_logic;
     DBESubbandGenResetGen_rdata_i : in    std_logic_vector(31 downto 0);
-    DBESubbandGenResetGen_rresp_i : in    std_logic_vector(1 downto 0);
+    DBESubbandGenResetGen_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: DBESubbandGenResetGen_rresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
 
     -- REG OverlapBufferSettings
     OverlapBufferSettings_FFTPacketSize_o : out   std_logic_vector(15 downto 0);
@@ -145,7 +145,7 @@ entity dbe_subband_generator_cheby_1_0 is
     IFFTProcessor0_wstrb_o : out   std_logic_vector(3 downto 0);
     IFFTProcessor0_bvalid_i : in    std_logic;
     IFFTProcessor0_bready_o : out   std_logic;
-    IFFTProcessor0_bresp_i : in    std_logic_vector(1 downto 0);
+    IFFTProcessor0_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: IFFTProcessor0_bresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
     IFFTProcessor0_arvalid_o : out   std_logic;
     IFFTProcessor0_arready_i : in    std_logic;
     IFFTProcessor0_araddr_o : out   std_logic_vector(3 downto 2);
@@ -153,7 +153,7 @@ entity dbe_subband_generator_cheby_1_0 is
     IFFTProcessor0_rvalid_i : in    std_logic;
     IFFTProcessor0_rready_o : out   std_logic;
     IFFTProcessor0_rdata_i : in    std_logic_vector(31 downto 0);
-    IFFTProcessor0_rresp_i : in    std_logic_vector(1 downto 0);
+    IFFTProcessor0_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: IFFTProcessor0_rresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
 
     -- AXI-4 lite bus IFFTProcessor1
     IFFTProcessor1_awvalid_o : out   std_logic;
@@ -166,7 +166,7 @@ entity dbe_subband_generator_cheby_1_0 is
     IFFTProcessor1_wstrb_o : out   std_logic_vector(3 downto 0);
     IFFTProcessor1_bvalid_i : in    std_logic;
     IFFTProcessor1_bready_o : out   std_logic;
-    IFFTProcessor1_bresp_i : in    std_logic_vector(1 downto 0);
+    IFFTProcessor1_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: IFFTProcessor1_bresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
     IFFTProcessor1_arvalid_o : out   std_logic;
     IFFTProcessor1_arready_i : in    std_logic;
     IFFTProcessor1_araddr_o : out   std_logic_vector(3 downto 2);
@@ -174,7 +174,7 @@ entity dbe_subband_generator_cheby_1_0 is
     IFFTProcessor1_rvalid_i : in    std_logic;
     IFFTProcessor1_rready_o : out   std_logic;
     IFFTProcessor1_rdata_i : in    std_logic_vector(31 downto 0);
-    IFFTProcessor1_rresp_i : in    std_logic_vector(1 downto 0);
+    IFFTProcessor1_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: IFFTProcessor1_rresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
 
     -- AXI-4 lite bus IFFTProcessor2
     IFFTProcessor2_awvalid_o : out   std_logic;
@@ -187,7 +187,7 @@ entity dbe_subband_generator_cheby_1_0 is
     IFFTProcessor2_wstrb_o : out   std_logic_vector(3 downto 0);
     IFFTProcessor2_bvalid_i : in    std_logic;
     IFFTProcessor2_bready_o : out   std_logic;
-    IFFTProcessor2_bresp_i : in    std_logic_vector(1 downto 0);
+    IFFTProcessor2_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: IFFTProcessor2_bresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
     IFFTProcessor2_arvalid_o : out   std_logic;
     IFFTProcessor2_arready_i : in    std_logic;
     IFFTProcessor2_araddr_o : out   std_logic_vector(3 downto 2);
@@ -195,7 +195,7 @@ entity dbe_subband_generator_cheby_1_0 is
     IFFTProcessor2_rvalid_i : in    std_logic;
     IFFTProcessor2_rready_o : out   std_logic;
     IFFTProcessor2_rdata_i : in    std_logic_vector(31 downto 0);
-    IFFTProcessor2_rresp_i : in    std_logic_vector(1 downto 0);
+    IFFTProcessor2_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: IFFTProcessor2_rresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
 
     -- AXI-4 lite bus IFFTProcessor3
     IFFTProcessor3_awvalid_o : out   std_logic;
@@ -208,7 +208,7 @@ entity dbe_subband_generator_cheby_1_0 is
     IFFTProcessor3_wstrb_o : out   std_logic_vector(3 downto 0);
     IFFTProcessor3_bvalid_i : in    std_logic;
     IFFTProcessor3_bready_o : out   std_logic;
-    IFFTProcessor3_bresp_i : in    std_logic_vector(1 downto 0);
+    IFFTProcessor3_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: IFFTProcessor3_bresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
     IFFTProcessor3_arvalid_o : out   std_logic;
     IFFTProcessor3_arready_i : in    std_logic;
     IFFTProcessor3_araddr_o : out   std_logic_vector(3 downto 2);
@@ -216,7 +216,7 @@ entity dbe_subband_generator_cheby_1_0 is
     IFFTProcessor3_rvalid_i : in    std_logic;
     IFFTProcessor3_rready_o : out   std_logic;
     IFFTProcessor3_rdata_i : in    std_logic_vector(31 downto 0);
-    IFFTProcessor3_rresp_i : in    std_logic_vector(1 downto 0);
+    IFFTProcessor3_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: IFFTProcessor3_rresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
 
     -- AXI-4 lite bus CalCoefI
     CalCoefI_awvalid_o   : out   std_logic;
@@ -229,7 +229,7 @@ entity dbe_subband_generator_cheby_1_0 is
     CalCoefI_wstrb_o     : out   std_logic_vector(3 downto 0);
     CalCoefI_bvalid_i    : in    std_logic;
     CalCoefI_bready_o    : out   std_logic;
-    CalCoefI_bresp_i     : in    std_logic_vector(1 downto 0);
+    CalCoefI_bresp_i     : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: CalCoefI_bresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
     CalCoefI_arvalid_o   : out   std_logic;
     CalCoefI_arready_i   : in    std_logic;
     CalCoefI_araddr_o    : out   std_logic_vector(3 downto 2);
@@ -237,7 +237,7 @@ entity dbe_subband_generator_cheby_1_0 is
     CalCoefI_rvalid_i    : in    std_logic;
     CalCoefI_rready_o    : out   std_logic;
     CalCoefI_rdata_i     : in    std_logic_vector(31 downto 0);
-    CalCoefI_rresp_i     : in    std_logic_vector(1 downto 0);
+    CalCoefI_rresp_i     : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: CalCoefI_rresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
 
     -- AXI-4 lite bus CalCoefQ
     CalCoefQ_awvalid_o   : out   std_logic;
@@ -250,7 +250,7 @@ entity dbe_subband_generator_cheby_1_0 is
     CalCoefQ_wstrb_o     : out   std_logic_vector(3 downto 0);
     CalCoefQ_bvalid_i    : in    std_logic;
     CalCoefQ_bready_o    : out   std_logic;
-    CalCoefQ_bresp_i     : in    std_logic_vector(1 downto 0);
+    CalCoefQ_bresp_i     : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: CalCoefQ_bresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
     CalCoefQ_arvalid_o   : out   std_logic;
     CalCoefQ_arready_i   : in    std_logic;
     CalCoefQ_araddr_o    : out   std_logic_vector(3 downto 2);
@@ -258,7 +258,7 @@ entity dbe_subband_generator_cheby_1_0 is
     CalCoefQ_rvalid_i    : in    std_logic;
     CalCoefQ_rready_o    : out   std_logic;
     CalCoefQ_rdata_i     : in    std_logic_vector(31 downto 0);
-    CalCoefQ_rresp_i     : in    std_logic_vector(1 downto 0)
+    CalCoefQ_rresp_i     : in    std_logic_vector(1 downto 0) -- @suppress "Unused port: CalCoefQ_rresp_i is not used in siriushdl.dbe_subband_generator_cheby_1_0(syn)"
   );
 end dbe_subband_generator_cheby_1_0;
 
@@ -431,7 +431,7 @@ begin
   bvalid <= axi_wdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for registers 'wr_addr', 'wr_data', 'wr_sel'"
         wr_req <= '0';
         axi_awset <= '0';
         axi_wset <= '0';
@@ -470,7 +470,7 @@ begin
   rvalid <= axi_rdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for register 'rd_addr'"
         rd_req <= '0';
         axi_arset <= '0';
         axi_rdone <= '0';

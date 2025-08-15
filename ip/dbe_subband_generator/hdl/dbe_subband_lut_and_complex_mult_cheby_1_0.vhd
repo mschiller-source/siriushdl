@@ -14,18 +14,18 @@ entity dbe_subband_lut_and_complex_mult_cheby_1_0 is
     awvalid              : in    std_logic;
     awready              : out   std_logic;
     awaddr               : in    std_logic_vector(3 downto 2);
-    awprot               : in    std_logic_vector(2 downto 0);
+    awprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: awprot is not used in siriushdl.dbe_subband_lut_and_complex_mult_cheby_1_0(syn)"
     wvalid               : in    std_logic;
     wready               : out   std_logic;
     wdata                : in    std_logic_vector(31 downto 0);
-    wstrb                : in    std_logic_vector(3 downto 0);
+    wstrb                : in    std_logic_vector(3 downto 0); -- @suppress "Unused port: wstrb is not used in siriushdl.dbe_subband_lut_and_complex_mult_cheby_1_0(syn)"
     bvalid               : out   std_logic;
     bready               : in    std_logic;
     bresp                : out   std_logic_vector(1 downto 0);
     arvalid              : in    std_logic;
     arready              : out   std_logic;
     araddr               : in    std_logic_vector(3 downto 2);
-    arprot               : in    std_logic_vector(2 downto 0);
+    arprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: arprot is not used in siriushdl.dbe_subband_lut_and_complex_mult_cheby_1_0(syn)"
     rvalid               : out   std_logic;
     rready               : in    std_logic;
     rdata                : out   std_logic_vector(31 downto 0);
@@ -84,7 +84,7 @@ begin
   bvalid <= axi_wdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for registers 'wr_addr', 'wr_data'"
         wr_req <= '0';
         axi_awset <= '0';
         axi_wset <= '0';
@@ -119,7 +119,7 @@ begin
   rvalid <= axi_rdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for register 'rd_addr'"
         rd_req <= '0';
         axi_arset <= '0';
         axi_rdone <= '0';

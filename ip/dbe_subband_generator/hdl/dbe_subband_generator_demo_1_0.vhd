@@ -161,10 +161,6 @@ architecture dbe_subband_generator_demo_1_0_arch of dbe_subband_generator_demo_1
 
   --Eth Clock Domain
   signal eth_reset                        : std_logic;
-  signal readcoefI_real : std_logic;
-  signal readcoefI_imag : std_logic;
-  signal readcoefQ_real : std_logic;
-  signal readcoefQ_imag : std_logic;
 
 
 
