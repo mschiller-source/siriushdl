@@ -185,6 +185,102 @@ memory-map:
           description: 1 - Reset all RX stats counters
           range: 0
   - reg:
+      name: cntr_tx_fragments_lo
+      description: Least significant 32 bits of counter for TX frames less than 64 bytes
+      width: 32
+      access: ro
+      address: 0x1800
+  - reg:
+      name: cntr_tx_fragments_hi
+      description: Most significant 32 bits of counter for TX frames less than 64 bytes
+      width: 32
+      access: ro
+      address: 0x1804
+  - reg:
+      name: cntr_tx_jabbers_lo
+      description: Least significant 32 bits of counter for TX frames over MTU size
+      width: 32
+      access: ro
+      address: 0x1808
+  - reg:
+      name: cntr_tx_jabbers_hi
+      description: Most significant 32 bits of counter for TX frames over MTU size
+      width: 32
+      access: ro
+      address: 0x180C
+  - reg:
+      name: cntr_tx_64b_lo
+      description: Least significant 32 bits of counter for TX frames of 64-bytes
+      width: 32
+      access: ro
+      address: 0x1858
+  - reg:
+      name: cntr_tx_64b_hi
+      description: Most significant 32 bits of counter for TX frames of 64-bytes
+      width: 32
+      access: ro
+      address: 0x185C
+  - reg:
+      name: cntr_tx_65b_to_127b_lo
+      description: Least significant 32 bits of counter for TX frames of 65-bytes to 127-bytes
+      width: 32
+      access: ro
+      address: 0x1860
+  - reg:
+      name: cntr_tx_65b_to_127b_hi
+      description: Most significant 32 bits of counter for TX frames of 65-bytes to 127-bytes
+      width: 32
+      access: ro
+      address: 0x1864
+  - reg:
+      name: cntr_tx_128b_to_255b_lo
+      description: Least significant 32 bits of counter for TX frames of 128-bytes to 255-bytes
+      width: 32
+      access: ro
+      address: 0x1868
+  - reg:
+      name: cntr_tx_128b_to_255b_hi
+      description: Most significant 32 bits of counter for TX frames of 128-bytes to 255-bytes
+      width: 32
+      access: ro
+      address: 0x186C
+  - reg:
+      name: cntr_tx_256b_to_511b_lo
+      description: Least significant 32 bits of counter for TX frames of 256-bytes to 511-bytes
+      width: 32
+      access: ro
+      address: 0x1870
+  - reg:
+      name: cntr_tx_256b_to_511b_hi
+      description: Most significant 32 bits of counter for TX frames of 256-bytes to 511-bytes
+      width: 32
+      access: ro
+      address: 0x1874
+  - reg:
+      name: cntr_tx_512b_to_1023b_lo
+      description: Least significant 32 bits of counter for TX frames of 512-bytes to 1023-bytes
+      width: 32
+      access: ro
+      address: 0x1878
+  - reg:
+      name: cntr_tx_512b_to_1023b_hi
+      description: Most significant 32 bits of counter for TX frames of 512-bytes to 1023-bytes
+      width: 32
+      access: ro
+      address: 0x187C
+  - reg:
+      name: cntr_tx_1024b_to_1518b_lo
+      description: Least significant 32 bits of counter for TX frames of 1024-bytes to 1518-bytes
+      width: 32
+      access: ro
+      address: 0x1880
+  - reg:
+      name: cntr_tx_1024b_to_1518b_hi
+      description: Most significant 32 bits of counter for TX frames of 1024-bytes to 1518-bytes
+      width: 32
+      access: ro
+      address: 0x1884
+  - reg:
       name: cntr_tx_1519b_to_maxb_lo
       description: Least significant 32 bits of counter for TX frames of 1519-bytes to max-bytes
       width: 32
@@ -196,18 +292,6 @@ memory-map:
       width: 32
       access: ro
       address: 0x188C
-  - reg:
-      name: cntr_tx_ucast_data_ok_lo
-      description: Least significant 32 bits of counter for TX unicast data frames without errors
-      width: 32
-      access: ro
-      address: 0x18A8
-  - reg:
-      name: cntr_tx_ucast_data_ok_hi
-      description: Most significant 32 bits of counter for TX unicast data frames without errors
-      width: 32
-      access: ro
-      address: 0x18AC
   - reg:
       name: cntr_tx_dropped_lo
       description: Least significant 32 bits of counter for TX frames dropped due to errors
@@ -221,6 +305,114 @@ memory-map:
       access: ro
       address: 0x1914
   - reg:
+      name: cntr_rx_fragments_lo
+      description: Least significant 32 bits of counter for RX frames less than 64 bytes
+      width: 32
+      access: ro
+      address: 0x1934
+  - reg:
+      name: cntr_rx_fragments_hi
+      description: Most significant 32 bits of counter for RX frames less than 64 bytes
+      width: 32
+      access: ro
+      address: 0x1938
+  - reg:
+      name: cntr_rx_jabbers_lo
+      description: Least significant 32 bits of counter for RX frames over MTU size
+      width: 32
+      access: ro
+      address: 0x193C
+  - reg:
+      name: cntr_rx_jabbers_hi
+      description: Most significant 32 bits of counter for RX frames over MTU size
+      width: 32
+      access: ro
+      address: 0x1940
+  - reg:
+      name: cntr_rx_fcs_errs_lo
+      description: Least significant 32 bits of counter for RX frames with invalid FCS
+      width: 32
+      access: ro
+      address: 0x194C
+  - reg:
+      name: cntr_rx_fcs_errs_hi
+      description: Most significant 32 bits of counter for RX frames with invalid FCS
+      width: 32
+      access: ro
+      address: 0x1950
+  - reg:
+      name: cntr_rx_64b_lo
+      description: Least significant 32 bits of counter for RX frames of 64-bytes
+      width: 32
+      access: ro
+      address: 0x198C
+  - reg:
+      name: cntr_rx_64b_hi
+      description: Most significant 32 bits of counter for RX frames of 64-bytes
+      width: 32
+      access: ro
+      address: 0x1990
+  - reg:
+      name: cntr_rx_65b_to_127b_lo
+      description: Least significant 32 bits of counter for RX frames of 65-bytes to 127-bytes
+      width: 32
+      access: ro
+      address: 0x1994
+  - reg:
+      name: cntr_rx_65b_to_127b_hi
+      description: Most significant 32 bits of counter for RX frames of 65-bytes to 127-bytes
+      width: 32
+      access: ro
+      address: 0x1998
+  - reg:
+      name: cntr_rx_128b_to_255b_lo
+      description: Least significant 32 bits of counter for RX frames of 128-bytes to 255-bytes
+      width: 32
+      access: ro
+      address: 0x199C
+  - reg:
+      name: cntr_rx_128b_to_255b_hi
+      description: Most significant 32 bits of counter for RX frames of 128-bytes to 255-bytes
+      width: 32
+      access: ro
+      address: 0x19A0
+  - reg:
+      name: cntr_rx_256b_to_511b_lo
+      description: Least significant 32 bits of counter for RX frames of 256-bytes to 511-bytes
+      width: 32
+      access: ro
+      address: 0x19A4
+  - reg:
+      name: cntr_rx_256b_to_511b_hi
+      description: Most significant 32 bits of counter for RX frames of 256-bytes to 511-bytes
+      width: 32
+      access: ro
+      address: 0x19A8
+  - reg:
+      name: cntr_rx_512b_to_1023b_lo
+      description: Least significant 32 bits of counter for RX frames of 512-bytes to 1023-bytes
+      width: 32
+      access: ro
+      address: 0x19AC
+  - reg:
+      name: cntr_rx_512b_to_1023b_hi
+      description: Most significant 32 bits of counter for RX frames of 512-bytes to 1023-bytes
+      width: 32
+      access: ro
+      address: 0x19B0
+  - reg:
+      name: cntr_rx_1024b_to_1518b_lo
+      description: Least significant 32 bits of counter for RX frames of 1024-bytes to 1518-bytes
+      width: 32
+      access: ro
+      address: 0x19B4
+  - reg:
+      name: cntr_rx_1024b_to_1518b_hi
+      description: Most significant 32 bits of counter for RX frames of 1024-bytes to 1518-bytes
+      width: 32
+      access: ro
+      address: 0x19B8
+  - reg:
       name: cntr_rx_1519b_to_maxb_lo
       description: Least significant 32 bits of counter for RX frames of 1519-bytes to max-bytes
       width: 32
@@ -232,18 +424,6 @@ memory-map:
       width: 32
       access: ro
       address: 0x19C0
-  - reg:
-      name: cntr_rx_ucast_data_ok_lo
-      description: Least significant 32 bits of counter for RX unicast data frames without errors
-      width: 32
-      access: ro
-      address: 0x19DC
-  - reg:
-      name: cntr_rx_ucast_data_ok_hi
-      description: Most significant 32 bits of counter for RX unicast data frames without errors
-      width: 32
-      access: ro
-      address: 0x19E0
   - reg:
       name: cntr_rx_dropped_lo
       description: Least significant 32 bits of counter for RX frames dropped due to errors
