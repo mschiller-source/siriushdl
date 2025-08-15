@@ -345,13 +345,13 @@ begin
         -----------------
         -- Stage 0
         -----------------
-        inframe_d <= i_src_seg_bus_if.inframe;
-
         sop <= '0'; -- DEFAULT
         eop <= '0'; -- DEFAULT
         lane_valid <= (others=>'0'); -- DEFAULT
         eop_empty_bytes <= (others=>'0');
         if(i_src_seg_bus_if.valid='1') then
+          inframe_d <= i_src_seg_bus_if.inframe;
+
           -- Find which segment has the SOP
           for seg in c_num_segs-1 downto 0 loop
             lane_valid(seg) <= i_src_seg_bus_if.inframe(seg); -- Can be overriden by EOP below
@@ -366,7 +366,7 @@ begin
               end if;
             end if;
 
-            -- Find which segment has the SOP
+            -- Find which segment has the EOP
             if(seg=c_num_segs-1) then
               -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
               if(i_src_seg_bus_if.inframe(seg)='0' and inframe_d(0)='1') then
