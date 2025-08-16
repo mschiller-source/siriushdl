@@ -482,7 +482,9 @@ begin
       arst0_srst1   => '1',
       rst_act_lvl   => '1',
       seg_bus_width => seg_bus_width,
-      num_segs      => num_segs
+      num_segs      => num_segs,
+      g_tx_seg_bus_if_regs => false,
+      g_rx_seg_bus_if_regs => false
     )
     port map (
       --------------------
@@ -631,7 +633,9 @@ begin
       arst0_srst1   => '1',
       rst_act_lvl   => '1',
       seg_bus_width => seg_bus_width,
-      num_segs      => num_segs
+      num_segs      => num_segs,
+      g_tx_seg_bus_if_regs => false,
+      g_rx_seg_bus_if_regs => false
     )
     port map (
       --------------------
@@ -643,6 +647,7 @@ begin
       o_aximm_w_to_c                  => eth_mac_ip_adapter_1_aximm_w_to_c,
 
       o_xcvr_regs_select              => open,
+      o_xcvr_regs_addr_ext            => open,
     
       --------------------
       -- Sys IF

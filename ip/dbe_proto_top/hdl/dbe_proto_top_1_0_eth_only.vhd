@@ -528,7 +528,6 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
     generic map(
       g_use_internal_client  => true,
       g_num_clients          => 2,
-      g_num_clients_log      => 1,
       g_num_streams_log      => c_num_streams_log
     )
     port map(
