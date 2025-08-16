@@ -64,6 +64,86 @@ Intel F-Tile IP
 |eth_mac_0_regs.cntr_rx_config
 |eth_mac_0_regs_cntr_rx_config
 
+|0x01800
+|REG
+|eth_mac_0_regs.cntr_tx_fragments_lo
+|eth_mac_0_regs_cntr_tx_fragments_lo
+
+|0x01804
+|REG
+|eth_mac_0_regs.cntr_tx_fragments_hi
+|eth_mac_0_regs_cntr_tx_fragments_hi
+
+|0x01808
+|REG
+|eth_mac_0_regs.cntr_tx_jabbers_lo
+|eth_mac_0_regs_cntr_tx_jabbers_lo
+
+|0x0180c
+|REG
+|eth_mac_0_regs.cntr_tx_jabbers_hi
+|eth_mac_0_regs_cntr_tx_jabbers_hi
+
+|0x01858
+|REG
+|eth_mac_0_regs.cntr_tx_64b_lo
+|eth_mac_0_regs_cntr_tx_64b_lo
+
+|0x0185c
+|REG
+|eth_mac_0_regs.cntr_tx_64b_hi
+|eth_mac_0_regs_cntr_tx_64b_hi
+
+|0x01860
+|REG
+|eth_mac_0_regs.cntr_tx_65b_to_127b_lo
+|eth_mac_0_regs_cntr_tx_65b_to_127b_lo
+
+|0x01864
+|REG
+|eth_mac_0_regs.cntr_tx_65b_to_127b_hi
+|eth_mac_0_regs_cntr_tx_65b_to_127b_hi
+
+|0x01868
+|REG
+|eth_mac_0_regs.cntr_tx_128b_to_255b_lo
+|eth_mac_0_regs_cntr_tx_128b_to_255b_lo
+
+|0x0186c
+|REG
+|eth_mac_0_regs.cntr_tx_128b_to_255b_hi
+|eth_mac_0_regs_cntr_tx_128b_to_255b_hi
+
+|0x01870
+|REG
+|eth_mac_0_regs.cntr_tx_256b_to_511b_lo
+|eth_mac_0_regs_cntr_tx_256b_to_511b_lo
+
+|0x01874
+|REG
+|eth_mac_0_regs.cntr_tx_256b_to_511b_hi
+|eth_mac_0_regs_cntr_tx_256b_to_511b_hi
+
+|0x01878
+|REG
+|eth_mac_0_regs.cntr_tx_512b_to_1023b_lo
+|eth_mac_0_regs_cntr_tx_512b_to_1023b_lo
+
+|0x0187c
+|REG
+|eth_mac_0_regs.cntr_tx_512b_to_1023b_hi
+|eth_mac_0_regs_cntr_tx_512b_to_1023b_hi
+
+|0x01880
+|REG
+|eth_mac_0_regs.cntr_tx_1024b_to_1518b_lo
+|eth_mac_0_regs_cntr_tx_1024b_to_1518b_lo
+
+|0x01884
+|REG
+|eth_mac_0_regs.cntr_tx_1024b_to_1518b_hi
+|eth_mac_0_regs_cntr_tx_1024b_to_1518b_hi
+
 |0x01888
 |REG
 |eth_mac_0_regs.cntr_tx_1519b_to_maxb_lo
@@ -73,16 +153,6 @@ Intel F-Tile IP
 |REG
 |eth_mac_0_regs.cntr_tx_1519b_to_maxb_hi
 |eth_mac_0_regs_cntr_tx_1519b_to_maxb_hi
-
-|0x018a8
-|REG
-|eth_mac_0_regs.cntr_tx_ucast_data_ok_lo
-|eth_mac_0_regs_cntr_tx_ucast_data_ok_lo
-
-|0x018ac
-|REG
-|eth_mac_0_regs.cntr_tx_ucast_data_ok_hi
-|eth_mac_0_regs_cntr_tx_ucast_data_ok_hi
 
 |0x01910
 |REG
@@ -94,6 +164,96 @@ Intel F-Tile IP
 |eth_mac_0_regs.cntr_tx_dropped_hi
 |eth_mac_0_regs_cntr_tx_dropped_hi
 
+|0x01934
+|REG
+|eth_mac_0_regs.cntr_rx_fragments_lo
+|eth_mac_0_regs_cntr_rx_fragments_lo
+
+|0x01938
+|REG
+|eth_mac_0_regs.cntr_rx_fragments_hi
+|eth_mac_0_regs_cntr_rx_fragments_hi
+
+|0x0193c
+|REG
+|eth_mac_0_regs.cntr_rx_jabbers_lo
+|eth_mac_0_regs_cntr_rx_jabbers_lo
+
+|0x01940
+|REG
+|eth_mac_0_regs.cntr_rx_jabbers_hi
+|eth_mac_0_regs_cntr_rx_jabbers_hi
+
+|0x0194c
+|REG
+|eth_mac_0_regs.cntr_rx_fcs_errs_lo
+|eth_mac_0_regs_cntr_rx_fcs_errs_lo
+
+|0x01950
+|REG
+|eth_mac_0_regs.cntr_rx_fcs_errs_hi
+|eth_mac_0_regs_cntr_rx_fcs_errs_hi
+
+|0x0198c
+|REG
+|eth_mac_0_regs.cntr_rx_64b_lo
+|eth_mac_0_regs_cntr_rx_64b_lo
+
+|0x01990
+|REG
+|eth_mac_0_regs.cntr_rx_64b_hi
+|eth_mac_0_regs_cntr_rx_64b_hi
+
+|0x01994
+|REG
+|eth_mac_0_regs.cntr_rx_65b_to_127b_lo
+|eth_mac_0_regs_cntr_rx_65b_to_127b_lo
+
+|0x01998
+|REG
+|eth_mac_0_regs.cntr_rx_65b_to_127b_hi
+|eth_mac_0_regs_cntr_rx_65b_to_127b_hi
+
+|0x0199c
+|REG
+|eth_mac_0_regs.cntr_rx_128b_to_255b_lo
+|eth_mac_0_regs_cntr_rx_128b_to_255b_lo
+
+|0x019a0
+|REG
+|eth_mac_0_regs.cntr_rx_128b_to_255b_hi
+|eth_mac_0_regs_cntr_rx_128b_to_255b_hi
+
+|0x019a4
+|REG
+|eth_mac_0_regs.cntr_rx_256b_to_511b_lo
+|eth_mac_0_regs_cntr_rx_256b_to_511b_lo
+
+|0x019a8
+|REG
+|eth_mac_0_regs.cntr_rx_256b_to_511b_hi
+|eth_mac_0_regs_cntr_rx_256b_to_511b_hi
+
+|0x019ac
+|REG
+|eth_mac_0_regs.cntr_rx_512b_to_1023b_lo
+|eth_mac_0_regs_cntr_rx_512b_to_1023b_lo
+
+|0x019b0
+|REG
+|eth_mac_0_regs.cntr_rx_512b_to_1023b_hi
+|eth_mac_0_regs_cntr_rx_512b_to_1023b_hi
+
+|0x019b4
+|REG
+|eth_mac_0_regs.cntr_rx_1024b_to_1518b_lo
+|eth_mac_0_regs_cntr_rx_1024b_to_1518b_lo
+
+|0x019b8
+|REG
+|eth_mac_0_regs.cntr_rx_1024b_to_1518b_hi
+|eth_mac_0_regs_cntr_rx_1024b_to_1518b_hi
+
 |0x019bc
 |REG
 |eth_mac_0_regs.cntr_rx_1519b_to_maxb_lo
@@ -103,16 +263,6 @@ Intel F-Tile IP
 |REG
 |eth_mac_0_regs.cntr_rx_1519b_to_maxb_hi
 |eth_mac_0_regs_cntr_rx_1519b_to_maxb_hi
-
-|0x019dc
-|REG
-|eth_mac_0_regs.cntr_rx_ucast_data_ok_lo
-|eth_mac_0_regs_cntr_rx_ucast_data_ok_lo
-
-|0x019e0
-|REG
-|eth_mac_0_regs.cntr_rx_ucast_data_ok_hi
-|eth_mac_0_regs_cntr_rx_ucast_data_ok_hi
 
 |0x01a44
 |REG
@@ -189,6 +339,86 @@ Intel F-Tile IP
 |eth_mac_1_regs.cntr_rx_config
 |eth_mac_1_regs_cntr_rx_config
 
+|0x11800
+|REG
+|eth_mac_1_regs.cntr_tx_fragments_lo
+|eth_mac_1_regs_cntr_tx_fragments_lo
+
+|0x11804
+|REG
+|eth_mac_1_regs.cntr_tx_fragments_hi
+|eth_mac_1_regs_cntr_tx_fragments_hi
+
+|0x11808
+|REG
+|eth_mac_1_regs.cntr_tx_jabbers_lo
+|eth_mac_1_regs_cntr_tx_jabbers_lo
+
+|0x1180c
+|REG
+|eth_mac_1_regs.cntr_tx_jabbers_hi
+|eth_mac_1_regs_cntr_tx_jabbers_hi
+
+|0x11858
+|REG
+|eth_mac_1_regs.cntr_tx_64b_lo
+|eth_mac_1_regs_cntr_tx_64b_lo
+
+|0x1185c
+|REG
+|eth_mac_1_regs.cntr_tx_64b_hi
+|eth_mac_1_regs_cntr_tx_64b_hi
+
+|0x11860
+|REG
+|eth_mac_1_regs.cntr_tx_65b_to_127b_lo
+|eth_mac_1_regs_cntr_tx_65b_to_127b_lo
+
+|0x11864
+|REG
+|eth_mac_1_regs.cntr_tx_65b_to_127b_hi
+|eth_mac_1_regs_cntr_tx_65b_to_127b_hi
+
+|0x11868
+|REG
+|eth_mac_1_regs.cntr_tx_128b_to_255b_lo
+|eth_mac_1_regs_cntr_tx_128b_to_255b_lo
+
+|0x1186c
+|REG
+|eth_mac_1_regs.cntr_tx_128b_to_255b_hi
+|eth_mac_1_regs_cntr_tx_128b_to_255b_hi
+
+|0x11870
+|REG
+|eth_mac_1_regs.cntr_tx_256b_to_511b_lo
+|eth_mac_1_regs_cntr_tx_256b_to_511b_lo
+
+|0x11874
+|REG
+|eth_mac_1_regs.cntr_tx_256b_to_511b_hi
+|eth_mac_1_regs_cntr_tx_256b_to_511b_hi
+
+|0x11878
+|REG
+|eth_mac_1_regs.cntr_tx_512b_to_1023b_lo
+|eth_mac_1_regs_cntr_tx_512b_to_1023b_lo
+
+|0x1187c
+|REG
+|eth_mac_1_regs.cntr_tx_512b_to_1023b_hi
+|eth_mac_1_regs_cntr_tx_512b_to_1023b_hi
+
+|0x11880
+|REG
+|eth_mac_1_regs.cntr_tx_1024b_to_1518b_lo
+|eth_mac_1_regs_cntr_tx_1024b_to_1518b_lo
+
+|0x11884
+|REG
+|eth_mac_1_regs.cntr_tx_1024b_to_1518b_hi
+|eth_mac_1_regs_cntr_tx_1024b_to_1518b_hi
+
 |0x11888
 |REG
 |eth_mac_1_regs.cntr_tx_1519b_to_maxb_lo
@@ -198,16 +428,6 @@ Intel F-Tile IP
 |REG
 |eth_mac_1_regs.cntr_tx_1519b_to_maxb_hi
 |eth_mac_1_regs_cntr_tx_1519b_to_maxb_hi
-
-|0x118a8
-|REG
-|eth_mac_1_regs.cntr_tx_ucast_data_ok_lo
-|eth_mac_1_regs_cntr_tx_ucast_data_ok_lo
-
-|0x118ac
-|REG
-|eth_mac_1_regs.cntr_tx_ucast_data_ok_hi
-|eth_mac_1_regs_cntr_tx_ucast_data_ok_hi
 
 |0x11910
 |REG
@@ -219,6 +439,96 @@ Intel F-Tile IP
 |eth_mac_1_regs.cntr_tx_dropped_hi
 |eth_mac_1_regs_cntr_tx_dropped_hi
 
+|0x11934
+|REG
+|eth_mac_1_regs.cntr_rx_fragments_lo
+|eth_mac_1_regs_cntr_rx_fragments_lo
+
+|0x11938
+|REG
+|eth_mac_1_regs.cntr_rx_fragments_hi
+|eth_mac_1_regs_cntr_rx_fragments_hi
+
+|0x1193c
+|REG
+|eth_mac_1_regs.cntr_rx_jabbers_lo
+|eth_mac_1_regs_cntr_rx_jabbers_lo
+
+|0x11940
+|REG
+|eth_mac_1_regs.cntr_rx_jabbers_hi
+|eth_mac_1_regs_cntr_rx_jabbers_hi
+
+|0x1194c
+|REG
+|eth_mac_1_regs.cntr_rx_fcs_errs_lo
+|eth_mac_1_regs_cntr_rx_fcs_errs_lo
+
+|0x11950
+|REG
+|eth_mac_1_regs.cntr_rx_fcs_errs_hi
+|eth_mac_1_regs_cntr_rx_fcs_errs_hi
+
+|0x1198c
+|REG
+|eth_mac_1_regs.cntr_rx_64b_lo
+|eth_mac_1_regs_cntr_rx_64b_lo
+
+|0x11990
+|REG
+|eth_mac_1_regs.cntr_rx_64b_hi
+|eth_mac_1_regs_cntr_rx_64b_hi
+
+|0x11994
+|REG
+|eth_mac_1_regs.cntr_rx_65b_to_127b_lo
+|eth_mac_1_regs_cntr_rx_65b_to_127b_lo
+
+|0x11998
+|REG
+|eth_mac_1_regs.cntr_rx_65b_to_127b_hi
+|eth_mac_1_regs_cntr_rx_65b_to_127b_hi
+
+|0x1199c
+|REG
+|eth_mac_1_regs.cntr_rx_128b_to_255b_lo
+|eth_mac_1_regs_cntr_rx_128b_to_255b_lo
+
+|0x119a0
+|REG
+|eth_mac_1_regs.cntr_rx_128b_to_255b_hi
+|eth_mac_1_regs_cntr_rx_128b_to_255b_hi
+
+|0x119a4
+|REG
+|eth_mac_1_regs.cntr_rx_256b_to_511b_lo
+|eth_mac_1_regs_cntr_rx_256b_to_511b_lo
+
+|0x119a8
+|REG
+|eth_mac_1_regs.cntr_rx_256b_to_511b_hi
+|eth_mac_1_regs_cntr_rx_256b_to_511b_hi
+
+|0x119ac
+|REG
+|eth_mac_1_regs.cntr_rx_512b_to_1023b_lo
+|eth_mac_1_regs_cntr_rx_512b_to_1023b_lo
+
+|0x119b0
+|REG
+|eth_mac_1_regs.cntr_rx_512b_to_1023b_hi
+|eth_mac_1_regs_cntr_rx_512b_to_1023b_hi
+
+|0x119b4
+|REG
+|eth_mac_1_regs.cntr_rx_1024b_to_1518b_lo
+|eth_mac_1_regs_cntr_rx_1024b_to_1518b_lo
+
+|0x119b8
+|REG
+|eth_mac_1_regs.cntr_rx_1024b_to_1518b_hi
+|eth_mac_1_regs_cntr_rx_1024b_to_1518b_hi
+
 |0x119bc
 |REG
 |eth_mac_1_regs.cntr_rx_1519b_to_maxb_lo
@@ -228,16 +538,6 @@ Intel F-Tile IP
 |REG
 |eth_mac_1_regs.cntr_rx_1519b_to_maxb_hi
 |eth_mac_1_regs_cntr_rx_1519b_to_maxb_hi
-
-|0x119dc
-|REG
-|eth_mac_1_regs.cntr_rx_ucast_data_ok_lo
-|eth_mac_1_regs_cntr_rx_ucast_data_ok_lo
-
-|0x119e0
-|REG
-|eth_mac_1_regs.cntr_rx_ucast_data_ok_hi
-|eth_mac_1_regs_cntr_rx_ucast_data_ok_hi
 
 |0x11a44
 |REG
@@ -1316,6 +1616,902 @@ s| rst_rx_stats
 rst_rx_stats::
 1 - Reset all RX stats counters
 
+=== eth_mac_0_regs.cntr_tx_fragments_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_fragments_lo
+address:: 0x1800
+block offset:: 0x1800
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames less than 64 bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_fragments_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_fragments_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_fragments_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_fragments_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_fragments_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_fragments_hi
+address:: 0x1804
+block offset:: 0x1804
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames less than 64 bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_fragments_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_fragments_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_fragments_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_fragments_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_jabbers_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_jabbers_lo
+address:: 0x1808
+block offset:: 0x1808
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames over MTU size
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_jabbers_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_jabbers_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_jabbers_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_jabbers_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_jabbers_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_jabbers_hi
+address:: 0x180c
+block offset:: 0x180c
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames over MTU size
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_jabbers_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_jabbers_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_jabbers_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_jabbers_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_64b_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_64b_lo
+address:: 0x1858
+block offset:: 0x1858
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames of 64-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_64b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_64b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_64b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_64b_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_64b_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_64b_hi
+address:: 0x185c
+block offset:: 0x185c
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames of 64-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_64b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_64b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_64b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_64b_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_65b_to_127b_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_65b_to_127b_lo
+address:: 0x1860
+block offset:: 0x1860
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames of 65-bytes to 127-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_65b_to_127b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_65b_to_127b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_65b_to_127b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_65b_to_127b_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_65b_to_127b_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_65b_to_127b_hi
+address:: 0x1864
+block offset:: 0x1864
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames of 65-bytes to 127-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_65b_to_127b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_65b_to_127b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_65b_to_127b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_65b_to_127b_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_128b_to_255b_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_128b_to_255b_lo
+address:: 0x1868
+block offset:: 0x1868
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames of 128-bytes to 255-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_128b_to_255b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_128b_to_255b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_128b_to_255b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_128b_to_255b_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_128b_to_255b_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_128b_to_255b_hi
+address:: 0x186c
+block offset:: 0x186c
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames of 128-bytes to 255-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_128b_to_255b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_128b_to_255b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_128b_to_255b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_128b_to_255b_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_256b_to_511b_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_256b_to_511b_lo
+address:: 0x1870
+block offset:: 0x1870
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames of 256-bytes to 511-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_256b_to_511b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_256b_to_511b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_256b_to_511b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_256b_to_511b_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_256b_to_511b_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_256b_to_511b_hi
+address:: 0x1874
+block offset:: 0x1874
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames of 256-bytes to 511-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_256b_to_511b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_256b_to_511b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_256b_to_511b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_256b_to_511b_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_512b_to_1023b_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_512b_to_1023b_lo
+address:: 0x1878
+block offset:: 0x1878
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames of 512-bytes to 1023-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_512b_to_1023b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_512b_to_1023b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_512b_to_1023b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_512b_to_1023b_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_512b_to_1023b_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_512b_to_1023b_hi
+address:: 0x187c
+block offset:: 0x187c
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames of 512-bytes to 1023-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_512b_to_1023b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_512b_to_1023b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_512b_to_1023b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_512b_to_1023b_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_1024b_to_1518b_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_1024b_to_1518b_lo
+address:: 0x1880
+block offset:: 0x1880
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames of 1024-bytes to 1518-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_1024b_to_1518b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_1024b_to_1518b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_1024b_to_1518b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_1024b_to_1518b_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_tx_1024b_to_1518b_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_tx_1024b_to_1518b_hi
+address:: 0x1884
+block offset:: 0x1884
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames of 1024-bytes to 1518-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_1024b_to_1518b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_1024b_to_1518b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_1024b_to_1518b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_1024b_to_1518b_hi[7:0]
+|===
 === eth_mac_0_regs.cntr_tx_1519b_to_maxb_lo
 [horizontal]
 HDL name:: eth_mac_0_regs_cntr_tx_1519b_to_maxb_lo
@@ -1427,118 +2623,6 @@ Most significant 32 bits of counter for TX frames of 1519-bytes to max-bytes
 | 0
 
 8+s| cntr_tx_1519b_to_maxb_hi[7:0]
-|===
-=== eth_mac_0_regs.cntr_tx_ucast_data_ok_lo
-[horizontal]
-HDL name:: eth_mac_0_regs_cntr_tx_ucast_data_ok_lo
-address:: 0x18a8
-block offset:: 0x18a8
-access mode:: ro
-
-Least significant 32 bits of counter for TX unicast data frames without errors
-
-[cols="8*^"]
-|===
-
-| 31
-| 30
-| 29
-| 28
-| 27
-| 26
-| 25
-| 24
-
-8+s| cntr_tx_ucast_data_ok_lo[31:24]
-
-| 23
-| 22
-| 21
-| 20
-| 19
-| 18
-| 17
-| 16
-
-8+s| cntr_tx_ucast_data_ok_lo[23:16]
-
-| 15
-| 14
-| 13
-| 12
-| 11
-| 10
-| 9
-| 8
-
-8+s| cntr_tx_ucast_data_ok_lo[15:8]
-
-| 7
-| 6
-| 5
-| 4
-| 3
-| 2
-| 1
-| 0
-
-8+s| cntr_tx_ucast_data_ok_lo[7:0]
-|===
-=== eth_mac_0_regs.cntr_tx_ucast_data_ok_hi
-[horizontal]
-HDL name:: eth_mac_0_regs_cntr_tx_ucast_data_ok_hi
-address:: 0x18ac
-block offset:: 0x18ac
-access mode:: ro
-
-Most significant 32 bits of counter for TX unicast data frames without errors
-
-[cols="8*^"]
-|===
-
-| 31
-| 30
-| 29
-| 28
-| 27
-| 26
-| 25
-| 24
-
-8+s| cntr_tx_ucast_data_ok_hi[31:24]
-
-| 23
-| 22
-| 21
-| 20
-| 19
-| 18
-| 17
-| 16
-
-8+s| cntr_tx_ucast_data_ok_hi[23:16]
-
-| 15
-| 14
-| 13
-| 12
-| 11
-| 10
-| 9
-| 8
-
-8+s| cntr_tx_ucast_data_ok_hi[15:8]
-
-| 7
-| 6
-| 5
-| 4
-| 3
-| 2
-| 1
-| 0
-
-8+s| cntr_tx_ucast_data_ok_hi[7:0]
 |===
 === eth_mac_0_regs.cntr_tx_dropped_lo
 [horizontal]
@@ -1652,6 +2736,1014 @@ Most significant 32 bits of counter for TX frames dropped due to errors
 
 8+s| cntr_tx_dropped_hi[7:0]
 |===
+=== eth_mac_0_regs.cntr_rx_fragments_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_fragments_lo
+address:: 0x1934
+block offset:: 0x1934
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames less than 64 bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_fragments_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_fragments_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_fragments_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_fragments_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_fragments_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_fragments_hi
+address:: 0x1938
+block offset:: 0x1938
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames less than 64 bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_fragments_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_fragments_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_fragments_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_fragments_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_jabbers_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_jabbers_lo
+address:: 0x193c
+block offset:: 0x193c
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames over MTU size
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_jabbers_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_jabbers_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_jabbers_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_jabbers_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_jabbers_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_jabbers_hi
+address:: 0x1940
+block offset:: 0x1940
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames over MTU size
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_jabbers_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_jabbers_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_jabbers_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_jabbers_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_fcs_errs_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_fcs_errs_lo
+address:: 0x194c
+block offset:: 0x194c
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames with invalid FCS
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_fcs_errs_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_fcs_errs_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_fcs_errs_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_fcs_errs_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_fcs_errs_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_fcs_errs_hi
+address:: 0x1950
+block offset:: 0x1950
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames with invalid FCS
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_fcs_errs_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_fcs_errs_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_fcs_errs_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_fcs_errs_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_64b_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_64b_lo
+address:: 0x198c
+block offset:: 0x198c
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames of 64-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_64b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_64b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_64b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_64b_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_64b_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_64b_hi
+address:: 0x1990
+block offset:: 0x1990
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames of 64-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_64b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_64b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_64b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_64b_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_65b_to_127b_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_65b_to_127b_lo
+address:: 0x1994
+block offset:: 0x1994
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames of 65-bytes to 127-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_65b_to_127b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_65b_to_127b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_65b_to_127b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_65b_to_127b_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_65b_to_127b_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_65b_to_127b_hi
+address:: 0x1998
+block offset:: 0x1998
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames of 65-bytes to 127-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_65b_to_127b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_65b_to_127b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_65b_to_127b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_65b_to_127b_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_128b_to_255b_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_128b_to_255b_lo
+address:: 0x199c
+block offset:: 0x199c
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames of 128-bytes to 255-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_128b_to_255b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_128b_to_255b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_128b_to_255b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_128b_to_255b_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_128b_to_255b_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_128b_to_255b_hi
+address:: 0x19a0
+block offset:: 0x19a0
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames of 128-bytes to 255-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_128b_to_255b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_128b_to_255b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_128b_to_255b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_128b_to_255b_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_256b_to_511b_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_256b_to_511b_lo
+address:: 0x19a4
+block offset:: 0x19a4
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames of 256-bytes to 511-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_256b_to_511b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_256b_to_511b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_256b_to_511b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_256b_to_511b_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_256b_to_511b_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_256b_to_511b_hi
+address:: 0x19a8
+block offset:: 0x19a8
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames of 256-bytes to 511-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_256b_to_511b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_256b_to_511b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_256b_to_511b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_256b_to_511b_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_512b_to_1023b_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_512b_to_1023b_lo
+address:: 0x19ac
+block offset:: 0x19ac
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames of 512-bytes to 1023-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_512b_to_1023b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_512b_to_1023b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_512b_to_1023b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_512b_to_1023b_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_512b_to_1023b_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_512b_to_1023b_hi
+address:: 0x19b0
+block offset:: 0x19b0
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames of 512-bytes to 1023-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_512b_to_1023b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_512b_to_1023b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_512b_to_1023b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_512b_to_1023b_hi[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_1024b_to_1518b_lo
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_1024b_to_1518b_lo
+address:: 0x19b4
+block offset:: 0x19b4
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames of 1024-bytes to 1518-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_1024b_to_1518b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_1024b_to_1518b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_1024b_to_1518b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_1024b_to_1518b_lo[7:0]
+|===
+=== eth_mac_0_regs.cntr_rx_1024b_to_1518b_hi
+[horizontal]
+HDL name:: eth_mac_0_regs_cntr_rx_1024b_to_1518b_hi
+address:: 0x19b8
+block offset:: 0x19b8
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames of 1024-bytes to 1518-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_1024b_to_1518b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_1024b_to_1518b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_1024b_to_1518b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_1024b_to_1518b_hi[7:0]
+|===
 === eth_mac_0_regs.cntr_rx_1519b_to_maxb_lo
 [horizontal]
 HDL name:: eth_mac_0_regs_cntr_rx_1519b_to_maxb_lo
@@ -1763,118 +3855,6 @@ Most significant 32 bits of counter for RX frames of 1519-bytes to max-bytes
 | 0
 
 8+s| cntr_rx_1519b_to_maxb_hi[7:0]
-|===
-=== eth_mac_0_regs.cntr_rx_ucast_data_ok_lo
-[horizontal]
-HDL name:: eth_mac_0_regs_cntr_rx_ucast_data_ok_lo
-address:: 0x19dc
-block offset:: 0x19dc
-access mode:: ro
-
-Least significant 32 bits of counter for RX unicast data frames without errors
-
-[cols="8*^"]
-|===
-
-| 31
-| 30
-| 29
-| 28
-| 27
-| 26
-| 25
-| 24
-
-8+s| cntr_rx_ucast_data_ok_lo[31:24]
-
-| 23
-| 22
-| 21
-| 20
-| 19
-| 18
-| 17
-| 16
-
-8+s| cntr_rx_ucast_data_ok_lo[23:16]
-
-| 15
-| 14
-| 13
-| 12
-| 11
-| 10
-| 9
-| 8
-
-8+s| cntr_rx_ucast_data_ok_lo[15:8]
-
-| 7
-| 6
-| 5
-| 4
-| 3
-| 2
-| 1
-| 0
-
-8+s| cntr_rx_ucast_data_ok_lo[7:0]
-|===
-=== eth_mac_0_regs.cntr_rx_ucast_data_ok_hi
-[horizontal]
-HDL name:: eth_mac_0_regs_cntr_rx_ucast_data_ok_hi
-address:: 0x19e0
-block offset:: 0x19e0
-access mode:: ro
-
-Most significant 32 bits of counter for RX unicast data frames without errors
-
-[cols="8*^"]
-|===
-
-| 31
-| 30
-| 29
-| 28
-| 27
-| 26
-| 25
-| 24
-
-8+s| cntr_rx_ucast_data_ok_hi[31:24]
-
-| 23
-| 22
-| 21
-| 20
-| 19
-| 18
-| 17
-| 16
-
-8+s| cntr_rx_ucast_data_ok_hi[23:16]
-
-| 15
-| 14
-| 13
-| 12
-| 11
-| 10
-| 9
-| 8
-
-8+s| cntr_rx_ucast_data_ok_hi[15:8]
-
-| 7
-| 6
-| 5
-| 4
-| 3
-| 2
-| 1
-| 0
-
-8+s| cntr_rx_ucast_data_ok_hi[7:0]
 |===
 === eth_mac_0_regs.cntr_rx_dropped_lo
 [horizontal]
@@ -3016,6 +4996,902 @@ s| rst_rx_stats
 rst_rx_stats::
 1 - Reset all RX stats counters
 
+=== eth_mac_1_regs.cntr_tx_fragments_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_fragments_lo
+address:: 0x11800
+block offset:: 0x1800
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames less than 64 bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_fragments_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_fragments_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_fragments_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_fragments_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_fragments_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_fragments_hi
+address:: 0x11804
+block offset:: 0x1804
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames less than 64 bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_fragments_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_fragments_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_fragments_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_fragments_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_jabbers_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_jabbers_lo
+address:: 0x11808
+block offset:: 0x1808
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames over MTU size
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_jabbers_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_jabbers_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_jabbers_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_jabbers_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_jabbers_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_jabbers_hi
+address:: 0x1180c
+block offset:: 0x180c
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames over MTU size
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_jabbers_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_jabbers_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_jabbers_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_jabbers_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_64b_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_64b_lo
+address:: 0x11858
+block offset:: 0x1858
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames of 64-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_64b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_64b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_64b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_64b_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_64b_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_64b_hi
+address:: 0x1185c
+block offset:: 0x185c
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames of 64-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_64b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_64b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_64b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_64b_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_65b_to_127b_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_65b_to_127b_lo
+address:: 0x11860
+block offset:: 0x1860
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames of 65-bytes to 127-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_65b_to_127b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_65b_to_127b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_65b_to_127b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_65b_to_127b_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_65b_to_127b_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_65b_to_127b_hi
+address:: 0x11864
+block offset:: 0x1864
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames of 65-bytes to 127-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_65b_to_127b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_65b_to_127b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_65b_to_127b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_65b_to_127b_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_128b_to_255b_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_128b_to_255b_lo
+address:: 0x11868
+block offset:: 0x1868
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames of 128-bytes to 255-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_128b_to_255b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_128b_to_255b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_128b_to_255b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_128b_to_255b_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_128b_to_255b_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_128b_to_255b_hi
+address:: 0x1186c
+block offset:: 0x186c
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames of 128-bytes to 255-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_128b_to_255b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_128b_to_255b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_128b_to_255b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_128b_to_255b_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_256b_to_511b_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_256b_to_511b_lo
+address:: 0x11870
+block offset:: 0x1870
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames of 256-bytes to 511-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_256b_to_511b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_256b_to_511b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_256b_to_511b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_256b_to_511b_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_256b_to_511b_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_256b_to_511b_hi
+address:: 0x11874
+block offset:: 0x1874
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames of 256-bytes to 511-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_256b_to_511b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_256b_to_511b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_256b_to_511b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_256b_to_511b_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_512b_to_1023b_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_512b_to_1023b_lo
+address:: 0x11878
+block offset:: 0x1878
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames of 512-bytes to 1023-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_512b_to_1023b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_512b_to_1023b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_512b_to_1023b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_512b_to_1023b_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_512b_to_1023b_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_512b_to_1023b_hi
+address:: 0x1187c
+block offset:: 0x187c
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames of 512-bytes to 1023-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_512b_to_1023b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_512b_to_1023b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_512b_to_1023b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_512b_to_1023b_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_1024b_to_1518b_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_1024b_to_1518b_lo
+address:: 0x11880
+block offset:: 0x1880
+access mode:: ro
+
+Least significant 32 bits of counter for TX frames of 1024-bytes to 1518-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_1024b_to_1518b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_1024b_to_1518b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_1024b_to_1518b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_1024b_to_1518b_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_tx_1024b_to_1518b_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_tx_1024b_to_1518b_hi
+address:: 0x11884
+block offset:: 0x1884
+access mode:: ro
+
+Most significant 32 bits of counter for TX frames of 1024-bytes to 1518-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_tx_1024b_to_1518b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_tx_1024b_to_1518b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_tx_1024b_to_1518b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_tx_1024b_to_1518b_hi[7:0]
+|===
 === eth_mac_1_regs.cntr_tx_1519b_to_maxb_lo
 [horizontal]
 HDL name:: eth_mac_1_regs_cntr_tx_1519b_to_maxb_lo
@@ -3127,118 +6003,6 @@ Most significant 32 bits of counter for TX frames of 1519-bytes to max-bytes
 | 0
 
 8+s| cntr_tx_1519b_to_maxb_hi[7:0]
-|===
-=== eth_mac_1_regs.cntr_tx_ucast_data_ok_lo
-[horizontal]
-HDL name:: eth_mac_1_regs_cntr_tx_ucast_data_ok_lo
-address:: 0x118a8
-block offset:: 0x18a8
-access mode:: ro
-
-Least significant 32 bits of counter for TX unicast data frames without errors
-
-[cols="8*^"]
-|===
-
-| 31
-| 30
-| 29
-| 28
-| 27
-| 26
-| 25
-| 24
-
-8+s| cntr_tx_ucast_data_ok_lo[31:24]
-
-| 23
-| 22
-| 21
-| 20
-| 19
-| 18
-| 17
-| 16
-
-8+s| cntr_tx_ucast_data_ok_lo[23:16]
-
-| 15
-| 14
-| 13
-| 12
-| 11
-| 10
-| 9
-| 8
-
-8+s| cntr_tx_ucast_data_ok_lo[15:8]
-
-| 7
-| 6
-| 5
-| 4
-| 3
-| 2
-| 1
-| 0
-
-8+s| cntr_tx_ucast_data_ok_lo[7:0]
-|===
-=== eth_mac_1_regs.cntr_tx_ucast_data_ok_hi
-[horizontal]
-HDL name:: eth_mac_1_regs_cntr_tx_ucast_data_ok_hi
-address:: 0x118ac
-block offset:: 0x18ac
-access mode:: ro
-
-Most significant 32 bits of counter for TX unicast data frames without errors
-
-[cols="8*^"]
-|===
-
-| 31
-| 30
-| 29
-| 28
-| 27
-| 26
-| 25
-| 24
-
-8+s| cntr_tx_ucast_data_ok_hi[31:24]
-
-| 23
-| 22
-| 21
-| 20
-| 19
-| 18
-| 17
-| 16
-
-8+s| cntr_tx_ucast_data_ok_hi[23:16]
-
-| 15
-| 14
-| 13
-| 12
-| 11
-| 10
-| 9
-| 8
-
-8+s| cntr_tx_ucast_data_ok_hi[15:8]
-
-| 7
-| 6
-| 5
-| 4
-| 3
-| 2
-| 1
-| 0
-
-8+s| cntr_tx_ucast_data_ok_hi[7:0]
 |===
 === eth_mac_1_regs.cntr_tx_dropped_lo
 [horizontal]
@@ -3352,6 +6116,1014 @@ Most significant 32 bits of counter for TX frames dropped due to errors
 
 8+s| cntr_tx_dropped_hi[7:0]
 |===
+=== eth_mac_1_regs.cntr_rx_fragments_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_fragments_lo
+address:: 0x11934
+block offset:: 0x1934
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames less than 64 bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_fragments_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_fragments_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_fragments_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_fragments_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_fragments_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_fragments_hi
+address:: 0x11938
+block offset:: 0x1938
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames less than 64 bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_fragments_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_fragments_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_fragments_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_fragments_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_jabbers_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_jabbers_lo
+address:: 0x1193c
+block offset:: 0x193c
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames over MTU size
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_jabbers_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_jabbers_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_jabbers_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_jabbers_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_jabbers_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_jabbers_hi
+address:: 0x11940
+block offset:: 0x1940
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames over MTU size
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_jabbers_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_jabbers_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_jabbers_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_jabbers_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_fcs_errs_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_fcs_errs_lo
+address:: 0x1194c
+block offset:: 0x194c
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames with invalid FCS
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_fcs_errs_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_fcs_errs_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_fcs_errs_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_fcs_errs_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_fcs_errs_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_fcs_errs_hi
+address:: 0x11950
+block offset:: 0x1950
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames with invalid FCS
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_fcs_errs_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_fcs_errs_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_fcs_errs_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_fcs_errs_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_64b_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_64b_lo
+address:: 0x1198c
+block offset:: 0x198c
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames of 64-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_64b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_64b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_64b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_64b_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_64b_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_64b_hi
+address:: 0x11990
+block offset:: 0x1990
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames of 64-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_64b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_64b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_64b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_64b_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_65b_to_127b_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_65b_to_127b_lo
+address:: 0x11994
+block offset:: 0x1994
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames of 65-bytes to 127-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_65b_to_127b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_65b_to_127b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_65b_to_127b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_65b_to_127b_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_65b_to_127b_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_65b_to_127b_hi
+address:: 0x11998
+block offset:: 0x1998
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames of 65-bytes to 127-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_65b_to_127b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_65b_to_127b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_65b_to_127b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_65b_to_127b_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_128b_to_255b_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_128b_to_255b_lo
+address:: 0x1199c
+block offset:: 0x199c
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames of 128-bytes to 255-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_128b_to_255b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_128b_to_255b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_128b_to_255b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_128b_to_255b_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_128b_to_255b_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_128b_to_255b_hi
+address:: 0x119a0
+block offset:: 0x19a0
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames of 128-bytes to 255-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_128b_to_255b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_128b_to_255b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_128b_to_255b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_128b_to_255b_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_256b_to_511b_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_256b_to_511b_lo
+address:: 0x119a4
+block offset:: 0x19a4
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames of 256-bytes to 511-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_256b_to_511b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_256b_to_511b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_256b_to_511b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_256b_to_511b_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_256b_to_511b_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_256b_to_511b_hi
+address:: 0x119a8
+block offset:: 0x19a8
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames of 256-bytes to 511-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_256b_to_511b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_256b_to_511b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_256b_to_511b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_256b_to_511b_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_512b_to_1023b_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_512b_to_1023b_lo
+address:: 0x119ac
+block offset:: 0x19ac
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames of 512-bytes to 1023-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_512b_to_1023b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_512b_to_1023b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_512b_to_1023b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_512b_to_1023b_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_512b_to_1023b_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_512b_to_1023b_hi
+address:: 0x119b0
+block offset:: 0x19b0
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames of 512-bytes to 1023-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_512b_to_1023b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_512b_to_1023b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_512b_to_1023b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_512b_to_1023b_hi[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_1024b_to_1518b_lo
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_1024b_to_1518b_lo
+address:: 0x119b4
+block offset:: 0x19b4
+access mode:: ro
+
+Least significant 32 bits of counter for RX frames of 1024-bytes to 1518-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_1024b_to_1518b_lo[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_1024b_to_1518b_lo[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_1024b_to_1518b_lo[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_1024b_to_1518b_lo[7:0]
+|===
+=== eth_mac_1_regs.cntr_rx_1024b_to_1518b_hi
+[horizontal]
+HDL name:: eth_mac_1_regs_cntr_rx_1024b_to_1518b_hi
+address:: 0x119b8
+block offset:: 0x19b8
+access mode:: ro
+
+Most significant 32 bits of counter for RX frames of 1024-bytes to 1518-bytes
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| cntr_rx_1024b_to_1518b_hi[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| cntr_rx_1024b_to_1518b_hi[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| cntr_rx_1024b_to_1518b_hi[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| cntr_rx_1024b_to_1518b_hi[7:0]
+|===
 === eth_mac_1_regs.cntr_rx_1519b_to_maxb_lo
 [horizontal]
 HDL name:: eth_mac_1_regs_cntr_rx_1519b_to_maxb_lo
@@ -3463,118 +7235,6 @@ Most significant 32 bits of counter for RX frames of 1519-bytes to max-bytes
 | 0
 
 8+s| cntr_rx_1519b_to_maxb_hi[7:0]
-|===
-=== eth_mac_1_regs.cntr_rx_ucast_data_ok_lo
-[horizontal]
-HDL name:: eth_mac_1_regs_cntr_rx_ucast_data_ok_lo
-address:: 0x119dc
-block offset:: 0x19dc
-access mode:: ro
-
-Least significant 32 bits of counter for RX unicast data frames without errors
-
-[cols="8*^"]
-|===
-
-| 31
-| 30
-| 29
-| 28
-| 27
-| 26
-| 25
-| 24
-
-8+s| cntr_rx_ucast_data_ok_lo[31:24]
-
-| 23
-| 22
-| 21
-| 20
-| 19
-| 18
-| 17
-| 16
-
-8+s| cntr_rx_ucast_data_ok_lo[23:16]
-
-| 15
-| 14
-| 13
-| 12
-| 11
-| 10
-| 9
-| 8
-
-8+s| cntr_rx_ucast_data_ok_lo[15:8]
-
-| 7
-| 6
-| 5
-| 4
-| 3
-| 2
-| 1
-| 0
-
-8+s| cntr_rx_ucast_data_ok_lo[7:0]
-|===
-=== eth_mac_1_regs.cntr_rx_ucast_data_ok_hi
-[horizontal]
-HDL name:: eth_mac_1_regs_cntr_rx_ucast_data_ok_hi
-address:: 0x119e0
-block offset:: 0x19e0
-access mode:: ro
-
-Most significant 32 bits of counter for RX unicast data frames without errors
-
-[cols="8*^"]
-|===
-
-| 31
-| 30
-| 29
-| 28
-| 27
-| 26
-| 25
-| 24
-
-8+s| cntr_rx_ucast_data_ok_hi[31:24]
-
-| 23
-| 22
-| 21
-| 20
-| 19
-| 18
-| 17
-| 16
-
-8+s| cntr_rx_ucast_data_ok_hi[23:16]
-
-| 15
-| 14
-| 13
-| 12
-| 11
-| 10
-| 9
-| 8
-
-8+s| cntr_rx_ucast_data_ok_hi[15:8]
-
-| 7
-| 6
-| 5
-| 4
-| 3
-| 2
-| 1
-| 0
-
-8+s| cntr_rx_ucast_data_ok_hi[7:0]
 |===
 === eth_mac_1_regs.cntr_rx_dropped_lo
 [horizontal]

@@ -35,6 +35,12 @@ entity dbe_output_packetizer_scheduler_1_0 is
   port (
     i_clk                           : in  std_logic;
     i_rst                           : in  std_logic;
+
+    -- Sched Configuration
+    i_enabled                       : in  std_logic;
+    o_running                       : out std_logic;
+    i_gen_mode                      : in  std_logic_vector(1 downto 0);
+    i_gen_limit                     : in  unsigned(31 downto 0);
     
     -- Egress Port Config
     i_egr_port_0_tx_rate            : in  std_logic_vector(31 downto 0);
@@ -91,6 +97,7 @@ architecture rtl of dbe_output_packetizer_scheduler_1_0 is
   -- Types
   ----------------------
   type t_stream_sched_state is (
+    disabled,
     idle,
     sched_rd_wait,
     sched_decision,
@@ -115,6 +122,7 @@ architecture rtl of dbe_output_packetizer_scheduler_1_0 is
   signal client_bytes_avail_reg               : unsigned_array(g_num_clients-1 downto 0)(i_client_bytes_avail(0)'range);
 
   -- Queue Status Update Processing
+  signal gen_cnt                              : unsigned(i_gen_limit'range);
   signal queue_status_ram_rd_en               : std_logic;
   signal queue_status_ram_rd_valid            : std_logic_vector(c_queue_status_ram_lat-1 downto 0);
   signal stream_sched_state                   : t_stream_sched_state;
@@ -169,6 +177,8 @@ begin
       client_stream_id_reg                <= (others=>(others=>'0'));
       client_bytes_avail_reg              <= (others=>(others=>'0'));
       -- Queue Status Updates
+      o_running                           <= '0';
+      gen_cnt                             <= (others=>'0');
       queue_status_ram_rd_en              <= '0';
       queue_status_ram_rd_valid           <= (others=>'0');
       stream_sched_state                  <= idle;
@@ -212,7 +222,7 @@ begin
               client_stream_id_reg(client) <= unsigned(i_client_stream_id(client));
               client_bytes_avail_reg(client) <= i_client_bytes_avail(client);
             else
-              report "dbe_output_packetizer_scheduler.vhd: Missed a scheduling event from a client!" severity failure;
+              report "dbe_output_packetizer_scheduler.vhd: Missed a scheduling event from a client!" severity error;
               o_client_event_miss(client) <= '1';
             end if;
           elsif(client_acks(client)='1') then
@@ -226,7 +236,24 @@ begin
         -- Process outstanding client requests
         queue_status_ram_rd_valid <= queue_status_ram_rd_valid(c_queue_status_ram_lat-2 downto 0) & queue_status_ram_rd_en;
         case(stream_sched_state) is
+          when disabled =>
+            o_running <= '0';
+            if(i_enabled='0') then
+              queue_status_ram_client_addr <= (others=>'0');
+              gen_cnt <= (others=>'0');
+            else
+              -- Clear out the queue_status_ram by writing all 0's
+              -- Note: Writes start at addr=1 but wrap back to addr=0 for the very last write.
+              queue_status_ram_client_wr_en <= '1';
+              queue_status_ram_client_addr <= queue_status_ram_client_addr + 1;
+              next_queue_bytes_avail <= (others=>'0');
+              if(queue_status_ram_client_addr=to_unsigned(2**g_num_streams_log-1,queue_status_ram_client_addr'length))then
+                stream_sched_state <= idle;
+              end if;
+            end if;
+
           when idle =>
+            o_running                       <= '1';
             queue_status_sched_req          <= '0';
             queue_status_rd_done            <= '0';
             stream_config_rd_done           <= '0';
@@ -236,23 +263,27 @@ begin
             queue_status_ram_rd_en <= '0'; -- DEFAULT
             o_stream_config_ram_rd_en <= '0'; -- DEFAULT
             client_acks <= (others=>'0'); -- DEFAULT
-            for client in 0 to g_num_clients-1 loop
-              if(client_reqs(client)='1') then
-                -- Ack arbiter
-                client_acks         <= (others=>'0'); -- Only let one client ACK
-                client_acks(client) <= '1';
-                -- Register data from arbiter
-                queue_status_stream_id_reg <= client_stream_id_reg(client);
-                queue_status_client_bytes_avail_reg <= client_bytes_avail_reg(client);
-                -- Read from the queue status RAM
-                queue_status_ram_rd_en       <= '1';
-                queue_status_ram_client_addr <= client_stream_id_reg(client);
-                -- Read from the stream config RAM
-                o_stream_config_ram_rd_en   <= '1';
-                o_stream_config_ram_addr    <= client_stream_id_reg(client);
-                stream_sched_state <= sched_rd_wait;
-              end if;
-            end loop;
+            if(i_enabled='0') then
+              stream_sched_state <= disabled;
+            else
+              for client in 0 to g_num_clients-1 loop
+                if(client_reqs(client)='1') then
+                  -- Ack arbiter
+                  client_acks         <= (others=>'0'); -- Only let one client ACK
+                  client_acks(client) <= '1';
+                  -- Register data from arbiter
+                  queue_status_stream_id_reg <= client_stream_id_reg(client);
+                  queue_status_client_bytes_avail_reg <= client_bytes_avail_reg(client);
+                  -- Read from the queue status RAM
+                  queue_status_ram_rd_en       <= '1';
+                  queue_status_ram_client_addr <= client_stream_id_reg(client);
+                  -- Read from the stream config RAM
+                  o_stream_config_ram_rd_en   <= '1';
+                  o_stream_config_ram_addr    <= client_stream_id_reg(client);
+                  stream_sched_state <= sched_rd_wait;
+                end if;
+              end loop;
+            end if;
 
           when sched_rd_wait =>
             queue_status_ram_rd_en <= '0';
@@ -301,7 +332,20 @@ begin
               next_queue_bytes_avail <= queue_status_queue_bytes_avail_reg + queue_status_client_bytes_avail_reg - stream_config_ram_pkt_size;
               if(queue_status_sched_req_pending='0') then
                 -- Make the request and go back to idle
-                queue_status_sched_req <= '1';
+                if(i_gen_mode="01") then
+                  -- Packet-based Generation
+                  -- As long as the number of sched events is less than requested, generate another sched event.
+                  -- Otherwise, keep processing but don't actually generate a sched event
+                  if(gen_cnt<i_gen_limit) then
+                    queue_status_sched_req <= '1';
+                    gen_cnt <= gen_cnt + 1;
+                  else
+                    queue_status_sched_req <= '0';
+                  end if;
+                else
+                  -- The scheduler doesn't participate in any other generation modes so act normal
+                  queue_status_sched_req <= '1';
+                end if;
                 stream_sched_state <= idle;
               else
                 stream_sched_state <= shaper_fifo_wait;
@@ -319,7 +363,20 @@ begin
             queue_status_sched_req <= '0'; -- DEFAULT
             if(queue_status_sched_req_pending='0') then
               -- Make the request and go back to idle
-              queue_status_sched_req <= '1';
+              if(i_gen_mode="01") then
+                -- Packet-based Generation
+                -- As long as the number of sched events is less than requested, generate another sched event.
+                -- Otherwise, keep processing but don't actually generate a sched event
+                if(gen_cnt<i_gen_limit) then
+                  queue_status_sched_req <= '1';
+                  gen_cnt <= gen_cnt + 1;
+                else
+                  queue_status_sched_req <= '0';
+                end if;
+              else
+                -- The scheduler doesn't participate in any other generation modes so act normal
+                queue_status_sched_req <= '1';
+              end if;
               stream_sched_state <= idle;
             end if;
 
@@ -337,7 +394,7 @@ begin
             queue_status_sched_data(c_shaper_fifo_tx_rate_msb downto c_shaper_fifo_tx_rate_lsb)     <= std_logic_vector(stream_config_ram_tx_rate);
             queue_status_sched_data(c_shaper_fifo_stream_id_msb downto c_shaper_fifo_stream_id_lsb) <= std_logic_vector(queue_status_stream_id_reg);
           else
-            report "dbe_output_packetizer_scheduler.vhd: Missed a queue status scheduling event from a queue status update state machine!" severity failure;
+            report "dbe_output_packetizer_scheduler.vhd: Missed a queue status scheduling event from a queue status update state machine!" severity error;
             o_queue_status_sched_event_miss <= '1';
           end if;
         elsif(queue_status_sched_ack='1') then

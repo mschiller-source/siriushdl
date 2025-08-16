@@ -21,11 +21,7 @@ library siriushdl;
 
 entity dbe_output_packetizer_simple_client_1_0 is
   generic(
-    g_num_clients         : natural;
-    g_num_clients_log     : natural;
-    g_num_streams_log     : natural;
-    g_queue_update_cycles : natural;
-    g_queue_update_bytes  : natural
+    g_num_streams_log : natural
   );
   port(
     i_clk                        : in  std_logic;
@@ -35,13 +31,20 @@ entity dbe_output_packetizer_simple_client_1_0 is
     -- Config/Status
     -------------------------
     i_enabled                    : in  std_logic;
-
+    o_running                    : out std_logic;
+    i_gen_mode                   : in  std_logic_vector(1 downto 0);
+    i_gen_limit                  : in  unsigned(31 downto 0);
+    i_gen_num_streams            : in  unsigned(g_num_streams_log-1 downto 0);
+    i_start_stream_id            : in  unsigned(g_num_streams_log-1 downto 0);
+    i_queue_update_cycles        : in  unsigned(7 downto 0);
+    i_queue_update_bytes         : in  unsigned(15 downto 0);
+    
     -------------------------
     -- Stream Queue Status Interface
     -------------------------
-    o_client_req                 : out std_logic_vector(g_num_clients-1 downto 0);
-    o_client_stream_id           : out slv_array(g_num_clients-1 downto 0)(g_num_streams_log-1 downto 0);
-    o_client_bytes_avail         : out unsigned_array(g_num_clients-1 downto 0)(15 downto 0)
+    o_client_req                 : out std_logic;
+    o_client_stream_id           : out std_logic_vector(g_num_streams_log-1 downto 0);
+    o_client_bytes_avail         : out unsigned(15 downto 0)
   );
 end entity;
 
@@ -50,23 +53,19 @@ architecture rtl of dbe_output_packetizer_simple_client_1_0 is
   -- Types
   -------------------------
   type t_client_state is (
-    idle,
+    disabled,
     gen_streams
   );
-
-  -------------------------
-  -- Constants
-  -------------------------
-  constant c_queue_update_cycles_log : natural := f_log2_ceil(g_queue_update_cycles);
-  constant c_streams_per_client      : natural := 2**(g_num_streams_log - g_num_clients_log);
-  constant c_streams_per_client_log  : natural := f_log2_ceil(c_streams_per_client);
 
   -------------------------
   -- Signals
   -------------------------
   signal client_state   : t_client_state;
-  signal cycle_cnt      : unsigned(c_queue_update_cycles_log downto 0);
-  signal next_stream_id : unsigned_array(g_num_clients-1 downto 0)(g_num_streams_log-1 downto 0);
+  signal gen_cnt        : unsigned(i_gen_limit'range);
+  signal cycle_cnt      : unsigned(i_queue_update_cycles'range);
+  signal last_stream_id : unsigned(g_num_streams_log-1 downto 0);
+  signal next_stream_id : unsigned(g_num_streams_log-1 downto 0);
+
 begin
 
   -- Process Description:
@@ -74,12 +73,14 @@ begin
   p_clients : process(i_clk)
     procedure reset is
     begin
-      client_state         <= idle;
+      client_state         <= disabled;
+      gen_cnt              <= (others=>'0');
       cycle_cnt            <= (others=>'0');
-      next_stream_id       <= (others=>(others=>'0'));
-      o_client_req         <= (others=>'0');
-      o_client_stream_id   <= (others=>(others=>'0'));
-      o_client_bytes_avail <= (others=>to_unsigned(g_queue_update_bytes,o_client_bytes_avail(0)'length));
+      last_stream_id       <= (others=>'0');
+      next_stream_id       <= (others=>'0');
+      o_client_req         <= '0';
+      o_client_stream_id   <= (others=>'0');
+      o_client_bytes_avail <= (others=>'0');
     end procedure;
   begin
     if(i_clk'event and i_clk='1') then
@@ -87,41 +88,38 @@ begin
         reset;
       else
         case(client_state) is
-          when idle =>
+          when disabled =>
+            o_running            <= '0';
             cycle_cnt            <= (others=>'0');
-            for client in g_num_clients-1 downto 0 loop
-              next_stream_id(client) <= to_unsigned(client*c_streams_per_client,next_stream_id(client)'length);
-            end loop;
-            o_client_req         <= (others=>'0');
-            o_client_stream_id   <= (others=>(others=>'0'));
-            o_client_bytes_avail <= (others=>to_unsigned(g_queue_update_bytes,o_client_bytes_avail(0)'length));
+            next_stream_id       <= i_start_stream_id;
+            o_client_req         <= '0';
+            o_client_stream_id   <= (others=>'0');
+            o_client_bytes_avail <= i_queue_update_bytes;
+            last_stream_id       <= i_start_stream_id + i_gen_num_streams - 1;
 
             if(i_enabled='1') then
               client_state <= gen_streams;
             end if;
 
           when gen_streams =>
-            cycle_cnt            <= cycle_cnt + 1; -- DEFAULT
-            o_client_req         <= (others=>'0'); -- DEFAULT
-            o_client_stream_id   <= (others=>(others=>'0')); -- DEFAULT
-            o_client_bytes_avail <= (others=>to_unsigned(g_queue_update_bytes,o_client_bytes_avail(0)'length));
+            o_running    <= '1';
+            cycle_cnt    <= cycle_cnt + 1; -- DEFAULT
+            o_client_req <= '0'; -- DEFAULT
             if(i_enabled='0') then
-              client_state <= idle;
+              client_state <= disabled;
             else
-              if(cycle_cnt = to_unsigned(g_queue_update_cycles, cycle_cnt'length)) then
+              if(cycle_cnt = i_queue_update_cycles) then
                 -- Time to generate a request
                 cycle_cnt          <= (others=>'0');
-                o_client_req       <= (others=>'1');
-                for client in g_num_clients-1 downto 0 loop
-                  o_client_stream_id(client) <= std_logic_vector(next_stream_id(client));
-                  if(next_stream_id(client)=to_unsigned((client+1)*c_streams_per_client-1,next_stream_id(client)'length)) then
-                    -- End of streams produced by this client
-                    -- Reset to starting stream ID
-                    next_stream_id(client) <= to_unsigned(client*c_streams_per_client,next_stream_id(client)'length);
-                  else
-                    next_stream_id(client) <= next_stream_id(client) + 1;
-                  end if;
-                end loop;
+                o_client_req       <= '1';
+                o_client_stream_id <= std_logic_vector(next_stream_id);
+                if(next_stream_id=last_stream_id) then
+                  -- End of streams produced by this client
+                  -- Reset to starting stream ID
+                  next_stream_id <= i_start_stream_id;
+                else
+                  next_stream_id <= next_stream_id + 1;
+                end if;
               end if;
             end if;
         end case;

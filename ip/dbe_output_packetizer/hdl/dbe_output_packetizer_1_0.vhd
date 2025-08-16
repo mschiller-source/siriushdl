@@ -29,9 +29,8 @@ library siriushdl;
 entity dbe_output_packetizer_1_0 is
   generic (
     g_use_internal_client  : boolean;
-    g_num_clients          : natural;
-    g_num_clients_log      : natural;
-    g_num_streams_log      : natural
+    g_num_clients          : natural range 1 to 2;
+    g_num_streams_log      : natural range 1 to 8
   );
   port (
 
@@ -81,6 +80,8 @@ architecture rtl of dbe_output_packetizer_1_0 is
   constant c_stream_config_ram_num_word     : natural := 8;
   constant c_stream_config_ram_num_word_log : natural := f_log2_ceil(c_stream_config_ram_num_word);
 
+  constant c_max_internal_clients : natural := 2;
+
   ----------------------
   -- Types
   ----------------------
@@ -97,58 +98,75 @@ architecture rtl of dbe_output_packetizer_1_0 is
   ----------------------
 
   -- Regs
-  signal eth_axi_reset                      : std_logic;
-  signal eth_axi_c_to_w                     : t_axi_mm_lite32_c_to_w;
-  signal eth_axi_w_to_c                     : t_axi_mm_lite32_w_to_c;
-  signal stream_config_axi_c_to_w           : t_axi_mm_lite32_c_to_w;
-  signal stream_config_axi_w_to_c           : t_axi_mm_lite32_w_to_c;
+  signal eth_axi_reset                         : std_logic;
+  signal eth_axi_c_to_w                        : t_axi_mm_lite32_c_to_w;
+  signal eth_axi_w_to_c                        : t_axi_mm_lite32_w_to_c;
+  signal stream_config_axi_c_to_w              : t_axi_mm_lite32_c_to_w;
+  signal stream_config_axi_w_to_c              : t_axi_mm_lite32_w_to_c;
 
   -- Gen ctrl/stats
-  signal gen_enable                         : std_logic;
-  signal gen_running                        : std_logic;
+  signal internal_client_enable                : std_logic_vector(c_max_internal_clients-1 downto 0);
+  signal internal_client_included              : std_logic_vector(c_max_internal_clients-1 downto 0);
+  signal internal_client_running               : std_logic_vector(c_max_internal_clients-1 downto 0);
+  signal sched_enable                          : std_logic;
+  signal sched_running                         : std_logic;
+  signal gen_enable                            : std_logic;
+  signal gen_running                           : std_logic;
+
+  signal internal_client_gen_mode              : slv_array(c_max_internal_clients-1 downto 0)(1 downto 0);
+  signal internal_client_gen_limit             : slv_array(c_max_internal_clients-1 downto 0)(31 downto 0);
+  signal internal_client_gen_num_streams_max   : slv_array(c_max_internal_clients-1 downto 0)(7 downto 0);
+  signal internal_client_start_stream_id_max   : slv_array(c_max_internal_clients-1 downto 0)(7 downto 0);
+  signal internal_client_gen_num_streams       : slv_array(c_max_internal_clients-1 downto 0)(g_num_streams_log-1 downto 0);
+  signal internal_client_start_stream_id       : slv_array(c_max_internal_clients-1 downto 0)(g_num_streams_log-1 downto 0);
+  signal internal_client_queue_update_cycles   : slv_array(c_max_internal_clients-1 downto 0)(7 downto 0);
+  signal internal_client_queue_update_bytes    : slv_array(c_max_internal_clients-1 downto 0)(15 downto 0);
+
+  signal sched_gen_mode                        : std_logic_vector(1 downto 0);
+  signal sched_gen_limit                       : std_logic_vector(31 downto 0);
 
   -- Egress Port Config
-  signal egr_port_0_config                  : egr_port_config_t;
-  signal egr_port_1_config                  : egr_port_config_t;
+  signal egr_port_0_config                     : egr_port_config_t;
+  signal egr_port_1_config                     : egr_port_config_t;
 
   -- Stream Config RAM Arbitration
-  signal stream_config_ram_state            : t_stream_config_ram_state;
-  signal axi_rd_cnt                         : unsigned(c_stream_config_ram_rd_lat_log-1 downto 0);
-  signal stream_config_axi_wr_addr_valid    : std_logic;
-  signal stream_config_axi_wr_addr          : unsigned(g_num_streams_log-1 downto 0);
-  signal stream_config_axi_wr_word_sel      : unsigned(c_stream_config_ram_num_word_log-1 downto 0);
-  signal stream_config_axi_wr_data_valid    : std_logic;
-  signal stream_config_axi_wr_data          : std_logic_vector(31 downto 0);
-  signal stream_config_axi_rd_addr_valid    : std_logic;
-  signal stream_config_axi_rd_addr          : unsigned(g_num_streams_log-1 downto 0);
-  signal stream_config_axi_rd_word_sel      : unsigned(c_stream_config_ram_num_word_log-1 downto 0);
-  signal pkt_gen_stream_config_ram_rd_en    : std_logic;
-  signal pkt_gen_stream_config_ram_rd_addr  : unsigned(g_num_streams_log-1 downto 0);
-  signal pkt_gen_stream_config_ram_rd_valid : std_logic_vector(c_stream_config_ram_rd_lat-1 downto 0);
-  signal pkt_gen_stream_config_stream_id    : slv_array(c_stream_config_ram_rd_lat-1 downto 0)(c_stream_config_null.stream_id'range);
-  signal sched_stream_config_ram_rd_valid   : std_logic_vector(c_stream_config_ram_rd_lat-1 downto 0);
+  signal stream_config_ram_state               : t_stream_config_ram_state;
+  signal axi_rd_cnt                            : unsigned(c_stream_config_ram_rd_lat_log-1 downto 0);
+  signal stream_config_axi_wr_addr_valid       : std_logic;
+  signal stream_config_axi_wr_addr             : unsigned(g_num_streams_log-1 downto 0);
+  signal stream_config_axi_wr_word_sel         : unsigned(c_stream_config_ram_num_word_log-1 downto 0);
+  signal stream_config_axi_wr_data_valid       : std_logic;
+  signal stream_config_axi_wr_data             : std_logic_vector(31 downto 0);
+  signal stream_config_axi_rd_addr_valid       : std_logic;
+  signal stream_config_axi_rd_addr             : unsigned(g_num_streams_log-1 downto 0);
+  signal stream_config_axi_rd_word_sel         : unsigned(c_stream_config_ram_num_word_log-1 downto 0);
+  signal pkt_gen_stream_config_ram_rd_en       : std_logic;
+  signal pkt_gen_stream_config_ram_rd_addr     : unsigned(g_num_streams_log-1 downto 0);
+  signal pkt_gen_stream_config_ram_rd_valid    : std_logic_vector(c_stream_config_ram_rd_lat-1 downto 0);
+  signal pkt_gen_stream_config_stream_id       : slv_array(c_stream_config_ram_rd_lat-1 downto 0)(c_stream_config_null.stream_id'range);
+  signal sched_stream_config_ram_rd_valid      : std_logic_vector(c_stream_config_ram_rd_lat-1 downto 0);
 
   -- Stream Config RAM
-  signal arb_stream_config_ram_wr_en        : std_logic;
-  signal arb_stream_config_ram_addr         : unsigned(g_num_streams_log-1 downto 0);
-  signal arb_stream_config_ram_wr_data      : std_logic_vector(c_stream_config_ram_width-1 downto 0);
-  signal arb_stream_config_ram_rd_data      : std_logic_vector(c_stream_config_ram_width-1 downto 0);
+  signal arb_stream_config_ram_wr_en           : std_logic;
+  signal arb_stream_config_ram_addr            : unsigned(g_num_streams_log-1 downto 0);
+  signal arb_stream_config_ram_wr_data         : std_logic_vector(c_stream_config_ram_width-1 downto 0);
+  signal arb_stream_config_ram_rd_data         : std_logic_vector(c_stream_config_ram_width-1 downto 0);
 
-  signal sched_stream_config_ram_rd_en      : std_logic;
-  signal sched_stream_config_ram_addr       : unsigned(g_num_streams_log-1 downto 0);
-  signal sched_stream_config_ram_rd_data    : std_logic_vector(c_stream_config_ram_width-1 downto 0);
+  signal sched_stream_config_ram_rd_en         : std_logic;
+  signal sched_stream_config_ram_addr          : unsigned(g_num_streams_log-1 downto 0);
+  signal sched_stream_config_ram_rd_data       : std_logic_vector(c_stream_config_ram_width-1 downto 0);
 
   -- Sched FIFO
-  signal sched_fifo_wr_data                 : std_logic_vector(g_num_streams_log-1 downto 0);
-  signal sched_fifo_wr_en                   : std_logic;
-  signal sched_fifo_rd_en                   : std_logic;
-  signal sched_fifo_rd_data                 : std_logic_vector(g_num_streams_log-1 downto 0);
-  signal sched_fifo_rd_valid                : std_logic;
-  signal sched_fifo_empty                   : std_logic;
-  signal sched_fifo_full                    : std_logic;
-  signal sched_fifo_cnt                     : unsigned(g_num_streams_log downto 0);
-  signal sched_fifo_overflow                : std_logic;
-  signal sched_fifo_underflow               : std_logic;
+  signal sched_fifo_wr_data                    : std_logic_vector(g_num_streams_log-1 downto 0);
+  signal sched_fifo_wr_en                      : std_logic;
+  signal sched_fifo_rd_en                      : std_logic;
+  signal sched_fifo_rd_data                    : std_logic_vector(g_num_streams_log-1 downto 0);
+  signal sched_fifo_rd_valid                   : std_logic;
+  signal sched_fifo_empty                      : std_logic;
+  signal sched_fifo_full                       : std_logic;
+  signal sched_fifo_cnt                        : unsigned(g_num_streams_log downto 0);
+  signal sched_fifo_overflow                   : std_logic;
+  signal sched_fifo_underflow                  : std_logic;
 
   -- Client connections
   signal client_req_src                     : std_logic_vector(g_num_clients-1 downto 0);
@@ -181,6 +199,7 @@ begin
       i_ctrl_aximm_w_to_c    => eth_axi_w_to_c
     );
 
+
   regs : entity siriushdl.dbe_output_packetizer_cheby_1_0
     port map(
       aclk                                               => i_eth_clk,
@@ -207,21 +226,59 @@ begin
       rdata                                              => eth_axi_w_to_c.rdata,
       rresp                                              => eth_axi_w_to_c.rresp,
 
-      -- REG gen_ctrl
-      gen_ctrl_enable_o                                  => gen_enable, 
+      -- REG packetizer_ctrl
+      packetizer_ctrl_internal_client_0_enable_o                       => internal_client_enable(0),
+      packetizer_ctrl_internal_client_1_enable_o                       => internal_client_enable(1),
+      packetizer_ctrl_sched_enable_o                                   => sched_enable,
+      packetizer_ctrl_gen_enable_o                                     => gen_enable,
 
-      -- REG gen_status
-      gen_status_running_i                               => gen_running,
+      -- REG packetizer_status
+      packetizer_status_internal_client_0_included_i                   => internal_client_included(0),
+      packetizer_status_internal_client_0_running_i                    => internal_client_running(0),
+      packetizer_status_internal_client_1_included_i                   => internal_client_included(1),
+      packetizer_status_internal_client_1_running_i                    => internal_client_running(1),
+      packetizer_status_sched_running_i                                => sched_running,
+      packetizer_status_gen_running_i                                  => gen_running,
 
-      -- REG gen_errors
-      gen_errors_client0_event_miss_i                    => client_event_miss(0),
-      gen_errors_client1_event_miss_i                    => client_event_miss(1),
-      gen_errors_queue_status_event_miss_i               => queue_status_sched_event_miss,
-      gen_errors_shaper_fifo_recirc_event_miss_i         => shaper_fifo_recirc_event_miss,
-      gen_errors_shaper_fifo_overflow_i                  => shaper_fifo_overflow ,
-      gen_errors_shaper_fifo_underflow_i                 => shaper_fifo_underflow,
-      gen_errors_sched_fifo_overflow_i                   => sched_fifo_overflow,
-      gen_errors_sched_fifo_underflow_i                  => sched_fifo_underflow,
+      -- REG internal_client_config0
+      internal_clients_0_internal_client_config0_gen_num_streams_o     => internal_client_gen_num_streams_max(0),
+      internal_clients_0_internal_client_config0_starting_stream_id_o  => internal_client_start_stream_id_max(0),
+      internal_clients_0_internal_client_config0_gen_mode_o            => internal_client_gen_mode(0),
+                                                                                          
+      -- REG internal_client_config1                                                      
+      internal_clients_0_internal_client_config1_queue_update_cycles_o => internal_client_queue_update_cycles(0),
+      internal_clients_0_internal_client_config1_queue_update_bytes_o  => internal_client_queue_update_bytes(0),
+                                                                                          
+      -- REG internal_client_config2                                                      
+      internal_clients_0_internal_client_config2_gen_limit_o           => internal_client_gen_limit(0),
+
+      -- REG internal_client_config0
+      internal_clients_1_internal_client_config0_gen_num_streams_o     => internal_client_gen_num_streams_max(1),
+      internal_clients_1_internal_client_config0_starting_stream_id_o  => internal_client_start_stream_id_max(1),
+      internal_clients_1_internal_client_config0_gen_mode_o            => internal_client_gen_mode(1),
+                                                                                          
+      -- REG internal_client_config1                                                      
+      internal_clients_1_internal_client_config1_queue_update_cycles_o => internal_client_queue_update_cycles(1),
+      internal_clients_1_internal_client_config1_queue_update_bytes_o  => internal_client_queue_update_bytes(1),
+                                                                                          
+      -- REG internal_client_config2                                                      
+      internal_clients_1_internal_client_config2_gen_limit_o           => internal_client_gen_limit(1),
+
+      -- REG sched_config0
+      sched_config0_gen_mode_o                                         => sched_gen_mode,
+
+      -- REG sched_config1
+      sched_config1_gen_limit_o                                        => sched_gen_limit,
+
+      -- REG packetizer_errors
+      packetizer_errors_client0_event_miss_i                    => client_event_miss(0),
+      packetizer_errors_client1_event_miss_i                    => client_event_miss(1),
+      packetizer_errors_queue_status_event_miss_i               => queue_status_sched_event_miss,
+      packetizer_errors_shaper_fifo_recirc_event_miss_i         => shaper_fifo_recirc_event_miss,
+      packetizer_errors_shaper_fifo_overflow_i                  => shaper_fifo_overflow ,
+      packetizer_errors_shaper_fifo_underflow_i                 => shaper_fifo_underflow,
+      packetizer_errors_sched_fifo_overflow_i                   => sched_fifo_overflow,
+      packetizer_errors_sched_fifo_underflow_i                  => sched_fifo_underflow,
 
       -- REG mac_da_lo
       egress_ports_0_mac_da_lo_o                         => egr_port_0_config.mac_da(31 downto 0),
@@ -596,35 +653,53 @@ begin
 
   gen_client_src : if(g_use_internal_client) generate
   begin
-    simple_client : entity siriushdl.dbe_output_packetizer_simple_client_1_0
-      generic map(
-        g_num_clients         => g_num_clients,
-        g_num_clients_log     => g_num_clients_log,
-        g_num_streams_log     => g_num_streams_log,
-        g_queue_update_cycles => 17,
-        g_queue_update_bytes  => 1008
-      )
-      port map(
-        i_clk                        => i_eth_clk,
-        i_rst                        => i_eth_rst,
-      
-        -------------------------
-        -- Config/Status
-        -------------------------
-        i_enabled                    => gen_enable,
-      
-        -------------------------
-        -- Stream Queue Status Interface
-        -------------------------
-        o_client_req                 => client_req_src,
-        o_client_stream_id           => client_stream_id_src,
-        o_client_bytes_avail         => client_bytes_avail_src
-      );
+    assert (g_num_clients<=c_max_internal_clients) report "dbe_output_packetizer_1_0.vhd: Max number of supported internal clients exceeded" severity failure;
+    gen_clients : for client in c_max_internal_clients-1 downto 0 generate
+      gen_reqd_client : if(client<g_num_clients) generate
+      begin
+        internal_client_included(client) <= '1' when (g_use_internal_client=true and g_num_clients>=1) else '0';
+        internal_client_gen_num_streams(client) <= internal_client_gen_num_streams_max(client)(g_num_streams_log-1 downto 0);
+        internal_client_start_stream_id(client) <= internal_client_start_stream_id_max(client)(g_num_streams_log-1 downto 0);
+        simple_client : entity siriushdl.dbe_output_packetizer_simple_client_1_0
+          generic map(
+            g_num_streams_log     => g_num_streams_log
+          )
+          port map(
+            i_clk                        => i_eth_clk,
+            i_rst                        => i_eth_rst,
+          
+            -------------------------
+            -- Config/Status
+            -------------------------
+            i_enabled                    => internal_client_enable(client),
+            o_running                    => internal_client_running(client),
+            i_gen_mode                   => internal_client_gen_mode(client),
+            i_gen_limit                  => unsigned(internal_client_gen_limit(client)),
+            i_gen_num_streams            => unsigned(internal_client_gen_num_streams(client)),
+            i_start_stream_id            => unsigned(internal_client_start_stream_id(client)),
+            i_queue_update_cycles        => unsigned(internal_client_queue_update_cycles(client)),
+            i_queue_update_bytes         => unsigned(internal_client_queue_update_bytes(client)),
+          
+            -------------------------
+            -- Stream Queue Status Interface
+            -------------------------
+            o_client_req                 => client_req_src(client),
+            o_client_stream_id           => client_stream_id_src(client),
+            o_client_bytes_avail         => client_bytes_avail_src(client)
+          );
+      else generate
+      begin
+        internal_client_included(client) <= '0';
+        internal_client_running(client) <= '0';
+      end generate;
+    end generate;
   else generate
   begin
-    client_req_src         <= i_client_req;
-    client_stream_id_src   <= i_client_stream_id;
-    client_bytes_avail_src <= i_client_bytes_avail;
+    internal_client_included <= (others=>'0');
+    internal_client_running  <= (others=>'0');
+    client_req_src           <= i_client_req;
+    client_stream_id_src     <= i_client_stream_id;
+    client_bytes_avail_src   <= i_client_bytes_avail;
   end generate;
 
   pkt_gen : entity siriushdl.dbe_output_packetizer_generator_1_0
@@ -714,6 +789,12 @@ begin
     port map(
       i_clk                           => i_eth_clk,
       i_rst                           => i_eth_rst,
+
+      -- Sched Configuration
+      i_enabled                       => sched_enable,
+      o_running                       => sched_running,
+      i_gen_mode                      => sched_gen_mode,
+      i_gen_limit                     => unsigned(sched_gen_limit),
 
       -- Egress Port Config
       i_egr_port_0_tx_rate            => egr_port_0_config.max_l2_rate,

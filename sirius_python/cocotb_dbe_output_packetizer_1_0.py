@@ -7,7 +7,7 @@
 import cocotb, logging
 from vcst.utils import set_top_level,parameterize_test
 from cocotb.result import TestSuccess, TestFailure
-from cocotb.triggers import RisingEdge
+from cocotb.triggers import RisingEdge, Timer
 from cocotbext.axi import AxiLiteBus, AxiLiteMaster
 from sirius_hdl_coco_helpers_1_0 import reset_dut, write_axi_int, read_axi_int
 from dbe_ip_utils.driver_utils.object_logging import LoggedObjectManager, LoggedObject
@@ -344,7 +344,7 @@ async def checkTestResults(dut,
 # Test
 #############################################
 @cocotb.coroutine
-async def packetGenTest(dut, dataGenBytes:int, genConfig:OutputPacketizerConfig, switchConfig:SwitchConfig, enableDebug:bool):
+async def packetGenTest(dut, dataGenBytes:int, packetizerConfig:OutputPacketizerConfig, switchConfig:SwitchConfig, enableDebug:bool):
   # Setup root-level logging provided by cocotb
   dut._log.setLevel(logging.INFO)
 
@@ -392,7 +392,7 @@ async def packetGenTest(dut, dataGenBytes:int, genConfig:OutputPacketizerConfig,
   # The DBE switch is configured to forward streams to some number of egress ports either explicitly or implicitly (broadcast/snoop)
   gen0StreamStats = getTxExpectations(dut,
                                       queueUpdateRateCycles=17, queueUpdateBytes=1008, totalQueueBytesToSend=dataGenBytes,
-                                      outputPacketizer=dutPyIf.core, outputPacketizerConfig=genConfig)
+                                      outputPacketizer=dutPyIf.core, outputPacketizerConfig=packetizerConfig)
 
   (ana0StreamStats, ana1StreamStats, ana2StreamStats) = getRxExpectations(dut,
                                                                           gen0StreamStats,
@@ -405,7 +405,7 @@ async def packetGenTest(dut, dataGenBytes:int, genConfig:OutputPacketizerConfig,
 
   dut._log.info("Configuring Output Packetizer")
   await configDone(dut, False)
-  await cocotb.external(dutPyIf.core.configAll)(genConfig)
+  await cocotb.external(dutPyIf.core.configAll)(packetizerConfig)
   dut._log.info("Done configuring Output Packetizer")
   dut._log.info("Configuring DBE Switch")
   await cocotb.external(switchPyIf.core.configAll)(switchConfig)
@@ -413,10 +413,16 @@ async def packetGenTest(dut, dataGenBytes:int, genConfig:OutputPacketizerConfig,
   await configDone(dut, True)
 
   dut._log.info("Starting Generator and Analyzer")
-  await cocotb.external(dutPyIf.core.enable)()
+  await cocotb.external(dutPyIf.core.enableAll)()
 
   # Start the external client (might not be used depending on the output_packetizer configuration)
   await tbStartExtClient(dut) 
+
+  await Timer(100, units='us')
+
+  await cocotb.external(dutPyIf.core.disableAll)()
+  await Timer(1, units='us')
+  await cocotb.external(dutPyIf.core.enableAll)()
 
   # Wait for generators/analyzers to finish
   await tbTestDone(dut) 
@@ -441,47 +447,66 @@ async def packetGenTest(dut, dataGenBytes:int, genConfig:OutputPacketizerConfig,
 numExternalEthMacs= 2
 numStreamsInTest = 64
 
-genConfig = OutputPacketizerConfig()
+packetizerConfig = OutputPacketizerConfig()
 
 # Initialize the config structure
 for egressPort in range(numExternalEthMacs):
-  genConfig.addEgressPortConfig(OutputPacketizerEgressPortConfig())
+  packetizerConfig.addEgressPortConfig(OutputPacketizerEgressPortConfig())
 
   # Populate egress port config
-  genConfig.egressPortConfigs[egressPort].portId           = egressPort
-  genConfig.egressPortConfigs[egressPort].macDa            = int(f"0x7E012345678{egressPort}",16)
-  genConfig.egressPortConfigs[egressPort].macSa            = int(f"0x7E9ABCDEF10{egressPort}",16)
-  genConfig.egressPortConfigs[egressPort].numVlans         = egressPort
-  genConfig.egressPortConfigs[egressPort].vlan1.tpid       = 0x8100
-  genConfig.egressPortConfigs[egressPort].vlan1.pbit       = 7
-  genConfig.egressPortConfigs[egressPort].vlan1.dei        = 0
-  genConfig.egressPortConfigs[egressPort].vlan1.vid        = int(f"0x10{egressPort}",16)
-  genConfig.egressPortConfigs[egressPort].vlan2.tpid       = 0x0
-  genConfig.egressPortConfigs[egressPort].vlan2.pbit       = 0
-  genConfig.egressPortConfigs[egressPort].vlan2.dei        = 0
-  genConfig.egressPortConfigs[egressPort].vlan2.vid        = 0x0
-  genConfig.egressPortConfigs[egressPort].etype            = 0x0800 # IPv4
-  genConfig.egressPortConfigs[egressPort].dscp             = 0
-  genConfig.egressPortConfigs[egressPort].ipv4Sa.ipAddrStr = f"192.168.1.{egressPort}"
-  genConfig.egressPortConfigs[egressPort].udpDp            = 0
-  genConfig.egressPortConfigs[egressPort].udpSp            = 0
-  genConfig.egressPortConfigs[egressPort].txRate           = 0
+  packetizerConfig.egressPortConfigs[egressPort].portId           = egressPort
+  packetizerConfig.egressPortConfigs[egressPort].macDa            = int(f"0x7E012345678{egressPort}",16)
+  packetizerConfig.egressPortConfigs[egressPort].macSa            = int(f"0x7E9ABCDEF10{egressPort}",16)
+  packetizerConfig.egressPortConfigs[egressPort].numVlans         = egressPort
+  packetizerConfig.egressPortConfigs[egressPort].vlan1.tpid       = 0x8100
+  packetizerConfig.egressPortConfigs[egressPort].vlan1.pbit       = 7
+  packetizerConfig.egressPortConfigs[egressPort].vlan1.dei        = 0
+  packetizerConfig.egressPortConfigs[egressPort].vlan1.vid        = int(f"0x10{egressPort}",16)
+  packetizerConfig.egressPortConfigs[egressPort].vlan2.tpid       = 0x0
+  packetizerConfig.egressPortConfigs[egressPort].vlan2.pbit       = 0
+  packetizerConfig.egressPortConfigs[egressPort].vlan2.dei        = 0
+  packetizerConfig.egressPortConfigs[egressPort].vlan2.vid        = 0x0
+  packetizerConfig.egressPortConfigs[egressPort].etype            = 0x0800 # IPv4
+  packetizerConfig.egressPortConfigs[egressPort].dscp             = 0
+  packetizerConfig.egressPortConfigs[egressPort].ipv4Sa.ipAddrStr = f"192.168.1.{egressPort}"
+  packetizerConfig.egressPortConfigs[egressPort].udpDp            = 0
+  packetizerConfig.egressPortConfigs[egressPort].udpSp            = 0
+  packetizerConfig.egressPortConfigs[egressPort].txRate           = 0
 
 # Initialize the config structure
 for stream in range(numStreamsInTest):
-  genConfig.addStreamConfig(OutputPacketizerStreamConfig())
+  packetizerConfig.addStreamConfig(OutputPacketizerStreamConfig())
   # Populate stream config
-  genConfig.streamConfigs[stream].streamValid          = 1
-  genConfig.streamConfigs[stream].streamId             = stream
-  genConfig.streamConfigs[stream].ipv4Da.ipAddrStr     = f"192.168.2.{stream}"
-  genConfig.streamConfigs[stream].udpDp                = 0
-  genConfig.streamConfigs[stream].udpSp                = 0
+  packetizerConfig.streamConfigs[stream].streamValid          = 1
+  packetizerConfig.streamConfigs[stream].streamId             = stream
+  packetizerConfig.streamConfigs[stream].ipv4Da.ipAddrStr     = f"192.168.2.{stream}"
+  packetizerConfig.streamConfigs[stream].udpDp                = 0
+  packetizerConfig.streamConfigs[stream].udpSp                = 0
   # Total number of streams shared between clients so keep first half of streams aligned with size used by second half of streams
-  genConfig.streamConfigs[stream].pktSize              = 3000 + 10 * stream
-  genConfig.streamConfigs[stream].txRate               = 0
-  genConfig.streamConfigs[stream].egrPortId            = stream % numExternalEthMacs
-  genConfig.streamConfigs[stream].broadcast            = 0
-  genConfig.streamConfigs[stream].snoop                = 0
+  packetizerConfig.streamConfigs[stream].pktSize              = 3000 + 10 * stream
+  packetizerConfig.streamConfigs[stream].txRate               = 0
+  packetizerConfig.streamConfigs[stream].egrPortId            = stream % numExternalEthMacs
+  packetizerConfig.streamConfigs[stream].broadcast            = 0
+  packetizerConfig.streamConfigs[stream].snoop                = 0
+
+# Initialize the generation config
+packetizerConfig.addGenConfig(OutputPacketizerGenConfig(numInternalClients=2))
+packetizerConfig.genConfig.internalClientConfigs[0].genMode = 0
+packetizerConfig.genConfig.internalClientConfigs[0].genNumStreams = 32
+packetizerConfig.genConfig.internalClientConfigs[0].genStartStreamId = 0
+packetizerConfig.genConfig.internalClientConfigs[0].genLimit = 0
+packetizerConfig.genConfig.internalClientConfigs[0].queueUpdateCycles = 17
+packetizerConfig.genConfig.internalClientConfigs[0].queueUpdateBytes = 1008
+
+packetizerConfig.genConfig.internalClientConfigs[1].genMode = 0
+packetizerConfig.genConfig.internalClientConfigs[1].genNumStreams = 32
+packetizerConfig.genConfig.internalClientConfigs[1].genStartStreamId = 32
+packetizerConfig.genConfig.internalClientConfigs[1].genLimit = 0
+packetizerConfig.genConfig.internalClientConfigs[1].queueUpdateCycles = 17
+packetizerConfig.genConfig.internalClientConfigs[1].queueUpdateBytes = 1008
+
+packetizerConfig.genConfig.schedGenMode = 1 # Packet-based Limits
+packetizerConfig.genConfig.schedGenLimit = 1 # Number of packets to generate
 
 ####################################################
 # Config for the DBE Switch
@@ -501,14 +526,14 @@ switchConfig.ingPortConfigs[ingPort].ingPortId = ingPort
 switchConfig.ingPortConfigs[ingPort].luMode = 1 # 1 = StreamID-based lookups
 
 # Populate an entry for each stream configured 
-for index in range(len(genConfig.streamConfigs)):
+for index in range(len(packetizerConfig.streamConfigs)):
   switchConfig.ingPortConfigs[ingPort].addLookupEntry(SwitchLookupEntry())
   # Mirror generator config for now
-  switchConfig.ingPortConfigs[ingPort].luEntries[index].valid     = genConfig.streamConfigs[index].streamValid
-  switchConfig.ingPortConfigs[ingPort].luEntries[index].entryId   = genConfig.streamConfigs[index].streamId
-  switchConfig.ingPortConfigs[ingPort].luEntries[index].egrPortId = genConfig.streamConfigs[index].egrPortId
-  switchConfig.ingPortConfigs[ingPort].luEntries[index].broadcast = genConfig.streamConfigs[index].broadcast
-  switchConfig.ingPortConfigs[ingPort].luEntries[index].snoop     = genConfig.streamConfigs[index].snoop
+  switchConfig.ingPortConfigs[ingPort].luEntries[index].valid     = packetizerConfig.streamConfigs[index].streamValid
+  switchConfig.ingPortConfigs[ingPort].luEntries[index].entryId   = packetizerConfig.streamConfigs[index].streamId
+  switchConfig.ingPortConfigs[ingPort].luEntries[index].egrPortId = packetizerConfig.streamConfigs[index].egrPortId
+  switchConfig.ingPortConfigs[ingPort].luEntries[index].broadcast = packetizerConfig.streamConfigs[index].broadcast
+  switchConfig.ingPortConfigs[ingPort].luEntries[index].snoop     = packetizerConfig.streamConfigs[index].snoop
 
 #############################
 # Ing Port 1 (Analyzer 0 Loopback)
@@ -528,8 +553,8 @@ switchConfig.ingPortConfigs[ingPort].luEntries[0].egrPortId = 2
 switchConfig.ingPortConfigs[ingPort].luEntries[0].broadcast = 0
 switchConfig.ingPortConfigs[ingPort].luEntries[0].snoop     = 0
 
-dataGenBytes = int(1E6)
-parameterize_test(packetGenTest,"PacketGeneratorTest_Basic", dataGenBytes, genConfig, switchConfig, False)
+dataGenBytes = int(1E7)
+parameterize_test(packetGenTest,"PacketGeneratorTest_Basic", dataGenBytes, packetizerConfig, switchConfig, False)
 
 set_top_level(top_level="dbe_output_packetizer_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")
 

@@ -6,18 +6,73 @@
 
 |0x0000
 |REG
-|gen_ctrl
-|gen_ctrl
+|packetizer_ctrl
+|packetizer_ctrl
 
 |0x0004
 |REG
-|gen_status
-|gen_status
+|packetizer_status
+|packetizer_status
 
-|0x0008
+|0x0020-0x003f
+|BLOCK
+|internal_clients
+|internal_clients
+
+|0x0020-0x002b
+|BLOCK
+|internal_clients.0
+|internal_clients_0
+
+|0x0020
 |REG
-|gen_errors
-|gen_errors
+|internal_clients.0.internal_client_config0
+|internal_clients_0_internal_client_config0
+
+|0x0024
+|REG
+|internal_clients.0.internal_client_config1
+|internal_clients_0_internal_client_config1
+
+|0x0028
+|REG
+|internal_clients.0.internal_client_config2
+|internal_clients_0_internal_client_config2
+
+|0x002c-0x0037
+|BLOCK
+|internal_clients.1
+|internal_clients_1
+
+|0x002c
+|REG
+|internal_clients.1.internal_client_config0
+|internal_clients_1_internal_client_config0
+
+|0x0030
+|REG
+|internal_clients.1.internal_client_config1
+|internal_clients_1_internal_client_config1
+
+|0x0034
+|REG
+|internal_clients.1.internal_client_config2
+|internal_clients_1_internal_client_config2
+
+|0x0040
+|REG
+|sched_config0
+|sched_config0
+
+|0x0044
+|REG
+|sched_config1
+|sched_config1
+
+|0x0048
+|REG
+|packetizer_errors
+|packetizer_errors
 
 |0x0080-0x00ff
 |BLOCK
@@ -5956,14 +6011,14 @@
 |===
 
 == Registers description
-=== gen_ctrl
+=== packetizer_ctrl
 [horizontal]
-HDL name:: gen_ctrl
+HDL name:: packetizer_ctrl
 address:: 0x0
 block offset:: 0x0
 access mode:: rw
 
-Control for the entire generator
+Controls for components of the DBE Output Packetizer
 
 [cols="8*^"]
 |===
@@ -6033,25 +6088,541 @@ Control for the entire generator
 
 | -
 | -
+s| gen_enable
+s| sched_enable
+s| internal_client_1_enable
 | -
+s| internal_client_0_enable
 | -
-| -
-| -
-| -
-s| enable
 |===
 
-enable::
-Allows packets to be generated; Only change config when generator is disabled and not running.
+internal_client_0_enable::
+Allows internal client to generate queue updates; Only change client config when the client is disabled and not running.
+internal_client_1_enable::
+Allows internal client to generate queue updates; Only change client config when the client is disabled and not running.
+sched_enable::
+Allows packets to be scheduled; Only change sched config when the sched is disabled and not running.
+gen_enable::
+Allows packets to be generated; Only change gen config when the generator is disabled and not running.
 
-=== gen_status
+=== packetizer_status
 [horizontal]
-HDL name:: gen_status
+HDL name:: packetizer_status
 address:: 0x4
 block offset:: 0x4
 access mode:: ro
 
-Important status bits for the generator
+Important status bits for components of the DBE Output Packetizer
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+s| gen_running
+s| sched_running
+s| internal_client_1_running
+s| internal_client_1_included
+s| internal_client_0_running
+s| internal_client_0_included
+|===
+
+internal_client_0_included::
+1 -> internal client 0 was included in the build (build-time configurable)
+internal_client_0_running::
+1 -> internal client 0 is running so don't change client config
+internal_client_1_included::
+1 -> internal client 1 was included in the build (build-time configurable)
+internal_client_1_running::
+1 -> internal client 0 is running so don't change client config
+sched_running::
+0 -> generator isn't running so safe to change config; 1 -> generator is running so don't change config
+gen_running::
+0 -> generator isn't running so safe to change config; 1 -> generator is running so don't change config
+
+=== internal_clients.0.internal_client_config0
+[horizontal]
+HDL name:: internal_clients_0_internal_client_config0
+address:: 0x20
+block offset:: 0x0
+access mode:: rw
+
+Config for the internal client
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+2+s| gen_mode[1:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| starting_stream_id[7:0]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| gen_num_streams[7:0]
+|===
+
+gen_num_streams::
+Number of streams to generate
+starting_stream_id::
+Stream ID this client starts with
+gen_mode::
+0 -> generate request per config as long as enabled; 1 -> generate requests per config up to byte limit
+
+=== internal_clients.0.internal_client_config1
+[horizontal]
+HDL name:: internal_clients_0_internal_client_config1
+address:: 0x24
+block offset:: 0x4
+access mode:: rw
+
+Config for the internal client
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| queue_update_bytes[15:8]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| queue_update_bytes[7:0]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| queue_update_cycles[7:0]
+|===
+
+queue_update_cycles::
+Number of cycles per client request
+queue_update_bytes::
+Number of bytes each queue update event contains
+
+=== internal_clients.0.internal_client_config2
+[horizontal]
+HDL name:: internal_clients_0_internal_client_config2
+address:: 0x28
+block offset:: 0x8
+access mode:: rw
+
+Config for the internal client
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| gen_limit[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| gen_limit[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| gen_limit[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| gen_limit[7:0]
+|===
+
+gen_limit::
+Max units the client can generate (based on gen_mode setting)
+
+=== internal_clients.1.internal_client_config0
+[horizontal]
+HDL name:: internal_clients_1_internal_client_config0
+address:: 0x2c
+block offset:: 0x0
+access mode:: rw
+
+Config for the internal client
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+2+s| gen_mode[1:0]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| starting_stream_id[7:0]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| gen_num_streams[7:0]
+|===
+
+gen_num_streams::
+Number of streams to generate
+starting_stream_id::
+Stream ID this client starts with
+gen_mode::
+0 -> generate request per config as long as enabled; 1 -> generate requests per config up to byte limit
+
+=== internal_clients.1.internal_client_config1
+[horizontal]
+HDL name:: internal_clients_1_internal_client_config1
+address:: 0x30
+block offset:: 0x4
+access mode:: rw
+
+Config for the internal client
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| queue_update_bytes[15:8]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| queue_update_bytes[7:0]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| queue_update_cycles[7:0]
+|===
+
+queue_update_cycles::
+Number of cycles per client request
+queue_update_bytes::
+Number of bytes each queue update event contains
+
+=== internal_clients.1.internal_client_config2
+[horizontal]
+HDL name:: internal_clients_1_internal_client_config2
+address:: 0x34
+block offset:: 0x8
+access mode:: rw
+
+Config for the internal client
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| gen_limit[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| gen_limit[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| gen_limit[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| gen_limit[7:0]
+|===
+
+gen_limit::
+Max units the client can generate (based on gen_mode setting)
+
+=== sched_config0
+[horizontal]
+HDL name:: sched_config0
+address:: 0x40
+block offset:: 0x40
+access mode:: rw
+
+Config for the scheduler
 
 [cols="8*^"]
 |===
@@ -6125,18 +6696,77 @@ Important status bits for the generator
 | -
 | -
 | -
-| -
-s| running
+2+s| gen_mode[1:0]
 |===
 
-running::
-0 -> generator isn't running so safe to change config; 1 -> generator is running so don't change config
+gen_mode::
+0 -> generate request per config as long as enabled; 1 -> generate requests per config up to pkt limit
 
-=== gen_errors
+=== sched_config1
 [horizontal]
-HDL name:: gen_errors
-address:: 0x8
-block offset:: 0x8
+HDL name:: sched_config1
+address:: 0x44
+block offset:: 0x44
+access mode:: rw
+
+Config for the scheduler
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| gen_limit[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| gen_limit[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| gen_limit[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| gen_limit[7:0]
+|===
+
+gen_limit::
+Max units the scheduler can generate (based on gen_mode setting)
+
+=== packetizer_errors
+[horizontal]
+HDL name:: packetizer_errors
+address:: 0x48
+block offset:: 0x48
 access mode:: rw
 
 Errors from various components of the generator

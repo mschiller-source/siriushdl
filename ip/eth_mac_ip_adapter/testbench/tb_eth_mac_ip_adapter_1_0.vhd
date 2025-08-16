@@ -49,9 +49,11 @@ library siriushdl;
 
 entity tb_eth_mac_ip_adapter_1_0 is
   generic (
-    seg_bus_width   : natural range 64 to 1024;
-    num_segs        : natural range 1 to 16;
-    use_external_ip : boolean
+    seg_bus_width        : natural range 64 to 1024;
+    num_segs             : natural range 1 to 16;
+    use_external_ip      : boolean;
+    g_tx_seg_bus_if_regs : boolean;
+    g_rx_seg_bus_if_regs : boolean
   );
   port (
     --------------------
@@ -1044,10 +1046,12 @@ begin
 
   uut : entity siriushdl.eth_mac_ip_adapter_1_0(rtl)
     generic map (
-      arst0_srst1   => '0',
-      rst_act_lvl   => rst_config.active_lvl,
-      seg_bus_width => seg_bus_width,
-      num_segs      => num_segs
+      arst0_srst1          => '0',
+      rst_act_lvl          => rst_config.active_lvl,
+      seg_bus_width        => seg_bus_width,
+      num_segs             => num_segs,
+      g_tx_seg_bus_if_regs => g_tx_seg_bus_if_regs,
+      g_rx_seg_bus_if_regs => g_rx_seg_bus_if_regs
     )
     port map (
       --------------------

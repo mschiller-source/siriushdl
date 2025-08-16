@@ -167,6 +167,7 @@ package seg_bus_tb_package is
     on0_off1         : std_logic;
     on_off_cnt       : natural;
     on_off_target    : natural;
+    credit           : real;
   end record;
   --------------------------------------------
   --------------------------------------------
@@ -234,7 +235,8 @@ package seg_bus_tb_package is
   constant backpressure_state_null : backpressure_state_record := (
     on0_off1         => '0',
     on_off_cnt       => 0,
-    on_off_target    => 0
+    on_off_target    => 0,
+    credit           => 0.0
   );
 
   --------------------------------------------
@@ -764,47 +766,49 @@ package body seg_bus_tb_package is
                              variable seed2              : inout integer;
                              variable backpressure_state : inout backpressure_state_record;
                              signal   ready              : out   std_logic) is
+    variable v_credit : real := 0.0;
   begin
-      ready <= '1'; -- DEFAULT
-      if(rx_config.bp_mode=0) then
-        -- No backpressure
-        ready <= '1';
+    ready <= '1'; -- DEFAULT
+    if(rx_config.bp_mode=0) then
+      -- No backpressure
+      ready <= '1';
 
-      elsif(rx_config.bp_mode=1) then
-        -- Random
-        if(backpressure_state.on_off_cnt<backpressure_state.on_off_target) then
-          if(backpressure_state.on0_off1='0') then
-            ready <= '0';
-          else
-            ready <= '1';
-          end if;
-          backpressure_state.on_off_cnt := backpressure_state.on_off_cnt + 1;
+    elsif(rx_config.bp_mode=1) then
+      -- Random
+      if(backpressure_state.on_off_cnt<backpressure_state.on_off_target) then
+        if(backpressure_state.on0_off1='0') then
+          ready <= '0';
+        else
+          ready <= '1';
         end if;
-        
-        -- If the current backpressure cycle (on/off) satisfies the target
-        -- Swap to off/on for the next iteration
-        if(backpressure_state.on_off_cnt=backpressure_state.on_off_target) then
-          backpressure_state.on_off_cnt := 0;
-          if(backpressure_state.on0_off1='0') then
-            backpressure_state.on0_off1 := '1';
-            rand_int(rx_config.bp_min_off, rx_config.bp_max_off, seed1, seed2, backpressure_state.on_off_target);
-          else
-            backpressure_state.on0_off1 := '0';
-            rand_int(rx_config.bp_min_on, rx_config.bp_max_on, seed1, seed2, backpressure_state.on_off_target);
-          end if;
-        end if;
-
-      else
-        --credit := credit + rx_config.target_avg_seg_bus_clk_mhz;
-        --if(credit > rx_config.target_avg_seg_bus_clk_mhz) then
-        --  seg_bus_ready <= '1';
-        --  credit := credit - rx_config.actual_seg_bus_clk_mhz;
-        --else
-        --  seg_bus_ready <= '0';
-        --end if;
-        ready <= '1';
-        assert (false) report "seg_bus_package.vhd: Provided bp_mode not supported. Defaulting to no backpressure" severity error;
+        backpressure_state.on_off_cnt := backpressure_state.on_off_cnt + 1;
       end if;
+      
+      -- If the current backpressure cycle (on/off) satisfies the target
+      -- Swap to off/on for the next iteration
+      if(backpressure_state.on_off_cnt=backpressure_state.on_off_target) then
+        backpressure_state.on_off_cnt := 0;
+        if(backpressure_state.on0_off1='0') then
+          backpressure_state.on0_off1 := '1';
+          rand_int(rx_config.bp_min_off, rx_config.bp_max_off, seed1, seed2, backpressure_state.on_off_target);
+        else
+          backpressure_state.on0_off1 := '0';
+          rand_int(rx_config.bp_min_on, rx_config.bp_max_on, seed1, seed2, backpressure_state.on_off_target);
+        end if;
+      end if;
+
+    elsif(rx_config.bp_mode=2) then
+      backpressure_state.credit := backpressure_state.credit + rx_config.target_avg_seg_bus_clk_mhz;
+      if(backpressure_state.credit > rx_config.target_avg_seg_bus_clk_mhz) then
+        ready <= '1';
+        backpressure_state.credit := backpressure_state.credit - rx_config.actual_seg_bus_clk_mhz;
+      else
+        ready <= '0';
+      end if;
+    else
+      ready <= '1';
+      assert (false) report "seg_bus_package.vhd: Provided bp_mode not supported. Defaulting to no backpressure" severity error;
+    end if;
   end procedure;
 
   procedure seg_bus_rx(       rx_config     : in  rx_config_record;

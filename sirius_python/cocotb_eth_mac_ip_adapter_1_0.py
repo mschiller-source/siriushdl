@@ -35,8 +35,13 @@ async def configDone(dut, done:bool):
     dut.i_aximm_config_done.value = 0
 
 # Function to wait for the tb o_config_req signal to be asserted
-async def tbConfigReq(dut):
+async def waitForConfigReq(dut):
   while dut.o_config_req.value!=1:
+    await Timer(10, units='ns')
+
+# Function to wait for the tb o_config_req signal to be asserted
+async def waitForConfigAck(dut):
+  while dut.o_config_req.value!=0:
     await Timer(10, units='ns')
 
 # Function to wait for the tb o_test_case_done signal to be asserted
@@ -133,7 +138,7 @@ async def ethernetMacIpAdapterTest(dut, enableDebug:bool):
   while not testDone:
     # Wait for TB to finish initing first
     dut._log.info("Waiting for test case to init")
-    await tbConfigReq(dut)
+    await waitForConfigReq(dut)
 
     # Reset the MAC IP
     await resetMacIp(dut, dutPyIf)
@@ -142,6 +147,9 @@ async def ethernetMacIpAdapterTest(dut, enableDebug:bool):
     await cocotb.external(dutPyIf.core.enableMacPort)()
 
     await configDone(dut, True)
+    await waitForConfigAck(dut)
+    # Immediately deassert configDone so the next test case doesn't prematurely fire
+    await configDone(dut, False)
 
     dut._log.info("Waiting for test case to finish")
 

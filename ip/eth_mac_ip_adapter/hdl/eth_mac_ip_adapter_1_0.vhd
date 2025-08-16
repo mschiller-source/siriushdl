@@ -25,10 +25,12 @@ library cern_general_cores;
 
 entity eth_mac_ip_adapter_1_0 is
   generic (
-    arst0_srst1   : std_logic;
-    rst_act_lvl   : std_logic;
-    seg_bus_width : natural range 64 to 1024;
-    num_segs      : natural range 1 to 16
+    arst0_srst1          : std_logic;
+    rst_act_lvl          : std_logic;
+    seg_bus_width        : natural range 64 to 1024;
+    num_segs             : natural range 1 to 16;
+    g_tx_seg_bus_if_regs : boolean;
+    g_rx_seg_bus_if_regs : boolean
   );
   port (
     --------------------
@@ -388,22 +390,68 @@ o_rx_arst_n_sync <= '0';
     q_o(0)    => ip_resets_tx_data_path_en_tx_clk_sync 
   );
 
-  p_tx_if_ctrl_xlat : process(i_tx_clk, i_tx_clk_arst)
-    procedure reset is
-    begin
-      o_tx_mac_valid     <= '0';
-      o_tx_mac_inframe   <= (others=>'0');
-      o_tx_mac_eop_empty <= (others=>'0');
-      o_tx_mac_error     <= (others=>'0');
-      o_tx_mac_skip_crc  <= (others=>'0');
-    end procedure;
+  gen_tx_seg_bus_if_regs : if(g_tx_seg_bus_if_regs) generate
   begin
-    if(arst0_srst1='0' and i_tx_clk_arst=rst_act_lvl) then
-       reset;
-    elsif(i_tx_clk'event and i_tx_clk='1') then
-      if(arst0_srst1='1' and i_tx_clk_srst=rst_act_lvl) then
-        reset;
-      else
+    p_tx_if_ctrl_xlat : process(i_tx_clk, i_tx_clk_arst)
+      procedure reset is
+      begin
+        o_tx_mac_valid     <= '0';
+        o_tx_mac_inframe   <= (others=>'0');
+        o_tx_mac_eop_empty <= (others=>'0');
+        o_tx_mac_error     <= (others=>'0');
+        o_tx_mac_skip_crc  <= (others=>'0');
+      end procedure;
+    begin
+      if(arst0_srst1='0' and i_tx_clk_arst=rst_act_lvl) then
+         reset;
+      elsif(i_tx_clk'event and i_tx_clk='1') then
+        if(arst0_srst1='1' and i_tx_clk_srst=rst_act_lvl) then
+          reset;
+        else
+          -- The significance of the IP's interface flows from right to left byte-wise.
+          -- Within each byte, significance is left to right.
+          -- E.g. The first transmitted byte of the IP's interface is o_tx_mac_data[7:0]
+          --
+          -- The significance of the internal seg_bus_if_record flows from left to right byte-wise.
+          -- Within each byte, significance is left to right.
+          -- E.g. The first transmitted byte of the seg_bus_if_record is data[frag_15][63:0]
+          if(ip_resets_tx_data_path_en_tx_clk_sync='1') then
+            -- valid
+            o_tx_mac_valid <= i_tx_mac_seg_bus_if.seg_bus.valid;
+
+            for seg in 0 to num_segs-1 loop
+              -- inframe
+              o_tx_mac_inframe(seg) <= i_tx_mac_seg_bus_if.seg_bus.inframe(num_segs-1-seg);
+              -- eop_empty
+              o_tx_mac_eop_empty((seg+1)*eop_empty_bits-1 downto seg*eop_empty_bits) <= i_tx_mac_seg_bus_if.seg_bus.eop_empty(num_segs-1-seg)(eop_empty_bits-1 downto 0);
+              -- status/error control
+              o_tx_mac_error(seg) <= i_tx_mac_seg_bus_if.error(num_segs-1-seg);
+              o_tx_mac_skip_crc(seg) <= i_tx_mac_seg_bus_if.skip_crc(num_segs-1-seg);
+            end loop;
+          else
+            -- Don't signal to the MAC IP until it is ready
+            -- valid
+            o_tx_mac_valid <= '0';
+
+            for seg in 0 to num_segs-1 loop
+              -- inframe
+              o_tx_mac_inframe(seg) <= '0';
+              -- eop_empty
+              o_tx_mac_eop_empty((seg+1)*eop_empty_bits-1 downto seg*eop_empty_bits) <= (others=>'0');
+              -- status/error control
+              o_tx_mac_error(seg) <= '0';
+              o_tx_mac_skip_crc(seg) <= '0';
+            end loop;
+          end if;
+        end if;
+      end if;
+    end process;
+
+    -- Don't bother resetting data since it is always accompanied by control signals that are reset
+    p_tx_if_data_xlat : process(i_tx_clk)
+      variable v_tx_seg_bus_if_byte                 : std_logic_vector(7 downto 0);
+    begin
+      if(i_tx_clk'event and i_tx_clk='1') then
         -- The significance of the IP's interface flows from right to left byte-wise.
         -- Within each byte, significance is left to right.
         -- E.g. The first transmitted byte of the IP's interface is o_tx_mac_data[7:0]
@@ -412,42 +460,29 @@ o_rx_arst_n_sync <= '0';
         -- Within each byte, significance is left to right.
         -- E.g. The first transmitted byte of the seg_bus_if_record is data[frag_15][63:0]
         if(ip_resets_tx_data_path_en_tx_clk_sync='1') then
-          -- valid
-          o_tx_mac_valid <= i_tx_mac_seg_bus_if.seg_bus.valid;
-
           for seg in 0 to num_segs-1 loop
-            -- inframe
-            o_tx_mac_inframe(seg) <= i_tx_mac_seg_bus_if.seg_bus.inframe(num_segs-1-seg);
-            -- eop_empty
-            o_tx_mac_eop_empty((seg+1)*eop_empty_bits-1 downto seg*eop_empty_bits) <= i_tx_mac_seg_bus_if.seg_bus.eop_empty(num_segs-1-seg)(eop_empty_bits-1 downto 0);
-            -- status/error control
-            o_tx_mac_error(seg) <= i_tx_mac_seg_bus_if.error(num_segs-1-seg);
-            o_tx_mac_skip_crc(seg) <= i_tx_mac_seg_bus_if.skip_crc(num_segs-1-seg);
+            -- data
+            for byte in 0 to seg_width_bytes-1 loop
+              v_tx_seg_bus_if_byte := i_tx_mac_seg_bus_if.seg_bus.data(num_segs-1-seg)((seg_width_bytes-byte)*8-1 downto (seg_width_bytes-byte-1)*8); -- @suppress "Superfluous reset: 'v_tx_seg_bus_if_byte' is not a register"
+              o_tx_mac_data((seg*seg_width_bytes+byte+1)*8-1 downto (seg*seg_width_bytes+byte)*8) <= v_tx_seg_bus_if_byte;
+            end loop;
           end loop;
         else
-          -- Don't signal to the MAC IP until it is ready
-          -- valid
-          o_tx_mac_valid <= '0';
-
           for seg in 0 to num_segs-1 loop
-            -- inframe
-            o_tx_mac_inframe(seg) <= '0';
-            -- eop_empty
-            o_tx_mac_eop_empty((seg+1)*eop_empty_bits-1 downto seg*eop_empty_bits) <= (others=>'0');
-            -- status/error control
-            o_tx_mac_error(seg) <= '0';
-            o_tx_mac_skip_crc(seg) <= '0';
+            -- data
+            for byte in 0 to seg_width_bytes-1 loop
+              o_tx_mac_data((seg*seg_width_bytes+byte+1)*8-1 downto (seg*seg_width_bytes+byte)*8) <= (others=>'0');
+            end loop;
           end loop;
         end if;
       end if;
-    end if;
-  end process;
-
-  -- Don't bother resetting data since it is always accompanied by control signals that are reset
-  p_tx_if_data_xlat : process(i_tx_clk)
-    variable v_tx_seg_bus_if_byte                 : std_logic_vector(7 downto 0);
+    end process;
+  else generate
   begin
-    if(i_tx_clk'event and i_tx_clk='1') then
+    -- valid
+    o_tx_mac_valid <= i_tx_mac_seg_bus_if.seg_bus.valid;
+    gen_seg_bus_segments : for seg in num_segs-1 downto 0 generate
+    begin
       -- The significance of the IP's interface flows from right to left byte-wise.
       -- Within each byte, significance is left to right.
       -- E.g. The first transmitted byte of the IP's interface is o_tx_mac_data[7:0]
@@ -455,24 +490,22 @@ o_rx_arst_n_sync <= '0';
       -- The significance of the internal seg_bus_if_record flows from left to right byte-wise.
       -- Within each byte, significance is left to right.
       -- E.g. The first transmitted byte of the seg_bus_if_record is data[frag_15][63:0]
-      if(ip_resets_tx_data_path_en_tx_clk_sync='1') then
-        for seg in 0 to num_segs-1 loop
-          -- data
-          for byte in 0 to seg_width_bytes-1 loop
-            v_tx_seg_bus_if_byte := i_tx_mac_seg_bus_if.seg_bus.data(num_segs-1-seg)((seg_width_bytes-byte)*8-1 downto (seg_width_bytes-byte-1)*8); -- @suppress "Superfluous reset: 'v_tx_seg_bus_if_byte' is not a register"
-            o_tx_mac_data((seg*seg_width_bytes+byte+1)*8-1 downto (seg*seg_width_bytes+byte)*8) <= v_tx_seg_bus_if_byte;
-          end loop;
-        end loop;
-      else
-        for seg in 0 to num_segs-1 loop
-          -- data
-          for byte in 0 to seg_width_bytes-1 loop
-            o_tx_mac_data((seg*seg_width_bytes+byte+1)*8-1 downto (seg*seg_width_bytes+byte)*8) <= (others=>'0');
-          end loop;
-        end loop;
-      end if;
-    end if;
-  end process;
+      -- inframe
+      o_tx_mac_inframe(seg) <= i_tx_mac_seg_bus_if.seg_bus.inframe(num_segs-1-seg);
+      -- eop_empty
+      o_tx_mac_eop_empty((seg+1)*eop_empty_bits-1 downto seg*eop_empty_bits) <= i_tx_mac_seg_bus_if.seg_bus.eop_empty(num_segs-1-seg)(eop_empty_bits-1 downto 0);
+      -- status/error control
+      o_tx_mac_error(seg) <= i_tx_mac_seg_bus_if.error(num_segs-1-seg);
+      o_tx_mac_skip_crc(seg) <= i_tx_mac_seg_bus_if.skip_crc(num_segs-1-seg);
+      -- data
+      gen_data_bytes : for byte in 0 to seg_width_bytes-1 generate
+        signal tx_seg_bus_if_byte : std_logic_vector(7 downto 0);
+      begin
+        tx_seg_bus_if_byte <= i_tx_mac_seg_bus_if.seg_bus.data(num_segs-1-seg)((seg_width_bytes-byte)*8-1 downto (seg_width_bytes-byte-1)*8); -- @suppress "Superfluous reset: 'v_tx_seg_bus_if_byte' is not a register"
+        o_tx_mac_data((seg*seg_width_bytes+byte+1)*8-1 downto (seg*seg_width_bytes+byte)*8) <= tx_seg_bus_if_byte;
+      end generate;
+    end generate;
+  end generate;
 
   -----------------------------
   -- RX
@@ -490,21 +523,60 @@ o_rx_arst_n_sync <= '0';
     q_o(0)    => ip_resets_rx_data_path_en_rx_clk_sync 
   );
 
-  p_rx_if_ctrl_xlat : process(i_rx_clk, i_rx_clk_arst)
-    procedure reset is
-    begin
-      seg_bus_if_ctrl_null(rx_mac_seg_bus_if_ctrl);
-      rx_mac_seg_bus_if_fcs_error <= (others=>'0');
-      rx_mac_seg_bus_if_error     <= (others=>(others=>'0'));
-      rx_mac_seg_bus_if_status    <= (others=>(others=>'0'));
-    end procedure;
+  gen_rx_seg_bus_if_regs : if(g_rx_seg_bus_if_regs) generate
   begin
-    if(arst0_srst1='0' and i_rx_clk_arst=rst_act_lvl) then
-      reset;
-    elsif(i_rx_clk'event and i_rx_clk='1') then
-      if(arst0_srst1='1' and i_rx_clk_srst=rst_act_lvl) then
+    p_rx_if_ctrl_xlat : process(i_rx_clk, i_rx_clk_arst)
+      procedure reset is
+      begin
+        seg_bus_if_ctrl_null(rx_mac_seg_bus_if_ctrl);
+        rx_mac_seg_bus_if_fcs_error <= (others=>'0');
+        rx_mac_seg_bus_if_error     <= (others=>(others=>'0'));
+        rx_mac_seg_bus_if_status    <= (others=>(others=>'0'));
+      end procedure;
+    begin
+      if(arst0_srst1='0' and i_rx_clk_arst=rst_act_lvl) then
         reset;
-      else
+      elsif(i_rx_clk'event and i_rx_clk='1') then
+        if(arst0_srst1='1' and i_rx_clk_srst=rst_act_lvl) then
+          reset;
+        else
+          -- The significance of the IP's interface flows from right to left byte-wise.
+          -- Within each byte, significance is left to right.
+          -- E.g. The first received byte of the IP's interface is i_rx_mac_data[7:0]
+          --
+          -- The significance of the internal seg_bus_if_record flows from left to right byte-wise.
+          -- Within each byte, significance is left to right.
+          -- E.g. The first received byte of the seg_bus_if_record is data[frag_15][63:0]
+
+          if(ip_resets_rx_data_path_en_rx_clk_sync='1') then
+            -- valid
+            rx_mac_seg_bus_if_ctrl.valid <= i_rx_mac_valid;
+
+            for seg in 0 to num_segs-1 loop
+              -- inframe
+              rx_mac_seg_bus_if_ctrl.inframe(num_segs-1-seg) <= i_rx_mac_inframe(seg);
+              -- eop_empty
+              rx_mac_seg_bus_if_ctrl.eop_empty(num_segs-1-seg) <= i_rx_mac_eop_empty((seg+1)*eop_empty_bits-1 downto seg*eop_empty_bits);
+              -- status
+              rx_mac_seg_bus_if_fcs_error(num_segs-1-seg) <= i_rx_mac_fcs_error(seg);
+              rx_mac_seg_bus_if_error(num_segs-1-seg)     <= i_rx_mac_error((seg+1)*2-1 downto seg*2);
+              rx_mac_seg_bus_if_status(num_segs-1-seg)    <= i_rx_mac_status((seg+1)*3-1 downto seg*3);
+            end loop;
+          else
+            -- Ignore all RX outputs from the MAC IP until the initialization phase is done
+            seg_bus_if_ctrl_null(rx_mac_seg_bus_if_ctrl);
+            rx_mac_seg_bus_if_fcs_error <= (others=>'0');
+            rx_mac_seg_bus_if_error     <= (others=>(others=>'0'));
+            rx_mac_seg_bus_if_status    <= (others=>(others=>'0'));
+          end if;
+        end if;
+      end if;
+    end process;
+
+    p_rx_if_data_xlat : process(i_rx_clk)
+      variable v_rx_seg_bus_if_byte : std_logic_vector(7 downto 0);
+    begin
+      if(i_rx_clk'event and i_rx_clk='1') then
         -- The significance of the IP's interface flows from right to left byte-wise.
         -- Within each byte, significance is left to right.
         -- E.g. The first received byte of the IP's interface is i_rx_mac_data[7:0]
@@ -512,36 +584,26 @@ o_rx_arst_n_sync <= '0';
         -- The significance of the internal seg_bus_if_record flows from left to right byte-wise.
         -- Within each byte, significance is left to right.
         -- E.g. The first received byte of the seg_bus_if_record is data[frag_15][63:0]
-
         if(ip_resets_rx_data_path_en_rx_clk_sync='1') then
-          -- valid
-          rx_mac_seg_bus_if_ctrl.valid <= i_rx_mac_valid;
-
           for seg in 0 to num_segs-1 loop
-            -- inframe
-            rx_mac_seg_bus_if_ctrl.inframe(num_segs-1-seg) <= i_rx_mac_inframe(seg);
-            -- eop_empty
-            rx_mac_seg_bus_if_ctrl.eop_empty(num_segs-1-seg) <= i_rx_mac_eop_empty((seg+1)*eop_empty_bits-1 downto seg*eop_empty_bits);
-            -- status
-            rx_mac_seg_bus_if_fcs_error(num_segs-1-seg) <= i_rx_mac_fcs_error(seg);
-            rx_mac_seg_bus_if_error(num_segs-1-seg)     <= i_rx_mac_error((seg+1)*2-1 downto seg*2);
-            rx_mac_seg_bus_if_status(num_segs-1-seg)    <= i_rx_mac_status((seg+1)*3-1 downto seg*3);
+            -- data
+            for byte in 0 to seg_width_bytes-1 loop
+              v_rx_seg_bus_if_byte := i_rx_mac_data((seg*seg_width_bytes+byte+1)*8-1 downto (seg*seg_width_bytes+byte)*8); -- @suppress "Superfluous reset: 'v_rx_seg_bus_if_byte' is not a register"
+              rx_mac_seg_bus_if_data(num_segs-1-seg)((seg_width_bytes-byte)*8-1 downto (seg_width_bytes-byte-1)*8) <= v_rx_seg_bus_if_byte;
+            end loop;
           end loop;
         else
           -- Ignore all RX outputs from the MAC IP until the initialization phase is done
-          seg_bus_if_ctrl_null(rx_mac_seg_bus_if_ctrl);
-          rx_mac_seg_bus_if_fcs_error <= (others=>'0');
-          rx_mac_seg_bus_if_error     <= (others=>(others=>'0'));
-          rx_mac_seg_bus_if_status    <= (others=>(others=>'0'));
+          rx_mac_seg_bus_if_data <= (others=>(others=>'0'));
         end if;
       end if;
-    end if;
-  end process;
-
-  p_rx_if_data_xlat : process(i_rx_clk)
-    variable v_rx_seg_bus_if_byte : std_logic_vector(7 downto 0);
+    end process;
+  else generate
   begin
-    if(i_rx_clk'event and i_rx_clk='1') then
+    -- valid
+    rx_mac_seg_bus_if_ctrl.valid <= i_rx_mac_valid;
+    gen_seg_bus_segments : for seg in num_segs-1 downto 0 generate
+    begin
       -- The significance of the IP's interface flows from right to left byte-wise.
       -- Within each byte, significance is left to right.
       -- E.g. The first received byte of the IP's interface is i_rx_mac_data[7:0]
@@ -549,20 +611,23 @@ o_rx_arst_n_sync <= '0';
       -- The significance of the internal seg_bus_if_record flows from left to right byte-wise.
       -- Within each byte, significance is left to right.
       -- E.g. The first received byte of the seg_bus_if_record is data[frag_15][63:0]
-      if(ip_resets_rx_data_path_en_rx_clk_sync='1') then
-        for seg in 0 to num_segs-1 loop
-          -- data
-          for byte in 0 to seg_width_bytes-1 loop
-            v_rx_seg_bus_if_byte := i_rx_mac_data((seg*seg_width_bytes+byte+1)*8-1 downto (seg*seg_width_bytes+byte)*8); -- @suppress "Superfluous reset: 'v_rx_seg_bus_if_byte' is not a register"
-            rx_mac_seg_bus_if_data(num_segs-1-seg)((seg_width_bytes-byte)*8-1 downto (seg_width_bytes-byte-1)*8) <= v_rx_seg_bus_if_byte;
-          end loop;
-        end loop;
-      else
-        -- Ignore all RX outputs from the MAC IP until the initialization phase is done
-        rx_mac_seg_bus_if_data <= (others=>(others=>'0'));
-      end if;
-    end if;
-  end process;
+      -- inframe
+      rx_mac_seg_bus_if_ctrl.inframe(num_segs-1-seg) <= i_rx_mac_inframe(seg);
+      -- eop_empty
+      rx_mac_seg_bus_if_ctrl.eop_empty(num_segs-1-seg) <= i_rx_mac_eop_empty((seg+1)*eop_empty_bits-1 downto seg*eop_empty_bits);
+      -- status
+      rx_mac_seg_bus_if_fcs_error(num_segs-1-seg) <= i_rx_mac_fcs_error(seg);
+      rx_mac_seg_bus_if_error(num_segs-1-seg)     <= i_rx_mac_error((seg+1)*2-1 downto seg*2);
+      rx_mac_seg_bus_if_status(num_segs-1-seg)    <= i_rx_mac_status((seg+1)*3-1 downto seg*3);
+      -- data
+      gen_data_bytes : for byte in 0 to seg_width_bytes-1 generate
+        signal rx_seg_bus_if_byte : std_logic_vector(7 downto 0);
+      begin
+        rx_seg_bus_if_byte <= i_rx_mac_data((seg*seg_width_bytes+byte+1)*8-1 downto (seg*seg_width_bytes+byte)*8); -- @suppress "Superfluous reset: 'v_rx_seg_bus_if_byte' is not a register"
+        rx_mac_seg_bus_if_data(num_segs-1-seg)((seg_width_bytes-byte)*8-1 downto (seg_width_bytes-byte-1)*8) <= rx_seg_bus_if_byte;
+      end generate;
+    end generate;
+  end generate;
 
   -- Assign RX outputs
   o_rx_mac_seg_bus_if.seg_bus.valid     <= rx_mac_seg_bus_if_ctrl.valid;

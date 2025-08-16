@@ -14,27 +14,125 @@ memory-map:
     name-suffix: _cheby_1_0
   children:
   - reg:
-      name: gen_ctrl
-      description: Control for the entire generator
+      name: packetizer_ctrl
+      description: Controls for components of the DBE Output Packetizer
       width: 32
       access: rw
       children:
       - field:
-          name: enable
-          description: Allows packets to be generated; Only change config when generator is disabled and not running.
-          range: 0
+          name: internal_client_0_enable
+          description: Allows internal client to generate queue updates; Only change client config when the client is disabled and not running.
+          range: 1
+      - field:
+          name: internal_client_1_enable
+          description: Allows internal client to generate queue updates; Only change client config when the client is disabled and not running.
+          range: 3
+      - field:
+          name: sched_enable
+          description: Allows packets to be scheduled; Only change sched config when the sched is disabled and not running.
+          range: 4
+      - field:
+          name: gen_enable
+          description: Allows packets to be generated; Only change gen config when the generator is disabled and not running.
+          range: 5
   - reg:
-      name: gen_status
-      description: Important status bits for the generator
+      name: packetizer_status
+      description: Important status bits for components of the DBE Output Packetizer
       width: 32
       access: ro
       children:
       - field:
-          name: running
-          description: 0 -> generator isn't running so safe to change config; 1 -> generator is running so don't change config
+          name: internal_client_0_included
+          description: 1 -> internal client 0 was included in the build (build-time configurable)
           range: 0
+      - field:
+          name: internal_client_0_running
+          description: 1 -> internal client 0 is running so don't change client config
+          range: 1
+      - field:
+          name: internal_client_1_included
+          description: 1 -> internal client 1 was included in the build (build-time configurable)
+          range: 2
+      - field:
+          name: internal_client_1_running
+          description: 1 -> internal client 0 is running so don't change client config
+          range: 3
+      - field:
+          name: sched_running
+          description: 0 -> generator isn't running so safe to change config; 1 -> generator is running so don't change config
+          range: 4
+      - field:
+          name: gen_running
+          description: 0 -> generator isn't running so safe to change config; 1 -> generator is running so don't change config
+          range: 5
+  - repeat:
+      name: internal_clients
+      count: 2
+      children:
+      - reg:
+          name: internal_client_config0
+          description: Config for the internal client
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: gen_num_streams
+              description: Number of streams to generate
+              range: 7-0
+          - field:
+              name: starting_stream_id
+              description: Stream ID this client starts with
+              range: 15-8
+          - field:
+              name: gen_mode
+              description: 0 -> generate request per config as long as enabled; 1 -> generate requests per config up to byte limit
+              range: 17-16
+      - reg:
+          name: internal_client_config1
+          description: Config for the internal client
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: queue_update_cycles
+              description: Number of cycles per client request
+              range: 7-0
+          - field:
+              name: queue_update_bytes
+              description: Number of bytes each queue update event contains
+              range: 23-8
+      - reg:
+          name: internal_client_config2
+          description: Config for the internal client
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: gen_limit
+              description: Max units the client can generate (based on gen_mode setting)
+              range: 31-0
   - reg:
-      name: gen_errors
+      name: sched_config0
+      description: Config for the scheduler
+      width: 32
+      access: rw
+      children:
+      - field:
+          name: gen_mode
+          description: 0 -> generate request per config as long as enabled; 1 -> generate requests per config up to pkt limit
+          range: 1-0
+  - reg:
+      name: sched_config1
+      description: Config for the scheduler
+      width: 32
+      access: rw
+      children:
+      - field:
+          name: gen_limit
+          description: Max units the scheduler can generate (based on gen_mode setting)
+          range: 31-0
+  - reg:
+      name: packetizer_errors
       description: Errors from various components of the generator
       width: 32
       access: rw
