@@ -323,7 +323,8 @@ begin
             sop_abort_mask_pipe(1) <= (others=>'0');
             use_sop_abort_mask_pipe(1) <= '0';
 
-            rd_en_real_pipe(1)  <= (others=>'0'); -- DEFAULT
+            rd_en_real_pipe(1) <= (others=>'0'); -- DEFAULT
+            rd_en_raw_pipe(1)  <= (others=>'0'); -- DEFAULT
             rd_valid_pipe(1)   <= '0'; -- DEFAULT
             rd_sop_raw_pipe(1) <= (others=>'0'); -- DEFAULT
             if(rd_req_i='1') then

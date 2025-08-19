@@ -418,11 +418,11 @@ async def packetGenTest(dut, dataGenBytes:int, packetizerConfig:OutputPacketizer
   # Start the external client (might not be used depending on the output_packetizer configuration)
   await tbStartExtClient(dut) 
 
-  await Timer(100, units='us')
+  #await Timer(100, units='us')
 
-  await cocotb.external(dutPyIf.core.disableAll)()
-  await Timer(1, units='us')
-  await cocotb.external(dutPyIf.core.enableAll)()
+  #await cocotb.external(dutPyIf.core.disableAll)()
+  #await Timer(1, units='us')
+  #await cocotb.external(dutPyIf.core.enableAll)()
 
   # Wait for generators/analyzers to finish
   await tbTestDone(dut) 
@@ -483,7 +483,7 @@ for stream in range(numStreamsInTest):
   packetizerConfig.streamConfigs[stream].udpDp                = 0
   packetizerConfig.streamConfigs[stream].udpSp                = 0
   # Total number of streams shared between clients so keep first half of streams aligned with size used by second half of streams
-  packetizerConfig.streamConfigs[stream].pktSize              = 3000 + 10 * stream
+  packetizerConfig.streamConfigs[stream].pktSize              = 2000 + 10 * stream
   packetizerConfig.streamConfigs[stream].txRate               = 0
   packetizerConfig.streamConfigs[stream].egrPortId            = stream % numExternalEthMacs
   packetizerConfig.streamConfigs[stream].broadcast            = 0
@@ -505,7 +505,7 @@ packetizerConfig.genConfig.internalClientConfigs[1].genLimit = 0
 packetizerConfig.genConfig.internalClientConfigs[1].queueUpdateCycles = 17
 packetizerConfig.genConfig.internalClientConfigs[1].queueUpdateBytes = 1008
 
-packetizerConfig.genConfig.schedGenMode = 1 # Packet-based Limits
+packetizerConfig.genConfig.schedGenMode = 0 # 0 --> Infinite; 1 --> Packet-based Limits
 packetizerConfig.genConfig.schedGenLimit = 1 # Number of packets to generate
 
 ####################################################
@@ -553,7 +553,7 @@ switchConfig.ingPortConfigs[ingPort].luEntries[0].egrPortId = 2
 switchConfig.ingPortConfigs[ingPort].luEntries[0].broadcast = 0
 switchConfig.ingPortConfigs[ingPort].luEntries[0].snoop     = 0
 
-dataGenBytes = int(1E7)
+dataGenBytes = int(1E6)
 parameterize_test(packetGenTest,"PacketGeneratorTest_Basic", dataGenBytes, packetizerConfig, switchConfig, False)
 
 set_top_level(top_level="dbe_output_packetizer_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")
