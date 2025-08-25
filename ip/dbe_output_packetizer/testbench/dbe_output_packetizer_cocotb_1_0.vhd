@@ -1121,7 +1121,7 @@ begin
 
   uut : entity siriushdl.dbe_output_packetizer_1_0
     generic map(
-      g_use_internal_client  => false,
+      g_use_internal_client  => true,
       g_num_clients          => 2,
       g_num_streams_log      => g_num_streams_log
     )

@@ -150,7 +150,7 @@ architecture rtl of egress_port_1_0 is
   signal rd_req               : std_logic_vector(g_num_srcs-1 downto 0);
   signal rd_abort             : std_logic;
   signal rd_short             : std_logic;
-  signal rd_en                : std_logic_vector(g_num_srcs-1 downto 0);
+  signal rd_opp               : std_logic_vector(g_num_srcs-1 downto 0);
   signal rd_byte_length       : std_logic_vector(c_max_frame_size_bytes_log downto 0);
   signal rd_sop_loc           : std_logic_vector(f_log2_ceil(g_num_segs)-1 downto 0);
   signal dest_src_sched_fifo_overflow   : std_logic_vector(g_num_srcs-1 downto 0);
@@ -435,7 +435,7 @@ begin
           rd_byte_length        => rd_byte_length,
                                 
           -- Rd Segmented Bus   
-          rd_en                 => rd_en(src),
+          rd_opp                => rd_opp(src),
           rd_seg_bus_if         => rd_seg_bus_if(src),
           rd_sop                => rd_sop(src),
           rd_seg_en             => rd_seg_en(src),
@@ -694,7 +694,7 @@ begin
       src_rd_byte_length        => rd_byte_length,
 
       -- Rd Segmented Bus
-      src_rd_en                 => rd_en,
+      src_rd_opp                => rd_opp,
                                 
       -- Status
       src_sched_fifo_overflow   => dest_src_sched_fifo_overflow,

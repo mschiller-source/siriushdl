@@ -54,7 +54,7 @@ entity packet_buffer_reader_1_0 is
     rd_byte_length       : in  std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
 
     -- Rd Segmented Bus
-    rd_en                : in  std_logic;
+    rd_opp               : in  std_logic;
     rd_seg_bus_if        : out seg_bus_if_record;
     rd_sop               : out std_logic_vector(num_segs-1 downto 0);
     rd_seg_en            : out std_logic_vector(num_segs-1 downto 0);
@@ -145,7 +145,7 @@ architecture rtl of packet_buffer_reader_1_0 is
 
   -- Read Request
   signal rd_req_i                : std_logic;
-  signal rd_en_i                 : std_logic;
+  signal prov_rd_en              : std_logic;
   signal req_data                : pkt_rd_req_t;
 
   -- Assigned in Stage 0
@@ -164,8 +164,9 @@ architecture rtl of packet_buffer_reader_1_0 is
   signal rd_segs                 : unsigned(max_frame_size_segs_log downto 0); -- @suppress "Signal rd_segs is never read"
   signal bytes_on_eop            : unsigned(max_frame_size_bytes_log downto 0);
   signal segs_on_eop             : unsigned(max_frame_size_segs_log downto 0);
-  signal rd_en_raw_pipe          : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
-  signal rd_en_real_pipe         : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
+  signal data_valid_pipe         : std_logic_vector(rd_lat-1 downto 1);
+  signal inframe_pipe            : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
+  signal rd_en_pipe              : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
   signal eop_abort_mask_pipe     : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
   signal use_eop_abort_mask_pipe : std_logic_vector(rd_lat-1 downto 1);
   signal sop_abort_mask_pipe     : slv_array(rd_lat-1 downto 1)(num_segs-1 downto 0);
@@ -204,7 +205,7 @@ begin
       meta_fifo_rd_en_pipe <= (others=>'0');
       -- Read Requests
       rd_req_i                 <= '0';
-      rd_en_i                  <= '0';
+      prov_rd_en               <= '0';
       req_data                 <= pkt_rd_req_null;
       -- Assigned in Stage 0
       read_state               <= idle;
@@ -220,8 +221,9 @@ begin
       bytes_on_eop             <= (others=>'0');
       segs_on_eop              <= (others=>'0');
       rd_valid_pipe            <= (others=>'0');
-      rd_en_raw_pipe           <= (others=>(others=>'0'));
-      rd_en_real_pipe          <= (others=>(others=>'0'));
+      data_valid_pipe          <= (others=>'0');
+      inframe_pipe             <= (others=>(others=>'0'));
+      rd_en_pipe               <= (others=>(others=>'0'));
       abort_mask_pipe          <= (others=>'0');
       eop_abort_mask_pipe      <= (others=>(others=>'0'));
       use_eop_abort_mask_pipe  <= (others=>'0');
@@ -276,8 +278,9 @@ begin
         ------------------------------
 
         -- Valid from Stage 1
-        rd_en_raw_pipe(rd_lat-1 downto 2)          <= rd_en_raw_pipe(rd_lat-2 downto 1);
-        rd_en_real_pipe(rd_lat-1 downto 2)         <= rd_en_real_pipe(rd_lat-2 downto 1);
+        data_valid_pipe(rd_lat-1 downto 2)         <= data_valid_pipe(rd_lat-2 downto 1);
+        inframe_pipe(rd_lat-1 downto 2)            <= inframe_pipe(rd_lat-2 downto 1);
+        rd_en_pipe(rd_lat-1 downto 2)              <= rd_en_pipe(rd_lat-2 downto 1);
         abort_mask_pipe(rd_lat-1 downto 2)         <= abort_mask_pipe(rd_lat-2 downto 1);
         eop_abort_mask_pipe(rd_lat-1 downto 2)     <= eop_abort_mask_pipe(rd_lat-2 downto 1);
         use_eop_abort_mask_pipe(rd_lat-1 downto 2) <= use_eop_abort_mask_pipe(rd_lat-2 downto 1);
@@ -310,11 +313,13 @@ begin
           req_data.slen         <= bytes_to_segs(unsigned(rd_byte_length),seg_width_bytes);
           req_data.sop_segs     <= (resize("0",req_data.sop_segs'length-rd_sop_loc'length) & unsigned(rd_sop_loc))+1;
         end if;
-        rd_en_i <= rd_en;
+        prov_rd_en <= rd_opp;
 
         ------------------------------
         -- Stage 0
         ------------------------------
+        -- data_valid to the MAC shoudl always mirror prov_rd_en (which is ultimately derived from MAC TX ready signal)
+        data_valid_pipe(1) <= prov_rd_en;
         case(read_state) is
           when idle =>
             rd_eop_raw_pipe(1) <= (others=>'0');
@@ -323,8 +328,8 @@ begin
             sop_abort_mask_pipe(1) <= (others=>'0');
             use_sop_abort_mask_pipe(1) <= '0';
 
-            rd_en_real_pipe(1) <= (others=>'0'); -- DEFAULT
-            rd_en_raw_pipe(1)  <= (others=>'0'); -- DEFAULT
+            rd_en_pipe(1) <= (others=>'0'); -- DEFAULT
+            inframe_pipe(1)  <= (others=>'0'); -- DEFAULT
             rd_valid_pipe(1)   <= '0'; -- DEFAULT
             rd_sop_raw_pipe(1) <= (others=>'0'); -- DEFAULT
             if(rd_req_i='1') then
@@ -334,15 +339,15 @@ begin
                 if(req_data.short='0') then
                   -- Guaranteed to take more than one cycle
                   if(seg<=req_data.sop_loc) then
-                    rd_en_real_pipe(1)(seg) <= '1';
-                    rd_en_raw_pipe(1)(seg) <= '1';
+                    rd_en_pipe(1)(seg) <= '1';
+                    inframe_pipe(1)(seg) <= '1';
                   end if;
                 else
                   -- Guaranteed to finish this cycle (which means next_sop_loc is applicable)
                   -- If next_sop_loc is not taken into account, the buffer will underflow
                   if(seg<=req_data.sop_loc and seg>req_data.next_sop_loc) then
-                    rd_en_real_pipe(1)(seg) <= '1';
-                    rd_en_raw_pipe(1)(seg) <= '1';
+                    rd_en_pipe(1)(seg) <= '1';
+                    inframe_pipe(1)(seg) <= '1';
                     use_eop_abort_mask_pipe(1) <= '1';
                     eop_abort_mask_pipe(1)(seg) <= req_data.abort;
                   end if;
@@ -392,7 +397,7 @@ begin
               -- Subtract off the segments being read out right now (sop_segs)
               seg_cnt <= req_data.slen - req_data.sop_segs;
 
-              if(rd_en_i='1') then
+              if(prov_rd_en='1') then
                 -- Format seg_bus_if and debug signals
                 rd_valid_pipe(1) <= '1';
                 abort_mask_pipe(1) <= req_data.abort;
@@ -423,7 +428,7 @@ begin
             -- Waiting on MAC to release backpressure
             rd_valid_pipe(1)   <= '0'; -- DEFAULT
             rd_sop_raw_pipe(1) <= (others=>'0'); -- DEFAULT
-            if(rd_en_i='1') then
+            if(prov_rd_en='1') then
               rd_valid_pipe(1) <= '1';
               abort_mask_pipe(1) <= rd_abort_reg;
               -- Format an SOP signal
@@ -448,11 +453,11 @@ begin
             sop_abort_mask_pipe(1) <= (others=>'0'); -- DEFAULT
             use_sop_abort_mask_pipe(1) <= '0'; -- DEFAULT
             rd_valid_pipe(1)   <= '0'; -- DEFAULT
-            rd_en_real_pipe(1)  <= (others=>'0'); -- DEFAULT
+            rd_en_pipe(1)  <= (others=>'0'); -- DEFAULT
             rd_sop_raw_pipe(1) <=  (others=>'0'); -- DEFAULT
             rd_eop_raw_pipe(1) <= (others=>'0'); -- DEFAULT
             rd_req_err         <= '0'; -- DEFAULT
-            if(rd_en_i='1') then
+            if(prov_rd_en='1') then
               rd_valid_pipe(1) <= '1';
 
               if(seg_cnt<=num_segs) then
@@ -465,12 +470,12 @@ begin
                   -- Note: next_sop_index_raw wraps to 15 when the last valid segment of a packet is on segment 0
                   --       Still need the rd_en_real for segment 0 so need an additional criterion to catch it
                   if(to_unsigned(seg,next_sop_index_raw'length)>next_sop_index_raw or seg_cnt=num_segs) then
-                    rd_en_real_pipe(1)(seg) <= '1';
-                    rd_en_raw_pipe(1)(seg) <= '1';
+                    rd_en_pipe(1)(seg) <= '1';
+                    inframe_pipe(1)(seg) <= '1';
                     eop_abort_mask_pipe(1)(seg) <= rd_abort_reg;
                   else
-                    rd_en_real_pipe(1)(seg) <= '0';
-                    rd_en_raw_pipe(1)(seg) <= '0';
+                    rd_en_pipe(1)(seg) <= '0';
+                    inframe_pipe(1)(seg) <= '0';
                   end if;
                 end loop;
                 rd_offset <= next_rd_offset;
@@ -525,8 +530,8 @@ begin
                   end loop;
 
                   -- Continue formatting seg_bus_if and debug signals
-                  rd_en_real_pipe(1)  <= (others=>'1'); -- OVERRIDE (Guaranteed to use all segments because we don't currently allow packets < 1 word)
-                  rd_en_raw_pipe(1)  <= (others=>'1'); -- OVERRIDE (Guaranteed to use all segments because we don't currently allow packets < 1 word)
+                  rd_en_pipe(1)  <= (others=>'1'); -- OVERRIDE (Guaranteed to use all segments because we don't currently allow packets < 1 word)
+                  inframe_pipe(1)  <= (others=>'1'); -- OVERRIDE (Guaranteed to use all segments because we don't currently allow packets < 1 word)
                   for seg in num_segs-1 downto 0 loop
                     -- Format an SOP signal
                     rd_sop_raw_pipe(1)(seg) <= '0'; -- DEFAULT
@@ -547,8 +552,8 @@ begin
                 end if;
                 rd_valid_pipe(1)   <= '1';
                 abort_mask_pipe(1) <= rd_abort_reg;
-                rd_en_real_pipe(1)  <= (others=>'1');
-                rd_en_raw_pipe(1)  <= (others=>'1');
+                rd_en_pipe(1)  <= (others=>'1');
+                inframe_pipe(1)  <= (others=>'1');
                 seg_cnt            <= seg_cnt - num_segs;
               end if;
             end if;
@@ -561,7 +566,7 @@ begin
         rd_en_shifted <= (others=>'0'); -- DEFAULT
         if(rd_valid_pipe(1)='1') then
           for seg in num_segs-1 downto 0 loop
-            rd_en_shifted(seg) <= rd_en_real_pipe(1)(to_integer(shift_index_pipe(1)(seg)));
+            rd_en_shifted(seg) <= rd_en_pipe(1)(to_integer(shift_index_pipe(1)(seg)));
             if(rd_eop_raw_pipe(1)(seg)='1') then
               eop_empty_bytes_full(seg) <= segs_to_bytes(segs_on_eop,seg_width_bytes) - bytes_on_eop;
             else
@@ -583,16 +588,17 @@ begin
         ------------------------------
         -- Stage 3
         ------------------------------
-        rd_seg_bus_if_ctrl.valid <= rd_valid_pipe(3) and not abort_mask_pipe(3);
+        rd_seg_bus_if_ctrl.valid <= data_valid_pipe(3);
+        --rd_seg_bus_if_ctrl.valid <= rd_valid_pipe(3) and not abort_mask_pipe(3);
         rd_sop    <= rd_sop_raw_pipe(3);
-        rd_seg_en <= rd_en_real_pipe(3);
+        rd_seg_en <= rd_en_pipe(3);
         rd_eop    <= rd_eop_raw_pipe(3);
 
         -- Handle Controls in this process with a reset
         -- Handle rd_data separately in a process without a reset
         for dst_seg in num_segs-1 downto 0 loop
           -- Format the seg_bus_if
-          --if(rd_en_real_pipe(3)(dst_seg)='1') then
+          --if(rd_en_pipe(3)(dst_seg)='1') then
             -- The *_raw signals were computed based on the requested SOP location
             -- Use them directly
             if(rd_eop_raw_pipe(3)(dst_seg)='1') then
@@ -600,9 +606,11 @@ begin
               rd_seg_bus_if_ctrl.eop_empty(dst_seg) <= std_logic_vector(eop_empty_bytes_trunc(dst_seg));
             else
               if(use_sop_abort_mask_pipe(3)='1') then
-                rd_seg_bus_if_ctrl.inframe(dst_seg) <= rd_en_raw_pipe(3)(dst_seg) and not sop_abort_mask_pipe(3)(dst_seg); -- IF aborting, to zero out asserted segments on the SOP cycle (it could be sharing valid with an unerrored packet that is ending)
-              else
-                rd_seg_bus_if_ctrl.inframe(dst_seg) <= rd_en_raw_pipe(3)(dst_seg) and not eop_abort_mask_pipe(3)(dst_seg); -- IF aborting, zero out asserted segments on the EOP cycle (it could be sharing valid with an unerrored packet that is starting)
+                rd_seg_bus_if_ctrl.inframe(dst_seg) <= inframe_pipe(3)(dst_seg) and not sop_abort_mask_pipe(3)(dst_seg); -- IF aborting, to zero out asserted segments on the SOP cycle (it could be sharing valid with an unerrored packet that is ending)
+              elsif(use_eop_abort_mask_pipe(3)='1') then
+                rd_seg_bus_if_ctrl.inframe(dst_seg) <= inframe_pipe(3)(dst_seg) and not eop_abort_mask_pipe(3)(dst_seg); -- IF aborting, zero out asserted segments on the EOP cycle (it could be sharing valid with an unerrored packet that is starting)
+              else -- in pkt but not SOP or EOP
+                rd_seg_bus_if_ctrl.inframe(dst_seg) <= inframe_pipe(3)(dst_seg) and not abort_mask_pipe(3); -- IF aborting, zero out asserted segments in the middle of the packet
               end if;
               rd_seg_bus_if_ctrl.eop_empty(dst_seg) <= (rd_seg_bus_if_ctrl.eop_empty(0)'range=>'0');
             end if;
@@ -624,7 +632,7 @@ begin
         -- Handle rd_data in this process without a reset
         -- Handle Controls in this process with a reset
         for dst_seg in num_segs-1 downto 0 loop
-          if(rd_en_raw_pipe(3)(dst_seg)='1') then
+          if(inframe_pipe(3)(dst_seg)='1') then
             -- The contents of shift_index_pipe(*)(dst_seg) refers to which segment of rd_en_real was applied to the address of the dst_seg pkt RAM.
             -- Do a reverse look-up.
             -- Find which pkt RAM segment (src_seg) needs to go to the requested output location of the seg_bus_if (dst_seg)

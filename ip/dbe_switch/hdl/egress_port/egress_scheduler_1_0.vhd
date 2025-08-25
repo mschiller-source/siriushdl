@@ -73,7 +73,7 @@ entity egress_scheduler_1_0 is
     src_rd_sop_loc            : out std_logic_vector(f_log2_ceil(num_segs)-1 downto 0);
 
     -- Rd Segmented Bus
-    src_rd_en                 : out std_logic_vector(num_srcs-1 downto 0);
+    src_rd_opp                : out std_logic_vector(num_srcs-1 downto 0);
 
     -- Status
     src_sched_fifo_overflow   : out std_logic_vector(num_srcs-1 downto 0);
@@ -304,7 +304,7 @@ begin
       next_sop_segs               <= to_unsigned(num_segs,next_sop_segs'length);
       seg_cnt                     <= (others=>'0');
       next_sop_index              <= (others=> '0');
-      src_rd_en                   <= (others => '0');
+      src_rd_opp                  <= (others => '0');
     end procedure;
     variable v_src_prio_assigned         : std_logic_vector(num_srcs-1 downto 0);
     variable v_src_sched_fifo_rd_en_pipe : std_logic_vector(src_sched_fifo_rd_en_pipe'range);
@@ -433,6 +433,21 @@ begin
         -------------------
         -- Read Packer
         -------------------
+        -- Only inframe is used to determine packet validity (which is formulated later).
+        -- data_valid must follow egr_port_ready with a fixed latency at all times.
+        -- The src buffers wait for a rd_req before actually reading from the buffer.
+        -- The data_valids from the src buffers must follow this rd opportunity
+        -- but are qualified by the MAC using their individual inframes.
+        -- Furthermore, only one data_valid is need from a src_buffer since all should
+        -- have the same latency. data_valid from src buffer 0 is used externally but
+        -- validated against all other src_buffers.
+        src_rd_opp <= (others=>'0'); -- DEFAULT
+        if(port_ready='1') then
+          for src in num_srcs-1 downto 0 loop
+            src_rd_opp(src) <= '1';
+          end loop;
+        end if;
+
         case(read_state) is
           when idle =>
             -- When coming from idle always use the optimal SOP location on the bus
@@ -443,7 +458,6 @@ begin
             src_rd_req_i <= (others=>'0'); -- DEFAULT
             src_rd_abort <= '0'; -- DEFAULT
             src_rd_short <= '0'; -- DEFAULT
-            src_rd_en    <= (others=>'0'); -- DEFAULT
             if(rd_req_id/=wr_req_id_valid) then
               -- Set the request parameters and prepare to read
               for req in req_queue_depth-1 downto 0 loop
@@ -473,7 +487,6 @@ begin
                     for src in num_srcs-1 downto 0 loop
                       if(port_sched_pkt_rd_req_queue(req).src=to_unsigned(src,port_sched_pkt_src'length)) then
                         src_rd_req_i(src) <= '1';
-                        src_rd_en(src) <= '1';
                       end if;
                     end loop;
 
@@ -491,14 +504,7 @@ begin
 
           when read =>
             src_rd_req_i <= (others=>'0'); -- DEFAULT
-            src_rd_en    <= (others=>'0'); -- DEFAULT
             if(port_ready='1') then
-              for src in num_srcs-1 downto 0 loop
-                if(rd_src_reg=to_unsigned(src,rd_src_reg'length)) then
-                  src_rd_en(src) <= '1';
-                end if;
-              end loop;
-
               if(seg_cnt<=num_segs) then
                 -- See if the next request is available
                 if(rd_req_id/=wr_req_id_valid and seg_cnt/=num_segs) then
@@ -528,7 +534,7 @@ begin
                         for src in num_srcs-1 downto 0 loop
                           if(port_sched_pkt_rd_req_queue(req).src=to_unsigned(src,port_sched_pkt_src'length)) then
                             src_rd_req_i(src) <= '1';
-                            src_rd_en(src) <= '1';
+                            src_rd_opp(src) <= '1';
                           end if;
                         end loop;
                         read_state <= read;
