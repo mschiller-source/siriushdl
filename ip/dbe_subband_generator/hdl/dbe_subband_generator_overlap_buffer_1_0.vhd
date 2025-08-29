@@ -204,8 +204,7 @@ assert (g_samples_wide=8 or g_samples_wide=16 or g_samples_wide=32) report "Samp
 
 -- We don't support Tready on the input
 -- if this block doesn't keep up, it'll overlap, and we'll detect that with the timestamps being in consistent on the read side.
-axis_in                                 <= i_inputmessage_axis;
-o_inputmessage_axis_tready.tready       <= '1';
+
 
 write_buffer_proc : process(i_dsp550_clk)
 -- This is a really straight forward write logic.
@@ -219,6 +218,9 @@ write_buffer_proc : process(i_dsp550_clk)
 variable dbe_subg_header_in             : t_dbe_subg_hdr;
 begin
   if rising_edge(i_dsp550_clk) then
+    axis_in                             <= i_inputmessage_axis;
+    o_inputmessage_axis_tready.tready   <= '1';
+
     if data_to_write_enable='1' then
       write_sample_address              <= write_sample_address + 1;
     end if;
