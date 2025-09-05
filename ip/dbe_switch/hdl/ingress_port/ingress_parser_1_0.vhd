@@ -43,6 +43,7 @@ entity ingress_parser_1_0 is
                                     inframe(15 downto 0),
                                     eop_empty(15 downto 0)(2 downto 0)
                                   );
+    o_dest_pkt_abort        : out std_logic_vector(15 downto 0);
     o_dest_pkt_attr_valid   : out std_logic;
     o_dest_pkt_attr         : out pkt_attr_record
 
@@ -145,6 +146,7 @@ begin
         src_seg_bus_sop_any_pipe(c_parser_lat downto 2) <= src_seg_bus_sop_any_pipe(c_parser_lat-1 downto 1);
         src_seg_bus_eop_any_pipe(c_parser_lat downto 2) <= src_seg_bus_eop_any_pipe(c_parser_lat-1 downto 1);
         any_abort_pipe(c_parser_lat downto 2) <= any_abort_pipe(c_parser_lat-1 downto 1);
+        src_pkt_abort_pipe(c_parser_lat downto 2) <= src_pkt_abort_pipe(c_parser_lat-1 downto 1);
 
         ------------------------------
         -- Stage 0
@@ -244,6 +246,7 @@ begin
         ------------------------------
         -- Stage 3
         ------------------------------
+        o_dest_pkt_abort <= src_pkt_abort_pipe(3);
         o_dest_pkt_attr <= c_pkt_attr_record_null;
         o_dest_pkt_attr_valid <= '0';
         if(src_seg_bus_if_ctrl_pipe(3).valid='1' and src_seg_bus_sop_any_pipe(3)='1') then

@@ -54,7 +54,9 @@ entity eth_stats_1_0 is
     g_include_pkts  : boolean;
     g_include_bytes : boolean;
     g_include_tod   : boolean;
+    g_include_drops : boolean;
     g_stats_bits    : natural;
+    g_drop_bits     : natural;
     g_tod_bits      : natural
   );
   port(
@@ -78,6 +80,10 @@ entity eth_stats_1_0 is
 
     -- Source
     i_src_seg_bus_if        : in  seg_bus_if_record;
+
+    -- Drops
+    i_drop_event            : in  std_logic;
+    i_drop_cnt              : in  unsigned(g_drop_bits-1 downto 0);
    
     -- TOD 
     i_tod                   : in  std_logic_vector(g_tod_bits-1 downto 0)
@@ -130,6 +136,7 @@ architecture rtl of eth_stats_1_0 is
   signal stats_req_done_axi         : std_logic;
   signal stats_pkts_axi             : std_logic_vector(63 downto 0);
   signal stats_bytes_axi            : std_logic_vector(63 downto 0);
+  signal stats_drops_axi            : std_logic_vector(63 downto 0);
   signal stats_tod_first_axi        : std_logic_vector(63 downto 0);
   signal stats_tod_last_axi         : std_logic_vector(63 downto 0);
 
@@ -149,6 +156,7 @@ architecture rtl of eth_stats_1_0 is
   signal   stats_req_done_eth       : std_logic;
   signal   stats_pkts_eth           : unsigned(g_stats_bits-1 downto 0);
   signal   stats_bytes_eth          : unsigned(g_stats_bits-1 downto 0);
+  signal   stats_drops_eth          : unsigned(g_stats_bits-1 downto 0);
   signal   stats_tod_first_eth      : std_logic_vector(g_tod_bits-1 downto 0);
   signal   stats_tod_last_eth       : std_logic_vector(g_tod_bits-1 downto 0);
   constant c_stats_req_done_lsb     : natural := 0;
@@ -157,7 +165,9 @@ architecture rtl of eth_stats_1_0 is
   constant c_stats_pkts_msb         : natural := c_stats_pkts_lsb + stats_pkts_eth'length-1;
   constant c_stats_bytes_lsb        : natural := c_stats_pkts_msb + 1;
   constant c_stats_bytes_msb        : natural := c_stats_bytes_lsb +stats_bytes_eth'length-1;
-  constant c_stats_tod_first_lsb    : natural := c_stats_bytes_msb + 1;
+  constant c_stats_drops_lsb        : natural := c_stats_bytes_msb + 1;
+  constant c_stats_drops_msb        : natural := c_stats_drops_lsb + stats_drops_eth'length-1;
+  constant c_stats_tod_first_lsb    : natural := c_stats_drops_msb + 1;
   constant c_stats_tod_first_msb    : natural := c_stats_tod_first_lsb + stats_tod_first_eth'length-1;
   constant c_stats_tod_last_lsb     : natural := c_stats_tod_first_msb + 1;
   constant c_stats_tod_last_msb     : natural := c_stats_tod_last_lsb + stats_tod_last_eth'length-1;
@@ -180,6 +190,7 @@ architecture rtl of eth_stats_1_0 is
   signal first_pkt            : std_logic;
   signal int_stats_pkts       : unsigned(g_stats_bits-1 downto 0);
   signal int_stats_bytes      : unsigned(g_stats_bits-1 downto 0);
+  signal int_stats_drops      : unsigned(g_stats_bits-1 downto 0);
   signal int_stats_tod_first  : std_logic_vector(g_tod_bits-1 downto 0);
   signal int_stats_tod_last   : std_logic_vector(g_tod_bits-1 downto 0);
   -- External Stats
@@ -233,6 +244,12 @@ begin
       -- REG eth_stats_bytes_hi
       eth_stats_bytes_hi_i                   => stats_bytes_axi(63 downto 32),
 
+      -- REG eth_stats_drops_lo
+      eth_stats_drops_lo_i                   => stats_drops_axi(31 downto 0),
+
+      -- REG eth_stats_drops_hi
+      eth_stats_drops_hi_i                   => stats_drops_axi(63 downto 32),
+
       -- REG eth_stats_tod_first_lo
       eth_stats_tod_first_lo_i               => stats_tod_first_axi(31 downto 0),
 
@@ -278,6 +295,7 @@ begin
    regs_cc_eth_to_axi_slv_eth(c_stats_req_done_lsb)                               <= stats_req_done_eth;
    regs_cc_eth_to_axi_slv_eth(c_stats_pkts_msb downto c_stats_pkts_lsb)           <= std_logic_vector(stats_pkts_eth);
    regs_cc_eth_to_axi_slv_eth(c_stats_bytes_msb downto c_stats_bytes_lsb)         <= std_logic_vector(stats_bytes_eth);
+   regs_cc_eth_to_axi_slv_eth(c_stats_drops_msb downto c_stats_drops_lsb)         <= std_logic_vector(stats_drops_eth);
    regs_cc_eth_to_axi_slv_eth(c_stats_tod_first_msb downto c_stats_tod_first_lsb) <= stats_tod_first_eth;
    regs_cc_eth_to_axi_slv_eth(c_stats_tod_last_msb downto c_stats_tod_last_lsb)   <= stats_tod_last_eth;
 
@@ -304,6 +322,7 @@ begin
    stats_req_done_axi  <= regs_cc_eth_to_axi_slv_axi(c_stats_req_done_lsb);
    stats_pkts_axi      <= f_resize_slv(regs_cc_eth_to_axi_slv_axi(c_stats_pkts_msb downto c_stats_pkts_lsb),stats_pkts_axi'length);
    stats_bytes_axi     <= f_resize_slv(regs_cc_eth_to_axi_slv_axi(c_stats_bytes_msb downto c_stats_bytes_lsb),stats_bytes_axi'length);
+   stats_drops_axi     <= f_resize_slv(regs_cc_eth_to_axi_slv_axi(c_stats_drops_msb downto c_stats_drops_lsb),stats_drops_axi'length);
    stats_tod_first_axi <= f_resize_slv(regs_cc_eth_to_axi_slv_axi(c_stats_tod_first_msb downto c_stats_tod_first_lsb),stats_tod_first_axi'length);
    stats_tod_last_axi  <= f_resize_slv(regs_cc_eth_to_axi_slv_axi(c_stats_tod_last_msb downto c_stats_tod_last_lsb),stats_tod_last_axi'length);
 
@@ -326,6 +345,7 @@ begin
       first_pkt            <= '0';
       int_stats_pkts       <= (others=>'0');
       int_stats_bytes      <= (others=>'0');
+      int_stats_drops      <= (others=>'0');
       int_stats_tod_first  <= (others=>'0');
       int_stats_tod_last   <= (others=>'0');
       -- External Stats
@@ -334,6 +354,7 @@ begin
       stats_req_done_eth   <= '0';
       stats_pkts_eth       <= (others=>'0');
       stats_bytes_eth      <= (others=>'0');
+      stats_drops_eth      <= (others=>'0');
       stats_tod_first_eth  <= (others=>'0');
       stats_tod_last_eth   <= (others=>'0');
     end procedure;
@@ -420,6 +441,16 @@ begin
         else
           int_stats_bytes <= (others=>'0');
         end if;
+        
+        if(g_include_drops) then
+          if(stats_req_clear_eth='1' and stats_req_clear_d='0') then
+            int_stats_drops <= (others=>'0');
+          elsif(i_drop_event='1') then
+            int_stats_drops <= int_stats_drops + i_drop_cnt;
+          end if;
+        else
+          int_stats_drops <= (others=>'0');
+        end if;
 
         if(g_include_tod) then
           -- Sample the first pkt arrival
@@ -475,6 +506,14 @@ begin
           end if;
         else
           stats_bytes_eth <= (others=>'0');
+        end if;
+
+        if(g_include_drops) then
+          if(stats_req_sample_eth='1' and stats_req_sample_d='0') then
+            stats_drops_eth <= int_stats_drops;
+          end if;
+        else
+          stats_drops_eth <= (others=>'0');
         end if;
 
         if(g_include_tod) then

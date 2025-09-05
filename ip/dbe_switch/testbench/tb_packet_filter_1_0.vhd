@@ -12,15 +12,20 @@
 --  - Process 4: Status Monitor
 --  - The indexing on the process_flags_record follows the indexing shown here (i.e. process_flags(1) --> configurer)
 --
+--  - Unlike some VUnit TBs, this one requires specific coordinate between the test case and the expected results.
+--    Instead of exposing test-case parameters to VUnit for full control over testing, the test-case parameters are
+--    compiled internally to allow for pre-set cases with well established expected results. Regression is controlled
+--    through selection of the desired test_select generic.
+--
 --  - Test cases cover:
 --    - Every packet size (1 SOP/1 EOP) per clock cycle (optimal SOP location and random SOP location)
 --      Expect to receive correct number of pkts (all transmitted packets), bytes per packet, min/max packet size distribution, and drop count (0)
-
+--
 --    - Combinations of 2 SOPs per clock cycle
 --      - Expect to receive correct number of pkts (half of transmitted packets)
 --      - Packet size expectations match the size of the packet passed through (the second packet)
 --      - Packet size distribution matches the size of the packet passed through (the second packet)
-
+--
 --    - Combinations of 2 EOPs per clock cycle
 --      - Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
 --      - Packet size expectations match the size of the packet passed through (the first packet)
@@ -38,6 +43,9 @@
 -- Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
 -- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 --------------------------------------------------------------------------------
+library vunit_lib;
+  context vunit_lib.vunit_context;
+
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
@@ -57,6 +65,10 @@ library siriushdl;
   use siriushdl.protocol_tb_package.all;
 
 entity tb_packet_filter_1_0 is
+  generic(
+    g_test_select  : natural range 0 to 46;
+    runner_cfg   : string -- Required for VUnit
+  );
 end entity;
 
 architecture tb of tb_packet_filter_1_0 is
@@ -119,8 +131,12 @@ architecture tb of tb_packet_filter_1_0 is
 
   constant num_clks : natural := 1;
 
-  constant eth_mac_tx_clk_mhz           : real := 390.625;
+  -- Interface clock
+  constant eth_mac_tx_clk_mhz           : real := 415.078125;
   constant eth_mac_tx_clk_mhz_period_ns : time := (1.0/(eth_mac_tx_clk_mhz/1.0E3)) * 1.0 ns;
+
+  -- Effective clock
+  constant eth_400g_tx_clk_mhz : real := 390.625;
 
   constant clk_config : clk_config_array(num_clks-1 downto 0) := (
     -- Ethernet MAC IP TX Clk
@@ -140,7 +156,7 @@ architecture tb of tb_packet_filter_1_0 is
     rx_config    => rx_config_null
   );
 
-  constant test_cases : test_case_array(44 downto 0) := (
+  constant test_cases : test_case_array(46 downto 0) := (
     -----------------------------------------------------------------------------------------------------
     -- Every packet size (1 SOP/1 EOP) per clock cycle (optimal SOP location and random SOP location)
     -- Also generates random tx_errors to pass through to the filtered interface
@@ -791,9 +807,30 @@ architecture tb of tb_packet_filter_1_0 is
                              others=>0)),
 
     -----------------------------------------------------------------------------------------------------
+    -- Conversion from Eth MAC IP to internal Custom IP Mode (no backpressure/errors to get reliable TX/RX counts)
+    -----------------------------------------------------------------------------------------------------
+   44 => (bp_mode        => 0,  -- Random backpressure
+          sop_seg_mode   => 1,  -- Random SOP location
+          tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 100000,
+          frame_len_mode => 2,  -- Random frame len
+          frame_len_min  => 129,
+          frame_len_max  => 512,
+          frame_len_seq  => (others=>0)), -- Unused in this test
+
+   45 => (bp_mode        => 0,  -- Random backpressure
+          sop_seg_mode   => 1,  -- Random SOP location
+          tx_rate_gbps   => 200.0, -- Full bus capacity (back-to-back)
+          num_tx_pkts    => 100000,
+          frame_len_mode => 2,  -- Random frame len
+          frame_len_min  => 129,
+          frame_len_max  => 512,
+          frame_len_seq  => (others=>0)), -- Unused in this test
+
+    -----------------------------------------------------------------------------------------------------
     -- Random backpressure via port_dest_ready
     -----------------------------------------------------------------------------------------------------
-   44 => (bp_mode        => 1,  -- Random backpressure
+   46 => (bp_mode        => 1,  -- Random backpressure
           sop_seg_mode   => 1,  -- Random SOP location
           tx_rate_gbps   => -1.0, -- Full bus capacity (back-to-back)
           num_tx_pkts    => 100000,
@@ -878,7 +915,7 @@ architecture tb of tb_packet_filter_1_0 is
 
 begin
   assert (num_segs=16) report "tb_packet_filter.vhd: The test cases for this test bench have been defined assuming a bus with 16 segments" severity failure;
-  assert (test_cases'length=45) report "tb_packet_filter: The number of test cases has changed since this testbench was last run. The p_ana and p_stats_mon rely on the test_cases index to set expectations. Please validate indices have been adjusted." severity failure;
+  assert (test_cases'length=47) report "tb_packet_filter: The number of test cases has changed since this testbench was last run. The p_ana and p_stats_mon rely on the test_cases index to set expectations. Please validate indices have been adjusted." severity failure;
   -----------------------------
   -- Clocks
   -----------------------------
@@ -932,50 +969,50 @@ begin
     init_all_test_flags(test_flags);
     init_all_process_sequencer_flags(process_flags);
 
-    for test_select in 0 to num_tests-1 loop
-      if(run_test(test_select)) then
-        -- Give user feedback by showing the test is in progress
-        test_in_progress(test_select, test_flags);
-      
-        -- Setup config for the test first
-        start_process(p_1_config, process_flags);
-        wait_for_process_to_finish(p_1_config, process_flags);
+    if(run_test(g_test_select)) then
+      -- Give user feedback by showing the test is in progress
+      test_in_progress(g_test_select, test_flags);
+    
+      -- Setup config for the test first
+      start_process(p_1_config, process_flags);
+      wait_for_process_to_finish(p_1_config, process_flags);
 
-        -- The configurer changes which clock is being assigned to which port
-        -- Reset after the clock changes
-        -- Reset
-        async_reset(rst_config, arst);
+      -- The configurer changes which clock is being assigned to which port
+      -- Reset after the clock changes
+      -- Reset
+      async_reset(rst_config, arst);
 
-        -- Start the Source Stats Monitor first to ensure that there is a valid
-        -- recalibrated rx_config before the analyzer attempts to start
-        start_process(p_4_stats_mon, process_flags);
+      -- Start the Source Stats Monitor first to ensure that there is a valid
+      -- recalibrated rx_config before the analyzer attempts to start
+      start_process(p_4_stats_mon, process_flags);
 
-        -- Start the test generator/analyzer
-        start_selected_processes((p_2_gen, p_3_ana), process_flags);
+      -- Start the test generator/analyzer
+      start_selected_processes((p_2_gen, p_3_ana), process_flags);
 
-        -- Wait for the test case to complete
-        wait_for_process_to_finish(p_2_gen, process_flags);
-        wait_for_process_to_finish(p_3_ana, process_flags);
-        wait_for_process_to_finish(p_4_stats_mon, process_flags);
+      -- Wait for the test case to complete
+      wait_for_process_to_finish(p_2_gen, process_flags);
+      wait_for_process_to_finish(p_3_ana, process_flags);
+      wait_for_process_to_finish(p_4_stats_mon, process_flags);
 
-        -- Check for errors
-        check_test_results(test_select, process_flags, test_flags);
+      -- Check for errors
+      check_test_results(g_test_select, process_flags, test_flags);
 
-        -- Finish the test
-        test_done(test_select, test_flags);
-      else
-        -- This test was skipped
-        test_skipped(test_select, test_flags);
-      end if;
+      -- Finish the test
+      test_done(g_test_select, test_flags);
+    else
+      -- This test was skipped
+      test_skipped(g_test_select, test_flags);
+    end if;
 
-      -- Final test reporting
-      report_on_test(tb_name, test_select, test_flags);
-    end loop;
+    -- Final test reporting
+    report_on_test(tb_name, g_test_select, test_flags);
+    check(test_flags(g_test_select).test_passed='1', tb_name & ": Test " & integer'image(g_test_select) & " failed!"); -- VUnit function
 
     -- Summarize the results
     report_test_summary(tb_name, test_flags);
 
     -- Final wait to end process
+    test_runner_cleanup(runner); -- VUnit function
     wait;
   end process;
 
@@ -984,98 +1021,117 @@ begin
   -----------------------------
   p_config : process
     variable test_config_i : test_config_record;
-    --variable num_tx_pkts   : natural;
-    --variable frame_len_min : natural;
-    --variable frame_len_max : natural;
   begin
+    test_runner_setup(runner, runner_cfg); -- Required by VUnit
+    disable_stop(default_logger, error); -- Don't stop the simulator for errors
+
     -- Start setup and control sequence here
     init_process_status_flags(p_1_config, process_flags);
 
     test_config_i := test_config_null;
     test_config <= test_config_i;
-    for test_select in 0 to num_tests-1 loop
-      if(run_test(test_select)) then
-        -- Let the sequencer tell the configurer when to start
-        wait_for_process_start(p_1_config, process_flags);
+    if(run_test(g_test_select)) then
+      -- Let the sequencer tell the configurer when to start
+      wait_for_process_start(p_1_config, process_flags);
 
-        -- Configurer stimulus
-      
-        -- Configure the transmitter
-        test_config_i.tx_config                   := tx_config_null; -- DEFAULT
-        test_config_i.tx_config.seg_bus_width     := seg_bus_width;
-        test_config_i.tx_config.num_segs          := num_segs;
-        test_config_i.tx_config.tx_latency        := 1; -- tx_latency is a positive so the range is 0 to ...
-        test_config_i.tx_config.num_tx_pkts       := test_cases(test_select).num_tx_pkts;	
-        test_config_i.tx_config.tx_rate_gbps      := test_cases(test_select).tx_rate_gbps;
-        test_config_i.tx_config.sop_seg_mode      := test_cases(test_select).sop_seg_mode;
-        test_config_i.tx_config.frame_len_mode    := test_cases(test_select).frame_len_mode; 
-        test_config_i.tx_config.frame_len_min     := test_cases(test_select).frame_len_min; 
-        test_config_i.tx_config.frame_len_max     := test_cases(test_select).frame_len_max; 
-        test_config_i.tx_config.frame_len_seq     := test_cases(test_select).frame_len_seq; 
-        test_config_i.tx_config.seed1             := 1;
-        test_config_i.tx_config.seed2             := 2;
-        test_config_i.tx_config.payload_fill_mode := 2; -- 2 = Random
-        if(test_select=0 or test_select=1 or test_select>=30) then
-          -- These tests use normal frame sizes so an FCS should be used
-          test_config_i.tx_config.add_fcs         := true;
-        else
-          -- Tests 2 - 29 require a very small frame that is not possible if FCS is included
-          -- Don't add an FCS to ensure the smallest frame possible is generated
-          test_config_i.tx_config.add_fcs         := false;
-        end if;
-
-        if(test_select=0 or test_select=1) then
-          -- Test for abort signal pass through
-          test_config_i.tx_config.err_inject_mode := 2; -- Explicit tx_errors
-          test_config_i.tx_config.err_inject_cnt  := 100;
-        else
-          -- Tests 2 - 30 drop packets which makes it difficult to know how many abort/rx_error signals to expect
-          -- Not testing for abort signal pass through on these tests
-          test_config_i.tx_config.err_inject_mode := 0;
-          test_config_i.tx_config.err_inject_cnt  := 0;
-        end if;
-
-        -- Configure the receiver
-        test_config_i.rx_config                   := rx_config_null; -- DEFAULT
-        test_config_i.rx_config.seg_bus_width     := seg_bus_width;
-        test_config_i.rx_config.num_segs          := num_segs;
-        test_config_i.rx_config.num_rx_pkts       := test_cases(test_select).num_tx_pkts;	
-        test_config_i.rx_config.seed1             := 1;
-        test_config_i.rx_config.seed2             := 2;
-        test_config_i.rx_config.bp_mode           := test_cases(test_select).bp_mode;
-        test_config_i.rx_config.bp_min_on         := 0;
-        test_config_i.rx_config.bp_max_on         := 10;
-        test_config_i.rx_config.bp_min_off        := 0;
-        test_config_i.rx_config.bp_max_off        := 20;
-        if(test_select>=2 and test_select<=29) then
-          -- These tests require a very small frame that is not possible if FCS is included
-          -- An FCS is not added so don't attempt to check it
-          test_config_i.rx_config.check_fcs       := false;
-        else
-          -- These tests use normal frame sizes so an FCS should be used
-          test_config_i.rx_config.check_fcs       := true;
-        end if;
-
-        -- Format a generic Ethernet frame to set expectations between TX and RX
-        test_config_i.frame_config                                       := ethernet_frame_def_null; -- DEFAULT
-        test_config_i.frame_config.ethernet_frame_header.mac_da          := x"010203040506";
-        test_config_i.frame_config.ethernet_frame_header.mac_sa          := x"0708090A0B0C";
-        test_config_i.frame_config.ethernet_frame_header.vlan1_tag_valid := '0';
-        test_config_i.frame_config.ethernet_frame_header.vlan2_tag_valid := '0';
-        test_config_i.frame_config.ethernet_frame_header.ether_type      := x"86DD"; -- IPv6 (but no header yet)
-
-        test_config <= test_config_i;
-
-        -- Let the other processes know the configurer has finished
-        process_done(p_1_config, process_flags);
-
-        -- Now wait for all remaining components of the test to finish
-        wait_for_test_to_complete(test_select, test_flags);
-
-        -- Clear the process status and wrap up for this test
-        init_process_status_flags(p_1_config, process_flags);
+      -- Configurer stimulus
+    
+      -- Configure the transmitter
+      test_config_i.tx_config                                      := tx_config_null; -- DEFAULT
+      test_config_i.tx_config.seg_bus_width                        := seg_bus_width;
+      test_config_i.tx_config.num_segs                             := num_segs;
+      -- packet_filter_1_0.vhd is responsible for supressing extraneous valid signals from the signals presented by the MAC RX IF
+      -- To model this, put the generator in valid_mode=1 and the analyzer in valid_mode=0
+      test_config_i.tx_config.valid_mode                           := 1; -- Intel Agilex 7 Eth MAC IP Mode
+      test_config_i.tx_config.tx_latency                           := 1; -- tx_latency is a positive so the range is 0 to ...
+      if(g_test_select>=44 and g_test_select<=46) then
+        -- Randomly asserting valid from generator and backpressure from analyzer
+        -- to find holes in the packet filter logic. Use internal backpressure
+        -- to vary valid from the generator
+        test_config_i.tx_config.bp_src                             := 1;
+      else
+        -- Trying to test specific alignments of SOP/EOP via inframe
+        -- so don't yet bother with varying valid
+        -- The generator has its seg_bus_ready input port connected to '1'
+        test_config_i.tx_config.bp_src                             := 0;
       end if;
-    end loop;
+      test_config_i.tx_config.bp_config.bp_mode                    := 2; -- Clock-based backpressure to mimic MAC RX
+      test_config_i.tx_config.bp_config.actual_seg_bus_clk_mhz     := eth_mac_tx_clk_mhz; -- Interface clock
+      test_config_i.tx_config.bp_config.target_avg_seg_bus_clk_mhz := eth_400g_tx_clk_mhz; -- Effective clock
+      test_config_i.tx_config.num_tx_pkts                          := test_cases(g_test_select).num_tx_pkts;	
+      test_config_i.tx_config.tx_rate_gbps                         := test_cases(g_test_select).tx_rate_gbps;
+      test_config_i.tx_config.sop_seg_mode                         := test_cases(g_test_select).sop_seg_mode;
+      test_config_i.tx_config.frame_len_mode                       := test_cases(g_test_select).frame_len_mode; 
+      test_config_i.tx_config.frame_len_min                        := test_cases(g_test_select).frame_len_min; 
+      test_config_i.tx_config.frame_len_max                        := test_cases(g_test_select).frame_len_max; 
+      test_config_i.tx_config.frame_len_seq                        := test_cases(g_test_select).frame_len_seq; 
+      test_config_i.tx_config.seed1                                := 1;
+      test_config_i.tx_config.seed2                                := 2;
+      test_config_i.tx_config.payload_fill_mode                    := 2; -- 2 = Random
+      if(g_test_select=0 or g_test_select=1 or g_test_select>=30) then
+        -- These tests use normal frame sizes so an FCS should be used
+        test_config_i.tx_config.add_fcs := true;
+      else
+        -- Tests 2 - 29 require a very small frame that is not possible if FCS is included
+        -- Don't add an FCS to ensure the smallest frame possible is generated
+        test_config_i.tx_config.add_fcs := false;
+      end if;
+
+      if(g_test_select=0 or g_test_select=1) then
+        -- Test for abort signal pass through
+        test_config_i.tx_config.err_inject_mode := 2; -- Explicit tx_errors
+        test_config_i.tx_config.err_inject_cnt  := 100;
+      else
+        -- Tests 2+: errored packets make it difficult to know how many abort/rx_error signals to expect
+        -- Not testing for abort signal pass through on these tests
+        test_config_i.tx_config.err_inject_mode := 0;
+        test_config_i.tx_config.err_inject_cnt  := 0;
+      end if;
+
+      -- Configure the receiver
+      test_config_i.rx_config                      := rx_config_null; -- DEFAULT
+      test_config_i.rx_config.seg_bus_width        := seg_bus_width;
+      test_config_i.rx_config.num_segs             := num_segs;
+      test_config_i.rx_config.num_rx_pkts          := test_cases(g_test_select).num_tx_pkts;	
+      -- packet_filter_1_0.vhd is responsible for supressing extraneous valid signals from the signals presented by the MAC RX IF
+      -- To model this, put the generator in valid_mode=1 and the analyzer in valid_mode=0
+      test_config_i.rx_config.valid_mode           := 0; -- Custom IP Mode
+      test_config_i.rx_config.seed1                := 1;
+      test_config_i.rx_config.seed2                := 2;
+      -- Backpressure generated here mimics a packet buffer filling
+      test_config_i.rx_config.bp_config.bp_mode    := test_cases(g_test_select).bp_mode;
+      test_config_i.rx_config.bp_config.bp_min_on  := 0;
+      test_config_i.rx_config.bp_config.bp_max_on  := 10;
+      test_config_i.rx_config.bp_config.bp_min_off := 0;
+      test_config_i.rx_config.bp_config.bp_max_off := 20;
+      if(g_test_select>=2 and g_test_select<=29) then
+        -- These tests require a very small frame that is not possible if FCS is included
+        -- An FCS is not added so don't attempt to check it
+        test_config_i.rx_config.check_fcs       := false;
+      else
+        -- These tests use normal frame sizes so an FCS should be used
+        test_config_i.rx_config.check_fcs       := true;
+      end if;
+
+      -- Format a generic Ethernet frame to set expectations between TX and RX
+      test_config_i.frame_config                                       := ethernet_frame_def_null; -- DEFAULT
+      test_config_i.frame_config.ethernet_frame_header.mac_da          := x"010203040506";
+      test_config_i.frame_config.ethernet_frame_header.mac_sa          := x"0708090A0B0C";
+      test_config_i.frame_config.ethernet_frame_header.vlan1_tag_valid := '0';
+      test_config_i.frame_config.ethernet_frame_header.vlan2_tag_valid := '0';
+      test_config_i.frame_config.ethernet_frame_header.ether_type      := x"86DD"; -- IPv6 (but no header yet)
+
+      test_config <= test_config_i;
+
+      -- Let the other processes know the configurer has finished
+      process_done(p_1_config, process_flags);
+
+      -- Now wait for all remaining components of the test to finish
+      wait_for_test_to_complete(g_test_select, test_flags);
+
+      -- Clear the process status and wrap up for this test
+      init_process_status_flags(p_1_config, process_flags);
+    end if;
 
     -- Final wait to end process
     wait;
@@ -1090,35 +1146,33 @@ begin
     -- Start setup and control sequence here
     init_process_status_flags(p_2_gen, process_flags);
 
-    for test_select in 0 to num_tests-1 loop
-      if(run_test(test_select)) then
-        -- Let the sequencer tell the generator when to start
-        wait_for_process_start(p_2_gen, process_flags);
+    if(run_test(g_test_select)) then
+      -- Let the sequencer tell the generator when to start
+      wait_for_process_start(p_2_gen, process_flags);
 
-        -- Generator stimulus
-        -- Grab the Ethernet frame from the config process and generate an Ethernet frame wrapper
-        protocol_wrapper := get_ethernet_protocol_wrapper(test_config.frame_config);
+      -- Generator stimulus
+      -- Grab the Ethernet frame from the config process and generate an Ethernet frame wrapper
+      protocol_wrapper := get_ethernet_protocol_wrapper(test_config.frame_config);
 
-        seg_bus_if_null(seg_bus_tx_if);
-        seg_bus_tx(test_config.tx_config,
-                   protocol_wrapper,
-                   now_ns,
-                   src_clk,
-                   seg_bus_tx_ready,
-                   seg_bus_tx_if,
-                   tx_error,
-                   tx_stats);
-      
-        -- Let the other processes know the generator has finished
-        process_done(p_2_gen, process_flags);
+      seg_bus_if_null(seg_bus_tx_if);
+      seg_bus_tx(test_config.tx_config,
+                 protocol_wrapper,
+                 now_ns,
+                 src_clk,
+                 seg_bus_tx_ready,
+                 seg_bus_tx_if,
+                 tx_error,
+                 tx_stats);
+    
+      -- Let the other processes know the generator has finished
+      process_done(p_2_gen, process_flags);
 
-        -- Now wait for all remaining components of the test to finish
-        wait_for_test_to_complete(test_select, test_flags);
+      -- Now wait for all remaining components of the test to finish
+      wait_for_test_to_complete(g_test_select, test_flags);
 
-        -- Clear the process status and wrap up for this test
-        init_process_status_flags(p_2_gen, process_flags);
-      end if;
-    end loop;
+      -- Clear the process status and wrap up for this test
+      init_process_status_flags(p_2_gen, process_flags);
+    end if;
 
     -- Final wait to end process
     wait;
@@ -1133,177 +1187,198 @@ begin
     -- Start setup and control sequence here
     init_process_status_flags(p_3_ana, process_flags);
 
-    for test_select in 0 to num_tests-1 loop
-      if(run_test(test_select)) then
-        -- Let the sequencer tell the analyzer when to start
-        wait_for_process_start(p_3_ana, process_flags);
+    if(run_test(g_test_select)) then
+      -- Let the sequencer tell the analyzer when to start
+      wait_for_process_start(p_3_ana, process_flags);
 
-        -- Analyzer stimulus
-        -- seg_bus_package.vhd defines a maximum fragment size (64 bits)
-        -- As the bus_width test parameter decreases in size, the size of a segment can't be smaller than the fragment
-        -- Skip num_segs test parameters that would cause a bus_width to produce segments smaller than a fragment
-        seg_bus_rx(recal_rx_config,
-                   now_ns,
-                   src_clk,
-                   seg_bus_rx_ready,
-                   seg_bus_rx_if,
-                   rx_error,
-                   rx_stats);
+      -- Analyzer stimulus
+      -- seg_bus_package.vhd defines a maximum fragment size (64 bits)
+      -- As the bus_width test parameter decreases in size, the size of a segment can't be smaller than the fragment
+      -- Skip num_segs test parameters that would cause a bus_width to produce segments smaller than a fragment
+      seg_bus_rx(recal_rx_config,
+                 now_ns,
+                 src_clk,
+                 seg_bus_rx_ready,
+                 seg_bus_rx_if,
+                 rx_error,
+                 rx_stats);
 
-        -- Wait for the final signal assignments on the rx_stats output to avoid a delta delay issue
-        wait for 1 ns;
+      -- Wait for the final signal assignments on the rx_stats output to avoid a delta delay issue
+      wait for 1 ns;
 
-        -- seg_bus_rx won't finish until it's received all of the required packets
-        -- At this point, tx_stats will be valid
+      -- seg_bus_rx won't finish until it's received all of the required packets
+      -- At this point, tx_stats will be valid
 
-        -----------------------------------------------------------------------------------------------------
-        -- Every packet size (1 SOP/1 EOP) per clock cycle (optimal SOP location and random SOP location)
-        -- Expect to receive correct number of pkts (all transmitted packets - short packets), bytes per packet, min/max packet size distribution, and drop count (short packets)
-        -- Expect received packet count + drop packet count = transmitted packet count
-        -- Since Test 1 uses a random SOP starting location, the number of dropped short packets is unpredictable
-        -----------------------------------------------------------------------------------------------------
-        if(test_select=0 or test_select=1) then
-          -- Short packets may be filtered out
-          if(rx_stats.rx_pkts /= tx_stats.tx_pkts - tx_drop_cnt) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-        -----------------------------------------------------------------------------------------------------
-        -- Combinations of 2 SOPs per clock cycle
-        -- Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
-        -----------------------------------------------------------------------------------------------------
-        elsif(test_select>=2 and test_select<=15) then
-          -- Expecting to receive 1 packet even though these test cases transmit 2 packets
-          if(rx_stats.rx_pkts /= 1) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- Expecting to receive the second of the 2 packets which is always min_frame_size_bytes for these test cases
-          if(rx_stats.rx_bytes /= seg_bus_width_bytes+1) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of bytes." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- Expecting to receive the second of the 2 packets which is always seg_bus_width_bytes+1 for these test cases
-          if(rx_stats.min_rx_frame /= seg_bus_width_bytes+1) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected min frame size." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- Expecting to receive identical distribution of packets so min/max should match
-          if(rx_stats.max_rx_frame /= seg_bus_width_bytes+1) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected max frame size." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- Expecting to receive 0 RX errors
-          if(rx_stats.rx_errs /= test_config.tx_config.err_inject_cnt) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX frames." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-        -----------------------------------------------------------------------------------------------------
-        -- Combinations of 2 EOPs per clock cycle
-        -- Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
-        -----------------------------------------------------------------------------------------------------
-        elsif(test_select>=16 and test_select<=29) then
-          -- The size of the first packet depends on which test is being run
-          -- This calculation uses the test select number to set expectations on frame size
-          v_frame_size_blen := seg_bus_width_bytes + (test_select-16+1)*seg_width_bytes;
-
-          -- Expecting to receive 1 packet even though these test cases transmit 2 packets
-          if(rx_stats.rx_pkts /= 1) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- Expecting to receive the first of the 2 packets which has a varying size for these test cases
-          if(rx_stats.rx_bytes /= v_frame_size_blen) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of bytes." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- Expecting to receive the first of the 2 packets which has a varying size for these test cases
-          if(rx_stats.min_rx_frame /= v_frame_size_blen) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected min frame size." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- Expecting to receive the first of the 2 packets which has a varying size for these test cases
-          if(rx_stats.max_rx_frame /= v_frame_size_blen) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected max frame size." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- Expecting to receive 0 RX errors
-          if(rx_stats.rx_errs /= test_config.tx_config.err_inject_cnt) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX frames." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-        -----------------------------------------------------------------------------------------------------
-        -- 1 good packet (to set next SOP location) + 1 padded packet (<= seg_bus_width_bytes) + 1 dropped packet (due to previous packet being padded)
-        -----------------------------------------------------------------------------------------------------
-        elsif(test_select>=30 and test_select<=43) then
-          -- Expecting to receive 2 packet event though these test cases transmit 3 packets
-          if(rx_stats.rx_pkts /= 2) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- For each padded packet there should be an FCS error
-          if(rx_stats.fcs_errs/=tx_pad_cnt) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of FCS errors." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- The number of RX errors should be a multiple of the number of pads since an RX error is produced for each segment on the padded cycle
-          if(rx_stats.rx_errs/=num_segs*tx_pad_cnt) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX errors." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-        -----------------------------------------------------------------------------------------------------
-        -- Random backpressure via port_dest_ready
-        -- Expect received packet count + drop packet count = transmitted packet count
-        -----------------------------------------------------------------------------------------------------
-        elsif(test_select=44) then
-          -- Random backpressure is applied so the drop count is not readily calculatable
-          -- Instead, make sure the tx count is the sum of the rx count and the drop count
-          if(rx_stats.rx_pkts /= tx_stats.tx_pkts - tx_drop_cnt) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-          -- With random sized packets (including small packets) and random SOP locations, the packet filter may pad packets which results in both FCS errors and RX errors
-          -- For each padded packet there should be an FCS error (this could be 0 if no padding occured)
-          if(rx_stats.fcs_errs/=tx_pad_cnt) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of FCS errors." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-          -- The number of RX errors should be a multiple of the number of pads since an RX error is produced for each segment on the padded cycle
-          if(rx_stats.rx_errs/=num_segs*tx_pad_cnt) then
-            assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX errors." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
-
-        else
-          assert (false) report "tb_packet_filter.vhd: Unexpected number of test cases" severity error;
+      -----------------------------------------------------------------------------------------------------
+      -- Every packet size (1 SOP/1 EOP) per clock cycle (optimal SOP location and random SOP location)
+      -- Expect to receive correct number of pkts (all transmitted packets - short packets), bytes per packet, min/max packet size distribution, and drop count (short packets)
+      -- Expect received packet count + drop packet count = transmitted packet count
+      -- Since Test 1 uses a random SOP starting location, the number of dropped short packets is unpredictable
+      -----------------------------------------------------------------------------------------------------
+      if(g_test_select=0 or g_test_select=1) then
+        -- Short packets may be filtered out
+        if(rx_stats.rx_pkts /= tx_stats.tx_pkts - tx_drop_cnt) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
           process_error(p_3_ana, process_flags);
         end if;
 
-        -- Let the other processes know the analyzer has finished
-        process_done(p_3_ana, process_flags);
+      -----------------------------------------------------------------------------------------------------
+      -- Combinations of 2 SOPs per clock cycle
+      -- Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
+      -----------------------------------------------------------------------------------------------------
+      elsif(g_test_select>=2 and g_test_select<=15) then
+        -- Expecting to receive 1 packet even though these test cases transmit 2 packets
+        if(rx_stats.rx_pkts /= 1) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
 
-        -- Now wait for all remaining components of the test to finish
-        wait_for_test_to_complete(test_select, test_flags);
+        -- Expecting to receive the second of the 2 packets which is always min_frame_size_bytes for these test cases
+        if(rx_stats.rx_bytes /= seg_bus_width_bytes+1) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of bytes." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
 
-        -- Clear the process status and wrap up for this test
-        init_process_status_flags(p_3_ana, process_flags);
+        -- Expecting to receive the second of the 2 packets which is always seg_bus_width_bytes+1 for these test cases
+        if(rx_stats.min_rx_frame /= seg_bus_width_bytes+1) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected min frame size." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        -- Expecting to receive identical distribution of packets so min/max should match
+        if(rx_stats.max_rx_frame /= seg_bus_width_bytes+1) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected max frame size." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        -- Expecting to receive 0 RX errors
+        if(rx_stats.rx_errs /= test_config.tx_config.err_inject_cnt) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX frames." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+      -----------------------------------------------------------------------------------------------------
+      -- Combinations of 2 EOPs per clock cycle
+      -- Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
+      -----------------------------------------------------------------------------------------------------
+      elsif(g_test_select>=16 and g_test_select<=29) then
+        -- The size of the first packet depends on which test is being run
+        -- This calculation uses the test select number to set expectations on frame size
+        v_frame_size_blen := seg_bus_width_bytes + (g_test_select-16+1)*seg_width_bytes;
+
+        -- Expecting to receive 1 packet even though these test cases transmit 2 packets
+        if(rx_stats.rx_pkts /= 1) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        -- Expecting to receive the first of the 2 packets which has a varying size for these test cases
+        if(rx_stats.rx_bytes /= v_frame_size_blen) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of bytes." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        -- Expecting to receive the first of the 2 packets which has a varying size for these test cases
+        if(rx_stats.min_rx_frame /= v_frame_size_blen) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected min frame size." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        -- Expecting to receive the first of the 2 packets which has a varying size for these test cases
+        if(rx_stats.max_rx_frame /= v_frame_size_blen) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected max frame size." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        -- Expecting to receive 0 RX errors
+        if(rx_stats.rx_errs /= test_config.tx_config.err_inject_cnt) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX frames." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+      -----------------------------------------------------------------------------------------------------
+      -- 1 good packet (to set next SOP location) + 1 padded packet (<= seg_bus_width_bytes) + 1 dropped packet (due to previous packet being padded)
+      -----------------------------------------------------------------------------------------------------
+      elsif(g_test_select>=30 and g_test_select<=43) then
+        -- Expecting to receive 2 packet event though these test cases transmit 3 packets
+        if(rx_stats.rx_pkts /= 2) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        -- For each padded packet there should be an FCS error
+        if(rx_stats.fcs_errs/=tx_pad_cnt) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of FCS errors." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        -- The number of RX errors should be a multiple of the number of pads since an RX error is produced for each segment on the padded cycle
+        if(rx_stats.rx_errs/=num_segs*tx_pad_cnt) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX errors." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+      -----------------------------------------------------------------------------------------------------
+      -- Conversion from Eth MAC IP to internal Custom IP Mode (no backpressure/errors to get reliable TX/RX counts)
+      -----------------------------------------------------------------------------------------------------
+      elsif(g_test_select>=44 and g_test_select<=45) then
+        if(rx_stats.rx_pkts /= tx_stats.tx_pkts) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        -- With random sized packets (including small packets) and random SOP locations, the packet filter may pad packets which results in both FCS errors and RX errors
+        -- For each padded packet there should be an FCS error (this could be 0 if no padding occured)
+        if(rx_stats.fcs_errs/=0) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received non-zero number of FCS errors." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        -- The number of RX errors should be a multiple of the number of pads since an RX error is produced for each segment on the padded cycle
+        if(rx_stats.rx_errs/=0) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received non-zero number of RX errors." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+
+      -----------------------------------------------------------------------------------------------------
+      -- Random backpressure via port_dest_ready
+      -- Expect received packet count + drop packet count = transmitted packet count
+      -----------------------------------------------------------------------------------------------------
+      elsif(g_test_select=46) then
+        -- Random backpressure is applied so the drop count is not readily calculatable
+        -- Instead, make sure the tx count is the sum of the rx count and the drop count
+        if(rx_stats.rx_pkts /= tx_stats.tx_pkts - tx_drop_cnt) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of packets." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        -- With random sized packets (including small packets) and random SOP locations, the packet filter may pad packets which results in both FCS errors and RX errors
+        -- For each padded packet there should be an FCS error (this could be 0 if no padding occured)
+        if(rx_stats.fcs_errs/=tx_pad_cnt) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of FCS errors." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+        -- The number of RX errors should be a multiple of the number of pads since an RX error is produced for each segment on the padded cycle
+        if(rx_stats.rx_errs/=num_segs*tx_pad_cnt) then
+          assert (false) report "tb_packet_filter.vhd: Analyzer received an unexpected number of RX errors." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+      else
+        assert (false) report "tb_packet_filter.vhd: Unexpected number of test cases" severity error;
+        process_error(p_3_ana, process_flags);
       end if;
-    end loop;
+
+      -- Let the other processes know the analyzer has finished
+      process_done(p_3_ana, process_flags);
+
+      -- Now wait for all remaining components of the test to finish
+      wait_for_test_to_complete(g_test_select, test_flags);
+
+      -- Clear the process status and wrap up for this test
+      init_process_status_flags(p_3_ana, process_flags);
+    end if;
 
     -- Final wait to end process
     wait;
@@ -1318,188 +1393,201 @@ begin
     -- Start setup and control sequence here
     init_process_status_flags(p_4_stats_mon, process_flags);
 
-    for test_select in 0 to num_tests-1 loop
-      if(run_test(test_select)) then
-        -- Let the sequencer tell the stats monitor when to start
-        wait_for_process_start(p_4_stats_mon, process_flags);
-        recal_rx_config <= test_config.rx_config;
-        tx_pad_cnt <= 0;
-        tx_drop_cnt <= 0;
-        tx_drop_short_cnt  <= 0;
-        tx_drop_2_sops_cnt <= 0;
-        tx_drop_2_eops_cnt <= 0;
-        tx_drop_congestion_cnt <= 0;
-        tx_drop_prev_pad_cnt <= 0;
+    if(run_test(g_test_select)) then
+      -- Let the sequencer tell the stats monitor when to start
+      wait_for_process_start(p_4_stats_mon, process_flags);
+      recal_rx_config <= test_config.rx_config;
+      tx_pad_cnt <= 0;
+      tx_drop_cnt <= 0;
+      tx_drop_short_cnt  <= 0;
+      tx_drop_2_sops_cnt <= 0;
+      tx_drop_2_eops_cnt <= 0;
+      tx_drop_congestion_cnt <= 0;
+      tx_drop_prev_pad_cnt <= 0;
 
-        -- Watch for the generator to finish
-        -- After the generator finishes give the UUT several more clock cycles to finish up before proceeding
-        -- Note: The packet_filter.vhd latency is 6 clocks but this gives ample cushion
-        extra_clk_cnt := 0;
-        while(extra_clk_cnt < 100) loop
-          wait until src_clk'event and src_clk='1';
-          if(process_flags(p_2_gen).done='1') then
-            extra_clk_cnt := extra_clk_cnt + 1;
-          end if;
+      -- Watch for the generator to finish
+      -- After the generator finishes give the UUT several more clock cycles to finish up before proceeding
+      -- Note: The packet_filter.vhd latency is 6 clocks but this gives ample cushion
+      extra_clk_cnt := 0;
+      while(extra_clk_cnt < 100) loop
+        wait until src_clk'event and src_clk='1';
+        if(process_flags(p_2_gen).done='1') then
+          extra_clk_cnt := extra_clk_cnt + 1;
+        end if;
 
-          if(src_pad_event='1') then
-            tx_pad_cnt <= tx_pad_cnt + 1;
-          end if;
+        if(src_pad_event='1') then
+          tx_pad_cnt <= tx_pad_cnt + 1;
+        end if;
 
-          if(src_drop_event='1') then
-            tx_drop_cnt <= tx_drop_cnt + to_integer(unsigned(src_drop_cnt));
-          end if;
+        if(src_drop_event='1') then
+          tx_drop_cnt <= tx_drop_cnt + to_integer(unsigned(src_drop_cnt));
+        end if;
 
-          if(src_drop_short='1') then
-            tx_drop_short_cnt <= tx_drop_short_cnt + 1;
-          end if;
+        if(src_drop_short='1') then
+          tx_drop_short_cnt <= tx_drop_short_cnt + 1;
+        end if;
 
-          if(src_drop_2_sops='1') then
-            tx_drop_2_sops_cnt <= tx_drop_2_sops_cnt + 1;
-          end if;
+        if(src_drop_2_sops='1') then
+          tx_drop_2_sops_cnt <= tx_drop_2_sops_cnt + 1;
+        end if;
 
-          if(src_drop_2_eops='1') then
-            tx_drop_2_eops_cnt <= tx_drop_2_eops_cnt + 1;
-          end if;
+        if(src_drop_2_eops='1') then
+          tx_drop_2_eops_cnt <= tx_drop_2_eops_cnt + 1;
+        end if;
 
-          if(src_drop_congestion='1') then
-            tx_drop_congestion_cnt <= tx_drop_congestion_cnt + 1;
-          end if;
+        if(src_drop_congestion='1') then
+          tx_drop_congestion_cnt <= tx_drop_congestion_cnt + 1;
+        end if;
 
-          if(src_drop_prev_pad='1') then
-            tx_drop_prev_pad_cnt <= tx_drop_prev_pad_cnt + 1;
-          end if;
+        if(src_drop_prev_pad='1') then
+          tx_drop_prev_pad_cnt <= tx_drop_prev_pad_cnt + 1;
+        end if;
 
-        end loop;
+      end loop;
 
-        -- Update analyzer expectations based on the number of dropped packets so that it doesn't constantly block waiting to receive all packets
-        recal_rx_config.num_rx_pkts <= test_config.rx_config.num_rx_pkts - tx_drop_cnt;
-        
-        -----------------------------------------------------------------------------------------------------
-        -- Every packet size (1 SOP/1 EOP) per clock cycle (optimal SOP location and random SOP location)
-        -- Expect to receive correct number of pkts (all transmitted packets - short packets), bytes per packet, min/max packet size distribution, and drop count (short packets)
-        -- Expect received packet count + drop packet count = transmitted packet count (only expecting short drops)
-        -- Since Test 1 uses a random SOP starting location, the number of dropped short packets is unpredictable
-        -----------------------------------------------------------------------------------------------------
-        if(test_select=0 or test_select=1) then
+      -- Update analyzer expectations based on the number of dropped packets so that it doesn't constantly block waiting to receive all packets
+      recal_rx_config.num_rx_pkts <= test_config.rx_config.num_rx_pkts - tx_drop_cnt;
+      
+      -----------------------------------------------------------------------------------------------------
+      -- Every packet size (1 SOP/1 EOP) per clock cycle (optimal SOP location and random SOP location)
+      -- Expect to receive correct number of pkts (all transmitted packets - short packets), bytes per packet, min/max packet size distribution, and drop count (short packets)
+      -- Expect received packet count + drop packet count = transmitted packet count (only expecting short drops)
+      -- Since Test 1 uses a random SOP starting location, the number of dropped short packets is unpredictable
+      -----------------------------------------------------------------------------------------------------
+      if(g_test_select=0 or g_test_select=1) then
 
-          if(tx_drop_cnt /= tx_drop_short_cnt) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped short packets." severity error;
-            process_error(p_3_ana, process_flags);
-          end if;
+        if(tx_drop_cnt /= tx_drop_short_cnt) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped short packets." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
 
-          if(tx_drop_2_sops_cnt /= 0) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to 2 SOPs on a single clock cycle." severity error;
-            process_error(p_4_stats_mon, process_flags);
-          end if;
-
-          if(tx_drop_2_eops_cnt /= 0) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to 2 EOPs on a single clock cycle." severity error;
-            process_error(p_4_stats_mon, process_flags);
-          end if;
-
-          if(tx_drop_congestion_cnt /= 0) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to congestion at the destinatino port." severity error;
-            process_error(p_4_stats_mon, process_flags);
-          end if;
-
-        -----------------------------------------------------------------------------------------------------
-        -- Combinations of 2 SOPs per clock cycle
-        -- Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
-        -----------------------------------------------------------------------------------------------------
-        elsif(test_select>=2 and test_select<=15) then
-          -- Expecting to drop 1 packet
-          if(tx_drop_cnt /= 1) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets." severity error;
-            process_error(p_4_stats_mon, process_flags);
-          end if;
-
-          if(tx_drop_2_sops_cnt /= 1) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to 2 SOPs on a single clock cycle." severity error;
-            process_error(p_4_stats_mon, process_flags);
-          end if;
-
-          if(tx_drop_2_eops_cnt /= 0) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to 2 EOPs on a single clock cycle." severity error;
-            process_error(p_4_stats_mon, process_flags);
-          end if;
-
-          if(tx_drop_congestion_cnt /= 0) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to congestion at the destinatino port." severity error;
-            process_error(p_4_stats_mon, process_flags);
-          end if;
-
-        -----------------------------------------------------------------------------------------------------
-        -- Combinations of 2 EOPs per clock cycle
-        -- Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
-        -----------------------------------------------------------------------------------------------------
-        elsif(test_select>=16 and test_select<=29) then
-
-          -- Expecting to drop 1 packet
-          if(tx_drop_cnt /= 1) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets." severity error;
-            process_error(p_4_stats_mon, process_flags);
-          end if;
-
-          if(tx_drop_2_sops_cnt /= 0) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to 2 SOPs on a single clock cycle." severity error;
-            process_error(p_4_stats_mon, process_flags);
-          end if;
-
-          if(tx_drop_2_eops_cnt /= 1) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to 2 EOPs on a single clock cycle." severity error;
-            process_error(p_4_stats_mon, process_flags);
-          end if;
-
-          if(tx_drop_congestion_cnt /= 0) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to congestion at the destination port." severity error;
-            process_error(p_4_stats_mon, process_flags);
-          end if;
-
-        -----------------------------------------------------------------------------------------------------
-        -- 1 good packet (to set next SOP location) + 1 padded packet (<= seg_bus_width_bytes) + 1 dropped packet (due to previous packet being padded)
-        -----------------------------------------------------------------------------------------------------
-        elsif(test_select>=30 and test_select<=43) then
-          -- Expecting to pad 1 packet
-          if(tx_pad_cnt /= 1) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of padded packets." severity error;
-            process_error(p_4_stats_mon, process_flags);
-          end if;
-
-          -- Expecting to drop 1 packet even though these test cases transmit 3 packets
-          if(tx_drop_cnt /= 1) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets." severity error;
-            process_error(p_4_stats_mon, process_flags);
-          end if;
-
-          -- Expecting to drop 1 packet even though these test cases transmit 3 packets
-          if(tx_drop_prev_pad_cnt /= 1) then
-            assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to a previous packet being padded." severity error;
-            process_error(p_4_stats_mon, process_flags);
-          end if;
-
-        -----------------------------------------------------------------------------------------------------
-        -- Random backpressure via port_dest_ready
-        -- Expect received packet count + drop packet count = transmitted packet count
-        -- (checks handled in analyzer process)
-        -----------------------------------------------------------------------------------------------------
-        elsif(test_select=44) then
-          null;
-        else
-          assert (false) report "tb_packet_filter.vhd: Unexpected number of test cases" severity error;
+        if(tx_drop_2_sops_cnt /= 0) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to 2 SOPs on a single clock cycle." severity error;
           process_error(p_4_stats_mon, process_flags);
         end if;
 
+        if(tx_drop_2_eops_cnt /= 0) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to 2 EOPs on a single clock cycle." severity error;
+          process_error(p_4_stats_mon, process_flags);
+        end if;
 
-        -- Let the other processes know the stats monitor has finished
-        process_done(p_4_stats_mon, process_flags);
+        if(tx_drop_congestion_cnt /= 0) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to congestion at the destinatino port." severity error;
+          process_error(p_4_stats_mon, process_flags);
+        end if;
 
-        -- Now wait for all remaining components of the test to finish
-        wait_for_test_to_complete(test_select, test_flags);
+      -----------------------------------------------------------------------------------------------------
+      -- Combinations of 2 SOPs per clock cycle
+      -- Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
+      -----------------------------------------------------------------------------------------------------
+      elsif(g_test_select>=2 and g_test_select<=15) then
+        -- Expecting to drop 1 packet
+        if(tx_drop_cnt /= 1) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets." severity error;
+          process_error(p_4_stats_mon, process_flags);
+        end if;
 
-        -- Clear the process status and wrap up for this test
-        init_process_status_flags(p_4_stats_mon, process_flags);
+        if(tx_drop_2_sops_cnt /= 1) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to 2 SOPs on a single clock cycle." severity error;
+          process_error(p_4_stats_mon, process_flags);
+        end if;
+
+        if(tx_drop_2_eops_cnt /= 0) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to 2 EOPs on a single clock cycle." severity error;
+          process_error(p_4_stats_mon, process_flags);
+        end if;
+
+        if(tx_drop_congestion_cnt /= 0) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to congestion at the destinatino port." severity error;
+          process_error(p_4_stats_mon, process_flags);
+        end if;
+
+      -----------------------------------------------------------------------------------------------------
+      -- Combinations of 2 EOPs per clock cycle
+      -- Expect to receive correct number of pkts (half of transmitted packets), bytes per packet, min/max packet size distribution, and drop count (half of transmitted packets)
+      -----------------------------------------------------------------------------------------------------
+      elsif(g_test_select>=16 and g_test_select<=29) then
+
+        -- Expecting to drop 1 packet
+        if(tx_drop_cnt /= 1) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets." severity error;
+          process_error(p_4_stats_mon, process_flags);
+        end if;
+
+        if(tx_drop_2_sops_cnt /= 0) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to 2 SOPs on a single clock cycle." severity error;
+          process_error(p_4_stats_mon, process_flags);
+        end if;
+
+        if(tx_drop_2_eops_cnt /= 1) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to 2 EOPs on a single clock cycle." severity error;
+          process_error(p_4_stats_mon, process_flags);
+        end if;
+
+        if(tx_drop_congestion_cnt /= 0) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to congestion at the destination port." severity error;
+          process_error(p_4_stats_mon, process_flags);
+        end if;
+
+      -----------------------------------------------------------------------------------------------------
+      -- 1 good packet (to set next SOP location) + 1 padded packet (<= seg_bus_width_bytes) + 1 dropped packet (due to previous packet being padded)
+      -----------------------------------------------------------------------------------------------------
+      elsif(g_test_select>=30 and g_test_select<=43) then
+        -- Expecting to pad 1 packet
+        if(tx_pad_cnt /= 1) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of padded packets." severity error;
+          process_error(p_4_stats_mon, process_flags);
+        end if;
+
+        -- Expecting to drop 1 packet even though these test cases transmit 3 packets
+        if(tx_drop_cnt /= 1) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets." severity error;
+          process_error(p_4_stats_mon, process_flags);
+        end if;
+
+        -- Expecting to drop 1 packet even though these test cases transmit 3 packets
+        if(tx_drop_prev_pad_cnt /= 1) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor received an unexpected number of dropped packets due to a previous packet being padded." severity error;
+          process_error(p_4_stats_mon, process_flags);
+        end if;
+
+      -----------------------------------------------------------------------------------------------------
+      -- Conversion from Eth MAC IP to internal Custom IP Mode (no backpressure/errors to get reliable TX/RX counts)
+      -----------------------------------------------------------------------------------------------------
+      elsif(g_test_select>=44 and g_test_select<=45) then
+
+        if(tx_drop_cnt/=0) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor detected non-zero number of packet drops." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        if(tx_pad_cnt/=0) then
+          assert (false) report "tb_packet_filter.vhd: Status monitor detected non-zero number of padded packets." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+      -----------------------------------------------------------------------------------------------------
+      -- Random backpressure via port_dest_ready
+      -- Expect received packet count + drop packet count = transmitted packet count
+      -- (checks handled in analyzer process)
+      -----------------------------------------------------------------------------------------------------
+      elsif(g_test_select=46) then
+        null;
+      else
+        assert (false) report "tb_packet_filter.vhd: Unexpected number of test cases" severity error;
+        process_error(p_4_stats_mon, process_flags);
       end if;
-    end loop;
+
+
+      -- Let the other processes know the stats monitor has finished
+      process_done(p_4_stats_mon, process_flags);
+
+      -- Now wait for all remaining components of the test to finish
+      wait_for_test_to_complete(g_test_select, test_flags);
+
+      -- Clear the process status and wrap up for this test
+      init_process_status_flags(p_4_stats_mon, process_flags);
+    end if;
 
     -- Final wait to end process
     wait;

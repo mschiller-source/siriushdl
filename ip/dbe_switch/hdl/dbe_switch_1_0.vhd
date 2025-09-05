@@ -18,6 +18,8 @@ library siriushdl;
   use siriushdl.seg_bus_package_common.all;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
   use siriushdl.pkg_sirius_def.slv_array;
+  use siriushdl.pkg_sirius_def.slv_tensor;
+  use siriushdl.pkg_sirius_def.slv_tensor_pipe;
   use siriushdl.pkg_sirius_axi_def.t_axi_mm_lite32_c_to_w;
   use siriushdl.pkg_sirius_axi_def.t_axi_mm_lite32_w_to_c;
   use siriushdl.pkg_sirius_axi_def.c_t_axi_mm_lite32_w_to_c_init;
@@ -96,22 +98,29 @@ architecture rtl of dbe_switch_1_0 is
   signal egr_ports_aximm_c_to_w   : t_array_axi_mm_lite32_c_to_w(c_max_egr_ports-1 downto 0);
   signal egr_ports_aximm_w_to_c   : t_array_axi_mm_lite32_w_to_c(c_max_egr_ports-1 downto 0);
 
-  -- Distribution Pipeline
+  -- Distribution pipeline inputs
   signal dist_pipe_seg_bus_input                     : seg_bus_if_record_tensor(g_num_ing_ports-1 downto 0)(g_num_egr_ports-1 downto 0)(
                                                         inframe(c_num_segs-1 downto 0),
                                                         data(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0),
                                                         eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
                                                        );
+  signal dist_pipe_pkt_abort_input                   : slv_tensor(g_num_ing_ports-1 downto 0)(g_num_egr_ports-1 downto 0)(c_num_segs-1 downto 0);
+
+  -- Distribution pipeline
   signal dist_pipe_seg_bus_if                        : seg_bus_if_record_tensor_pipe(g_num_ing_ports-1 downto 0)(g_dist_pipe_len-1 downto 0)(g_num_egr_ports-1 downto 0)(
                                                         inframe(c_num_segs-1 downto 0),
                                                         data(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0),
                                                         eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
                                                        );
+  signal dist_pipe_pkt_abort                         : slv_tensor_pipe(g_num_ing_ports-1 downto 0)(g_dist_pipe_len-1 downto 0)(g_num_egr_ports-1 downto 0)(c_num_segs-1 downto 0);
+  
+  -- Distribution pipeline outputs
   signal dist_pipe_seg_bus_output                    : seg_bus_if_record_tensor(g_num_ing_ports-1 downto 0)(g_num_egr_ports-1 downto 0)(
                                                         inframe(c_num_segs-1 downto 0),
                                                         data(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0),
                                                         eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
                                                        );
+  signal dist_pipe_pkt_abort_output                  : slv_tensor(g_num_ing_ports-1 downto 0)(g_num_egr_ports-1 downto 0)(c_num_segs-1 downto 0);
 
 begin
   axi_regs : entity siriushdl.dbe_switch_cheby_1_0
@@ -360,6 +369,7 @@ begin
 
           -- Destination
           o_dest_seg_bus_if        => dist_pipe_seg_bus_input(ing_port),
+          o_dest_pkt_abort         => dist_pipe_pkt_abort_input(ing_port),
           o_dest_pkt_attr_valid    => open,
           o_dest_pkt_attr          => open
 
@@ -368,16 +378,19 @@ begin
       gen_dist_pipe : if g_dist_pipe_len = 0 generate
       begin
         dist_pipe_seg_bus_output(ing_port) <= dist_pipe_seg_bus_input(ing_port);
+        dist_pipe_pkt_abort_output(ing_port) <= dist_pipe_pkt_abort_input(ing_port);
       else generate
       begin
         p_dist_pipe : process(i_src_clk(ing_port))
         begin
           if(i_src_clk(ing_port)'event and i_src_clk(ing_port)='1') then
             dist_pipe_seg_bus_if(ing_port) <= dist_pipe_seg_bus_if(ing_port)(g_dist_pipe_len-2 downto 0) & dist_pipe_seg_bus_input(ing_port);
+            dist_pipe_pkt_abort(ing_port) <= dist_pipe_pkt_abort(ing_port)(g_dist_pipe_len-2 downto 0) & dist_pipe_pkt_abort_input(ing_port);
           end if;
         end process;
 
         dist_pipe_seg_bus_output(ing_port) <= dist_pipe_seg_bus_if(ing_port)(g_dist_pipe_len-1);
+        dist_pipe_pkt_abort_output(ing_port) <= dist_pipe_pkt_abort(ing_port)(g_dist_pipe_len-1);
       end generate;
     else generate
       -- Assign ouptuts for AXI ports of unused ing_ports as these confuse the top-level cheby regs if undriven
@@ -399,6 +412,7 @@ begin
                                            data(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0),
                                            eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
                                           );
+      signal egress_port_pkt_abort_inputs : slv_array(g_num_ing_ports-1 downto 0)(c_num_segs-1 downto 0);
       -- Output
       signal egr_port_seg_bus_output    : seg_bus_if_record(
                                            inframe(c_num_segs-1 downto 0),
@@ -408,9 +422,10 @@ begin
     begin
       gen_egress_port_inputs : for ing_port in g_num_ing_ports-1 downto 0 generate
       begin
-        egress_port_src_clk_inputs(ing_port) <= i_src_clk(ing_port);
-        egress_port_src_rst_inputs(ing_port) <= i_src_rst(ing_port);
-        egress_port_seg_bus_inputs(ing_port) <= dist_pipe_seg_bus_output(ing_port)(egr_port);
+        egress_port_src_clk_inputs(ing_port)   <= i_src_clk(ing_port);
+        egress_port_src_rst_inputs(ing_port)   <= i_src_rst(ing_port);
+        egress_port_seg_bus_inputs(ing_port)   <= dist_pipe_seg_bus_output(ing_port)(egr_port);
+        egress_port_pkt_abort_inputs(ing_port) <= dist_pipe_pkt_abort_output(ing_port)(egr_port);
       end generate;
 
       egress_port : entity siriushdl.egress_port_1_0
@@ -447,7 +462,7 @@ begin
 
           -- Source Segmented Buses
           i_src_seg_bus_if        => egress_port_seg_bus_inputs,
-          i_src_pkt_abort         => (others=>(others=>'0')), -- for now
+          i_src_pkt_abort         => egress_port_pkt_abort_inputs,
 
           ----------------------
           -- Destination Interface

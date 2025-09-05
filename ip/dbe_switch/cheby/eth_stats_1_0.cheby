@@ -58,6 +58,16 @@ memory-map:
         width: 32
         access: ro
     - reg:
+        name: eth_stats_drops_lo
+        description: Least significant 32-bits of the drop count
+        width: 32
+        access: ro
+    - reg:
+        name: eth_stats_drops_hi
+        description: Most significant 32-bits of the drop count
+        width: 32
+        access: ro
+    - reg:
         name: eth_stats_tod_first_lo
         description: Least significant 32-bits of the TOD of the first packet
         width: 32

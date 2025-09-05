@@ -542,6 +542,7 @@ begin
         test_config_i.tx_config                   := tx_config_null; -- DEFAULT
         test_config_i.tx_config.seg_bus_width     := seg_bus_width;
         test_config_i.tx_config.num_segs          := num_segs;
+        test_config_i.tx_config.valid_mode        := 1; -- Intel Agilex 7 Eth MAC IP Mode
         test_config_i.tx_config.tx_latency        := test_select+1; -- tx_latency is a positive so the range is 0 to ...
         test_config_i.tx_config.num_tx_pkts       := num_tx_pkts;	
         test_config_i.tx_config.tx_rate_gbps      := -1.0; -- Negative indicates to transmit as quickly as the bus allows
@@ -556,13 +557,14 @@ begin
         test_config_i.tx_config.err_inject_cnt    := 100;
 
         -- Configure the receiver
-        test_config_i.rx_config                            := rx_config_null; -- DEFAULT
-        test_config_i.rx_config.seg_bus_width              := seg_bus_width;
-        test_config_i.rx_config.num_segs                   := num_segs;
-        test_config_i.rx_config.actual_seg_bus_clk_mhz     := mac_pll_clk_mhz;
-        test_config_i.rx_config.target_avg_seg_bus_clk_mhz := eth_mac_tx_clk_mhz;
-        test_config_i.rx_config.num_rx_pkts                := num_tx_pkts;	
-        test_config_i.rx_config.check_fcs                  := true;
+        test_config_i.rx_config                                      := rx_config_null; -- DEFAULT
+        test_config_i.rx_config.seg_bus_width                        := seg_bus_width;
+        test_config_i.rx_config.num_segs                             := num_segs;
+        test_config_i.tx_config.valid_mode                           := 1; -- Intel Agilex 7 Eth MAC IP Mode
+        test_config_i.rx_config.bp_config.actual_seg_bus_clk_mhz     := mac_pll_clk_mhz;
+        test_config_i.rx_config.bp_config.target_avg_seg_bus_clk_mhz := eth_mac_tx_clk_mhz;
+        test_config_i.rx_config.num_rx_pkts                          := num_tx_pkts;	
+        test_config_i.rx_config.check_fcs                            := true;
 
         -- Format a generic Ethernet frame to set expectations between TX and RX
         test_config_i.frame_config                                       := ethernet_frame_def_null; -- DEFAULT
@@ -889,10 +891,10 @@ begin
     begin
       if(tx_clk'event and tx_clk='1') then
         -- Generate TX Ready
-        credit := credit + test_config.rx_config.target_avg_seg_bus_clk_mhz;
-        if(credit > test_config.rx_config.target_avg_seg_bus_clk_mhz) then
+        credit := credit + test_config.rx_config.bp_config.target_avg_seg_bus_clk_mhz;
+        if(credit > test_config.rx_config.bp_config.target_avg_seg_bus_clk_mhz) then
           fake_ip_o_tx_mac_ready <= '1';
-          credit := credit - test_config.rx_config.actual_seg_bus_clk_mhz;
+          credit := credit - test_config.rx_config.bp_config.actual_seg_bus_clk_mhz;
         else
           fake_ip_o_tx_mac_ready <= '0';
         end if;

@@ -75,6 +75,8 @@ package protocol_tb_package is
     frame_data      : slv_array(0 to 16383)(7 downto 0);
   end record;
 
+  type protocol_frame_record_array is array (natural range <>) of protocol_frame_record;
+
   --------------------------------
   -- Config/State Structures
   --------------------------------

@@ -43,6 +43,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_def.f_log2_ceil;
   use siriushdl.pkg_sirius_def.f_sum_slv;
   use siriushdl.pkg_sirius_def.slv_array;
+  use siriushdl.pkg_sirius_def.unsigned_array;
   use siriushdl.seg_bus_package_common.all;
   use siriushdl.pkg_sirius_axi_def.t_axi_mm_lite32_c_to_w;
   use siriushdl.pkg_sirius_axi_def.t_axi_mm_lite32_w_to_c;
@@ -109,6 +110,7 @@ architecture rtl of egress_port_1_0 is
 
   constant c_max_frame_size_bytes_log : natural := f_log2_ceil(g_max_frame_size_bytes);
   constant c_max_srcs                 : natural := 4;
+  constant c_num_srcs_log             : natural := f_log2_ceil(g_num_srcs);
 
   --------------------------------------------
   -- Signals
@@ -206,8 +208,12 @@ architecture rtl of egress_port_1_0 is
   -------------------------
   -- Eth Stats (AXI clock domain)
   -------------------------
-  signal eth_stats_axi_c_to_w           : t_axi_mm_lite32_c_to_w;
-  signal eth_stats_axi_w_to_c           : t_axi_mm_lite32_w_to_c;
+  signal eth_stats_axi_c_to_w                       : t_axi_mm_lite32_c_to_w;
+  signal eth_stats_axi_w_to_c                       : t_axi_mm_lite32_w_to_c;
+  signal xfer_drop_cnt_dest                         : unsigned_array(g_num_srcs-1 downto 0)(5 downto 0);
+  signal xfer_drop_cnt_valid                        : std_logic_vector(g_num_srcs-1 downto 0);
+  signal all_drop_cnts_valid                        : std_logic;
+  signal all_drop_cnts                              : unsigned(xfer_drop_cnt_dest(0)'length+c_num_srcs_log-1 downto 0);
 
 
 begin
@@ -289,6 +295,8 @@ begin
     gen_reqd_src : if src <= g_num_srcs-1 generate
       signal src_drop_event                 : std_logic;
       signal src_drop_cnt                   : std_logic_vector(2 downto 0);
+      signal src_drop_cnt_req               : std_logic;
+      signal xfer_drop_cnt_src              : unsigned(xfer_drop_cnt_dest(0)'range);
       -- Src Eth to AXI crossing
       signal src_drop_2_sops                : std_logic;
       signal src_drop_2_eops                : std_logic;
@@ -312,8 +320,9 @@ begin
       p_drop_cnt : process(i_src_clk(src),i_src_arst(src))
         procedure reset is
         begin
-          src_drop_event <= '0';
-          src_drop_cnt   <= (others=>'0');
+          src_drop_event    <= '0';
+          src_drop_cnt      <= (others=>'0');
+          xfer_drop_cnt_src <= (others=>'0');
         end procedure;
       begin
         if(g_arst0_srst1='0' and i_src_arst(src)=g_rst_act_lvl) then
@@ -322,22 +331,59 @@ begin
           if(g_arst0_srst1='1' and i_src_srst(src)=g_rst_act_lvl) then
             reset;
           else
-              src_drop_event <= '0'; -- DEFAULT
-              src_drop_cnt   <= (others=>'0'); -- DEFAULT
-              if(filt_drop_event(src)='1' and pb_drop_event(src)='1') then
-                src_drop_event <= '1';
-                src_drop_cnt   <= std_logic_vector(resize(unsigned(filt_drop_cnt(src)),src_drop_cnt'length) + resize(unsigned(pb_drop_cnt(src)),src_drop_cnt'length));
-              elsif(filt_drop_event(src)='1') then
-                src_drop_event <= '1';
-                src_drop_cnt   <= "0" & filt_drop_cnt(src);
-              elsif(pb_drop_event(src)='1') then
-                src_drop_event <= '1';
-                src_drop_cnt   <= "0" & pb_drop_cnt(src);
+            src_drop_event <= '0'; -- DEFAULT
+            src_drop_cnt   <= (others=>'0'); -- DEFAULT
+            if(filt_drop_event(src)='1' and pb_drop_event(src)='1') then
+              src_drop_event <= '1';
+              src_drop_cnt   <= std_logic_vector(resize(unsigned(filt_drop_cnt(src)),src_drop_cnt'length) + resize(unsigned(pb_drop_cnt(src)),src_drop_cnt'length));
+            elsif(filt_drop_event(src)='1') then
+              src_drop_event <= '1';
+              src_drop_cnt   <= "0" & filt_drop_cnt(src);
+            elsif(pb_drop_event(src)='1') then
+              src_drop_event <= '1';
+              src_drop_cnt   <= "0" & pb_drop_cnt(src);
+            end if;
+
+            -- Aggregate drops until they are transferred to the dest_clk domain
+            if(src_drop_cnt_req='1') then
+              -- cc_bus_ack_sync will sample this clock as well so safe to clear/start over
+              if(src_drop_event='1') then
+                xfer_drop_cnt_src <= resize(unsigned(src_drop_cnt),xfer_drop_cnt_src'length);
+              else
+                xfer_drop_cnt_src <= (others=>'0');
               end if;
+            else
+              if(src_drop_event='1') then
+                if(xfer_drop_cnt_src<=2**xfer_drop_cnt_src'length-1-2**src_drop_cnt'length-1) then -- saturate
+                  xfer_drop_cnt_src <= xfer_drop_cnt_src + unsigned(src_drop_cnt);
+                end if;
+              end if;
+            end if;
           end if;
         end if;
 
       end process;
+
+      -- Need to migrate drops that are reported on the src_clk domain to the eth_stats block on the dest_clk domain
+      drop_cnt_src_to_dest : entity siriushdl.cc_bus_ack_sync_1_0
+        generic map(
+          g_delay_valid_clkb_cycles     => 2,
+          g_extra_pipe_regs             => 0,
+          g_data_width                  => xfer_drop_cnt_src'length
+        )
+        port map(
+          i_clkA                        => i_src_clk(src),
+          i_reset_clkA                  => i_src_srst(src),
+          i_data_clkA                   => std_logic_vector(xfer_drop_cnt_src),
+          i_data_valid_clkA             => src_drop_cnt_req,
+          o_data_ready_clkA             => open,
+          o_data_ack_clkA               => src_drop_cnt_req,
+          
+          i_clkB                        => i_dest_clk,
+          i_reset_clkB                  => i_dest_srst,
+          unsigned(o_data)              => xfer_drop_cnt_dest(src),
+          o_data_valid                  => xfer_drop_cnt_valid(src)
+        );
 
       src_filt : entity siriushdl.packet_filter_1_0(rtl)
         generic map(
@@ -734,18 +780,29 @@ begin
   -- Egress Port Eth Stats
   -------------------------------------
   -- Process Description:
+  --  - Misc. logic for eth_stats
   --  - Free-running counter based on the destination eth clock to provide rudimentary TOD
+  --  - Summarizes drops for entire egress port
   p_tod_dest : process(i_dest_clk)
     procedure reset is
     begin
       tod_dest <= (others=>'0');
     end procedure;
+    variable v_all_drop_cnts : unsigned(all_drop_cnts'range);
   begin
     if(i_dest_clk'event and i_dest_clk='1') then
       if(i_dest_srst='1') then
         reset;
       else
         tod_dest <= tod_dest + 1;
+        v_all_drop_cnts := (others=>'0');
+        for src in g_num_srcs-1 downto 0 loop
+          if(xfer_drop_cnt_valid(src)='1') then
+            v_all_drop_cnts := v_all_drop_cnts + xfer_drop_cnt_dest(src);
+          end if;
+        end loop;
+        all_drop_cnts_valid <= or(xfer_drop_cnt_valid);
+        all_drop_cnts <= v_all_drop_cnts;
       end if;
     end if;
   end process;
@@ -754,8 +811,10 @@ begin
     generic map(
       g_include_pkts  => true,
       g_include_bytes => true,
+      g_include_drops => true,
       g_include_tod   => true,
       g_stats_bits    => g_stats_bits,
+      g_drop_bits     => all_drop_cnts'length,
       g_tod_bits      => g_tod_bits
     )
     port map(
@@ -779,6 +838,10 @@ begin
 
       -- Source
       i_src_seg_bus_if        => seg_bus_output,
+
+      -- Drops
+      i_drop_event            => all_drop_cnts_valid,
+      i_drop_cnt              => all_drop_cnts,
 
       -- TOD
       i_tod                   => std_logic_vector(tod_dest)

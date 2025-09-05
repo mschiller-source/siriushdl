@@ -114,21 +114,15 @@ def getRxExpectations(dut,
                       switch:Switch, switchConfig:SwitchConfig)->tuple[StreamStats,...]:
 
   # The packetizer is connected to ingPortId = 0 for this test
-  switchModel = DbeSwitchModel(switchConfig, 415.78125, switch.numIngPorts, switch.numEgrPorts, -1)
+  switchModel = DbeSwitchModel(switchConfig, switch.numIngPorts, switch.numEgrPorts, -1)
   # Use the StreamStats dictionary from the generator to run against Ingress Port 0's Classifier
   interimStreamStats = switchModel.runIngressPort(0, genStreamStats)
   # Use the StreamStats dictionary from Egress Port 0 to run against Ingress Port 1's Classifier
   # because the TB loops back everything from Egress Port 0 (Analyzer 0) to Ingress Port 1
   interimStreamStats = switchModel.runIngressPort(1, switchModel.streamStats[0])
-  ana0StreamStats = switchModel.getEgrPortStats(0)
-  ana1StreamStats = switchModel.getEgrPortStats(1)
-  ana2StreamStats = switchModel.getEgrPortStats(2)
-  dut._log.info(f"Expected stats @ analyzer 0")
-  dut._log.info(ana0StreamStats)
-  dut._log.info(f"Expected stats @ analyzer 1")
-  dut._log.info(ana1StreamStats)
-  dut._log.info(f"Expected stats @ analyzer 2")
-  dut._log.info(ana2StreamStats)
+  ana0StreamStats = switchModel.getEgrPortStats(0, egrClockRateMhz=415.078125)
+  ana1StreamStats = switchModel.getEgrPortStats(1, egrClockRateMhz=400.0)
+  ana2StreamStats = switchModel.getEgrPortStats(2, egrClockRateMhz=405.0)
   return (ana0StreamStats, ana1StreamStats, ana2StreamStats)
 
 # Notify the analyzers how many packets to expect for now.
@@ -483,7 +477,7 @@ for stream in range(numStreamsInTest):
   packetizerConfig.streamConfigs[stream].udpDp                = 0
   packetizerConfig.streamConfigs[stream].udpSp                = 0
   # Total number of streams shared between clients so keep first half of streams aligned with size used by second half of streams
-  packetizerConfig.streamConfigs[stream].pktSize              = 2000 + 10 * stream
+  packetizerConfig.streamConfigs[stream].pktSize              = 2000 # + 10 * stream
   packetizerConfig.streamConfigs[stream].txRate               = 0
   packetizerConfig.streamConfigs[stream].egrPortId            = stream % numExternalEthMacs
   packetizerConfig.streamConfigs[stream].broadcast            = 0

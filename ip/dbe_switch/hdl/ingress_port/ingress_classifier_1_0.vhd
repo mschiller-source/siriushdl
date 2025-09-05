@@ -31,6 +31,7 @@ entity ingress_classifier_1_0 is
 
     -- Source
     i_src_seg_bus_if        : in  seg_bus_if_record;
+    i_src_pkt_abort         : in  std_logic_vector(15 downto 0);
     i_src_pkt_attr_valid    : in  std_logic;
     i_src_pkt_attr          : in  pkt_attr_record;
    
@@ -42,6 +43,7 @@ entity ingress_classifier_1_0 is
     
     -- Destination
     o_dest_seg_bus_if       : out seg_bus_if_record;
+    o_dest_pkt_abort        : out std_logic_vector(15 downto 0);
     o_dest_pkt_attr_valid   : out std_logic;
     o_dest_pkt_attr         : out pkt_attr_record
 
@@ -72,6 +74,7 @@ architecture rtl of ingress_classifier_1_0 is
                                      inframe(c_num_segs-1 downto 0),
                                      eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
                                     );
+  signal src_pkt_abort_pipe       : slv_array(c_classifier_lat-1 downto 0)(i_src_pkt_abort'range);
   signal src_seg_bus_if_data_pipe : slv_array_pipe(c_classifier_lat-1 downto 0)(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0);
   signal src_pkt_attr_pipe        : pkt_attr_record_array(c_classifier_lat-1 downto 0);
   signal lu_tbl_result_valid      : std_logic;
@@ -94,8 +97,9 @@ begin
   p_classify : process(i_clk, i_rst)
     procedure reset is
     begin
-      o_dest_pkt_attr_valid         <= '0';
-      o_dest_pkt_attr               <= c_pkt_attr_record_null;
+      src_pkt_abort_pipe    <= (others=>(others=>'0'));
+      o_dest_pkt_attr_valid <= '0';
+      o_dest_pkt_attr       <= c_pkt_attr_record_null;
       for stage in c_classifier_lat-1 downto 0 loop
         src_seg_bus_if_ctrl_pipe(stage).valid     <= '0';
         src_seg_bus_if_ctrl_pipe(stage).inframe   <= (others=>'0');
@@ -109,6 +113,7 @@ begin
       else
         -- Split out control vs. data to reduce reset routing
         src_seg_bus_if_ctrl_pipe <= src_seg_bus_if_ctrl_pipe(c_classifier_lat-2 downto 0) & src_seg_bus_if_ctrl;
+        src_pkt_abort_pipe <= src_pkt_abort_pipe(c_classifier_lat-2 downto 0) & i_src_pkt_abort;
 
         o_lu_search      <= '0'; -- DEFAULT
         o_lu_search_data <= (others=>'0'); -- DEFAULT
@@ -153,5 +158,6 @@ begin
   o_dest_seg_bus_if.inframe   <= src_seg_bus_if_ctrl_pipe(c_classifier_lat-1).inframe;
   o_dest_seg_bus_if.eop_empty <= src_seg_bus_if_ctrl_pipe(c_classifier_lat-1).eop_empty;
   o_dest_seg_bus_if.data      <= src_seg_bus_if_data_pipe(c_classifier_lat-1);
+  o_dest_pkt_abort            <= src_pkt_abort_pipe(c_classifier_lat-1);
 
 end architecture;

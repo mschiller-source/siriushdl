@@ -108,7 +108,7 @@ begin
             if(i_enabled='0') then
               client_state <= disabled;
             else
-              if(cycle_cnt = i_queue_update_cycles) then
+              if(cycle_cnt = i_queue_update_cycles-1) then
                 -- Time to generate a request
                 cycle_cnt          <= (others=>'0');
                 o_client_req       <= '1';

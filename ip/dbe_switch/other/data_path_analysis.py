@@ -51,10 +51,10 @@ quantizationDict[12]["targetNumSubBands"] = 31
 quantizationDict[16]["targetNumSubBands"] = 23
 
 # packetGeneratorClkMhz: Clock speed the packet generator will run at in MHz
-packetGeneratorClkMhz= 390.625
+packetGeneratorClkMhz= 415.078125
 
 # packetGeneratorSegments: Number of discrete segments the packet generators output bus will contain
-packetGeneratorSegments = 1
+packetGeneratorSegments = 16
 
 # numDspSubSystemsPerPacketGenerator: Defines how many DSP sub-systems are connected to one packet generator (1--> ~200G output; 2 --> ~400G output)
 numDspSubSystemsPerPacketGenerator = 2
@@ -270,7 +270,7 @@ def plotPacketGeneratorData(pktSizes, generatorThroughputData, segmentedBusThrou
     plotHandles = plotGeneratorThroughputData(axes, plotHandles, pktSizes, generatorThroughputData, quantizationDict)
 
     # Plot the capacity of the segmented bus
-    plotHandles = plotSegmentedBusThroughput(axes, plotHandles, pktSizes, segmentedBusThroughputGbps)
+    #plotHandles = plotSegmentedBusThroughput(axes, plotHandles, pktSizes, segmentedBusThroughputGbps)
 
     # Overlay the L2 capacity of an Ethernet Link
     plotHandles = plotEthL2Throughput(axes, plotHandles,pktSizes, ethL2Gbps)

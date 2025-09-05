@@ -139,6 +139,7 @@ architecture rtl of packet_buffer_writer_1_0 is
   signal sop_word                         : std_logic_vector(num_segs-1 downto 0);
   signal next_sop_word                    : std_logic_vector(num_segs-1 downto 0);
   signal eop_sum_pipe                     : unsigned_array(wr_pipe_lat downto 2)(num_segs_log downto 0);
+  signal sop_last_valid_s1                : std_logic_vector(num_segs-1 downto 0);
 
   -- Assigned in Stage 2
   signal wr_state                         : wr_state_t;
@@ -373,9 +374,10 @@ begin
 
           -- Handle the first/second part of the SOP word
           -- No need to maintain next_sop_word since it is safe to assign it as sop_word now
+          sop_last_valid_s1 <= wr_seg_bus_sop_pipe(1);
           sop_word      <= (others=>'0'); -- DEFAULT
           for seg in num_segs-1 downto 0 loop
-            if(wr_seg_bus_sop_pipe(2)(seg)='1') then
+            if(sop_last_valid_s1(seg)='1') then
               sop_word(num_segs-1 downto seg+1) <= (num_segs-1 downto seg+1 => '1');
             elsif(wr_seg_bus_sop_pipe(1)(seg)='1') then
               sop_word(seg downto 0) <= (seg downto 0 => '1');

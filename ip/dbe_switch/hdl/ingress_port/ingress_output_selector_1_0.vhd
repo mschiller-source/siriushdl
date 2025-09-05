@@ -28,13 +28,18 @@ entity ingress_output_selector_1_0 is
 
     -- Source
     i_src_seg_bus_if        : in  seg_bus_if_record;
+    i_src_pkt_abort         : in  std_logic_vector(15 downto 0);
     i_src_pkt_attr_valid    : in  std_logic;
     i_src_pkt_attr          : in  pkt_attr_record;
     
     -- Destination
     o_dest_seg_bus_if       : out seg_bus_if_record_array(g_num_egr_ports-1 downto 0);
+    o_dest_pkt_abort        : out slv_array(g_num_egr_ports-1 downto 0)(15 downto 0);
     o_dest_pkt_attr_valid   : out std_logic_vector(g_num_egr_ports-1 downto 0);
-    o_dest_pkt_attr         : out pkt_attr_record_array(g_num_egr_ports-1 downto 0)
+    o_dest_pkt_attr         : out pkt_attr_record_array(g_num_egr_ports-1 downto 0);
+
+    -- Status
+    o_drop                  : out std_logic
 
   );
 end entity ingress_output_selector_1_0;
@@ -65,6 +70,7 @@ architecture rtl of ingress_output_selector_1_0 is
                                              inframe(c_num_segs-1 downto 0),
                                              eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
                                             );
+  signal src_pkt_abort_reg      : std_logic_vector(i_src_pkt_abort'range);
   signal last_valid_inframe     : std_logic_vector(c_num_segs-1 downto 0);
   signal src_seg_bus_if_data    : slv_array(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0);
   signal src_pkt_attr_valid_reg : std_logic;
@@ -84,12 +90,15 @@ begin
       src_seg_bus_if_ctrl.valid     <= '0';
       src_seg_bus_if_ctrl.inframe   <= (others=>'0');
       src_seg_bus_if_ctrl.eop_empty <= (others=>(others=>'0'));
+      src_pkt_abort_reg             <= (others=>'0');
       src_pkt_attr_valid_reg        <= '0';
       src_pkt_attr_reg              <= c_pkt_attr_record_null;
       last_valid_inframe            <= (others=>'0');
       output_state                  <= idle;
       egr_port_select               <= (others=>'0');
       sop                           <= (others=>'0');
+      o_drop                        <= '0';
+      o_dest_pkt_abort              <= (others=>(others=>'0'));
       for egr_port in g_num_egr_ports-1 downto 0 loop
         output_map(egr_port)                  <= (others=>'0');
         o_dest_seg_bus_if(egr_port).valid     <= '0';
@@ -116,85 +125,89 @@ begin
         src_pkt_attr_valid_reg        <= i_src_pkt_attr_valid;
         src_pkt_attr_reg              <= i_src_pkt_attr;
 
+        src_pkt_abort_reg <= i_src_pkt_abort;
+
         if(i_src_seg_bus_if.valid='1') then
+          last_valid_inframe <= i_src_seg_bus_if.inframe;
         end if;
+
+        -- SOP/EOP logic reused by the states
+        v_sop       := false; -- DEFAULT
+        v_sop_index := to_unsigned(c_num_segs_log-1, v_eop_index'length); -- DEFAULT
+        v_eop       := false; -- DEFAULT
+        v_eop_index := to_unsigned(c_num_segs_log-1, v_eop_index'length); -- DEFAULT
+        for seg in c_num_segs-1 downto 0 loop
+          -- SOP
+          if(seg=c_num_segs-1) then
+            -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
+            if(i_src_seg_bus_if.inframe(seg)='1' and last_valid_inframe(0)='0') then
+              v_sop := true;
+              v_sop_index := to_unsigned(seg,v_eop_index'length);
+            end if;
+          else
+            if(i_src_seg_bus_if.inframe(seg)='1' and i_src_seg_bus_if.inframe(seg+1)='0') then
+              v_sop := true;
+              v_sop_index := to_unsigned(seg,v_sop_index'length);
+            end if;
+          end if;
+
+          -- EOP
+          if(seg=c_num_segs-1) then
+            -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
+            if(i_src_seg_bus_if.inframe(seg)='0' and last_valid_inframe(0)='1') then
+              v_eop := true;
+              v_eop_index := to_unsigned(seg,v_eop_index'length);
+            end if;
+          else
+            if(i_src_seg_bus_if.inframe(seg)='0' and i_src_seg_bus_if.inframe(seg+1)='1') then
+              v_eop := true;
+              v_eop_index := to_unsigned(seg,v_eop_index'length);
+            end if;
+          end if;
+        end loop;
 
         case(output_state) is
           when idle =>
             -- Check for pkt_attr_valid='1' too since a dropped packet won't have pkt_attr_valid='1'
             output_map <= (others=>(others=>'0')); -- DEFAULT
-            sop <= (others=>'0');
-            if(i_src_seg_bus_if.valid='1' and i_src_pkt_attr_valid='1') then
-              last_valid_inframe <= i_src_seg_bus_if.inframe;
-              output_state <= in_pkt;
-              -- Find which segment has the SOP and enable all words of the lane until you find the EOP
-              for seg in c_num_segs-1 downto 0 loop
-                if(seg=c_num_segs-1) then
-                  -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
-                  if(i_src_seg_bus_if.inframe(seg)='1' and last_valid_inframe(0)='0') then
-                    for egr_port in g_num_egr_ports-1 downto 0 loop
-                      if(i_src_pkt_attr.egr_port = egr_port) then
-                        output_map(egr_port)(seg downto 0) <= (others=>'1');
-                        egr_port_select <= to_unsigned(egr_port,egr_port_select'length);
-                        sop(egr_port) <= '1';
+            sop <= (others=>'0'); -- DEFAULT
+            o_drop <= '0'; -- DEFAULT
+            if(i_src_seg_bus_if.valid='1') then
+              -- Only leave idle if there was also a pkt_attr_valid='1'
+              if(i_src_pkt_attr_valid='1') then
+                output_state <= in_pkt;
+
+                -- Find which segment has the SOP and enable all words of the lane until you find the EOP
+                for seg in c_num_segs-1 downto 0 loop
+                  if(v_sop) then
+                    -- Manage start of new packet
+                    for sop_port in g_num_egr_ports-1 downto 0 loop
+                      if(sop_port = i_src_pkt_attr.egr_port) then
+                        sop(sop_port) <= '1';
+                        egr_port_select <= to_unsigned(sop_port,egr_port_select'length);
+                        for seg in c_num_segs-1 downto 0 loop
+                          if(v_sop_index = to_unsigned(seg,v_eop_index'length)) then
+                            output_map(sop_port)(seg downto 0) <= (others=>'1');
+                          end if;
+                        end loop;
                       end if;
                     end loop;
                   end if;
-                else
-                  if(i_src_seg_bus_if.inframe(seg)='1' and i_src_seg_bus_if.inframe(seg+1)='0') then
-                    for egr_port in g_num_egr_ports-1 downto 0 loop
-                      if(i_src_pkt_attr.egr_port = egr_port) then
-                        output_map(egr_port)(seg downto 0) <= (others=>'1');
-                        egr_port_select <= to_unsigned(egr_port,egr_port_select'length);
-                        sop(egr_port) <= '1';
-                      end if;
-                    end loop;
-                  end if;
+                end loop;
+              else
+                -- Can have valid in idle without pkt_attr_valid (dropping packet)
+                -- v_sop=true without pkt_attr_valid --> increment drop count
+                if(v_sop) then
+                  o_drop <= '1';
                 end if;
-              end loop;
+              end if;
             end if;
 
           when in_pkt =>
             output_map <= (others=>(others=>'0')); -- DEFAULT
             sop        <= (others=>'0');
 
-            v_sop       := false; -- DEFAULT
-            v_sop_index := to_unsigned(c_num_segs_log-1, v_eop_index'length); -- DEFAULT
-            v_eop       := false; -- DEFAULT
-            v_eop_index := to_unsigned(c_num_segs_log-1, v_eop_index'length); -- DEFAULT
             if(i_src_seg_bus_if.valid='1') then
-              last_valid_inframe <= i_src_seg_bus_if.inframe;
-              -- Find which segment has the EOP and enable all words of the lane until the EOP
-              for seg in c_num_segs-1 downto 0 loop
-                -- SOP
-                if(seg=c_num_segs-1) then
-                  -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
-                  if(i_src_seg_bus_if.inframe(seg)='1' and last_valid_inframe(0)='0') then
-                    v_sop := true;
-                    v_sop_index := to_unsigned(seg,v_eop_index'length);
-                  end if;
-                else
-                  if(i_src_seg_bus_if.inframe(seg)='1' and i_src_seg_bus_if.inframe(seg+1)='0') then
-                    v_sop := true;
-                    v_sop_index := to_unsigned(seg,v_sop_index'length);
-                  end if;
-                end if;
-
-                -- EOP
-                if(seg=c_num_segs-1) then
-                  -- If looking at most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
-                  if(i_src_seg_bus_if.inframe(seg)='0' and last_valid_inframe(0)='1') then
-                    v_eop := true;
-                    v_eop_index := to_unsigned(seg,v_eop_index'length);
-                  end if;
-                else
-                  if(i_src_seg_bus_if.inframe(seg)='0' and i_src_seg_bus_if.inframe(seg+1)='1') then
-                    v_eop := true;
-                    v_eop_index := to_unsigned(seg,v_eop_index'length);
-                  end if;
-                end if;
-              end loop;
-
               if(v_eop) then
                 -- Manage end of current packet
                 for eop_port in g_num_egr_ports-1 downto 0 loop
@@ -207,23 +220,35 @@ begin
                   end if;
                 end loop;
                 
-                if(v_sop) then
-                  -- Manage start of new packet
+                -- Only go back to in_pkt if there was also a pkt_attr_valid='1'
+                if(i_src_pkt_attr_valid='1') then
                   output_state <= in_pkt;
-                  for sop_port in g_num_egr_ports-1 downto 0 loop
-                    if(sop_port = i_src_pkt_attr.egr_port) then
-                      sop(sop_port) <= '1';
-                      egr_port_select <= to_unsigned(sop_port,egr_port_select'length);
-                      for seg in c_num_segs-1 downto 0 loop
-                        if(v_sop_index = to_unsigned(seg,v_eop_index'length)) then
-                          output_map(sop_port)(seg downto 0) <= (others=>'1');
+
+                  -- Find which segment has the SOP and enable all words of the lane until you find the EOP
+                  for seg in c_num_segs-1 downto 0 loop
+                    if(v_sop) then
+                      -- Manage start of new packet
+                      for sop_port in g_num_egr_ports-1 downto 0 loop
+                        if(sop_port = i_src_pkt_attr.egr_port) then
+                          sop(sop_port) <= '1';
+                          egr_port_select <= to_unsigned(sop_port,egr_port_select'length);
+                          for seg in c_num_segs-1 downto 0 loop
+                            if(v_sop_index = to_unsigned(seg,v_eop_index'length)) then
+                              output_map(sop_port)(seg downto 0) <= (others=>'1');
+                            end if;
+                          end loop;
                         end if;
                       end loop;
                     end if;
                   end loop;
                 else
-                  -- No new packet
+                  -- EOP without pkt_attr_valid (no packet or dropping packet)
+                  -- Either way, need to go back to idle
                   output_state <= idle;
+                  -- v_sop=true without pkt_attr_valid --> increment drop count
+                  if(v_sop) then
+                    o_drop <= '1';
+                  end if;
                 end if;
               else
                 -- Not the end of packet
@@ -255,6 +280,7 @@ begin
               o_dest_seg_bus_if(egr_port).inframe(seg)   <= src_seg_bus_if_ctrl.inframe(seg);
               o_dest_seg_bus_if(egr_port).data(seg)      <= src_seg_bus_if_data(seg);
               o_dest_seg_bus_if(egr_port).eop_empty(seg) <= src_seg_bus_if_ctrl.eop_empty(seg);
+              o_dest_pkt_abort(egr_port)(seg)            <= src_pkt_abort_reg(seg);
             end if;
           end loop;
         end loop;

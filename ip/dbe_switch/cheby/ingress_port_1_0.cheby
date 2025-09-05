@@ -23,6 +23,48 @@ memory-map:
             name: lu_mode
             description: Lookup Mode; 0 -> ingress-port-based lookups; 1 -> stream-ID-based lookups
             range: 1-0
+    - reg:
+        name: drops
+        description: Drop bits for the ingress port
+        width: 32
+        access: rw
+        children:
+        - field:
+            name: pkt_filt_drop_2_sops
+            description: 1 --> ingress port pkt_filter dropped a packet because there were 2 SOPs on the same clock cycle
+            range: 0
+            x-hdl:
+              type: or-clr
+        - field:
+            name: pkt_filt_drop_2_eops
+            description: 1 --> ingress port pkt_filter dropped a packet because there were 2 EOPs on the same clock cycle
+            range: 1
+            x-hdl:
+              type: or-clr
+        - field:
+            name: pkt_filt_drop_congestion
+            description: 1 --> ingress port pkt_filter dropped a packet because the packet buffer was too full
+            range: 2
+            x-hdl:
+              type: or-clr
+        - field:
+            name: pkt_filt_drop_short
+            description: 1 --> ingress port pkt_filter dropped a packet because the packet was smaller than 1 word
+            range: 3
+            x-hdl:
+              type: or-clr
+        - field:
+            name: pkt_filt_drop_prev_pad
+            description: 1 --> ingress port pkt_filter dropped a packet because a prior packet was padded to be at least one word
+            range: 4
+            x-hdl:
+              type: or-clr
+        - field:
+            name: ouput_selector_drop
+            description: 1 --> ingress port output selector dropped a packet (either LU drop or explicit drop)
+            range: 5
+            x-hdl:
+              type: or-clr
     - submap:
         name: eth_stats
         description: Ethernet Statistics

@@ -71,16 +71,19 @@ entity dbe_output_packetizer_cocotb_1_0 is
     o_ana0_rx_bytes             : out natural;
     o_ana0_rx_min               : out natural;
     o_ana0_rx_max               : out natural;
+    o_ana0_rx_lat_errs          : out natural;
 
     o_ana1_rx_pkts              : out natural;
     o_ana1_rx_bytes             : out natural;
     o_ana1_rx_min               : out natural;
     o_ana1_rx_max               : out natural;
+    o_ana1_rx_lat_errs          : out natural;
 
     o_ana2_rx_pkts              : out natural;
     o_ana2_rx_bytes             : out natural;
     o_ana2_rx_min               : out natural;
     o_ana2_rx_max               : out natural;
+    o_ana2_rx_lat_errs          : out natural;
 
     o_parser0_etype_err_cnt     : out natural;
     o_parser0_ipv4_hdr_err_cnt  : out natural;
@@ -508,48 +511,54 @@ begin
         -- it is safe to use the values provided to inform the receivers how long to run
 
         -- Configure the receivers
-        v_ana0_rx_config                            := rx_config_null; -- DEFAULT
-        v_ana0_rx_config.seg_bus_width              := 1024;
-        v_ana0_rx_config.num_segs                   := 16;
-        v_ana0_rx_config.seed1                      := 1;
-        v_ana0_rx_config.seed2                      := 2;
-        v_ana0_rx_config.bp_mode                    := 2; -- 2 -> Clock rate based backpressure
-        v_ana0_rx_config.actual_seg_bus_clk_mhz     := c_mac0_tx_clk_mhz;
-        v_ana0_rx_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
-        v_ana0_rx_config.bp_min_on                  := 0;
-        v_ana0_rx_config.bp_max_on                  := 10;
-        v_ana0_rx_config.bp_min_off                 := 0;
-        v_ana0_rx_config.bp_max_off                 := 20;
-        v_ana0_rx_config.num_rx_pkts                := i_ana0_rx_pkts;	
+        v_ana0_rx_config                                      := rx_config_null; -- DEFAULT
+        v_ana0_rx_config.seg_bus_width                        := 1024;
+        v_ana0_rx_config.num_segs                             := 16;
+        v_ana0_rx_config.seed1                                := 1;
+        v_ana0_rx_config.seed2                                := 2;
+        v_ana0_rx_config.valid_mode                           := 1; -- Intel Agilex 7 Eth MAC IP Mode
+        v_ana0_rx_config.expected_rx_latency                  := 7; -- Analyzer -> Egress Port -> Analyzer == 7 clocks
+        v_ana0_rx_config.bp_config.bp_mode                    := 2; -- 2 -> Clock rate based backpressure
+        v_ana0_rx_config.bp_config.bp_min_on                  := 0;
+        v_ana0_rx_config.bp_config.bp_max_on                  := 10;
+        v_ana0_rx_config.bp_config.bp_min_off                 := 0;
+        v_ana0_rx_config.bp_config.bp_max_off                 := 20;
+        v_ana0_rx_config.bp_config.actual_seg_bus_clk_mhz     := c_mac0_tx_clk_mhz;
+        v_ana0_rx_config.bp_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
+        v_ana0_rx_config.num_rx_pkts                          := i_ana0_rx_pkts;	
 
         -- Analyzer 1 uses eth_mac_0 tx_clk 
-        v_ana1_rx_config                            := rx_config_null; -- DEFAULT
-        v_ana1_rx_config.seg_bus_width              := 1024;
-        v_ana1_rx_config.num_segs                   := 16;
-        v_ana1_rx_config.seed1                      := 3;
-        v_ana1_rx_config.seed2                      := 4;
-        v_ana1_rx_config.bp_mode                    := 2; -- 2 -> Clock rate based backpressure
-        v_ana1_rx_config.actual_seg_bus_clk_mhz     := c_mac1_tx_clk_mhz;
-        v_ana1_rx_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
-        v_ana1_rx_config.bp_min_on                  := 0;
-        v_ana1_rx_config.bp_max_on                  := 10;
-        v_ana1_rx_config.bp_min_off                 := 0;
-        v_ana1_rx_config.bp_max_off                 := 20;
-        v_ana1_rx_config.num_rx_pkts                := i_ana1_rx_pkts;	
+        v_ana1_rx_config                                      := rx_config_null; -- DEFAULT
+        v_ana1_rx_config.seg_bus_width                        := 1024;
+        v_ana1_rx_config.num_segs                             := 16;
+        v_ana1_rx_config.seed1                                := 3;
+        v_ana1_rx_config.seed2                                := 4;
+        v_ana1_rx_config.valid_mode                           := 1; -- Intel Agilex 7 Eth MAC IP Mode
+        v_ana1_rx_config.expected_rx_latency                  := 7; -- Analyzer -> Egress Port -> Analyzer == 7 clocks
+        v_ana1_rx_config.bp_config.bp_mode                    := 2; -- 2 -> Clock rate based backpressure
+        v_ana1_rx_config.bp_config.bp_min_on                  := 0;
+        v_ana1_rx_config.bp_config.bp_max_on                  := 10;
+        v_ana1_rx_config.bp_config.bp_min_off                 := 0;
+        v_ana1_rx_config.bp_config.bp_max_off                 := 20;
+        v_ana1_rx_config.bp_config.actual_seg_bus_clk_mhz     := c_mac1_tx_clk_mhz;
+        v_ana1_rx_config.bp_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
+        v_ana1_rx_config.num_rx_pkts                          := i_ana1_rx_pkts;	
         
-        v_ana2_rx_config                            := rx_config_null; -- DEFAULT
-        v_ana2_rx_config.seg_bus_width              := 1024;
-        v_ana2_rx_config.num_segs                   := 16;
-        v_ana2_rx_config.seed1                      := 5;
-        v_ana2_rx_config.seed2                      := 6;
-        v_ana2_rx_config.bp_mode                    := 2; -- 2 -> Clock rate based backpressure
-        v_ana2_rx_config.actual_seg_bus_clk_mhz     := c_mac2_tx_clk_mhz;
-        v_ana2_rx_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
-        v_ana2_rx_config.bp_min_on                  := 0;
-        v_ana2_rx_config.bp_max_on                  := 10;
-        v_ana2_rx_config.bp_min_off                 := 0;
-        v_ana2_rx_config.bp_max_off                 := 20;
-        v_ana2_rx_config.num_rx_pkts                := i_ana2_rx_pkts;	
+        v_ana2_rx_config                                      := rx_config_null; -- DEFAULT
+        v_ana2_rx_config.seg_bus_width                        := 1024;
+        v_ana2_rx_config.num_segs                             := 16;
+        v_ana2_rx_config.seed1                                := 5;
+        v_ana2_rx_config.seed2                                := 6;
+        v_ana2_rx_config.valid_mode                           := 1; -- Intel Agilex 7 Eth MAC IP Mode
+        v_ana2_rx_config.expected_rx_latency                  := 7; -- Analyzer -> Egress Port -> Analyzer == 7 clocks
+        v_ana2_rx_config.bp_config.bp_mode                    := 2; -- 2 -> Clock rate based backpressure
+        v_ana2_rx_config.bp_config.bp_min_on                  := 0;
+        v_ana2_rx_config.bp_config.bp_max_on                  := 10;
+        v_ana2_rx_config.bp_config.bp_min_off                 := 0;
+        v_ana2_rx_config.bp_config.bp_max_off                 := 20;
+        v_ana2_rx_config.bp_config.actual_seg_bus_clk_mhz     := c_mac2_tx_clk_mhz;
+        v_ana2_rx_config.bp_config.target_avg_seg_bus_clk_mhz := c_eth_400g_tx_clk_mhz;
+        v_ana2_rx_config.num_rx_pkts                          := i_ana2_rx_pkts;	
         
         -- Make the final assignment to the signals
         ana0_rx_config <= v_ana0_rx_config;
@@ -640,10 +649,11 @@ begin
   -----------------------------
   p_ana0 : process
   begin
-    o_ana0_rx_pkts  <= 0;
-    o_ana0_rx_bytes <= 0;
-    o_ana0_rx_min   <= 0;
-    o_ana0_rx_max   <= 0;
+    o_ana0_rx_pkts     <= 0;
+    o_ana0_rx_bytes    <= 0;
+    o_ana0_rx_min      <= 0;
+    o_ana0_rx_max      <= 0;
+    o_ana0_rx_lat_errs <= 0;
     -- Start setup and control sequence here
     init_process_status_flags(p_3_ana0, process_flags);
 
@@ -663,10 +673,11 @@ begin
 
         wait for 10 ns;
 
-        o_ana0_rx_pkts  <= ana0_rx_stats.rx_pkts;
-        o_ana0_rx_bytes <= ana0_rx_stats.rx_bytes;
-        o_ana0_rx_min   <= ana0_rx_stats.min_rx_frame;
-        o_ana0_rx_max   <= ana0_rx_stats.max_rx_frame;
+        o_ana0_rx_pkts     <= ana0_rx_stats.rx_pkts;
+        o_ana0_rx_bytes    <= ana0_rx_stats.rx_bytes;
+        o_ana0_rx_min      <= ana0_rx_stats.min_rx_frame;
+        o_ana0_rx_max      <= ana0_rx_stats.max_rx_frame;
+        o_ana0_rx_lat_errs <= ana0_rx_stats.rx_latency_errs;
 
         -- Let the other processes know the analyzer has finished
         process_done(p_3_ana0, process_flags);
@@ -688,10 +699,11 @@ begin
 
   p_ana1 : process
   begin
-    o_ana1_rx_pkts  <= 0;
-    o_ana1_rx_bytes <= 0;
-    o_ana1_rx_min   <= 0;
-    o_ana1_rx_max   <= 0;
+    o_ana1_rx_pkts     <= 0;
+    o_ana1_rx_bytes    <= 0;
+    o_ana1_rx_min      <= 0;
+    o_ana1_rx_max      <= 0;
+    o_ana1_rx_lat_errs <= 0;
     -- Start setup and control sequence here
     init_process_status_flags(p_4_ana1, process_flags);
 
@@ -711,10 +723,11 @@ begin
 
         wait for 10 ns;
 
-        o_ana1_rx_pkts  <= ana1_rx_stats.rx_pkts;
-        o_ana1_rx_bytes <= ana1_rx_stats.rx_bytes;
-        o_ana1_rx_min   <= ana1_rx_stats.min_rx_frame;
-        o_ana1_rx_max   <= ana1_rx_stats.max_rx_frame;
+        o_ana1_rx_pkts     <= ana1_rx_stats.rx_pkts;
+        o_ana1_rx_bytes    <= ana1_rx_stats.rx_bytes;
+        o_ana1_rx_min      <= ana1_rx_stats.min_rx_frame;
+        o_ana1_rx_max      <= ana1_rx_stats.max_rx_frame;
+        o_ana1_rx_lat_errs <= ana1_rx_stats.rx_latency_errs;
 
         -- Let the other processes know the analyzer has finished
         process_done(p_4_ana1, process_flags);
@@ -736,10 +749,11 @@ begin
 
   p_ana2 : process
   begin
-    o_ana2_rx_pkts  <= 0;
-    o_ana2_rx_bytes <= 0;
-    o_ana2_rx_min   <= 0;
-    o_ana2_rx_max   <= 0;
+    o_ana2_rx_pkts     <= 0;
+    o_ana2_rx_bytes    <= 0;
+    o_ana2_rx_min      <= 0;
+    o_ana2_rx_max      <= 0;
+    o_ana2_rx_lat_errs <= 0;
     -- Start setup and control sequence here
     init_process_status_flags(p_5_ana2, process_flags);
 
@@ -759,10 +773,11 @@ begin
 
         wait for 10 ns;
 
-        o_ana2_rx_pkts  <= ana2_rx_stats.rx_pkts;
-        o_ana2_rx_bytes <= ana2_rx_stats.rx_bytes;
-        o_ana2_rx_min   <= ana2_rx_stats.min_rx_frame;
-        o_ana2_rx_max   <= ana2_rx_stats.max_rx_frame;
+        o_ana2_rx_pkts     <= ana2_rx_stats.rx_pkts;
+        o_ana2_rx_bytes    <= ana2_rx_stats.rx_bytes;
+        o_ana2_rx_min      <= ana2_rx_stats.min_rx_frame;
+        o_ana2_rx_max      <= ana2_rx_stats.max_rx_frame;
+        o_ana2_rx_lat_errs <= ana2_rx_stats.rx_latency_errs;
 
         -- Let the other processes know the analyzer has finished
         process_done(p_5_ana2, process_flags);

@@ -48,6 +48,7 @@ entity tb_seg_bus_bfm is
     g_seg_bus_width              : natural;
     g_num_segs                   : natural;
     g_rx_rate_tolerance          : real;
+    g_test_param_valid_mode      : natural;
     g_test_param_frame_len_mode  : natural;
     g_test_param_tx_rate_gbps    : real;
     g_test_param_sop_seg_mode    : natural;
@@ -63,6 +64,7 @@ architecture tb of tb_seg_bus_bfm is
   --------------------------------------------
   --------------------------------------------
   type test_case is record
+    valid_mode      : natural;
     frame_len_mode  : natural;
     tx_rate_gbps    : real;
     sop_seg_mode    : natural;
@@ -83,31 +85,6 @@ architecture tb of tb_seg_bus_bfm is
   --------------------------------------------
   --------------------------------------------
 
-  function generate_test_cases(test_params_frame_len_mode  : natural_array;
-                               test_params_tx_rate_gpbs    : real_array;
-                               test_params_sop_seg_mode    : natural_array;
-                               test_params_err_inject_mode : natural_array) return test_case_array is
-    constant num_test_cases : natural := test_params_frame_len_mode'length * test_params_tx_rate_gpbs'length *
-                                         test_params_sop_seg_mode'length * test_params_err_inject_mode'length;
-    variable test_case_index : natural;
-    variable test_cases : test_case_array(num_test_cases-1 downto 0);
-  begin
-    for frame_len_mode_index in test_params_frame_len_mode'range loop
-      for tx_rate_gbps_index in test_params_tx_rate_gpbs'range loop
-        for sop_seg_mode_index in test_params_sop_seg_mode'range loop
-          for err_inject_mode_index in test_params_err_inject_mode'range loop
-            test_cases(test_case_index).frame_len_mode  := test_params_frame_len_mode(frame_len_mode_index);
-            test_cases(test_case_index).tx_rate_gbps    := test_params_tx_rate_gpbs(tx_rate_gbps_index);
-            test_cases(test_case_index).sop_seg_mode    := test_params_sop_seg_mode(sop_seg_mode_index);
-            test_cases(test_case_index).err_inject_mode := test_params_err_inject_mode(err_inject_mode_index);
-            test_case_index := test_case_index + 1;
-          end loop;
-        end loop;
-      end loop;
-    end loop;
-    return test_cases;
-  end function;
-
   --------------------------------------------
   --------------------------------------------
   -- Constants
@@ -123,9 +100,11 @@ architecture tb of tb_seg_bus_bfm is
 
   constant num_clks : natural := 1;
 
+  -- Interface clock
   constant mac_tx_clk_mhz       : real := 415.078125;
   constant mac_tx_clk_period_ns : time := (1.0/(mac_tx_clk_mhz/1.0E3)) * 1.0 ns;
 
+  -- Effective clock
   constant eth_400g_tx_clk_mhz : real := 390.625;
 
   constant clk_config : clk_config_array(num_clks-1 downto 0) := (
@@ -180,7 +159,8 @@ architecture tb of tb_seg_bus_bfm is
   --);
 
   constant test_cases : test_case_array(0 downto 0) := (
-    0 => ( frame_len_mode   => g_test_param_frame_len_mode,
+    0 => ( valid_mode       => g_test_param_valid_mode,
+           frame_len_mode   => g_test_param_frame_len_mode,
            tx_rate_gbps     => g_test_param_tx_rate_gbps,
            sop_seg_mode     => g_test_param_sop_seg_mode,
            err_inject_mode  => g_test_param_err_inject_mode)
@@ -303,7 +283,7 @@ begin
     report_test_summary(tb_name, test_flags);
 
     -- Final wait to end process
-    test_runner_cleanup(runner);
+    test_runner_cleanup(runner); -- VUnit function
     wait;
   end process;
 
@@ -347,9 +327,11 @@ begin
         test_config_i.tx_config                   := tx_config_null; -- DEFAULT
         test_config_i.tx_config.seg_bus_width     := g_seg_bus_width;
         test_config_i.tx_config.num_segs          := g_num_segs;
-        test_config_i.tx_config.bus_clk_mhz       := eth_400g_tx_clk_mhz; -- Effective clk rate
-        test_config_i.tx_config.tx_latency        := test_select+1; -- tx_latency is a positive so the range is 0 to ...
+        test_config_i.tx_config.valid_mode        := test_cases(test_select).valid_mode;
+        test_config_i.tx_config.tx_latency        := test_select+1; -- tx_latency is a positive so the range is 1 to ...
         test_config_i.tx_config.num_tx_pkts       := num_tx_pkts;	
+        test_config_i.tx_config.bp_src            := 0; -- externally generated
+        test_config_i.tx_config.bp_config         := bp_config_null; -- unused
         test_config_i.tx_config.tx_rate_gbps      := test_cases(test_select).tx_rate_gbps; -- Negative indicates to transmit as quickly as the bus allows
         test_config_i.tx_config.sop_seg_mode      := test_cases(test_select).sop_seg_mode;
         test_config_i.tx_config.frame_len_mode    := test_cases(test_select).frame_len_mode;
@@ -363,12 +345,15 @@ begin
         test_config_i.tx_config.err_inject_cnt    := 100;
 
         -- Configure the receiver
-        test_config_i.rx_config                            := rx_config_null; -- DEFAULT
-        test_config_i.rx_config.seg_bus_width              := g_seg_bus_width;
-        test_config_i.rx_config.num_segs                   := g_num_segs;
-        test_config_i.rx_config.actual_seg_bus_clk_mhz     := mac_tx_clk_mhz;
-        test_config_i.rx_config.target_avg_seg_bus_clk_mhz := eth_400g_tx_clk_mhz;
-        test_config_i.rx_config.num_rx_pkts                := num_tx_pkts;	
+        test_config_i.rx_config                                      := rx_config_null; -- DEFAULT
+        test_config_i.rx_config.seg_bus_width                        := g_seg_bus_width;
+        test_config_i.rx_config.num_segs                             := g_num_segs;
+        test_config_i.rx_config.num_rx_pkts                          := num_tx_pkts;	
+        test_config_i.rx_config.valid_mode                           := test_config_i.tx_config.valid_mode;
+        test_config_i.rx_config.expected_rx_latency                  := test_config_i.tx_config.tx_latency;
+        test_config_i.rx_config.bp_config.bp_mode                    := 2; -- Clock rate based backpressure
+        test_config_i.rx_config.bp_config.actual_seg_bus_clk_mhz     := mac_tx_clk_mhz;
+        test_config_i.rx_config.bp_config.target_avg_seg_bus_clk_mhz := eth_400g_tx_clk_mhz;
 
         -- Format a generic Ethernet frame to set expectations between TX and RX
         test_config_i.frame_config                                       := ethernet_frame_def_null; -- DEFAULT
@@ -472,25 +457,25 @@ begin
 
         -- Expecting to receive as many packets as transmitted
         if(rx_stats.rx_pkts/=test_config.tx_config.num_tx_pkts) then
-          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of packets." severity error;
+          report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of packets." severity error;
           process_error(p_3_ana, process_flags);
         end if;
 
         -- Expecting to receive as many bytes as transmitted
         if(rx_stats.rx_bytes /= tx_stats.tx_bytes) then
-          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of bytes." severity error;
+          report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of bytes." severity error;
           process_error(p_3_ana, process_flags);
         end if;
 
         -- Expecting to receive identical distribution of packets so min/max should match
         if(rx_stats.min_rx_frame /= tx_stats.min_tx_frame) then
-          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected min frame size." severity error;
+          report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected min frame size." severity error;
           process_error(p_3_ana, process_flags);
         end if;
 
         -- Expecting to receive identical distribution of packets so min/max should match
         if(rx_stats.max_rx_frame /= tx_stats.max_tx_frame) then
-          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected max frame size." severity error;
+          report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected max frame size." severity error;
           process_error(p_3_ana, process_flags);
         end if;
 
@@ -498,29 +483,34 @@ begin
         tolerance_gbps :=  target_rx_rate_gbps * g_rx_rate_tolerance;
         delta_gbps := target_rx_rate_gbps- rx_stats.rx_rate_gbps;
         if(abs(delta_gbps)>tolerance_gbps) then
-          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer receive rate outside of spec." severity error;
+          report "tb_seg_bus_bfm.vhd: Analyzer receive rate outside of spec." severity error;
           process_error(p_3_ana, process_flags);
         end if;
 
         -- Update as the test_params_err_inject_mode increases to include new modes
         if(test_config.tx_config.err_inject_mode=0) then
           if(rx_stats.fcs_errs /= 0) then
-            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received at least one FCS error." severity error;
+            report "tb_seg_bus_bfm.vhd: Analyzer received at least one FCS error." severity error;
             process_error(p_3_ana, process_flags);
           end if;
 
         elsif(test_config.tx_config.err_inject_mode=1) then
           if(rx_stats.fcs_errs /= test_config.tx_config.err_inject_cnt) then
-            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of FCS errors." severity error;
+            report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of FCS errors." severity error;
             process_error(p_3_ana, process_flags);
           end if;
         elsif(test_config.tx_config.err_inject_mode=2) then
           if(rx_stats.rx_errs/= test_config.tx_config.err_inject_cnt) then
-            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of RX errors." severity error;
+            report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of RX errors." severity error;
             process_error(p_3_ana, process_flags);
           end if;
         else
-          assert (false) report "tb_seg_bus_bfm.vhd: Unexpected err_inject_mode. Unable to evaluate results." severity error;
+          report "tb_seg_bus_bfm.vhd: Unexpected err_inject_mode. Unable to evaluate results." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        if(rx_stats.rx_latency_errs/= 0) then
+          report "tb_seg_bus_bfm.vhd: Analyzer received valid signal from TX client at a latency different than expected." severity error;
           process_error(p_3_ana, process_flags);
         end if;
         -- Let the other processes know the analyzer has finished

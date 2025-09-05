@@ -30,7 +30,11 @@ class StreamStats:
     statsStr += f"Completed Bytes     = {self.bytes}\n"
     statsStr += f"Min Pkt Size        = {self.pktSizeMin} Bytes\n"
     statsStr += f"Max Pkt Size        = {self.pktSizeMax} Bytes\n"
-    statsStr += f"Rate                = {self.__getStreamRateGbps()} Gbps\n"
+    try:
+      statsStr += f"Rate (estimated)    = {self.__getStreamRateGbps()} Gbps\n"
+    except ZeroDivisionError:
+      statsStr += f"Rate  (estimated)   = N/A\n"
+
     return statsStr
 
 class QueueUpdateEvent:
@@ -136,8 +140,7 @@ class OutputPacketizerModel:
     return self.streamStats
 
 class DbeSwitchModel:
-  def __init__(self, config:SwitchConfig, clockRateMHz:float, numIngPorts:int, numEgrPorts:int, analyzerPortId:int):
-    self.clockRateMHz = clockRateMHz
+  def __init__(self, config:SwitchConfig, numIngPorts:int, numEgrPorts:int, analyzerPortId:int):
     self.numIngPorts = numIngPorts
     self.numEgrPorts = numEgrPorts
     self.analyzerPortId = analyzerPortId
@@ -148,7 +151,7 @@ class DbeSwitchModel:
 
   def __updateStreamStats(self, egrPortId:int, newStats:StreamStats):
     if(newStats.streamId not in self.streamStats[egrPortId]):
-      self.streamStats[egrPortId][newStats.streamId] = StreamStats(newStats.streamId, self.clockRateMHz)
+      self.streamStats[egrPortId][newStats.streamId] = StreamStats(newStats.streamId, clockRateMHz=1/newStats.clockPeriod/1E6)
 
     # Only update the first packet timestamp on the first packet
     if(self.streamStats[egrPortId][newStats.streamId].pkts==0):
@@ -171,6 +174,8 @@ class DbeSwitchModel:
     if(newStats.lastPacketTimestamp>self.streamStats[egrPortId][newStats.streamId].lastPacketTimestamp):
       self.streamStats[egrPortId][newStats.streamId].lastPacketTimestamp = newStats.lastPacketTimestamp
 
+  def __translateTimeStamp(self, timeStamp:int, srcClockRateMHz:float, destClockRateMHz:float)->int:
+    return round(timeStamp/srcClockRateMHz*destClockRateMHz)
 
   def runIngressPort(self, ingPortId:int, ingStreamStats:dict[StreamStats])->list[dict[StreamStats]]:
     for ip in self.config.ingPortConfigs:
@@ -212,9 +217,9 @@ class DbeSwitchModel:
 
     return self.streamStats
 
-  def getEgrPortStats(self, egrPortId:int)->StreamStats:
+  def getEgrPortStats(self, egrPortId:int, egrClockRateMhz:float)->StreamStats:
     # Aggregate stats from all the streams
-    egrPortStats = StreamStats(streamId=-1, clockRateMHz=self.clockRateMHz)
+    egrPortStats = StreamStats(streamId=-1, clockRateMHz=egrClockRateMhz)
 
     for streamId in self.streamStats[egrPortId]:
       # Give a default first timestamp using the first packet, then find the smallest
@@ -232,10 +237,12 @@ class DbeSwitchModel:
       if(self.streamStats[egrPortId][streamId].pktSizeMin<egrPortStats.pktSizeMin):
         egrPortStats.pktSizeMin = self.streamStats[egrPortId][streamId].pktSizeMin
       # The lowest timestamp is the one transmitted first
-      if(self.streamStats[egrPortId][streamId].firstPacketTimestamp<egrPortStats.firstPacketTimestamp):
-        egrPortStats.firstPacketTimestamp = self.streamStats[egrPortId][streamId].firstPacketTimestamp
+      streamTimeStampTranslated = self.__translateTimeStamp(self.streamStats[egrPortId][streamId].firstPacketTimestamp, 1/self.streamStats[egrPortId][streamId].clockPeriod/1E6, egrClockRateMhz)
+      if(streamTimeStampTranslated<egrPortStats.firstPacketTimestamp):
+        egrPortStats.firstPacketTimestamp = streamTimeStampTranslated
       # The highest timestamp is the one transmitted last
-      if(self.streamStats[egrPortId][streamId].lastPacketTimestamp>egrPortStats.lastPacketTimestamp):
-        egrPortStats.lastPacketTimestamp = self.streamStats[egrPortId][streamId].lastPacketTimestamp
+      streamTimeStampTranslated = self.__translateTimeStamp(self.streamStats[egrPortId][streamId].lastPacketTimestamp, 1/self.streamStats[egrPortId][streamId].clockPeriod/1E6, egrClockRateMhz)
+      if(streamTimeStampTranslated>egrPortStats.lastPacketTimestamp):
+        egrPortStats.lastPacketTimestamp = streamTimeStampTranslated
 
     return egrPortStats

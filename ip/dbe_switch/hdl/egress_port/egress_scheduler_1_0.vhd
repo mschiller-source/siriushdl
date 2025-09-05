@@ -116,6 +116,19 @@ architecture rtl of egress_scheduler_1_0 is
   constant req_queue_depth_log : natural := f_log2_ceil(req_queue_depth);
 
   ---------------------------------------------------
+  -- Functions
+  ---------------------------------------------------
+  function init_prio(constant num_srcs : natural) return unsigned_array is
+    constant num_srcs_log : natural := f_log2_ceil(num_srcs);
+    variable v_prio : unsigned_array(num_srcs-1 downto 0)(num_srcs_log-1 downto 0);
+  begin
+    for src in num_srcs-1 downto 0 loop
+      v_prio(src) := to_unsigned(src,num_srcs_log);
+    end loop;
+    return v_prio;
+  end function;
+
+  ---------------------------------------------------
   -- Types
   ---------------------------------------------------
 
@@ -154,6 +167,7 @@ architecture rtl of egress_scheduler_1_0 is
   signal src_sched_pkt_blen         : slv_array(num_srcs-1 downto 0)(max_frame_size_bytes_log downto 0);
 
   signal src_buf_depth              : unsigned_array(num_srcs-1 downto 0)(c_buffer_depth_bytes_log downto 0);
+  signal compare_cnt                : unsigned(num_srcs_log-1 downto 0);
   signal buffer_depth_rank          : unsigned_array(num_srcs-1 downto 0)(c_buffer_depth_bytes_log downto 0);
   signal src_prio                   : unsigned_array(num_srcs-1 downto 0)(num_srcs_log-1 downto 0);
   signal port_pkt_avail             : std_logic;
@@ -277,8 +291,9 @@ begin
     begin
       -- Src Scheduler
       src_buf_depth               <= (others=>(others=>'0'));
+      compare_cnt                 <= (others=>'0');
       buffer_depth_rank           <= (others=>(others=>'0'));
-      src_prio                    <= (others=>(others=>'0'));
+      src_prio                    <= init_prio(num_srcs);
       src_sched_fifo_rd_en_pipe   <= (others=>(others=>'0'));
       port_pkt_avail              <= '0';
       port_pkt_abort              <= '0';
@@ -335,26 +350,57 @@ begin
           end if;
         end loop;
 
-        -- 0 is highest prio
-        v_src_prio_assigned := (others=>'0');
-        for prio in 0 to num_srcs-1 loop
-          for src in num_srcs-1 downto 0 loop
-            if(prio=0) then
-              if(src_buf_depth(src)>buffer_depth_rank(prio) and v_src_prio_assigned(src)='0') then
-                v_src_prio_assigned(src) := '1';
-                src_prio(prio) <= to_unsigned(src, num_srcs_log);
-                buffer_depth_rank(prio) <= src_buf_depth(src);
-              end if;
-            else
-              if(src_buf_depth(src)>buffer_depth_rank(prio) and
-                 src_buf_depth(src)<=buffer_depth_rank(prio-1) and v_src_prio_assigned(src)='0') then
-                v_src_prio_assigned(src) := '1';
-                src_prio(prio) <= to_unsigned(src, num_srcs_log);
-                buffer_depth_rank(prio) <= src_buf_depth(src);
-              end if;
+        ---- 0 is highest prio
+        --v_src_prio_assigned := (others=>'0');
+        --for prio in 0 to num_srcs-1 loop
+        --  for src in num_srcs-1 downto 0 loop
+        --    if(prio=0) then
+        --      if(src_buf_depth(src)>buffer_depth_rank(prio) and v_src_prio_assigned(src)='0') then
+        --        v_src_prio_assigned(src) := '1';
+        --        src_prio(prio) <= to_unsigned(src, num_srcs_log);
+        --        buffer_depth_rank(prio) <= src_buf_depth(src);
+        --      end if;
+        --    else
+        --      if(src_buf_depth(src)>buffer_depth_rank(prio) and
+        --         src_buf_depth(src)<=buffer_depth_rank(prio-1) and v_src_prio_assigned(src)='0') then
+        --        v_src_prio_assigned(src) := '1';
+        --        src_prio(prio) <= to_unsigned(src, num_srcs_log);
+        --        buffer_depth_rank(prio) <= src_buf_depth(src);
+        --      end if;
+        --    end if;
+        --  end loop;
+        --end loop;
+
+        -- Sequentially compare buffer depths
+        -- n-1 comparisons need to be made to get correct buffer depth prio
+        for compare in num_srcs-2 downto 0 loop
+          if(compare_cnt=compare) then
+            if(buffer_depth_rank(compare+1)>buffer_depth_rank(compare)) then
+              -- Swap prios!
+              buffer_depth_rank(compare) <= buffer_depth_rank(compare+1);
+              src_prio(compare) <= src_prio(compare+1);
+              buffer_depth_rank(compare+1) <= buffer_depth_rank(compare);
+              src_prio(compare+1) <= src_prio(compare);
             end if;
-          end loop;
+          end if;
+
+          -- On the last comparison, update ranked buffer depths using current buffer depths
+          if(compare_cnt=0) then
+            for prio in num_srcs-1 downto 0 loop
+              for src in num_srcs-1 downto 0 loop
+                if(src_prio(prio) = src) then
+                  buffer_depth_rank(prio) <= src_buf_depth(src);
+                end if;
+              end loop;
+            end loop;
+          end if;
         end loop;
+
+        if(compare_cnt=0) then
+          compare_cnt <= to_unsigned(num_srcs-2, num_srcs_log);
+        else
+          compare_cnt <= compare_cnt - 1;
+        end if;
 
         -------------------
         -- Src FIFO Requests
@@ -372,11 +418,13 @@ begin
         src_sched_fifo_rd_en_pipe(0)<= (others=>'0'); -- DEFAULT
         for prio in num_srcs-1 downto 0 loop
           for src in num_srcs-1 downto 0 loop
+            v_src_sched_fifo_rd_en_pipe := (others=>'0');
             for stage in v_src_sched_fifo_rd_en_pipe'range loop
               v_src_sched_fifo_rd_en_pipe(stage) := src_sched_fifo_rd_en_pipe(stage)(src);
             end loop;
             if(src_prio(prio)=src) then
               if(src_sched_fifo_count(src)>to_unsigned(f_sum_slv(v_src_sched_fifo_rd_en_pipe),src_sched_fifo_count(src)'length)) then
+                src_sched_fifo_rd_en_pipe(0)<= (others=>'0'); -- Override any other decisions based on prio
                 src_sched_fifo_rd_en_pipe(0)(src) <= '1';
               end if;
             end if;
