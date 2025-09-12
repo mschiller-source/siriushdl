@@ -17,3 +17,5 @@ def tb_packet_filter_1_0_setup(vu_lib):
                                        
 def tb_dbe_switch_1_0_setup(lib,ui,root):
     testbench = ui.add_cocotb_testbench(root / "sirius_python/cocotb_dbe_switch_1_0")
+    testbench.add_config(name=f"DbeSwitch_64_entries",
+                         generics=dict(g_num_streams_log=6))

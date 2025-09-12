@@ -7,6 +7,25 @@
 from dbe_ip_utils.cores.output_packetizer import *
 from dbe_ip_utils.cores.switch import *
 
+# Container class for TX parameters of the Segmented Bus BFM
+class TbGenTxConfig:
+  def __init__(self, genId):
+    self.genId      = genId
+    self.txPkts     = 0
+    self.txErrors   = 0
+    self.txRateGbps = 0.0
+    self.seed1      = 0
+    self.seed2      = 0
+
+  def __str__(self):
+    configStr  = f"Segmented Bus BFM Generator {self.genId}\n"
+    configStr += f"self.txPkts     = {self.txPkts}\n"
+    configStr += f"self.txErrors   = {self.txErrors}\n"
+    configStr += f"self.txRateGbps = {self.txRateGbps}\n"
+    configStr += f"self.seed1      = {self.seed1}\n"
+    configStr += f"self.seed2      = {self.seed2}\n"
+    return configStr
+
 # Container class for stream stats
 class StreamStats:
   def __init__(self,streamId:int, clockRateMHz:float):
@@ -16,11 +35,15 @@ class StreamStats:
     self.pktSizeMax             = 64 # Set to smallest expected value so first packet size seen immediately overrides
     self.pkts                   = 0
     self.bytes                  = 0
+    self.errs                   = 0
+    self.errBytes               = 0
+    self.drops                  = 0
     self.firstPacketTimestamp   = 0
     self.lastPacketTimestamp    = 0
+    self.clockRateMHz           = clockRateMHz
     self.clockPeriod            = 1/(clockRateMHz*1E6)
     
-  def __getStreamRateGbps(self):
+  def _getStreamRateGbps(self):
     return (self.bytes*8)/(self.lastPacketTimestamp-self.firstPacketTimestamp)/self.clockPeriod/1E9
 
   def __str__(self):
@@ -28,10 +51,13 @@ class StreamStats:
     statsStr += f"Current Queue Depth = {self.currentQueueDepthBytes} Bytes\n"
     statsStr += f"Completed Pkts      = {self.pkts}\n"
     statsStr += f"Completed Bytes     = {self.bytes}\n"
+    statsStr += f"Errored Pkts        = {self.errs}\n"
+    statsStr += f"Errored Bytes       = {self.errBytes}\n"
+    statsStr += f"Dropped Pkts        = {self.drops}\n"
     statsStr += f"Min Pkt Size        = {self.pktSizeMin} Bytes\n"
     statsStr += f"Max Pkt Size        = {self.pktSizeMax} Bytes\n"
     try:
-      statsStr += f"Rate (estimated)    = {self.__getStreamRateGbps()} Gbps\n"
+      statsStr += f"Rate (estimated)    = {self._getStreamRateGbps()} Gbps\n"
     except ZeroDivisionError:
       statsStr += f"Rate  (estimated)   = N/A\n"
 
@@ -140,109 +166,179 @@ class OutputPacketizerModel:
     return self.streamStats
 
 class DbeSwitchModel:
-  def __init__(self, config:SwitchConfig, numIngPorts:int, numEgrPorts:int, analyzerPortId:int):
-    self.numIngPorts = numIngPorts
-    self.numEgrPorts = numEgrPorts
-    self.analyzerPortId = analyzerPortId
+  def __init__(self, config:SwitchConfig, numPorts:int, allowIng:list[int], allowEgr:list[int], allowHairpin:list[int]):
+    self.numIngPorts  = numPorts
+    self.numEgrPorts  = numPorts
+    self.allowIng     = allowIng
+    self.allowEgr     = allowEgr
+    self.allowHairpin = allowHairpin
     self.config = config
-    self.streamStats = []
-    for ep in range(self.numEgrPorts):
-      self.streamStats.append({})
 
-  def __updateStreamStats(self, egrPortId:int, newStats:StreamStats):
-    if(newStats.streamId not in self.streamStats[egrPortId]):
-      self.streamStats[egrPortId][newStats.streamId] = StreamStats(newStats.streamId, clockRateMHz=1/newStats.clockPeriod/1E6)
+    self.ingStreamStats = []
+    for ip in range(self.numIngPorts):
+      self.ingStreamStats.append({})
+
+    self.egrStreamStats = []
+    for ep in range(self.numEgrPorts):
+      self.egrStreamStats.append({})
+
+  def __updateStreamStats(self, currentStats:StreamStats, updateStats:StreamStats)->StreamStats:
+    if(updateStats.streamId not in currentStats):
+      currentStats[updateStats.streamId] = StreamStats(updateStats.streamId, clockRateMHz=updateStats.clockRateMHz)
 
     # Only update the first packet timestamp on the first packet
-    if(self.streamStats[egrPortId][newStats.streamId].pkts==0):
-      self.streamStats[egrPortId][newStats.streamId].firstPacketTimestamp = newStats.firstPacketTimestamp
+    if(currentStats[updateStats.streamId].pkts==0):
+      currentStats[updateStats.streamId].firstPacketTimestamp = updateStats.firstPacketTimestamp
 
     # Update pkt count
-    self.streamStats[egrPortId][newStats.streamId].pkts  += newStats.pkts
+    currentStats[updateStats.streamId].pkts  += updateStats.pkts
     # Update byte count
-    self.streamStats[egrPortId][newStats.streamId].bytes += newStats.bytes
+    currentStats[updateStats.streamId].bytes += updateStats.bytes
+    # Update errs count
+    currentStats[updateStats.streamId].errs += updateStats.errs
+    # Update errBytes count
+    currentStats[updateStats.streamId].errBytes += updateStats.errBytes
+    # Update drop count
+    currentStats[updateStats.streamId].drops += updateStats.drops
     # Update max pktSize
-    if(newStats.pktSizeMax>self.streamStats[egrPortId][newStats.streamId].pktSizeMax):
-      self.streamStats[egrPortId][newStats.streamId].pktSizeMax = newStats.pktSizeMax
+    if(updateStats.pktSizeMax>currentStats[updateStats.streamId].pktSizeMax):
+      currentStats[updateStats.streamId].pktSizeMax = updateStats.pktSizeMax
     # Update min pktSize
-    if(newStats.pktSizeMin<self.streamStats[egrPortId][newStats.streamId].pktSizeMin):
-      self.streamStats[egrPortId][newStats.streamId].pktSizeMin = newStats.pktSizeMin
+    if(updateStats.pktSizeMin<currentStats[updateStats.streamId].pktSizeMin):
+      currentStats[updateStats.streamId].pktSizeMin = updateStats.pktSizeMin
     # The lowest timestamp is the one transmitted first
-    if(newStats.firstPacketTimestamp<self.streamStats[egrPortId][newStats.streamId].firstPacketTimestamp):
-      self.streamStats[egrPortId][newStats.streamId].firstPacketTimestamp = newStats.firstPacketTimestamp
+    if(updateStats.firstPacketTimestamp<currentStats[updateStats.streamId].firstPacketTimestamp):
+      currentStats[updateStats.streamId].firstPacketTimestamp = updateStats.firstPacketTimestamp
     # The highest timestamp is the one transmitted last
-    if(newStats.lastPacketTimestamp>self.streamStats[egrPortId][newStats.streamId].lastPacketTimestamp):
-      self.streamStats[egrPortId][newStats.streamId].lastPacketTimestamp = newStats.lastPacketTimestamp
+    if(updateStats.lastPacketTimestamp>currentStats[updateStats.streamId].lastPacketTimestamp):
+      currentStats[updateStats.streamId].lastPacketTimestamp = updateStats.lastPacketTimestamp
+
+    return currentStats
+
+  def __updateIngStreamStats(self, ingPortId:int, updateStats:StreamStats):
+    self.ingStreamStats[ingPortId] = self.__updateStreamStats(self.ingStreamStats[ingPortId], updateStats)
+
+  def __updateEgrStreamStats(self, egrPortId:int, updateStats:StreamStats):
+    self.egrStreamStats[egrPortId] = self.__updateStreamStats(self.egrStreamStats[egrPortId], updateStats)
+
+  def __aggregateStreamStats(self, portStats:StreamStats, streamStats:StreamStats)->StreamStats:
+    for streamId in streamStats:
+      # Give a default first timestamp using the first packet, then find the smallest
+      if(portStats.pkts==0):
+        portStats.firstPacketTimestamp = streamStats[streamId].firstPacketTimestamp
+
+      # Update pkt count
+      portStats.pkts += streamStats[streamId].pkts
+      # Update byte count
+      portStats.bytes += streamStats[streamId].bytes
+      # Update errs
+      portStats.errs += streamStats[streamId].errs
+      # Update errBytes
+      portStats.errBytes += streamStats[streamId].errBytes
+      # Update drops
+      portStats.drops += streamStats[streamId].drops
+      # Update max pktSize
+      if(streamStats[streamId].pktSizeMax>portStats.pktSizeMax):
+        portStats.pktSizeMax = streamStats[streamId].pktSizeMax
+      # Update min pktSize
+      if(streamStats[streamId].pktSizeMin<portStats.pktSizeMin):
+        portStats.pktSizeMin = streamStats[streamId].pktSizeMin
+      # The lowest timestamp is the one transmitted first
+      streamTimeStampTranslated = self.__translateTimeStamp(streamStats[streamId].firstPacketTimestamp, streamStats[streamId].clockRateMHz, portStats.clockRateMHz)
+      if(streamTimeStampTranslated<portStats.firstPacketTimestamp):
+        portStats.firstPacketTimestamp = streamTimeStampTranslated
+      # The highest timestamp is the one transmitted last
+      streamTimeStampTranslated = self.__translateTimeStamp(streamStats[streamId].lastPacketTimestamp, streamStats[streamId].clockRateMHz, portStats.clockRateMHz)
+      if(streamTimeStampTranslated>portStats.lastPacketTimestamp):
+        portStats.lastPacketTimestamp = streamTimeStampTranslated
+
+    return portStats
 
   def __translateTimeStamp(self, timeStamp:int, srcClockRateMHz:float, destClockRateMHz:float)->int:
     return round(timeStamp/srcClockRateMHz*destClockRateMHz)
 
-  def runIngressPort(self, ingPortId:int, ingStreamStats:dict[StreamStats])->list[dict[StreamStats]]:
+  def __ing(self, ingPortId:int, streamStats:StreamStats):
+    self.__updateIngStreamStats(ingPortId, streamStats)
+
+  def __luDrop(self, ingPortId:int, streamStats:StreamStats):
+    self.ingStreamStats[ingPortId][streamStats.streamId].drops = streamStats.pkts
+
+  def __fwd(self, fwdResult, streamStats:StreamStats):
+    # Egress is responsible for dropping any packets with errors
+    # Filter them out before updating the stream stats
+    fwdStats = StreamStats(streamId=streamStats.streamId, clockRateMHz=streamStats.clockRateMHz)
+    # Ideally the generator would report TX error min/max as well
+    fwdStats.pktSizeMin       = streamStats.pktSizeMin
+    fwdStats.pktSizeMax       = streamStats.pktSizeMax
+    fwdStats.pkts             = streamStats.pkts - streamStats.errs
+    fwdStats.bytes            = streamStats.bytes - streamStats.errBytes
+    fwdStats.drops            = streamStats.errs
+    fwdStats.errs             = 0
+    fwdStats.errBytes         = 0
+    self.firstPacketTimestamp = streamStats.firstPacketTimestamp
+    self.lastPacketTimestamp  = streamStats.lastPacketTimestamp
+    # The switch's classifier was configured to forward a stream present from the generator
+    # Assign the stream stats to the correct egress ports based on the forwarding results
+    if(fwdResult.broadcast):
+      # Broadcast forwards a packet to all network-facing ports (which notably excludes the analyzer port)
+      for egrPortId in range(self.numEgrPorts):
+        self.__updateEgrStreamStats(egrPortId, fwdStats)
+    else:
+      # No broadcast means direct forwarding to a single port (unless snooped)
+      self.__updateEgrStreamStats(fwdResult.egrPortId, fwdStats)
+
+  def runIngressPort(self, ingPortId:int, ingStreamStats:dict[StreamStats]):
     for ip in self.config.ingPortConfigs:
       if(ip.ingPortId==ingPortId):
         ingPort = ip
         break
 
-    for streamId in ingStreamStats:
-      entryHit = False
-      if(ingPort.luMode==0):
-        # Ingress Port-based lookups
-        # The packets are ingressing this port, so use the ingPortId
-        for entry in ingPort.luEntries:
-          if(entry.entryId==ingPort.ingPortId):
-            entryHit = True
-            fwdResult = entry
+    if(self.allowIng[ingPortId]==1):
+      for streamId in ingStreamStats:
+        self.__ing(ingPortId, ingStreamStats[streamId])
+        entryHit = False
+        if(ingPort.luMode==0):
+          # Ingress Port-based lookups
+          # The packets are ingressing this port, so use the ingPortId
+          for entry in ingPort.luEntries:
+            if(entry.entryId==ingPort.ingPortId):
+              entryHit = True
+              fwdResult = entry
 
-      elif(ingPort.luMode==1):
-        # Stream ID-based lookups
-        for entry in ingPort.luEntries:
-          if(entry.entryId==streamId):
-            entryHit = True
-            fwdResult = entry
+        elif(ingPort.luMode==1):
+          # Stream ID-based lookups
+          for entry in ingPort.luEntries:
+            if(entry.entryId==streamId):
+              entryHit = True
+              fwdResult = entry
 
-      if(entryHit):
-        # The switch's classifier was configured to forward a stream present from the generator
-        # Assign the stream stats to the correct egress ports based on the forwarding results
-        if(fwdResult.broadcast):
-          # Broadcast forwards a packet to all network-facing ports (which notably excludes the analyzer port)
-          for egrPortId in range(self.numEgrPorts):
-            if(egrPortId!=self.analyzerPortId):
-              self.__updateStreamStats(egrPortId, ingStreamStats[streamId])
+        if(entryHit):
+          # Check if the egress destination is allowed before updating the ingress stream stats
+          # Hairpins or egress ports that don't exist are LU dropped
+          if(self.allowHairpin[ingPortId]==1):
+            if(self.allowEgr[fwdResult.egrPortId]==1):
+              # Egress Port exists
+              self.__fwd(fwdResult, ingStreamStats[streamId])
+            else:
+              # Egress not allowed to this port so LU drop everything for this stream
+              self.__luDrop(ingPortId, ingStreamStats[streamId])
+          else:
+            if(fwdResult.egrPortId!=ingPortId and self.allowEgr[fwdResult.egrPortId]==1):
+              # Not a hairpin and egress port exists
+              self.__fwd(fwdResult, ingStreamStats[streamId])
+            else:
+              # Hair pin or egress port doesn't exist --> LU drop
+              self.__luDrop(ingPortId, ingStreamStats[streamId])
         else:
-          # No broadcast means direct forwarding to a single port (unless snooped)
-          self.__updateStreamStats(fwdResult.egrPortId, ingStreamStats[streamId])
+          # Miss
+          self.__luDrop(ingPortId, ingStreamStats[streamId])
 
-        if(fwdResult.snoop):
-          self.__updateStreamStats(self.analyzerPortId, ingStreamStats[streamId])
-
-    return self.streamStats
-
-  def getEgrPortStats(self, egrPortId:int, egrClockRateMhz:float)->StreamStats:
+  def getIngPortStats(self, ingPortId:int, ingClockRateMHz:float)->StreamStats:
     # Aggregate stats from all the streams
-    egrPortStats = StreamStats(streamId=-1, clockRateMHz=egrClockRateMhz)
+    portStats = StreamStats(streamId=-1, clockRateMHz=ingClockRateMHz)
+    return self.__aggregateStreamStats(portStats, self.ingStreamStats[ingPortId])
 
-    for streamId in self.streamStats[egrPortId]:
-      # Give a default first timestamp using the first packet, then find the smallest
-      if(egrPortStats.pkts==0):
-        egrPortStats.firstPacketTimestamp = self.streamStats[egrPortId][streamId].firstPacketTimestamp
-
-      # Update pkt count
-      egrPortStats.pkts += self.streamStats[egrPortId][streamId].pkts
-      # Update byte count
-      egrPortStats.bytes += self.streamStats[egrPortId][streamId].bytes
-      # Update max pktSize
-      if(self.streamStats[egrPortId][streamId].pktSizeMax>egrPortStats.pktSizeMax):
-        egrPortStats.pktSizeMax = self.streamStats[egrPortId][streamId].pktSizeMax
-      # Update min pktSize
-      if(self.streamStats[egrPortId][streamId].pktSizeMin<egrPortStats.pktSizeMin):
-        egrPortStats.pktSizeMin = self.streamStats[egrPortId][streamId].pktSizeMin
-      # The lowest timestamp is the one transmitted first
-      streamTimeStampTranslated = self.__translateTimeStamp(self.streamStats[egrPortId][streamId].firstPacketTimestamp, 1/self.streamStats[egrPortId][streamId].clockPeriod/1E6, egrClockRateMhz)
-      if(streamTimeStampTranslated<egrPortStats.firstPacketTimestamp):
-        egrPortStats.firstPacketTimestamp = streamTimeStampTranslated
-      # The highest timestamp is the one transmitted last
-      streamTimeStampTranslated = self.__translateTimeStamp(self.streamStats[egrPortId][streamId].lastPacketTimestamp, 1/self.streamStats[egrPortId][streamId].clockPeriod/1E6, egrClockRateMhz)
-      if(streamTimeStampTranslated>egrPortStats.lastPacketTimestamp):
-        egrPortStats.lastPacketTimestamp = streamTimeStampTranslated
-
-    return egrPortStats
+  def getEgrPortStats(self, egrPortId:int, egrClockRateMHz:float)->StreamStats:
+    # Aggregate stats from all the streams
+    portStats = StreamStats(streamId=-1, clockRateMHz=egrClockRateMHz)
+    return self.__aggregateStreamStats(portStats, self.egrStreamStats[egrPortId])

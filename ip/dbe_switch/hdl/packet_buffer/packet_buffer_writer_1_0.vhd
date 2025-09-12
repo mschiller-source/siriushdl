@@ -410,7 +410,6 @@ begin
           when idle =>
             -- Don't need to reset addresses/abort metadata for aborts from idle since the packet never starts
             reset_addrs_pipe(3) <= '0';
-            any_abort_reg <= '0';
             abort_req <= '0';
 
             for src_seg in num_segs-1 downto 0 loop
@@ -427,12 +426,17 @@ begin
             wr_drop_event <= '0'; -- DEFAULT
             wr_drop_cnt   <= "00"; -- DEFAULT
             seg_en <= (others=>'0'); -- DEFAULT
+            any_abort_reg <= '0'; -- DEFAULT
             if(wr_seg_bus_if_ctrl_pipe(2).valid='1') then
               --if(abort_on_or_after_sop='1') then
               --  -- Possible to safely drop this packet without actually committing it to the buffer
               --  wr_drop_event <= '1';
               --  wr_drop_cnt   <= "01";
               if(wr_seg_bus_sop_any_pipe(2)='1') then
+                -- Any abort is associated with the packet
+                if(any_abort_pipe(2)='1') then
+                  any_abort_reg <= '1';
+                end if;
                 if(eop_after_sop='1') then
                   -- EOP after an SOP on the same cycle means a packet finished in one clock cycle
                   seg_en <= wr_seg_bus_if_ctrl_pipe(2).inframe;
@@ -485,6 +489,7 @@ begin
                 -- Request that an abort signal be written to the metadata FIFO
                 -- Only request an abort for the packet ending here
                 -- If the new packet is aborted as well, the sop_abort_seg_en_mask + returning to idle takes care of it
+                any_abort_reg <= '0'; -- Clear out any_abort_reg in case we return to in_packet
                 if(any_abort_reg='1' or abort_on_or_before_eop='1') then
                   abort_req <= '1';
                   wr_drop_event <= '1';

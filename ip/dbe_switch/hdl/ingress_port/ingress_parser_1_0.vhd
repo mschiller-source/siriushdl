@@ -23,7 +23,7 @@ library siriushdl;
 
 entity ingress_parser_1_0 is
   generic(
-    g_ing_port_id : natural
+    g_port_id : natural
   );
   port(
     i_clk                   : in  std_logic;
@@ -250,10 +250,10 @@ begin
         o_dest_pkt_attr <= c_pkt_attr_record_null;
         o_dest_pkt_attr_valid <= '0';
         if(src_seg_bus_if_ctrl_pipe(3).valid='1' and src_seg_bus_sop_any_pipe(3)='1') then
-          o_dest_pkt_attr_valid <= not any_abort_pipe(3);
+          o_dest_pkt_attr_valid <= '1';
 
           -- Ingress
-          o_dest_pkt_attr.ing_port <= to_unsigned(g_ing_port_id,o_dest_pkt_attr.ing_port'length);
+          o_dest_pkt_attr.ing_port <= to_unsigned(g_port_id,o_dest_pkt_attr.ing_port'length);
 
           -- MAC Addrs
           o_dest_pkt_attr.mac_da   <= sop_word_slv(c_400g_eth_offset_mac_da_start downto c_400g_eth_offset_mac_da_end);

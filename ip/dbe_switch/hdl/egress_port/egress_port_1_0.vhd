@@ -20,7 +20,7 @@
 --  - Error (e.g. FCS, byte length out of spec., etc.) filtration via abort signal
 --    - Errored packets are transported to the read side and supressed instead of
 --      resetting buffer state upon reception of an error
--- 
+--
 -- Limitations:
 --  - Does not support the following packets:
 --    - Single-cycle packets (i.e. packets with a seg_len <= g_num_segs)
@@ -52,6 +52,9 @@ entity egress_port_1_0 is
   generic (
     g_arst0_srst1          : std_logic;
     g_rst_act_lvl          : std_logic;
+    g_port_id              : natural;
+    g_allow_ing            : std_logic_vector;
+    g_allow_hairpin        : std_logic;
     g_num_srcs             : natural;
     g_seg_bus_width        : natural;
     g_num_segs             : natural;
@@ -111,6 +114,14 @@ architecture rtl of egress_port_1_0 is
   constant c_max_frame_size_bytes_log : natural := f_log2_ceil(g_max_frame_size_bytes);
   constant c_max_srcs                 : natural := 4;
   constant c_num_srcs_log             : natural := f_log2_ceil(g_num_srcs);
+
+  --------------------------------------------
+  -- Types
+  --------------------------------------------
+  type t_drop_accum_state is (
+    accum,
+    xfer
+  );
 
   --------------------------------------------
   -- Signals
@@ -292,11 +303,17 @@ begin
 
   gen_max_src : for src in c_max_srcs-1 downto 0 generate
   begin
-    gen_reqd_src : if src <= g_num_srcs-1 generate
+    -- Only generate buffers for the requested number of srcs up to the max allowed number of srcs.
+    -- Some ports may be asymmetric (e.g. ingress/egress-only) so limit buffer instantiation if ingressing is now allowed for the source port.
+    -- Additionally, structurally disallow port-based hairpinning based on g_allow_hairpin generic.
+    gen_reqd_src : if (src <= g_num_srcs-1 and (src/=g_port_id or g_allow_hairpin='1') and g_allow_ing(src)='1') generate
       signal src_drop_event                 : std_logic;
       signal src_drop_cnt                   : std_logic_vector(2 downto 0);
-      signal src_drop_cnt_req               : std_logic;
-      signal xfer_drop_cnt_src              : unsigned(xfer_drop_cnt_dest(0)'range);
+      signal drop_accum_state               : t_drop_accum_state; 
+      signal drop_cnt_xfer_ready            : std_logic;
+      signal drop_cnt_xfer_req              : std_logic;
+      signal drop_accum_cnt                 : unsigned(xfer_drop_cnt_dest(0)'range);
+      signal drop_cnt_src                   : unsigned(xfer_drop_cnt_dest(0)'range);
       -- Src Eth to AXI crossing
       signal src_drop_2_sops                : std_logic;
       signal src_drop_2_eops                : std_logic;
@@ -320,9 +337,12 @@ begin
       p_drop_cnt : process(i_src_clk(src),i_src_arst(src))
         procedure reset is
         begin
-          src_drop_event    <= '0';
-          src_drop_cnt      <= (others=>'0');
-          xfer_drop_cnt_src <= (others=>'0');
+          src_drop_event       <= '0';
+          src_drop_cnt         <= (others=>'0');
+          drop_accum_state     <= accum;
+          drop_cnt_xfer_req    <= '0';
+          drop_accum_cnt       <= (others=>'0');
+          drop_cnt_src         <= (others=>'0');
         end procedure;
       begin
         if(g_arst0_srst1='0' and i_src_arst(src)=g_rst_act_lvl) then
@@ -345,20 +365,44 @@ begin
             end if;
 
             -- Aggregate drops until they are transferred to the dest_clk domain
-            if(src_drop_cnt_req='1') then
-              -- cc_bus_ack_sync will sample this clock as well so safe to clear/start over
-              if(src_drop_event='1') then
-                xfer_drop_cnt_src <= resize(unsigned(src_drop_cnt),xfer_drop_cnt_src'length);
-              else
-                xfer_drop_cnt_src <= (others=>'0');
-              end if;
-            else
-              if(src_drop_event='1') then
-                if(xfer_drop_cnt_src<=2**xfer_drop_cnt_src'length-1-2**src_drop_cnt'length-1) then -- saturate
-                  xfer_drop_cnt_src <= xfer_drop_cnt_src + unsigned(src_drop_cnt);
+            case(drop_accum_state) is
+              when accum =>
+                drop_cnt_xfer_req <= '0'; -- DEFAULT
+                if(drop_cnt_xfer_ready='1') then
+                  drop_accum_state <= xfer;
+                  drop_accum_cnt <= (others=>'0');
+                  drop_cnt_xfer_req <= '1';
+                  if(src_drop_event='1') then
+                    -- Drop right before an xfer
+                    -- Pass over directly along with drop_accum_cnt
+                    if(drop_accum_cnt<=2**drop_accum_cnt'length-1-2**src_drop_cnt'length-1) then -- saturate
+                      drop_cnt_src <= drop_accum_cnt + unsigned(src_drop_cnt);
+                    end if;
+                  else
+                    drop_cnt_src <= drop_accum_cnt;
+                  end if;
+                else
+                  -- Accumulate until the ready
+                  if(src_drop_event='1') then
+                    if(drop_accum_cnt<=2**drop_accum_cnt'length-1-2**src_drop_cnt'length-1) then -- saturate
+                      drop_accum_cnt <= drop_accum_cnt + unsigned(src_drop_cnt);
+                    end if;
+                  end if;
                 end if;
-              end if;
-            end if;
+
+              when xfer =>
+                -- Wait until request is accepted but keep accumulating
+                drop_cnt_xfer_req <= '0';
+                if(src_drop_event='1') then
+                  if(drop_accum_cnt<=2**drop_accum_cnt'length-1-2**src_drop_cnt'length-1) then -- saturate
+                    drop_accum_cnt <= drop_accum_cnt + unsigned(src_drop_cnt);
+                  end if;
+                end if;
+
+                if(drop_cnt_xfer_ready='0') then
+                  drop_accum_state <= accum;
+                end if;
+            end case;
           end if;
         end if;
 
@@ -369,15 +413,15 @@ begin
         generic map(
           g_delay_valid_clkb_cycles     => 2,
           g_extra_pipe_regs             => 0,
-          g_data_width                  => xfer_drop_cnt_src'length
+          g_data_width                  => drop_cnt_src'length
         )
         port map(
           i_clkA                        => i_src_clk(src),
           i_reset_clkA                  => i_src_srst(src),
-          i_data_clkA                   => std_logic_vector(xfer_drop_cnt_src),
-          i_data_valid_clkA             => src_drop_cnt_req,
-          o_data_ready_clkA             => open,
-          o_data_ack_clkA               => src_drop_cnt_req,
+          i_data_clkA                   => std_logic_vector(drop_cnt_src),
+          i_data_valid_clkA             => drop_cnt_xfer_req,
+          o_data_ready_clkA             => drop_cnt_xfer_ready,
+          o_data_ack_clkA               => open,
           
           i_clkB                        => i_dest_clk,
           i_reset_clkB                  => i_dest_srst,
@@ -566,6 +610,24 @@ begin
 
     else generate
     begin
+      -- Don't send any drops from this port
+      xfer_drop_cnt_dest(src)  <= (others=>'0');
+      xfer_drop_cnt_valid(src) <= '0';
+
+      -- Don't send anything to the scheduler from this port
+      rd_pkt_avail(src) <= '0';
+      rd_pkt_abort(src) <= '0';
+      rd_pkt_blen(src)  <= (others=>'0');
+
+      -- Don't send anything to the output mux from this port
+      rd_seg_bus_if(src).valid     <= '0';
+      rd_seg_bus_if(src).data      <= (others=>(others=>'0'));
+      rd_seg_bus_if(src).inframe   <= (others=>'0');
+      rd_seg_bus_if(src).eop_empty <= (others=>(others=>'0'));
+      rd_sop(src)                  <= (others=>'0');
+      rd_seg_en(src)               <= (others=>'0');
+      rd_eop(src)                  <= (others=>'0');
+
       -- Cheby regs contain hard-coded max number of srcs for all stats
       -- Assign to '0' if unused
       -- Src to AXI signals

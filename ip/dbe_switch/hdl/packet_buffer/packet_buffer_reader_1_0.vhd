@@ -605,10 +605,10 @@ begin
               rd_seg_bus_if_ctrl.inframe(dst_seg) <= '0';
               rd_seg_bus_if_ctrl.eop_empty(dst_seg) <= std_logic_vector(eop_empty_bytes_trunc(dst_seg));
             else
-              if(use_sop_abort_mask_pipe(3)='1') then
-                rd_seg_bus_if_ctrl.inframe(dst_seg) <= inframe_pipe(3)(dst_seg) and not sop_abort_mask_pipe(3)(dst_seg); -- IF aborting, to zero out asserted segments on the SOP cycle (it could be sharing valid with an unerrored packet that is ending)
-              elsif(use_eop_abort_mask_pipe(3)='1') then
-                rd_seg_bus_if_ctrl.inframe(dst_seg) <= inframe_pipe(3)(dst_seg) and not eop_abort_mask_pipe(3)(dst_seg); -- IF aborting, zero out asserted segments on the EOP cycle (it could be sharing valid with an unerrored packet that is starting)
+              if(sop_abort_mask_pipe(3)(dst_seg)='1') then
+                rd_seg_bus_if_ctrl.inframe(dst_seg) <= '0'; -- inframe_pipe(3)(dst_seg) and not sop_abort_mask_pipe(3)(dst_seg); -- IF aborting, to zero out asserted segments on the SOP cycle (it could be sharing valid with an unerrored packet that is ending)
+              elsif(eop_abort_mask_pipe(3)(dst_seg)='1') then
+                rd_seg_bus_if_ctrl.inframe(dst_seg) <= '0'; -- inframe_pipe(3)(dst_seg) and not eop_abort_mask_pipe(3)(dst_seg); -- IF aborting, zero out asserted segments on the EOP cycle (it could be sharing valid with an unerrored packet that is starting)
               else -- in pkt but not SOP or EOP
                 rd_seg_bus_if_ctrl.inframe(dst_seg) <= inframe_pipe(3)(dst_seg) and not abort_mask_pipe(3); -- IF aborting, zero out asserted segments in the middle of the packet
               end if;

@@ -274,6 +274,7 @@ begin
           o_dest_seg_bus_if(egr_port).inframe   <= (c_num_segs-1 downto 0=>'0'); -- DEFAULT
           o_dest_seg_bus_if(egr_port).data      <= (c_num_segs-1 downto 0=>(c_seg_width_bits-1 downto 0=>'0')); -- DEFAULT
           o_dest_seg_bus_if(egr_port).eop_empty <= (c_num_segs-1 downto 0=>(c_eop_empty_bits-1 downto 0=>'0')); -- DEFAULT
+          o_dest_pkt_abort(egr_port)            <= (c_num_segs-1 downto 0=>'0'); -- DEFAULT
           for seg in c_num_segs-1 downto 0 loop
             if(output_map(egr_port)(seg)='1') then
               o_dest_seg_bus_if(egr_port).valid          <= '1';

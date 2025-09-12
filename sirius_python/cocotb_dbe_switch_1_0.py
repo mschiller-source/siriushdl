@@ -4,7 +4,7 @@
 # Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
 # Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 ##################################################################################
-import cocotb, logging, random, copy
+import cocotb, logging, random
 from vcst.utils import set_top_level,parameterize_test
 from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import Edge
@@ -73,334 +73,167 @@ async def tbTestDone(dut):
 #############################################
 # Expectation Models
 #############################################
-def aggregateStreamStats(stats:dict[StreamStats], clockRateMHz:float)->StreamStats:
-  # Aggregate results from the generator to compare against the DBE Switch stats
-  aggregateStats = StreamStats(streamId=-1, clockRateMHz=clockRateMHz)
-  for streamId in stats:
-    # Assign any valid timestamp on the first packet
-    if(aggregateStats.pkts==0):
-      aggregateStats.firstPacketTimestamp = stats[streamId].firstPacketTimestamp
-
-    aggregateStats.pkts  += stats[streamId].pkts
-    aggregateStats.bytes += stats[streamId].bytes
-
-    if(stats[streamId].pktSizeMin<aggregateStats.pktSizeMin):
-      aggregateStats.pktSizeMin = stats[streamId].pktSizeMin
-
-    if(stats[streamId].pktSizeMax>aggregateStats.pktSizeMax):
-      aggregateStats.pktSizeMax = stats[streamId].pktSizeMax
-
-    # The smallest timestamp is the one transmitted first
-    if(stats[streamId].firstPacketTimestamp<aggregateStats.firstPacketTimestamp):
-      aggregateStats.firstPacketTimestamp = stats[streamId].firstPacketTimestamp
-
-    # The largest timestamp is the one transmitted last
-    if(stats[streamId].lastPacketTimestamp>aggregateStats.lastPacketTimestamp):
-      aggregateStats.lastPacketTimestamp = stats[streamId].lastPacketTimestamp
-  return aggregateStats
-
 # Each ingress port of the DBE switch has a packet generator attached to it.
 # The DBE switch is configured to forward streams to some number of egress ports either explicitly or implicitly (broadcast/snoop)
 # This function determines how the packets presented to the ingress ports are forwarded to egress ports.
-def getRxExpectations(dut,
-                      gen0StreamStats:dict[StreamStats], gen1StreamStats:dict[StreamStats], gen2StreamStats:dict[StreamStats], gen3StreamStats:dict[StreamStats], 
-                      switch:Switch, switchConfig:SwitchConfig)->tuple[StreamStats,...]:
+def getIngEgrExpectations(dut,
+                          genStreamStats:list[dict[StreamStats]],
+                          switch:Switch, switchConfig:SwitchConfig)->tuple[list[StreamStats],list[StreamStats]]:
 
   # The packetizer is connected to ingPortId = 0 for this test
-  switchModel = DbeSwitchModel(switchConfig, switch.numIngPorts, switch.numEgrPorts, -1)
+  switchModel = DbeSwitchModel(switchConfig, switch.numPorts, switch.ingAllowed, switch.egrAllowed, switch.hairpinAllowed)
   # Use the StreamStats dictionary from the generator to run against Ingress Port 0's Classifier
-  interimStreamStats = switchModel.runIngressPort(0, gen0StreamStats)
-  interimStreamStats = switchModel.runIngressPort(1, gen1StreamStats)
-  interimStreamStats = switchModel.runIngressPort(2, gen2StreamStats)
-  interimStreamStats = switchModel.runIngressPort(3, gen3StreamStats)
+  ingStreamStats = [None] * switch.numPorts
+  for ipId in range(switch.numPorts):
+    switchModel.runIngressPort(ipId, genStreamStats[ipId])
+    ingStreamStats[ipId] = switchModel.getIngPortStats(ipId, ingClockRateMHz=(400.0+5.0*ipId))
+    #print(f"Ingress Port {ipId} Stats")
+    #print(str(ingStreamStats[ipId]))
 
-  ana0StreamStats = switchModel.getEgrPortStats(0, egrClockRateMhz=400.0)
-  ana1StreamStats = switchModel.getEgrPortStats(1, egrClockRateMhz=405.0)
-  ana2StreamStats = switchModel.getEgrPortStats(2, egrClockRateMhz=410.0)
-  ana3StreamStats = switchModel.getEgrPortStats(3, egrClockRateMhz=415.078125)
+  egrStreamStats = [None] * switch.numPorts
+  for epId in range(switch.numPorts):
+    egrStreamStats[epId] = switchModel.getEgrPortStats(epId, egrClockRateMHz=(400.0+5.0*epId))
+    #print(f"Egress Port {ipId} Stats")
+    #print(str(egrStreamStats[epId]))
 
-  return (ana0StreamStats, ana1StreamStats, ana2StreamStats, ana3StreamStats)
+  return (ingStreamStats, egrStreamStats)
 
 # Notify the analyzers how many packets to expect for now.
 # Ideally, the analyzers should run for a set amount of time so they don't stop as soon as they get the right answer.
-async def prepareTbTxConfig(dut, genTxPkts:int,  minTxRateGbps:float, maxTxRateGbps:float, genTxErrors:int):
+async def prepareTbTxConfig(dut, genTxConfigs:list[TbGenTxConfig]):
   # Config shared amongst the generators
   dut.i_sop_seg_mode.value    = 1 # 1 --> Random SOP location
-
-  if(genTxErrors!=0):
-    dut.i_err_inject_mode.value = 2 # 2 --> Explicit error via error/abort port
-    dut.i_gen0_tx_err_inject_cnt.value = genTxErrors
-    dut.i_gen1_tx_err_inject_cnt.value = genTxErrors
-    dut.i_gen2_tx_err_inject_cnt.value = genTxErrors
-    dut.i_gen3_tx_err_inject_cnt.value = genTxErrors
-  else:
-    dut.i_err_inject_mode.value = 0
-    dut.i_gen0_tx_err_inject_cnt.value = 0
-    dut.i_gen1_tx_err_inject_cnt.value = 0
-    dut.i_gen2_tx_err_inject_cnt.value = 0
-    dut.i_gen3_tx_err_inject_cnt.value = 0
 
   dut.i_frame_len_min.value   = 129
   dut.i_frame_len_max.value   = 2000
 
-  dut.i_gen0_tx_pkts.value           = genTxPkts
-  dut.i_gen0_tx_rate_gbps.value      = random.uniform(minTxRateGbps, maxTxRateGbps)
+  # Generator-specific config
+  for ipId in range(len(genTxConfigs)):
+    if(genTxConfigs[ipId].txErrors!=0):
+      errInjectModeSignal = getattr(dut, f"i_gen{ipId}_tx_err_inject_mode")
+      errInjectModeSignal.value = 2 # 2 --> Explicit error via error/abort port
 
-  dut.i_gen1_tx_pkts.value           = genTxPkts
-  dut.i_gen1_tx_rate_gbps.value      = random.uniform(minTxRateGbps, maxTxRateGbps)
+      errInjectCntSignal = getattr(dut, f"i_gen{ipId}_tx_err_inject_cnt")
+      errInjectCntSignal.value = genTxConfigs[ipId].txErrors
+    else:
+      errInjectModeSignal = getattr(dut, f"i_gen{ipId}_tx_err_inject_mode")
+      errInjectModeSignal.value = 0 # 0 --> No TX errors
 
-  dut.i_gen2_tx_pkts.value           = genTxPkts
-  dut.i_gen2_tx_rate_gbps.value      = random.uniform(minTxRateGbps, maxTxRateGbps)
+      errInjectCntSignal = getattr(dut, f"i_gen{ipId}_tx_err_inject_cnt")
+      errInjectCntSignal.value = 0
 
-  dut.i_gen3_tx_pkts.value           = genTxPkts
-  dut.i_gen3_tx_rate_gbps.value      = random.uniform(minTxRateGbps, maxTxRateGbps)
+    txSeed1Signal = getattr(dut, f"i_gen{ipId}_tx_seed1")
+    txSeed1Signal.value = genTxConfigs[ipId].seed1
+
+    txSeed2Signal = getattr(dut, f"i_gen{ipId}_tx_seed2")
+    txSeed2Signal.value = genTxConfigs[ipId].seed2
+
+    txPktsSignal = getattr(dut, f"i_gen{ipId}_tx_pkts")
+    txPktsSignal.value = genTxConfigs[ipId].txPkts
+
+    txRateGbpsSignal = getattr(dut, f"i_gen{ipId}_tx_rate_gbps")
+    txRateGbpsSignal.value = genTxConfigs[ipId].txRateGbps
 
 # Notify the analyzers how many packets to expect for now.
 # Ideally, the analyzers should run for a set amount of time so they don't stop as soon as they get the right answer.
-async def prepareTbRxConfig(dut, ana0StreamStats:StreamStats, ana1StreamStats:StreamStats, ana2StreamStats:StreamStats, ana3StreamStats:StreamStats):
+async def prepareTbRxConfig(dut, egrStreamStats:list[StreamStats]):
   # Drive the expectations
-  dut.i_ana0_rx_pkts.value = ana0StreamStats.pkts
-  dut.i_ana1_rx_pkts.value = ana1StreamStats.pkts
-  dut.i_ana2_rx_pkts.value = ana2StreamStats.pkts
-  dut.i_ana3_rx_pkts.value = ana3StreamStats.pkts
+  for epId in range(len(egrStreamStats)):
+    rxPktsSignal = getattr(dut, f"i_ana{epId}_rx_pkts")
+    rxPktsSignal.value = egrStreamStats[epId].pkts
 
 #############################################
 # Validation
 #############################################
 # Verify the analyzers stats match expectations
-async def checkTestResults(dut, switchPyIf:Switch,
-                           gen0StreamStats:dict[StreamStats], gen1StreamStats:dict[StreamStats], gen2StreamStats:dict[StreamStats], gen3StreamStats:dict[StreamStats], 
-                           ana0StreamStats:StreamStats, ana1StreamStats:StreamStats, ana2StreamStats:StreamStats, ana3StreamStats:StreamStats):
+async def checkTestResults(dut,
+                           genTxConfigs:list[TbGenTxConfig],
+                           switchConfig:SwitchConfig,
+                           switch:Switch,
+                           ingStreamStats:list[StreamStats],
+                           egrStreamStats:list[StreamStats]):
   error = False
   errorStr = "TB Errors:\n"
 
   #####################
-  # Ingress Port 0
+  # Ingress Ports
   #####################
-  if(switchPyIf.core.ingPorts[0].portStats.getPortPkts() != gen0StreamStats[0].pkts):
-    error = True
-    errorStr += f"DBE Switch Ingress Port 0 expected {gen0StreamStats[0].pkts} pkts but received {switchPyIf.core.ingPorts[0].portStats.getPortPkts()} pkts instead.\n"
+  egrDrops = [0] * switch.numPorts
+  for ipId in range(len(ingStreamStats)):
+    # Need reverse mapping of how many packets should be dropped in the egress port
+    # As we iterate through the ingress ports, collect stats on egress ports too
+    if(switch.ingAllowed[ipId]==1):
+      # Ingress Allowed so drops show up on egress port
+      egrDrops[switchConfig.ingPortConfigs[ipId].luEntries[0].egrPortId] += genTxConfigs[ipId].txErrors
 
-  if(switchPyIf.core.ingPorts[0].portStats.getPortBytes() != gen0StreamStats[0].bytes):
-    error = True
-    errorStr += f"DBE Switch Ingress Port 0 expected {gen0StreamStats[0].bytes} bytes but received {switchPyIf.core.ingPorts[0].portStats.getPortBytes()} bytes instead.\n"
-
-  #####################
-  # Ingress Port 1
-  #####################
-  if(switchPyIf.core.ingPorts[1].portStats.getPortPkts() != gen1StreamStats[1].pkts):
-    error = True
-    errorStr += f"DBE Switch Ingress Port 1 expected {gen1StreamStats[1].pkts} pkts but received {switchPyIf.core.ingPorts[1].portStats.getPortPkts()} pkts instead.\n"
-
-  if(switchPyIf.core.ingPorts[1].portStats.getPortBytes() != gen1StreamStats[1].bytes):
-    error = True
-    errorStr += f"DBE Switch Ingress Port 1 expected {gen1StreamStats[1].bytes} bytes but received {switchPyIf.core.ingPorts[1].portStats.getPortBytes()} bytes instead.\n"
-
-  #####################
-  # Ingress Port 2
-  #####################
-  if(switchPyIf.core.ingPorts[2].portStats.getPortPkts() != gen2StreamStats[2].pkts):
-    error = True
-    errorStr += f"DBE Switch Ingress Port 2 expected {gen2StreamStats[2].pkts} pkts but received {switchPyIf.core.ingPorts[2].portStats.getPortPkts()} pkts instead.\n"
-
-  if(switchPyIf.core.ingPorts[2].portStats.getPortBytes() != gen2StreamStats[2].bytes):
-    error = True
-    errorStr += f"DBE Switch Ingress Port 2 expected {gen2StreamStats[2].bytes} bytes but received {switchPyIf.core.ingPorts[2].portStats.getPortBytes()} bytes instead.\n"
-
-  #####################
-  # Ingress Port 3
-  #####################
-  if(switchPyIf.core.ingPorts[3].portStats.getPortPkts() != gen3StreamStats[3].pkts):
-    error = True
-    errorStr += f"DBE Switch Ingress Port 3 expected {gen3StreamStats[3].pkts} pkts but received {switchPyIf.core.ingPorts[3].portStats.getPortPkts()} pkts instead.\n"
-
-  if(switchPyIf.core.ingPorts[3].portStats.getPortBytes() != gen3StreamStats[3].bytes):
-    error = True
-    errorStr += f"DBE Switch Ingress Port 3 expected {gen3StreamStats[3].bytes} bytes but received {switchPyIf.core.ingPorts[3].portStats.getPortBytes()} bytes instead.\n"
-
-  #####################
-  # Egress Port 0
-  #####################
-  if(switchPyIf.core.egrPorts[0].portStats.getPortPkts() != ana0StreamStats.pkts):
-    error = True
-    errorStr += f"DBE Switch Egress Port 0 expected {ana0StreamStats.pkts} pkts but received {switchPyIf.core.egrPorts[0].portStats.getPortPkts()} pkts instead.\n"
-
-  if(switchPyIf.core.egrPorts[0].portStats.getPortBytes() != ana0StreamStats.bytes):
-    error = True
-    errorStr += f"DBE Switch Egress Port 0 expected {ana0StreamStats.bytes} bytes but received {switchPyIf.core.egrPorts[0].portStats.getPortBytes()} bytes instead.\n"
-
-  egrPortError = await cocotb.external(switchPyIf.core.egrPorts[0].anyErrors)()
-  if(egrPortError):
-    error = True
-    errorStr += f"DBE Switch Egress Port 0 had errors.\n"
-    errorStr += await cocotb.external(switchPyIf.core.egrPorts[0].getErrorStatusInfo)()
-
-  #####################
-  # Egress Port 1
-  #####################
-  if(switchPyIf.core.egrPorts[1].portStats.getPortPkts() != ana1StreamStats.pkts):
-    error = True
-    errorStr += f"DBE Switch Egress Port 1 expected {ana1StreamStats.pkts} pkts but received {switchPyIf.core.egrPorts[1].portStats.getPortPkts()} pkts instead.\n"
-
-  if(switchPyIf.core.egrPorts[1].portStats.getPortBytes() != ana1StreamStats.bytes):
-    error = True
-    errorStr += f"DBE Switch Egress Port 1 expected {ana1StreamStats.bytes} bytes but received {switchPyIf.core.egrPorts[1].portStats.getPortBytes()} bytes instead.\n"
-
-  egrPortError = await cocotb.external(switchPyIf.core.egrPorts[1].anyErrors)()
-  if(egrPortError):
-    error = True
-    errorStr += f"DBE Switch Egress Port 1 had errors.\n"
-    errorStr += await cocotb.external(switchPyIf.core.egrPorts[1].getErrorStatusInfo)()
-
-  #####################
-  # Egress Port 2
-  #####################
-  if(switchPyIf.core.egrPorts[2].portStats.getPortPkts() != ana2StreamStats.pkts):
-    error = True
-    errorStr += f"DBE Switch Egress Port 2 expected {ana2StreamStats.pkts} pkts but received {switchPyIf.core.egrPorts[2].portStats.getPortPkts()} pkts instead.\n"
-
-  if(switchPyIf.core.egrPorts[2].portStats.getPortBytes() != ana2StreamStats.bytes):
-    error = True
-    errorStr += f"DBE Switch Egress Port 2 expected {ana2StreamStats.bytes} bytes but received {switchPyIf.core.egrPorts[2].portStats.getPortBytes()} bytes instead.\n"
-  
-  egrPortError = await cocotb.external(switchPyIf.core.egrPorts[2].anyErrors)()
-  if(egrPortError):
-    error = True
-    errorStr += f"DBE Switch Egress Port 2 had errors.\n"
-    errorStr += await cocotb.external(switchPyIf.core.egrPorts[2].getErrorStatusInfo)()
-
-  #####################
-  # Egress Port 3
-  #####################
-  if(switchPyIf.core.egrPorts[3].portStats.getPortPkts() != ana3StreamStats.pkts):
-    error = True
-    errorStr += f"DBE Switch Egress Port 3 expected {ana3StreamStats.pkts} pkts but received {switchPyIf.core.egrPorts[3].portStats.getPortPkts()} pkts instead.\n"
-
-  if(switchPyIf.core.egrPorts[3].portStats.getPortBytes() != ana3StreamStats.bytes):
-    error = True
-    errorStr += f"DBE Switch Egress Port 3 expected {ana3StreamStats.bytes} bytes but received {switchPyIf.core.egrPorts[3].portStats.getPortBytes()} bytes instead.\n"
-  
-  egrPortError = await cocotb.external(switchPyIf.core.egrPorts[3].anyErrors)()
-  if(egrPortError):
-    error = True
-    errorStr += f"DBE Switch Egress Port 3 had errors.\n"
-    errorStr += await cocotb.external(switchPyIf.core.egrPorts[3].getErrorStatusInfo)()
-
-  #####################
-  # Analyzer 0
-  #####################
-  if(dut.o_ana0_rx_pkts.value != ana0StreamStats.pkts):
-    error = True
-    errorStr += f"Analyzer 0 expected {ana0StreamStats.pkts} pkts but received {dut.o_ana0_rx_pkts.value} pkts instead.\n"
-
-  if(dut.o_ana0_rx_bytes.value != ana0StreamStats.bytes):
-    error = True
-    errorStr += f"Analyzer 0 expected {ana0StreamStats.bytes} bytes but received {dut.o_ana0_rx_bytes.value} bytes instead.\n"
-
-  # StreamStats have default min/max values; only check if expecting packets in the first place
-  if(ana0StreamStats.pkts!=0):
-    if(dut.o_ana0_rx_min.value != ana0StreamStats.pktSizeMin):
+    if(switch.ingPorts[ipId].portStats.getPortPkts() != ingStreamStats[ipId].pkts):
       error = True
-      errorStr += f"Analyzer 0 expected minimum packet size of {ana0StreamStats.pktSizeMin} bytes but smallest packet was actually {dut.o_ana0_rx_min.value} bytes instead.\n"
+      errorStr += f"DBE Switch Ingress Port {ipId} expected {ingStreamStats[ipId].pkts} pkts but received {switch.ingPorts[ipId].portStats.getPortPkts()} pkts instead.\n"
 
-    if(dut.o_ana0_rx_max.value != ana0StreamStats.pktSizeMax):
+    if(switch.ingPorts[ipId].portStats.getPortBytes() != ingStreamStats[ipId].bytes):
       error = True
-      errorStr += f"Analyzer 0 expected maximum packet size of {ana0StreamStats.pktSizeMax} bytes but largest packet was actually {dut.o_ana0_rx_max.value} bytes instead.\n"
+      errorStr += f"DBE Switch Ingress Port {ipId} expected {ingStreamStats[ipId].bytes} bytes but received {switch.ingPorts[ipId].portStats.getPortBytes()} bytes instead.\n"
 
-  if(dut.o_ana0_rx_lat_errs.value != 0):
-    error = True
-    errorStr += f"Analyzer 0 expected 0 latency errors but got {dut.o_ana0_rx_lat_errs.value} errors instead.\n"
-
-  if(dut.o_ana0_rx_fcs_errs.value != 0):
-    error = True
-    errorStr += f"Analyzer 0 expected 0 FCS errors but got {dut.o_ana0_rx_fcs_errs.value} errors instead.\n"
+    if(switch.ingPorts[ipId].portStats.getPortDrops() != ingStreamStats[ipId].drops):
+      error = True
+      errorStr += f"DBE Switch Ingress Port {ipId} expected {ingStreamStats[ipId].drops} drops but received {switch.ingPorts[ipId].portStats.getPortDrops()} drops instead.\n"
 
   #####################
-  # Analyzer 1
+  # Egress Ports
   #####################
-  if(dut.o_ana1_rx_pkts.value != ana1StreamStats.pkts):
-    error = True
-    errorStr += f"Analyzer 1 expected {ana1StreamStats.pkts} pkts but received {dut.o_ana1_rx_pkts.value} pkts instead.\n"
-
-  if(dut.o_ana1_rx_bytes.value != ana1StreamStats.bytes):
-    error = True
-    errorStr += f"Analyzer 1 expected {ana1StreamStats.bytes} bytes but received {dut.o_ana1_rx_bytes.value} bytes instead.\n"
-
-  # StreamStats have default min/max values; only check if expecting packets in the first place
-  if(ana1StreamStats.pkts!=0):
-    if(dut.o_ana1_rx_min.value != ana1StreamStats.pktSizeMin):
+  for epId in range(len(egrStreamStats)):
+    if(switch.egrPorts[epId].portStats.getPortPkts() != egrStreamStats[epId].pkts):
       error = True
-      errorStr += f"Analyzer 1 expected minimum packet size of {ana1StreamStats.pktSizeMin} bytes but smallest packet was actually {dut.o_ana1_rx_min.value} bytes instead.\n"
+      errorStr += f"DBE Switch Egress Port {epId} expected {egrStreamStats[epId].pkts} pkts but received {switch.egrPorts[epId].portStats.getPortPkts()} pkts instead.\n"
 
-    if(dut.o_ana1_rx_max.value != ana1StreamStats.pktSizeMax):
+    if(switch.egrPorts[epId].portStats.getPortBytes() != egrStreamStats[epId].bytes):
       error = True
-      errorStr += f"Analyzer 1 expected maximum packet size of {ana1StreamStats.pktSizeMax} bytes but largest packet was actually {dut.o_ana1_rx_max.value} bytes instead.\n"
+      errorStr += f"DBE Switch Egress Port {epId} expected {egrStreamStats[epId].bytes} bytes but received {switch.egrPorts[epId].portStats.getPortBytes()} bytes instead.\n"
 
-  if(dut.o_ana1_rx_lat_errs.value != 0):
-    error = True
-    errorStr += f"Analyzer 1 expected 0 latency errors but got {dut.o_ana1_rx_lat_errs.value} errors instead.\n"
+    if(switch.egrPorts[epId].portStats.getPortDrops() != egrStreamStats[epId].drops):
+      error = True
+      errorStr += f"DBE Switch Egress Port {epId} expected {egrStreamStats[epId].drops} drops but received {switch.egrPorts[epId].portStats.getPortDrops()} drops instead.\n"
 
-  if(dut.o_ana1_rx_fcs_errs.value != 0):
-    error = True
-    errorStr += f"Analyzer 1 expected 0 FCS errors but got {dut.o_ana1_rx_fcs_errs.value} errors instead.\n"
+    egrPortError = await cocotb.external(switch.egrPorts[epId].anyErrors)()
+    if(egrPortError):
+      error = True
+      errorStr += f"DBE Switch Egress Port epId had errors.\n"
+      errorStr += await cocotb.external(switch.egrPorts[epId].getErrorStatusInfo)()
+
 
   #####################
-  # Analyzer 2
+  # Analyzers
   #####################
-  if(dut.o_ana2_rx_pkts.value != ana2StreamStats.pkts):
-    error = True
-    errorStr += f"Analyzer 2 expected {ana2StreamStats.pkts} pkts but received {dut.o_ana2_rx_pkts.value} pkts instead.\n"
-
-  if(dut.o_ana2_rx_bytes.value != ana2StreamStats.bytes):
-    error = True
-    errorStr += f"Analyzer 2 expected {ana2StreamStats.bytes} bytes but received {dut.o_ana2_rx_bytes.value} bytes instead.\n"
-
-  # StreamStats have default min/max values; only check if expecting packets in the first place
-  if(ana2StreamStats.pkts!=0):
-    if(dut.o_ana2_rx_min.value != ana2StreamStats.pktSizeMin):
+  for epId in range(len(egrStreamStats)):
+    if(getattr(dut, f"o_ana{epId}_rx_pkts").value != egrStreamStats[epId].pkts):
       error = True
-      errorStr += f"Analyzer 2 expected minimum packet size of {ana2StreamStats.pktSizeMin} bytes but smallest packet was actually {dut.o_ana2_rx_min.value} bytes instead.\n"
+      errorStr += f"Analyzer {epId} expected {egrStreamStats[epId].pkts} pkts but received {getattr(dut, f"o_ana{epId}_rx_pkts").value} pkts instead.\n"
 
-    if(dut.o_ana2_rx_max.value != ana2StreamStats.pktSizeMax):
+    if(getattr(dut, f"o_ana{epId}_rx_bytes").value != egrStreamStats[epId].bytes):
       error = True
-      errorStr += f"Analyzer 2 expected maximum packet size of {ana2StreamStats.pktSizeMax} bytes but largest packet was actually {dut.o_ana2_rx_max.value} bytes instead.\n"
+      errorStr += f"Analyzer {epId} expected {egrStreamStats[epId].bytes} bytes but received {getattr(dut, f"o_ana{epId}_rx_bytes").value} bytes instead.\n"
 
-  if(dut.o_ana2_rx_lat_errs.value != 0):
-    error = True
-    errorStr += f"Analyzer 2 expected 0 latency errors but got {dut.o_ana2_rx_lat_errs.value} errors instead.\n"
+    # StreamStats have default min/max values; only check if expecting packets in the first place
+    if(egrStreamStats[epId].pkts!=0):
+      if(getattr(dut, f"o_ana{epId}_rx_min").value != egrStreamStats[epId].pktSizeMin):
+        error = True
+        errorStr += f"Analyzer {epId} expected minimum packet size of {egrStreamStats[epId].pktSizeMin} bytes but smallest packet was actually {getattr(dut, f"o_ana{epId}_rx_min").value} bytes instead.\n"
 
-  if(dut.o_ana2_rx_fcs_errs.value != 0):
-    error = True
-    errorStr += f"Analyzer 2 expected 0 FCS errors but got {dut.o_ana2_rx_fcs_errs.value} errors instead.\n"
+      if(getattr(dut, f"o_ana{epId}_rx_max").value != egrStreamStats[epId].pktSizeMax):
+        error = True
+        errorStr += f"Analyzer {epId} expected maximum packet size of {egrStreamStats[epId].pktSizeMax} bytes but largest packet was actually {getattr(dut, f"o_ana{epId}_rx_max").value} bytes instead.\n"
 
-  #####################
-  # Analyzer 3
-  #####################
-  if(dut.o_ana3_rx_pkts.value != ana3StreamStats.pkts):
-    error = True
-    errorStr += f"Analyzer 3 expected {ana3StreamStats.pkts} pkts but received {dut.o_ana3_rx_pkts.value} pkts instead.\n"
-
-  if(dut.o_ana3_rx_bytes.value != ana3StreamStats.bytes):
-    error = True
-    errorStr += f"Analyzer 3 expected {ana3StreamStats.bytes} bytes but received {dut.o_ana3_rx_bytes.value} bytes instead.\n"
-
-  # StreamStats have default min/max values; only check if expecting packets in the first place
-  if(ana3StreamStats.pkts!=0):
-    if(dut.o_ana3_rx_min.value != ana3StreamStats.pktSizeMin):
+    if(getattr(dut, f"o_ana{epId}_rx_errs").value != 0):
       error = True
-      errorStr += f"Analyzer 3 expected minimum packet size of {ana3StreamStats.pktSizeMin} bytes but smallest packet was actually {dut.o_ana3_rx_min.value} bytes instead.\n"
+      errorStr += f"Analyzer {epId} expected 0 RX errors but got {getattr(dut, f"o_ana{epId}_rx_errs").value} errors instead.\n"
 
-    if(dut.o_ana3_rx_max.value != ana3StreamStats.pktSizeMax):
+    if(getattr(dut, f"o_ana{epId}_rx_lat_errs").value != 0):
       error = True
-      errorStr += f"Analyzer 3 expected maximum packet size of {ana3StreamStats.pktSizeMax} bytes but largest packet was actually {dut.o_ana3_rx_max.value} bytes instead.\n"
+      errorStr += f"Analyzer {epId} expected 0 latency errors but got {getattr(dut, f"o_ana{epId}_rx_lat_errs").value} errors instead.\n"
 
-  if(dut.o_ana3_rx_lat_errs.value != 0):
-    error = True
-    errorStr += f"Analyzer 3 expected 0 latency errors but got {dut.o_ana3_rx_lat_errs.value} errors instead.\n"
-
-  if(dut.o_ana3_rx_fcs_errs.value != 0):
-    error = True
-    errorStr += f"Analyzer 3 expected 0 FCS errors but got {dut.o_ana3_rx_fcs_errs.value} errors instead.\n"
+    if(getattr(dut, f"o_ana{epId}_rx_fcs_errs").value != 0):
+      error = True
+      errorStr += f"Analyzer {epId} expected 0 FCS errors but got {getattr(dut, f"o_ana{epId}_rx_fcs_errs").value} errors instead.\n"
 
   assert (not error), errorStr
 
@@ -408,9 +241,20 @@ async def checkTestResults(dut, switchPyIf:Switch,
 # Test
 #############################################
 @cocotb.coroutine
-async def switchTest(dut, genTxPkts:int, minTxRateGbps:float, maxTxRateGbps:float, genTxErrors:int, switchConfig:SwitchConfig, enableDebug:bool):
+async def switchTest(dut, genTxConfigs:list[TbGenTxConfig], switchConfig:SwitchConfig, enableDebug:bool):
   # Setup root-level logging provided by cocotb
   dut._log.setLevel(logging.INFO)
+
+  # Report Testbench Configuration
+  tbConfigStr   = f"-------------------\n"
+  tbConfigStr  += f"Testbench Config\n"
+  tbConfigStr  += f"-------------------\n"
+  for ipId in range(len(switchConfig.ingPortConfigs)):
+    tbConfigStr += f"Generator {ipId} Tx Config:\n"
+    tbConfigStr += str(genTxConfigs[ipId])
+    tbConfigStr += f"Mapping Switch Ingress Port {ipId} to Egress Port {switchConfig.ingPortConfigs[ipId].luEntries[0].egrPortId}\n"
+
+  dut._log.info(tbConfigStr)
 
   # Define the components necessary for this testbench
   # Setup the AXI bus
@@ -418,14 +262,11 @@ async def switchTest(dut, genTxPkts:int, minTxRateGbps:float, maxTxRateGbps:floa
   switch_aximm.write_if.log.setLevel(logging.WARN)
   switch_aximm.read_if.log.setLevel(logging.WARN)
 
-  # Create a session, fpga, and core (DUT) for this testbench
-  # Use dutPyIf object to interact with the output packetizer
   # Create a session, fpga, and core (DBE Switch) for this testbench
-  # Use switchPyIf object to interact with the switch
-  dbeSwitchCore = Switch(switchAddrOffset=0, fpgaWrFunction=None, fpgaRdFunction=None, numIngPorts=4, numEgrPorts=4, numStreams=64)
-  switchSession = CocotbAxiLiteSession(switch_aximm, dbeSwitchCore.coreAddrBits)
-  dutPyIf = CocotbCoreInterface(switchSession, dbeSwitchCore)
-
+  tbAddrBits = math.ceil(math.log(switch_mm.DBE_SWITCH_SIZE,2))
+  tbRegWdith = 32
+  switchSession = CocotbAxiLiteSession(switch_aximm, tbAddrBits)
+  dutPyIf = CocotbCoreInterface(switchSession, tbAddrBits, tbRegWdith) # Only really needed so the Switch class can get read/write functions
   if(enableDebug):
     LoggedObjectManager.enableDebugging(LoggedObject.DEBUG_CALLS)
     LoggedObjectManager.enableDebugging(LoggedObject.DEBUG_RDS_WRS)
@@ -441,6 +282,17 @@ async def switchTest(dut, genTxPkts:int, minTxRateGbps:float, maxTxRateGbps:floa
   # Release aximm_resets
   await reset_dut(resetsig=dut.switch_aximm_reset,clksig=dut.axi_clk, duration_ns=500)
 
+  ## Finalize the configuration of the Switch.
+  ## Ideally, this would occur in __init__ or be run by DbeFpga.py.
+  ## The sequencing of when things seem to become available
+  ## to cocotb makes it difficult to accomplish via __init__.
+  ## For stand-alone testing, DbeFpga.py isn't available
+  #await cocotb.external(dbeSwitchCore._initFromConfig)()
+
+  dbeSwitchCore = await cocotb.external(Switch)(switchAddrOffset=0, fpgaWrFunction=dutPyIf.write, fpgaRdFunction=dutPyIf.read)
+  dutPyIf.addCore("switch", dbeSwitchCore)
+
+
   # Each ingress port of the DBE switch has a packet generator attached to it.
   # Each generates a fixed number of packets.
   # The generators themselves are responsible for determining packet sizes sent and other packet characteristics.
@@ -448,37 +300,23 @@ async def switchTest(dut, genTxPkts:int, minTxRateGbps:float, maxTxRateGbps:floa
   # Only fill in minimum number of stats with faux values to prevent exceptions
   # Remove errored packets from the model FIRST since the model does not track packet errors
   # Later, use the real TX stats from the TB to reanalyze RX expectations
-  gen0StreamStats = {0:StreamStats(streamId=0, clockRateMHz=400.0)}
-  gen0StreamStats[0].pkts                 = genTxPkts - genTxErrors
-  #gen0StreamStats[0].firstPacketTimestamp = 0
-  #gen0StreamStats[0].lastPacketTimestamp  = 1
+  genStreamStats = [None] * dbeSwitchCore.numPorts
+  for ipId in range(dbeSwitchCore.numPorts):
+    genStreamStats[ipId] = {ipId:StreamStats(streamId=ipId, clockRateMHz=(400.0+5.0*ipId))}
+    genStreamStats[ipId][ipId].pkts       = genTxConfigs[ipId].txPkts
+    genStreamStats[ipId][ipId].errs       = genTxConfigs[ipId].txErrors
 
-  gen1StreamStats = {1:StreamStats(streamId=1, clockRateMHz=405.0)}
-  gen1StreamStats[1].pkts                 = genTxPkts - genTxErrors
-  #gen1StreamStats[1].firstPacketTimestamp = 0
-  #gen1StreamStats[1].lastPacketTimestamp  = 1
-
-  gen2StreamStats = {2:StreamStats(streamId=2, clockRateMHz=410.0)}
-  gen2StreamStats[2].pkts                 = genTxPkts - genTxErrors
-  #gen2StreamStats[2].firstPacketTimestamp = 0
-  #gen2StreamStats[2].lastPacketTimestamp  = 1
-
-  gen3StreamStats = {3:StreamStats(streamId=3, clockRateMHz=415.078125)}
-  gen3StreamStats[3].pkts                 = genTxPkts - genTxErrors
-  #gen3StreamStats[3].firstPacketTimestamp = 0
-  #gen3StreamStats[3].lastPacketTimestamp  = 1
-
-  (ana0StreamStats, ana1StreamStats, ana2StreamStats, ana3StreamStats) = getRxExpectations(dut,
-                                                                                           gen0StreamStats, gen1StreamStats, gen2StreamStats, gen3StreamStats,
-                                                                                           switch=dutPyIf.core, switchConfig=switchConfig)
+  ingStreamStats, egrStreamStats = getIngEgrExpectations(dut,
+                                                         genStreamStats,
+                                                         switch=dbeSwitchCore, switchConfig=switchConfig)
 
   # Ideally, the analyzers would run for a set amount of time so they don't stop as soon as they get the right answer.
   # For now, notify the analyzers how many packets to expect
-  await prepareTbTxConfig(dut, genTxPkts, minTxRateGbps, maxTxRateGbps, genTxErrors)
-  await prepareTbRxConfig(dut, ana0StreamStats, ana1StreamStats, ana2StreamStats, ana3StreamStats)
+  await prepareTbTxConfig(dut, genTxConfigs)
+  await prepareTbRxConfig(dut, egrStreamStats)
 
   dut._log.info("Configuring DBE Switch")
-  await cocotb.external(dutPyIf.core.configAll)(switchConfig)
+  await cocotb.external(dbeSwitchCore.configAll)(switchConfig)
   dut._log.info("Done configuring DBE Switch")
   await configDone(dut, True)
 
@@ -488,49 +326,42 @@ async def switchTest(dut, genTxPkts:int, minTxRateGbps:float, maxTxRateGbps:floa
   dut._log.info("Generators and Analyzers Finished! Checking results.")
 
   # Update our expectations based on what was actually transmitted by the generators
-  gen0StreamStats[0].bytes      = dut.o_gen0_tx_bytes.value - dut.o_gen0_tx_err_bytes.value
-  gen0StreamStats[0].pktSizeMin = dut.o_gen0_tx_min.value
-  gen0StreamStats[0].pktSizeMax = dut.o_gen0_tx_max.value
-
-  gen1StreamStats[1].bytes      = dut.o_gen1_tx_bytes.value - dut.o_gen0_tx_err_bytes.value
-  gen1StreamStats[1].pktSizeMin = dut.o_gen1_tx_min.value
-  gen1StreamStats[1].pktSizeMax = dut.o_gen1_tx_max.value
-
-  gen2StreamStats[2].bytes      = dut.o_gen2_tx_bytes.value - dut.o_gen0_tx_err_bytes.value
-  gen2StreamStats[2].pktSizeMin = dut.o_gen2_tx_min.value
-  gen2StreamStats[2].pktSizeMax = dut.o_gen2_tx_max.value
-
-  gen3StreamStats[3].bytes      = dut.o_gen3_tx_bytes.value - dut.o_gen0_tx_err_bytes.value
-  gen3StreamStats[3].pktSizeMin = dut.o_gen3_tx_min.value
-  gen3StreamStats[3].pktSizeMax = dut.o_gen3_tx_max.value
+  for ipId in range(dbeSwitchCore.numPorts):
+    o_gen_tx_bytes     = getattr(dut, f"o_gen{ipId}_tx_bytes")
+    o_gen_tx_err_bytes = getattr(dut, f"o_gen{ipId}_tx_err_bytes")
+    o_gen_tx_ok_min    = getattr(dut, f"o_gen{ipId}_tx_ok_min")
+    o_gen_tx_ok_max    = getattr(dut, f"o_gen{ipId}_tx_ok_max")
+    genStreamStats[ipId][ipId].pkts       = genTxConfigs[ipId].txPkts
+    genStreamStats[ipId][ipId].bytes      = o_gen_tx_bytes.value
+    genStreamStats[ipId][ipId].errs       = genTxConfigs[ipId].txErrors
+    genStreamStats[ipId][ipId].errBytes   = o_gen_tx_err_bytes.value
+    genStreamStats[ipId][ipId].pktSizeMin = o_gen_tx_ok_min.value
+    genStreamStats[ipId][ipId].pktSizeMax = o_gen_tx_ok_max.value
 
   # Run the model again to update outputs based on switch config
-  (ana0StreamStats, ana1StreamStats, ana2StreamStats, ana3StreamStats) = getRxExpectations(dut,
-                                                                                           gen0StreamStats, gen1StreamStats, gen2StreamStats, gen3StreamStats,
-                                                                                           switch=dutPyIf.core, switchConfig=switchConfig)
+  ingStreamStats, egrStreamStats = getIngEgrExpectations(dut,
+                                                         genStreamStats,
+                                                         switch=dbeSwitchCore, switchConfig=switchConfig)
 
-  # We now have accurate expectaions for egress ports
-  # Repair ingress expectations after pre-filtering aborted packets (used to check ing eth_stats against expectations) 
-  gen0StreamStats[0].pkts  = genTxPkts
-  gen0StreamStats[0].bytes = dut.o_gen0_tx_bytes.value
-  gen1StreamStats[1].pkts  = genTxPkts
-  gen1StreamStats[1].bytes = dut.o_gen1_tx_bytes.value
-  gen2StreamStats[2].pkts  = genTxPkts
-  gen2StreamStats[2].bytes = dut.o_gen2_tx_bytes.value
-  gen3StreamStats[3].pkts  = genTxPkts
-  gen3StreamStats[3].bytes = dut.o_gen3_tx_bytes.value
+  ## We now have accurate expectaions for egress ports
+  ## Repair ingress expectations after pre-filtering aborted packets (used to check ing eth_stats against expectations) 
+  #for ipId in range(dbeSwitchCore.numPorts):
+  #  ingStreamStats[ipId].pkts  = genTxConfigs[ipId].txPkts
+  #  ingStreamStats[ipId].bytes = getattr(dut, f"o_gen{ipId}_tx_bytes").value
 
   # Check the Switch Port Stats
-  await cocotb.external(dutPyIf.core.updatePortStats)()
-  portStatsStr = await cocotb.external(dutPyIf.core.getIngPortStatsInfo)()
+  portStatsStr = await cocotb.external(dbeSwitchCore.getIngPortStatsInfo)()
   dut._log.info(portStatsStr)
-  portStatsStr = await cocotb.external(dutPyIf.core.getEgrPortStatsInfo)()
+  portStatsStr = await cocotb.external(dbeSwitchCore.getEgrPortStatsInfo)()
   dut._log.info(portStatsStr)
 
   # Check results!
-  await checkTestResults(dut, dutPyIf,
-                         gen0StreamStats, gen1StreamStats, gen2StreamStats, gen3StreamStats, 
-                         ana0StreamStats, ana1StreamStats, ana2StreamStats, ana3StreamStats)
+  await checkTestResults(dut,
+                         genTxConfigs,
+                         switchConfig,
+                         dbeSwitchCore,
+                         ingStreamStats,
+                         egrStreamStats)
 
   raise TestSuccess("Test passed.")
 
@@ -582,7 +413,6 @@ def getTestSwitchConfig(numIngPorts, numEgrPorts, n_to_1_port_mapping):
     switchConfig.ingPortConfigs[ipId].luEntries[0].egrPortId = egrDestMap[ipId]
     switchConfig.ingPortConfigs[ipId].luEntries[0].broadcast = 0
     switchConfig.ingPortConfigs[ipId].luEntries[0].snoop     = 0
-    print(f"Mapping Switch Ingress Port {ipId} to Egress Port {egrDestMap[ipId]}")
 
   return switchConfig
 
@@ -591,26 +421,36 @@ def getTestSwitchConfig(numIngPorts, numEgrPorts, n_to_1_port_mapping):
 # Create different test cases
 ####################################################
 numIngPorts = 4
-numEgrPorts = 4
-for n_to_1 in range(1,numIngPorts+1):
-  n_to_1_port_mapping = n_to_1
-  switchConfig = getTestSwitchConfig(numIngPorts, numEgrPorts, n_to_1_port_mapping)
+numEgrPorts = numIngPorts
 
-  genTxPkts   = 100
+genTxPktsMin = 1000
+genTxPktsMax = genTxPktsMin + 200
+
+genTxErrorsMin = 100
+genTxErrorsMax = genTxErrorsMin + 20
+
+genTxConfigs = [None] * numIngPorts
+
+for n_to_1 in range(1,numIngPorts+1):
+  # Finish setting up TX config
   # Make sure the egress ports are undersubscribed in aggregate
-  maxTxRateGbps = 400/n_to_1_port_mapping-1 # -1 to have a small buffer
+  maxTxRateGbps = 400/n_to_1-1 # -1 to have a small buffer
   minTxRateGbps = maxTxRateGbps-50
-  genTxErrors = 0 #100
+
+  for ipId in range(numIngPorts):
+    genTxConfigs[ipId] = TbGenTxConfig(ipId)
+    genTxConfigs[ipId].txPkts     = random.randint(genTxPktsMin, genTxPktsMax)
+    genTxConfigs[ipId].txErrors   = random.randint(genTxErrorsMin, genTxErrorsMax)
+    genTxConfigs[ipId].txRateGbps = random.uniform(minTxRateGbps, maxTxRateGbps)
+    genTxConfigs[ipId].seed1      = random.randint(1,2**31-1)
+    genTxConfigs[ipId].seed2      = random.randint(1,2**31-1)
+
+  switchConfig = getTestSwitchConfig(numIngPorts, numEgrPorts, n_to_1)
 
   parameterize_test(switchTest,
-                    f"SwitchTest_Undersubscribed_{n_to_1_port_mapping}_to_1",
-                    copy.copy(genTxPkts),
-                    copy.copy(minTxRateGbps),
-                    copy.copy(maxTxRateGbps),
-                    copy.copy(genTxErrors),
-                    copy.deepcopy(switchConfig),
-                    False)
+                    f"Undersubscribed_{n_to_1}_to_1",
+                    genTxConfigs,
+                    switchConfig,
+                    False) # enableDebug
 
 set_top_level(top_level="dbe_switch_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")
-
-

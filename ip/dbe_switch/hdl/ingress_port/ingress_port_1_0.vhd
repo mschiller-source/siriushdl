@@ -20,8 +20,10 @@ library siriushdl;
 
 entity ingress_port_1_0 is
   generic(
-    g_ing_port_id          : natural;
+    g_port_id              : natural;
     g_num_egr_ports        : natural;
+    g_allow_hairpin        : std_logic;
+    g_allow_egr            : std_logic_vector;
     g_num_streams_log      : natural;
     g_max_frame_size_bytes : natural;
     g_min_frame_size_bytes : natural;
@@ -460,7 +462,7 @@ begin
 
   ing_parser : entity siriushdl.ingress_parser_1_0
     generic map(
-      g_ing_port_id => g_ing_port_id
+      g_port_id => g_port_id
     )
     port map(
       i_clk                   => i_eth_clk,
@@ -480,6 +482,10 @@ begin
 
   ing_classifier : entity siriushdl.ingress_classifier_1_0
     generic map(
+      g_port_id         => g_port_id,
+      g_num_egr_ports   => g_num_egr_ports,
+      g_allow_hairpin   => g_allow_hairpin,
+      g_allow_egr       => g_allow_egr,
       g_num_streams_log => g_num_streams_log
     )
     port map(

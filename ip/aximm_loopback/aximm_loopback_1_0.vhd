@@ -2,8 +2,8 @@
 -- NRAO ngVLA
 -- SiriusHDL Library
 --------------------------------------------------------------------------------
--- AXI-MM fake
--- Responds to AXI-MM writes and reads with fake responses as soon as controller
+-- AXI-MM loopback
+-- Responds to AXI-MM writes and reads with loopback responses as soon as controller
 -- bus allows for a response. Allows for software to not crash when executing
 -- reads to AXI-MM blocks that are optimized away for quick debug builds.
 --------------------------------------------------------------------------------
@@ -17,7 +17,7 @@ library siriushdl;
   use siriushdl.pkg_sirius_axi_def.t_axi_mm_lite32_c_to_w;
   use siriushdl.pkg_sirius_axi_def.t_axi_mm_lite32_w_to_c;
 
-entity aximm_fake_1_0 is
+entity aximm_loopback_1_0 is
   port(
     -------------------------
     -- AXI Clock/Reset
@@ -31,11 +31,11 @@ entity aximm_fake_1_0 is
     i_axi_mm_c_to_w           : in  t_axi_mm_lite32_c_to_w;
     o_axi_mm_w_to_c           : out t_axi_mm_lite32_w_to_c;
 
-    i_axi_mm_fake_rd_data     : in  std_logic_vector(31 downto 0)
+    i_axi_mm_rd_data          : in  std_logic_vector(31 downto 0)
   );
-end entity aximm_fake_1_0;
+end entity aximm_loopback_1_0;
 
-architecture rtl of aximm_fake_1_0 is
+architecture rtl of aximm_loopback_1_0 is
 
   -------------------------
   -- Signals
@@ -48,14 +48,14 @@ architecture rtl of aximm_fake_1_0 is
 
 begin
 
-  -- AXI-MM fake read response is always 0's
-  o_axi_mm_w_to_c.rdata   <= i_axi_mm_fake_rd_data;
+  -- AXI-MM loopback read response is always 0's
+  o_axi_mm_w_to_c.rdata   <= i_axi_mm_rd_data;
   o_axi_mm_w_to_c.rresp   <= (others=>'0');
 
-  -- AXI-MM fake write response is always 0's
+  -- AXI-MM loopback write response is always 0's
   o_axi_mm_w_to_c.bresp   <= (others=>'0');
 
-  -- AXI-MM fake must hold-off on generating a respond until the controller is ready to receive the response
+  -- AXI-MM loopback must hold-off on generating a respond until the controller is ready to receive the response
 
   o_axi_mm_w_to_c.bvalid <= wr_ack;
   o_axi_mm_w_to_c.rvalid <= rd_ack;

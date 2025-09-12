@@ -53,6 +53,9 @@ library siriushdl;
 
 entity dbe_switch_cocotb_1_0 is
   generic(
+    g_allow_ing       : std_logic_vector(3 downto 0);
+    g_allow_hairpin   : std_logic_vector(3 downto 0);
+    g_allow_egr       : std_logic_vector(3 downto 0);
     g_num_streams_log : natural
     --runner_cfg        : string -- Required by VUnit
   );
@@ -68,20 +71,32 @@ entity dbe_switch_cocotb_1_0 is
     i_frame_len_min             : in  natural;
     i_frame_len_max             : in  natural;
 
+    i_gen0_tx_seed1             : in  natural;
+    i_gen0_tx_seed2             : in  natural;
     i_gen0_tx_pkts              : in  natural;
     i_gen0_tx_rate_gbps         : in  real;
+    i_gen0_tx_err_inject_mode   : in  natural;
     i_gen0_tx_err_inject_cnt    : in  natural;
 
+    i_gen1_tx_seed1             : in  natural;
+    i_gen1_tx_seed2             : in  natural;
     i_gen1_tx_pkts              : in  natural;
     i_gen1_tx_rate_gbps         : in  real;
+    i_gen1_tx_err_inject_mode   : in  natural;
     i_gen1_tx_err_inject_cnt    : in  natural;
 
+    i_gen2_tx_seed1             : in  natural;
+    i_gen2_tx_seed2             : in  natural;
     i_gen2_tx_pkts              : in  natural;
     i_gen2_tx_rate_gbps         : in  real;
+    i_gen2_tx_err_inject_mode   : in  natural;
     i_gen2_tx_err_inject_cnt    : in  natural;
 
+    i_gen3_tx_seed1             : in  natural;
+    i_gen3_tx_seed2             : in  natural;
     i_gen3_tx_pkts              : in  natural;
     i_gen3_tx_rate_gbps         : in  real;
+    i_gen3_tx_err_inject_mode   : in  natural;
     i_gen3_tx_err_inject_cnt    : in  natural;
 
     i_ana0_rx_pkts              : in  natural;
@@ -91,46 +106,58 @@ entity dbe_switch_cocotb_1_0 is
 
     -- Test Results
     o_gen0_tx_bytes             : out natural;
-    o_gen0_tx_min               : out natural;
-    o_gen0_tx_max               : out natural;
+    o_gen0_tx_ok_min            : out natural;
+    o_gen0_tx_ok_max            : out natural;
     o_gen0_tx_err_bytes         : out natural;
+    o_gen0_tx_err_min           : out natural;
+    o_gen0_tx_err_max           : out natural;
     o_ana0_rx_pkts              : out natural;
     o_ana0_rx_bytes             : out natural;
     o_ana0_rx_min               : out natural;
     o_ana0_rx_max               : out natural;
+    o_ana0_rx_errs              : out natural;
     o_ana0_rx_fcs_errs          : out natural;
     o_ana0_rx_lat_errs          : out natural;
 
     o_gen1_tx_bytes             : out natural;
-    o_gen1_tx_min               : out natural;
-    o_gen1_tx_max               : out natural;
+    o_gen1_tx_ok_min            : out natural;
+    o_gen1_tx_ok_max            : out natural;
     o_gen1_tx_err_bytes         : out natural;
+    o_gen1_tx_err_min           : out natural;
+    o_gen1_tx_err_max           : out natural;
     o_ana1_rx_pkts              : out natural;
     o_ana1_rx_bytes             : out natural;
     o_ana1_rx_min               : out natural;
     o_ana1_rx_max               : out natural;
+    o_ana1_rx_errs              : out natural;
     o_ana1_rx_fcs_errs          : out natural;
     o_ana1_rx_lat_errs          : out natural;
 
     o_gen2_tx_bytes             : out natural;
-    o_gen2_tx_min               : out natural;
-    o_gen2_tx_max               : out natural;
+    o_gen2_tx_ok_min            : out natural;
+    o_gen2_tx_ok_max            : out natural;
     o_gen2_tx_err_bytes         : out natural;
+    o_gen2_tx_err_min           : out natural;
+    o_gen2_tx_err_max           : out natural;
     o_ana2_rx_pkts              : out natural;
     o_ana2_rx_bytes             : out natural;
     o_ana2_rx_min               : out natural;
     o_ana2_rx_max               : out natural;
+    o_ana2_rx_errs              : out natural;
     o_ana2_rx_fcs_errs          : out natural;
     o_ana2_rx_lat_errs          : out natural;
 
     o_gen3_tx_bytes             : out natural;
-    o_gen3_tx_min               : out natural;
-    o_gen3_tx_max               : out natural;
+    o_gen3_tx_ok_min            : out natural;
+    o_gen3_tx_ok_max            : out natural;
     o_gen3_tx_err_bytes         : out natural;
+    o_gen3_tx_err_min           : out natural;
+    o_gen3_tx_err_max           : out natural;
     o_ana3_rx_pkts              : out natural;
     o_ana3_rx_bytes             : out natural;
     o_ana3_rx_min               : out natural;
     o_ana3_rx_max               : out natural;
+    o_ana3_rx_errs              : out natural;
     o_ana3_rx_fcs_errs          : out natural;
     o_ana3_rx_lat_errs          : out natural;
 
@@ -233,8 +260,7 @@ architecture tb of dbe_switch_cocotb_1_0 is
   );
 
   -- Config for the DBE Switch
-  constant c_num_ing_ports        : natural := 4;
-  constant c_num_egr_ports        : natural := 4;
+  constant c_num_ports            : natural := 4;
   constant c_seg_bus_width        : natural := 1024;
   constant c_num_segs             : natural := 16;
   constant c_seg_width_bits       : natural := c_seg_bus_width/c_num_segs;
@@ -257,53 +283,54 @@ architecture tb of dbe_switch_cocotb_1_0 is
   signal axi_clk                     : std_logic; 
   signal axi_srst                    : std_logic; 
 
-  signal ing_clk_inputs              : std_logic_vector(c_num_ing_ports-1 downto 0); 
-  signal ing_srst_inputs             : std_logic_vector(c_num_ing_ports-1 downto 0); 
+  signal ing_clk_inputs              : std_logic_vector(c_num_ports-1 downto 0); 
+  signal ing_srst_inputs             : std_logic_vector(c_num_ports-1 downto 0); 
 
-  signal egr_clk_inputs              : std_logic_vector(c_num_egr_ports-1 downto 0); 
-  signal egr_srst_inputs             : std_logic_vector(c_num_egr_ports-1 downto 0); 
+  signal egr_clk_inputs              : std_logic_vector(c_num_ports-1 downto 0); 
+  signal egr_srst_inputs             : std_logic_vector(c_num_ports-1 downto 0); 
 
   -- Configurer
-  signal gen_tx_configs              : tx_config_record_array(c_num_ing_ports-1 downto 0);
-  signal ana_rx_configs              : rx_config_record_array(c_num_egr_ports-1 downto 0);
+  signal gen_tx_configs              : tx_config_record_array(c_num_ports-1 downto 0);
+  signal ana_rx_configs              : rx_config_record_array(c_num_ports-1 downto 0);
   
   -- Generators
-  signal gen_seg_bus_if              : seg_bus_if_record_array(c_num_ing_ports-1 downto 0)(
+  signal gen_seg_bus_if              : seg_bus_if_record_array(c_num_ports-1 downto 0)(
                                          data(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0),
                                          inframe(c_num_segs-1 downto 0),
                                          eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
                                        );
-  signal gen_tx_ready                : std_logic_vector(c_num_ing_ports-1 downto 0);
-  signal gen_tx_error                : slv_array(c_num_ing_ports-1 downto 0)(c_num_segs-1 downto 0);
-  signal gen_tx_stats                : tx_stats_record_array(c_num_ing_ports-1 downto 0);
-  signal gen_pkt_meta_valid          : std_logic_vector(c_num_ing_ports-1 downto 0);
-  signal gen_pkt_meta_stream_id      : slv_array(c_num_ing_ports-1 downto 0)(c_pkt_attr_record_null.stream_id'range);
+  signal gen_tx_ready                : std_logic_vector(c_num_ports-1 downto 0);
+  signal gen_tx_error                : slv_array(c_num_ports-1 downto 0)(c_num_segs-1 downto 0);
+  signal gen_tx_stats                : tx_stats_record_array(c_num_ports-1 downto 0);
+  signal gen_pkt_meta_valid          : std_logic_vector(c_num_ports-1 downto 0);
+  signal gen_pkt_meta_stream_id      : slv_array(c_num_ports-1 downto 0)(c_pkt_attr_record_null.stream_id'range);
 
   
   -- Analyzers
-  signal ana_rx_error                : slv_array(c_num_egr_ports-1 downto 0)(c_num_segs-1 downto 0);
-  signal ana_rx_stats                : rx_stats_record_array(c_num_egr_ports-1 downto 0);
-  signal ana_seg_bus_ready           : std_logic_vector(c_num_egr_ports-1 downto 0);
-  signal ana_seg_bus_if              : seg_bus_if_record_array(c_num_egr_ports-1 downto 0)(
+  signal ana_rx_error                : slv_array(c_num_ports-1 downto 0)(c_num_segs-1 downto 0);
+  signal ana_rx_stats                : rx_stats_record_array(c_num_ports-1 downto 0);
+  signal ana_seg_bus_ready           : std_logic_vector(c_num_ports-1 downto 0);
+  signal ana_seg_bus_if              : seg_bus_if_record_array(c_num_ports-1 downto 0)(
                                            data(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0),
                                            inframe(c_num_segs-1 downto 0),
                                            eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
                                         );
-  signal ana_rx_pkts                 : natural_array(c_num_egr_ports-1 downto 0);
-  signal ana_rx_bytes                : natural_array(c_num_egr_ports-1 downto 0);
-  signal ana_rx_min                  : natural_array(c_num_egr_ports-1 downto 0);
-  signal ana_rx_max                  : natural_array(c_num_egr_ports-1 downto 0);
-  signal ana_rx_fcs_errs             : natural_array(c_num_egr_ports-1 downto 0);
-  signal ana_rx_lat_errs             : natural_array(c_num_egr_ports-1 downto 0);
+  signal ana_rx_pkts                 : natural_array(c_num_ports-1 downto 0);
+  signal ana_rx_bytes                : natural_array(c_num_ports-1 downto 0);
+  signal ana_rx_min                  : natural_array(c_num_ports-1 downto 0);
+  signal ana_rx_max                  : natural_array(c_num_ports-1 downto 0);
+  signal ana_rx_errs                 : natural_array(c_num_ports-1 downto 0);
+  signal ana_rx_fcs_errs             : natural_array(c_num_ports-1 downto 0);
+  signal ana_rx_lat_errs             : natural_array(c_num_ports-1 downto 0);
                                  
   -- Data logging Utilities
-  signal data_log_frame_valid        : std_logic_vector(c_num_egr_ports-1 downto 0);
-  signal data_log_frame              : protocol_frame_record_array(c_num_egr_ports-1 downto 0);
+  signal data_log_frame_valid        : std_logic_vector(c_num_ports-1 downto 0);
+  signal data_log_frame              : protocol_frame_record_array(c_num_ports-1 downto 0);
 
   -- Monitors
-  signal parser_etype_err_cnt        : natural_array(c_num_egr_ports-1 downto 0);
-  signal parser_ipv4_hdr_err_cnt     : natural_array(c_num_egr_ports-1 downto 0);
-  signal parser_ipv4_prot_err_cnt    : natural_array(c_num_egr_ports-1 downto 0);
+  signal parser_etype_err_cnt        : natural_array(c_num_ports-1 downto 0);
+  signal parser_ipv4_hdr_err_cnt     : natural_array(c_num_ports-1 downto 0);
+  signal parser_ipv4_prot_err_cnt    : natural_array(c_num_ports-1 downto 0);
 
   -- UUT
   -- AXI connections
@@ -313,17 +340,17 @@ architecture tb of dbe_switch_cocotb_1_0 is
   -- DBE Switch                                     
   signal switch_axi_mm_c_to_w        : t_axi_mm_lite32_c_to_w;
   signal switch_axi_mm_w_to_c        : t_axi_mm_lite32_w_to_c;
-  signal ing_port_seg_bus_if         : seg_bus_if_record_array(c_num_ing_ports-1 downto 0)(
+  signal ing_port_seg_bus_if         : seg_bus_if_record_array(c_num_ports-1 downto 0)(
                                           data(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0),
                                           inframe(c_num_segs-1 downto 0),
                                           eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
                                        );
-  signal ing_port_seg_bus_abort      : slv_array(c_num_ing_ports-1 downto 0)(c_num_segs-1 downto 0);
-  signal ing_port_meta_valid         : std_logic_vector(c_num_ing_ports-1 downto 0);
-  signal ing_port_meta_stream_id     : slv_array(c_num_ing_ports-1 downto 0)(c_pkt_attr_record_null.stream_id'range);
+  signal ing_port_seg_bus_abort      : slv_array(c_num_ports-1 downto 0)(c_num_segs-1 downto 0);
+  signal ing_port_meta_valid         : std_logic_vector(c_num_ports-1 downto 0);
+  signal ing_port_meta_stream_id     : slv_array(c_num_ports-1 downto 0)(c_pkt_attr_record_null.stream_id'range);
 
-  signal egr_port_seg_bus_ready      : std_logic_vector(c_num_egr_ports-1 downto 0);
-  signal egr_port_seg_bus_if         : seg_bus_if_record_array(c_num_egr_ports-1 downto 0)(
+  signal egr_port_seg_bus_ready      : std_logic_vector(c_num_ports-1 downto 0);
+  signal egr_port_seg_bus_if         : seg_bus_if_record_array(c_num_ports-1 downto 0)(
                                           data(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0),
                                           inframe(c_num_segs-1 downto 0),
                                           eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
@@ -536,11 +563,11 @@ begin
         v_gen0_tx_config.frame_len_mode                       := 2; -- Random
         v_gen0_tx_config.frame_len_min                        := i_frame_len_min;
         v_gen0_tx_config.frame_len_max                        := i_frame_len_max;
-        v_gen0_tx_config.seed1                                := 1;
-        v_gen0_tx_config.seed2                                := 2;
+        v_gen0_tx_config.seed1                                := i_gen0_tx_seed1;
+        v_gen0_tx_config.seed2                                := i_gen0_tx_seed2;
         v_gen0_tx_config.payload_fill_mode                    := 2; -- Random
         v_gen0_tx_config.add_fcs                              := true;
-        v_gen0_tx_config.err_inject_mode                      := i_err_inject_mode;
+        v_gen0_tx_config.err_inject_mode                      := i_gen0_tx_err_inject_mode;
         v_gen0_tx_config.err_inject_cnt                       := i_gen0_tx_err_inject_cnt;
 
         v_gen1_tx_config.seg_bus_width                        := c_seg_bus_width;
@@ -556,11 +583,11 @@ begin
         v_gen1_tx_config.frame_len_mode                       := 2; -- Random
         v_gen1_tx_config.frame_len_min                        := i_frame_len_min;
         v_gen1_tx_config.frame_len_max                        := i_frame_len_max;
-        v_gen1_tx_config.seed1                                := 1;
-        v_gen1_tx_config.seed2                                := 2;
+        v_gen1_tx_config.seed1                                := i_gen1_tx_seed1;
+        v_gen1_tx_config.seed2                                := i_gen1_tx_seed2;
         v_gen1_tx_config.payload_fill_mode                    := 2; -- Random
         v_gen1_tx_config.add_fcs                              := true;
-        v_gen1_tx_config.err_inject_mode                      := i_err_inject_mode;
+        v_gen1_tx_config.err_inject_mode                      := i_gen1_tx_err_inject_mode;
         v_gen1_tx_config.err_inject_cnt                       := i_gen1_tx_err_inject_cnt;
 
         v_gen2_tx_config.seg_bus_width                        := c_seg_bus_width;
@@ -576,11 +603,11 @@ begin
         v_gen2_tx_config.frame_len_mode                       := 2; -- Random
         v_gen2_tx_config.frame_len_min                        := i_frame_len_min;
         v_gen2_tx_config.frame_len_max                        := i_frame_len_max;
-        v_gen2_tx_config.seed1                                := 1;
-        v_gen2_tx_config.seed2                                := 2;
+        v_gen2_tx_config.seed1                                := i_gen2_tx_seed1;
+        v_gen2_tx_config.seed2                                := i_gen2_tx_seed2;
         v_gen2_tx_config.payload_fill_mode                    := 2; -- Random
         v_gen2_tx_config.add_fcs                              := true;
-        v_gen2_tx_config.err_inject_mode                      := i_err_inject_mode;
+        v_gen2_tx_config.err_inject_mode                      := i_gen2_tx_err_inject_mode;
         v_gen2_tx_config.err_inject_cnt                       := i_gen2_tx_err_inject_cnt;
 
         v_gen3_tx_config.seg_bus_width                        := c_seg_bus_width;
@@ -596,19 +623,19 @@ begin
         v_gen3_tx_config.frame_len_mode                       := 2; -- Random
         v_gen3_tx_config.frame_len_min                        := i_frame_len_min;
         v_gen3_tx_config.frame_len_max                        := i_frame_len_max;
-        v_gen3_tx_config.seed1                                := 1;
-        v_gen3_tx_config.seed2                                := 2;
+        v_gen3_tx_config.seed1                                := i_gen3_tx_seed1;
+        v_gen3_tx_config.seed2                                := i_gen3_tx_seed2;
         v_gen3_tx_config.payload_fill_mode                    := 2; -- Random
         v_gen3_tx_config.add_fcs                              := true;
-        v_gen3_tx_config.err_inject_mode                      := i_err_inject_mode;
+        v_gen3_tx_config.err_inject_mode                      := i_gen3_tx_err_inject_mode;
         v_gen3_tx_config.err_inject_cnt                       := i_gen3_tx_err_inject_cnt;
 
         -- Configure the receivers
         v_ana0_rx_config                                      := rx_config_null; -- DEFAULT
         v_ana0_rx_config.seg_bus_width                        := 1024;
         v_ana0_rx_config.num_segs                             := 16;
-        v_ana0_rx_config.seed1                                := 1;
-        v_ana0_rx_config.seed2                                := 2;
+        v_ana0_rx_config.seed1                                := i_gen0_tx_seed1;
+        v_ana0_rx_config.seed2                                := i_gen0_tx_seed2;
         v_ana0_rx_config.valid_mode                           := 1; -- Intel Agilex 7 Eth MAC IP Mode
         v_ana0_rx_config.expected_rx_latency                  := 7; -- Analyzer -> Egress Port -> Analyzer == 7 clocks
         v_ana0_rx_config.bp_config.bp_mode                    := 2; -- 2 -> Clock rate based backpressure
@@ -620,8 +647,8 @@ begin
         v_ana1_rx_config                                      := rx_config_null; -- DEFAULT
         v_ana1_rx_config.seg_bus_width                        := 1024;
         v_ana1_rx_config.num_segs                             := 16;
-        v_ana1_rx_config.seed1                                := 3;
-        v_ana1_rx_config.seed2                                := 4;
+        v_ana1_rx_config.seed1                                := i_gen1_tx_seed1;
+        v_ana1_rx_config.seed2                                := i_gen1_tx_seed2;
         v_ana1_rx_config.valid_mode                           := 1; -- Intel Agilex 7 Eth MAC IP Mode
         v_ana1_rx_config.expected_rx_latency                  := 7; -- Analyzer -> Egress Port -> Analyzer == 7 clocks
         v_ana1_rx_config.bp_config.bp_mode                    := 2; -- 2 -> Clock rate based backpressure
@@ -633,8 +660,8 @@ begin
         v_ana2_rx_config                                      := rx_config_null; -- DEFAULT
         v_ana2_rx_config.seg_bus_width                        := 1024;
         v_ana2_rx_config.num_segs                             := 16;
-        v_ana2_rx_config.seed1                                := 5;
-        v_ana2_rx_config.seed2                                := 6;
+        v_ana2_rx_config.seed1                                := i_gen2_tx_seed1;
+        v_ana2_rx_config.seed2                                := i_gen2_tx_seed2;
         v_ana2_rx_config.valid_mode                           := 1; -- Intel Agilex 7 Eth MAC IP Mode
         v_ana2_rx_config.expected_rx_latency                  := 7; -- Analyzer -> Egress Port -> Analyzer == 7 clocks
         v_ana2_rx_config.bp_config.bp_mode                    := 2; -- 2 -> Clock rate based backpressure
@@ -646,8 +673,8 @@ begin
         v_ana3_rx_config                                      := rx_config_null; -- DEFAULT
         v_ana3_rx_config.seg_bus_width                        := 1024;
         v_ana3_rx_config.num_segs                             := 16;
-        v_ana3_rx_config.seed1                                := 7;
-        v_ana3_rx_config.seed2                                := 8;
+        v_ana3_rx_config.seed1                                := i_gen3_tx_seed1;
+        v_ana3_rx_config.seed2                                := i_gen3_tx_seed2;
         v_ana3_rx_config.valid_mode                           := 1; -- Intel Agilex 7 Eth MAC IP Mode
         v_ana3_rx_config.expected_rx_latency                  := 7; -- Analyzer -> Egress Port -> Analyzer == 7 clocks
         v_ana3_rx_config.bp_config.bp_mode                    := 2; -- 2 -> Clock rate based backpressure
@@ -685,7 +712,7 @@ begin
   -----------------------------
   -- Generator
   -----------------------------
-  gen_gens : for gen_id in 0 to c_num_ing_ports-1 generate
+  gen_gens : for gen_id in 0 to c_num_ports-1 generate
   begin
     p_gen_id : process
       variable frame_config     : ethernet_frame_def;
@@ -749,7 +776,7 @@ begin
   -----------------------------
   -- Analyzers
   -----------------------------
-  gen_anas : for ana_id in 0 to c_num_egr_ports-1 generate
+  gen_anas : for ana_id in 0 to c_num_ports-1 generate
   begin
     p_ana_id : process
     begin
@@ -757,6 +784,7 @@ begin
       ana_rx_bytes(ana_id)    <= 0;
       ana_rx_min(ana_id)      <= 0;
       ana_rx_max(ana_id)      <= 0;
+      ana_rx_errs(ana_id)     <= 0;
       ana_rx_fcs_errs(ana_id) <= 0;
       ana_rx_lat_errs(ana_id) <= 0;
 
@@ -783,6 +811,7 @@ begin
           ana_rx_bytes(ana_id)    <= ana_rx_stats(ana_id).rx_bytes;
           ana_rx_min(ana_id)      <= ana_rx_stats(ana_id).min_rx_frame;
           ana_rx_max(ana_id)      <= ana_rx_stats(ana_id).max_rx_frame;
+          ana_rx_errs(ana_id)     <= ana_rx_stats(ana_id).rx_errs;
           ana_rx_fcs_errs(ana_id) <= ana_rx_stats(ana_id).fcs_errs;
           ana_rx_lat_errs(ana_id) <= ana_rx_stats(ana_id).rx_latency_errs;
 
@@ -808,46 +837,58 @@ begin
 
   -- Break out results to TB top-level ports
   o_gen0_tx_bytes     <= gen_tx_stats(0).tx_bytes;
-  o_gen0_tx_min       <= gen_tx_stats(0).min_tx_frame;
-  o_gen0_tx_max       <= gen_tx_stats(0).max_tx_frame;
+  o_gen0_tx_ok_min    <= gen_tx_stats(0).tx_ok_min;
+  o_gen0_tx_ok_max    <= gen_tx_stats(0).tx_ok_max;
   o_gen0_tx_err_bytes <= gen_tx_stats(0).tx_err_bytes;
+  o_gen0_tx_err_min   <= gen_tx_stats(0).tx_err_min;
+  o_gen0_tx_err_max   <= gen_tx_stats(0).tx_err_max;
   o_ana0_rx_pkts      <= ana_rx_pkts(0);
   o_ana0_rx_bytes     <= ana_rx_bytes(0);
   o_ana0_rx_min       <= ana_rx_min(0);
   o_ana0_rx_max       <= ana_rx_max(0);
+  o_ana0_rx_errs      <= ana_rx_errs(0);
   o_ana0_rx_fcs_errs  <= ana_rx_fcs_errs(0);
   o_ana0_rx_lat_errs  <= ana_rx_lat_errs(0);
 
   o_gen1_tx_bytes     <= gen_tx_stats(1).tx_bytes;
-  o_gen1_tx_min       <= gen_tx_stats(1).min_tx_frame;
-  o_gen1_tx_max       <= gen_tx_stats(1).max_tx_frame;
+  o_gen1_tx_ok_min    <= gen_tx_stats(1).tx_ok_min;
+  o_gen1_tx_ok_max    <= gen_tx_stats(1).tx_ok_max;
   o_gen1_tx_err_bytes <= gen_tx_stats(1).tx_err_bytes;
+  o_gen1_tx_err_min   <= gen_tx_stats(1).tx_err_min;
+  o_gen1_tx_err_max   <= gen_tx_stats(1).tx_err_max;
   o_ana1_rx_pkts      <= ana_rx_pkts(1);
   o_ana1_rx_bytes     <= ana_rx_bytes(1);
   o_ana1_rx_min       <= ana_rx_min(1);
   o_ana1_rx_max       <= ana_rx_max(1);
+  o_ana1_rx_errs      <= ana_rx_errs(1);
   o_ana1_rx_fcs_errs  <= ana_rx_fcs_errs(1);
   o_ana1_rx_lat_errs  <= ana_rx_lat_errs(1);
 
   o_gen2_tx_bytes     <= gen_tx_stats(2).tx_bytes;
-  o_gen2_tx_min       <= gen_tx_stats(2).min_tx_frame;
-  o_gen2_tx_max       <= gen_tx_stats(2).max_tx_frame;
+  o_gen2_tx_ok_min    <= gen_tx_stats(2).tx_ok_min;
+  o_gen2_tx_ok_max    <= gen_tx_stats(2).tx_ok_max;
   o_gen2_tx_err_bytes <= gen_tx_stats(2).tx_err_bytes;
+  o_gen2_tx_err_min   <= gen_tx_stats(2).tx_err_min;
+  o_gen2_tx_err_max   <= gen_tx_stats(2).tx_err_max;
   o_ana2_rx_pkts      <= ana_rx_pkts(2);
   o_ana2_rx_bytes     <= ana_rx_bytes(2);
   o_ana2_rx_min       <= ana_rx_min(2);
   o_ana2_rx_max       <= ana_rx_max(2);
+  o_ana2_rx_errs      <= ana_rx_errs(2);
   o_ana2_rx_fcs_errs  <= ana_rx_fcs_errs(2);
   o_ana2_rx_lat_errs  <= ana_rx_lat_errs(2);
 
   o_gen3_tx_bytes     <= gen_tx_stats(3).tx_bytes;
-  o_gen3_tx_min       <= gen_tx_stats(3).min_tx_frame;
-  o_gen3_tx_max       <= gen_tx_stats(3).max_tx_frame;
+  o_gen3_tx_ok_min    <= gen_tx_stats(3).tx_ok_min;
+  o_gen3_tx_ok_max    <= gen_tx_stats(3).tx_ok_max;
   o_gen3_tx_err_bytes <= gen_tx_stats(3).tx_err_bytes;
+  o_gen3_tx_err_min   <= gen_tx_stats(3).tx_err_min;
+  o_gen3_tx_err_max   <= gen_tx_stats(3).tx_err_max;
   o_ana3_rx_pkts      <= ana_rx_pkts(3);
   o_ana3_rx_bytes     <= ana_rx_bytes(3);
   o_ana3_rx_min       <= ana_rx_min(3);
   o_ana3_rx_max       <= ana_rx_max(3);
+  o_ana3_rx_errs      <= ana_rx_errs(3);
   o_ana3_rx_fcs_errs  <= ana_rx_fcs_errs(3);
   o_ana3_rx_lat_errs  <= ana_rx_lat_errs(3);
 
@@ -879,9 +920,11 @@ begin
 
   switch : entity siriushdl.dbe_switch_1_0
     generic map(
-      g_num_ing_ports        => c_num_ing_ports,
+      g_num_ports            => c_num_ports,
       g_dist_pipe_len        => 3,
-      g_num_egr_ports        => c_num_egr_ports,
+      g_allow_ing            => g_allow_ing,
+      g_allow_hairpin        => g_allow_hairpin,
+      g_allow_egr            => g_allow_egr,
       g_num_streams_log      => 6,
       g_buffer_depth_bytes   => 65536,
       g_max_frame_size_bytes => 16384,

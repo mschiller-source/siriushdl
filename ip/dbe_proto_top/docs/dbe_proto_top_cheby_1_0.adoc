@@ -90949,91 +90949,111 @@
 |eth_mac_ip.eth_mac_1_ip_adapter.xcvr_regs_ctrl
 |eth_mac_ip_eth_mac_1_ip_adapter_xcvr_regs_ctrl
 
-|0x80000-0x80fff
+|0x80000-0x81fff
 |SUBMAP
 |dbe_switch
 |dbe_switch
 
-|0x80000-0x807ff
+|0x80000
+|REG
+|dbe_switch.switch_config
+|dbe_switch_switch_config
+
+|0x80800-0x80fff
 |BLOCK
 |dbe_switch.ing_ports
 |dbe_switch_ing_ports
 
-|0x80000-0x801ff
+|0x80800-0x809ff
 |BLOCK
 |dbe_switch.ing_ports.0
 |dbe_switch_ing_ports_0
 
-|0x80000-0x801ff
+|0x80800-0x809ff
 |SUBMAP
 |dbe_switch.ing_ports.0.ing_port
 |dbe_switch_ing_ports_0_ing_port
 
-|0x80000
+|0x80800
 |REG
 |dbe_switch.ing_ports.0.ing_port.class_con
 |dbe_switch_ing_ports_ing_port_class_con
 
-|0x80040-0x8007f
+|0x80804
+|REG
+|dbe_switch.ing_ports.0.ing_port.drops
+|dbe_switch_ing_ports_ing_port_drops
+
+|0x80840-0x8087f
 |SUBMAP
 |dbe_switch.ing_ports.0.ing_port.eth_stats
 |dbe_switch_ing_ports_ing_port_eth_stats
 
-|0x80040
+|0x80840
 |REG
 |dbe_switch.ing_ports.0.ing_port.eth_stats.eth_stats_ctrl
 |dbe_switch_ing_ports_ing_port_eth_stats_eth_stats_ctrl
 
-|0x80044
+|0x80844
 |REG
 |dbe_switch.ing_ports.0.ing_port.eth_stats.eth_stats_status
 |dbe_switch_ing_ports_ing_port_eth_stats_eth_stats_status
 
-|0x80048
+|0x80848
 |REG
 |dbe_switch.ing_ports.0.ing_port.eth_stats.eth_stats_pkts_lo
 |dbe_switch_ing_ports_ing_port_eth_stats_eth_stats_pkts_lo
 
-|0x8004c
+|0x8084c
 |REG
 |dbe_switch.ing_ports.0.ing_port.eth_stats.eth_stats_pkts_hi
 |dbe_switch_ing_ports_ing_port_eth_stats_eth_stats_pkts_hi
 
-|0x80050
+|0x80850
 |REG
 |dbe_switch.ing_ports.0.ing_port.eth_stats.eth_stats_bytes_lo
 |dbe_switch_ing_ports_ing_port_eth_stats_eth_stats_bytes_lo
 
-|0x80054
+|0x80854
 |REG
 |dbe_switch.ing_ports.0.ing_port.eth_stats.eth_stats_bytes_hi
 |dbe_switch_ing_ports_ing_port_eth_stats_eth_stats_bytes_hi
 
-|0x80058
+|0x80858
+|REG
+|dbe_switch.ing_ports.0.ing_port.eth_stats.eth_stats_drops_lo
+|dbe_switch_ing_ports_ing_port_eth_stats_eth_stats_drops_lo
+
+|0x8085c
+|REG
+|dbe_switch.ing_ports.0.ing_port.eth_stats.eth_stats_drops_hi
+|dbe_switch_ing_ports_ing_port_eth_stats_eth_stats_drops_hi
+
+|0x80860
 |REG
 |dbe_switch.ing_ports.0.ing_port.eth_stats.eth_stats_tod_first_lo
 |dbe_switch_ing_ports_ing_port_eth_stats_eth_stats_tod_first_lo
 
-|0x8005c
+|0x80864
 |REG
 |dbe_switch.ing_ports.0.ing_port.eth_stats.eth_stats_tod_first_hi
 |dbe_switch_ing_ports_ing_port_eth_stats_eth_stats_tod_first_hi
 
-|0x80060
+|0x80868
 |REG
 |dbe_switch.ing_ports.0.ing_port.eth_stats.eth_stats_tod_last_lo
 |dbe_switch_ing_ports_ing_port_eth_stats_eth_stats_tod_last_lo
 
-|0x80064
+|0x8086c
 |REG
 |dbe_switch.ing_ports.0.ing_port.eth_stats.eth_stats_tod_last_hi
 |dbe_switch_ing_ports_ing_port_eth_stats_eth_stats_tod_last_hi
 
-|0x80100-0x801ff
+|0x80900-0x809ff
 |SUBMAP
 |dbe_switch.ing_ports.0.ing_port.lu_config
 |dbe_switch_ing_ports_ing_port_lu_config
 
-|0x80100-0x801ff
+|0x80900-0x809ff
 |BLOCK
 |dbe_switch.ing_ports.0.ing_port.lu_config.lu_tbl_entries

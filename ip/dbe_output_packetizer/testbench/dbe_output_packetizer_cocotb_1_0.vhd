@@ -216,8 +216,30 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
   );
 
   -- Config for the DBE Switch
-  constant c_num_ing_ports        : natural := 2;
-  constant c_num_egr_ports        : natural := 3;
+  constant c_num_ports        : natural := 3;
+
+  -- Port 0 Ingress connected to Generator
+  -- Port 0 Egress connected to Analyzer 0 and physical loopback to Port 1 Ingress
+  constant c_port0_allow_ing      : std_logic := '1';
+  constant c_port0_allow_hairpin  : std_logic := '1';
+  constant c_port0_allow_egr      : std_logic := '1';
+
+  -- Port 1 Ingress connected to physical loopback from Port 0 Egress
+  -- Port 1 Egress connected to Analyzer 1
+  constant c_port1_allow_ing      : std_logic := '1';
+  constant c_port1_allow_hairpin  : std_logic := '0';
+  constant c_port1_allow_egr      : std_logic := '1';
+
+  -- Port 2 Ingress unconnected
+  -- Port 2 Egress connected to Analyzer 2
+  constant c_port2_allow_ing      : std_logic := '0';
+  constant c_port2_allow_hairpin  : std_logic := '0';
+  constant c_port2_allow_egr      : std_logic := '1';
+
+  -- Create Switch generics from port versions
+  constant c_switch_allow_ing      : std_logic_vector(c_num_ports-1 downto 0) := c_port2_allow_ing & c_port1_allow_ing & c_port0_allow_ing;
+  constant c_switch_allow_hairpin  : std_logic_vector(c_num_ports-1 downto 0) := c_port2_allow_hairpin & c_port1_allow_hairpin & c_port0_allow_hairpin;
+  constant c_switch_allow_egr      : std_logic_vector(c_num_ports-1 downto 0) := c_port2_allow_egr & c_port1_allow_egr & c_port0_allow_egr;
 
   -- Parameters to emulate the subband generator
   -- Controls how much data is written per stream in a single xfer from the subband generator
@@ -240,11 +262,11 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
   signal axi_clk                     : std_logic; 
   signal axi_srst                    : std_logic; 
 
-  signal ing_clk_inputs              : std_logic_vector(c_num_ing_ports-1 downto 0); 
-  signal ing_srst_inputs             : std_logic_vector(c_num_ing_ports-1 downto 0); 
+  signal ing_clk_inputs              : std_logic_vector(c_num_ports-1 downto 0); 
+  signal ing_srst_inputs             : std_logic_vector(c_num_ports-1 downto 0); 
 
-  signal egr_clk_inputs              : std_logic_vector(c_num_egr_ports-1 downto 0); 
-  signal egr_srst_inputs             : std_logic_vector(c_num_egr_ports-1 downto 0); 
+  signal egr_clk_inputs              : std_logic_vector(c_num_ports-1 downto 0); 
+  signal egr_srst_inputs             : std_logic_vector(c_num_ports-1 downto 0); 
 
   -- Configurer
   signal ana0_rx_config              : rx_config_record := rx_config_null;
@@ -326,17 +348,17 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
   -- DBE Switch                                     
   signal switch_axi_mm_c_to_w        : t_axi_mm_lite32_c_to_w;
   signal switch_axi_mm_w_to_c        : t_axi_mm_lite32_w_to_c;
-  signal ing_port_seg_bus_if         : seg_bus_if_record_array(c_num_ing_ports-1 downto 0)(
+  signal ing_port_seg_bus_if         : seg_bus_if_record_array(c_num_ports-1 downto 0)(
                                           data(15 downto 0)(63 downto 0),
                                           inframe(15 downto 0),
                                           eop_empty(15 downto 0)(2 downto 0)
                                        );
-  signal ing_port_seg_bus_abort      : slv_array(c_num_ing_ports-1 downto 0)(15 downto 0);
-  signal ing_port_meta_valid         : std_logic_vector(c_num_ing_ports-1 downto 0);
-  signal ing_port_meta_stream_id     : slv_array(c_num_ing_ports-1 downto 0)(c_pkt_attr_record_null.stream_id'range);
+  signal ing_port_seg_bus_abort      : slv_array(c_num_ports-1 downto 0)(15 downto 0);
+  signal ing_port_meta_valid         : std_logic_vector(c_num_ports-1 downto 0);
+  signal ing_port_meta_stream_id     : slv_array(c_num_ports-1 downto 0)(c_pkt_attr_record_null.stream_id'range);
 
-  signal egr_port_seg_bus_ready      : std_logic_vector(c_num_egr_ports-1 downto 0);
-  signal egr_port_seg_bus_if         : seg_bus_if_record_array(c_num_egr_ports-1 downto 0)(
+  signal egr_port_seg_bus_ready      : std_logic_vector(c_num_ports-1 downto 0);
+  signal egr_port_seg_bus_if         : seg_bus_if_record_array(c_num_ports-1 downto 0)(
                                           data(15 downto 0)(63 downto 0),
                                           inframe(15 downto 0),
                                           eop_empty(15 downto 0)(2 downto 0)
@@ -1220,9 +1242,11 @@ begin
 
   switch : entity siriushdl.dbe_switch_1_0
     generic map(
-      g_num_ing_ports        => c_num_ing_ports,
+      g_num_ports            => c_num_ports,
       g_dist_pipe_len        => 3,
-      g_num_egr_ports        => c_num_egr_ports,
+      g_allow_ing            => c_switch_allow_ing,
+      g_allow_hairpin        => c_switch_allow_hairpin,
+      g_allow_egr            => c_switch_allow_egr,
       g_num_streams_log      => 6,
       g_buffer_depth_bytes   => 65536,
       g_max_frame_size_bytes => 16384,

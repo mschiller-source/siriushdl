@@ -20,6 +20,10 @@ library siriushdl;
 
 entity ingress_classifier_1_0 is
   generic(
+    g_port_id               : natural;
+    g_num_egr_ports         : natural;
+    g_allow_hairpin         : std_logic;
+    g_allow_egr             : std_logic_vector;
     g_num_streams_log       : natural
   );
   port(
@@ -129,8 +133,32 @@ begin
         o_dest_pkt_attr_valid <= '0'; -- DEFAULT
         o_dest_pkt_attr <= src_pkt_attr_pipe(c_classifier_lat-2); -- DEFAULT
         if(i_lu_result='1') then
-          o_dest_pkt_attr_valid <= lu_tbl_result_valid;
           if(lu_tbl_result_valid='1') then
+            if(g_allow_hairpin='1') then
+              -- Hairpin allowed
+              -- Now check if the egress port actually exists
+              for egr_port in g_num_egr_ports-1 downto 0 loop
+                if(unsigned(lu_tbl_result_egr_port)=to_unsigned(egr_port,lu_tbl_result_egr_port'length)) then
+                  if(g_allow_egr(egr_port)='1') then
+                    -- Egress port exists
+                    o_dest_pkt_attr_valid <= '1';
+                  end if;
+                end if;
+              end loop;
+            else
+              -- Hairpinning not allowed
+              -- Now check if the egress port actually exists
+              for egr_port in g_num_egr_ports-1 downto 0 loop
+                if(unsigned(lu_tbl_result_egr_port)=to_unsigned(egr_port,lu_tbl_result_egr_port'length) and
+                   unsigned(lu_tbl_result_egr_port)/=to_unsigned(g_port_id,lu_tbl_result_egr_port'length)) then
+                  if(g_allow_egr(egr_port)='1') then
+                    -- Egress port exists and not a hairpin
+                    o_dest_pkt_attr_valid <= '1';
+                  end if;
+                end if;
+              end loop;
+            end if;
+
             o_dest_pkt_attr.egr_port <= lu_tbl_result_egr_port;
             o_dest_pkt_attr.bcast    <= lu_tbl_result_bcast;
             o_dest_pkt_attr.snoop    <= lu_tbl_result_snoop;

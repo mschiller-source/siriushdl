@@ -165,13 +165,17 @@ package seg_bus_tb_package is
   type tx_config_record_array is array (natural range <>) of tx_config_record;
 
   type tx_stats_record is record
-    tx_pkts      : natural;
-    tx_bytes     : natural;
-    tx_rate_gbps : real;
-    min_tx_frame : natural;
-    max_tx_frame : natural;
-    tx_errs      : natural;
-    tx_err_bytes : natural; -- Bytes from error packets
+    tx_pkts      : natural; -- Total TX'd pkts (including w/ and w/o errors)
+    tx_bytes     : natural; -- Total TX'd bytes (including w/ and w/o errors)
+    tx_rate_gbps : real;    -- Raw TX rate (inclusive of errors)
+    min_tx_frame : natural; -- Min TX'd frame size (w/ and w/o errors)
+    max_tx_frame : natural; -- Max TX'd frame size (w/ and w/o errors)
+    tx_errs      : natural; -- Pkts with errors
+    tx_err_bytes : natural; -- Bytes from errored packets
+    tx_ok_min    : natural; -- Smallest frame size without error
+    tx_ok_max    : natural; -- Largest frame size without error
+    tx_err_min   : natural; -- Smallest frame size with error
+    tx_err_max   : natural; -- Largest frame size with error
   end record;
 
   type tx_stats_record_array is array (natural range <>) of tx_stats_record;
@@ -304,7 +308,11 @@ package seg_bus_tb_package is
     min_tx_frame => 0,
     max_tx_frame => 0,
     tx_errs      => 0,
-    tx_err_bytes => 0
+    tx_err_bytes => 0,
+    tx_ok_min    => 0,
+    tx_ok_max    => 0,
+    tx_err_min   => 0,
+    tx_err_max   => 0
   );
 
   constant rx_config_null : rx_config_record := (
@@ -496,6 +504,8 @@ package body seg_bus_tb_package is
     variable err_loc_seg            : natural;
     variable err_loc_byte           : natural;
     variable err_loc_bit            : natural;
+    variable first_ok_pkt           : boolean;
+    variable pkt_err                : boolean;
     -- Signaling
     variable tx_en_i                : std_logic_vector(tx_config.tx_latency downto 1);
     variable seg_assignment         : natural;
@@ -540,6 +550,8 @@ package body seg_bus_tb_package is
     err_seed1 := tx_config.seed1;
     err_seed2 := tx_config.seed2;
     injected_cnt := 0;
+    first_ok_pkt := true;
+    pkt_err      := false;
     v_backpressure_state := backpressure_state_null;
 
     -- The SOP indication for the seg_bus is inferred by the location of '0' and '1' on the inframe port
@@ -590,12 +602,14 @@ package body seg_bus_tb_package is
         uniform(err_seed1, err_seed2, random_scalar);
         if(random_scalar<=err_prob or err_prob>=1.0) then
           inject_err := true;
+          pkt_err    := true;
           -- Generate an errored packet with an error in a random location byte/bit
           rand_int(0, current_frame_byte_len-1, err_seed1, err_seed2, err_loc_byte);
           rand_int(0, 7, err_seed1, err_seed2, err_loc_bit);
           injected_cnt := injected_cnt + 1;
         else
           inject_err := false;
+          pkt_err    := false;
         end if;
       elsif(tx_config.err_inject_mode=2) then
         -- Packets with a single segment producing an explicit tx_error
@@ -604,6 +618,7 @@ package body seg_bus_tb_package is
         uniform(err_seed1, err_seed2, random_scalar);
         if(random_scalar<=err_prob or err_prob>=1.0) then
           inject_err := true;
+          pkt_err    := true;
           -- Generate an errored packet with an error in a random location byte/bit
           -- Note: err_loc_seg is in reference to a specific segs_rem count value
           -- Generate a random segs_rem count which ranges from 1 to current_frame_seg_len
@@ -611,9 +626,11 @@ package body seg_bus_tb_package is
           injected_cnt := injected_cnt + 1;
         else
           inject_err := false;
+          pkt_err    := false;
         end if;
       else
         inject_err := false;
+        pkt_err    := false;
       end if;
       ---------------------------------------
       -- Reset counts to prepare for transmission
@@ -797,19 +814,45 @@ package body seg_bus_tb_package is
                 if(byte_index=err_loc_byte) then
                   -- Flip the bit at the error location
                   frame_byte(0)(err_loc_bit) := not(frame_byte(0)(err_loc_bit));
+                  if(tx_stats_i.tx_errs=0) then
+                    tx_stats_i.tx_err_min := current_frame_byte_len;
+                    tx_stats_i.tx_err_max := current_frame_byte_len;
+                  else
+                    if(tx_stats_i.tx_err_min>current_frame_byte_len) then
+                      tx_stats_i.tx_err_min := current_frame_byte_len;
+                    end if;
+
+                    if(tx_stats_i.tx_err_max<current_frame_byte_len) then
+                      tx_stats_i.tx_err_max := current_frame_byte_len;
+                    end if;
+                  end if;
                   tx_stats_i.tx_errs := tx_stats_i.tx_errs + 1;
                   tx_stats_i.tx_err_bytes := tx_stats_i.tx_err_bytes + current_frame_byte_len;
+
                   inject_err := false;
                 end if;
               elsif(tx_config.err_inject_mode=2) then
                 -- Packets with a single segment producing an explicit tx_error
                 if(segs_rem=err_loc_seg) then
                   tx_error(seg_assignment) <= '1';
+                  if(tx_stats_i.tx_errs=0) then
+                    tx_stats_i.tx_err_min := current_frame_byte_len;
+                    tx_stats_i.tx_err_max := current_frame_byte_len;
+                  else
+                    if(tx_stats_i.tx_err_min>current_frame_byte_len) then
+                      tx_stats_i.tx_err_min := current_frame_byte_len;
+                    end if;
+
+                    if(tx_stats_i.tx_err_max<current_frame_byte_len) then
+                      tx_stats_i.tx_err_max := current_frame_byte_len;
+                    end if;
+                  end if;
                   tx_stats_i.tx_errs := tx_stats_i.tx_errs + 1;
                   tx_stats_i.tx_err_bytes := tx_stats_i.tx_err_bytes + current_frame_byte_len;
                   inject_err := false;
                 end if;
               end if;
+            else
             end if;
 
             seg_data((byte+1)*8-1 downto byte*8) := frame_byte(0);
@@ -869,6 +912,22 @@ package body seg_bus_tb_package is
       ---------------------------------------
       -- TX Stats
       ---------------------------------------
+      if(not pkt_err) then
+        if(first_ok_pkt) then
+          first_ok_pkt := false;
+          tx_stats_i.tx_ok_min := current_frame_byte_len;
+          tx_stats_i.tx_ok_max := current_frame_byte_len;
+        else
+          if(tx_stats_i.tx_ok_min>current_frame_byte_len) then
+            tx_stats_i.tx_ok_min := current_frame_byte_len;
+          end if;
+
+          if(tx_stats_i.tx_ok_max<current_frame_byte_len) then
+            tx_stats_i.tx_ok_max := current_frame_byte_len;
+          end if;
+        end if;
+      end if;
+
       -- Calculate TX rate first so tx_bytes wont't updated first
       -- Need to calculate the TX rate using the bytes of the previous back / sop-to-sop time
       if(pkt/=0) then
