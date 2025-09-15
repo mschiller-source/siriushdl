@@ -858,6 +858,63 @@ else generate
       o_axi_mm_w_to_c       => datacollector_aximm_w_to_c,
       i_axi_mm_fake_rd_data => x"dead0003"
     );
+  o_ddra_c_to_w.araddr          <= (others => '0');
+  o_ddra_c_to_w.arburst         <= "00";
+  o_ddra_c_to_w.arcache         <= "0000";
+  o_ddra_c_to_w.arid            <= to_unsigned(0,o_ddra_c_to_w.arid'length);
+  o_ddra_c_to_w.arlen           <= x"00";
+  o_ddra_c_to_w.arlock          <= '0';
+  o_ddra_c_to_w.arprot          <= "000";
+  o_ddra_c_to_w.arqos           <= "0000";
+  o_ddra_c_to_w.arsize          <= "000";
+  o_ddra_c_to_w.arvalid         <= '0';
+
+  o_ddra_c_to_w.awaddr          <= (others => '0');
+  o_ddra_c_to_w.awburst         <= "00";
+  o_ddra_c_to_w.awcache         <= "0000";
+  o_ddra_c_to_w.awid            <= to_unsigned(0,o_ddra_c_to_w.awid'length);
+  o_ddra_c_to_w.awlen           <= x"00";
+  o_ddra_c_to_w.awlock          <= '0';
+  o_ddra_c_to_w.awprot          <= "000";
+  o_ddra_c_to_w.awqos           <= "0000";
+  o_ddra_c_to_w.awsize          <= "000";
+  o_ddra_c_to_w.awvalid         <= '0';
+
+  o_ddra_c_to_w.bready          <= '1';
+  o_ddra_c_to_w.rready          <= '1';
+  o_ddra_c_to_w.wdata           <= (others => '0');
+  o_ddra_c_to_w.wlast           <= '0';
+  o_ddra_c_to_w.wstrb           <= (others => '0');
+  o_ddra_c_to_w.wvalid          <= '0';
+
+  o_ddrb_c_to_w.araddr          <= (others => '0');
+  o_ddrb_c_to_w.arburst         <= "00";
+  o_ddrb_c_to_w.arcache         <= "0000";
+  o_ddrb_c_to_w.arid            <= to_unsigned(0,o_ddra_c_to_w.arid'length);
+  o_ddrb_c_to_w.arlen           <= x"00";
+  o_ddrb_c_to_w.arlock          <= '0';
+  o_ddrb_c_to_w.arprot          <= "000";
+  o_ddrb_c_to_w.arqos           <= "0000";
+  o_ddrb_c_to_w.arsize          <= "000";
+  o_ddrb_c_to_w.arvalid         <= '0';
+  o_ddrb_c_to_w.awaddr          <= (others => '0');
+  o_ddrb_c_to_w.awburst         <= "00";
+  o_ddrb_c_to_w.awcache         <= "0000";
+  o_ddrb_c_to_w.awid            <= to_unsigned(0,o_ddra_c_to_w.awid'length);
+  o_ddrb_c_to_w.awlen           <= x"00";
+  o_ddrb_c_to_w.awlock          <= '0';
+  o_ddrb_c_to_w.awprot          <= "000";
+  o_ddrb_c_to_w.awqos           <= "0000";
+  o_ddrb_c_to_w.awsize          <= "000";
+  o_ddrb_c_to_w.awvalid         <= '0';
+  o_ddrb_c_to_w.bready          <= '1';
+  o_ddrb_c_to_w.rready          <= '1';
+  o_ddrb_c_to_w.wdata           <= (others => '0');
+  o_ddrb_c_to_w.wlast           <= '0';
+  o_ddrb_c_to_w.wstrb           <= (others => '0');
+  o_ddrb_c_to_w.wvalid          <= '0';
+
+
 end generate gen_datacollector;
 
 
