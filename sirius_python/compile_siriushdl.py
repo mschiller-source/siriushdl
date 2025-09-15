@@ -34,6 +34,10 @@ def compile_siriushdl(vu,script_dir,args):
   # axi reset
   shdl.add_source_files(join(script_dir,"ip/aximm_reset/hdl/*.vhd"),allow_empty=True)
 
+  # axi bypass
+  shdl.add_source_files(join(script_dir,"ip/aximm_bypass/hdl/*.vhd"),allow_empty=True)
+
+
   # clock checker
   shdl.add_source_files(join(script_dir,"ip/clock_checker/hdl/*.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/axis_buffer/hdl/*.vhd"),allow_empty=True)
