@@ -1038,7 +1038,7 @@ fpga_ver_inst : entity siriushdl.aximm_fpga_version_1_0
     g_build_minute            => g_build_minute,
     g_build_second            => g_build_second,
     g_build_flags             => g_build_flags,
-    g_build_options => g_build_options,
+    g_build_options           => g_modules_to_include,
     g_build_major_version     => g_build_major_version,
     g_build_minor_version     => g_build_minor_version,
     g_build_patch_version     => g_build_patch_version,
