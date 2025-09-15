@@ -46,8 +46,8 @@ entity dbe_proto_top_intel_demo_cocotb_1_0 is
       g_build_minor_version         : natural := 1;
       g_build_patch_version         : natural := 2;
       g_build_git_hash              : std_logic_vector(31 downto 0) := x"DEADBEEF";  
-      g_build_rom_filename          : string  := "../../ip/aximm_fpga_version/testbench/dpram_init.txt"
-      
+      g_build_rom_filename          : string  := "../../ip/aximm_fpga_version/testbench/dpram_init.txt";
+      g_modules_to_include          : std_logic_vector(15 downto 0) := x"001F" --disable the subgenerator by default
   );
   port(
       -- no defined clock for pps
@@ -365,6 +365,7 @@ uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
         g_build_patch_version                   => g_build_patch_version,
         g_build_git_hash                        => g_build_git_hash,
         g_build_rom_filename                    => g_build_rom_filename,
+        g_modules_to_include                    => g_modules_to_include,
         g_use_patented                          => false
     )
     port map(

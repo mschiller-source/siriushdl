@@ -40,6 +40,14 @@ entity dbe_proto_top_iwave_demo_1_0 is
       g_build_patch_version         : natural;
       g_build_git_hash              : std_logic_vector(31 downto 0);  
       g_build_rom_filename          : string;
+      g_modules_to_include          : std_logic_vector(15 downto 0);
+      -- Bit0 = JESD Enable 0
+      -- Bit1 = JESD Enable 1
+      -- Bit2 = DBE Input Enable
+      -- Bit3 = FFT/NCI Spec Analyzer Enable
+      -- Bit4 = Jesd Datacollector Enable 
+      -- Bit5 = Subband Generator Enable
+
       g_use_patented                : boolean := false
   );
   port(
@@ -645,6 +653,7 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     g_is_xilinx           => false,
     g_nci_fft_size        => 8192,
     g_use_patented        => g_use_patented,
+    g_modules_to_include  => g_modules_to_include,
     g_ddr_address_width   => 33
   )
   port map(

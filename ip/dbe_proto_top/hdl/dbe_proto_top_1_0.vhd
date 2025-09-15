@@ -45,6 +45,14 @@ entity dbe_proto_top_1_0 is
       g_is_xilinx                   : boolean := false;
       g_nci_fft_size                : integer := 8192;
       g_use_patented                : boolean := false;
+      g_modules_to_include          : std_logic_vector(15 downto 0);
+      -- Bit0 = JESD Enable 0
+      -- Bit1 = JESD Enable 1
+      -- Bit2 = DBE Input Enable
+      -- Bit3 = FFT/NCI Spec Analyzer Enable
+      -- Bit4 = Jesd Datacollector Enable 
+      -- Bit5 = Subband Generator Enable
+
       --g_output_samples_wide         : integer := 16;
       g_ddr_address_width           : integer := 33
 
@@ -305,73 +313,113 @@ o_j204_phy_reset <= j204_phy_reset;
 jmode_gen : for idx in 0 to 1 generate
 
 begin
-  jesd_input_inst : entity siriushdl.jesd_ti_jmode30_1_0
-    generic map(
-      g_lane_fifo_size      => 1024,
-      g_sh_lock_threshold   => 64,
-      g_sh_unlock_threshold => 16
-    )
-    port map(
-      i_phy_clk             => i_j204_phy_clk,
-      i_phy_clk_reset       => j204_phy_reset,
-      i_data_from_phy       => i_j204_phy_data(idx),
-      i_data_from_phy_valid => i_j204_phy_data_ready(idx),
-      i_sys_ref             => i_sys_ref,
-      i_j204_rx_clk         => i_j204_frame_clk,
-      o_jesd_status         => open,   -- this is tied off in the other block.
-      i_jesd_reset          => j204_frame_reset,
-      o_j204c_rx_avst_data  => j204c_rx_avst_data(idx),
-      o_j204c_rx_avst_valid => j204c_rx_avst_valid(idx),
-      o_j204c_link_ready    => j204c_link_ready(idx),
-      o_j204c_rx_cmd_valid  => j204c_rx_cmd_valid(idx),
-      i_aximm_clk           => i_aximm_clk,
-      i_aximm_reset         => i_aximm_reset,
-      i_aximm_c_to_w        => jesd_mode30_aximm_c_to_w(idx),
-      o_aximm_w_to_c        => jesd_mode30_aximm_w_to_c(idx)
-    );
+  ti_jmode_gen : if g_modules_to_include(idx)='1' generate
+    jesd_input_inst : entity siriushdl.jesd_ti_jmode30_1_0
+      generic map(
+        g_lane_fifo_size      => 1024,
+        g_sh_lock_threshold   => 64,
+        g_sh_unlock_threshold => 16
+      )
+      port map(
+        i_phy_clk             => i_j204_phy_clk,
+        i_phy_clk_reset       => j204_phy_reset,
+        i_data_from_phy       => i_j204_phy_data(idx),
+        i_data_from_phy_valid => i_j204_phy_data_ready(idx),
+        i_sys_ref             => i_sys_ref,
+        i_j204_rx_clk         => i_j204_frame_clk,
+        o_jesd_status         => open,   -- this is tied off in the other block.
+        i_jesd_reset          => j204_frame_reset,
+        o_j204c_rx_avst_data  => j204c_rx_avst_data(idx),
+        o_j204c_rx_avst_valid => j204c_rx_avst_valid(idx),
+        o_j204c_link_ready    => j204c_link_ready(idx),
+        o_j204c_rx_cmd_valid  => j204c_rx_cmd_valid(idx),
+        i_aximm_clk           => i_aximm_clk,
+        i_aximm_reset         => i_aximm_reset,
+        i_aximm_c_to_w        => jesd_mode30_aximm_c_to_w(idx),
+        o_aximm_w_to_c        => jesd_mode30_aximm_w_to_c(idx)
+      );
+    else generate
+      bypass_jmode : entity siriushdl.aximm_bypass_1_0
+        port map(
+          i_axi_mm_clk          => i_aximm_clk,
+          i_axi_mm_reset        => i_aximm_reset,
+          i_axi_mm_c_to_w       => jesd_mode30_aximm_c_to_w(idx),
+          o_axi_mm_w_to_c       => jesd_mode30_aximm_w_to_c(idx),
+          i_axi_mm_fake_rd_data => x"DEAD0001"
+        );
+      j204c_rx_cmd_valid(idx)   <= '0';
+      j204c_link_ready(idx)     <= '0';
+      j204c_rx_avst_valid(idx)  <= '0';
+      j204c_rx_avst_data(idx)   <= (others => '0');
+    end generate;
 end generate jmode_gen; 
  
+use_dbe_input_proc : if g_modules_to_include(2 downto 0)="111" generate
+  dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
+    generic map(
+      g_jesd_input_mux_cnt      => c_jesd_input_mux_cnt,
+      g_input_processor_cnt     => c_input_processor_cnt,
+      g_out_buff_size           => 2048,
+      g_output_packet_size      => 7,
+      g_1pps_error_threshold    => 4,
+      g_sample_cnt_width        => 48,
+      g_input_samples_wide      => 40,
+      g_sample_width            => 12,
+      g_output_samples_wide     => c_output_samples_wide
+    )
+    port map(
+      i_phy_clk                 => i_j204_phy_clk,
+      o_phy_reset               => j204_phy_reset,
 
-dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
-  generic map(
-    g_jesd_input_mux_cnt      => c_jesd_input_mux_cnt,
-    g_input_processor_cnt     => c_input_processor_cnt,
-    g_out_buff_size           => 2048,
-    g_output_packet_size      => 7,
-    g_1pps_error_threshold    => 4,
-    g_sample_cnt_width        => 48,
-    g_input_samples_wide      => 40,
-    g_sample_width            => 12,
-    g_output_samples_wide     => c_output_samples_wide
-  )
-  port map(
-    i_phy_clk                 => i_j204_phy_clk,
-    o_phy_reset               => j204_phy_reset,
+      i_pps_no_clock            => i_pps_no_clock,
+      i_j204_rx_clk             => i_j204_frame_clk,
+      --i_j204_rx_rst             => i_j204_rx_rst,
+      i_jesd_status             => i_j204_status,
+      o_jesd_reset              => j204_frame_reset,
+      o_jesd_pllreset           => o_jesd_pllreset,
+      i_j204c_rx_avst_data      => j204c_rx_avst_data,
+      i_j204c_rx_avst_valid     => j204c_rx_avst_valid,
+      o_j204c_rx_avst_ready     => open,
+      i_j204c_link_ready        => j204c_link_ready,
+      i_j204c_rx_cmd_data       => (others => (others => '0')),
+      i_j204c_rx_cmd_valid      => j204c_rx_cmd_valid,
+      o_j204c_rx_cmd_ready      => open,
+      o_validated_pps           => validated_pps,
+      i_aximm_clk               => i_aximm_clk,
+      i_aximm_reset             => i_aximm_reset,
+      i_aximm_c_to_w            => dbe_input_processor_aximm_c_to_w,
+      o_aximm_w_to_c            => dbe_input_processor_aximm_w_to_c,
+      i_dsp_clk                 => i_dsp_clk,
+      i_dsp_clk_div3            => i_dsp_clk_div3,
+      o_dsp_reset               => dsp_reset,
+      o_dsp_axis                => jesd_axis,
+      i_dsp_axis_tready         => jesd_axis_tready
+    );
+else generate
+  j204_frame_reset              <= '1';
+  j204_phy_reset                <= '1';
+  validated_pps                 <= "00";
+  jesd_axis(0).tdata            <= (others => '0');
+  jesd_axis(0).tstart           <= '0';
+  jesd_axis(0).tvalid           <= '0';
+  jesd_axis(0).tstart           <= '0';
+  jesd_axis(0).tid              <= (others => '0');
+  jesd_axis(0).tkeep            <= (others => '0');
+  jesd_axis(0).tlast            <= '0';
+  jesd_axis(0).tstrb            <= (others => '0');
+  jesd_axis(0).tuser            <= (others => '0');
+  dsp_reset                     <= '1';
 
-    i_pps_no_clock            => i_pps_no_clock,
-    i_j204_rx_clk             => i_j204_frame_clk,
-    --i_j204_rx_rst             => i_j204_rx_rst,
-    i_jesd_status             => i_j204_status,
-    o_jesd_reset              => j204_frame_reset,
-    o_jesd_pllreset           => o_jesd_pllreset,
-    i_j204c_rx_avst_data      => j204c_rx_avst_data,
-    i_j204c_rx_avst_valid     => j204c_rx_avst_valid,
-    o_j204c_rx_avst_ready     => open,
-    i_j204c_link_ready        => j204c_link_ready,
-    i_j204c_rx_cmd_data       => (others => (others => '0')),
-    i_j204c_rx_cmd_valid      => j204c_rx_cmd_valid,
-    o_j204c_rx_cmd_ready      => open,
-    o_validated_pps           => validated_pps,
-    i_aximm_clk               => i_aximm_clk,
-    i_aximm_reset             => i_aximm_reset,
-    i_aximm_c_to_w            => dbe_input_processor_aximm_c_to_w,
-    o_aximm_w_to_c            => dbe_input_processor_aximm_w_to_c,
-    i_dsp_clk                 => i_dsp_clk,
-    i_dsp_clk_div3            => i_dsp_clk_div3,
-    o_dsp_reset               => dsp_reset,
-    o_dsp_axis                => jesd_axis,
-    i_dsp_axis_tready         => jesd_axis_tready
-  );
+  bypass_dbe_input : entity siriushdl.aximm_bypass_1_0
+    port map(
+      i_axi_mm_clk          => i_aximm_clk,
+      i_axi_mm_reset        => i_aximm_reset,
+      i_axi_mm_c_to_w       => dbe_input_processor_aximm_c_to_w,
+      o_axi_mm_w_to_c       => dbe_input_processor_aximm_w_to_c,
+      i_axi_mm_fake_rd_data => x"DEAD0002"
+    );
+  
+end generate use_dbe_input_proc;
 
  clk525_rst_gen : entity cern_general_cores.gc_sync_register
   generic map(
@@ -386,41 +434,266 @@ dbe_input_inst : entity siriushdl.dbe_input_processor_1_0
   );
  
 jesd_broadcast_gen : for idx in 0 to (c_jesd_count-1) generate
-  jesd_axi_broadcast_inst : entity siriushdl.axis_broadcast_1_0
-    generic map(
-      g_data_buffersize         => (0=>64,1=>64,2=>64),
-      g_meta_buffersize         => (0=>32,1=>32,2=>32),
-      g_num_ctrl_ports          => 3,
-      g_change_encont_on_tstart => True,
-      g_max_packet_size         => 8192,
-      g_use_tid                 => false,
-      g_use_tuser               => false,
-      g_use_tdest               => false
-    )
-    port map(
-      i_clk                     => i_dsp_clk,
-      i_reset                   => dsp_reset,
-      i_worker_axis_c_to_w      => jesd_axis(idx),
-      o_worker_axis_w_to_c      => jesd_axis_tready(idx),
-      i_enable_controller       => (others => '1'),
-      i_ctrl_clk(0)             => i_dsp_clk,
-      i_ctrl_clk(1)             => i_clk525,
-      i_ctrl_clk(2)             => i_dsp_clk,
-      i_ctrl_reset(0)           => dsp_reset,
-      i_ctrl_reset(1)           => clk525_reset,
-      i_ctrl_reset(2)           => dsp_reset,   
-      o_ctrl_axis_c_to_w(0)     => jesd_axis_to_fft(idx),
-      o_ctrl_axis_c_to_w(1)     => jesd_axis_to_dc(idx),
-      o_ctrl_axis_c_to_w(2)     => jesd_axis_to_subg(idx),
-      i_ctrl_axis_w_to_c(0)     => jesd_axis_to_fft_tready(idx),
-      i_ctrl_axis_w_to_c(1)     => jesd_axis_to_dc_tready(idx),
-      i_ctrl_axis_w_to_c(2)     => jesd_axis_to_subg_tready(idx),
-      o_meta_fifo_ovf           => open, -- these probably should be connected, but I want to see if this fixes the timing problem
-      o_data_fifo_ovf           => open,
-      o_out_fifo_ovf            => open,
-      o_data_fifo_uf            => open,
-      o_meta_fifo_uf            => open
-    );
+  gen_broadcastalldestinations: if g_modules_to_include(5 downto 0)="111111" generate 
+    jesd_axi_broadcast_inst : entity siriushdl.axis_broadcast_1_0
+      generic map(
+        g_data_buffersize         => (0=>64,1=>64,2=>64),
+        g_meta_buffersize         => (0=>32,1=>32,2=>32),
+        g_num_ctrl_ports          => 3,
+        g_change_encont_on_tstart => True,
+        g_max_packet_size         => 8192,
+        g_use_tid                 => false,
+        g_use_tuser               => false,
+        g_use_tdest               => false
+      )
+      port map(
+        i_clk                     => i_dsp_clk,
+        i_reset                   => dsp_reset,
+        i_worker_axis_c_to_w      => jesd_axis(idx),
+        o_worker_axis_w_to_c      => jesd_axis_tready(idx),
+        i_enable_controller       => (others => '1'),
+        i_ctrl_clk(0)             => i_dsp_clk,
+        i_ctrl_clk(1)             => i_clk525,
+        i_ctrl_clk(2)             => i_dsp_clk,
+        i_ctrl_reset(0)           => dsp_reset,
+        i_ctrl_reset(1)           => clk525_reset,
+        i_ctrl_reset(2)           => dsp_reset,   
+        o_ctrl_axis_c_to_w(0)     => jesd_axis_to_fft(idx),
+        o_ctrl_axis_c_to_w(1)     => jesd_axis_to_dc(idx),
+        o_ctrl_axis_c_to_w(2)     => jesd_axis_to_subg(idx),
+        i_ctrl_axis_w_to_c(0)     => jesd_axis_to_fft_tready(idx),
+        i_ctrl_axis_w_to_c(1)     => jesd_axis_to_dc_tready(idx),
+        i_ctrl_axis_w_to_c(2)     => jesd_axis_to_subg_tready(idx),
+        o_meta_fifo_ovf           => open, -- these probably should be connected, but I want to see if this fixes the timing problem
+        o_data_fifo_ovf           => open,
+        o_out_fifo_ovf            => open,
+        o_data_fifo_uf            => open,
+        o_meta_fifo_uf            => open
+      );
+  end generate gen_broadcastalldestinations;
+  gen_only_subg: if g_modules_to_include(5 downto 0)="100111" generate
+    jesd_axis_tready(idx)         <= jesd_axis_to_subg_tready(idx);
+    jesd_axis_to_subg(idx)        <= jesd_axis(idx);
+    jesd_axis_to_dc(idx).tdata    <= (others => '0');
+    jesd_axis_to_dc(idx).tvalid   <= '0';
+    jesd_axis_to_dc(idx).tlast    <= '0';
+    jesd_axis_to_dc(idx).tstart   <= '0';
+    jesd_axis_to_dc(idx).tdest    <= (others => '0');
+    jesd_axis_to_dc(idx).tid      <= (others => '0');
+    jesd_axis_to_dc(idx).tkeep    <= (others => '0');
+    jesd_axis_to_dc(idx).tstrb    <= (others => '0');
+    jesd_axis_to_dc(idx).tuser    <= (others => '0');
+
+    jesd_axis_to_fft(idx).tdata   <= (others => '0');
+    jesd_axis_to_fft(idx).tvalid  <= '0';
+    jesd_axis_to_fft(idx).tlast   <= '0';
+    jesd_axis_to_fft(idx).tstart  <= '0';
+    jesd_axis_to_fft(idx).tdest   <= (others => '0');
+    jesd_axis_to_fft(idx).tid     <= (others => '0');
+    jesd_axis_to_fft(idx).tkeep   <= (others => '0');
+    jesd_axis_to_fft(idx).tstrb   <= (others => '0');
+    jesd_axis_to_fft(idx).tuser   <= (others => '0');
+  end generate gen_only_subg;
+  gen_only_fft: if g_modules_to_include(5 downto 0)="001111" generate
+    jesd_axis_tready(idx)         <= jesd_axis_to_fft_tready(idx);
+    jesd_axis_to_fft(idx)         <= jesd_axis(idx);
+    jesd_axis_to_dc(idx).tdata    <= (others => '0');
+    jesd_axis_to_dc(idx).tvalid   <= '0';
+    jesd_axis_to_dc(idx).tlast    <= '0';
+    jesd_axis_to_dc(idx).tstart   <= '0';
+    jesd_axis_to_dc(idx).tdest    <= (others => '0');
+    jesd_axis_to_dc(idx).tid      <= (others => '0');
+    jesd_axis_to_dc(idx).tkeep    <= (others => '0');
+    jesd_axis_to_dc(idx).tstrb    <= (others => '0');
+    jesd_axis_to_dc(idx).tuser    <= (others => '0');
+
+    jesd_axis_to_subg(idx).tdata  <= (others => '0');
+    jesd_axis_to_subg(idx).tvalid <= '0';
+    jesd_axis_to_subg(idx).tlast  <= '0';
+    jesd_axis_to_subg(idx).tstart <= '0';
+    jesd_axis_to_subg(idx).tdest  <= (others => '0');
+    jesd_axis_to_subg(idx).tid    <= (others => '0');
+    jesd_axis_to_subg(idx).tkeep  <= (others => '0');
+    jesd_axis_to_subg(idx).tstrb  <= (others => '0');
+    jesd_axis_to_subg(idx).tuser  <= (others => '0');
+  end generate gen_only_fft;
+  gen_only_dc: if g_modules_to_include(5 downto 0)="010111" generate
+    -- THe DC requires a clock change, we'll use the degnerate case of the axi broadcase block
+    jesd_axi_broadcast_inst : entity siriushdl.axis_broadcast_1_0
+      generic map(
+        g_data_buffersize         => (0=>64),
+        g_meta_buffersize         => (0=>32),
+        g_num_ctrl_ports          => 1,
+        g_change_encont_on_tstart => True,
+        g_max_packet_size         => 8192,
+        g_use_tid                 => false,
+        g_use_tuser               => false,
+        g_use_tdest               => false
+      )
+      port map(
+        i_clk                     => i_dsp_clk,
+        i_reset                   => dsp_reset,
+        i_worker_axis_c_to_w      => jesd_axis(idx),
+        o_worker_axis_w_to_c      => jesd_axis_tready(idx),
+        i_enable_controller       => (others => '1'),
+        i_ctrl_clk(0)             => i_clk525,
+        i_ctrl_reset(0)           => clk525_reset,
+        o_ctrl_axis_c_to_w(0)     => jesd_axis_to_dc(idx),
+        i_ctrl_axis_w_to_c(0)     => jesd_axis_to_dc_tready(idx),
+        o_meta_fifo_ovf           => open, -- these probably should be connected, but I want to see if this fixes the timing problem
+        o_data_fifo_ovf           => open,
+        o_out_fifo_ovf            => open,
+        o_data_fifo_uf            => open,
+        o_meta_fifo_uf            => open
+      );
+    jesd_axis_to_subg(idx).tdata  <= (others => '0');
+    jesd_axis_to_subg(idx).tvalid <= '0';
+    jesd_axis_to_subg(idx).tlast  <= '0';
+    jesd_axis_to_subg(idx).tstart <= '0';
+    jesd_axis_to_subg(idx).tdest  <= (others => '0');
+    jesd_axis_to_subg(idx).tid    <= (others => '0');
+    jesd_axis_to_subg(idx).tkeep  <= (others => '0');
+    jesd_axis_to_subg(idx).tstrb  <= (others => '0');
+    jesd_axis_to_subg(idx).tuser  <= (others => '0');
+
+    jesd_axis_to_fft(idx).tdata   <= (others => '0');
+    jesd_axis_to_fft(idx).tvalid  <= '0';
+    jesd_axis_to_fft(idx).tlast   <= '0';
+    jesd_axis_to_fft(idx).tstart  <= '0';
+    jesd_axis_to_fft(idx).tdest   <= (others => '0');
+    jesd_axis_to_fft(idx).tid     <= (others => '0');
+    jesd_axis_to_fft(idx).tkeep   <= (others => '0');
+    jesd_axis_to_fft(idx).tstrb   <= (others => '0');
+    jesd_axis_to_fft(idx).tuser   <= (others => '0');
+
+
+  end generate gen_only_dc;
+  gen_dc_fft: if g_modules_to_include(5 downto 0)="011111" generate
+    jesd_axi_broadcast_inst : entity siriushdl.axis_broadcast_1_0
+      generic map(
+        g_data_buffersize         => (0=>64,1=>64),
+        g_meta_buffersize         => (0=>32,1=>32),
+        g_num_ctrl_ports          => 2,
+        g_change_encont_on_tstart => True,
+        g_max_packet_size         => 8192,
+        g_use_tid                 => false,
+        g_use_tuser               => false,
+        g_use_tdest               => false
+      )
+      port map(
+        i_clk                     => i_dsp_clk,
+        i_reset                   => dsp_reset,
+        i_worker_axis_c_to_w      => jesd_axis(idx),
+        o_worker_axis_w_to_c      => jesd_axis_tready(idx),
+        i_enable_controller       => (others => '1'),
+        i_ctrl_clk(0)             => i_dsp_clk,
+        i_ctrl_clk(1)             => i_clk525,
+        i_ctrl_reset(0)           => dsp_reset,
+        i_ctrl_reset(1)           => clk525_reset,
+        o_ctrl_axis_c_to_w(0)     => jesd_axis_to_fft(idx),
+        o_ctrl_axis_c_to_w(1)     => jesd_axis_to_dc(idx),
+        i_ctrl_axis_w_to_c(0)     => jesd_axis_to_fft_tready(idx),
+        i_ctrl_axis_w_to_c(1)     => jesd_axis_to_dc_tready(idx),
+        o_meta_fifo_ovf           => open, -- these probably should be connected, but I want to see if this fixes the timing problem
+        o_data_fifo_ovf           => open,
+        o_out_fifo_ovf            => open,
+        o_data_fifo_uf            => open,
+        o_meta_fifo_uf            => open
+      );
+    jesd_axis_to_subg(idx).tdata  <= (others => '0');
+    jesd_axis_to_subg(idx).tvalid <= '0';
+    jesd_axis_to_subg(idx).tlast  <= '0';
+    jesd_axis_to_subg(idx).tstart <= '0';
+    jesd_axis_to_subg(idx).tdest  <= (others => '0');
+    jesd_axis_to_subg(idx).tid    <= (others => '0');
+    jesd_axis_to_subg(idx).tkeep  <= (others => '0');
+    jesd_axis_to_subg(idx).tstrb  <= (others => '0');
+    jesd_axis_to_subg(idx).tuser  <= (others => '0');
+  end generate gen_dc_fft;
+  gen_sub_fft: if g_modules_to_include(5 downto 0)="101111" generate
+    jesd_axi_broadcast_inst : entity siriushdl.axis_broadcast_1_0
+      generic map(
+        g_data_buffersize         => (0=>64,1=>64),
+        g_meta_buffersize         => (0=>32,1=>32),
+        g_num_ctrl_ports          => 2,
+        g_change_encont_on_tstart => True,
+        g_max_packet_size         => 8192,
+        g_use_tid                 => false,
+        g_use_tuser               => false,
+        g_use_tdest               => false
+      )
+      port map(
+        i_clk                     => i_dsp_clk,
+        i_reset                   => dsp_reset,
+        i_worker_axis_c_to_w      => jesd_axis(idx),
+        o_worker_axis_w_to_c      => jesd_axis_tready(idx),
+        i_enable_controller       => (others => '1'),
+        i_ctrl_clk(0)             => i_dsp_clk,
+        i_ctrl_clk(1)             => i_dsp_clk,
+        i_ctrl_reset(0)           => dsp_reset,
+        i_ctrl_reset(1)           => dsp_reset,   
+        o_ctrl_axis_c_to_w(0)     => jesd_axis_to_fft(idx),
+        o_ctrl_axis_c_to_w(1)     => jesd_axis_to_subg(idx),
+        i_ctrl_axis_w_to_c(0)     => jesd_axis_to_fft_tready(idx),
+        i_ctrl_axis_w_to_c(1)     => jesd_axis_to_subg_tready(idx),
+        o_meta_fifo_ovf           => open, -- these probably should be connected, but I want to see if this fixes the timing problem
+        o_data_fifo_ovf           => open,
+        o_out_fifo_ovf            => open,
+        o_data_fifo_uf            => open,
+        o_meta_fifo_uf            => open
+      );
+    jesd_axis_to_dc(idx).tdata    <= (others => '0');
+    jesd_axis_to_dc(idx).tvalid   <= '0';
+    jesd_axis_to_dc(idx).tlast    <= '0';
+    jesd_axis_to_dc(idx).tstart   <= '0';
+    jesd_axis_to_dc(idx).tdest    <= (others => '0');
+    jesd_axis_to_dc(idx).tid      <= (others => '0');
+    jesd_axis_to_dc(idx).tkeep    <= (others => '0');
+    jesd_axis_to_dc(idx).tstrb    <= (others => '0');
+    jesd_axis_to_dc(idx).tuser    <= (others => '0');
+  end generate gen_sub_fft;
+  gen_dc_subg: if g_modules_to_include(5 downto 0)="110111" generate
+    jesd_axi_broadcast_inst : entity siriushdl.axis_broadcast_1_0
+      generic map(
+        g_data_buffersize         => (0=>64,1=>64),
+        g_meta_buffersize         => (0=>32,1=>32),
+        g_num_ctrl_ports          => 2,
+        g_change_encont_on_tstart => True,
+        g_max_packet_size         => 8192,
+        g_use_tid                 => false,
+        g_use_tuser               => false,
+        g_use_tdest               => false
+      )
+      port map(
+        i_clk                     => i_dsp_clk,
+        i_reset                   => dsp_reset,
+        i_worker_axis_c_to_w      => jesd_axis(idx),
+        o_worker_axis_w_to_c      => jesd_axis_tready(idx),
+        i_enable_controller       => (others => '1'),
+        i_ctrl_clk(0)             => i_clk525,
+        i_ctrl_clk(1)             => i_dsp_clk,
+        i_ctrl_reset(0)           => clk525_reset,
+        i_ctrl_reset(1)           => dsp_reset,   
+        o_ctrl_axis_c_to_w(0)     => jesd_axis_to_dc(idx),
+        o_ctrl_axis_c_to_w(1)     => jesd_axis_to_subg(idx),
+        i_ctrl_axis_w_to_c(0)     => jesd_axis_to_dc_tready(idx),
+        i_ctrl_axis_w_to_c(1)     => jesd_axis_to_subg_tready(idx),
+        o_meta_fifo_ovf           => open, -- these probably should be connected, but I want to see if this fixes the timing problem
+        o_data_fifo_ovf           => open,
+        o_out_fifo_ovf            => open,
+        o_data_fifo_uf            => open,
+        o_meta_fifo_uf            => open
+      );
+    jesd_axis_to_fft(idx).tdata   <= (others => '0');
+    jesd_axis_to_fft(idx).tvalid  <= '0';
+    jesd_axis_to_fft(idx).tlast   <= '0';
+    jesd_axis_to_fft(idx).tstart  <= '0';
+    jesd_axis_to_fft(idx).tdest   <= (others => '0');
+    jesd_axis_to_fft(idx).tid     <= (others => '0');
+    jesd_axis_to_fft(idx).tkeep   <= (others => '0');
+    jesd_axis_to_fft(idx).tstrb   <= (others => '0');
+    jesd_axis_to_fft(idx).tuser   <= (others => '0');
+  end generate gen_dc_subg;
   
 end generate jesd_broadcast_gen;
 
@@ -431,7 +704,7 @@ end generate jesd_broadcast_gen;
 -- portion of the DBE algorithm.  At this time the patented algorithm is not released as open source
 -- By using a component for the patented version, this should still simulate and synthesize when
 -- g_use_patented = false
-patent_free_subg_gen : if g_use_patented=false generate
+patent_free_subg_gen : if g_use_patented=false and g_modules_to_include(5)='1' and g_modules_to_include(2 downto 0)="111" generate
   subg_inst : entity siriushdl.dbe_subband_generator_demo_1_0
     generic map(
       g_fft_size                                        => 16384,
@@ -485,7 +758,7 @@ patent_free_subg_gen : if g_use_patented=false generate
       i_output_axis_tready                              => subg_message_axis_tready
     );
 end generate patent_free_subg_gen;
-patented_subg_gen : if g_use_patented generate
+patented_subg_gen : if g_use_patented and g_modules_to_include(5)='1' and g_modules_to_include(2 downto 0)="111" generate
   -- we use a component so this should always be "black box" if the patented code isn't compiled.
   subg_inst : component dbe_subband_generator_1_0
     generic map(
@@ -544,113 +817,160 @@ patented_subg_gen : if g_use_patented generate
     ); 
 end generate patented_subg_gen;
 
-dc_inst : entity siriushdl.aximm_datacollector_ddr_2_0
-  generic map(
-    g_iq_split_buffsize        => 1024,
-    g_iq_split_max_packet_size => 8192,
-    g_ddr_address_width        => g_ddr_address_width
-  )
-  port map(
-    i_dsp_clk                  => i_clk525,
-    i_jesd_message_axis        => jesd_axis_to_dc(0),
-    o_jesd_message_axis_tready => jesd_axis_to_dc_tready(0),
-    i_subg_message_axis        => subg_message_axis,
-    o_subg_message_axis_tready => subg_message_axis_tready,
-    --i_inputmessage_axis        => jesd_axis_to_dc(0),
-    --o_inputmessage_axis_tready => jesd_axis_to_dc_tready(0),
-    i_aximml_clk               => i_aximm_clk,
-    i_aximml_reset             => i_aximm_reset,
-    i_aximml_c_to_w            => datacollector_aximm_c_to_w,
-    o_aximml_w_to_c            => datacollector_aximm_w_to_c,
-    --i_aximmf_c_to_w            => i_aximmf_c_to_w,
-    --o_aximmf_w_to_c            => o_aximmf_w_to_c,
-    i_ddra_clock               => i_ddra_clock,
-    o_ddra_c_to_w              => o_ddra_c_to_w,
-    i_ddra_w_to_c              => i_ddra_w_to_c,
-    i_ddrb_clock               => i_ddrb_clock,
-    o_ddrb_c_to_w              => o_ddrb_c_to_w,
-    i_ddrb_w_to_c              => i_ddrb_w_to_c
-  );
+gen_datacollector : if (g_modules_to_include(5)='1' or g_modules_to_include(4)='1') and g_modules_to_include(2 downto 0)="111" generate
+  -- We generate this if the datacollector is on OR if the subg is on because without this we can't see subg data
+  -- If the subg is off or the dc jesd is off, the relevant bus should be zero'ed out
+  dc_inst : entity siriushdl.aximm_datacollector_ddr_2_0
+    generic map(
+      g_iq_split_buffsize        => 1024,
+      g_iq_split_max_packet_size => 8192,
+      g_ddr_address_width        => g_ddr_address_width
+    )
+    port map(
+      i_dsp_clk                  => i_clk525,
+      i_jesd_message_axis        => jesd_axis_to_dc(0),
+      o_jesd_message_axis_tready => jesd_axis_to_dc_tready(0),
+      i_subg_message_axis        => subg_message_axis,
+      o_subg_message_axis_tready => subg_message_axis_tready,
+      --i_inputmessage_axis        => jesd_axis_to_dc(0),
+      --o_inputmessage_axis_tready => jesd_axis_to_dc_tready(0),
+      i_aximml_clk               => i_aximm_clk,
+      i_aximml_reset             => i_aximm_reset,
+      i_aximml_c_to_w            => datacollector_aximm_c_to_w,
+      o_aximml_w_to_c            => datacollector_aximm_w_to_c,
+      --i_aximmf_c_to_w            => i_aximmf_c_to_w,
+      --o_aximmf_w_to_c            => o_aximmf_w_to_c,
+      i_ddra_clock               => i_ddra_clock,
+      o_ddra_c_to_w              => o_ddra_c_to_w,
+      i_ddra_w_to_c              => i_ddra_w_to_c,
+      i_ddrb_clock               => i_ddrb_clock,
+      o_ddrb_c_to_w              => o_ddrb_c_to_w,
+      i_ddrb_w_to_c              => i_ddrb_w_to_c
+    );
+else generate
+  jesd_axis_to_dc_tready(0).tready  <= '1';
+  subg_message_axis_tready.tready   <= '1';
+  no_dc_inst : entity work.aximm_bypass_1_0
+    port map(
+      i_axi_mm_clk          => i_aximm_clk,
+      i_axi_mm_reset        => i_aximm_reset,
+      i_axi_mm_c_to_w       => datacollector_aximm_c_to_w,
+      o_axi_mm_w_to_c       => datacollector_aximm_w_to_c,
+      i_axi_mm_fake_rd_data => x"dead0003"
+    );
+end generate gen_datacollector;
 
 
-fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
-  generic map(
-    g_do_fft                  => true,
-    g_do_dif                  => true,
-    g_input_has_tstart        => true,
-    g_bitrevoutput            => false,
-    g_use_fftshift            => false,
-    g_use_seperate            => false,
-    g_output_msb_order        => false,
-    g_wb_factor               => c_output_samples_wide,
-    g_fft_size                => g_nci_fft_size,
-    g_input_width             => c_sample_width,
-    g_output_width            => c_fftout_sample_width,
-    g_guard_w                 => 0,
-    g_twiddle_width           => 18,
-    g_stage_dat_w             => 18,
-    g_ovflw_behav             => "SATURATE",
-    g_use_round               => "ROUND",
-    g_use_mult_round          => "ROUND",
-    g_meta_fifo_depth         => 16,
-    g_data_buffsize           => 1024,
-    g_data_almost_full_thresh => 768,
-    g_async_fifo              => false,
-    g_use_tid                 => false,
-    g_use_tdest               => false,
-    g_use_tuser               => true,
-    g_fft_cell_to_capture_ts  => 0
-  )
-  port map(
-    i_aximm_clk               => i_aximm_clk,
-    i_aximm_reset             => i_aximm_reset,
-    i_aximm_c_to_w            => fft_processor_aximm_c_to_w,
-    o_aximm_w_to_c            => fft_processor_aximm_w_to_c,
-    i_in_clk                  => i_dsp_clk,
-    i_in_reset                => dsp_reset,
-    i_fft_axis_in             => jesd_axis_to_fft(0),
-    o_fft_axis_in             => jesd_axis_to_fft_tready(0),
-    i_out_clk                 => i_dsp_clk,
-    --i_out_reset               => i_dsp_reset,
-    o_fft_axis_out            => fft_out_axis,
-    i_fft_axis_out            => fft_out_axis_tr
-  );
+gen_fft : if (g_modules_to_include(3)='1') and g_modules_to_include(2 downto 0)="111" generate
+  fft_processor_inst : entity siriushdl.math_casper_wb_fft_dbe_axi_1_0
+    generic map(
+      g_do_fft                  => true,
+      g_do_dif                  => true,
+      g_input_has_tstart        => true,
+      g_bitrevoutput            => false,
+      g_use_fftshift            => false,
+      g_use_seperate            => false,
+      g_output_msb_order        => false,
+      g_wb_factor               => c_output_samples_wide,
+      g_fft_size                => g_nci_fft_size,
+      g_input_width             => c_sample_width,
+      g_output_width            => c_fftout_sample_width,
+      g_guard_w                 => 0,
+      g_twiddle_width           => 18,
+      g_stage_dat_w             => 18,
+      g_ovflw_behav             => "SATURATE",
+      g_use_round               => "ROUND",
+      g_use_mult_round          => "ROUND",
+      g_meta_fifo_depth         => 16,
+      g_data_buffsize           => 1024,
+      g_data_almost_full_thresh => 768,
+      g_async_fifo              => false,
+      g_use_tid                 => false,
+      g_use_tdest               => false,
+      g_use_tuser               => true,
+      g_fft_cell_to_capture_ts  => 0
+    )
+    port map(
+      i_aximm_clk               => i_aximm_clk,
+      i_aximm_reset             => i_aximm_reset,
+      i_aximm_c_to_w            => fft_processor_aximm_c_to_w,
+      o_aximm_w_to_c            => fft_processor_aximm_w_to_c,
+      i_in_clk                  => i_dsp_clk,
+      i_in_reset                => dsp_reset,
+      i_fft_axis_in             => jesd_axis_to_fft(0),
+      o_fft_axis_in             => jesd_axis_to_fft_tready(0),
+      i_out_clk                 => i_dsp_clk,
+      --i_out_reset               => i_dsp_reset,
+      o_fft_axis_out            => fft_out_axis,
+      i_fft_axis_out            => fft_out_axis_tr
+    );
 
--- Test signals for Testbench, not used
+  -- Test signals for Testbench, not used
 
-fft_in_data     <= jesd_axis_to_fft(0).tdata;
-fft_in_tready   <= jesd_axis_to_fft_tready(0).tready;
-fft_in_tvalid   <= jesd_axis_to_fft(0).tvalid;
-fft_in_tstart   <= jesd_axis_to_fft(0).tstart;
-fft_out_data    <= fft_out_axis.tdata;
-fft_out_tready  <= fft_out_axis_tr.tready;
-fft_out_tvalid  <= fft_out_axis.tvalid;
-fft_out_tstart  <= fft_out_axis.tstart; 
+  fft_in_data     <= jesd_axis_to_fft(0).tdata;
+  fft_in_tready   <= jesd_axis_to_fft_tready(0).tready;
+  fft_in_tvalid   <= jesd_axis_to_fft(0).tvalid;
+  fft_in_tstart   <= jesd_axis_to_fft(0).tstart;
+  fft_out_data    <= fft_out_axis.tdata;
+  fft_out_tready  <= fft_out_axis_tr.tready;
+  fft_out_tvalid  <= fft_out_axis.tvalid;
+  fft_out_tstart  <= fft_out_axis.tstart; 
 
 
-nci_proc_inst : entity siriushdl.dsp_nci_spec_analyzer_1_0
-  generic map(
-    g_is_xilinx               => g_is_xilinx,
-    g_wb_factor               => c_output_samples_wide,
-    g_accum_width             => c_nci_accum_width,
-    g_max_cells               => g_nci_fft_size,
-    g_engine_buffer_depth     => 2*g_nci_fft_size/c_output_samples_wide,
-    g_use_tid                 => false,
-    g_use_tuser               => true,
-    g_use_tdest               => false
-  )
-  port map(
-    i_clk                     => i_dsp_clk,
-    i_clk_div3                => i_dsp_clk_div3,
-    i_datain_axis             => fft_out_axis,
-    o_datain_tready           => fft_out_axis_tr,
-    o_speca_out               => speca_out, -- this output is intended to go to the non-existent data recording block
-    i_speca_tready.tready     => '1',
-    i_aximm_clk               => i_aximm_clk,
-    i_aximm_reset             => i_aximm_reset,
-    i_aximm_c_to_w            => nci_processor_aximm_c_to_w,
-    o_aximm_w_to_c            => nci_processor_aximm_w_to_c
-  );
+  nci_proc_inst : entity siriushdl.dsp_nci_spec_analyzer_1_0
+    generic map(
+      g_is_xilinx               => g_is_xilinx,
+      g_wb_factor               => c_output_samples_wide,
+      g_accum_width             => c_nci_accum_width,
+      g_max_cells               => g_nci_fft_size,
+      g_engine_buffer_depth     => 2*g_nci_fft_size/c_output_samples_wide,
+      g_use_tid                 => false,
+      g_use_tuser               => true,
+      g_use_tdest               => false
+    )
+    port map(
+      i_clk                     => i_dsp_clk,
+      i_clk_div3                => i_dsp_clk_div3,
+      i_datain_axis             => fft_out_axis,
+      o_datain_tready           => fft_out_axis_tr,
+      o_speca_out               => speca_out, -- this output is intended to go to the non-existent data recording block
+      i_speca_tready.tready     => '1',
+      i_aximm_clk               => i_aximm_clk,
+      i_aximm_reset             => i_aximm_reset,
+      i_aximm_c_to_w            => nci_processor_aximm_c_to_w,
+      o_aximm_w_to_c            => nci_processor_aximm_w_to_c
+    );
+else generate
+  speca_out.tdata               <= (others => '0');
+  speca_out.tdest               <= (others => '0');
+  speca_out.tid                 <= (others => '0');
+  speca_out.tkeep               <= (others => '0');
+  speca_out.tlast               <= '0';
+  speca_out.tstart              <= '0';
+  speca_out.tstrb               <= (others => '0');
+  speca_out.tuser               <= (others => '0');
+  speca_out.tvalid              <= '0';
+  jesd_axis_to_fft_tready(0).tready <= '1';
+  nofft_gen : entity work.aximm_bypass_1_0
+    port map(
+      i_axi_mm_clk          => i_aximm_clk,
+      i_axi_mm_reset        => i_aximm_reset,
+      i_axi_mm_c_to_w       => fft_processor_aximm_c_to_w,
+      o_axi_mm_w_to_c       => fft_processor_aximm_w_to_c,
+      i_axi_mm_fake_rd_data => x"dead0004"
+    );
+  
+  nonci_gen : entity work.aximm_bypass_1_0
+    port map(
+      i_axi_mm_clk          => i_aximm_clk,
+      i_axi_mm_reset        => i_aximm_reset,
+      i_axi_mm_c_to_w       => nci_processor_aximm_c_to_w,
+      o_axi_mm_w_to_c       => nci_processor_aximm_w_to_c,
+      i_axi_mm_fake_rd_data => x"dead0005"
+    );
+  
+end generate gen_fft;
+
 
 fpga_ver_inst : entity siriushdl.aximm_fpga_version_1_0
   generic map(
