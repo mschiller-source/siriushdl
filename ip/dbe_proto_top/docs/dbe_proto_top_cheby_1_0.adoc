@@ -1261,6 +1261,11 @@
 
 |0x180c
 |REG
+|fpga_ver.Build_Options
+|fpga_ver_Build_Options
+
+|0x1810
+|REG
 |fpga_ver.Git_Hash
 |fpga_ver_Git_Hash
 
@@ -20705,11 +20710,67 @@ The Minor Version Number of the FPGA
 patch_version::
 The Patch Version Number of the FPGA
 
+=== fpga_ver.Build_Options
+[horizontal]
+HDL name:: fpga_ver_Build_Options
+address:: 0x180c
+block offset:: 0xc
+access mode:: ro
+
+Indicates which blocks are enabled.
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| Build_Options[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| Build_Options[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| Build_Options[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| Build_Options[7:0]
+|===
 === fpga_ver.Git_Hash
 [horizontal]
 HDL name:: fpga_ver_Git_Hash
-address:: 0x180c
-block offset:: 0xc
+address:: 0x1810
+block offset:: 0x10
 access mode:: ro
 
 Contains the git hash has would be displayed in GitLab Web

@@ -89,6 +89,11 @@ memory-map:
             type: unsigned
             range: 7-0
   - reg:
+      name: Build_Options
+      description: Indicates which blocks are enabled.
+      width: 32
+      access: ro
+  - reg:
       name: Git_Hash
       description: Contains the git hash has would be displayed in GitLab Web
       width: 32

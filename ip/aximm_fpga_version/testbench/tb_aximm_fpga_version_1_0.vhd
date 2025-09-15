@@ -66,7 +66,7 @@ begin
     wait until aximm_clk'event and aximm_clk='0';
     aximm_reset <= '0';
 
-    verify_fpga_version(2023,08,09,10,11,12,"00001100",1,2,3,x"a899959b",0,net,axil_bus);
+    verify_fpga_version(2023,08,09,10,11,12,"00001100",1,2,3,x"DEAD",x"a899959b",0,net,axil_bus);
 
 
 
@@ -84,6 +84,7 @@ uut : entity siriushdl.aximm_fpga_version_1_0
         g_build_minute        => 11,
         g_build_second        => 12,
         g_build_flags         => "00001100", -- set the dev and main branch flag and clear the autobuild and release build
+        g_build_options       => x"dead",
         g_build_major_version => 1,
         g_build_minor_version => 2,
         g_build_patch_version => 3,

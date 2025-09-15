@@ -31,6 +31,7 @@ entity aximm_fpga_version_1_0 is
     g_build_minute          : natural;
     g_build_second          : natural;
     g_build_flags           : std_logic_vector(7 downto 0);
+    g_build_options         : std_logic_vector(15 downto 0);
     g_build_major_version   : natural;
     g_build_minor_version   : natural;
     g_build_patch_version   : natural;
@@ -93,6 +94,7 @@ cheby_mm_inst : entity siriushdl.aximm_fpga_version_cheby_1_0
         semantic_version_major_version_i   => std_logic_vector(to_unsigned(g_build_major_version,8)),
         semantic_version_minor_version_i   => std_logic_vector(to_unsigned(g_build_minor_version,8)),
         semantic_version_patch_version_i   => std_logic_vector(to_unsigned(g_build_patch_version,8)),
+        Build_Options_i                    => std_logic_vector(resize(unsigned(g_build_options),32)),
         Git_Hash_i                         => g_git_hash,
         GitDescribeString_address_o        => rom_addr,
         GitDescribeString_readdata_i       => rom_data,
