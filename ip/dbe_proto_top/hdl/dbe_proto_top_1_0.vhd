@@ -817,6 +817,119 @@ patented_subg_gen : if g_use_patented and g_modules_to_include(5)='1' and g_modu
     ); 
 end generate patented_subg_gen;
 
+no_subg_gen : if g_modules_to_include(5)='0' or g_modules_to_include(2 downto 0)/="000" generate
+signal subg_fake_data_dsp_clk_cc  : std_logic_vector(3 downto 0);
+signal subg_fake_data_dsp625_cc   : std_logic_vector(3 downto 0);
+signal subg_fake_data_clk525_cc   : std_logic_vector(3 downto 0);
+
+
+signal subg_fake_data_dsp625      : unsigned(3 downto 0) := (others => '0');
+signal subg_fake_data_dsp_clk     : unsigned(3 downto 0) := (others => '0');
+signal subg_fake_data_clk525      : unsigned(3 downto 0) := (others => '0');
+signal clk625_reset               : std_logic;
+signal fake_dspclk_ready          : std_logic;
+signal fake_dspclk625_ready       : std_logic;
+signal fake_dspclk525_ready       : std_logic;
+
+begin
+  nosubg_axi : entity siriushdl.aximm_bypass_1_0
+    port map(
+      i_axi_mm_clk          => i_aximm_clk,
+      i_axi_mm_reset        => i_aximm_reset,
+      i_axi_mm_c_to_w       => subg0_aximm_c_to_w,
+      o_axi_mm_w_to_c       => subg0_aximm_w_to_c,
+      i_axi_mm_fake_rd_data(3 downto 0)   => subg_fake_data_dsp_clk_cc,
+      i_axi_mm_fake_rd_data(7 downto 4)   => subg_fake_data_dsp625_cc,
+      i_axi_mm_fake_rd_data(11 downto 8)  => subg_fake_data_clk525_cc,
+      i_axi_mm_fake_rd_data(31 downto 12) => x"dead1"
+    );
+  subg_dsp_clk : entity siriushdl.cc_bus_ack_sync_1_0
+    generic map(
+      g_delay_valid_clkb_cycles => 2,
+      g_extra_pipe_regs         => 1,
+      g_data_width              => 4
+    )
+    port map(
+      i_clkA            => i_dsp_clk,
+      i_reset_clkA      => dsp_reset,
+      i_data_clkA       => std_logic_vector(subg_fake_data_dsp_clk),
+      i_data_valid_clkA => fake_dspclk_ready,
+      o_data_ready_clkA => fake_dspclk_ready,
+      o_data_ack_clkA   => open,
+      i_clkB            => i_aximm_clk,
+      i_reset_clkB      => i_aximm_reset,
+      o_data            => subg_fake_data_dsp_clk_cc,
+      o_data_valid      => open
+    );
+ clk625_rst_gen : entity cern_general_cores.gc_sync_register
+  generic map(
+    g_no_timing => True,
+    g_width     => 1
+  )
+  port map(
+    clk_i     => i_dsp_clk625,
+    rst_n_a_i => '1',
+    d_i(0)    => dsp_reset,
+    q_o(0)    => clk625_reset
+  );
+  subg_dsp625_clk : entity siriushdl.cc_bus_ack_sync_1_0
+    generic map(
+      g_delay_valid_clkb_cycles => 2,
+      g_extra_pipe_regs         => 1,
+      g_data_width              => 4
+    )
+    port map(
+      i_clkA            => i_dsp_clk625,
+      i_reset_clkA      => clk625_reset,
+      i_data_clkA       => std_logic_vector(subg_fake_data_dsp625),
+      i_data_valid_clkA => fake_dspclk625_ready,
+      o_data_ready_clkA => fake_dspclk625_ready,
+      o_data_ack_clkA   => open,
+      i_clkB            => i_aximm_clk,
+      i_reset_clkB      => i_aximm_reset,
+      o_data            => subg_fake_data_dsp625_cc,
+      o_data_valid      => open
+    );
+  subg_dsp525_clk : entity siriushdl.cc_bus_ack_sync_1_0
+    generic map(
+      g_delay_valid_clkb_cycles => 2,
+      g_extra_pipe_regs         => 1,
+      g_data_width              => 4
+    )
+    port map(
+      i_clkA            => i_clk525,
+      i_reset_clkA      => clk525_reset,
+      i_data_clkA       => std_logic_vector(subg_fake_data_clk525),
+      i_data_valid_clkA => fake_dspclk525_ready,
+      o_data_ready_clkA => fake_dspclk525_ready,
+      o_data_ack_clkA   => open,
+      i_clkB            => i_aximm_clk,
+      i_reset_clkB      => i_aximm_reset,
+      o_data            => subg_fake_data_clk525_cc,
+      o_data_valid      => open
+    );   
+  cnt_525_proc : process (i_clk525)
+  begin
+    if rising_edge(i_clk525) then
+      subg_fake_data_clk525 <= subg_fake_data_clk525 + 1;
+    end if;
+  end process cnt_525_proc;
+  cnt_dsp_proc : process (i_dsp_clk)
+  begin
+    if rising_edge(i_dsp_clk) then
+      subg_fake_data_dsp_clk <= subg_fake_data_dsp_clk + 1;
+    end if;
+  end process cnt_dsp_proc; 
+  cnt_dsp625_proc : process (i_dsp_clk625)
+  begin
+    if rising_edge(i_dsp_clk625) then
+      subg_fake_data_dsp625 <= subg_fake_data_dsp625 + 1;
+    end if;
+  end process cnt_dsp625_proc;
+end generate no_subg_gen;
+
+     
+
 gen_datacollector : if (g_modules_to_include(5)='1' or g_modules_to_include(4)='1') and g_modules_to_include(2 downto 0)="111" generate
   -- We generate this if the datacollector is on OR if the subg is on because without this we can't see subg data
   -- If the subg is off or the dc jesd is off, the relevant bus should be zero'ed out
