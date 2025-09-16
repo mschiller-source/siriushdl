@@ -817,7 +817,7 @@ patented_subg_gen : if g_use_patented and g_modules_to_include(5)='1' and g_modu
     ); 
 end generate patented_subg_gen;
 
-no_subg_gen : if g_modules_to_include(5)='0' or g_modules_to_include(2 downto 0)/="000" generate
+no_subg_gen : if g_modules_to_include(5)='0' or g_modules_to_include(2 downto 0)/="111" generate
 signal subg_fake_data_dsp_clk_cc  : std_logic_vector(3 downto 0);
 signal subg_fake_data_dsp625_cc   : std_logic_vector(3 downto 0);
 signal subg_fake_data_clk525_cc   : std_logic_vector(3 downto 0);
