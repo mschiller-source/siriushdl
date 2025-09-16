@@ -119,15 +119,6 @@ architecture rtl of eth_mac_ip_adapter_1_0 is
   -- Types
   --------------------------------------------
   --------------------------------------------
-  type t_reset_state is (
-    settle,
-    wait_for_main_rst_ack,
-    wait_for_sys_pll_lock,
-    wait_for_tx_rst_ack,
-    wait_for_rx_rst_ack,
-    wait_for_ready,
-    ready
-  );
 
   --------------------------------------------
   --------------------------------------------

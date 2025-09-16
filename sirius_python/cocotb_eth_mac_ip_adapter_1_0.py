@@ -4,7 +4,7 @@
 # Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
 # Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 ##################################################################################
-import cocotb, logging
+import cocotb, logging, math
 from vcst.utils import set_top_level,parameterize_test
 from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import RisingEdge, Timer
@@ -13,7 +13,9 @@ from sirius_hdl_coco_helpers_1_0 import reset_dut, write_axi_int, read_axi_int
 from dbe_ip_utils.driver_utils.object_logging import LoggedObjectManager, LoggedObject
 from dbe_ip_utils.sessions.cocotb_sessions import CocotbAxiLiteSession
 from dbe_ip_utils.fpgas.cocotb_fpga import CocotbCoreInterface
+from dbe_ip_utils.cores.core import Core
 from dbe_ip_utils.cores.ethernet import EthernetMacIpAdapter
+from dbe_ip_utils.dbe_mmap import eth_mac_ip_adapter_consts as eth_adapter_mm
     
 #############################################
 # Sequencing
@@ -53,41 +55,41 @@ async def tbTestCaseDone(dut):
 #############################################
 # Configuration
 #############################################
-async def resetMacIp(dut, dutPyIf):
+async def resetMacIp(dut, dutCore:Core):
   dut._log.info("Resetting MAC IP")
-  await cocotb.external(dutPyIf.core.applyEthernetMacIpGlobalReset)()
-  await cocotb.external(dutPyIf.core.applyEthernetMacIpTxReset)()
-  await cocotb.external(dutPyIf.core.applyEthernetMacIpRxReset)()
+  await cocotb.external(dutCore.applyEthernetMacIpGlobalReset)()
+  await cocotb.external(dutCore.applyEthernetMacIpTxReset)()
+  await cocotb.external(dutCore.applyEthernetMacIpRxReset)()
 
   dut._log.info("Checking for MAC IP Reset ACK_Ns")
-  ackNStatus = await cocotb.external(dutPyIf.core.getIpResetAckNStatus)()
+  ackNStatus = await cocotb.external(dutCore.getIpResetAckNStatus)()
   # We want the ACK_Ns to all be '0' so keep checking while any of them are '1'
   #   resetAckN[0] --> global reset ack_n
   #   resetAckN[1] --> tx reset ack_n
   #   resetAckN[2] --> rx reset ack_n
   while any(ackNStatus):
-    ackNStatus = await cocotb.external(dutPyIf.core.getIpResetAckNStatus)()
+    ackNStatus = await cocotb.external(dutCore.getIpResetAckNStatus)()
     await Timer(10, units='ns')
 
   dut._log.info("MAC IP Acknowledged Resets")
   dut._log.info("Releasing MAC IP resets")
-  await cocotb.external(dutPyIf.core.releaseEthernetMacIpGlobalReset)()
-  await cocotb.external(dutPyIf.core.releaseEthernetMacIpTxReset)()
-  await cocotb.external(dutPyIf.core.releaseEthernetMacIpRxReset)()
+  await cocotb.external(dutCore.releaseEthernetMacIpGlobalReset)()
+  await cocotb.external(dutCore.releaseEthernetMacIpTxReset)()
+  await cocotb.external(dutCore.releaseEthernetMacIpRxReset)()
 
   dut._log.info("Waiting for MAC IP TX to initialize")
-  txInitStatus = await cocotb.external(dutPyIf.core.getIpTxInitStatus)()
+  txInitStatus = await cocotb.external(dutCore.getIpTxInitStatus)()
   # We want the txInitStatus to all be '1' so keep checking while any of them are '0'
   #   txInitStatus[0] --> sys PLL locked
   #   txInitStatus[1] --> TX PLL locked
   #   txInitStatus[2] --> TX Lanes stable
   while not all(txInitStatus):
-    txInitStatus = await cocotb.external(dutPyIf.core.getIpTxInitStatus)()
+    txInitStatus = await cocotb.external(dutCore.getIpTxInitStatus)()
     await Timer(10, units='ns')
   dut._log.info("MAC IP TX initialized")
 
   dut._log.info("Waiting for MAC IP RX to initialize")
-  rxInitStatus = await cocotb.external(dutPyIf.core.getIpRxInitStatus)()
+  rxInitStatus = await cocotb.external(dutCore.getIpRxInitStatus)()
   # We want the rxInitStatus to all be '1' so keep checking while any of them are '0'
   #   rxInitStatus[0] --> RX CDR PLL locked
   #   rxInitStatus[1] --> RX block lock
@@ -95,7 +97,7 @@ async def resetMacIp(dut, dutPyIf):
   #   rxInitStatus[3] --> RX PCS fully aligned
   #   rxInitStatus[4] --> RX PCS ready
   while not all(rxInitStatus):
-    rxInitStatus = await cocotb.external(dutPyIf.core.getIpRxInitStatus)()
+    rxInitStatus = await cocotb.external(dutCore.getIpRxInitStatus)()
     await Timer(10, units='ns')
   dut._log.info("MAC IP RX initialized")
 
@@ -116,9 +118,11 @@ async def ethernetMacIpAdapterTest(dut, enableDebug:bool):
 
   # Create a session, fpga, and core (DUT) for this testbench
   # Use dutPyIf object to interact with the output packetizer
-  dutCore = EthernetMacIpAdapter(ethMacAddrOffset=0, fpgaWrFunction=None, fpgaRdFunction=None)
-  adapterSession = CocotbAxiLiteSession(adapter_aximm, dutCore.coreAddrBits)
-  dutPyIf = CocotbCoreInterface(adapterSession, dutCore)
+  dutAddrBits = math.ceil(math.log(eth_adapter_mm.ETH_MAC_IP_ADAPTER_SIZE, 2))
+  dutRegWidth = 32
+  adapterSession = CocotbAxiLiteSession(adapter_aximm, dutAddrBits)
+  dutPyIf = CocotbCoreInterface(adapterSession, dutAddrBits, dutRegWidth)
+  dutCore = EthernetMacIpAdapter(ethMacAddrOffset=0, fpgaWrFunction=dutPyIf.write, fpgaRdFunction=dutPyIf.read)
 
   if(enableDebug):
     LoggedObjectManager.enableDebugging(LoggedObject.DEBUG_CALLS)
@@ -141,10 +145,10 @@ async def ethernetMacIpAdapterTest(dut, enableDebug:bool):
     await waitForConfigReq(dut)
 
     # Reset the MAC IP
-    await resetMacIp(dut, dutPyIf)
+    await resetMacIp(dut, dutCore)
 
     dut._log.info("Enabling MAC IP Adapter TX/RX")
-    await cocotb.external(dutPyIf.core.enableMacPort)()
+    await cocotb.external(dutCore.enableMacPort)()
 
     await configDone(dut, True)
     await waitForConfigAck(dut)

@@ -279,8 +279,8 @@ architecture tb of tb_eth_mac_ip_adapter_1_0 is
   
   -- Clocks/Resets
   signal aximm_clk          : std_logic;
-  signal aximm_clk_arst     : std_logic;
-  signal aximm_clk_srst     : std_logic;
+  signal aximm_clk_arst     : std_logic; -- @suppress "Signal aximm_clk_arst is never read"
+  signal aximm_clk_srst     : std_logic; -- @suppress "Signal aximm_clk_srst is never read"
   signal eth_mac_pll_clk       : std_logic;
   signal eth_mac_pll_srst      : std_logic;
   signal tx_clk                : std_logic;

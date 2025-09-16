@@ -90,8 +90,8 @@ entity dbe_proto_top_1_0 is
       --------------------
       -- All Eth MAC IP Regs
       --------------------
-      o_eth_mac_ip_aximm_c_to_w         : out t_axi_mm_lite32_c_to_w;
-      i_eth_mac_ip_aximm_w_to_c         : in  t_axi_mm_lite32_w_to_c;
+      o_eth_ip_if_aximm_c_to_w         : out t_axi_mm_lite32_c_to_w;
+      i_eth_ip_if_aximm_w_to_c         : in  t_axi_mm_lite32_w_to_c;
 
       --------------------
       -- 400G Eth MAC 0
@@ -99,11 +99,7 @@ entity dbe_proto_top_1_0 is
       -- Clock/Reset
       i_eth_mac_400g_0_if_clk_pll_lock  : in  std_logic;
       i_eth_mac_400g_0_if_clk           : in  std_logic;
-      i_eth_mac_400g_0_if_clk_arst      : in  std_logic;
       i_eth_mac_400g_0_if_clk_srst      : in  std_logic;
-      i_eth_mac_400g_0_sys_clk          : in  std_logic;
-      i_eth_mac_400g_0_sys_clk_arst     : in  std_logic;
-      i_eth_mac_400g_0_sys_clk_srst     : in  std_logic;
 
       -- Seg Bus Interfaces
       i_eth_mac_400g_0_tx_mac_ready     : in  std_logic;
@@ -117,11 +113,7 @@ entity dbe_proto_top_1_0 is
       -- Clock/Reset
       i_eth_mac_400g_1_if_clk_pll_lock  : in  std_logic;
       i_eth_mac_400g_1_if_clk           : in  std_logic;
-      i_eth_mac_400g_1_if_clk_arst      : in  std_logic;
       i_eth_mac_400g_1_if_clk_srst      : in  std_logic;
-      i_eth_mac_400g_1_sys_clk          : in  std_logic;
-      i_eth_mac_400g_1_sys_clk_arst     : in  std_logic;
-      i_eth_mac_400g_1_sys_clk_srst     : in  std_logic;
 
       -- Seg Bus Interfaces
       i_eth_mac_400g_1_tx_mac_ready     : in  std_logic;
@@ -202,6 +194,9 @@ signal datacollector_aximm_w_to_c       : t_axi_mm_lite32_w_to_c := c_t_axi_mm_l
 signal switch_aximm_c_to_w              : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal switch_aximm_w_to_c              : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 
+signal output_packetizer0_aximm_c_to_w  : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
+signal output_packetizer0_aximm_w_to_c  : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
+
 signal output_packetizer1_aximm_c_to_w  : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal output_packetizer1_aximm_w_to_c  : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 
@@ -221,7 +216,32 @@ signal j204c_rx_cmd_valid               : std_logic_vector(1 downto 0);
 signal validated_pps                    : std_logic_vector(1 downto 0); -- @suppress "Signal validated_pps is never read"
 
 
-constant c_num_switch_ports             : natural := 3;
+constant c_num_switch_ports             : natural := 4;
+
+-- Port 0 - Eth MAC 0
+  constant c_port0_ing_allowed            : std_logic := '1';
+  constant c_port0_hairpin_allowed        : std_logic := '0';
+  constant c_port0_egr_allowed            : std_logic := '1';
+
+  -- Port 1 - Eth MAC 1
+  constant c_port1_ing_allowed            : std_logic := '1';
+  constant c_port1_hairpin_allowed        : std_logic := '0';
+  constant c_port1_egr_allowed            : std_logic := '1';
+
+  -- Port 2 - Output Packetizer 0 (Ingress Only)
+  constant c_port2_ing_allowed            : std_logic := '1';
+  constant c_port2_hairpin_allowed        : std_logic := '0';
+  constant c_port2_egr_allowed            : std_logic := '0';
+
+  -- Port 3 - Output Packetizer 1 (Ingress Only)
+  constant c_port3_ing_allowed            : std_logic := '1';
+  constant c_port3_hairpin_allowed        : std_logic := '0';
+  constant c_port3_egr_allowed            : std_logic := '0';
+
+  constant c_switch_ports_ing_allowed     : std_logic_vector(c_num_switch_ports - 1 downto 0) := c_port3_ing_allowed     & c_port2_ing_allowed     & c_port1_ing_allowed     & c_port0_ing_allowed;
+  constant c_switch_ports_hairpin_allowed : std_logic_vector(c_num_switch_ports - 1 downto 0) := c_port3_hairpin_allowed & c_port2_hairpin_allowed & c_port1_hairpin_allowed & c_port0_hairpin_allowed;
+  constant c_switch_ports_egr_allowed     : std_logic_vector(c_num_switch_ports - 1 downto 0) := c_port3_egr_allowed     & c_port2_egr_allowed     & c_port1_egr_allowed     & c_port0_egr_allowed;
+
 signal ing_port_clk                     : std_logic_vector(c_num_switch_ports-1 downto 0);
 signal ing_port_srst                    : std_logic_vector(c_num_switch_ports-1 downto 0);
 signal ing_port_src_seg_bus_if          : seg_bus_if_record_array(c_num_switch_ports-1 downto 0)(
@@ -244,6 +264,14 @@ signal egr_port_dst_seg_bus_if          : seg_bus_if_record_array(c_num_switch_p
 
 constant c_num_streams                  : natural := 64;
 constant c_num_streams_log              : natural := f_log2_ceil(c_num_streams);
+signal output_packetizer0_seg_bus_if    : seg_bus_if_record(
+                                            data(i_eth_mac_400g_0_seg_bus_rx_if.data'range)(i_eth_mac_400g_0_seg_bus_rx_if.data(0)'range),
+                                            inframe(i_eth_mac_400g_0_seg_bus_rx_if.inframe'range),
+                                            eop_empty(i_eth_mac_400g_0_seg_bus_rx_if.eop_empty'range)(i_eth_mac_400g_0_seg_bus_rx_if.eop_empty(0)'range)
+                                          );
+signal output_packetizer0_meta_valid    : std_logic;
+signal output_packetizer0_meta_stream_id: std_logic_vector(c_stream_config_null.stream_id'range);
+
 signal output_packetizer1_seg_bus_if    : seg_bus_if_record(
                                             data(i_eth_mac_400g_0_seg_bus_rx_if.data'range)(i_eth_mac_400g_0_seg_bus_rx_if.data(0)'range),
                                             inframe(i_eth_mac_400g_0_seg_bus_rx_if.inframe'range),
@@ -582,11 +610,52 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
     i_eth_mac_1_tx_clk      => i_eth_mac_400g_1_if_clk
   );
 
+  output_packetizer0 : entity siriushdl.dbe_output_packetizer_1_0
+    generic map(
+      g_use_internal_client  => true,
+      g_num_clients          => 2,
+      g_num_streams_log      => c_num_streams_log
+    )
+    port map(
+
+      -------------------------
+      -- AXI Clock/Reset
+      -------------------------
+      i_axi_clk                 => i_aximm_clk,
+      i_axi_reset               => i_aximm_reset,
+
+      -------------------------
+      -- AXI IF (AXI clock domain)
+      -------------------------
+      i_axi_c_to_w              => output_packetizer0_aximm_c_to_w,
+      o_axi_w_to_c              => output_packetizer0_aximm_w_to_c,
+
+      -------------------------
+      -- Ethernet Clock/Reset
+      -------------------------
+      i_eth_clk                 => i_eth_mac_400g_0_if_clk,
+      i_eth_rst                 => i_eth_mac_400g_0_if_clk_srst,
+
+      -------------------------
+      -- Stream Queue Status Interface
+      -------------------------
+      i_client_req              => (1 downto 0=>'0'), -- Using the internal client for now
+      i_client_stream_id        => (1 downto 0=>(5 downto 0 => '0')),
+      i_client_bytes_avail      => (1 downto 0=>(15 downto 0 => '0')),
+
+      -------------------------
+      -- Output (Eth clock domain)
+      -------------------------
+      i_dest_port_ready         => '1',
+      o_gen_seg_bus_if          => output_packetizer0_seg_bus_if,
+      o_gen_pkt_meta_valid      => output_packetizer0_meta_valid,
+      o_gen_pkt_meta_stream_id  => output_packetizer0_meta_stream_id
+    );
+
   output_packetizer1 : entity siriushdl.dbe_output_packetizer_1_0
     generic map(
       g_use_internal_client  => true,
       g_num_clients          => 2,
-      g_num_clients_log      => 1,
       g_num_streams_log      => c_num_streams_log
     )
     port map(
@@ -657,22 +726,39 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
   o_eth_mac_400g_1_seg_bus_tx_if <= egr_port_dst_seg_bus_if(1);
 
   ---------------------
-  -- Output Packetizer 1
+  -- Output Packetizer 0
   ---------------------
   ing_port_clk(2)                <= i_eth_mac_400g_0_if_clk;
   ing_port_srst(2)               <= i_eth_mac_400g_0_if_clk_srst;
-  ing_port_src_seg_bus_if(2)     <= output_packetizer1_seg_bus_if;
+  ing_port_src_seg_bus_if(2)     <= output_packetizer0_seg_bus_if;
+  ing_port_meta_valid(2)         <= output_packetizer0_meta_valid;
+  ing_port_meta_stream_id(2)     <= output_packetizer0_meta_stream_id;
 
   egr_port_clk(2)                <= i_eth_mac_400g_0_if_clk;
   egr_port_srst(2)               <= i_eth_mac_400g_0_if_clk_srst;
   egr_port_rdy(2)                <= '1';
 
+  ---------------------
+  -- Output Packetizer 1
+  ---------------------
+  ing_port_clk(3)                <= i_eth_mac_400g_0_if_clk;
+  ing_port_srst(3)               <= i_eth_mac_400g_0_if_clk_srst;
+  ing_port_src_seg_bus_if(3)     <= output_packetizer1_seg_bus_if;
+  ing_port_meta_valid(3)         <= output_packetizer1_meta_valid;
+  ing_port_meta_stream_id(3)     <= output_packetizer1_meta_stream_id;
+
+  egr_port_clk(3)                <= i_eth_mac_400g_0_if_clk;
+  egr_port_srst(3)               <= i_eth_mac_400g_0_if_clk_srst;
+  egr_port_rdy(3)                <= '1';
+
 
   switch : entity siriushdl.dbe_switch_1_0
     generic map(
-      g_num_ing_ports        => c_num_switch_ports,
+      g_num_ports            => c_num_switch_ports,
       g_dist_pipe_len        => 6,
-      g_num_egr_ports        => c_num_switch_ports,
+      g_allow_ing            => c_switch_ports_ing_allowed,
+      g_allow_hairpin        => c_switch_ports_hairpin_allowed,
+      g_allow_egr            => c_switch_ports_egr_allowed,
       g_num_streams_log      => 6,
       g_buffer_depth_bytes   => 64*1024, -- This is the largest byte depth for 32xM20Ks required by the width alone (M20Ks are 40 x 512)
       g_max_frame_size_bytes => 16384,
@@ -685,34 +771,29 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
       -------------------------
       -- AXI Clock/Reset
       -------------------------
-      i_axi_clk                   => i_aximm_clk,
-      i_axi_reset                 => i_aximm_reset,
-
+      i_aximm_clk              => i_aximm_clk,
+      i_aximm_reset            => i_aximm_reset,
       -------------------------
       -- AXI IF (AXI clock domain)
       -------------------------
-      i_axi_c_to_w                => switch_aximm_c_to_w,
-      o_axi_w_to_c                => switch_aximm_w_to_c,
-
+      i_aximm_c_to_w           => switch_aximm_c_to_w,
+      o_aximm_w_to_c           => switch_aximm_w_to_c,
       -------------------------
       -- Source Ethernet Clock/Reset
       -------------------------
-      i_src_clk                   => ing_port_clk,
-      i_src_rst                   => ing_port_srst,
-
-      i_src_seg_bus_if            => ing_port_src_seg_bus_if,
-      i_src_pkt_abort             => ing_port_src_seg_bus_abort,
-      i_src_pkt_meta_valid        => ing_port_meta_valid,
-      i_src_pkt_meta_stream_id    => ing_port_meta_stream_id,
-
+      i_src_clk                => ing_port_clk,
+      i_src_rst                => ing_port_srst,
+      i_src_seg_bus_if         => ing_port_src_seg_bus_if,
+      i_src_pkt_abort          => ing_port_src_seg_bus_abort,
+      i_src_pkt_meta_valid     => ing_port_meta_valid,
+      i_src_pkt_meta_stream_id => ing_port_meta_stream_id,
       -------------------------
       -- Dest Ethernet Clock/Reset
       -------------------------
-      i_dest_clk                  => egr_port_clk,
-      i_dest_rst                  => egr_port_srst,
-
-      i_dest_port_ready           => egr_port_rdy,
-      o_dest_seg_bus_if           => egr_port_dst_seg_bus_if
+      i_dest_clk               => egr_port_clk,
+      i_dest_rst               => egr_port_srst,
+      i_dest_port_ready        => egr_port_rdy,
+      o_dest_seg_bus_if        => egr_port_dst_seg_bus_if
 
     );
 
@@ -920,30 +1001,30 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     ClockCheck_rdata_i                      => ClockCheck_aximm_w_to_c.rdata,
     ClockCheck_rresp_i                      => ClockCheck_aximm_w_to_c.rresp,
 
-    eth_mac_ip_awvalid_o                    => o_eth_mac_ip_aximm_c_to_w.awvalid,
-    eth_mac_ip_awready_i                    => i_eth_mac_ip_aximm_w_to_c.awready,
-    unsigned(eth_mac_ip_awaddr_o)           => o_eth_mac_ip_aximm_c_to_w.awaddr(17 downto 2),
-    eth_mac_ip_awprot_o                     => o_eth_mac_ip_aximm_c_to_w.awprot,
-    eth_mac_ip_wvalid_o                     => o_eth_mac_ip_aximm_c_to_w.wvalid,
-    eth_mac_ip_wready_i                     => i_eth_mac_ip_aximm_w_to_c.wready,
-    eth_mac_ip_wdata_o                      => o_eth_mac_ip_aximm_c_to_w.wdata,
-    eth_mac_ip_wstrb_o                      => o_eth_mac_ip_aximm_c_to_w.wstrb,
-    eth_mac_ip_bvalid_i                     => i_eth_mac_ip_aximm_w_to_c.bvalid,
-    eth_mac_ip_bready_o                     => o_eth_mac_ip_aximm_c_to_w.bready,
-    eth_mac_ip_bresp_i                      => i_eth_mac_ip_aximm_w_to_c.bresp,
-    eth_mac_ip_arvalid_o                    => o_eth_mac_ip_aximm_c_to_w.arvalid,
-    eth_mac_ip_arready_i                    => i_eth_mac_ip_aximm_w_to_c.arready,
-    unsigned(eth_mac_ip_araddr_o)           => o_eth_mac_ip_aximm_c_to_w.araddr(17 downto 2),
-    eth_mac_ip_arprot_o                     => o_eth_mac_ip_aximm_c_to_w.arprot,
-    eth_mac_ip_rvalid_i                     => i_eth_mac_ip_aximm_w_to_c.rvalid,
-    eth_mac_ip_rready_o                     => o_eth_mac_ip_aximm_c_to_w.rready,
-    eth_mac_ip_rdata_i                      => i_eth_mac_ip_aximm_w_to_c.rdata,
-    eth_mac_ip_rresp_i                      => i_eth_mac_ip_aximm_w_to_c.rresp,
+    eth_ip_if_awvalid_o                    => o_eth_ip_if_aximm_c_to_w.awvalid,
+    eth_ip_if_awready_i                    => i_eth_ip_if_aximm_w_to_c.awready,
+    unsigned(eth_ip_if_awaddr_o)           => o_eth_ip_if_aximm_c_to_w.awaddr(17 downto 2),
+    eth_ip_if_awprot_o                     => o_eth_ip_if_aximm_c_to_w.awprot,
+    eth_ip_if_wvalid_o                     => o_eth_ip_if_aximm_c_to_w.wvalid,
+    eth_ip_if_wready_i                     => i_eth_ip_if_aximm_w_to_c.wready,
+    eth_ip_if_wdata_o                      => o_eth_ip_if_aximm_c_to_w.wdata,
+    eth_ip_if_wstrb_o                      => o_eth_ip_if_aximm_c_to_w.wstrb,
+    eth_ip_if_bvalid_i                     => i_eth_ip_if_aximm_w_to_c.bvalid,
+    eth_ip_if_bready_o                     => o_eth_ip_if_aximm_c_to_w.bready,
+    eth_ip_if_bresp_i                      => i_eth_ip_if_aximm_w_to_c.bresp,
+    eth_ip_if_arvalid_o                    => o_eth_ip_if_aximm_c_to_w.arvalid,
+    eth_ip_if_arready_i                    => i_eth_ip_if_aximm_w_to_c.arready,
+    unsigned(eth_ip_if_araddr_o)           => o_eth_ip_if_aximm_c_to_w.araddr(17 downto 2),
+    eth_ip_if_arprot_o                     => o_eth_ip_if_aximm_c_to_w.arprot,
+    eth_ip_if_rvalid_i                     => i_eth_ip_if_aximm_w_to_c.rvalid,
+    eth_ip_if_rready_o                     => o_eth_ip_if_aximm_c_to_w.rready,
+    eth_ip_if_rdata_i                      => i_eth_ip_if_aximm_w_to_c.rdata,
+    eth_ip_if_rresp_i                      => i_eth_ip_if_aximm_w_to_c.rresp,
 
     -- AXI-4 lite bus dbe_switch
     dbe_switch_awvalid_o                    => switch_aximm_c_to_w.awvalid,
     dbe_switch_awready_i                    => switch_aximm_w_to_c.awready,
-    unsigned(dbe_switch_awaddr_o)           => switch_aximm_c_to_w.awaddr(10 downto 2),
+    unsigned(dbe_switch_awaddr_o)           => switch_aximm_c_to_w.awaddr(12 downto 2),
     dbe_switch_awprot_o                     => switch_aximm_c_to_w.awprot,
     dbe_switch_wvalid_o                     => switch_aximm_c_to_w.wvalid,
     dbe_switch_wready_i                     => switch_aximm_w_to_c.wready,
@@ -954,12 +1035,33 @@ dbe_proto_aximm_inst : entity work.dbe_proto_top_cheby_1_0
     dbe_switch_bresp_i                      => switch_aximm_w_to_c.bresp,
     dbe_switch_arvalid_o                    => switch_aximm_c_to_w.arvalid,
     dbe_switch_arready_i                    => switch_aximm_w_to_c.arready,
-    unsigned(dbe_switch_araddr_o)           => switch_aximm_c_to_w.araddr(10 downto 2),
+    unsigned(dbe_switch_araddr_o)           => switch_aximm_c_to_w.araddr(12 downto 2),
     dbe_switch_arprot_o                     => switch_aximm_c_to_w.arprot,
     dbe_switch_rvalid_i                     => switch_aximm_w_to_c.rvalid,
     dbe_switch_rready_o                     => switch_aximm_c_to_w.rready,
     dbe_switch_rdata_i                      => switch_aximm_w_to_c.rdata,
     dbe_switch_rresp_i                      => switch_aximm_w_to_c.rresp,
+
+    -- AXI-4 lite bus output_packetizer0
+    output_packetizer0_awvalid_o            => output_packetizer0_aximm_c_to_w.awvalid,
+    output_packetizer0_awready_i            => output_packetizer0_aximm_w_to_c.awready,
+    unsigned(output_packetizer0_awaddr_o)   => output_packetizer0_aximm_c_to_w.awaddr(12 downto 2),
+    output_packetizer0_awprot_o             => output_packetizer0_aximm_c_to_w.awprot,
+    output_packetizer0_wvalid_o             => output_packetizer0_aximm_c_to_w.wvalid,
+    output_packetizer0_wready_i             => output_packetizer0_aximm_w_to_c.wready,
+    output_packetizer0_wdata_o              => output_packetizer0_aximm_c_to_w.wdata,
+    output_packetizer0_wstrb_o              => output_packetizer0_aximm_c_to_w.wstrb,
+    output_packetizer0_bvalid_i             => output_packetizer0_aximm_w_to_c.bvalid,
+    output_packetizer0_bready_o             => output_packetizer0_aximm_c_to_w.bready,
+    output_packetizer0_bresp_i              => output_packetizer0_aximm_w_to_c.bresp,
+    output_packetizer0_arvalid_o            => output_packetizer0_aximm_c_to_w.arvalid,
+    output_packetizer0_arready_i            => output_packetizer0_aximm_w_to_c.arready,
+    unsigned(output_packetizer0_araddr_o)   => output_packetizer0_aximm_c_to_w.araddr(12 downto 2),
+    output_packetizer0_arprot_o             => output_packetizer0_aximm_c_to_w.arprot,
+    output_packetizer0_rvalid_i             => output_packetizer0_aximm_w_to_c.rvalid,
+    output_packetizer0_rready_o             => output_packetizer0_aximm_c_to_w.rready,
+    output_packetizer0_rdata_i              => output_packetizer0_aximm_w_to_c.rdata,
+    output_packetizer0_rresp_i              => output_packetizer0_aximm_w_to_c.rresp,
 
     -- AXI-4 lite bus output_packetizer1
     output_packetizer1_awvalid_o            => output_packetizer1_aximm_c_to_w.awvalid,

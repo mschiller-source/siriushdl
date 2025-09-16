@@ -125,7 +125,6 @@ entity dbe_proto_top_intel_demo_1_0 is
       --------------------
       -- Clocks
       i_eth_mac_400g_0_if_clk                : in  std_logic;
-      i_eth_mac_400g_0_sys_clk               : in  std_logic;
 
       -- Resets
       o_eth_mac_400g_0_reconfig_reset        : out std_logic;
@@ -179,7 +178,6 @@ entity dbe_proto_top_intel_demo_1_0 is
       --------------------
       -- Clocks
       i_eth_mac_400g_1_if_clk                : in  std_logic;
-      i_eth_mac_400g_1_sys_clk               : in  std_logic;
 
       -- Resets
       o_eth_mac_400g_1_reconfig_reset        : out std_logic;
@@ -413,38 +411,15 @@ signal aximm_reset_synced               : std_logic;
 signal pps_simulated                    : std_logic := '0';
 
 -- AXI for 400G Ethernet MAC IP from dbe_proto_top to dbe_proto_top_eth
-signal eth_mac_ip_aximm_c_to_w              : t_axi_mm_lite32_c_to_w;
-signal eth_mac_ip_aximm_w_to_c              : t_axi_mm_lite32_w_to_c;
+signal eth_ip_if_aximm_c_to_w           : t_axi_mm_lite32_c_to_w;
+signal eth_ip_if_aximm_w_to_c           : t_axi_mm_lite32_w_to_c;
 
 
 -- 400G Ethernet MAC 0
---signal reconfig_clk_arst                    : std_logic;
-signal eth_mac_400g_0_if_clk_arst           : std_logic; -- @suppress "Signal eth_mac_400g_0_if_clk_arst is never read"
-signal eth_mac_400g_0_if_clk_srst           : std_logic;
-signal eth_mac_400g_0_sys_clk_arst          : std_logic; -- @suppress "Signal eth_mac_400g_0_sys_clk_arst is never read"
-signal eth_mac_400g_0_sys_clk_srst          : std_logic;
-signal eth_mac_400G_0_avl_c_to_w            : t_avl_mm_c_to_w;
-signal eth_mac_400G_0_avl_w_to_c            : t_avl_mm_w_to_c;
-signal eth_mac_400g_0_sys_tx_mac_ready      : std_logic;
---signal eth_mac_400g_0_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
---                                                seg_bus(
---                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
---                                                  inframe(num_segs-1 downto 0),
---                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
---                                                ),
---                                                error(num_segs-1 downto 0),
---                                               skip_crc(num_segs-1 downto 0)
---                                              );  
---signal eth_mac_400g_0_sys_rx_mac_seg_bus_if : rx_mac_seg_bus_if_record(
---                                                seg_bus(
---                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
---                                                  inframe(num_segs-1 downto 0),
---                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
---                                                ),
---                                                fcs_error(num_segs-1 downto 0),
---                                                error(num_segs-1 downto 0)(1 downto 0),
---                                                status(num_segs-1 downto 0)(2 downto 0)
---                                              );  
+signal eth_mac_400g_0_if_clk_srst       : std_logic;
+signal eth_mac_400G_0_avl_c_to_w        : t_avl_mm_c_to_w;
+signal eth_mac_400G_0_avl_w_to_c        : t_avl_mm_w_to_c;
+signal eth_mac_400g_0_sys_tx_mac_ready  : std_logic;
 signal eth_mac_400g_0_seg_bus_rx_if     : seg_bus_if_record(
                                             data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
                                             inframe(num_segs-1 downto 0),
@@ -459,34 +434,12 @@ signal eth_mac_400g_0_seg_bus_tx_if     : seg_bus_if_record(
                                           );
 
 -- 400G Ethernet MAC 1
-signal eth_mac_400g_1_if_clk_arst           : std_logic; -- @suppress "Signal eth_mac_400g_1_if_clk_arst is never read"
-signal eth_mac_400g_1_if_clk_srst           : std_logic;
-signal eth_mac_400g_1_sys_clk_arst          : std_logic; -- @suppress "Signal eth_mac_400g_1_sys_clk_arst is never read"
-signal eth_mac_400g_1_sys_clk_srst          : std_logic;
-signal eth_mac_400G_1_avl_c_to_w            : t_avl_mm_c_to_w;
-signal eth_mac_400G_1_avl_w_to_c            : t_avl_mm_w_to_c;
-signal eth_xcvrs_avl_c_to_w                 : t_array_avl_mm_c_to_w(7 downto 0);
-signal eth_xcvrs_avl_w_to_c                 : t_array_avl_mm_w_to_c(7 downto 0);
-signal eth_mac_400g_1_sys_tx_mac_ready      : std_logic;
---signal eth_mac_400g_1_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
---                                                seg_bus(
---                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
---                                                  inframe(num_segs-1 downto 0),
---                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
---                                                ),
---                                                error(num_segs-1 downto 0),
---                                                skip_crc(num_segs-1 downto 0)
---                                              );  
---signal eth_mac_400g_1_sys_rx_mac_seg_bus_if : rx_mac_seg_bus_if_record(
---                                                seg_bus(
---                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
---                                                  inframe(num_segs-1 downto 0),
---                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
---                                                ),
---                                                fcs_error(num_segs-1 downto 0),
---                                                error(num_segs-1 downto 0)(1 downto 0),
---                                                status(num_segs-1 downto 0)(2 downto 0)
---                                              );  
+signal eth_mac_400g_1_if_clk_srst       : std_logic;
+signal eth_mac_400G_1_avl_c_to_w        : t_avl_mm_c_to_w;
+signal eth_mac_400G_1_avl_w_to_c        : t_avl_mm_w_to_c;
+signal eth_xcvrs_avl_c_to_w             : t_array_avl_mm_c_to_w(7 downto 0);
+signal eth_xcvrs_avl_w_to_c             : t_array_avl_mm_w_to_c(7 downto 0);
+signal eth_mac_400g_1_sys_tx_mac_ready  : std_logic;
 
 signal eth_mac_400g_1_seg_bus_rx_if     : seg_bus_if_record(
                                             data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
@@ -726,22 +679,21 @@ eth_xcvrs_avl_w_to_c(7).readdata        <= i_eth_xcvr_7_regs_readdata;
 eth_xcvrs_avl_w_to_c(7).readdatavalid   <= i_eth_xcvr_7_regs_readdatavalid;
 eth_xcvrs_avl_w_to_c(7).waitrequest     <= i_eth_xcvr_7_regs_waitrequest;
 
-eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
+eth_wrapper : entity siriushdl.eth_ip_if_1_0
   port map(
     -------------------------------
     -- AXI
     -------------------------------
     i_aximm_clk                            => i_aximm_clk,
     i_aximm_reset                          => aximm_reset_synced,
-    i_aximm_c_to_w                         => eth_mac_ip_aximm_c_to_w,
-    o_aximm_w_to_c                         => eth_mac_ip_aximm_w_to_c,
+    i_aximm_c_to_w                         => eth_ip_if_aximm_c_to_w,
+    o_aximm_w_to_c                         => eth_ip_if_aximm_w_to_c,
 
     -------------------------------
     -- 400G Eth MAC 0 IP IF
     -------------------------------
     -- Clocks
     i_eth_mac_400g_0_if_clk                => i_eth_mac_400g_0_if_clk,
-    i_eth_mac_400g_0_sys_clk               => i_eth_mac_400g_0_sys_clk,
 
     -- Resets to IP (generated internally)
     o_eth_mac_400g_0_reconfig_reset        => o_eth_mac_400g_0_reconfig_reset,
@@ -788,10 +740,7 @@ eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
     -- 400G Eth MAC 0 System IF
     -------------------------------
     -- Resets to System blocks using MAC provided tx_clk
-    o_eth_mac_400g_0_if_clk_arst           => eth_mac_400g_0_if_clk_arst,
     o_eth_mac_400g_0_if_clk_srst           => eth_mac_400g_0_if_clk_srst,
-    o_eth_mac_400g_0_sys_clk_arst          => eth_mac_400g_0_sys_clk_arst,
-    o_eth_mac_400g_0_sys_clk_srst          => eth_mac_400g_0_sys_clk_srst,
                                              
     -- TX Seg Bus (system defined version) synchronous to eth_mac_400g_0_if_clk
     o_eth_mac_400g_0_tx_mac_ready          => eth_mac_400g_0_sys_tx_mac_ready,
@@ -806,7 +755,6 @@ eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
     -------------------------------
     -- Clocks
     i_eth_mac_400g_1_if_clk                => i_eth_mac_400g_1_if_clk,
-    i_eth_mac_400g_1_sys_clk               => i_eth_mac_400g_1_sys_clk,
                                               
     -- Resets to IP (generated internally)
     o_eth_mac_400g_1_reconfig_reset        => o_eth_mac_400g_1_reconfig_reset,
@@ -853,10 +801,7 @@ eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
     -- 400G Eth MAC 1 System IF
     -------------------------------
     -- Resets to System blocks using MAC provided tx_clk
-    o_eth_mac_400g_1_if_clk_arst           => eth_mac_400g_1_if_clk_arst,
     o_eth_mac_400g_1_if_clk_srst           => eth_mac_400g_1_if_clk_srst,
-    o_eth_mac_400g_1_sys_clk_arst          => eth_mac_400g_1_sys_clk_arst,
-    o_eth_mac_400g_1_sys_clk_srst          => eth_mac_400g_1_sys_clk_srst,
                                              
     -- TX Seg Bus (system defined version) synchronous to eth_mac_400g_1_if_clk
     o_eth_mac_400g_1_tx_mac_ready          => eth_mac_400g_1_sys_tx_mac_ready,
@@ -938,11 +883,12 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     i_dsp_clk_div3        => i_dsp_clk_div3,
 
     i_dsp_clk625          => i_dsp_clk625,
+
     --------------------
     -- All Eth MAC IP Regs
     --------------------
-    o_eth_mac_ip_aximm_c_to_w         => eth_mac_ip_aximm_c_to_w,
-    i_eth_mac_ip_aximm_w_to_c         => eth_mac_ip_aximm_w_to_c,
+    o_eth_ip_if_aximm_c_to_w           => eth_ip_if_aximm_c_to_w,
+    i_eth_ip_if_aximm_w_to_c           => eth_ip_if_aximm_w_to_c,
 
     --------------------
     -- 400G Eth MAC 0
@@ -950,11 +896,7 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     -- Clock/Reset
     i_eth_mac_400g_0_if_clk_pll_lock   => i_eth_mac_400g_0_tx_pll_locked,
     i_eth_mac_400g_0_if_clk            => i_eth_mac_400g_0_if_clk,
-    i_eth_mac_400g_0_if_clk_arst       => '0',
     i_eth_mac_400g_0_if_clk_srst       => eth_mac_400g_0_if_clk_srst,
-    i_eth_mac_400g_0_sys_clk           => i_eth_mac_400g_0_sys_clk,
-    i_eth_mac_400g_0_sys_clk_arst      => '0',
-    i_eth_mac_400g_0_sys_clk_srst      => eth_mac_400g_0_sys_clk_srst,
 
     -- Seg Bus Interfaces
     i_eth_mac_400g_0_tx_mac_ready      => eth_mac_400g_0_sys_tx_mac_ready,
@@ -968,11 +910,7 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     -- Clock/Reset
     i_eth_mac_400g_1_if_clk_pll_lock   => i_eth_mac_400g_1_tx_pll_locked,
     i_eth_mac_400g_1_if_clk            => i_eth_mac_400g_1_if_clk,
-    i_eth_mac_400g_1_if_clk_arst       => '0',
     i_eth_mac_400g_1_if_clk_srst       => eth_mac_400g_1_if_clk_srst,
-    i_eth_mac_400g_1_sys_clk           => i_eth_mac_400g_1_sys_clk,
-    i_eth_mac_400g_1_sys_clk_arst      => '0',
-    i_eth_mac_400g_1_sys_clk_srst      => eth_mac_400g_1_sys_clk_srst,
 
     -- Seg Bus Interfaces
     i_eth_mac_400g_1_tx_mac_ready      => eth_mac_400g_1_sys_tx_mac_ready,

@@ -90276,678 +90276,678 @@
 
 |0x40000-0x7ffff
 |SUBMAP
-|eth_mac_ip
-|eth_mac_ip
+|eth_ip_if
+|eth_ip_if
 
 |0x40000-0x4ffff
 |SUBMAP
-|eth_mac_ip.eth_mac_0_regs
-|eth_mac_ip_eth_mac_0_regs
+|eth_ip_if.eth_mac_0_regs
+|eth_ip_if_eth_mac_0_regs
 
 |0x40100
 |REG
-|eth_mac_ip.eth_mac_0_regs.gui_options
-|eth_mac_ip_eth_mac_0_regs_gui_options
+|eth_ip_if.eth_mac_0_regs.gui_options
+|eth_ip_if_eth_mac_0_regs_gui_options
 
 |0x40104
 |REG
-|eth_mac_ip.eth_mac_0_regs.qhip_scratch
-|eth_mac_ip_eth_mac_0_regs_qhip_scratch
+|eth_ip_if.eth_mac_0_regs.qhip_scratch
+|eth_ip_if_eth_mac_0_regs_qhip_scratch
 
 |0x40108
 |REG
-|eth_mac_ip.eth_mac_0_regs.soft_reset_ctrl
-|eth_mac_ip_eth_mac_0_regs_soft_reset_ctrl
+|eth_ip_if.eth_mac_0_regs.soft_reset_ctrl
+|eth_ip_if_eth_mac_0_regs_soft_reset_ctrl
 
 |0x4010c
 |REG
-|eth_mac_ip.eth_mac_0_regs.reset_status
-|eth_mac_ip_eth_mac_0_regs_reset_status
+|eth_ip_if.eth_mac_0_regs.reset_status
+|eth_ip_if_eth_mac_0_regs_reset_status
 
 |0x40110
 |REG
-|eth_mac_ip.eth_mac_0_regs.phy_tx_pll_locked
-|eth_mac_ip_eth_mac_0_regs_phy_tx_pll_locked
+|eth_ip_if.eth_mac_0_regs.phy_tx_pll_locked
+|eth_ip_if_eth_mac_0_regs_phy_tx_pll_locked
 
 |0x40114
 |REG
-|eth_mac_ip.eth_mac_0_regs.phy_rx_cdr_pll_locked
-|eth_mac_ip_eth_mac_0_regs_phy_rx_cdr_pll_locked
+|eth_ip_if.eth_mac_0_regs.phy_rx_cdr_pll_locked
+|eth_ip_if_eth_mac_0_regs_phy_rx_cdr_pll_locked
 
 |0x40118
 |REG
-|eth_mac_ip.eth_mac_0_regs.pcs_status
-|eth_mac_ip_eth_mac_0_regs_pcs_status
+|eth_ip_if.eth_mac_0_regs.pcs_status
+|eth_ip_if_eth_mac_0_regs_pcs_status
 
 |0x41000
 |REG
-|eth_mac_ip.eth_mac_0_regs.config_ctrl
-|eth_mac_ip_eth_mac_0_regs_config_ctrl
+|eth_ip_if.eth_mac_0_regs.config_ctrl
+|eth_ip_if_eth_mac_0_regs_config_ctrl
 
 |0x41228
 |REG
-|eth_mac_ip.eth_mac_0_regs.rxmac_ehip_cfg
-|eth_mac_ip_eth_mac_0_regs_rxmac_ehip_cfg
+|eth_ip_if.eth_mac_0_regs.rxmac_ehip_cfg
+|eth_ip_if_eth_mac_0_regs_rxmac_ehip_cfg
 
 |0x41274
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_config
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_config
+|eth_ip_if.eth_mac_0_regs.cntr_tx_config
+|eth_ip_if_eth_mac_0_regs_cntr_tx_config
 
 |0x41278
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_config
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_config
+|eth_ip_if.eth_mac_0_regs.cntr_rx_config
+|eth_ip_if_eth_mac_0_regs_cntr_rx_config
 
 |0x41800
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_fragments_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_fragments_lo
+|eth_ip_if.eth_mac_0_regs.cntr_tx_fragments_lo
+|eth_ip_if_eth_mac_0_regs_cntr_tx_fragments_lo
 
 |0x41804
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_fragments_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_fragments_hi
+|eth_ip_if.eth_mac_0_regs.cntr_tx_fragments_hi
+|eth_ip_if_eth_mac_0_regs_cntr_tx_fragments_hi
 
 |0x41808
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_jabbers_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_jabbers_lo
+|eth_ip_if.eth_mac_0_regs.cntr_tx_jabbers_lo
+|eth_ip_if_eth_mac_0_regs_cntr_tx_jabbers_lo
 
 |0x4180c
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_jabbers_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_jabbers_hi
+|eth_ip_if.eth_mac_0_regs.cntr_tx_jabbers_hi
+|eth_ip_if_eth_mac_0_regs_cntr_tx_jabbers_hi
 
 |0x41858
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_64b_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_64b_lo
+|eth_ip_if.eth_mac_0_regs.cntr_tx_64b_lo
+|eth_ip_if_eth_mac_0_regs_cntr_tx_64b_lo
 
 |0x4185c
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_64b_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_64b_hi
+|eth_ip_if.eth_mac_0_regs.cntr_tx_64b_hi
+|eth_ip_if_eth_mac_0_regs_cntr_tx_64b_hi
 
 |0x41860
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_65b_to_127b_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_65b_to_127b_lo
+|eth_ip_if.eth_mac_0_regs.cntr_tx_65b_to_127b_lo
+|eth_ip_if_eth_mac_0_regs_cntr_tx_65b_to_127b_lo
 
 |0x41864
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_65b_to_127b_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_65b_to_127b_hi
+|eth_ip_if.eth_mac_0_regs.cntr_tx_65b_to_127b_hi
+|eth_ip_if_eth_mac_0_regs_cntr_tx_65b_to_127b_hi
 
 |0x41868
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_128b_to_255b_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_128b_to_255b_lo
+|eth_ip_if.eth_mac_0_regs.cntr_tx_128b_to_255b_lo
+|eth_ip_if_eth_mac_0_regs_cntr_tx_128b_to_255b_lo
 
 |0x4186c
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_128b_to_255b_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_128b_to_255b_hi
+|eth_ip_if.eth_mac_0_regs.cntr_tx_128b_to_255b_hi
+|eth_ip_if_eth_mac_0_regs_cntr_tx_128b_to_255b_hi
 
 |0x41870
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_256b_to_511b_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_256b_to_511b_lo
+|eth_ip_if.eth_mac_0_regs.cntr_tx_256b_to_511b_lo
+|eth_ip_if_eth_mac_0_regs_cntr_tx_256b_to_511b_lo
 
 |0x41874
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_256b_to_511b_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_256b_to_511b_hi
+|eth_ip_if.eth_mac_0_regs.cntr_tx_256b_to_511b_hi
+|eth_ip_if_eth_mac_0_regs_cntr_tx_256b_to_511b_hi
 
 |0x41878
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_512b_to_1023b_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_512b_to_1023b_lo
+|eth_ip_if.eth_mac_0_regs.cntr_tx_512b_to_1023b_lo
+|eth_ip_if_eth_mac_0_regs_cntr_tx_512b_to_1023b_lo
 
 |0x4187c
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_512b_to_1023b_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_512b_to_1023b_hi
+|eth_ip_if.eth_mac_0_regs.cntr_tx_512b_to_1023b_hi
+|eth_ip_if_eth_mac_0_regs_cntr_tx_512b_to_1023b_hi
 
 |0x41880
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_1024b_to_1518b_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_1024b_to_1518b_lo
+|eth_ip_if.eth_mac_0_regs.cntr_tx_1024b_to_1518b_lo
+|eth_ip_if_eth_mac_0_regs_cntr_tx_1024b_to_1518b_lo
 
 |0x41884
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_1024b_to_1518b_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_1024b_to_1518b_hi
+|eth_ip_if.eth_mac_0_regs.cntr_tx_1024b_to_1518b_hi
+|eth_ip_if_eth_mac_0_regs_cntr_tx_1024b_to_1518b_hi
 
 |0x41888
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_1519b_to_maxb_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_1519b_to_maxb_lo
+|eth_ip_if.eth_mac_0_regs.cntr_tx_1519b_to_maxb_lo
+|eth_ip_if_eth_mac_0_regs_cntr_tx_1519b_to_maxb_lo
 
 |0x4188c
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_1519b_to_maxb_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_1519b_to_maxb_hi
+|eth_ip_if.eth_mac_0_regs.cntr_tx_1519b_to_maxb_hi
+|eth_ip_if_eth_mac_0_regs_cntr_tx_1519b_to_maxb_hi
 
 |0x41910
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_dropped_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_dropped_lo
+|eth_ip_if.eth_mac_0_regs.cntr_tx_dropped_lo
+|eth_ip_if_eth_mac_0_regs_cntr_tx_dropped_lo
 
 |0x41914
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_tx_dropped_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_tx_dropped_hi
+|eth_ip_if.eth_mac_0_regs.cntr_tx_dropped_hi
+|eth_ip_if_eth_mac_0_regs_cntr_tx_dropped_hi
 
 |0x41934
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_fragments_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_fragments_lo
+|eth_ip_if.eth_mac_0_regs.cntr_rx_fragments_lo
+|eth_ip_if_eth_mac_0_regs_cntr_rx_fragments_lo
 
 |0x41938
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_fragments_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_fragments_hi
+|eth_ip_if.eth_mac_0_regs.cntr_rx_fragments_hi
+|eth_ip_if_eth_mac_0_regs_cntr_rx_fragments_hi
 
 |0x4193c
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_jabbers_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_jabbers_lo
+|eth_ip_if.eth_mac_0_regs.cntr_rx_jabbers_lo
+|eth_ip_if_eth_mac_0_regs_cntr_rx_jabbers_lo
 
 |0x41940
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_jabbers_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_jabbers_hi
+|eth_ip_if.eth_mac_0_regs.cntr_rx_jabbers_hi
+|eth_ip_if_eth_mac_0_regs_cntr_rx_jabbers_hi
 
 |0x4194c
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_fcs_errs_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_fcs_errs_lo
+|eth_ip_if.eth_mac_0_regs.cntr_rx_fcs_errs_lo
+|eth_ip_if_eth_mac_0_regs_cntr_rx_fcs_errs_lo
 
 |0x41950
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_fcs_errs_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_fcs_errs_hi
+|eth_ip_if.eth_mac_0_regs.cntr_rx_fcs_errs_hi
+|eth_ip_if_eth_mac_0_regs_cntr_rx_fcs_errs_hi
 
 |0x4198c
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_64b_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_64b_lo
+|eth_ip_if.eth_mac_0_regs.cntr_rx_64b_lo
+|eth_ip_if_eth_mac_0_regs_cntr_rx_64b_lo
 
 |0x41990
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_64b_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_64b_hi
+|eth_ip_if.eth_mac_0_regs.cntr_rx_64b_hi
+|eth_ip_if_eth_mac_0_regs_cntr_rx_64b_hi
 
 |0x41994
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_65b_to_127b_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_65b_to_127b_lo
+|eth_ip_if.eth_mac_0_regs.cntr_rx_65b_to_127b_lo
+|eth_ip_if_eth_mac_0_regs_cntr_rx_65b_to_127b_lo
 
 |0x41998
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_65b_to_127b_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_65b_to_127b_hi
+|eth_ip_if.eth_mac_0_regs.cntr_rx_65b_to_127b_hi
+|eth_ip_if_eth_mac_0_regs_cntr_rx_65b_to_127b_hi
 
 |0x4199c
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_128b_to_255b_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_128b_to_255b_lo
+|eth_ip_if.eth_mac_0_regs.cntr_rx_128b_to_255b_lo
+|eth_ip_if_eth_mac_0_regs_cntr_rx_128b_to_255b_lo
 
 |0x419a0
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_128b_to_255b_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_128b_to_255b_hi
+|eth_ip_if.eth_mac_0_regs.cntr_rx_128b_to_255b_hi
+|eth_ip_if_eth_mac_0_regs_cntr_rx_128b_to_255b_hi
 
 |0x419a4
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_256b_to_511b_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_256b_to_511b_lo
+|eth_ip_if.eth_mac_0_regs.cntr_rx_256b_to_511b_lo
+|eth_ip_if_eth_mac_0_regs_cntr_rx_256b_to_511b_lo
 
 |0x419a8
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_256b_to_511b_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_256b_to_511b_hi
+|eth_ip_if.eth_mac_0_regs.cntr_rx_256b_to_511b_hi
+|eth_ip_if_eth_mac_0_regs_cntr_rx_256b_to_511b_hi
 
 |0x419ac
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_512b_to_1023b_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_512b_to_1023b_lo
+|eth_ip_if.eth_mac_0_regs.cntr_rx_512b_to_1023b_lo
+|eth_ip_if_eth_mac_0_regs_cntr_rx_512b_to_1023b_lo
 
 |0x419b0
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_512b_to_1023b_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_512b_to_1023b_hi
+|eth_ip_if.eth_mac_0_regs.cntr_rx_512b_to_1023b_hi
+|eth_ip_if_eth_mac_0_regs_cntr_rx_512b_to_1023b_hi
 
 |0x419b4
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_1024b_to_1518b_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_1024b_to_1518b_lo
+|eth_ip_if.eth_mac_0_regs.cntr_rx_1024b_to_1518b_lo
+|eth_ip_if_eth_mac_0_regs_cntr_rx_1024b_to_1518b_lo
 
 |0x419b8
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_1024b_to_1518b_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_1024b_to_1518b_hi
+|eth_ip_if.eth_mac_0_regs.cntr_rx_1024b_to_1518b_hi
+|eth_ip_if_eth_mac_0_regs_cntr_rx_1024b_to_1518b_hi
 
 |0x419bc
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_1519b_to_maxb_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_1519b_to_maxb_lo
+|eth_ip_if.eth_mac_0_regs.cntr_rx_1519b_to_maxb_lo
+|eth_ip_if_eth_mac_0_regs_cntr_rx_1519b_to_maxb_lo
 
 |0x419c0
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_1519b_to_maxb_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_1519b_to_maxb_hi
+|eth_ip_if.eth_mac_0_regs.cntr_rx_1519b_to_maxb_hi
+|eth_ip_if_eth_mac_0_regs_cntr_rx_1519b_to_maxb_hi
 
 |0x41a44
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_dropped_lo
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_dropped_lo
+|eth_ip_if.eth_mac_0_regs.cntr_rx_dropped_lo
+|eth_ip_if_eth_mac_0_regs_cntr_rx_dropped_lo
 
 |0x41a48
 |REG
-|eth_mac_ip.eth_mac_0_regs.cntr_rx_dropped_hi
-|eth_mac_ip_eth_mac_0_regs_cntr_rx_dropped_hi
+|eth_ip_if.eth_mac_0_regs.cntr_rx_dropped_hi
+|eth_ip_if_eth_mac_0_regs_cntr_rx_dropped_hi
 
 |0x46070
 |REG
-|eth_mac_ip.eth_mac_0_regs.xcvr_lbpk
-|eth_mac_ip_eth_mac_0_regs_xcvr_lbpk
+|eth_ip_if.eth_mac_0_regs.xcvr_lbpk
+|eth_ip_if_eth_mac_0_regs_xcvr_lbpk
 
 |0x50000-0x5ffff
 |SUBMAP
-|eth_mac_ip.eth_mac_1_regs
-|eth_mac_ip_eth_mac_1_regs
+|eth_ip_if.eth_mac_1_regs
+|eth_ip_if_eth_mac_1_regs
 
 |0x50100
 |REG
-|eth_mac_ip.eth_mac_1_regs.gui_options
-|eth_mac_ip_eth_mac_1_regs_gui_options
+|eth_ip_if.eth_mac_1_regs.gui_options
+|eth_ip_if_eth_mac_1_regs_gui_options
 
 |0x50104
 |REG
-|eth_mac_ip.eth_mac_1_regs.qhip_scratch
-|eth_mac_ip_eth_mac_1_regs_qhip_scratch
+|eth_ip_if.eth_mac_1_regs.qhip_scratch
+|eth_ip_if_eth_mac_1_regs_qhip_scratch
 
 |0x50108
 |REG
-|eth_mac_ip.eth_mac_1_regs.soft_reset_ctrl
-|eth_mac_ip_eth_mac_1_regs_soft_reset_ctrl
+|eth_ip_if.eth_mac_1_regs.soft_reset_ctrl
+|eth_ip_if_eth_mac_1_regs_soft_reset_ctrl
 
 |0x5010c
 |REG
-|eth_mac_ip.eth_mac_1_regs.reset_status
-|eth_mac_ip_eth_mac_1_regs_reset_status
+|eth_ip_if.eth_mac_1_regs.reset_status
+|eth_ip_if_eth_mac_1_regs_reset_status
 
 |0x50110
 |REG
-|eth_mac_ip.eth_mac_1_regs.phy_tx_pll_locked
-|eth_mac_ip_eth_mac_1_regs_phy_tx_pll_locked
+|eth_ip_if.eth_mac_1_regs.phy_tx_pll_locked
+|eth_ip_if_eth_mac_1_regs_phy_tx_pll_locked
 
 |0x50114
 |REG
-|eth_mac_ip.eth_mac_1_regs.phy_rx_cdr_pll_locked
-|eth_mac_ip_eth_mac_1_regs_phy_rx_cdr_pll_locked
+|eth_ip_if.eth_mac_1_regs.phy_rx_cdr_pll_locked
+|eth_ip_if_eth_mac_1_regs_phy_rx_cdr_pll_locked
 
 |0x50118
 |REG
-|eth_mac_ip.eth_mac_1_regs.pcs_status
-|eth_mac_ip_eth_mac_1_regs_pcs_status
+|eth_ip_if.eth_mac_1_regs.pcs_status
+|eth_ip_if_eth_mac_1_regs_pcs_status
 
 |0x51000
 |REG
-|eth_mac_ip.eth_mac_1_regs.config_ctrl
-|eth_mac_ip_eth_mac_1_regs_config_ctrl
+|eth_ip_if.eth_mac_1_regs.config_ctrl
+|eth_ip_if_eth_mac_1_regs_config_ctrl
 
 |0x51228
 |REG
-|eth_mac_ip.eth_mac_1_regs.rxmac_ehip_cfg
-|eth_mac_ip_eth_mac_1_regs_rxmac_ehip_cfg
+|eth_ip_if.eth_mac_1_regs.rxmac_ehip_cfg
+|eth_ip_if_eth_mac_1_regs_rxmac_ehip_cfg
 
 |0x51274
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_config
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_config
+|eth_ip_if.eth_mac_1_regs.cntr_tx_config
+|eth_ip_if_eth_mac_1_regs_cntr_tx_config
 
 |0x51278
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_config
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_config
+|eth_ip_if.eth_mac_1_regs.cntr_rx_config
+|eth_ip_if_eth_mac_1_regs_cntr_rx_config
 
 |0x51800
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_fragments_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_fragments_lo
+|eth_ip_if.eth_mac_1_regs.cntr_tx_fragments_lo
+|eth_ip_if_eth_mac_1_regs_cntr_tx_fragments_lo
 
 |0x51804
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_fragments_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_fragments_hi
+|eth_ip_if.eth_mac_1_regs.cntr_tx_fragments_hi
+|eth_ip_if_eth_mac_1_regs_cntr_tx_fragments_hi
 
 |0x51808
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_jabbers_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_jabbers_lo
+|eth_ip_if.eth_mac_1_regs.cntr_tx_jabbers_lo
+|eth_ip_if_eth_mac_1_regs_cntr_tx_jabbers_lo
 
 |0x5180c
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_jabbers_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_jabbers_hi
+|eth_ip_if.eth_mac_1_regs.cntr_tx_jabbers_hi
+|eth_ip_if_eth_mac_1_regs_cntr_tx_jabbers_hi
 
 |0x51858
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_64b_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_64b_lo
+|eth_ip_if.eth_mac_1_regs.cntr_tx_64b_lo
+|eth_ip_if_eth_mac_1_regs_cntr_tx_64b_lo
 
 |0x5185c
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_64b_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_64b_hi
+|eth_ip_if.eth_mac_1_regs.cntr_tx_64b_hi
+|eth_ip_if_eth_mac_1_regs_cntr_tx_64b_hi
 
 |0x51860
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_65b_to_127b_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_65b_to_127b_lo
+|eth_ip_if.eth_mac_1_regs.cntr_tx_65b_to_127b_lo
+|eth_ip_if_eth_mac_1_regs_cntr_tx_65b_to_127b_lo
 
 |0x51864
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_65b_to_127b_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_65b_to_127b_hi
+|eth_ip_if.eth_mac_1_regs.cntr_tx_65b_to_127b_hi
+|eth_ip_if_eth_mac_1_regs_cntr_tx_65b_to_127b_hi
 
 |0x51868
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_128b_to_255b_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_128b_to_255b_lo
+|eth_ip_if.eth_mac_1_regs.cntr_tx_128b_to_255b_lo
+|eth_ip_if_eth_mac_1_regs_cntr_tx_128b_to_255b_lo
 
 |0x5186c
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_128b_to_255b_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_128b_to_255b_hi
+|eth_ip_if.eth_mac_1_regs.cntr_tx_128b_to_255b_hi
+|eth_ip_if_eth_mac_1_regs_cntr_tx_128b_to_255b_hi
 
 |0x51870
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_256b_to_511b_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_256b_to_511b_lo
+|eth_ip_if.eth_mac_1_regs.cntr_tx_256b_to_511b_lo
+|eth_ip_if_eth_mac_1_regs_cntr_tx_256b_to_511b_lo
 
 |0x51874
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_256b_to_511b_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_256b_to_511b_hi
+|eth_ip_if.eth_mac_1_regs.cntr_tx_256b_to_511b_hi
+|eth_ip_if_eth_mac_1_regs_cntr_tx_256b_to_511b_hi
 
 |0x51878
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_512b_to_1023b_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_512b_to_1023b_lo
+|eth_ip_if.eth_mac_1_regs.cntr_tx_512b_to_1023b_lo
+|eth_ip_if_eth_mac_1_regs_cntr_tx_512b_to_1023b_lo
 
 |0x5187c
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_512b_to_1023b_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_512b_to_1023b_hi
+|eth_ip_if.eth_mac_1_regs.cntr_tx_512b_to_1023b_hi
+|eth_ip_if_eth_mac_1_regs_cntr_tx_512b_to_1023b_hi
 
 |0x51880
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_1024b_to_1518b_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_1024b_to_1518b_lo
+|eth_ip_if.eth_mac_1_regs.cntr_tx_1024b_to_1518b_lo
+|eth_ip_if_eth_mac_1_regs_cntr_tx_1024b_to_1518b_lo
 
 |0x51884
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_1024b_to_1518b_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_1024b_to_1518b_hi
+|eth_ip_if.eth_mac_1_regs.cntr_tx_1024b_to_1518b_hi
+|eth_ip_if_eth_mac_1_regs_cntr_tx_1024b_to_1518b_hi
 
 |0x51888
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_1519b_to_maxb_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_1519b_to_maxb_lo
+|eth_ip_if.eth_mac_1_regs.cntr_tx_1519b_to_maxb_lo
+|eth_ip_if_eth_mac_1_regs_cntr_tx_1519b_to_maxb_lo
 
 |0x5188c
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_1519b_to_maxb_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_1519b_to_maxb_hi
+|eth_ip_if.eth_mac_1_regs.cntr_tx_1519b_to_maxb_hi
+|eth_ip_if_eth_mac_1_regs_cntr_tx_1519b_to_maxb_hi
 
 |0x51910
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_dropped_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_dropped_lo
+|eth_ip_if.eth_mac_1_regs.cntr_tx_dropped_lo
+|eth_ip_if_eth_mac_1_regs_cntr_tx_dropped_lo
 
 |0x51914
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_tx_dropped_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_tx_dropped_hi
+|eth_ip_if.eth_mac_1_regs.cntr_tx_dropped_hi
+|eth_ip_if_eth_mac_1_regs_cntr_tx_dropped_hi
 
 |0x51934
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_fragments_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_fragments_lo
+|eth_ip_if.eth_mac_1_regs.cntr_rx_fragments_lo
+|eth_ip_if_eth_mac_1_regs_cntr_rx_fragments_lo
 
 |0x51938
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_fragments_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_fragments_hi
+|eth_ip_if.eth_mac_1_regs.cntr_rx_fragments_hi
+|eth_ip_if_eth_mac_1_regs_cntr_rx_fragments_hi
 
 |0x5193c
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_jabbers_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_jabbers_lo
+|eth_ip_if.eth_mac_1_regs.cntr_rx_jabbers_lo
+|eth_ip_if_eth_mac_1_regs_cntr_rx_jabbers_lo
 
 |0x51940
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_jabbers_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_jabbers_hi
+|eth_ip_if.eth_mac_1_regs.cntr_rx_jabbers_hi
+|eth_ip_if_eth_mac_1_regs_cntr_rx_jabbers_hi
 
 |0x5194c
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_fcs_errs_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_fcs_errs_lo
+|eth_ip_if.eth_mac_1_regs.cntr_rx_fcs_errs_lo
+|eth_ip_if_eth_mac_1_regs_cntr_rx_fcs_errs_lo
 
 |0x51950
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_fcs_errs_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_fcs_errs_hi
+|eth_ip_if.eth_mac_1_regs.cntr_rx_fcs_errs_hi
+|eth_ip_if_eth_mac_1_regs_cntr_rx_fcs_errs_hi
 
 |0x5198c
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_64b_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_64b_lo
+|eth_ip_if.eth_mac_1_regs.cntr_rx_64b_lo
+|eth_ip_if_eth_mac_1_regs_cntr_rx_64b_lo
 
 |0x51990
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_64b_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_64b_hi
+|eth_ip_if.eth_mac_1_regs.cntr_rx_64b_hi
+|eth_ip_if_eth_mac_1_regs_cntr_rx_64b_hi
 
 |0x51994
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_65b_to_127b_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_65b_to_127b_lo
+|eth_ip_if.eth_mac_1_regs.cntr_rx_65b_to_127b_lo
+|eth_ip_if_eth_mac_1_regs_cntr_rx_65b_to_127b_lo
 
 |0x51998
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_65b_to_127b_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_65b_to_127b_hi
+|eth_ip_if.eth_mac_1_regs.cntr_rx_65b_to_127b_hi
+|eth_ip_if_eth_mac_1_regs_cntr_rx_65b_to_127b_hi
 
 |0x5199c
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_128b_to_255b_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_128b_to_255b_lo
+|eth_ip_if.eth_mac_1_regs.cntr_rx_128b_to_255b_lo
+|eth_ip_if_eth_mac_1_regs_cntr_rx_128b_to_255b_lo
 
 |0x519a0
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_128b_to_255b_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_128b_to_255b_hi
+|eth_ip_if.eth_mac_1_regs.cntr_rx_128b_to_255b_hi
+|eth_ip_if_eth_mac_1_regs_cntr_rx_128b_to_255b_hi
 
 |0x519a4
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_256b_to_511b_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_256b_to_511b_lo
+|eth_ip_if.eth_mac_1_regs.cntr_rx_256b_to_511b_lo
+|eth_ip_if_eth_mac_1_regs_cntr_rx_256b_to_511b_lo
 
 |0x519a8
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_256b_to_511b_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_256b_to_511b_hi
+|eth_ip_if.eth_mac_1_regs.cntr_rx_256b_to_511b_hi
+|eth_ip_if_eth_mac_1_regs_cntr_rx_256b_to_511b_hi
 
 |0x519ac
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_512b_to_1023b_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_512b_to_1023b_lo
+|eth_ip_if.eth_mac_1_regs.cntr_rx_512b_to_1023b_lo
+|eth_ip_if_eth_mac_1_regs_cntr_rx_512b_to_1023b_lo
 
 |0x519b0
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_512b_to_1023b_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_512b_to_1023b_hi
+|eth_ip_if.eth_mac_1_regs.cntr_rx_512b_to_1023b_hi
+|eth_ip_if_eth_mac_1_regs_cntr_rx_512b_to_1023b_hi
 
 |0x519b4
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_1024b_to_1518b_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_1024b_to_1518b_lo
+|eth_ip_if.eth_mac_1_regs.cntr_rx_1024b_to_1518b_lo
+|eth_ip_if_eth_mac_1_regs_cntr_rx_1024b_to_1518b_lo
 
 |0x519b8
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_1024b_to_1518b_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_1024b_to_1518b_hi
+|eth_ip_if.eth_mac_1_regs.cntr_rx_1024b_to_1518b_hi
+|eth_ip_if_eth_mac_1_regs_cntr_rx_1024b_to_1518b_hi
 
 |0x519bc
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_1519b_to_maxb_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_1519b_to_maxb_lo
+|eth_ip_if.eth_mac_1_regs.cntr_rx_1519b_to_maxb_lo
+|eth_ip_if_eth_mac_1_regs_cntr_rx_1519b_to_maxb_lo
 
 |0x519c0
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_1519b_to_maxb_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_1519b_to_maxb_hi
+|eth_ip_if.eth_mac_1_regs.cntr_rx_1519b_to_maxb_hi
+|eth_ip_if_eth_mac_1_regs_cntr_rx_1519b_to_maxb_hi
 
 |0x51a44
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_dropped_lo
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_dropped_lo
+|eth_ip_if.eth_mac_1_regs.cntr_rx_dropped_lo
+|eth_ip_if_eth_mac_1_regs_cntr_rx_dropped_lo
 
 |0x51a48
 |REG
-|eth_mac_ip.eth_mac_1_regs.cntr_rx_dropped_hi
-|eth_mac_ip_eth_mac_1_regs_cntr_rx_dropped_hi
+|eth_ip_if.eth_mac_1_regs.cntr_rx_dropped_hi
+|eth_ip_if_eth_mac_1_regs_cntr_rx_dropped_hi
 
 |0x56070
 |REG
-|eth_mac_ip.eth_mac_1_regs.xcvr_lbpk
-|eth_mac_ip_eth_mac_1_regs_xcvr_lbpk
+|eth_ip_if.eth_mac_1_regs.xcvr_lbpk
+|eth_ip_if_eth_mac_1_regs_xcvr_lbpk
 
 |0x60000-0x6ffff
 |SUBMAP
-|eth_mac_ip.eth_xcvr_n_regs
-|eth_mac_ip_eth_xcvr_n_regs
+|eth_ip_if.eth_xcvr_n_regs
+|eth_ip_if_eth_xcvr_n_regs
 
 |0x6003c
 |REG
-|eth_mac_ip.eth_xcvr_n_regs.xcvr_link_test_ctrl
-|eth_mac_ip_eth_xcvr_n_regs_xcvr_link_test_ctrl
+|eth_ip_if.eth_xcvr_n_regs.xcvr_link_test_ctrl
+|eth_ip_if_eth_xcvr_n_regs_xcvr_link_test_ctrl
 
 |0x60040
 |REG
-|eth_mac_ip.eth_xcvr_n_regs.xcvr_phy_test_ctrl
-|eth_mac_ip_eth_xcvr_n_regs_xcvr_phy_test_ctrl
+|eth_ip_if.eth_xcvr_n_regs.xcvr_phy_test_ctrl
+|eth_ip_if_eth_xcvr_n_regs_xcvr_phy_test_ctrl
 
 |0x6fffc
 |REG
-|eth_mac_ip.eth_xcvr_n_regs.cfg_lane_number
-|eth_mac_ip_eth_xcvr_n_regs_cfg_lane_number
+|eth_ip_if.eth_xcvr_n_regs.cfg_lane_number
+|eth_ip_if_eth_xcvr_n_regs_cfg_lane_number
 
 |0x70000-0x7001f
 |SUBMAP
-|eth_mac_ip.eth_mac_0_ip_adapter
-|eth_mac_ip_eth_mac_0_ip_adapter
+|eth_ip_if.eth_mac_0_ip_adapter
+|eth_ip_if_eth_mac_0_ip_adapter
 
 |0x70000-0x70007
 |SUBMAP
-|eth_mac_ip.eth_mac_0_ip_adapter.ip_resets
-|eth_mac_ip_eth_mac_0_ip_adapter_ip_resets
+|eth_ip_if.eth_mac_0_ip_adapter.ip_resets
+|eth_ip_if_eth_mac_0_ip_adapter_ip_resets
 
 |0x70000
 |REG
-|eth_mac_ip.eth_mac_0_ip_adapter.ip_resets.ResetControl
-|eth_mac_ip_eth_mac_0_ip_adapter_ip_resets_ResetControl
+|eth_ip_if.eth_mac_0_ip_adapter.ip_resets.ResetControl
+|eth_ip_if_eth_mac_0_ip_adapter_ip_resets_ResetControl
 
 |0x70004
 |REG
-|eth_mac_ip.eth_mac_0_ip_adapter.ip_resets.ResetStatus
-|eth_mac_ip_eth_mac_0_ip_adapter_ip_resets_ResetStatus
+|eth_ip_if.eth_mac_0_ip_adapter.ip_resets.ResetStatus
+|eth_ip_if_eth_mac_0_ip_adapter_ip_resets_ResetStatus
 
 |0x70008
 |REG
-|eth_mac_ip.eth_mac_0_ip_adapter.ip_reset_acks
-|eth_mac_ip_eth_mac_0_ip_adapter_ip_reset_acks
+|eth_ip_if.eth_mac_0_ip_adapter.ip_reset_acks
+|eth_ip_if_eth_mac_0_ip_adapter_ip_reset_acks
 
 |0x7000c
 |REG
-|eth_mac_ip.eth_mac_0_ip_adapter.ip_tx_stats
-|eth_mac_ip_eth_mac_0_ip_adapter_ip_tx_stats
+|eth_ip_if.eth_mac_0_ip_adapter.ip_tx_stats
+|eth_ip_if_eth_mac_0_ip_adapter_ip_tx_stats
 
 |0x70010
 |REG
-|eth_mac_ip.eth_mac_0_ip_adapter.ip_rx_stats
-|eth_mac_ip_eth_mac_0_ip_adapter_ip_rx_stats
+|eth_ip_if.eth_mac_0_ip_adapter.ip_rx_stats
+|eth_ip_if_eth_mac_0_ip_adapter_ip_rx_stats
 
 |0x70014
 |REG
-|eth_mac_ip.eth_mac_0_ip_adapter.data_path_ctrl
-|eth_mac_ip_eth_mac_0_ip_adapter_data_path_ctrl
+|eth_ip_if.eth_mac_0_ip_adapter.data_path_ctrl
+|eth_ip_if_eth_mac_0_ip_adapter_data_path_ctrl
 
 |0x70018
 |REG
-|eth_mac_ip.eth_mac_0_ip_adapter.avl_bus_ctrl
-|eth_mac_ip_eth_mac_0_ip_adapter_avl_bus_ctrl
+|eth_ip_if.eth_mac_0_ip_adapter.avl_bus_ctrl
+|eth_ip_if_eth_mac_0_ip_adapter_avl_bus_ctrl
 
 |0x7001c
 |REG
-|eth_mac_ip.eth_mac_0_ip_adapter.xcvr_regs_ctrl
-|eth_mac_ip_eth_mac_0_ip_adapter_xcvr_regs_ctrl
+|eth_ip_if.eth_mac_0_ip_adapter.xcvr_regs_ctrl
+|eth_ip_if_eth_mac_0_ip_adapter_xcvr_regs_ctrl
 
 |0x70020-0x7003f
 |SUBMAP
-|eth_mac_ip.eth_mac_1_ip_adapter
-|eth_mac_ip_eth_mac_1_ip_adapter
+|eth_ip_if.eth_mac_1_ip_adapter
+|eth_ip_if_eth_mac_1_ip_adapter
 
 |0x70020-0x70027
 |SUBMAP
-|eth_mac_ip.eth_mac_1_ip_adapter.ip_resets
-|eth_mac_ip_eth_mac_1_ip_adapter_ip_resets
+|eth_ip_if.eth_mac_1_ip_adapter.ip_resets
+|eth_ip_if_eth_mac_1_ip_adapter_ip_resets
 
 |0x70020
 |REG
-|eth_mac_ip.eth_mac_1_ip_adapter.ip_resets.ResetControl
-|eth_mac_ip_eth_mac_1_ip_adapter_ip_resets_ResetControl
+|eth_ip_if.eth_mac_1_ip_adapter.ip_resets.ResetControl
+|eth_ip_if_eth_mac_1_ip_adapter_ip_resets_ResetControl
 
 |0x70024
 |REG
-|eth_mac_ip.eth_mac_1_ip_adapter.ip_resets.ResetStatus
-|eth_mac_ip_eth_mac_1_ip_adapter_ip_resets_ResetStatus
+|eth_ip_if.eth_mac_1_ip_adapter.ip_resets.ResetStatus
+|eth_ip_if_eth_mac_1_ip_adapter_ip_resets_ResetStatus
 
 |0x70028
 |REG
-|eth_mac_ip.eth_mac_1_ip_adapter.ip_reset_acks
-|eth_mac_ip_eth_mac_1_ip_adapter_ip_reset_acks
+|eth_ip_if.eth_mac_1_ip_adapter.ip_reset_acks
+|eth_ip_if_eth_mac_1_ip_adapter_ip_reset_acks
 
 |0x7002c
 |REG
-|eth_mac_ip.eth_mac_1_ip_adapter.ip_tx_stats
-|eth_mac_ip_eth_mac_1_ip_adapter_ip_tx_stats
+|eth_ip_if.eth_mac_1_ip_adapter.ip_tx_stats
+|eth_ip_if_eth_mac_1_ip_adapter_ip_tx_stats
 
 |0x70030
 |REG
-|eth_mac_ip.eth_mac_1_ip_adapter.ip_rx_stats
-|eth_mac_ip_eth_mac_1_ip_adapter_ip_rx_stats
+|eth_ip_if.eth_mac_1_ip_adapter.ip_rx_stats
+|eth_ip_if_eth_mac_1_ip_adapter_ip_rx_stats
 
 |0x70034
 |REG
-|eth_mac_ip.eth_mac_1_ip_adapter.data_path_ctrl
-|eth_mac_ip_eth_mac_1_ip_adapter_data_path_ctrl
+|eth_ip_if.eth_mac_1_ip_adapter.data_path_ctrl
+|eth_ip_if_eth_mac_1_ip_adapter_data_path_ctrl
 
 |0x70038
 |REG
-|eth_mac_ip.eth_mac_1_ip_adapter.avl_bus_ctrl
-|eth_mac_ip_eth_mac_1_ip_adapter_avl_bus_ctrl
+|eth_ip_if.eth_mac_1_ip_adapter.avl_bus_ctrl
+|eth_ip_if_eth_mac_1_ip_adapter_avl_bus_ctrl
 
 |0x7003c
 |REG
-|eth_mac_ip.eth_mac_1_ip_adapter.xcvr_regs_ctrl
-|eth_mac_ip_eth_mac_1_ip_adapter_xcvr_regs_ctrl
+|eth_ip_if.eth_mac_1_ip_adapter.xcvr_regs_ctrl
+|eth_ip_if_eth_mac_1_ip_adapter_xcvr_regs_ctrl
 
 |0x80000-0x81fff
 |SUBMAP
