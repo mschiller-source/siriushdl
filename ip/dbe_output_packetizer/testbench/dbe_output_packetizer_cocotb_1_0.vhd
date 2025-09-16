@@ -488,11 +488,15 @@ begin
       end if;
 
       -- Final test reporting
-      report_on_test(tb_name, test_select, test_flags);
+      -- Dont' report on test
+      -- Let cocotb infer results from asserts
+      --report_on_test(tb_name, test_select, test_flags);
     end loop;
 
     -- Summarize the results
-    report_test_summary(tb_name, test_flags);
+    -- Dont' report on test
+    -- Let cocotb infer results from asserts
+    --report_test_summary(tb_name, test_flags);
 
     -- Final wait to end process
     o_test_done <= '1';

@@ -68,7 +68,7 @@ library siriushdl;
 
 entity tb_egress_port_1_0 is
   generic (
-    runner_cfg        : string -- Required by VUnit
+    runner_cfg        : string; -- Required by VUnit
     num_srcs          : natural;
     seg_bus_width     : natural range 64 to 1024;
     num_segs          : natural range 1 to 16;

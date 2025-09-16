@@ -145,7 +145,7 @@ architecture rtl of egress_port_1_0 is
   signal pb_drop_event        : std_logic_vector(g_num_srcs-1 downto 0);
   signal pb_drop_cnt          : slv_array(g_num_srcs-1 downto 0)(1 downto 0);
 
-  signal rd_seg_bus_if        : seg_bus_if_record_array(g_num_srcs-1 downto 0)(
+  signal rd_seg_bus_if        : seg_bus_if_record_array(c_max_srcs-1 downto 0)(
                                   data(g_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0),
                                   inframe(g_num_segs-1 downto 0),
                                   eop_empty(g_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
@@ -157,9 +157,9 @@ architecture rtl of egress_port_1_0 is
   ----------------------------
   -- Egress Scheduler
   ----------------------------
-  signal rd_pkt_avail         : std_logic_vector(g_num_srcs-1 downto 0);
-  signal rd_pkt_abort         : std_logic_vector(g_num_srcs-1 downto 0);
-  signal rd_pkt_blen          : slv_array(g_num_srcs-1 downto 0)(c_max_frame_size_bytes_log downto 0);
+  signal rd_pkt_avail         : std_logic_vector(c_max_srcs-1 downto 0);
+  signal rd_pkt_abort         : std_logic_vector(c_max_srcs-1 downto 0);
+  signal rd_pkt_blen          : slv_array(c_max_srcs-1 downto 0)(c_max_frame_size_bytes_log downto 0);
   signal rd_req               : std_logic_vector(g_num_srcs-1 downto 0);
   signal rd_abort             : std_logic;
   signal rd_short             : std_logic;
@@ -610,23 +610,15 @@ begin
 
     else generate
     begin
-      -- Don't send any drops from this port
-      xfer_drop_cnt_dest(src)  <= (others=>'0');
-      xfer_drop_cnt_valid(src) <= '0';
+      -- Dont' output to the output selector
+      rd_seg_bus_if(src).valid     <= '0';
+      rd_seg_bus_if(src).inframe   <= (i_src_seg_bus_if(src).inframe'range=>'0');
+      rd_seg_bus_if(src).data      <= (i_src_seg_bus_if(src).data'range=>(i_src_seg_bus_if(src).data(0)'range=>'0'));
+      rd_seg_bus_if(src).eop_empty <= (i_src_seg_bus_if(src).eop_empty'range=>(i_src_seg_bus_if(src).eop_empty(0)'range=>'0'));
 
-      -- Don't send anything to the scheduler from this port
       rd_pkt_avail(src) <= '0';
       rd_pkt_abort(src) <= '0';
       rd_pkt_blen(src)  <= (others=>'0');
-
-      -- Don't send anything to the output mux from this port
-      rd_seg_bus_if(src).valid     <= '0';
-      rd_seg_bus_if(src).data      <= (others=>(others=>'0'));
-      rd_seg_bus_if(src).inframe   <= (others=>'0');
-      rd_seg_bus_if(src).eop_empty <= (others=>(others=>'0'));
-      rd_sop(src)                  <= (others=>'0');
-      rd_seg_en(src)               <= (others=>'0');
-      rd_eop(src)                  <= (others=>'0');
 
       -- Cheby regs contain hard-coded max number of srcs for all stats
       -- Assign to '0' if unused
@@ -790,9 +782,9 @@ begin
       port_ready                => i_dest_port_ready,
       
       -- Source Buffer Status
-      src_rd_pkt_avail          => rd_pkt_avail,
-      src_rd_pkt_abort          => rd_pkt_abort,
-      src_rd_pkt_blen           => rd_pkt_blen,
+      src_rd_pkt_avail          => rd_pkt_avail(g_num_srcs-1 downto 0),
+      src_rd_pkt_abort          => rd_pkt_abort(g_num_srcs-1 downto 0),
+      src_rd_pkt_blen           => rd_pkt_blen(g_num_srcs-1 downto 0),
                                 
       -- Rd Requests
       src_rd_req                => rd_req,

@@ -67,7 +67,6 @@ entity dbe_switch_cocotb_1_0 is
 
     -- Test Config
     i_sop_seg_mode              : in  natural;
-    i_err_inject_mode           : in  natural;
     i_frame_len_min             : in  natural;
     i_frame_len_max             : in  natural;
 
@@ -323,20 +322,7 @@ architecture tb of dbe_switch_cocotb_1_0 is
   signal ana_rx_fcs_errs             : natural_array(c_num_ports-1 downto 0);
   signal ana_rx_lat_errs             : natural_array(c_num_ports-1 downto 0);
                                  
-  -- Data logging Utilities
-  signal data_log_frame_valid        : std_logic_vector(c_num_ports-1 downto 0);
-  signal data_log_frame              : protocol_frame_record_array(c_num_ports-1 downto 0);
-
-  -- Monitors
-  signal parser_etype_err_cnt        : natural_array(c_num_ports-1 downto 0);
-  signal parser_ipv4_hdr_err_cnt     : natural_array(c_num_ports-1 downto 0);
-  signal parser_ipv4_prot_err_cnt    : natural_array(c_num_ports-1 downto 0);
-
   -- UUT
-  -- AXI connections
-  signal gen_axi_mm_c_to_w           : t_axi_mm_lite32_c_to_w;
-  signal gen_axi_mm_w_to_c           : t_axi_mm_lite32_w_to_c;
-  
   -- DBE Switch                                     
   signal switch_axi_mm_c_to_w        : t_axi_mm_lite32_c_to_w;
   signal switch_axi_mm_w_to_c        : t_axi_mm_lite32_w_to_c;
@@ -925,7 +911,7 @@ begin
       g_allow_ing            => g_allow_ing,
       g_allow_hairpin        => g_allow_hairpin,
       g_allow_egr            => g_allow_egr,
-      g_num_streams_log      => 6,
+      g_num_streams_log      => g_num_streams_log,
       g_buffer_depth_bytes   => 65536,
       g_max_frame_size_bytes => 16384,
       g_min_frame_size_bytes => 128,

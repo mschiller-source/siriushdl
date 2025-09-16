@@ -100,6 +100,11 @@ architecture rtl of dbe_switch_1_0 is
   signal egr_ports_aximm_c_to_w   : t_array_axi_mm_lite32_c_to_w(c_max_ports-1 downto 0);
   signal egr_ports_aximm_w_to_c   : t_array_axi_mm_lite32_w_to_c(c_max_ports-1 downto 0);
 
+  -- Regs
+  signal allow_ing                : std_logic_vector(c_max_ports-1 downto 0);
+  signal allow_hairpin            : std_logic_vector(c_max_ports-1 downto 0);
+  signal allow_egr                : std_logic_vector(c_max_ports-1 downto 0);
+
   -- Distribution pipeline inputs
   signal dist_pipe_seg_bus_input                     : seg_bus_if_record_tensor(g_num_ports-1 downto 0)(g_num_ports-1 downto 0)(
                                                         inframe(c_num_segs-1 downto 0),
@@ -117,7 +122,7 @@ architecture rtl of dbe_switch_1_0 is
   signal dist_pipe_pkt_abort                         : slv_tensor_pipe(g_num_ports-1 downto 0)(g_dist_pipe_len-1 downto 0)(g_num_ports-1 downto 0)(c_num_segs-1 downto 0);
   
   -- Distribution pipeline outputs
-  signal dist_pipe_seg_bus_output                    : seg_bus_if_record_tensor(g_num_ports-1 downto 0)(g_num_ports-1 downto 0)(
+  signal dist_pipe_seg_bus_output                    : seg_bus_if_record_tensor(c_max_ports-1 downto 0)(g_num_ports-1 downto 0)(
                                                         inframe(c_num_segs-1 downto 0),
                                                         data(c_num_segs-1 downto 0)(c_seg_width_bits-1 downto 0),
                                                         eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
@@ -153,9 +158,9 @@ begin
 
       -- REG switch_config
       switch_config_num_ports_i                     => std_logic_vector(to_unsigned(g_num_ports,c_max_ports_log+1)),
-      switch_config_ing_allowed_i                   => g_allow_ing(c_max_ports-1 downto 0),
-      switch_config_egr_allowed_i                   => g_allow_egr(c_max_ports-1 downto 0),
-      switch_config_hairpin_allowed_i               => g_allow_hairpin(c_max_ports-1 downto 0),
+      switch_config_ing_allowed_i                   => allow_ing(c_max_ports-1 downto 0),
+      switch_config_egr_allowed_i                   => allow_egr(c_max_ports-1 downto 0),
+      switch_config_hairpin_allowed_i               => allow_hairpin(c_max_ports-1 downto 0),
       switch_config_num_streams_i                   => std_logic_vector(to_unsigned(2**g_num_streams_log,8)),
 
       -- AXI-4 lite bus ing_port
@@ -343,6 +348,9 @@ begin
     gen_reqd_ing_ports : if (ing_port <= g_num_ports-1 and g_allow_ing(ing_port)='1') generate
     begin
 
+      allow_ing(ing_port) <= g_allow_ing(ing_port);
+      allow_hairpin(ing_port) <= g_allow_hairpin(ing_port);
+
       ingress_port : entity siriushdl.ingress_port_1_0
         generic map(
           g_port_id              => ing_port,
@@ -404,6 +412,9 @@ begin
         dist_pipe_pkt_abort_output(ing_port) <= dist_pipe_pkt_abort(ing_port)(g_dist_pipe_len-1);
       end generate;
     else generate
+      allow_ing(ing_port) <= '0';
+      allow_hairpin(ing_port) <= '0';
+
       -- Assign ouptuts for AXI ports of unused egr_ports as these confuse the top-level cheby regs if undriven
       ing_port_aximm_lb : entity siriushdl.aximm_loopback_1_0
         port map(
@@ -421,16 +432,14 @@ begin
         
           i_axi_mm_rd_data          => x"DEADC0DE"
         );
-      
-      -- Don't send anything to the egress ports via distribution network for this ingress port
-      gen_dist_pipe : for egr_port in g_num_ports-1 downto 0 generate
-      begin
-        dist_pipe_seg_bus_output(ing_port)(egr_port).valid     <= '0';
-        dist_pipe_seg_bus_output(ing_port)(egr_port).data      <= (others=>(others=>'0'));
-        dist_pipe_seg_bus_output(ing_port)(egr_port).inframe   <= (others=>'0');
-        dist_pipe_seg_bus_output(ing_port)(egr_port).eop_empty <= (others=>(others=>'0'));
-        dist_pipe_pkt_abort_output(ing_port)(egr_port)         <= (others=>'0');
-      end generate;
+
+        gen_dist_pipe : for egr_port in g_num_ports-1 downto 0 generate
+        begin
+          dist_pipe_seg_bus_output(ing_port)(egr_port).valid     <= '0';
+          dist_pipe_seg_bus_output(ing_port)(egr_port).inframe   <= (i_src_seg_bus_if(ing_port).inframe'range=>'0');
+          dist_pipe_seg_bus_output(ing_port)(egr_port).data      <= (i_src_seg_bus_if(ing_port).data'range=>(i_src_seg_bus_if(ing_port).data(0)'range=>'0'));
+          dist_pipe_seg_bus_output(ing_port)(egr_port).eop_empty <= (i_src_seg_bus_if(ing_port).eop_empty'range=>(i_src_seg_bus_if(ing_port).eop_empty(0)'range=>'0'));
+        end generate;
     end generate;
 
   end generate;
@@ -456,6 +465,8 @@ begin
                                            eop_empty(c_num_segs-1 downto 0)(c_eop_empty_bits-1 downto 0)
                                           );
     begin
+      allow_egr(egr_port) <= g_allow_egr(egr_port);
+
       gen_egress_port_inputs : for ing_port in g_num_ports-1 downto 0 generate
       begin
         egress_port_src_clk_inputs(ing_port)   <= i_src_clk(ing_port);
@@ -520,6 +531,8 @@ begin
 
     else generate
     begin
+      allow_egr(egr_port) <= '0';
+
       -- Assign ouptuts for AXI ports of unused egr_ports as these confuse the top-level cheby regs if undriven
       egr_port_aximm_lb : entity siriushdl.aximm_loopback_1_0
         port map(
@@ -537,11 +550,6 @@ begin
         
           i_axi_mm_rd_data          => x"DEADC0DE"
         );
-
-      o_dest_seg_bus_if(egr_port).valid     <= '0';
-      o_dest_seg_bus_if(egr_port).data      <= (o_dest_seg_bus_if(egr_port).data'range=>(o_dest_seg_bus_if(egr_port).data(0)'range=>'0'));
-      o_dest_seg_bus_if(egr_port).inframe   <= (o_dest_seg_bus_if(egr_port).inframe'range=>'0');
-      o_dest_seg_bus_if(egr_port).eop_empty <= (o_dest_seg_bus_if(egr_port).eop_empty'range=>(o_dest_seg_bus_if(egr_port).eop_empty(0)'range=>'0'));
     end generate;
   end generate;
 end architecture;

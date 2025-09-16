@@ -60,6 +60,7 @@ architecture rtl of dbe_output_packetizer_simple_client_1_0 is
   -------------------------
   -- Signals
   -------------------------
+  signal enabled_d      : std_logic;
   signal client_state   : t_client_state;
   signal gen_cnt        : unsigned(i_gen_limit'range);
   signal cycle_cnt      : unsigned(i_queue_update_cycles'range);
@@ -73,6 +74,7 @@ begin
   p_clients : process(i_clk)
     procedure reset is
     begin
+      enabled_d            <= '0';
       client_state         <= disabled;
       gen_cnt              <= (others=>'0');
       cycle_cnt            <= (others=>'0');
@@ -87,17 +89,21 @@ begin
       if(i_rst='1') then
         reset;
       else
+
+        enabled_d <= i_enabled;
+
         case(client_state) is
           when disabled =>
             o_running            <= '0';
             cycle_cnt            <= (others=>'0');
+            gen_cnt              <= (others=>'0');
             next_stream_id       <= i_start_stream_id;
             o_client_req         <= '0';
             o_client_stream_id   <= (others=>'0');
             o_client_bytes_avail <= i_queue_update_bytes;
             last_stream_id       <= i_start_stream_id + i_gen_num_streams - 1;
 
-            if(i_enabled='1') then
+            if(i_enabled='1' and enabled_d='0') then
               client_state <= gen_streams;
             end if;
 
@@ -113,12 +119,19 @@ begin
                 cycle_cnt          <= (others=>'0');
                 o_client_req       <= '1';
                 o_client_stream_id <= std_logic_vector(next_stream_id);
+                gen_cnt            <= gen_cnt + i_queue_update_bytes;
                 if(next_stream_id=last_stream_id) then
                   -- End of streams produced by this client
                   -- Reset to starting stream ID
                   next_stream_id <= i_start_stream_id;
                 else
                   next_stream_id <= next_stream_id + 1;
+                end if;
+                client_state <= gen_streams; -- DEFAULT
+                if(i_gen_mode="10") then -- Byte-based fixed generation
+                  if(gen_cnt+i_queue_update_bytes>=i_gen_limit) then
+                    client_state <= disabled;
+                  end if;
                 end if;
               end if;
             end if;
