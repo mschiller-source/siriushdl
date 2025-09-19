@@ -9,21 +9,21 @@ while [ $licenses_available -eq 0 ]
 do
   #ping -c 4 146.88.9.29
   echo "Checking Licenses iteration " $iteration
-  /tools/quartus/2025.1.1/flexlm/lmutil lmstat -c 29000@aocflexservera.ad.nrao.edu -f intelqsim
+  /tools/quartus/2025.1.1/flexlm/lmutil lmstat -c 27009@creon.cv.nrao.edu -f intelqsim
   if [ $? -gt 0 ]; then
     echo "Error Checking License status... Spinning after 10 seconds"
     sleep 10
     iteration=$(($iteration+1))
     continue
   fi
-  total_licenses=`/tools/quartus/2025.1.1/flexlm/lmutil lmstat -c 29000@aocflexservera.ad.nrao.edu -f intelqsim |grep -i "in use"|awk '{print $6}'`
+  total_licenses=`/tools/quartus/2025.1.1/flexlm/lmutil lmstat -c 27009@creon.cv.nrao.edu -f intelqsim |grep -i "in use"|awk '{print $6}'`
   if [ $? -gt 0 ]; then
     echo "Error Checking License status... Spinning after 10 seconds"
     sleep 10
     iteration=$(($iteration+1))
     continue
   fi
-  licenses_used=`/tools/quartus/2025.1.1/flexlm/lmutil lmstat -c 29000@aocflexservera.ad.nrao.edu -f intelqsim |grep -i "in use"|awk '{print $11}'`
+  licenses_used=`/tools/quartus/2025.1.1/flexlm/lmutil lmstat -c 27009@creon.cv.nrao.edu -f intelqsim |grep -i "in use"|awk '{print $11}'`
   if [ $? -gt 0 ]; then
     echo "Error Checking License status... Spinning after 10 seconds"
     sleep 10
@@ -56,11 +56,11 @@ done
 
 
 
-#[mschille@minos ~]$ /tools/quartus/2025.1.1/flexlm/lmutil lmstat -c 29000@aocflexservera.ad.nrao.edu -f intelqsim |grep -i "in use"
+#[mschille@minos ~]$ /tools/quartus/2025.1.1/flexlm/lmutil lmstat -c 7009@creon.cv.nrao.edu -f intelqsim |grep -i "in use"
 #Users of intelqsim:  (Total of 2 licenses issued;  Total of 1 license in use)
-#[mschille@minos ~]$ /tools/quartus/2025.1.1/flexlm/lmutil lmstat -c 29000@aocflexservera.ad.nrao.edu -f intelqsim |grep -i "in use"|awk '{print $6}'
+#[mschille@minos ~]$ /tools/quartus/2025.1.1/flexlm/lmutil lmstat -c 7009@creon.cv.nrao.edu -f intelqsim |grep -i "in use"|awk '{print $6}'
 #2
-#[mschille@minos ~]$ /tools/quartus/2025.1.1/flexlm/lmutil lmstat -c 29000@aocflexservera.ad.nrao.edu -f intelqsim |grep -i "in use"|awk '{print $11}'
+#[mschille@minos ~]$ /tools/quartus/2025.1.1/flexlm/lmutil lmstat -c 7009@creon.cv.nrao.edu -f intelqsim |grep -i "in use"|awk '{print $11}'
 #1
 #[mschille@minos ~]$
 
