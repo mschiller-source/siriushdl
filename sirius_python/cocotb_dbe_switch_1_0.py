@@ -28,7 +28,6 @@ async def initTbSignals(dut):
   dut.i_aximm_config_done.value      = 0
 
   dut.i_sop_seg_mode.value           = 0
-  dut.i_err_inject_mode.value        = 0
   dut.i_frame_len_min.value          = 0
   dut.i_frame_len_max.value          = 0
 
@@ -69,6 +68,72 @@ async def tbInitDone(dut):
 async def tbTestDone(dut):
   while (dut.o_test_done.value!=1):
     await Edge(dut.o_test_done)
+
+#############################################
+# Config
+#############################################
+
+def getTestSwitchConfig(dut, numPorts:int)->SwitchConfig:
+  switchConfig = SwitchConfig()
+
+  for ipId in range(numPorts):
+    if(dut.g_allow_ing.value[ipId]==1):
+      switchConfig.addIngressPortConfig(SwitchIngressPortConfig())
+      # Populate the Ingress Port config
+      switchConfig.ingPortConfigs[ipId].ingPortId = ipId
+      switchConfig.ingPortConfigs[ipId].luMode = 0 # 0 = Port-based lookups
+
+      # Populate an entry for the corresponding Ingress Port (only 1 entry needed)
+      switchConfig.ingPortConfigs[ipId].addLookupEntry(SwitchLookupEntry())
+      switchConfig.ingPortConfigs[ipId].luEntries[0].valid     = 1
+      switchConfig.ingPortConfigs[ipId].luEntries[0].entryId   = ipId
+
+      # Grab the egress port from the SLV (has downto range)
+      egrPortBits = [0] * 2
+      egrPortBits[0:1] = dut.g_port_mapping.value[ipId*2:(ipId+1)*2-1]
+      switchConfig.ingPortConfigs[ipId].luEntries[0].egrPortId = int(f"{egrPortBits[1]}{egrPortBits[0]}",2)
+
+      switchConfig.ingPortConfigs[ipId].luEntries[0].broadcast = 0
+      switchConfig.ingPortConfigs[ipId].luEntries[0].snoop     = 0
+
+  return switchConfig
+
+def getGeneratorTxConfig(dut, switchConfig:SwitchConfig)->list[TbGenTxConfig]:
+  genTxPktsMin = 1000
+  genTxPktsMax = genTxPktsMin + 200
+
+  genTxErrorsMin = 100
+  genTxErrorsMax = genTxErrorsMin + 20
+
+  numPorts = 4
+  genTxConfigs = [None] * numPorts
+
+  # Create throughput pools for the valid egress destinations
+  rxSrcs = [0] * numPorts
+  rxThroughputs = [0.0] * numPorts
+  for ipId in range(numPorts):
+    # Count up how many ports are TX'd to the egress port
+    rxSrcs[switchConfig.ingPortConfigs[ipId].luEntries[0].egrPortId] += 1
+    rxThroughputs[switchConfig.ingPortConfigs[ipId].luEntries[0].egrPortId] = 400.0 - 1.0 # Give a small margin to keep it undersubscribed
+
+
+  for ipId in range(numPorts):
+    # Produce a range of throughput options
+    maxTxRateGbps = rxThroughputs[switchConfig.ingPortConfigs[ipId].luEntries[0].egrPortId]/rxSrcs[switchConfig.ingPortConfigs[ipId].luEntries[0].egrPortId]
+    minTxRateGbps = maxTxRateGbps-75
+
+    genTxConfigs[ipId] = TbGenTxConfig(ipId)
+    genTxConfigs[ipId].txPkts     = random.randint(genTxPktsMin, genTxPktsMax)
+    genTxConfigs[ipId].txErrors   = random.randint(genTxErrorsMin, genTxErrorsMax)
+    genTxConfigs[ipId].txRateGbps = random.uniform(minTxRateGbps, maxTxRateGbps)
+    genTxConfigs[ipId].seed1      = random.randint(1,2**31-1)
+    genTxConfigs[ipId].seed2      = random.randint(1,2**31-1)
+
+    # Reduce remaining pool of throughput
+    rxSrcs[switchConfig.ingPortConfigs[ipId].luEntries[0].egrPortId] -= 1
+    rxThroughputs[switchConfig.ingPortConfigs[ipId].luEntries[0].egrPortId] -= genTxConfigs[ipId].txRateGbps
+
+  return genTxConfigs
 
 #############################################
 # Expectation Models
@@ -241,9 +306,13 @@ async def checkTestResults(dut,
 # Test
 #############################################
 @cocotb.coroutine
-async def switchTest(dut, genTxConfigs:list[TbGenTxConfig], switchConfig:SwitchConfig, enableDebug:bool):
+async def switchTest(dut, enableDebug:bool):
   # Setup root-level logging provided by cocotb
   dut._log.setLevel(logging.INFO)
+
+  numPorts = 4
+  switchConfig = getTestSwitchConfig(dut, numPorts)
+  genTxConfigs = getGeneratorTxConfig(dut, switchConfig)
 
   # Report Testbench Configuration
   tbConfigStr   = f"-------------------\n"
@@ -365,92 +434,9 @@ async def switchTest(dut, genTxConfigs:list[TbGenTxConfig], switchConfig:SwitchC
 
   raise TestSuccess("Test passed.")
 
-####################################################
-# Config for the DBE Switch
-####################################################
-def getTestSwitchConfig(numIngPorts, numEgrPorts, n_to_1_port_mapping):
-  switchConfig = SwitchConfig()
 
-  # Find unique egress ports for destinations
-  assert (n_to_1_port_mapping<=numIngPorts), f"Invalid test config! n_to_1_port_mapping={n_to_1_port_mapping} must be <= numIngPorts={numIngPorts}"
-  numUniqueOutputOptions = math.ceil(numIngPorts/n_to_1_port_mapping)
-  outputOptions = random.sample(range(numEgrPorts),numUniqueOutputOptions)
-
-
-  # Create a list of choices reflecting n_to_1 parameter
-  # A choice will be represented more than once in list if n_to_1_port_mapping>1
-  outputChoices = [None] * numIngPorts
-  choiceId = 0
-  remainingChoices = numIngPorts
-  while remainingChoices > 0:
-    egrDest = random.choice(outputOptions)
-    if(remainingChoices>=n_to_1_port_mapping):
-      for choiceOffset in range(n_to_1_port_mapping):
-        outputChoices[choiceId+choiceOffset] = egrDest
-      remainingChoices -= n_to_1_port_mapping
-    else:
-      outputChoices[choiceId] = egrDest
-      remainingChoices -= 1
-    # Delete the choice for next round
-    outputOptions.pop(outputOptions.index(outputChoices[choiceId]))
-    choiceId += n_to_1_port_mapping
-
-
-  # Finally decide which ingress port is mapped where
-  egrDestMap = random.sample(outputChoices,numIngPorts)
-
-  for ipId in range(numIngPorts):
-    switchConfig.addIngressPortConfig(SwitchIngressPortConfig())
-    # Populate the Ingress Port config
-    switchConfig.ingPortConfigs[ipId].ingPortId = ipId
-    switchConfig.ingPortConfigs[ipId].luMode = 0 # 0 = Port-based lookups
-
-    # Populate an entry for the corresponding Ingress Port (only 1 entry needed)
-    switchConfig.ingPortConfigs[ipId].addLookupEntry(SwitchLookupEntry())
-    # Mirror generator config for now
-    switchConfig.ingPortConfigs[ipId].luEntries[0].valid     = 1
-    switchConfig.ingPortConfigs[ipId].luEntries[0].entryId   = ipId
-    switchConfig.ingPortConfigs[ipId].luEntries[0].egrPortId = egrDestMap[ipId]
-    switchConfig.ingPortConfigs[ipId].luEntries[0].broadcast = 0
-    switchConfig.ingPortConfigs[ipId].luEntries[0].snoop     = 0
-
-  return switchConfig
-
-
-####################################################
-# Create different test cases
-####################################################
-numIngPorts = 4
-numEgrPorts = numIngPorts
-
-genTxPktsMin = 1000
-genTxPktsMax = genTxPktsMin + 200
-
-genTxErrorsMin = 100
-genTxErrorsMax = genTxErrorsMin + 20
-
-genTxConfigs = [None] * numIngPorts
-
-for n_to_1 in range(1,numIngPorts+1):
-  # Finish setting up TX config
-  # Make sure the egress ports are undersubscribed in aggregate
-  maxTxRateGbps = 400/n_to_1-1 # -1 to have a small buffer
-  minTxRateGbps = maxTxRateGbps-50
-
-  for ipId in range(numIngPorts):
-    genTxConfigs[ipId] = TbGenTxConfig(ipId)
-    genTxConfigs[ipId].txPkts     = random.randint(genTxPktsMin, genTxPktsMax)
-    genTxConfigs[ipId].txErrors   = random.randint(genTxErrorsMin, genTxErrorsMax)
-    genTxConfigs[ipId].txRateGbps = random.uniform(minTxRateGbps, maxTxRateGbps)
-    genTxConfigs[ipId].seed1      = random.randint(1,2**31-1)
-    genTxConfigs[ipId].seed2      = random.randint(1,2**31-1)
-
-  switchConfig = getTestSwitchConfig(numIngPorts, numEgrPorts, n_to_1)
-
-  parameterize_test(switchTest,
-                    f"Undersubscribed_{n_to_1}_to_1",
-                    genTxConfigs,
-                    switchConfig,
-                    False) # enableDebug
+parameterize_test(switchTest,
+                  f"Undersubscribed",
+                  False) # enableDebug
 
 set_top_level(top_level="dbe_switch_cocotb_1_0", top_level_type="entity", top_level_library="siriushdl")

@@ -53,6 +53,7 @@ library siriushdl;
 
 entity dbe_switch_cocotb_1_0 is
   generic(
+    g_port_mapping    : std_logic_vector(7 downto 0); -- cocotb uses this generic to produce a switch config (2 bits per port)
     g_allow_ing       : std_logic_vector(3 downto 0);
     g_allow_hairpin   : std_logic_vector(3 downto 0);
     g_allow_egr       : std_logic_vector(3 downto 0);
