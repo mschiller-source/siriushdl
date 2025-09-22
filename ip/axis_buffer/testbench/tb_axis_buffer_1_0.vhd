@@ -611,6 +611,7 @@ begin
       g_data_almost_full_thresh => g_data_almost_full_thresh,
       g_meta_almost_full_thresh => g_meta_almost_full_thresh,
       g_axi_mode_input          => g_axi_mode_input,
+      g_axi_mode_output         => True,
       g_tstart_exists           => g_tstart_exists,
       g_packet_mode             => g_packet_mode,
       g_max_packet_size         => g_max_packet_size,

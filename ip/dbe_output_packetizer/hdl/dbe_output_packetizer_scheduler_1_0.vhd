@@ -77,7 +77,7 @@ architecture rtl of dbe_output_packetizer_scheduler_1_0 is
   -- Constants
   ----------------------
   constant c_queue_status_ram_lat     : natural := 3;
-  constant c_queue_status_ram_lat_log : natural := f_log2_ceil(c_queue_status_ram_lat);
+  constant c_queue_status_ram_lat_log : natural := f_log2_ceil(c_queue_status_ram_lat); -- @suppress "Unused declaration"
 
   constant c_shaper_fifo_rd_lat        : natural := 3;
   constant c_shaper_fifo_egr_port_lsb  : natural := 0;
@@ -89,7 +89,7 @@ architecture rtl of dbe_output_packetizer_scheduler_1_0 is
   constant c_shaper_fifo_data_width    : natural := c_shaper_fifo_stream_id_msb + 1;
 
   constant c_stream_ndt_ram_lat       : natural := 3;
-  constant c_stream_ndt_ram_lat_log   : natural := f_log2_ceil(c_stream_ndt_ram_lat);
+  constant c_stream_ndt_ram_lat_log   : natural := f_log2_ceil(c_stream_ndt_ram_lat); -- @suppress "Unused declaration"
 
   constant c_shaper_pipe_lat          : natural := c_stream_ndt_ram_lat+2;
 
@@ -176,6 +176,7 @@ begin
       client_reqs                         <= (others=>'0');
       client_stream_id_reg                <= (others=>(others=>'0'));
       client_bytes_avail_reg              <= (others=>(others=>'0'));
+      o_client_event_miss                 <= (others=>'0');
       -- Queue Status Updates
       o_running                           <= '0';
       gen_cnt                             <= (others=>'0');
@@ -199,6 +200,7 @@ begin
       queue_status_ram_client_addr        <= (others=>'0');
       queue_status_sched_req              <= '0';
       queue_status_sched_data             <= (others=>'0');
+      o_queue_status_sched_event_miss     <= '0';
       -- Shaper FIFO Arbitration
       queue_status_sched_req_pending      <= '0';
       queue_status_sched_ack              <= '0';

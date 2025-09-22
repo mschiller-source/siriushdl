@@ -45,7 +45,7 @@ entity dbe_subband_generator_ifft_processor_cocotb_1_0 is
       aximm_reset          : in std_logic;
       aximm_awvalid        : in    std_logic;
       aximm_awready        : out   std_logic;
-      aximm_awaddr         : in    std_logic_vector(15 downto 0);
+      aximm_awaddr         : in    std_logic_vector(13 downto 0);
       aximm_awprot         : in    std_logic_vector(2 downto 0);
       aximm_wvalid         : in    std_logic;
       aximm_wready         : out   std_logic;
@@ -56,7 +56,7 @@ entity dbe_subband_generator_ifft_processor_cocotb_1_0 is
       aximm_bresp          : out   std_logic_vector(1 downto 0);
       aximm_arvalid        : in    std_logic;
       aximm_arready        : out   std_logic;
-      aximm_araddr         : in    std_logic_vector(15 downto 0);
+      aximm_araddr         : in    std_logic_vector(13 downto 0);
       aximm_arprot         : in    std_logic_vector(2 downto 0);
       aximm_rvalid         : out   std_logic;
       aximm_rready         : in    std_logic;
@@ -115,10 +115,10 @@ signal reset_aximm_w_to_c                     : t_axi_mm_lite32_w_to_c;
 signal error                                  : std_logic_vector(95 downto 0);
 
 
-signal ifftprocessI_avl_c_to_w                : t_avl_mm_c_to_w;
-signal ifftprocessI_avl_w_to_c                : t_avl_mm_w_to_c;
-signal ifftprocessQ_avl_c_to_w                : t_avl_mm_c_to_w;
-signal ifftprocessQ_avl_w_to_c                : t_avl_mm_w_to_c;
+signal ifftproc_aximm_c_to_w            : t_array_axi_mm_lite32_c_to_w(3 downto 0);
+signal ifftproc_aximm_w_to_c            : t_array_axi_mm_lite32_w_to_c(3 downto 0);
+
+
 begin
 
   o_sine_rom <= std_logic_vector(c_full_sine_rom(to_integer(unsigned(i_phase_addr))));
@@ -295,70 +295,7 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     SubbandConfigRam_write_o                    => open,
     SubbandConfigRam_readdatavalid_i            => '0',
     SubbandConfigRam_waitrequest_i              => '0',
-    unsigned(IFFTProcessor0I_address_o)         => ifftprocessI_avl_c_to_w.address(11 downto 2),
-    IFFTProcessor0I_readdata_i                  => ifftprocessI_avl_w_to_c.readdata,
-    IFFTProcessor0I_writedata_o                 => ifftprocessI_avl_c_to_w.writedata,
-    IFFTProcessor0I_byteenable_o                => ifftprocessI_avl_c_to_w.byteenable,
-    IFFTProcessor0I_read_o                      => ifftprocessI_avl_c_to_w.avl_read,
-    IFFTProcessor0I_write_o                     => ifftprocessI_avl_c_to_w.avl_write,
-    IFFTProcessor0I_readdatavalid_i             => ifftprocessI_avl_w_to_c.readdatavalid,
-    IFFTProcessor0I_waitrequest_i               => ifftprocessI_avl_w_to_c.waitrequest,
-    IFFTProcessor1I_address_o                   => open,
-    IFFTProcessor1I_readdata_i                  => (others => '0'),
-    IFFTProcessor1I_writedata_o                 => open,
-    IFFTProcessor1I_byteenable_o                => open,
-    IFFTProcessor1I_read_o                      => open,
-    IFFTProcessor1I_write_o                     => open,
-    IFFTProcessor1I_readdatavalid_i             => '0',
-    IFFTProcessor1I_waitrequest_i               => '0',
-    IFFTProcessor2I_address_o                   => open,
-    IFFTProcessor2I_readdata_i                  => (others => '0'),
-    IFFTProcessor2I_writedata_o                 => open,
-    IFFTProcessor2I_byteenable_o                => open,
-    IFFTProcessor2I_read_o                      => open,
-    IFFTProcessor2I_write_o                     => open,
-    IFFTProcessor2I_readdatavalid_i             => '0',
-    IFFTProcessor2I_waitrequest_i               => '0',
-    IFFTProcessor3I_address_o                   => open,
-    IFFTProcessor3I_readdata_i                  => (others => '0'),
-    IFFTProcessor3I_writedata_o                 => open,
-    IFFTProcessor3I_byteenable_o                => open,
-    IFFTProcessor3I_read_o                      => open,
-    IFFTProcessor3I_write_o                     => open,
-    IFFTProcessor3I_readdatavalid_i             => '0',
-    IFFTProcessor3I_waitrequest_i               => '0',
-    unsigned(IFFTProcessor0Q_address_o)         => ifftprocessQ_avl_c_to_w.address(11 downto 2),
-    IFFTProcessor0Q_readdata_i                  => ifftprocessQ_avl_w_to_c.readdata,
-    IFFTProcessor0Q_writedata_o                 => ifftprocessQ_avl_c_to_w.writedata,
-    IFFTProcessor0Q_byteenable_o                => ifftprocessQ_avl_c_to_w.byteenable,
-    IFFTProcessor0Q_read_o                      => ifftprocessQ_avl_c_to_w.avl_read,
-    IFFTProcessor0Q_write_o                     => ifftprocessQ_avl_c_to_w.avl_write,
-    IFFTProcessor0Q_readdatavalid_i             => ifftprocessQ_avl_w_to_c.readdatavalid,
-    IFFTProcessor0Q_waitrequest_i               => ifftprocessQ_avl_w_to_c.waitrequest,
-    IFFTProcessor1Q_address_o                   => open,
-    IFFTProcessor1Q_readdata_i                  => (others => '0'),
-    IFFTProcessor1Q_writedata_o                 => open,
-    IFFTProcessor1Q_byteenable_o                => open,
-    IFFTProcessor1Q_read_o                      => open,
-    IFFTProcessor1Q_write_o                     => open,
-    IFFTProcessor1Q_readdatavalid_i             => '0',
-    IFFTProcessor1Q_waitrequest_i               => '0',
-    IFFTProcessor2Q_address_o                   => open,
-    IFFTProcessor2Q_readdata_i                  => (others => '0'),
-    IFFTProcessor2Q_writedata_o                 => open,
-    IFFTProcessor2Q_byteenable_o                => open,
-    IFFTProcessor2Q_read_o                      => open,
-    IFFTProcessor2Q_write_o                     => open,
-    IFFTProcessor2Q_readdatavalid_i             => '0',
-    IFFTProcessor2Q_waitrequest_i               => '0',
-    IFFTProcessor3Q_address_o                   => open,
-    IFFTProcessor3Q_readdata_i                  => (others => '0'),
-    IFFTProcessor3Q_writedata_o                 => open,
-    IFFTProcessor3Q_byteenable_o                => open,
-    IFFTProcessor3Q_read_o                      => open,
-    IFFTProcessor3Q_write_o                     => open,
-    IFFTProcessor3Q_readdatavalid_i             => '0',
-    IFFTProcessor3Q_waitrequest_i               => '0',
+
     OverlapBufferSettings_FFTPacketSize_o       => open,
     OverlapBufferSettings_FFTPacketSamplesAcked_o => open,
     OverlapBufferSettings_wr_o                  => open,
@@ -382,7 +319,128 @@ cheby_inst : entity work.dbe_subband_generator_cheby_1_0
     IFFTProc3ErrorReg_i                         => (others => '0'),
     IFFTProc3FFTErrorReg_i                      => (others => '0'),
     IFFTProc3FFTOverflowReg_i                   => (others => '0'),
-    AXIArbMuxErrors_i                           => (others => '0')
+    AXIArbMuxErrors_i                           => (others => '0'),
+    IFFTProcessor0_awvalid_o                    => ifftproc_aximm_c_to_w(0).awvalid,
+    IFFTProcessor0_awready_i                    => ifftproc_aximm_w_to_c(0).awready,
+    unsigned(IFFTProcessor0_awaddr_o)           => ifftproc_aximm_c_to_w(0).awaddr(3 downto 2),
+    IFFTProcessor0_awprot_o                     => ifftproc_aximm_c_to_w(0).awprot,
+    IFFTProcessor0_wvalid_o                     => ifftproc_aximm_c_to_w(0).wvalid,
+    IFFTProcessor0_wready_i                     => ifftproc_aximm_w_to_c(0).wready,
+    IFFTProcessor0_wdata_o                      => ifftproc_aximm_c_to_w(0).wdata,
+    IFFTProcessor0_wstrb_o                      => ifftproc_aximm_c_to_w(0).wstrb,
+    IFFTProcessor0_bvalid_i                     => ifftproc_aximm_w_to_c(0).bvalid,
+    IFFTProcessor0_bready_o                     => ifftproc_aximm_c_to_w(0).bready,
+    IFFTProcessor0_bresp_i                      => ifftproc_aximm_w_to_c(0).bresp,
+    IFFTProcessor0_arvalid_o                    => ifftproc_aximm_c_to_w(0).arvalid,
+    IFFTProcessor0_arready_i                    => ifftproc_aximm_w_to_c(0).arready,
+    unsigned(IFFTProcessor0_araddr_o)           => ifftproc_aximm_c_to_w(0).araddr(3 downto 2),
+    IFFTProcessor0_arprot_o                     => ifftproc_aximm_c_to_w(0).arprot,
+    IFFTProcessor0_rvalid_i                     => ifftproc_aximm_w_to_c(0).rvalid,
+    IFFTProcessor0_rready_o                     => ifftproc_aximm_c_to_w(0).rready,
+    IFFTProcessor0_rdata_i                      => ifftproc_aximm_w_to_c(0).rdata,
+    IFFTProcessor0_rresp_i                      => ifftproc_aximm_w_to_c(0).rresp,
+
+    IFFTProcessor1_awvalid_o                    => ifftproc_aximm_c_to_w(1).awvalid,
+    IFFTProcessor1_awready_i                    => ifftproc_aximm_w_to_c(1).awready,
+    unsigned(IFFTProcessor1_awaddr_o)           => ifftproc_aximm_c_to_w(1).awaddr(3 downto 2),
+    IFFTProcessor1_awprot_o                     => ifftproc_aximm_c_to_w(1).awprot,
+    IFFTProcessor1_wvalid_o                     => ifftproc_aximm_c_to_w(1).wvalid,
+    IFFTProcessor1_wready_i                     => ifftproc_aximm_w_to_c(1).wready,
+    IFFTProcessor1_wdata_o                      => ifftproc_aximm_c_to_w(1).wdata,
+    IFFTProcessor1_wstrb_o                      => ifftproc_aximm_c_to_w(1).wstrb,
+    IFFTProcessor1_bvalid_i                     => ifftproc_aximm_w_to_c(1).bvalid,
+    IFFTProcessor1_bready_o                     => ifftproc_aximm_c_to_w(1).bready,
+    IFFTProcessor1_bresp_i                      => ifftproc_aximm_w_to_c(1).bresp,
+    IFFTProcessor1_arvalid_o                    => ifftproc_aximm_c_to_w(1).arvalid,
+    IFFTProcessor1_arready_i                    => ifftproc_aximm_w_to_c(1).arready,
+    unsigned(IFFTProcessor1_araddr_o)           => ifftproc_aximm_c_to_w(1).araddr(3 downto 2),
+    IFFTProcessor1_arprot_o                     => ifftproc_aximm_c_to_w(1).arprot,
+    IFFTProcessor1_rvalid_i                     => ifftproc_aximm_w_to_c(1).rvalid,
+    IFFTProcessor1_rready_o                     => ifftproc_aximm_c_to_w(1).rready,
+    IFFTProcessor1_rdata_i                      => ifftproc_aximm_w_to_c(1).rdata,
+    IFFTProcessor1_rresp_i                      => ifftproc_aximm_w_to_c(1).rresp,
+
+    IFFTProcessor2_awvalid_o                    => ifftproc_aximm_c_to_w(2).awvalid,
+    IFFTProcessor2_awready_i                    => ifftproc_aximm_w_to_c(2).awready,
+    unsigned(IFFTProcessor2_awaddr_o)           => ifftproc_aximm_c_to_w(2).awaddr(3 downto 2),
+    IFFTProcessor2_awprot_o                     => ifftproc_aximm_c_to_w(2).awprot,
+    IFFTProcessor2_wvalid_o                     => ifftproc_aximm_c_to_w(2).wvalid,
+    IFFTProcessor2_wready_i                     => ifftproc_aximm_w_to_c(2).wready,
+    IFFTProcessor2_wdata_o                      => ifftproc_aximm_c_to_w(2).wdata,
+    IFFTProcessor2_wstrb_o                      => ifftproc_aximm_c_to_w(2).wstrb,
+    IFFTProcessor2_bvalid_i                     => ifftproc_aximm_w_to_c(2).bvalid,
+    IFFTProcessor2_bready_o                     => ifftproc_aximm_c_to_w(2).bready,
+    IFFTProcessor2_bresp_i                      => ifftproc_aximm_w_to_c(2).bresp,
+    IFFTProcessor2_arvalid_o                    => ifftproc_aximm_c_to_w(2).arvalid,
+    IFFTProcessor2_arready_i                    => ifftproc_aximm_w_to_c(2).arready,
+    unsigned(IFFTProcessor2_araddr_o)           => ifftproc_aximm_c_to_w(2).araddr(3 downto 2),
+    IFFTProcessor2_arprot_o                     => ifftproc_aximm_c_to_w(2).arprot,
+    IFFTProcessor2_rvalid_i                     => ifftproc_aximm_w_to_c(2).rvalid,
+    IFFTProcessor2_rready_o                     => ifftproc_aximm_c_to_w(2).rready,
+    IFFTProcessor2_rdata_i                      => ifftproc_aximm_w_to_c(2).rdata,
+    IFFTProcessor2_rresp_i                      => ifftproc_aximm_w_to_c(2).rresp,
+
+    IFFTProcessor3_awvalid_o                    => ifftproc_aximm_c_to_w(3).awvalid,
+    IFFTProcessor3_awready_i                    => ifftproc_aximm_w_to_c(3).awready,
+    unsigned(IFFTProcessor3_awaddr_o)           => ifftproc_aximm_c_to_w(3).awaddr(3 downto 2),
+    IFFTProcessor3_awprot_o                     => ifftproc_aximm_c_to_w(3).awprot,
+    IFFTProcessor3_wvalid_o                     => ifftproc_aximm_c_to_w(3).wvalid,
+    IFFTProcessor3_wready_i                     => ifftproc_aximm_w_to_c(3).wready,
+    IFFTProcessor3_wdata_o                      => ifftproc_aximm_c_to_w(3).wdata,
+    IFFTProcessor3_wstrb_o                      => ifftproc_aximm_c_to_w(3).wstrb,
+    IFFTProcessor3_bvalid_i                     => ifftproc_aximm_w_to_c(3).bvalid,
+    IFFTProcessor3_bready_o                     => ifftproc_aximm_c_to_w(3).bready,
+    IFFTProcessor3_bresp_i                      => ifftproc_aximm_w_to_c(3).bresp,
+    IFFTProcessor3_arvalid_o                    => ifftproc_aximm_c_to_w(3).arvalid,
+    IFFTProcessor3_arready_i                    => ifftproc_aximm_w_to_c(3).arready,
+    unsigned(IFFTProcessor3_araddr_o)           => ifftproc_aximm_c_to_w(3).araddr(3 downto 2),
+    IFFTProcessor3_arprot_o                     => ifftproc_aximm_c_to_w(3).arprot,
+    IFFTProcessor3_rvalid_i                     => ifftproc_aximm_w_to_c(3).rvalid,
+    IFFTProcessor3_rready_o                     => ifftproc_aximm_c_to_w(3).rready,
+    IFFTProcessor3_rdata_i                      => ifftproc_aximm_w_to_c(3).rdata,
+    IFFTProcessor3_rresp_i                      => ifftproc_aximm_w_to_c(3).rresp,
+
+    CalCoefI_awvalid_o                          => open,
+    CalCoefI_awready_i                          => '0',
+    CalCoefI_awaddr_o                           => open,
+    CalCoefI_awprot_o                           => open,
+    CalCoefI_wvalid_o                           => open,
+    CalCoefI_wready_i                           => '0',
+    CalCoefI_wdata_o                            => open,
+    CalCoefI_wstrb_o                            => open,
+    CalCoefI_bvalid_i                           => '0',
+    CalCoefI_bready_o                           => open,
+    CalCoefI_bresp_i                            => "00",
+    CalCoefI_arvalid_o                          => open,
+    CalCoefI_arready_i                          => '0',
+    CalCoefI_araddr_o                           => open,
+    CalCoefI_arprot_o                           => open,
+    CalCoefI_rvalid_i                           => '0',
+    CalCoefI_rready_o                           => open,
+    CalCoefI_rdata_i                            => x"00000000",
+    CalCoefI_rresp_i                            => "00",
+    CalCoefQ_awvalid_o                          => open,
+    CalCoefQ_awready_i                          => '0',
+    CalCoefQ_awaddr_o                           => open,
+    CalCoefQ_awprot_o                           => open,
+    CalCoefQ_wvalid_o                           => open,
+    CalCoefQ_wready_i                           => '0',
+    CalCoefQ_wdata_o                            => open,
+    CalCoefQ_wstrb_o                            => open,
+    CalCoefQ_bvalid_i                           => '0',
+    CalCoefQ_bready_o                           => open,
+    CalCoefQ_bresp_i                            => "00",
+    CalCoefQ_arvalid_o                          => open,
+    CalCoefQ_arready_i                          => '0',
+    CalCoefQ_araddr_o                           => open,
+    CalCoefQ_arprot_o                           => open,
+    CalCoefQ_rvalid_i                           => '0',
+    CalCoefQ_rready_o                           => open,
+
+    CalCoefQ_rdata_i                            => x"00000000",
+    CalCoefQ_rresp_i                            => "00",
+
+    IQOverflowErrors_i                          => x"00000000"
   );
 
 check_error : process(aximm_clk)
@@ -408,10 +466,9 @@ dbe_subband_ifft_processor_1_0_inst : entity siriushdl.dbe_subband_generator_iff
     o_error                           => error(31 downto 0),
     o_fft_error                       => error(63 downto 32),
     o_fft_ovf_error                   => error(95 downto 64),
-    i_ifftprocI_avl_c_to_w            => ifftprocessI_avl_c_to_w,
-    o_ifftprocI_avl_w_to_c            => ifftprocessI_avl_w_to_c,
-    i_ifftprocQ_avl_c_to_w            => ifftprocessQ_avl_c_to_w,
-    o_ifftprocQ_avl_w_to_c            => ifftprocessQ_avl_w_to_c,
+
+    i_aximm_c_to_w                    => ifftproc_aximm_c_to_w(0),
+    o_aximm_w_to_c                    => ifftproc_aximm_w_to_c(0),
     --i_subbandconfig_ram_address       => std_logic_vector(subconfigram_avl_c_to_w.address(f_log2_ceil(c_DBE_SUBBAND_GENERATOR_SUBBANDCONFIGRAM_SIZE)-1 downto 2)),
     --#o_subbandconfig_ram_readdata      => subconfigram_avl_w_to_c.readdata,
     --#i_subbandconfig_ram_writedata     => subconfigram_avl_c_to_w.writedata,

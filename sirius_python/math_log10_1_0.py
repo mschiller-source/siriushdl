@@ -17,7 +17,7 @@ import os
 #print(dir_path)
 #path_to_siriushdl_ip = os.path.join(dir_path,"../")
 #sys.path.append(path_to_siriushdl_ip)
-import math_round_sat_1_0 as mrnd
+import sirius_python.math_round_sat_1_0 as mrnd
 
 def math_log10_fp(mag,g_output_multiply,g_output_fractional_bits,output_integer_bits):
   #mag = np.multiply(data,np.conj(data))

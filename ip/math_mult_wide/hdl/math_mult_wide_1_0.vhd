@@ -184,7 +184,7 @@ architecture rtl of math_mult_wide_1_0 is
   signal p_i2_53_34         : unsigned(53 downto 34);
   signal p_i3_69_35         : unsigned(69 downto 35);
   signal p_i4_70_52         : unsigned(70 downto 52);
-  signal p_i5_86_52         : unsigned(86 downto 52);
+  signal p_i5_86_52         : unsigned(86 downto 52); -- @suppress "Signal p_i5_86_52 is never read"
 
   signal o_data_max         : unsigned(86 downto 0);
 begin

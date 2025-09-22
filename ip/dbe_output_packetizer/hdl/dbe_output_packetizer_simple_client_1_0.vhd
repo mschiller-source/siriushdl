@@ -76,6 +76,7 @@ begin
     begin
       enabled_d            <= '0';
       client_state         <= disabled;
+      o_running            <= '0';
       gen_cnt              <= (others=>'0');
       cycle_cnt            <= (others=>'0');
       last_stream_id       <= (others=>'0');

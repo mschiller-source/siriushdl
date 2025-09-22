@@ -342,6 +342,13 @@ memory-map:
       x-hdl:
         type: or-clr
   - reg:
+      name: IQOverflowErrors
+      description: IQOverflowErrors 
+      width: 32
+      access: rw
+      x-hdl:
+        type: or-clr
+  - reg:
       name: SubbandGenScheduleTimestamp
       description: Timestamp To apply subband config change at
       width: 64
@@ -369,26 +376,20 @@ memory-map:
       name: SubbandConfigRam
       filename: dbe_subband_generator_config_ram_1_0.cheby
   - submap:
-      name: IFFTProcessor0I
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
+      name: IFFTProcessor0
+      filename: dbe_subband_lut_and_complex_mult_1_0.cheby
   - submap:
-      name: IFFTProcessor0Q
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
+      name: IFFTProcessor1
+      filename: dbe_subband_lut_and_complex_mult_1_0.cheby
   - submap:
-      name: IFFTProcessor1I
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
+      name: IFFTProcessor2
+      filename: dbe_subband_lut_and_complex_mult_1_0.cheby
   - submap:
-      name: IFFTProcessor1Q
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
+      name: IFFTProcessor3
+      filename: dbe_subband_lut_and_complex_mult_1_0.cheby
   - submap:
-      name: IFFTProcessor2I
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
+      name: CalCoefI
+      filename: dbe_subband_lut_and_complex_mult_1_0.cheby
   - submap:
-      name: IFFTProcessor2Q
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
-  - submap:
-      name: IFFTProcessor3I
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
-  - submap:
-      name: IFFTProcessor3Q
-      filename: dbe_subband_generator_ifft_processor_1_0.cheby
+      name: CalCoefQ
+      filename: dbe_subband_lut_and_complex_mult_1_0.cheby

@@ -43,6 +43,11 @@ entity axis_broadcast_1_0 is
     o_worker_axis_w_to_c            : out t_axi_s_w_to_c;
     -- Controller (to workers)
     i_enable_controller             : in std_logic_vector(g_num_ctrl_ports-1 downto 0) := (others => '1');
+
+
+
+    i_ctrl_clk                      : in std_logic_vector(g_num_ctrl_ports-1 downto 0);
+    i_ctrl_reset                    : in std_logic_vector(g_num_ctrl_ports-1 downto 0);
     o_ctrl_axis_c_to_w              : out t_array_axi_s_c_to_w(g_num_ctrl_ports-1 downto 0);
     i_ctrl_axis_w_to_c              : in t_array_axi_s_w_to_c(g_num_ctrl_ports-1 downto 0);
 
@@ -129,6 +134,7 @@ begin
       g_data_almost_full_thresh => 32,
       g_meta_almost_full_thresh => 8,
       g_axi_mode_input          => false,
+      g_axi_mode_output         => True,
       g_tstart_exists           => false,
       g_packet_mode             => false,
       g_max_packet_size         => g_max_packet_size,
@@ -136,7 +142,7 @@ begin
       g_use_tid                 => g_use_tid,
       g_use_tuser               => g_use_tuser,
       g_use_tdest               => g_use_tdest,
-      g_async_fifo              => false
+      g_async_fifo              => true
     )
     port map(
       i_axis_wclk     => i_clk,
@@ -145,8 +151,8 @@ begin
       o_w00_axis      => w00_axis_w_to_c(idx),
       o_meta_fifo_ovf => o_meta_fifo_ovf(idx),
       o_data_fifo_ovf => o_data_fifo_ovf(idx),
-      i_axis_cclk     => i_clk,
-      i_axis_creset   => i_reset,
+      i_axis_cclk     => i_ctrl_clk(idx),
+      i_axis_creset   => i_ctrl_reset(idx),
       o_c00_axis      => o_ctrl_axis_c_to_w(idx),
       i_c00_axis      => i_ctrl_axis_w_to_c(idx),
       o_out_fifo_ovf  => o_out_fifo_ovf(idx),

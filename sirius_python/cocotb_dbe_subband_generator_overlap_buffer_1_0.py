@@ -16,8 +16,8 @@ from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout
 from cocotbext.axi import AxiStreamBus,AxiStreamSource,AxiStreamSink,AxiStreamFrame
 from decimal import Decimal
-from sirius_hdl_coco_helpers_1_0 import reset_dut,sg_ovbuff_params
-from cocotb_subband_generator_helpers import gen_header_word
+from sirius_python.sirius_hdl_coco_helpers_1_0 import reset_dut,sg_ovbuff_params
+from sirius_python.cocotb_subband_generator_helpers import gen_header_word
 import logging
 import itertools
 async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:

@@ -16,9 +16,9 @@ from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout
 from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame
 from decimal import Decimal
-from sirius_hdl_coco_helpers_1_0 import reset_dut,sg_sched_params,release_axi_reset,sg_sched_subband_config
+from sirius_python.sirius_hdl_coco_helpers_1_0 import reset_dut,sg_sched_params,release_axi_reset,sg_sched_subband_config
 from cocotb_subband_generator_helpers import gen_header_word,subband_config_write,start_scheduler
-from sirius_mmap import dbe_proto_top_consts as dbe_mm
+from sirius_python.sirius_mmap import dbe_proto_top_consts as dbe_mm
 import logging
 import itertools
 import numpy as np
@@ -242,7 +242,7 @@ async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_i
     
     sink_task = cocotb.start_soon(check_fft_data(dut,axis_sink,packets_to_send-3,dataround,scale_sched))
     datagen_result=await gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,dataround)
-    sink_result=await with_timeout(trigger=sink_task,timeout_time=15000,timeout_unit='ns')
+    sink_result=await with_timeout(trigger=sink_task,timeout_time=100000,timeout_unit='ns')
 
 
     dut._log.info(f"Sent {datagen_result} packets Received {sink_result} Packets Successfully")       

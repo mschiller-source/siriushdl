@@ -75,7 +75,7 @@ entity dbe_output_packetizer_generator_1_0 is
     -------------------------
     -- Status
     -------------------------
-    o_ethertype_config_err       : out std_logic
+    o_ethertype_config_err       : out std_logic -- @suppress "Unused port: o_ethertype_config_err is not used in siriushdl.dbe_output_packetizer_generator_1_0(rtl)"
 
   );
 end entity;
@@ -221,7 +221,7 @@ begin
             if(wr_req_id_valid(c_req_queue_depth_log-1 downto 0)=req) then
               gen_req_queue(req).stream_id<= i_stream_config_ram_rd_stream_id;
               gen_req_queue(req).ip_da    <= i_stream_config_ram_rd_data(c_stream_config_ram_ip_da_3_msb downto c_stream_config_ram_ip_da_0_lsb);
-              gen_req_queue(req).blen     <= unsigned(stream_config_ram_blen);
+              gen_req_queue(req).blen     <= unsigned(stream_config_ram_blen); -- @suppress "Incorrect array size in assignment: expected (<c_max_pkt_size_bytes_log + 1>) but was (<17>)"
               gen_req_queue(req).slen     <= bytes_to_segs(unsigned(stream_config_ram_blen),c_bytes_per_seg);
               gen_req_queue(req).egr_port <= i_stream_config_ram_rd_data(c_stream_config_ram_egr_port_lsb);
               gen_req_queue(req).bcast    <= i_stream_config_ram_rd_data(c_stream_config_ram_bcast_lsb);
@@ -362,7 +362,7 @@ begin
           end loop;
           o_gen_seg_bus_if.inframe(seg)   <= v_inframe(seg);
           o_gen_seg_bus_if.data(seg)      <= v_data(seg);
-          o_gen_seg_bus_if.eop_empty(seg) <= v_eop_empty(seg);
+          o_gen_seg_bus_if.eop_empty(seg) <= v_eop_empty(seg); -- @suppress "Incorrect array size in assignment: expected (<3>) but was (<c_bytes_per_seg_log>)"
         end loop;
 
       end if;
@@ -413,7 +413,7 @@ begin
         -------------------------
         -- Engine Output
         -------------------------
-        o_gen_seg_bus_if             => eth_frame_gen_seg_bus_if(eng),
+        o_gen_seg_bus_if             => eth_frame_gen_seg_bus_if(eng), -- @suppress "Incorrect array size in assignment: expected (data((<16>)(<64>)), inframe((<16>)), eop_empty((<16>)(<3>))) but was (data((<16>)(<64>)), inframe((<16>)), eop_empty((<16>)(<c_bytes_per_seg_log>)))"
         o_gen_pkt_meta_valid         => eth_frame_gen_pkt_meta_valid(eng),
         o_gen_pkt_meta_stream_id     => eth_frame_gen_pkt_meta_stream_id(eng)
       );

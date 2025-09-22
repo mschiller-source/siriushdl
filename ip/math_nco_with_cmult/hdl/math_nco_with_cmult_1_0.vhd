@@ -23,7 +23,7 @@ library ieee;
   use ieee.math_real.sin;
   use ieee.math_real.cos;
 
-library std;
+--library std;
   use std.textio.all;
 
 library siriushdl;
@@ -126,11 +126,11 @@ architecture rtl of math_nco_with_cmult_1_0 is
   ------------------------------
   -- Dither PRNG
   ------------------------------
-  signal dither_prng_rand_valid          : std_logic;
+  signal dither_prng_rand_valid          : std_logic; -- @suppress "Signal dither_prng_rand_valid is never read"
   signal dither_prng_rand                : std_logic_vector(g_max_phase_dither_bits-1 downto 0);
   signal dither_prng_rand_signed         : signed_array(g_max_phase_dither_bits downto 1)(g_phase_accum_bits downto 0);
-  signal dither_prng_next_state          : std_logic_vector(g_dither_prng_poly'high-1 downto 0);
-  signal dither_prng_lfsr_state_err_dsp  : std_logic;
+  signal dither_prng_next_state          : std_logic_vector(g_dither_prng_poly'high-1 downto 0); -- @suppress "Signal dither_prng_next_state is never read"
+  signal dither_prng_lfsr_state_err_dsp  : std_logic; -- @suppress "Signal dither_prng_lfsr_state_err_dsp is never read"
 
   ------------------------------
   -- Sine LUT
@@ -153,11 +153,11 @@ architecture rtl of math_nco_with_cmult_1_0 is
   -- Rounding
   ------------------------------
   signal round_data_real                 : signed(g_bits_per_sample-1 downto 0);
-  signal round_data_real_sat             : std_logic;
+  signal round_data_real_sat             : std_logic; -- @suppress "Signal round_data_real_sat is never read"
   signal round_data_real_valid           : std_logic; 
   signal round_data_imag                 : signed(g_bits_per_sample-1 downto 0);
-  signal round_data_imag_sat             : std_logic;
-  signal round_data_imag_valid           : std_logic; 
+  signal round_data_imag_sat             : std_logic; -- @suppress "Signal round_data_imag_sat is never read"
+  signal round_data_imag_valid           : std_logic;  -- @suppress "Signal round_data_imag_valid is never read"
 begin
 
   -------------------------------

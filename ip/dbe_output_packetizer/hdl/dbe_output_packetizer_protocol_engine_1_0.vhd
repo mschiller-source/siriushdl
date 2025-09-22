@@ -60,7 +60,7 @@ entity dbe_output_packetizer_protocol_engine_1_0 is
     -- Payload IF
     -------------------------
     o_prng_req                   : out std_logic;
-    i_prng_valid                 : in  std_logic;
+    i_prng_valid                 : in  std_logic; -- @suppress "Unused port: i_prng_valid is not used in siriushdl.dbe_output_packetizer_protocol_engine_1_0(rtl)"
     i_prng_data                  : in  std_logic_vector(c_bytes_per_seg*8-1 downto 0);
     
     -------------------------
@@ -92,7 +92,7 @@ architecture rtl of dbe_output_packetizer_protocol_engine_1_0 is
   -- Functions
   ----------------------
   function get_udp_hdr_blen(egr_port_config : egr_port_config_t; stream_config : stream_config_t) return natural is
-    variable v_udp_hdr_blen : natural := 0;
+    variable v_udp_hdr_blen : natural range 0 to 16384 := 0;
   begin
     -- Share components
     v_udp_hdr_blen := to_integer(stream_config.blen) - 6; -- MAC DA
@@ -124,7 +124,7 @@ architecture rtl of dbe_output_packetizer_protocol_engine_1_0 is
   end function;
 
   function get_ipv4_hdr_blen(egr_port_config : egr_port_config_t; stream_config : stream_config_t) return natural is
-    variable v_ipv4_hdr_blen : natural := 0;
+    variable v_ipv4_hdr_blen : natural range 0 to 16384 := 0;
   begin
     -- Share components
     v_ipv4_hdr_blen := to_integer(stream_config.blen) - 6; -- MAC DA
@@ -335,10 +335,12 @@ begin
       sop                          <= '0';
       eop                          <= '0';
       stream_id                    <= (others=>'0');
+      eop_empty_bytes              <= (others=>'0');
       insert_ipv4_checksum         <= '0';
       vlan_tag_cnt                 <= "00";
       raw_data_map                 <= (others=>'0');
       raw_data                     <= (others=>(others=>'0'));
+      raw_data_d_map               <= (others=>'0');
       lane_en                      <= (others=>'0'); 
       eop_map                      <= (others=>'0');
       ipv4_header                  <= (others=>'0');
@@ -354,6 +356,7 @@ begin
       o_gen_seg_bus_if.eop_empty   <= (others=>(others=>'0'));
       o_gen_pkt_meta_valid         <= '0';
       o_gen_pkt_meta_stream_id     <= (others=>'0');
+      o_gen_config_err             <= '0';
     end procedure;
     variable v_data_word         : std_logic_vector(c_data_width-1 downto 0);
     variable v_checksum_words    : unsigned_array(9 downto 0)(ipv4_checksum_s0_sum0'range);
@@ -363,6 +366,7 @@ begin
     if(i_clk'event and i_clk='1') then
       if(i_rst='1') then
         reset;
+        v_data_word := (others=>'0'); -- Make Sigasi happy but the state machine fully defines behavior of this signal where it is used.
       else
         ---------------
         -- Pipelines
@@ -728,7 +732,7 @@ begin
 
             -- Assign empty bytes based on the eop map
             if(eop_map_pipe(c_checksum_calc_lat-1)(dest_seg)='1') then
-              o_gen_seg_bus_if.eop_empty(dest_seg) <= std_logic_vector(eop_empty_bytes_pipe(c_checksum_calc_lat-1)(c_bytes_per_seg_log-1 downto 0));
+              o_gen_seg_bus_if.eop_empty(dest_seg) <= std_logic_vector(eop_empty_bytes_pipe(c_checksum_calc_lat-1)(c_bytes_per_seg_log-1 downto 0)); -- @suppress "Incorrect array size in assignment: expected (<3>) but was (<c_bytes_per_seg_log>)"
             else
               o_gen_seg_bus_if.eop_empty(dest_seg) <= (others=>'0');
             end if;

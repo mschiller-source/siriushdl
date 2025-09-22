@@ -200,7 +200,6 @@ architecture rtl of egress_port_1_0 is
   signal pkt_filt_drop_congestion_axi               : std_logic_vector(c_max_srcs-1 downto 0);
   signal pkt_filt_drop_short_axi                    : std_logic_vector(c_max_srcs-1 downto 0);
   signal pkt_filt_drop_prev_pad_axi                 : std_logic_vector(c_max_srcs-1 downto 0);
-  signal pkt_filt_drop_abort_axi                    : std_logic_vector(c_max_srcs-1 downto 0);
   -- Packet Buffer Errors
   signal pb_status_pb_src_sop_err_axi               : std_logic_vector(c_max_srcs-1 downto 0);
   signal pb_status_pb_src_eop_err_axi               : std_logic_vector(c_max_srcs-1 downto 0);
@@ -320,13 +319,12 @@ begin
       signal src_drop_congestion            : std_logic;
       signal src_drop_short                 : std_logic;
       signal src_drop_prev_pad              : std_logic;
-      signal src_drop_abort                 : std_logic;
       signal src_sop_err                    : std_logic;
       signal src_eop_err                    : std_logic;
       signal src_pkt_ram_overflow           : std_logic;
       signal src_meta_fifo_overflow         : std_logic;
-      signal src_pulse_slv                  : std_logic_vector(9 downto 0); -- Sized to included all src to axi pulses above
-      signal src_axi_pulse_slv              : std_logic_vector(9 downto 0); -- Sized to included all src to axi pulses above
+      signal src_pulse_slv                  : std_logic_vector(8 downto 0); -- Sized to included all src to axi pulses above
+      signal src_axi_pulse_slv              : std_logic_vector(8 downto 0); -- Sized to included all src to axi pulses above
       -- Dest Eth to AXI crossing
       signal dest_rd_req_err                : std_logic;
       signal dest_pkt_ram_underflow         : std_logic;
@@ -545,11 +543,10 @@ begin
       src_pulse_slv(2) <= src_drop_congestion;
       src_pulse_slv(3) <= src_drop_short;
       src_pulse_slv(4) <= src_drop_prev_pad;
-      src_pulse_slv(5) <= '0';
-      src_pulse_slv(6) <= src_sop_err;
-      src_pulse_slv(7) <= src_eop_err;
-      src_pulse_slv(8) <= src_pkt_ram_overflow;
-      src_pulse_slv(9) <= src_meta_fifo_overflow;
+      src_pulse_slv(5) <= src_sop_err;
+      src_pulse_slv(6) <= src_eop_err;
+      src_pulse_slv(7) <= src_pkt_ram_overflow;
+      src_pulse_slv(8) <= src_meta_fifo_overflow;
 
       gen_src_pulse_syncs : for pulse in src_pulse_slv'range generate
         src_pulse_sync : entity siriushdl.cc_pulse_sync_1_0(cc_pulse_sync_1_0_arch)
@@ -571,11 +568,10 @@ begin
       pkt_filt_drop_congestion_axi(src)            <= src_axi_pulse_slv(2);
       pkt_filt_drop_short_axi(src)                 <= src_axi_pulse_slv(3);
       pkt_filt_drop_prev_pad_axi(src)              <= src_axi_pulse_slv(4);
-      pkt_filt_drop_abort_axi(src)                 <= src_axi_pulse_slv(5);
-      pb_status_pb_src_sop_err_axi(src)            <= src_axi_pulse_slv(6);
-      pb_status_pb_src_eop_err_axi(src)            <= src_axi_pulse_slv(7);
-      pb_status_pb_src_pkt_ram_overflow_axi(src)   <= src_axi_pulse_slv(8);
-      pb_status_pb_src_meta_fifo_overflow_axi(src) <= src_axi_pulse_slv(9);
+      pb_status_pb_src_sop_err_axi(src)            <= src_axi_pulse_slv(5);
+      pb_status_pb_src_eop_err_axi(src)            <= src_axi_pulse_slv(6);
+      pb_status_pb_src_pkt_ram_overflow_axi(src)   <= src_axi_pulse_slv(7);
+      pb_status_pb_src_meta_fifo_overflow_axi(src) <= src_axi_pulse_slv(8);
 
       -------------------------------------
       -- Status/Errors -  Dest Clk to AXI
@@ -628,7 +624,6 @@ begin
       pkt_filt_drop_congestion_axi(src)            <= '0';
       pkt_filt_drop_short_axi(src)                 <= '0';
       pkt_filt_drop_prev_pad_axi(src)              <= '0';
-      pkt_filt_drop_abort_axi(src)                 <= '0';
       pb_status_pb_src_sop_err_axi(src)            <= '0';
       pb_status_pb_src_eop_err_axi(src)            <= '0';
       pb_status_pb_src_pkt_ram_overflow_axi(src)   <= '0';
@@ -840,7 +835,9 @@ begin
   p_tod_dest : process(i_dest_clk)
     procedure reset is
     begin
-      tod_dest <= (others=>'0');
+      tod_dest            <= (others=>'0');
+      all_drop_cnts_valid <= '0';
+      all_drop_cnts       <= (others=>'0');
     end procedure;
     variable v_all_drop_cnts : unsigned(all_drop_cnts'range);
   begin

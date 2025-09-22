@@ -89,8 +89,6 @@ architecture rtl of ingress_parser_1_0 is
   signal sop_index                        : unsigned(c_num_segs_log-1 downto 0);
 
   -- Stage 1
-  signal data_word_part1                  : std_logic_vector(c_seg_bus_width-1 downto 0);
-  signal last_seg_index                   : unsigned(c_num_segs_log-1 downto 0);
   signal shift_index                      : unsigned_array(c_num_segs-1 downto 0)(c_num_segs_log-1 downto 0);
 
   -- Stage 2
@@ -118,6 +116,8 @@ begin
       end loop;
       meta_valid_pipe                 <= (others=>'0');
       meta_stream_id_pipe             <= (others=>(others=>'0'));
+      any_abort_pipe                  <= (others=>'0');
+      src_pkt_abort_pipe              <= (others=>(others=>'0'));
       sop_index                       <= to_unsigned(0,sop_index'length);
       last_valid_inframe              <= (others=>'0');
       src_seg_bus_sop_pipe            <= (others=>(others=>'0'));
@@ -126,8 +126,14 @@ begin
       src_seg_bus_eop_any_pipe        <= (others=>'0');
       -- Stage 1
       shift_index                     <= (others=>(others=>'0'));
+      sop_word_map                    <= (others=>'0');
+      sop_word_map_d                  <= (others=>'0');
       -- Stage 2
       sop_word                        <= (others=>(others=>'0'));
+      -- Stage 3
+      o_dest_pkt_abort                <= (others=>'0');
+      o_dest_pkt_attr_valid           <= '0';
+      o_dest_pkt_attr                 <= c_pkt_attr_record_null;
     end procedure;
   begin
     if(i_clk'event and i_clk='1') then

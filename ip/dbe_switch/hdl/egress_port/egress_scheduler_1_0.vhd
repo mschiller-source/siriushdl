@@ -190,7 +190,7 @@ architecture rtl of egress_scheduler_1_0 is
 
   -- Read Packer
   signal read_state                : read_state_t;
-  signal rd_src_reg                : unsigned(num_srcs_log-1 downto 0);
+  signal rd_src_reg                : unsigned(num_srcs_log-1 downto 0); -- @suppress "Signal rd_src_reg is never read"
   signal rd_req_id                 : unsigned(req_queue_depth_log downto 0);
   signal sop_word                  : std_logic; -- @suppress "Signal sop_word is never read"
   signal src_rd_req_i              : std_logic_vector(num_srcs-1 downto 0);
@@ -321,7 +321,6 @@ begin
       next_sop_index              <= (others=> '0');
       src_rd_opp                  <= (others => '0');
     end procedure;
-    variable v_src_prio_assigned         : std_logic_vector(num_srcs-1 downto 0);
     variable v_src_sched_fifo_rd_en_pipe : std_logic_vector(src_sched_fifo_rd_en_pipe'range);
     variable v_req_queue_depth           : unsigned(wr_req_id_req'range);
     variable v_next_sop_index            : unsigned(num_segs_log-1 downto 0);
@@ -349,27 +348,6 @@ begin
             src_buf_depth(src) <= src_buf_depth(src) - unsigned(src_rd_byte_length_i);
           end if;
         end loop;
-
-        ---- 0 is highest prio
-        --v_src_prio_assigned := (others=>'0');
-        --for prio in 0 to num_srcs-1 loop
-        --  for src in num_srcs-1 downto 0 loop
-        --    if(prio=0) then
-        --      if(src_buf_depth(src)>buffer_depth_rank(prio) and v_src_prio_assigned(src)='0') then
-        --        v_src_prio_assigned(src) := '1';
-        --        src_prio(prio) <= to_unsigned(src, num_srcs_log);
-        --        buffer_depth_rank(prio) <= src_buf_depth(src);
-        --      end if;
-        --    else
-        --      if(src_buf_depth(src)>buffer_depth_rank(prio) and
-        --         src_buf_depth(src)<=buffer_depth_rank(prio-1) and v_src_prio_assigned(src)='0') then
-        --        v_src_prio_assigned(src) := '1';
-        --        src_prio(prio) <= to_unsigned(src, num_srcs_log);
-        --        buffer_depth_rank(prio) <= src_buf_depth(src);
-        --      end if;
-        --    end if;
-        --  end loop;
-        --end loop;
 
         -- Sequentially compare buffer depths
         -- n-1 comparisons need to be made to get correct buffer depth prio

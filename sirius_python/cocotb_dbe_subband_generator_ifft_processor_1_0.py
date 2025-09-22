@@ -16,10 +16,10 @@ from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout
 from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame
 from decimal import Decimal
-from sirius_hdl_coco_helpers_1_0 import reset_dut,sg_sched_params,release_axi_reset,sg_sched_subband_config
+from sirius_python.sirius_hdl_coco_helpers_1_0 import reset_dut,sg_sched_params,release_axi_reset,sg_sched_subband_config
 #from cocotb_subband_generator_helpers import gen_header_word,ifft_filt_write,subband_config_write,start_scheduler,ifft_proc_model
-import cocotb_subband_generator_helpers as sg_helpers
-from sirius_mmap import dbe_proto_top_consts as dbe_mm
+import sirius_python.cocotb_subband_generator_helpers as sg_helpers
+from sirius_python.sirius_mmap import dbe_proto_top_consts as dbe_mm
 import logging
 import itertools
 import numpy as np
@@ -27,7 +27,7 @@ from casper_r2sdf_fft import twiddle_gen,pfft,roundsat
 from scipy import io
 from scipy.fft import fft, ifft,fftshift
 import math
-from dbe_subband_generator_nco_model_1_0 import DbeSubbandGeneratorNco
+from sirius_python.dbe_subband_generator_nco_model_1_0 import DbeSubbandGeneratorNco
 
 async def tb_load_roms(dut, nco):
   hdlFullCosineLut = np.zeros(2**(nco.lutTableDepthLog+2), dtype=np.int32)
@@ -279,7 +279,7 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,nco,idle_inserter=No
     coef_imag_unsigned = np.where(coef_imag<0,coef_imag+(2**18),coef_imag)
     coefI = coef_real_unsigned.tolist()
     coefQ = coef_imag_unsigned.tolist()
-    await sg_helpers.ifft_filt_write(axil_master,dut,0,0,16,coefI,coefQ)
+    await sg_helpers.ifft_filt_write(axil_master,dut,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0,coefI,coefQ)
     await Timer(time=Decimal(value=1000), units="ns")
     
     #sinkb_task = cocotb.start_soon(check_sg_sched_data(dut,axis_sinkB,test_config,1))

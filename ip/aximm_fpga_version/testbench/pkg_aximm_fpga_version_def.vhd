@@ -43,6 +43,7 @@ package pkg_aximm_fpga_version_def is
     constant c_build_major_version  : integer;
     constant c_build_minor_version  : integer;
     constant c_build_patch_version  : integer;
+    constant c_build_option         : std_logic_vector(15 downto 0);
     constant c_git_hash             : std_logic_vector(31 downto 0);
     constant baseaddr               : natural;
     signal net                      : inout network_t;
@@ -65,6 +66,7 @@ package body pkg_aximm_fpga_version_def Is
     constant c_build_major_version  : integer;
     constant c_build_minor_version  : integer;
     constant c_build_patch_version  : integer;
+    constant c_build_option         : std_logic_vector(15 downto 0);
     constant c_git_hash             : std_logic_vector(31 downto 0);
     constant baseaddr               : natural;
     signal net                      : inout network_t;
@@ -99,8 +101,12 @@ package body pkg_aximm_fpga_version_def Is
     check_var(c_AXIMM_FPGA_VERSION_SEMANTIC_VERSION_MINOR_VERSION_OFFSET-1 downto c_AXIMM_FPGA_VERSION_SEMANTIC_VERSION_PATCH_VERSION_OFFSET) := std_logic_vector(to_unsigned(c_build_patch_version,8));
     check_bus(net,axil_bus,baseaddr+c_AXIMM_FPGA_VERSION_SEMANTIC_VERSION_ADDR,check_var,"Semantic Versioning Not as expected"); 
 
+    check_var := x"0000" & c_build_option;
+    check_bus(net,axil_bus,baseaddr+c_AXIMM_FPGA_VERSION_BUILD_OPTIONS_ADDR,check_var,"Build Options not as expected");
     check_var := c_git_hash;
     check_bus(net,axil_bus,baseaddr+c_AXIMM_FPGA_VERSION_GIT_HASH_ADDR,check_var,"Git Hash not as expected"); 
+
+
 
     uppercnt := to_unsigned(0,8);
     lowercnt := to_unsigned(192,8);

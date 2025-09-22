@@ -201,6 +201,7 @@ begin
       sop_loc_reg                    <= (others=>'0');
       sop_word                       <= (others=>'0');
       next_sop_word                  <= (others=>'0');
+      sop_last_valid_s1              <= (others=>'0');
       -- Stage 2
       wr_state                       <= idle;
       wr_dest                        <= (others=>(others=>'0'));

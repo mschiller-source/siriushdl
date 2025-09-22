@@ -10,8 +10,8 @@
 #--------------------------------------------------------------------------------
 import numpy as np
 import sys
-import jesd_mode30_bfm_1_0 as jesd
-import math_round_sat_1_0 as math_rs
+import sirius_python.jesd_mode30_bfm_1_0 as jesd
+import sirius_python.math_round_sat_1_0 as math_rs
 import typing
 
 

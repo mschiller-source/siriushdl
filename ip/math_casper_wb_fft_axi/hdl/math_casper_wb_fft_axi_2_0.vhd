@@ -39,12 +39,14 @@ entity math_casper_wb_fft_axi_2_0 is
     g_do_fft                    : boolean := true;  --set to false to execute an IFFT
     g_do_dif                    : boolean := true;  --WHen True = do Decimation in Frequency, when False = Do Decimation in Time.
     g_input_has_tstart          : boolean := false;
+    g_implement_count_chks      : boolean := true; -- at high speed the input_cell_count checks are timing critical
     --g_bitrevoutput              : boolean := true;  -- set to true to apply bit-revorder on output
     g_use_fftshift              : boolean := false; -- when true outputs will be equivalent to matlab fftshift(fft()) or ifft(fftshift(data)) (in IFFT mode)
     g_use_seperate              : boolean := false;
     g_input_msb_order           : boolean := true;  -- When true inputs are S0S1S2S3 packed (eg oldest samples is highest bits), when false inputs are S3S2S1S0 packed (latest sample is in highest bit)
     g_output_msb_order          : boolean := true;  -- When true outputs are S0S1S2S3 packed (eg oldest samples is highest bits), when false inputs are S3S2S1S0 packed (latest sample is in highest bit)
-    
+    g_axi_mode_input            : boolean := true;  -- when false, tready does not immediately stop data flow on input.
+    g_axi_mode_output           : boolean := true;  -- when false, tready input is treated as a wait signal and extra valids may flow.
     g_wb_factor                 : integer := 16;    -- how many samples arrive in parallel
     g_fft_size                  : integer := 8192;
     g_input_width               : integer := 12;
@@ -242,6 +244,12 @@ signal fft_shift_reg                    : std_logic_vector(31 DOWNTO 0);
 signal fft_shift_reg_dly                : std_logic_vector(31 DOWNTO 0);
 signal fft_shift_reg_dly_d2             : std_logic_vector(31 DOWNTO 0);
 signal start_holdoff_cnt                : integer range 0 to g_wb_factor+1;
+signal tready_from_axis_buffer_d1       : std_logic;
+signal meta_almost_full_d1              : std_logic;
+signal ready_fifo                       : std_logic;
+signal tuser_cap_d1                     : std_logic_vector(i_fft_axis_in.tuser'length-1 downto 0);
+signal tid_cap_d1                       : std_logic_vector(i_fft_axis_in.tid'length-1 downto 0);
+signal tdest_cap_d1                     : std_logic_vector(i_fft_axis_in.tdest'length-1 downto 0);
 --signal meta_reseth                      : std_logic;
 begin
 
@@ -269,19 +277,25 @@ else generate
 end generate tstart_gen;
 
 in_data_axis_tr.tready  <= tready;
-in_data_valid                             <= in_data_axis_p.tvalid and tready;
+in_data_valid                             <= in_data_axis_p.tvalid and tready when g_axi_mode_input else  in_data_axis_p.tvalid;
 in_data_axis                              <= in_data_axis_p;
-tready                  <= (not(wb_fft_in_sync) and not(wait_for_data) and not(meta_almost_full)) and tready_from_axis_buffer.tready and not(start_holdoff); -- we are not ready if we are syncing.
+tready                  <= not(wb_fft_in_sync) and not(wait_for_data) and ready_fifo and not(start_holdoff); -- we are not ready if we are syncing.
 
 wb_fft_input_interface_proc : process(i_in_clk)
 variable temp_dword : std_logic_vector((g_input_width*2)-1 downto 0);
 begin
   if rising_edge(i_in_clk) then
-
+    tready_from_axis_buffer_d1                <= tready_from_axis_buffer.tready;
+    meta_almost_full_d1                       <= meta_almost_full;
+    ready_fifo                                <= not(meta_almost_full_d1) and tready_from_axis_buffer_d1 ;
     wb_fft_in_val                             <= in_data_valid;
     wb_fft_in_sync                            <= '0';
     meta_data_fifo_wren                       <= '0';
     o_fft_input_size_unexpected               <= '0';
+    tuser_cap_d1                              <= tuser_cap;
+    tid_cap_d1                                <= tid_cap;
+    tdest_cap_d1                              <= tdest_cap;
+    meta_data_fifo_wrdata                     <= tuser_cap_d1 & tid_cap_d1 & tdest_cap_d1;
     if in_data_valid='1' then
       input_cell_count                        <= input_cell_count + 1;
       if g_input_msb_order then
@@ -298,23 +312,35 @@ begin
           wb_fft_in_im_arr(idx)               <= std_logic_vector(resize(signed(temp_dword(g_input_width-1 downto 0)),44));
         end loop;      
       end if;
-      if input_cell_count=g_fft_cell_to_capture_ts then
+      if g_fft_cell_to_capture_ts=0 then
+        -- trust the tstart..
+        if in_data_axis.tstart='1' then
+          tuser_cap(63 downto 0)                <= in_data_axis.tuser(63 downto 0);
+        end if;
+      elsif input_cell_count=g_fft_cell_to_capture_ts then
         tuser_cap(63 downto 0)                <= in_data_axis.tuser(63 downto 0);
       end if;
     end if;
     
     if in_data_axis.tlast='1' and in_data_valid='1' then
       -- last data word according to AXI.
-      
-      if input_cell_count=((g_fft_size/g_wb_factor)-1) then
-        input_cell_count                          <= 0;
-        start_holdoff                             <= '1';
-        meta_data_fifo_wrdata                     <= tuser_cap & tid_cap & tdest_cap;
-        meta_data_fifo_wren                       <= '1';
+      if g_implement_count_chks then
+        if input_cell_count=((g_fft_size/g_wb_factor)-1) then
+          input_cell_count                          <= 0;
+          start_holdoff                             <= '1';
+          --meta_data_fifo_wrdata                     <= tuser_cap & tid_cap & tdest_cap;
+          meta_data_fifo_wren                       <= '1';
+        else
+          o_fft_input_size_unexpected               <= '1';
+          force_sync                                <= '1'; -- force a sync on the next start.
+          -- This is bad, the FFTsize didn't match set the error bit, and let resyncing happen on the next cycle
+        end if;
       else
-        o_fft_input_size_unexpected               <= '1';
-        force_sync                                <= '1'; -- force a sync on the next start.
-        -- This is bad, the FFTsize didn't match set the error bit, and let resyncing happen on the next cycle
+        --if we aren't checking, trust the tlast!
+        input_cell_count                            <= 0;
+        start_holdoff                               <= '1';
+        --meta_data_fifo_wrdata                       <= tuser_cap & tid_cap & tdest_cap;
+        meta_data_fifo_wren                         <= '1';
       end if;
     end if;
 
@@ -336,15 +362,17 @@ begin
       wb_fft_shiftreg                             <= in_data_axis.tuser(95 downto 64);
       tid_cap                                     <= in_data_axis.tid;
       tdest_cap                                   <= in_data_axis.tdest;
-      if g_fft_cell_to_capture_ts=0 then
-        tuser_cap(63 downto 0)                    <= in_data_axis.tuser(63 downto 0);
-      end if;
-      if input_cell_count/=0 or force_sync='1' then -- we should be at zero, if we aren't, that'a problem.  THat could happen if either the last Tlast was wrong
-        wb_fft_in_sync      <= '1';
-        wb_fft_in_val       <= '1';
-        input_cell_count    <= 1; -- advance the input_Cell_count to 1, but we still need to actually process this data..
-        wait_for_data       <= '1'; -- we'll have to process the first cell eventually and need to hold longer than the sync
-        force_sync          <= '0';
+      --if g_fft_cell_to_capture_ts=0 then
+      --  tuser_cap(63 downto 0)                    <= in_data_axis.tuser(63 downto 0);
+      --end if;
+      if g_implement_count_chks then
+        if input_cell_count/=0 or force_sync='1' then -- we should be at zero, if we aren't, that'a problem.  THat could happen if either the last Tlast was wrong
+          wb_fft_in_sync      <= '1';
+          wb_fft_in_val       <= '1';
+          input_cell_count    <= 1; -- advance the input_Cell_count to 1, but we still need to actually process this data..
+          wait_for_data       <= '1'; -- we'll have to process the first cell eventually and need to hold longer than the sync
+          force_sync          <= '0';
+        end if;
       end if;
     end if;
     if wait_for_data='1' and wb_fft_in_sync='1' then
@@ -812,6 +840,7 @@ fft_axi_buf : entity siriushdl.axis_buffer_1_0
     g_data_almost_full_thresh => g_data_almost_full_thresh,
     g_meta_almost_full_thresh => 8,
     g_axi_mode_input          => false,
+    g_axi_mode_output         => g_axi_mode_output,
     g_tstart_exists           => true,
     g_packet_mode             => false,
     g_max_packet_size         => g_fft_size,

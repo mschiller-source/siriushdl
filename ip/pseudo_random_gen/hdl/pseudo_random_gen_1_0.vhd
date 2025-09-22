@@ -190,7 +190,7 @@ begin
     variable v_xor_tree        : std_logic;
   begin
     if(i_clk'event and i_clk='1') then
-      if(i_srst='1') then
+      if(i_srst='1') then -- @suppress "Incomplete reset branch: missing synchronous reset for register 'o_lfsr_state_err'"
         reset;
       else
         if(i_load_state='1') then

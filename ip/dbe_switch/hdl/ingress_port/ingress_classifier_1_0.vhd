@@ -59,9 +59,9 @@ architecture rtl of ingress_classifier_1_0 is
   -- Constants
   ---------------------------------------------------
   constant c_classifier_lat     : natural := 5;
-  constant c_seg_bus_width      : natural := i_src_seg_bus_if.data'length * i_src_seg_bus_if.data(0)'length;
+  constant c_seg_bus_width      : natural := i_src_seg_bus_if.data'length * i_src_seg_bus_if.data(0)'length; -- @suppress "Unused declaration"
   constant c_num_segs           : natural := i_src_seg_bus_if.data'length;
-  constant c_num_segs_log       : natural := f_log2_ceil(c_num_segs);
+  constant c_num_segs_log       : natural := f_log2_ceil(c_num_segs); -- @suppress "Unused declaration"
   constant c_seg_width_bits     : natural := i_src_seg_bus_if.data(0)'length;
   constant c_eop_empty_bits     : natural := i_src_seg_bus_if.eop_empty(0)'length;
   constant c_lu_mode_ing_port   : unsigned(1 downto 0) := to_unsigned(0, 2);
@@ -98,9 +98,11 @@ begin
 
   -- Process Description:
   --  - Uses packet attributes to feed a match->action engine for controlling flow of data
-  p_classify : process(i_clk, i_rst)
+  p_classify : process(i_clk)
     procedure reset is
     begin
+      o_lu_search           <= '0';
+      o_lu_search_data      <= (others=>'0');
       src_pkt_abort_pipe    <= (others=>(others=>'0'));
       o_dest_pkt_attr_valid <= '0';
       o_dest_pkt_attr       <= c_pkt_attr_record_null;

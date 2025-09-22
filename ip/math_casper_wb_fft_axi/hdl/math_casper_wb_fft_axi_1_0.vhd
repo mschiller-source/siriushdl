@@ -467,6 +467,7 @@ fft_axi_buf : entity siriushdl.axis_buffer_1_0
     g_data_almost_full_thresh => g_data_almost_full_thresh,
     g_meta_almost_full_thresh => 8,
     g_axi_mode_input          => false,
+    g_axi_mode_output         => true,
     g_tstart_exists           => true,
     g_packet_mode             => false,
     g_max_packet_size         => g_fft_size,

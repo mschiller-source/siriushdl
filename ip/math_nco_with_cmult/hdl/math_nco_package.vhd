@@ -88,7 +88,7 @@ package body math_nco_package is
     variable full_sine_rom   : signed_array(0 to 2**(c_lut_depth_log)-1)(c_bits_per_sample-1 downto 0);
     variable rads            : real; 
     variable sine_val        : integer;
-    variable sine_val_signed : signed(c_bits_per_sample-1 downto 0);
+    variable sine_val_signed : signed(c_bits_per_sample-1 downto 0); -- @suppress "Unused declaration"
   begin
     -- Each address of the full_sine_rom represents between 0 and 2**c_lut_depth_log-1/2**c_lut_depth_log of 2*math_pi
     for addr in 0 to (full_sine_rom'length)-1 loop
@@ -106,7 +106,7 @@ package body math_nco_package is
     variable full_cosine_rom   : signed_array(0 to 2**c_lut_depth_log-1)(c_bits_per_sample-1 downto 0);
     variable rads              : real; 
     variable cosine_val        : integer;
-    variable cosine_val_signed : signed(c_bits_per_sample-1 downto 0);
+    variable cosine_val_signed : signed(c_bits_per_sample-1 downto 0); -- @suppress "Unused declaration"
   begin
     -- Each address of the full_cosine_rom represents between 0 and 2**c_lut_depth_log-1/2**c_lut_depth_log of 2*math_pi
     for addr in 0 to (full_cosine_rom'length)-1 loop

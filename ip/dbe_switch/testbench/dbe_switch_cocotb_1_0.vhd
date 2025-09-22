@@ -53,7 +53,7 @@ library siriushdl;
 
 entity dbe_switch_cocotb_1_0 is
   generic(
-    g_port_mapping    : std_logic_vector(7 downto 0); -- cocotb uses this generic to produce a switch config (2 bits per port)
+    g_port_mapping    : std_logic_vector(7 downto 0); -- cocotb uses this generic to produce a switch config (2 bits per port) @suppress "Unused generic: g_port_mapping is not used in siriushdl.dbe_switch_cocotb_1_0(tb)"
     g_allow_ing       : std_logic_vector(3 downto 0);
     g_allow_hairpin   : std_logic_vector(3 downto 0);
     g_allow_egr       : std_logic_vector(3 downto 0);
@@ -198,7 +198,7 @@ architecture tb of dbe_switch_cocotb_1_0 is
   -- Constants
   --------------------------------------------
   --------------------------------------------
-  constant tb_name : string := "dbe_switch_cocotb_1_0.vhd";
+  constant tb_name : string := "dbe_switch_cocotb_1_0.vhd"; -- @suppress "Unused declaration"
 
   constant num_processes : natural := 10;
   --constant p_0_sequencer : natural := 0;
@@ -219,7 +219,7 @@ architecture tb of dbe_switch_cocotb_1_0 is
   );
 
   constant c_eth_400g_tx_clk_mhz       : real := 390.625;
-  constant c_eth_400g_tx_clk_period_ns : time := (1.0/(c_eth_400g_tx_clk_mhz/1.0E3)) * 1.0 ns;
+  constant c_eth_400g_tx_clk_period_ns : time := (1.0/(c_eth_400g_tx_clk_mhz/1.0E3)) * 1.0 ns; -- @suppress "Unused declaration"
 
   -- Give each switch port a unique clock
   constant c_mac0_tx_clk_mhz            : real := 400.0;
@@ -281,7 +281,7 @@ architecture tb of dbe_switch_cocotb_1_0 is
   signal now_ns                      : std_logic_vector(31 downto 0);
 
   signal axi_clk                     : std_logic; 
-  signal axi_srst                    : std_logic; 
+  signal axi_srst                    : std_logic;  -- @suppress "Signal axi_srst is never read"
 
   signal ing_clk_inputs              : std_logic_vector(c_num_ports-1 downto 0); 
   signal ing_srst_inputs             : std_logic_vector(c_num_ports-1 downto 0); 

@@ -70,7 +70,7 @@ architecture rtl of ingress_port_1_0 is
   constant c_pkt_filt_lat           : natural := 6;
   constant c_seg_bus_width          : natural := i_src_seg_bus_if.data'length * i_src_seg_bus_if.data(0)'length;
   constant c_num_segs               : natural := i_src_seg_bus_if.data'length;
-  constant c_num_segs_log           : natural := f_log2_ceil(c_num_segs);
+  constant c_num_segs_log           : natural := f_log2_ceil(c_num_segs); -- @suppress "Unused declaration"
   constant c_seg_width_bits         : natural := i_src_seg_bus_if.data(0)'length;
   constant c_eop_empty_bits         : natural := i_src_seg_bus_if.eop_empty(0)'length;
   constant c_lu_tbl_ram_rd_lat      : natural := 4;
@@ -253,14 +253,14 @@ begin
 
       -- AXI-4 lite bus lu_config
       lu_config_awvalid_o              => lu_tbl_axi_c_to_w.awvalid,
-      unsigned(lu_config_awaddr_o)     => lu_tbl_axi_c_to_w.awaddr(g_num_streams_log+2-1 downto 2),
+      unsigned(lu_config_awaddr_o)     => lu_tbl_axi_c_to_w.awaddr(g_num_streams_log+2-1 downto 2), -- @suppress "Incorrect array size in assignment: expected (<6>) but was (<g_num_streams_log>)"
       lu_config_awprot_o               => lu_tbl_axi_c_to_w.awprot,
       lu_config_wvalid_o               => lu_tbl_axi_c_to_w.wvalid,
       lu_config_wdata_o                => lu_tbl_axi_c_to_w.wdata ,
       lu_config_wstrb_o                => lu_tbl_axi_c_to_w.wstrb ,
       lu_config_bready_o               => lu_tbl_axi_c_to_w.bready,
       lu_config_arvalid_o              => lu_tbl_axi_c_to_w.arvalid,
-      unsigned(lu_config_araddr_o)     => lu_tbl_axi_c_to_w.araddr(g_num_streams_log+2-1 downto 2),
+      unsigned(lu_config_araddr_o)     => lu_tbl_axi_c_to_w.araddr(g_num_streams_log+2-1 downto 2), -- @suppress "Incorrect array size in assignment: expected (<6>) but was (<g_num_streams_log>)"
       lu_config_arprot_o               => lu_tbl_axi_c_to_w.arprot,
       lu_config_rready_o               => lu_tbl_axi_c_to_w.rready,
 
@@ -468,13 +468,13 @@ begin
       i_clk                   => i_eth_clk,
       i_rst                   => i_eth_rst,
 
-      i_src_seg_bus_if        => pkt_filt_seg_bus_if,
-      i_src_pkt_abort         => pkt_filt_abort,
+      i_src_seg_bus_if        => pkt_filt_seg_bus_if, -- @suppress "Incorrect array size in assignment: expected (data((<16>)(<64>)), inframe((<16>)), eop_empty((<16>)(<3>))) but was (data((<c_num_segs>)(<c_seg_width_bits>)), inframe((<c_num_segs>)), eop_empty((<c_num_segs>)(<c_eop_empty_bits>)))"
+      i_src_pkt_abort         => pkt_filt_abort, -- @suppress "Incorrect array size in assignment: expected (<16>) but was (<c_num_segs>)"
       i_src_pkt_meta_valid    => meta_valid_pipe(c_pkt_filt_lat-1),
       i_src_pkt_meta_stream_id=> unsigned(meta_stream_id_pipe(c_pkt_filt_lat-1)),
 
-      o_dest_seg_bus_if       => parser_seg_bus_if,
-      o_dest_pkt_abort        => parser_abort,
+      o_dest_seg_bus_if       => parser_seg_bus_if, -- @suppress "Incorrect array size in assignment: expected (data((<16>)(<64>)), inframe((<16>)), eop_empty((<16>)(<3>))) but was (data((<c_num_segs>)(<c_seg_width_bits>)), inframe((<c_num_segs>)), eop_empty((<c_num_segs>)(<c_eop_empty_bits>)))"
+      o_dest_pkt_abort        => parser_abort, -- @suppress "Incorrect array size in assignment: expected (<16>) but was (<c_num_segs>)"
       o_dest_pkt_attr_valid   => parser_pkt_attr_valid,
       o_dest_pkt_attr         => parser_pkt_attr
 
@@ -503,13 +503,13 @@ begin
 
       -- Source
       i_src_seg_bus_if        => parser_seg_bus_if,
-      i_src_pkt_abort         => parser_abort,
+      i_src_pkt_abort         => parser_abort, -- @suppress "Incorrect array size in assignment: expected (<16>) but was (<c_num_segs>)"
       i_src_pkt_attr_valid    => parser_pkt_attr_valid,
       i_src_pkt_attr          => parser_pkt_attr,
 
       -- Destination
       o_dest_seg_bus_if       => classifier_seg_bus_if,
-      o_dest_pkt_abort        => classifier_abort,
+      o_dest_pkt_abort        => classifier_abort, -- @suppress "Incorrect array size in assignment: expected (<16>) but was (<c_num_segs>)"
       o_dest_pkt_attr_valid   => classifier_pkt_attr_valid,
       o_dest_pkt_attr         => classifier_pkt_attr
 
@@ -725,7 +725,7 @@ begin
 
       -- Source
       i_src_seg_bus_if                         => classifier_seg_bus_if,
-      i_src_pkt_abort                          => classifier_abort,
+      i_src_pkt_abort                          => classifier_abort, -- @suppress "Incorrect array size in assignment: expected (<16>) but was (<c_num_segs>)"
       i_src_pkt_attr_valid                     => classifier_pkt_attr_valid,
       i_src_pkt_attr                           => classifier_pkt_attr,
 

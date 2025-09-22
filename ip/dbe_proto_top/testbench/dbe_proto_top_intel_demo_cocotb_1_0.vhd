@@ -46,8 +46,8 @@ entity dbe_proto_top_intel_demo_cocotb_1_0 is
       g_build_minor_version         : natural := 1;
       g_build_patch_version         : natural := 2;
       g_build_git_hash              : std_logic_vector(31 downto 0) := x"DEADBEEF";  
-      g_build_rom_filename          : string  := "../../ip/aximm_fpga_version/testbench/dpram_init.txt"
-      
+      g_build_rom_filename          : string  := "../../ip/aximm_fpga_version/testbench/dpram_init.txt";
+      g_modules_to_include          : std_logic_vector(15 downto 0) := x"001F" --disable the subgenerator by default
   );
   port(
       -- no defined clock for pps
@@ -76,7 +76,7 @@ entity dbe_proto_top_intel_demo_cocotb_1_0 is
 
       aximml_awvalid                : in    std_logic;
       aximml_awready                : out   std_logic;
-      aximml_awaddr                 : in    std_logic_vector(19 downto 0);
+      aximml_awaddr                 : in    std_logic_vector(15 downto 0);
       aximml_awprot                 : in    std_logic_vector(2 downto 0);
       aximml_wvalid                 : in    std_logic;
       aximml_wready                 : out   std_logic;
@@ -87,7 +87,7 @@ entity dbe_proto_top_intel_demo_cocotb_1_0 is
       aximml_bresp                  : out   std_logic_vector(1 downto 0);
       aximml_arvalid                : in    std_logic;
       aximml_arready                : out   std_logic;
-      aximml_araddr                 : in    std_logic_vector(19 downto 0);
+      aximml_araddr                 : in    std_logic_vector(15 downto 0);
       aximml_arprot                 : in    std_logic_vector(2 downto 0);
       aximml_rvalid                 : out   std_logic;
       aximml_rready                 : in    std_logic;
@@ -364,7 +364,9 @@ uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
         g_build_minor_version                   => g_build_minor_version,
         g_build_patch_version                   => g_build_patch_version,
         g_build_git_hash                        => g_build_git_hash,
-        g_build_rom_filename                    => g_build_rom_filename
+        g_build_rom_filename                    => g_build_rom_filename,
+        g_modules_to_include                    => g_modules_to_include,
+        g_use_patented                          => false
     )
     port map(
         i_sys_ref                               => i_sys_ref,
@@ -434,11 +436,18 @@ uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
         aximml_rdata                            => aximml_rdata,
         aximml_rresp                            => aximml_rresp,
         i_eth_mac_400g_0_if_clk                 => '0',
-        i_eth_mac_400g_0_sys_clk                => '0',
         o_eth_mac_400g_0_reconfig_reset         => open,
         o_eth_mac_400g_0_arst_n                 => open,
         o_eth_mac_400g_0_tx_arst_n              => open,
         o_eth_mac_400g_0_rx_arst_n              => open,
+        o_eth_mac_400g_0_regs_address           => open,
+        o_eth_mac_400g_0_regs_writedata         => open,
+        o_eth_mac_400g_0_regs_byteenable        => open,
+        o_eth_mac_400g_0_regs_read              => open,
+        o_eth_mac_400g_0_regs_write             => open,
+        i_eth_mac_400g_0_regs_readdata          => (others=>'0'),
+        i_eth_mac_400g_0_regs_readdatavalid     => '0',
+        i_eth_mac_400g_0_regs_waitrequest       => '0',
         i_eth_mac_400g_0_rst_ack_n              => '0',
         i_eth_mac_400g_0_tx_rst_ack_n           => '0',
         i_eth_mac_400g_0_rx_rst_ack_n           => '0',
@@ -465,11 +474,18 @@ uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
         i_eth_mac_400g_0_rx_mac_error           => (others => '0'),
         i_eth_mac_400g_0_rx_mac_status          => (others => '0'),
         i_eth_mac_400g_1_if_clk                 => '0',
-        i_eth_mac_400g_1_sys_clk                => '0',
         o_eth_mac_400g_1_reconfig_reset         => open,
         o_eth_mac_400g_1_arst_n                 => open,
         o_eth_mac_400g_1_tx_arst_n              => open,
         o_eth_mac_400g_1_rx_arst_n              => open,
+        o_eth_mac_400g_1_regs_address           => open,
+        o_eth_mac_400g_1_regs_writedata         => open,
+        o_eth_mac_400g_1_regs_byteenable        => open,
+        o_eth_mac_400g_1_regs_read              => open,
+        o_eth_mac_400g_1_regs_write             => open,
+        i_eth_mac_400g_1_regs_readdata          => (others=>'0'),
+        i_eth_mac_400g_1_regs_readdatavalid     => '0',
+        i_eth_mac_400g_1_regs_waitrequest       => '0',
         i_eth_mac_400g_1_rst_ack_n              => '0',
         i_eth_mac_400g_1_tx_rst_ack_n           => '0',
         i_eth_mac_400g_1_rx_rst_ack_n           => '0',
@@ -495,6 +511,70 @@ uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
         i_eth_mac_400g_1_rx_mac_fcs_error       => (others => '0'),
         i_eth_mac_400g_1_rx_mac_error           => (others => '0'),
         i_eth_mac_400g_1_rx_mac_status          => (others => '0'),
+        o_eth_xcvr_0_regs_address               => open,
+        o_eth_xcvr_0_regs_writedata             => open,
+        o_eth_xcvr_0_regs_byteenable            => open,
+        o_eth_xcvr_0_regs_read                  => open,
+        o_eth_xcvr_0_regs_write                 => open,
+        i_eth_xcvr_0_regs_readdata              => (others=>'0'),
+        i_eth_xcvr_0_regs_readdatavalid         => '0',
+        i_eth_xcvr_0_regs_waitrequest           => '0',
+        o_eth_xcvr_1_regs_address               => open,
+        o_eth_xcvr_1_regs_writedata             => open,
+        o_eth_xcvr_1_regs_byteenable            => open,
+        o_eth_xcvr_1_regs_read                  => open,
+        o_eth_xcvr_1_regs_write                 => open,
+        i_eth_xcvr_1_regs_readdata              => (others=>'0'),
+        i_eth_xcvr_1_regs_readdatavalid         => '0',
+        i_eth_xcvr_1_regs_waitrequest           => '0',
+        o_eth_xcvr_2_regs_address               => open,
+        o_eth_xcvr_2_regs_writedata             => open,
+        o_eth_xcvr_2_regs_byteenable            => open,
+        o_eth_xcvr_2_regs_read                  => open,
+        o_eth_xcvr_2_regs_write                 => open,
+        i_eth_xcvr_2_regs_readdata              => (others=>'0'),
+        i_eth_xcvr_2_regs_readdatavalid         => '0',
+        i_eth_xcvr_2_regs_waitrequest           => '0',
+        o_eth_xcvr_3_regs_address               => open,
+        o_eth_xcvr_3_regs_writedata             => open,
+        o_eth_xcvr_3_regs_byteenable            => open,
+        o_eth_xcvr_3_regs_read                  => open,
+        o_eth_xcvr_3_regs_write                 => open,
+        i_eth_xcvr_3_regs_readdata              => (others=>'0'),
+        i_eth_xcvr_3_regs_readdatavalid         => '0',
+        i_eth_xcvr_3_regs_waitrequest           => '0',
+        o_eth_xcvr_4_regs_address               => open,
+        o_eth_xcvr_4_regs_writedata             => open,
+        o_eth_xcvr_4_regs_byteenable            => open,
+        o_eth_xcvr_4_regs_read                  => open,
+        o_eth_xcvr_4_regs_write                 => open,
+        i_eth_xcvr_4_regs_readdata              => (others=>'0'),
+        i_eth_xcvr_4_regs_readdatavalid         => '0',
+        i_eth_xcvr_4_regs_waitrequest           => '0',
+        o_eth_xcvr_5_regs_address               => open,
+        o_eth_xcvr_5_regs_writedata             => open,
+        o_eth_xcvr_5_regs_byteenable            => open,
+        o_eth_xcvr_5_regs_read                  => open,
+        o_eth_xcvr_5_regs_write                 => open,
+        i_eth_xcvr_5_regs_readdata              => (others=>'0'),
+        i_eth_xcvr_5_regs_readdatavalid         => '0',
+        i_eth_xcvr_5_regs_waitrequest           => '0',
+        o_eth_xcvr_6_regs_address               => open,
+        o_eth_xcvr_6_regs_writedata             => open,
+        o_eth_xcvr_6_regs_byteenable            => open,
+        o_eth_xcvr_6_regs_read                  => open,
+        o_eth_xcvr_6_regs_write                 => open,
+        i_eth_xcvr_6_regs_readdata              => (others=>'0'),
+        i_eth_xcvr_6_regs_readdatavalid         => '0',
+        i_eth_xcvr_6_regs_waitrequest           => '0',
+        o_eth_xcvr_7_regs_address               => open,
+        o_eth_xcvr_7_regs_writedata             => open,
+        o_eth_xcvr_7_regs_byteenable            => open,
+        o_eth_xcvr_7_regs_read                  => open,
+        o_eth_xcvr_7_regs_write                 => open,
+        i_eth_xcvr_7_regs_readdata              => (others=>'0'),
+        i_eth_xcvr_7_regs_readdatavalid         => '0',
+        i_eth_xcvr_7_regs_waitrequest           => '0',
         ddra_awready                            => ddra_awready,
         ddra_awvalid                            => ddra_awvalid,
         ddra_awaddr                             => ddra_awaddr,

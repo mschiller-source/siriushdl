@@ -39,8 +39,16 @@ entity dbe_proto_top_iwave_demo_1_0 is
       g_build_minor_version         : natural;
       g_build_patch_version         : natural;
       g_build_git_hash              : std_logic_vector(31 downto 0);  
-      g_build_rom_filename          : string
-      
+      g_build_rom_filename          : string;
+      g_modules_to_include          : std_logic_vector(15 downto 0);
+      -- Bit0 = JESD Enable 0
+      -- Bit1 = JESD Enable 1
+      -- Bit2 = DBE Input Enable
+      -- Bit3 = FFT/NCI Spec Analyzer Enable
+      -- Bit4 = Jesd Datacollector Enable 
+      -- Bit5 = Subband Generator Enable
+
+      g_use_patented                : boolean := false
   );
   port(
       -- no defined clock for pps
@@ -100,24 +108,24 @@ entity dbe_proto_top_iwave_demo_1_0 is
 
 
       aximml_awvalid                : in    std_logic;
-      aximml_awready                : out   std_logic;
-      aximml_awaddr                 : in    std_logic_vector(19 downto 0);
+      aximml_awready                : out   std_logic := '1'; -- @suppress "Unused port: aximml_awready is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
+      aximml_awaddr                 : in    std_logic_vector(20 downto 0);
       aximml_awprot                 : in    std_logic_vector(2 downto 0);
       aximml_wvalid                 : in    std_logic;
-      aximml_wready                 : out   std_logic;
+      aximml_wready                 : out   std_logic := '1'; -- @suppress "Unused port: aximml_wready is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
       aximml_wdata                  : in    std_logic_vector(31 downto 0);
       aximml_wstrb                  : in    std_logic_vector(3 downto 0);
-      aximml_bvalid                 : out   std_logic;
+      aximml_bvalid                 : out   std_logic := '0'; -- @suppress "Unused port: aximml_bvalid is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
       aximml_bready                 : in    std_logic;
-      aximml_bresp                  : out   std_logic_vector(1 downto 0);
+      aximml_bresp                  : out   std_logic_vector(1 downto 0) := "00"; -- @suppress "Unused port: aximml_bresp is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
       aximml_arvalid                : in    std_logic;
-      aximml_arready                : out   std_logic;
-      aximml_araddr                 : in    std_logic_vector(19 downto 0);
+      aximml_arready                : out   std_logic := '1'; -- @suppress "Unused port: aximml_arready is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
+      aximml_araddr                 : in    std_logic_vector(20 downto 0);
       aximml_arprot                 : in    std_logic_vector(2 downto 0);
-      aximml_rvalid                 : out   std_logic;
+      aximml_rvalid                 : out   std_logic := '0'; -- @suppress "Unused port: aximml_rvalid is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
       aximml_rready                 : in    std_logic;
-      aximml_rdata                  : out   std_logic_vector(31 downto 0);
-      aximml_rresp                  : out   std_logic_vector(1 downto 0);
+      aximml_rdata                  : out   std_logic_vector(31 downto 0) := (others => '0'); -- @suppress "Unused port: aximml_rdata is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
+      aximml_rresp                  : out   std_logic_vector(1 downto 0) := "00"; -- @suppress "Unused port: aximml_rresp is not used in siriushdl.dbe_proto_top_iwave_demo_1_0(dbe_proto_top_iwave_demo_1_0_arch)"
 
       --------------------
       -- 400G Eth MAC 0
@@ -300,6 +308,7 @@ entity dbe_proto_top_iwave_demo_1_0 is
       i_dsp_clk_div2                : in std_logic;
       i_dsp_clk_div3                : in std_logic;
       i_dsp_clk625                  : in std_logic;
+      i_clk525                      : in std_logic;
       --i_dsp_reset                   : in std_logic
 
       -- Controller Ports (to/from downstream Workers)
@@ -642,7 +651,9 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     g_build_git_hash      => g_build_git_hash,
     g_build_rom_filename  => g_build_rom_filename,
     g_is_xilinx           => false,
-    g_fft_size            => 8192,
+    g_nci_fft_size        => 8192,
+    g_use_patented        => g_use_patented,
+    g_modules_to_include  => g_modules_to_include,
     g_ddr_address_width   => 33
   )
   port map(
@@ -665,14 +676,14 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     i_aximm_reset         => aximm_reset_synced,
     
     i_aximm_c_to_w.awvalid     => aximml_awvalid,
-    i_aximm_c_to_w.awaddr      => x"000" & unsigned(aximml_awaddr),
+    i_aximm_c_to_w.awaddr      => x"00" & "000" & unsigned(aximml_awaddr),
     i_aximm_c_to_w.awprot      => aximml_awprot,
     i_aximm_c_to_w.wvalid      => aximml_wvalid,
     i_aximm_c_to_w.wdata       => aximml_wdata,
     i_aximm_c_to_w.wstrb       => aximml_wstrb,
     i_aximm_c_to_w.bready      => aximml_bready,
     i_aximm_c_to_w.arvalid     => aximml_arvalid,
-    i_aximm_c_to_w.araddr      => x"000" & unsigned(aximml_araddr),
+    i_aximm_c_to_w.araddr      => x"00" & "000" & unsigned(aximml_araddr),
     i_aximm_c_to_w.arprot      => aximml_arprot,
     i_aximm_c_to_w.rready      => aximml_rready,
     o_aximm_w_to_c.awready     => aximml_awready,
@@ -690,6 +701,7 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     i_dsp_clk_div3        => i_dsp_clk_div3,
 
     i_dsp_clk625          => i_dsp_clk625,
+    i_clk525              => i_clk525,
     --------------------
     -- 400G Eth MAC 0
     --------------------

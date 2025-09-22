@@ -83,10 +83,10 @@ architecture rtl of dbe_switch_1_0 is
   ---------------------------------------------------
   constant c_seg_bus_width      : natural := i_src_seg_bus_if(0).data'length * i_src_seg_bus_if(0).data(0)'length;
   constant c_num_segs           : natural := i_src_seg_bus_if(0).data'length;
-  constant c_num_segs_log       : natural := f_log2_ceil(c_num_segs);
+  constant c_num_segs_log       : natural := f_log2_ceil(c_num_segs); -- @suppress "Unused declaration"
   constant c_seg_width_bits     : natural := i_src_seg_bus_if(0).data(0)'length;
   constant c_eop_empty_bits     : natural := i_src_seg_bus_if(0).eop_empty(0)'length;
-  constant c_max_ports          : natural := 4;
+  constant c_max_ports          : natural := 4; -- If this changes from 4, the Cheby file must be addressed to add more ports
   constant c_max_ports_log      : natural := f_log2_ceil(c_max_ports);
 
   ---------------------------------------------------
@@ -157,7 +157,7 @@ begin
       rresp                                         => o_aximm_w_to_c.rresp ,
 
       -- REG switch_config
-      switch_config_num_ports_i                     => std_logic_vector(to_unsigned(g_num_ports,c_max_ports_log+1)),
+      switch_config_num_ports_i                     => std_logic_vector(to_unsigned(g_num_ports,c_max_ports_log+1)), -- Sigasi doesn't evaluate functions to resolve a constant value? @suppress "Incorrect array size in assignment: expected (<3>) but was (<c_max_ports_log + 1>)"
       switch_config_ing_allowed_i                   => allow_ing(c_max_ports-1 downto 0),
       switch_config_egr_allowed_i                   => allow_egr(c_max_ports-1 downto 0),
       switch_config_hairpin_allowed_i               => allow_hairpin(c_max_ports-1 downto 0),
@@ -416,7 +416,7 @@ begin
       allow_hairpin(ing_port) <= '0';
 
       -- Assign ouptuts for AXI ports of unused egr_ports as these confuse the top-level cheby regs if undriven
-      ing_port_aximm_lb : entity siriushdl.aximm_loopback_1_0
+      ing_port_aximm_lb : entity siriushdl.aximm_bypass_1_0
         port map(
           -------------------------
           -- AXI Clock/Reset
@@ -430,7 +430,7 @@ begin
           i_axi_mm_c_to_w           => ing_ports_aximm_c_to_w(ing_port),
           o_axi_mm_w_to_c           => ing_ports_aximm_w_to_c(ing_port),
         
-          i_axi_mm_rd_data          => x"DEADC0DE"
+          i_axi_mm_fake_rd_data     => x"DEADC0DE"
         );
 
         gen_dist_pipe : for egr_port in g_num_ports-1 downto 0 generate
@@ -534,7 +534,7 @@ begin
       allow_egr(egr_port) <= '0';
 
       -- Assign ouptuts for AXI ports of unused egr_ports as these confuse the top-level cheby regs if undriven
-      egr_port_aximm_lb : entity siriushdl.aximm_loopback_1_0
+      egr_port_aximm_lb : entity siriushdl.aximm_bypass_1_0
         port map(
           -------------------------
           -- AXI Clock/Reset
@@ -548,7 +548,7 @@ begin
           i_axi_mm_c_to_w           => egr_ports_aximm_c_to_w(egr_port),
           o_axi_mm_w_to_c           => egr_ports_aximm_w_to_c(egr_port),
         
-          i_axi_mm_rd_data          => x"DEADC0DE"
+          i_axi_mm_fake_rd_data     => x"DEADC0DE"
         );
     end generate;
   end generate;

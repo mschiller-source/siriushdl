@@ -56,7 +56,7 @@ architecture rtl of ingress_output_selector_1_0 is
   ---------------------------------------------------
   -- Constants
   ---------------------------------------------------
-  constant c_seg_bus_width      : natural := i_src_seg_bus_if.data'length * i_src_seg_bus_if.data(0)'length;
+  constant c_seg_bus_width      : natural := i_src_seg_bus_if.data'length * i_src_seg_bus_if.data(0)'length; -- @suppress "Unused declaration"
   constant c_num_segs           : natural := i_src_seg_bus_if.data'length;
   constant c_num_segs_log       : natural := f_log2_ceil(c_num_segs);
   constant c_seg_width_bits     : natural := i_src_seg_bus_if.data(0)'length;

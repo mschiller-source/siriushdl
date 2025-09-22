@@ -18,12 +18,12 @@ from cocotbext.axi import AxiLiteBus, AxiLiteMaster
 import os
 import numpy as np
 import math
-import jesd_mode30_bfm_1_0 as jesd_bfm
+import sirius_python.jesd_mode30_bfm_1_0 as jesd_bfm
 from decimal import Decimal
 from dataclasses import dataclass
 import sys
 import copy
-from sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,jesd_axi_status_check,jesd_check_params,gen_jesd_data
+from sirius_python.sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,jesd_axi_status_check,jesd_check_params,gen_jesd_data
 import logging
 
     

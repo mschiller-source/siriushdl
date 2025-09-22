@@ -274,9 +274,9 @@ end process dd_cc_rreg;
       else
         empty_int <= '0';
       end if;
-      if rd_rst_i='1' then
-        empty_int <= '1';
-      end if;
+      --if rd_rst_i='1' then
+      --  empty_int <= '1';
+      --end if;
     end if;
   end process p_gen_empty;
 
@@ -323,9 +323,9 @@ end process dd_cc_rreg;
   begin
     if rising_edge (clk_wr_i) then
       full_int <= going_full;
-      if wr_rst_i='1' then
-        full_int <= '0';
-      end if;
+      --if wr_rst_i='1' then
+      --  full_int <= '0';
+      --end if;
     end if;
   end process p_register_full;
 

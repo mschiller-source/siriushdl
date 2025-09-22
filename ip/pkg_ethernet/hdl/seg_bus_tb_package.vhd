@@ -471,12 +471,10 @@ package body seg_bus_tb_package is
     constant bytes_per_seg          : natural := bits_per_seg/8;
     --constant num_segs_log           : natural := f_log2_ceil(seg_bus_tx_if.data'length);
     -- bp_src
-    variable v_int_seg_bus_ready    : std_logic;
     variable v_bp_seed1             : integer;
     variable v_bp_seed2             : integer;
     variable v_backpressure_state   : backpressure_state_record;
     variable v_seg_bus_ready_i      : std_logic;
-    variable v_rx_config_wrapper    : rx_config_record;
     -- Shaping
     variable current_tx_duration    : real;
     variable tx_time_ns             : real;
@@ -978,7 +976,6 @@ package body seg_bus_tb_package is
                              variable seed2              : inout integer;
                              variable backpressure_state : inout backpressure_state_record;
                              variable ready              : out   std_logic) is
-    variable v_credit : real := 0.0;
   begin
     ready := '1'; -- DEFAULT
     if(bp_config.bp_mode=0) then
@@ -1253,7 +1250,6 @@ package body seg_bus_tb_package is
     -- Control and Reception
     variable pkt_cnt                : natural;
     variable seg_data               : std_logic_vector(seg_bus_rx_if.data(0)'range);
-    variable frame_byte             : slv_array(0 to 0)(7 downto 0);
     variable seg_in_frame           : std_logic_vector(seg_bus_rx_if.data'range);
     variable seg_in_frame_d         : std_logic_vector(seg_bus_rx_if.data'range);
     variable seg_eop_empty          : natural_array(seg_bus_rx_if.data'range);

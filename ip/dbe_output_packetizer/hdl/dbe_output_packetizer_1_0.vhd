@@ -139,9 +139,7 @@ architecture rtl of dbe_output_packetizer_1_0 is
   signal stream_config_axi_wr_data             : std_logic_vector(31 downto 0);
   signal stream_config_axi_rd_addr_valid       : std_logic;
   signal stream_config_axi_rd_addr             : unsigned(g_num_streams_log-1 downto 0);
-  signal stream_config_axi_rd_word_sel         : unsigned(c_stream_config_ram_num_word_log-1 downto 0);
-  signal pkt_gen_stream_config_ram_rd_en       : std_logic;
-  signal pkt_gen_stream_config_ram_rd_addr     : unsigned(g_num_streams_log-1 downto 0);
+  signal stream_config_axi_rd_word_sel         : unsigned(c_stream_config_ram_num_word_log-1 downto 0); -- @suppress "Signal stream_config_axi_rd_word_sel is never read"
   signal pkt_gen_stream_config_ram_rd_valid    : std_logic_vector(c_stream_config_ram_rd_lat-1 downto 0);
   signal pkt_gen_stream_config_stream_id       : slv_array(c_stream_config_ram_rd_lat-1 downto 0)(c_stream_config_null.stream_id'range);
   signal sched_stream_config_ram_rd_valid      : std_logic_vector(c_stream_config_ram_rd_lat-1 downto 0);
@@ -162,7 +160,7 @@ architecture rtl of dbe_output_packetizer_1_0 is
   signal sched_fifo_rd_en                      : std_logic;
   signal sched_fifo_rd_data                    : std_logic_vector(g_num_streams_log-1 downto 0);
   signal sched_fifo_rd_valid                   : std_logic;
-  signal sched_fifo_empty                      : std_logic;
+  signal sched_fifo_empty                      : std_logic; -- @suppress "Signal sched_fifo_empty is never read"
   signal sched_fifo_full                       : std_logic;
   signal sched_fifo_cnt                        : unsigned(g_num_streams_log downto 0);
   signal sched_fifo_overflow                   : std_logic;
@@ -416,6 +414,7 @@ begin
   process(i_eth_clk)
     procedure reset is
     begin
+      stream_config_ram_state            <= idle;
       pkt_gen_stream_config_ram_rd_valid <= (others=>'0');
       pkt_gen_stream_config_stream_id    <= (others=>(others=>'0'));
       sched_stream_config_ram_rd_valid   <= (others=>'0');
@@ -657,7 +656,7 @@ begin
     gen_clients : for client in c_max_internal_clients-1 downto 0 generate
       gen_reqd_client : if(client<g_num_clients) generate
       begin
-        internal_client_included(client) <= '1' when (g_use_internal_client=true and g_num_clients>=1) else '0';
+        internal_client_included(client) <= '1' when (g_num_clients>=1) else '0';
         internal_client_gen_num_streams(client) <= internal_client_gen_num_streams_max(client)(g_num_streams_log-1 downto 0);
         internal_client_start_stream_id(client) <= internal_client_start_stream_id_max(client)(g_num_streams_log-1 downto 0);
         simple_client : entity siriushdl.dbe_output_packetizer_simple_client_1_0

@@ -103,11 +103,6 @@ architecture rtl of eth_stats_1_0 is
   ---------------------------------------------------
   -- Types
   ---------------------------------------------------
-  type t_stats_state is (
-    idle,
-    in_pkt
-  );
-
   type t_op_state is (
     not_done,
     done
@@ -121,7 +116,7 @@ architecture rtl of eth_stats_1_0 is
   constant c_bytes_per_word_log : natural := f_log2_ceil(c_bytes_per_word);
 
   constant c_num_segs           : natural := i_src_seg_bus_if.data'length;
-  constant c_num_segs_log       : natural := f_log2_ceil(c_num_segs);
+  constant c_num_segs_log       : natural := f_log2_ceil(c_num_segs); -- @suppress "Unused declaration"
   constant c_seg_width_bits     : natural := i_src_seg_bus_if.data(0)'length;
   constant c_bytes_per_seg      : natural := c_seg_width_bits/8;
 
@@ -179,7 +174,7 @@ architecture rtl of eth_stats_1_0 is
   -- Assigned in stage 0
   signal inframe_d            : std_logic_vector(c_num_segs-1 downto 0);
   signal sop                  : std_logic;
-  signal eop                  : std_logic;
+  signal eop                  : std_logic; -- @suppress "Signal eop is never read"
   signal lane_valid           : std_logic_vector(c_num_segs-1 downto 0);
   signal eop_empty_bytes      : unsigned(c_eop_empty_bits-1 downto 0);
   -- Assigned in stage 1

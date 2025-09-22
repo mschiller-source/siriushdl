@@ -28,6 +28,7 @@ entity dbe_iq_split_2_0 is
       g_out_buffsize                : integer := 1024;
       g_sample_width                : integer := 12;
       g_samples_wide                : integer := 16;
+      g_reset_dly                   : integer := 2;
       g_max_packet_size             : integer := 8192
   );
   port(
@@ -79,8 +80,31 @@ signal d_to_bufferI                     : t_axi_s_c_to_w(tdata(511 downto 0),tst
 signal d_to_bufferQ                     : t_axi_s_c_to_w(tdata(511 downto 0),tstrb(63 downto 0),tkeep(63 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal d_to_bufferI_ready               : t_axi_s_w_to_c;
 signal d_to_bufferQ_ready               : t_axi_s_w_to_c;
+signal d_to_outbufferI                  : t_axi_s_c_to_w(tdata(511 downto 0),tstrb(63 downto 0),tkeep(63 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal d_to_outbufferQ                  : t_axi_s_c_to_w(tdata(511 downto 0),tstrb(63 downto 0),tkeep(63 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+signal d_to_outbufferI_ready            : t_axi_s_w_to_c;
+signal d_to_outbufferQ_ready            : t_axi_s_w_to_c;
 
+
+signal dsp_reset_dly                    : std_logic_vector(g_reset_dly-1 downto 0);
+signal dsp_reset                        : std_logic;
+signal obuf_ovfQ                        : std_logic;
+signal obuf_ovfI                        : std_logic;
 begin
+
+dsp_rst_dly_proc : process (i_dsp_clk)
+begin
+  if rising_edge(i_dsp_clk) then
+    dsp_reset_dly(dsp_reset_dly'length-1 downto 1) <= dsp_reset_dly(dsp_reset_dly'length-2 downto 0); 
+    dsp_reset_dly(0) <= i_dsp_reset;
+    if i_dsp_reset='1' then
+      dsp_reset_dly <= (others => '1');
+    end if;
+  end if;
+end process dsp_rst_dly_proc;
+dsp_reset <= dsp_reset_dly(dsp_reset_dly'length-1);
+
+
 
 
 -- Input messages on i_input_message_axis have this header:
@@ -154,6 +178,7 @@ o_inputmessage_axis_tready.tready <= tready_int; --output is ready if both sub-b
       g_data_almost_full_thresh => 32,
       g_meta_almost_full_thresh => 8,
       g_axi_mode_input          => false,
+      g_axi_mode_output         => True,
       g_tstart_exists           => false,
       g_packet_mode             => false,
       g_max_packet_size         => g_max_packet_size,
@@ -165,13 +190,13 @@ o_inputmessage_axis_tready.tready <= tready_int; --output is ready if both sub-b
     )
     port map(
       i_axis_wclk     => i_dsp_clk,
-      i_axis_wreset   => i_dsp_reset,
+      i_axis_wreset   => dsp_reset,
       i_w00_axis      => axis_in0,
       o_w00_axis      => axis_in0_tready,
       o_meta_fifo_ovf => open,
       o_data_fifo_ovf => open,
       i_axis_cclk     => i_dsp_clk,
-      i_axis_creset   => i_dsp_reset,
+      i_axis_creset   => dsp_reset,
       o_c00_axis      => axis_out0,
       i_c00_axis      => axis_out0_tready,
       o_out_fifo_ovf  => open,
@@ -187,6 +212,7 @@ o_inputmessage_axis_tready.tready <= tready_int; --output is ready if both sub-b
       g_data_almost_full_thresh => 32,
       g_meta_almost_full_thresh => 8,
       g_axi_mode_input          => false,
+      g_axi_mode_output         => True,
       g_tstart_exists           => false,
       g_packet_mode             => false,
       g_max_packet_size         => g_max_packet_size,
@@ -198,13 +224,13 @@ o_inputmessage_axis_tready.tready <= tready_int; --output is ready if both sub-b
     )
     port map(
       i_axis_wclk     => i_dsp_clk,
-      i_axis_wreset   => i_dsp_reset,
+      i_axis_wreset   => dsp_reset,
       i_w00_axis      => axis_in1,
       o_w00_axis      => axis_in1_tready,
       o_meta_fifo_ovf => open,
       o_data_fifo_ovf => open,
       i_axis_cclk     => i_dsp_clk,
-      i_axis_creset   => i_dsp_reset,
+      i_axis_creset   => dsp_reset,
       o_c00_axis      => axis_out1,
       i_c00_axis      => axis_out1_tready,
       o_out_fifo_ovf  => open,
@@ -225,7 +251,7 @@ bus_resize_I : entity siriushdl.axis_width_adapter_1_0
   )
   port map(
     i_clk               => i_dsp_clk,
-    i_reset             => i_dsp_reset,
+    i_reset             => dsp_reset,
     i_worker_axis       => axis_out0,
     o_worker_axis       => axis_out0_tready,
     o_controller_axis   => d_to_bufferI,
@@ -248,7 +274,7 @@ bus_resize_Q : entity siriushdl.axis_width_adapter_1_0
   )
   port map(
     i_clk               => i_dsp_clk,
-    i_reset             => i_dsp_reset,
+    i_reset             => dsp_reset,
     i_worker_axis       => axis_out1,
     o_worker_axis       => axis_out1_tready,
     o_controller_axis   => d_to_bufferQ,
@@ -259,14 +285,14 @@ bus_resize_Q : entity siriushdl.axis_width_adapter_1_0
     o_data_fifo_ovf     => o_wa_data_fifo_ovf(1)
   );
 
-
-out_bufferI : entity siriushdl.axis_buffer_1_0
+cc_bufferI : entity siriushdl.axis_buffer_1_0
   generic map(
-    g_data_buffsize           => g_out_buffsize,
-    g_meta_buffsize           => 16,
-    g_data_almost_full_thresh => g_out_buffsize/2,
+    g_data_buffsize           => 32,
+    g_meta_buffsize           => 32,
+    g_data_almost_full_thresh => 16,
     g_meta_almost_full_thresh => 8,
     g_axi_mode_input          => true,
+    g_axi_mode_output         => True,
     g_tstart_exists           => true,
     g_packet_mode             => false,
     g_max_packet_size         => g_max_packet_size,
@@ -278,11 +304,81 @@ out_bufferI : entity siriushdl.axis_buffer_1_0
   )
   port map(
     i_axis_wclk     => i_dsp_clk,
-    i_axis_wreset   => i_dsp_reset,
+    i_axis_wreset   => dsp_reset,
     i_w00_axis      => d_to_bufferI,
     o_w00_axis      => d_to_bufferI_ready,
     o_meta_fifo_ovf => open,
-    o_data_fifo_ovf => o_of_out_fifo_ovf(0),
+    o_data_fifo_ovf => open,
+    i_axis_cclk     => i_out_clk(0),
+    i_axis_creset   => i_out_clk_reset(0),
+    o_c00_axis      => d_to_outbufferI,
+    i_c00_axis      => d_to_outbufferI_ready,
+    o_out_fifo_ovf  => open,
+    o_data_fifo_uf  => open,
+    o_meta_fifo_uf  => open,
+    i_read_packet   => '1'
+  );
+
+cc_bufferQ : entity siriushdl.axis_buffer_1_0
+  generic map(
+    g_data_buffsize           => 32,
+    g_meta_buffsize           => 16,
+    g_data_almost_full_thresh => 16,
+    g_meta_almost_full_thresh => 8,
+    g_axi_mode_input          => true,
+    g_axi_mode_output         => True,
+    g_tstart_exists           => true,
+    g_packet_mode             => false,
+    g_max_packet_size         => g_max_packet_size,
+    g_use_meta_fifo           => true,
+    g_use_tid                 => false,
+    g_use_tuser               => false,
+    g_use_tdest               => false,
+    g_async_fifo              => true
+  )
+  port map(
+    i_axis_wclk     => i_dsp_clk,
+    i_axis_wreset   => dsp_reset,
+    i_w00_axis      => d_to_bufferQ,
+    o_w00_axis      => d_to_bufferQ_ready,
+    o_meta_fifo_ovf => open,
+    o_data_fifo_ovf => open,
+    i_axis_cclk     => i_out_clk(1),
+    i_axis_creset   => i_out_clk_reset(1),
+    o_c00_axis      => d_to_outbufferQ,
+    i_c00_axis      => d_to_outbufferQ_ready,
+    o_out_fifo_ovf  => open,
+    o_data_fifo_uf  => open,
+    o_meta_fifo_uf  => open,
+    i_read_packet   => '1'
+  );
+
+  
+
+out_bufferI : entity siriushdl.axis_buffer_1_0
+  generic map(
+    g_data_buffsize           => g_out_buffsize,
+    g_meta_buffsize           => 16,
+    g_data_almost_full_thresh => g_out_buffsize/2,
+    g_meta_almost_full_thresh => 8,
+    g_axi_mode_input          => true,
+    g_axi_mode_output         => True,
+    g_tstart_exists           => true,
+    g_packet_mode             => false,
+    g_max_packet_size         => g_max_packet_size,
+    g_use_meta_fifo           => true,
+    g_use_tid                 => false,
+    g_use_tuser               => false,
+    g_use_tdest               => false,
+    g_async_fifo              => false
+  )
+  port map(
+    i_axis_wclk     => i_out_clk(0),
+    i_axis_wreset   => i_out_clk_reset(0),
+    i_w00_axis      => d_to_outbufferI,
+    o_w00_axis      => d_to_outbufferI_ready,
+    o_meta_fifo_ovf => open,
+    o_data_fifo_ovf => obuf_ovfI,
     i_axis_cclk     => i_out_clk(0),
     i_axis_creset   => i_out_clk_reset(0),
     o_c00_axis      => o_outputmessage_axis(0),
@@ -293,6 +389,30 @@ out_bufferI : entity siriushdl.axis_buffer_1_0
     i_read_packet   => '1'
   );
 
+  ovfI_error_cc : entity work.cc_pulse_sync_1_0
+  port map(
+    i_clkA                 => i_out_clk(0),
+    i_clkA_reset           => i_out_clk_reset(0),
+    i_input_pulse_clkA     => obuf_ovfI,
+    o_ready_for_pulse_clkA => open,
+    o_pulse_ack_clkA       => open,
+    i_clkB                 => i_dsp_clk,
+    i_clkB_reset           => dsp_reset,
+    o_output_pulse_clkB    => o_of_out_fifo_ovf(0)
+  );
+
+  ovfQ_error_cc : entity work.cc_pulse_sync_1_0
+    port map(
+      i_clkA                 => i_out_clk(1),
+      i_clkA_reset           => i_out_clk_reset(1),
+      i_input_pulse_clkA     => obuf_ovfQ,
+      o_ready_for_pulse_clkA => open,
+      o_pulse_ack_clkA       => open,
+      i_clkB                 => i_dsp_clk,
+      i_clkB_reset           => dsp_reset,
+      o_output_pulse_clkB    => o_of_out_fifo_ovf(1)
+    );
+
 out_bufferQ : entity siriushdl.axis_buffer_1_0
   generic map(
     g_data_buffsize           => g_out_buffsize,
@@ -300,6 +420,7 @@ out_bufferQ : entity siriushdl.axis_buffer_1_0
     g_data_almost_full_thresh => g_out_buffsize/2,
     g_meta_almost_full_thresh => 8,
     g_axi_mode_input          => true,
+    g_axi_mode_output         => True,
     g_tstart_exists           => true,
     g_packet_mode             => false,
     g_max_packet_size         => g_max_packet_size,
@@ -307,15 +428,15 @@ out_bufferQ : entity siriushdl.axis_buffer_1_0
     g_use_tid                 => false,
     g_use_tuser               => false,
     g_use_tdest               => false,
-    g_async_fifo              => true
+    g_async_fifo              => false
   )
   port map(
-    i_axis_wclk     => i_dsp_clk,
-    i_axis_wreset   => i_dsp_reset,
-    i_w00_axis      => d_to_bufferQ,
-    o_w00_axis      => d_to_bufferQ_ready,
+    i_axis_wclk     => i_out_clk(1),
+    i_axis_wreset   => i_out_clk_reset(1),
+    i_w00_axis      => d_to_outbufferQ,
+    o_w00_axis      => d_to_outbufferQ_ready,
     o_meta_fifo_ovf => open,
-    o_data_fifo_ovf => o_of_out_fifo_ovf(1),
+    o_data_fifo_ovf => obuf_ovfQ,
     i_axis_cclk     => i_out_clk(1),
     i_axis_creset   => i_out_clk_reset(1),
     o_c00_axis      => o_outputmessage_axis(1),

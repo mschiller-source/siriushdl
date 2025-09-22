@@ -133,11 +133,11 @@ signal fft_axis_out               : t_axi_s_c_to_w(tdata(c_out_data_width-1 down
 signal fft_axis_out_tready        : t_axi_s_w_to_c;
 signal axis_to_postbuf            : t_axi_s_c_to_w(tdata(c_out_data_width-1 downto 0),tstrb(c_out_tstrb_tkeep_length-1 downto 0),tkeep(c_out_tstrb_tkeep_length-1 downto 0),tid(i_fft_axis_in.tid'length-1 downto 0),tuser(0 downto 0),tdest(i_fft_axis_in.tdest'length-1 downto 0));
 signal axis_to_postbuf_tready     : t_axi_s_w_to_c;
-signal temp_data                  : std_logic_vector(c_out_data_width-1 downto 0);
-signal tready_out_temp            : std_logic;
+--signal temp_data                  : std_logic_vector(c_out_data_width-1 downto 0);
+--signal tready_out_temp            : std_logic;
 signal validated_out_tvalid       : std_logic;
 --signal fft_overflow_latched       : std_logic;
-signal send_trailer               : std_logic;
+--signal send_trailer               : std_logic;
 signal sample_loss                : std_logic;
 signal trailer_fifo_wdata         : std_logic_vector(c_dbe_subg_footer_width-1 downto 0);
 signal trailer_fifo_write         : std_logic;
@@ -146,6 +146,25 @@ signal trailer_fifo_rdata         : std_logic_vector(c_dbe_subg_footer_width-1 d
 signal fft_overflow_latched_cur   : std_logic;
 signal fft_overflow_latched_prev  : std_logic_vector(1 downto 0);
 signal sample_loss_latched        : std_logic_vector(3 downto 0);
+
+
+signal packet_tdata               : std_logic_vector(c_out_data_width-1 downto 0);
+signal dfifo_almost_full          : std_logic;
+signal packet_rden                : std_logic;
+signal packet_tdata_valid         : std_logic;
+signal tuser_latch                : std_logic_vector(c_tuser_width-1 downto 0);
+signal dfifo_almost_empty         : std_logic;
+constant c_packet_size            : integer := (g_fft_size/g_wb_factor);
+signal tuser_latched : std_logic;
+signal packet_count               : integer range 0 to c_packet_size+1;
+type t_fifo_sm is (idle,send_header,wait_for_data,reading_fifo,read_slowA,read_slowB,read_slowC,send_trailer);
+signal fifo_sm                    : t_fifo_sm;
+signal trailer_fifo_rvalid        : std_logic;
+signal dfifo_empty                : std_logic;
+
+
+
+
 begin
 
 o_fft_errors_axi_clk              <= fft_errors;
@@ -240,6 +259,7 @@ pre_buffer : entity siriushdl.axis_buffer_1_0
     g_data_almost_full_thresh => 16,
     g_meta_almost_full_thresh => 8,
     g_axi_mode_input          => false,
+    g_axi_mode_output         => false,
     g_tstart_exists           => true,
     g_packet_mode             => false,
     g_max_packet_size         => g_fft_size/g_wb_factor,
@@ -271,11 +291,14 @@ fft_inst : entity work.math_casper_wb_fft_axi_2_0
     g_do_fft                  => g_do_fft,
     g_do_dif                  => g_do_dif,
     g_input_has_tstart        => g_input_has_tstart,
+    g_implement_count_chks    => false, -- trust the DBE to generate busses properly
     --g_bitrevoutput            => g_bitrevoutput,
     g_use_fftshift            => g_use_fftshift,
     g_use_seperate            => g_use_seperate,
     g_input_msb_order         => g_input_msb_order,
     g_output_msb_order        => g_output_msb_order,
+    g_axi_mode_input          => False, -- note axis input uses "tready" as a wait signal, not a true tready
+    g_axi_mode_output         => False,
     g_wb_factor               => g_wb_factor,
     g_fft_size                => g_fft_size,
     g_input_width             => g_input_width,
@@ -298,7 +321,7 @@ fft_inst : entity work.math_casper_wb_fft_axi_2_0
   port map(
     i_in_clk                    => i_in_clk,
     i_in_reset                  => i_in_reset,
-    i_fft_axis_in               => data_to_fft_axis,
+    i_fft_axis_in               => data_to_fft_axis, -- note we know that the axi_2_0 block doesn't require full axi eg doesn't require Tready to immediately stop data flow.
     o_fft_axis_in               => data_to_fft_axis_tready,
     o_meta_fifo_overflow        => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_OVFA_OFFSET),
     o_meta_fifo_underflow       => inclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_UFA_OFFSET),
@@ -315,8 +338,37 @@ fft_inst : entity work.math_casper_wb_fft_axi_2_0
     o_meta_fifo_uf              => oclk_error(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_META_FIFO_UFB_OFFSET)
   );
 
-  fft_axis_out_tready.tready  <= tready_out_temp and axis_to_postbuf_tready.tready;
-  validated_out_tvalid        <= axis_to_postbuf_tready.tready and tready_out_temp and fft_axis_out.tvalid;
+  fft_axis_out_tready.tready  <= not(dfifo_almost_full) and axis_to_postbuf_tready.tready;
+  validated_out_tvalid        <= fft_axis_out.tvalid; --axis_to_postbuf_tready.tready and tready_out_temp and fft_axis_out.tvalid;
+
+packet_fifo_inst  : entity work.fifo_sync_1_0
+  generic map(
+    g_data_width             => c_out_data_width,
+    g_pipe_width             => 1,
+    g_size                   => 32,
+    g_show_ahead             => false,
+    g_almost_empty_threshold => 4,
+    g_almost_full_threshold  => 16
+  )
+  port map(
+    i_clk            => i_in_clk,
+    i_reset          => i_in_reset,
+    i_wr_data        => fft_axis_out.tdata,
+    i_wren           => validated_out_tvalid,
+    i_rden           => packet_rden,
+    i_rd_pipe        => "0",
+    o_rd_data        => packet_tdata,
+    o_rddata_valid   => packet_tdata_valid,
+    o_rd_pipe        => open,
+    o_empty          => dfifo_empty,
+    o_full           => open,
+    o_almost_empty   => dfifo_almost_empty,
+    o_almost_full    => dfifo_almost_full,
+    o_count          => open,
+    o_fifo_overflow  => open,
+    o_fifo_underflow => open
+  );
+
 
 trailer_fifo_inst : entity work.fifo_sync_1_0
   generic map(
@@ -335,7 +387,7 @@ trailer_fifo_inst : entity work.fifo_sync_1_0
     i_rden           => trailer_fifo_read,
     i_rd_pipe        => "0",
     o_rd_data        => trailer_fifo_rdata,
-    o_rddata_valid   => open,
+    o_rddata_valid   => trailer_fifo_rvalid,
     o_rd_pipe        => open,
     o_empty          => open,
     o_full           => open,
@@ -346,63 +398,40 @@ trailer_fifo_inst : entity work.fifo_sync_1_0
     o_fifo_underflow => open
   );
 
+  
 
 regen_packet_format_proc : process(i_in_clk)
 begin
   if rising_edge(i_in_clk) then
+
+
+
     axis_to_postbuf.tvalid      <= '0';
     axis_to_postbuf.tstart      <= '0';
     axis_to_postbuf.tlast       <= '0';
     axis_to_postbuf.tkeep       <= (others => '1');
     axis_to_postbuf.tstrb       <= (others => '1');
+    axis_to_postbuf.tid         <= (others => '0');
+    axis_to_postbuf.tdest       <= (others => '0');
     trailer_fifo_read           <= '0';
+    
     for idx in 0 to fft_overflow_in_clk'length-1 loop
       if fft_overflow_in_clk(idx)='1' then
         fft_overflow_latched_cur    <= '1';
       end if;
-    end loop;
-
-    if validated_out_tvalid='1' then
-      axis_to_postbuf.tdata     <= fft_axis_out.tdata;
-      axis_to_postbuf.tid       <= fft_axis_out.tid;
-      axis_to_postbuf.tdest     <= fft_axis_out.tdest;
-      axis_to_postbuf.tlast     <= fft_axis_out.tlast;
-      if tready_out_temp='1' then -- we don't want to let tvalid go through again, until we have generated the header word/firstword.
-        axis_to_postbuf.tvalid  <= '1';
-      end if;
-      if fft_axis_out.tstart='1' then
-        tready_out_temp         <= '0'; -- stop data flow until we add the header
-        temp_data               <= fft_axis_out.tdata;
-        axis_to_postbuf.tstart  <= '1';
-        axis_to_postbuf.tvalid  <= '1';
-        -- send the TUSER as the Packet header shifting bits to go back to "normal" format
-        axis_to_postbuf.tdata   <= (others => '0');
-        axis_to_postbuf.tdata(c_dbe_subg_hdr_epoch_msb downto c_dbe_subg_hdr_stream_number_lsb)   <= fft_axis_out.tuser((c_dbe_subg_hdr_epoch_msb+96) downto 96);
-        axis_to_postbuf.tdata(c_dbe_subg_hdr_sampnum_msb downto c_dbe_subg_hdr_sampnum_lsb)       <= fft_axis_out.tuser(63 downto 0);
-        -- bits 95 downto 64 are skipped as they are the scale schedule and we preserve only the version in the upper bits.
-        axis_to_postbuf.tdata(c_dbe_subg_header_width-1 downto c_dbe_subg_hdr_fpga_chn_num_0_lsb) <= fft_axis_out.tuser(fft_axis_out.tuser'length-1 downto (c_dbe_subg_hdr_epoch_msb+97));
-        axis_to_postbuf.tuser   <= "0";
-        
-      end if;
-      if fft_axis_out.tlast='1' then
-        tready_out_temp         <= '0'; -- Stop data flow so we can generate the trailer
-        axis_to_postbuf.tstart  <= '0';
-        axis_to_postbuf.tvalid  <= '1';
-        axis_to_postbuf.tlast   <= '0'; -- kabash the tlast as we are adding a tlast
-        send_trailer            <= '1';
-      end if;        
+    end loop;--
+    if fft_axis_out.tstart='1' and validated_out_tvalid='1' then
+      -- we capture this when it comes out, and use it on the far side of the fifo.
+      tuser_latch   <= fft_axis_out.tuser;
+      tuser_latched <= '1';
     end if;
-    if axis_to_postbuf.tstart='1' and axis_to_postbuf.tvalid='1' then
-      -- we just sent the header word send the first data word.
-      axis_to_postbuf.tdata     <= temp_data;
+    
+    
+    if packet_tdata_valid='1' then
+      axis_to_postbuf.tdata     <= packet_tdata;
       axis_to_postbuf.tvalid    <= '1';
-      axis_to_postbuf.tstart    <= '0';
-      axis_to_postbuf.tlast     <= '0';
-      tready_out_temp           <= '1';
     end if;
-    if axis_to_postbuf.tvalid='1' and send_trailer='1' then
-      send_trailer              <= '0';
-      tready_out_temp           <= '1';
+    if trailer_fifo_rvalid='1' then
       axis_to_postbuf.tvalid    <= '1';
       axis_to_postbuf.tstart    <= '0';
       axis_to_postbuf.tlast     <= '1';
@@ -411,7 +440,6 @@ begin
       -- 1 - IFFTOverflow
       axis_to_postbuf.tdata     <= (others => '0');
       axis_to_postbuf.tdata(c_dbe_subg_footer_width-1 downto 0) <= trailer_fifo_rdata;
-      trailer_fifo_read         <= '1';
       if g_do_fft then
         axis_to_postbuf.tdata(c_dbe_subg_ftr_fft_mathoverflow)<= fft_overflow_latched_cur or or(fft_overflow_in_clk) or or(fft_overflow_latched_prev);
       else
@@ -423,20 +451,80 @@ begin
       fft_overflow_latched_prev(1) <= fft_overflow_latched_prev(0);
       fft_overflow_latched_cur <= '0';
       sample_loss_latched(sample_loss_latched'length-1 downto 1) <= sample_loss_latched(sample_loss_latched'length-2 downto 0); 
-    end if;
+    end if;      
+
+    case fifo_sm is
+      when idle =>
+        if tuser_latched='1' then
+          fifo_sm     <= send_header;
+        end if;
+      when send_header =>
+        axis_to_postbuf.tstart  <= '1';
+        axis_to_postbuf.tvalid  <= '1';
+        -- send the TUSER as the Packet header shifting bits to go back to "normal" format
+        axis_to_postbuf.tdata   <= (others => '0');
+        axis_to_postbuf.tdata(c_dbe_subg_hdr_epoch_msb downto c_dbe_subg_hdr_stream_number_lsb)   <= tuser_latch((c_dbe_subg_hdr_epoch_msb+96) downto 96);
+        axis_to_postbuf.tdata(c_dbe_subg_hdr_sampnum_msb downto c_dbe_subg_hdr_sampnum_lsb)       <= tuser_latch(63 downto 0);
+        -- bits 95 downto 64 are skipped as they are the scale schedule and we preserve only the version in the upper bits.
+        axis_to_postbuf.tdata(c_dbe_subg_header_width-1 downto c_dbe_subg_hdr_fpga_chn_num_0_lsb) <= tuser_latch(fft_axis_out.tuser'length-1 downto (c_dbe_subg_hdr_epoch_msb+97));
+        axis_to_postbuf.tuser   <= "0";
+        tuser_latched           <= '0';
+        fifo_sm                 <= wait_for_data;
+        packet_count            <= 1;
+      when wait_for_data =>
+        if dfifo_almost_empty='0' then
+          packet_rden           <= '1';
+          fifo_sm               <= reading_fifo;
+        end if;
+      when reading_fifo =>
+        packet_count            <= packet_count + 1;
+        if dfifo_almost_empty='1' then
+          fifo_sm               <= read_slowA;
+          packet_rden           <= '0';
+        end if;
+        if packet_count=c_packet_size then
+          fifo_sm               <= send_trailer;
+          trailer_fifo_read     <= '1';
+          packet_rden           <= '0';
+        end if;
+      when read_slowA =>
+        if dfifo_almost_empty='0' then
+          packet_rden           <= '1';
+          fifo_sm               <= reading_fifo;
+        else
+          fifo_sm               <= read_slowB;
+        end if;
+      when read_slowB =>
+        if dfifo_almost_empty='0' then
+          packet_rden           <= '1';
+          fifo_sm               <= reading_fifo;
+        else
+          fifo_sm               <= read_slowC;
+        end if;
+      when read_slowC =>
+        if dfifo_empty='0' then
+          packet_rden           <= '1';
+          fifo_sm               <= reading_fifo;
+        end if;
+      when send_trailer => 
+        if trailer_fifo_rvalid='1' then
+          fifo_sm               <= idle;
+        end if;
+    end case;
     if sample_loss='1' then
       sample_loss_latched(0) <= '1';
     end if;
-    -- This flag can be used by the Scheduler block to fill in it's trailer.
-    -- It should give a live look at if the data overflowing.
+--    -- This flag can be used by the Scheduler block to fill in it's trailer.
+--    -- It should give a live look at if the data overflowing.
     o_live_overflow_flag  <= fft_overflow_latched_cur or or(fft_overflow_latched_prev) or or(fft_overflow_in_clk);
     o_live_sample_lost    <= or(sample_loss_latched);
     if i_in_reset='1' then
-      tready_out_temp           <= '1';
-      send_trailer              <= '0';
+
       fft_overflow_latched_cur  <= '0';
       fft_overflow_latched_prev <= (others => '0');
       sample_loss_latched       <= (others => '0');
+      packet_rden               <= '0';
+      fifo_sm                   <= idle;
     end if;
   end if;
 end process regen_packet_format_proc;
@@ -446,9 +534,10 @@ post_buffer : entity siriushdl.axis_buffer_1_0
 generic map(
   g_data_buffsize           => 64,
   g_meta_buffsize           => 16,
-  g_data_almost_full_thresh => 16,
+  g_data_almost_full_thresh => 32,
   g_meta_almost_full_thresh => 8,
   g_axi_mode_input          => false,
+  g_axi_mode_output         => True,
   g_tstart_exists           => true,
   g_packet_mode             => false,
   g_max_packet_size         => g_fft_size/g_wb_factor,

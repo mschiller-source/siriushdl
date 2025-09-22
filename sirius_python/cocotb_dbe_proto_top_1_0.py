@@ -18,17 +18,17 @@ from cocotbext.axi import AxiStreamBus,AxiBus,AxiLiteBus, AxiLiteMaster,AxiMaste
 import os
 import numpy as np
 import math
-import jesd_mode30_bfm_1_0 as jesd_bfm
+import sirius_python.jesd_mode30_bfm_1_0 as jesd_bfm
 from decimal import Decimal
 from dataclasses import dataclass
 import sys
 import copy
-from sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,write_axi_int,release_axi_reset,read_axif_bank,write_axif_bank,verify_fpga_version,set_input_processor_settings,send_start_input_proc_cmd,gen_jesd_data,jesd_check_params,enable_jesd,start_AXIS_MM_capture,set_nci_settings,get_nci_aximm_data,read_file_ddr,save_data
+from sirius_python.sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,write_axi_int,release_axi_reset,read_axif_bank,write_axif_bank,verify_fpga_version,set_input_processor_settings,send_start_input_proc_cmd,gen_jesd_data,jesd_check_params,enable_jesd,start_AXIS_MM_capture,set_nci_settings,get_nci_aximm_data,read_file_ddr,save_data
 import logging
 from sirius_mmap import dbe_proto_top_consts as dbe_mm
 from scipy.io import loadmat
 from casper_r2sdf_fft import pfft
-import dsp_nci_spec_analyzer_1_0 as dsp_nci
+import sirius_python.dsp_nci_spec_analyzer_1_0 as dsp_nci
 
 def print_header(header):
     print(f"Stream Number 0x{header[0]:0>8X}")

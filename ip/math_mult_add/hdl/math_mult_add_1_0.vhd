@@ -129,7 +129,7 @@ agilex_signed_gen: if g_unsigned=false generate
     o_data_valid                          <= pipe_d(c_agilex_pipe_delay-1)(0);
 end generate agilex_signed_gen;
 
-agilex_unsigned_gen: if g_unsigned=true generate
+agilex_unsigned_gen: if g_unsigned generate
   constant c_agilex_pipe_delay: integer := 4;
   constant c_agilex_max_mult_width : integer := 18;
   constant c_agilex_max_add_width  : integer := 36;

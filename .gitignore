@@ -23,4 +23,5 @@ ip/jesd_ti_jmode30/testbench/vsim.wlf
 .vunit_hdl
 *.mat
 twiddlepkg_*.txt
-
+build/*
+sirius_python.egg-info/*

@@ -418,13 +418,13 @@ uut: entity work.dbe_subband_generator_demo_1_0
     o_fftin_debug.tstrb                               => fftin_tstrb,
     o_fftin_debug.tuser                               => fftin_tuser,
 
-    o_dbg_fftout_tdata                                => dbg_fftout_tdata,
+    o_dbg_fftout_tdata                                => dbg_fftout_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
     o_dbg_fftout_tvalid                               => dbg_fftout_tvalid,
     o_dbg_fftout_tlast                                => dbg_fftout_tlast,
-    o_dbg_ifftproc_in_tdata(0)                        => dbg_ifftproc0_in_tdata,
-    o_dbg_ifftproc_in_tdata(1)                        => dbg_ifftproc1_in_tdata,
-    o_dbg_ifftproc_in_tdata(2)                        => dbg_ifftproc2_in_tdata,
-    o_dbg_ifftproc_in_tdata(3)                        => dbg_ifftproc3_in_tdata,
+    o_dbg_ifftproc_in_tdata(0)                        => dbg_ifftproc0_in_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_ifftproc_in_tdata(1)                        => dbg_ifftproc1_in_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_ifftproc_in_tdata(2)                        => dbg_ifftproc2_in_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_ifftproc_in_tdata(3)                        => dbg_ifftproc3_in_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
 
     o_dbg_ifftproc_in_tvalid(0)                       => dbg_ifftproc0_in_tvalid,
     o_dbg_ifftproc_in_tvalid(1)                       => dbg_ifftproc1_in_tvalid,
@@ -436,10 +436,10 @@ uut: entity work.dbe_subband_generator_demo_1_0
     o_dbg_ifftproc_in_tlast(2)                        => dbg_ifftproc2_in_tlast,
     o_dbg_ifftproc_in_tlast(3)                        => dbg_ifftproc3_in_tlast,
 
-    o_dbg_ifftin_axis_tdata(0)                        => dbg_ifftin0_axis_tdata,
-    o_dbg_ifftin_axis_tdata(1)                        => dbg_ifftin1_axis_tdata,
-    o_dbg_ifftin_axis_tdata(2)                        => dbg_ifftin2_axis_tdata,
-    o_dbg_ifftin_axis_tdata(3)                        => dbg_ifftin3_axis_tdata,
+    o_dbg_ifftin_axis_tdata(0)                        => dbg_ifftin0_axis_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_ifftin_axis_tdata(1)                        => dbg_ifftin1_axis_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_ifftin_axis_tdata(2)                        => dbg_ifftin2_axis_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_ifftin_axis_tdata(3)                        => dbg_ifftin3_axis_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
     
     o_dbg_ifftin_axis_tvalid(0)                       => dbg_ifftin0_axis_tvalid,
     o_dbg_ifftin_axis_tvalid(1)                       => dbg_ifftin1_axis_tvalid,
@@ -451,10 +451,10 @@ uut: entity work.dbe_subband_generator_demo_1_0
     o_dbg_ifftin_axis_tlast(2)                        => dbg_ifftin2_axis_tlast,
     o_dbg_ifftin_axis_tlast(3)                        => dbg_ifftin3_axis_tlast,
     
-    o_dbg_ifft_axis_tdata(0)                          => dbg_ifft0_axis_tdata,
-    o_dbg_ifft_axis_tdata(1)                          => dbg_ifft1_axis_tdata,
-    o_dbg_ifft_axis_tdata(2)                          => dbg_ifft2_axis_tdata,
-    o_dbg_ifft_axis_tdata(3)                          => dbg_ifft3_axis_tdata,
+    o_dbg_ifft_axis_tdata(0)                          => dbg_ifft0_axis_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_ifft_axis_tdata(1)                          => dbg_ifft1_axis_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_ifft_axis_tdata(2)                          => dbg_ifft2_axis_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_ifft_axis_tdata(3)                          => dbg_ifft3_axis_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
     
     o_dbg_ifft_axis_tvalid(0)                         => dbg_ifft0_axis_tvalid,
     o_dbg_ifft_axis_tvalid(1)                         => dbg_ifft1_axis_tvalid,
@@ -466,10 +466,10 @@ uut: entity work.dbe_subband_generator_demo_1_0
     o_dbg_ifft_axis_tlast(2)                          => dbg_ifft2_axis_tlast,
     o_dbg_ifft_axis_tlast(3)                          => dbg_ifft3_axis_tlast,
     
-    o_dbg_dec_tdata(0)                                => dbg_dec0_tdata,
-    o_dbg_dec_tdata(1)                                => dbg_dec1_tdata,
-    o_dbg_dec_tdata(2)                                => dbg_dec2_tdata,
-    o_dbg_dec_tdata(3)                                => dbg_dec3_tdata,
+    o_dbg_dec_tdata(0)                                => dbg_dec0_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_dec_tdata(1)                                => dbg_dec1_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_dec_tdata(2)                                => dbg_dec2_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_dec_tdata(3)                                => dbg_dec3_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
     
     o_dbg_dec_tvalid(0)                               => dbg_dec0_tvalid,
     o_dbg_dec_tvalid(1)                               => dbg_dec1_tvalid,
@@ -481,10 +481,10 @@ uut: entity work.dbe_subband_generator_demo_1_0
     o_dbg_dec_tlast(2)                                => dbg_dec2_tlast,
     o_dbg_dec_tlast(3)                                => dbg_dec3_tlast,
 
-    o_dbg_nco_tdata(0)                                => dbg_nco0_tdata,
-    o_dbg_nco_tdata(1)                                => dbg_nco1_tdata,
-    o_dbg_nco_tdata(2)                                => dbg_nco2_tdata,
-    o_dbg_nco_tdata(3)                                => dbg_nco3_tdata,
+    o_dbg_nco_tdata(0)                                => dbg_nco0_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_nco_tdata(1)                                => dbg_nco1_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_nco_tdata(2)                                => dbg_nco2_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_nco_tdata(3)                                => dbg_nco3_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
     
     o_dbg_nco_tvalid(0)                               => dbg_nco0_tvalid,
     o_dbg_nco_tvalid(1)                               => dbg_nco1_tvalid,
@@ -497,10 +497,10 @@ uut: entity work.dbe_subband_generator_demo_1_0
     o_dbg_nco_tlast(3)                                => dbg_nco3_tlast,
     
 
-    o_dbg_ifftproc_tdata(0)                           => dbg_ifftproc0_tdata,
-    o_dbg_ifftproc_tdata(1)                           => dbg_ifftproc1_tdata,
-    o_dbg_ifftproc_tdata(2)                           => dbg_ifftproc2_tdata,
-    o_dbg_ifftproc_tdata(3)                           => dbg_ifftproc3_tdata,
+    o_dbg_ifftproc_tdata(0)                           => dbg_ifftproc0_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_ifftproc_tdata(1)                           => dbg_ifftproc1_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_ifftproc_tdata(2)                           => dbg_ifftproc2_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
+    o_dbg_ifftproc_tdata(3)                           => dbg_ifftproc3_tdata, -- @suppress "Incorrect array size in assignment: expected (<32*g_bits_per_sample>) but was (<576>)"
     
     o_dbg_ifftproc_tvalid(0)                          => dbg_ifftproc0_tvalid,
     o_dbg_ifftproc_tvalid(1)                          => dbg_ifftproc1_tvalid,
@@ -515,7 +515,7 @@ uut: entity work.dbe_subband_generator_demo_1_0
 
 
     i_eth_clk                                         => dsp_clk,
-    o_output_axis                                     => outmessage,
+    o_output_axis                                     => outmessage, -- @suppress "Incorrect array size in assignment: expected (tdata((<32*g_bits_per_sample>)), tstrb((<(Unknown Scalar Value)>)), tkeep((<(Unknown Scalar Value)>)), tid((<1>)), tdest((<1>)), tuser((<1>))) but was (tdata((<576>)), tstrb((<72>)), tkeep((<72>)), tid((<1>)), tdest((<1>)), tuser((<1>)))"
     i_output_axis_tready                              => outmessage_ready
   );
 

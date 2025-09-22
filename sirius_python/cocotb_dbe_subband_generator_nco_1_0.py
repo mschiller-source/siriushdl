@@ -10,9 +10,9 @@ import cocotb
 from vcst.utils import set_top_level,parameterize_test
 from cocotb.triggers import Timer,FallingEdge,RisingEdge
 from cocotbext.axi import AxiStreamBus,AxiStreamSource,AxiStreamSink
-from sirius_hdl_coco_helpers_1_0 import sg_sched_params,sg_sched_subband_config
-from cocotb_subband_generator_helpers import gen_header_word
-from dbe_subband_generator_nco_model_1_0 import DbeSubbandGeneratorNco
+from sirius_python.sirius_hdl_coco_helpers_1_0 import sg_sched_params,sg_sched_subband_config
+from sirius_python.cocotb_subband_generator_helpers import gen_header_word
+from sirius_python.dbe_subband_generator_nco_model_1_0 import DbeSubbandGeneratorNco
 
 import numpy as np
 import math
