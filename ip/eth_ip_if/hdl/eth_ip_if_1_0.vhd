@@ -371,23 +371,6 @@ begin
                            c_t_avl_mm_w_to_c_init;
     
   -----------------------------------------------------------
-  -- eth_mac_400g_0 IF clock resets (used internally and exported)
-  -----------------------------------------------------------
-  eth_mac_400g_0_if_clk_srst_sync : entity cern_general_cores.gc_sync_register
-    generic map(
-      g_no_timing => true,
-      g_width     => 1
-    )
-    port map(
-      clk_i     => i_eth_mac_400g_0_if_clk,
-      rst_n_a_i => '0',
-      d_i(0)    => i_aximm_reset,
-      q_o(0)    => eth_mac_400g_0_if_clk_srst 
-    );
-    
-  o_eth_mac_400g_0_if_clk_srst <= eth_mac_400g_0_if_clk_srst;
-    
-  -----------------------------------------------------------
   -- eth_mac_400g_0 IP adapter
   -----------------------------------------------------------
   eth_mac_400g_0_ip_adapter : entity siriushdl.eth_mac_ip_adapter_1_0(rtl)
@@ -477,23 +460,6 @@ begin
       i_rx_mac_error                  => i_eth_mac_400g_0_rx_mac_error,
       i_rx_mac_status                 => i_eth_mac_400g_0_rx_mac_status
     );
-    
-  -----------------------------------------------------------
-  -- eth_mac_400g_1 IF clock resets (used internally and exported)
-  -----------------------------------------------------------
-  eth_mac_400g_1_if_clk_srst_sync : entity cern_general_cores.gc_sync_register
-    generic map(
-      g_no_timing => true,
-      g_width     => 1
-    )
-    port map(
-      clk_i     => i_eth_mac_400g_1_if_clk,
-      rst_n_a_i => '0',
-      d_i(0)    => i_aximm_reset,
-      q_o(0)    => eth_mac_400g_1_if_clk_srst 
-    );
-    
-  o_eth_mac_400g_1_if_clk_srst <= eth_mac_400g_1_if_clk_srst;
     
   -----------------------------------------------------------
   -- eth_mac_400g_1 IP adapter
