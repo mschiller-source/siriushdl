@@ -35,7 +35,8 @@ def tb_dbe_switch_1_0_setup(lib,ui,root):
                          generics={"g_port_mapping":portMapping,
                                    "g_allow_ing":allowIng,
                                    "g_allow_hairpin":allowHairpin,
-                                   "g_allow_egr":allowEgr})
+                                   "g_allow_egr":allowEgr,
+                                   "g_num_streams_log":6})
 
     #######################
     # 2:1
@@ -69,7 +70,8 @@ def tb_dbe_switch_1_0_setup(lib,ui,root):
                          generics={"g_port_mapping":portMapping,
                                    "g_allow_ing":allowIng,
                                    "g_allow_hairpin":allowHairpin,
-                                   "g_allow_egr":allowEgr})
+                                   "g_allow_egr":allowEgr,
+                                   "g_num_streams_log":6})
 
     #######################
     # 3:1
@@ -104,7 +106,8 @@ def tb_dbe_switch_1_0_setup(lib,ui,root):
                          generics={"g_port_mapping":portMapping,
                                    "g_allow_ing":allowIng,
                                    "g_allow_hairpin":allowHairpin,
-                                   "g_allow_egr":allowEgr})
+                                   "g_allow_egr":allowEgr,
+                                   "g_num_streams_log":6})
 
     #######################
     # 4:1
@@ -135,7 +138,8 @@ def tb_dbe_switch_1_0_setup(lib,ui,root):
                          generics={"g_port_mapping":portMapping,
                                    "g_allow_ing":allowIng,
                                    "g_allow_hairpin":allowHairpin,
-                                   "g_allow_egr":allowEgr})
+                                   "g_allow_egr":allowEgr,
+                                   "g_num_streams_log":6})
 
     #######################
     # Real application
@@ -156,7 +160,8 @@ def tb_dbe_switch_1_0_setup(lib,ui,root):
                          generics={"g_port_mapping":portMapping,
                                    "g_allow_ing":allowIng,
                                    "g_allow_hairpin":allowHairpin,
-                                   "g_allow_egr":allowEgr})
+                                   "g_allow_egr":allowEgr,
+                                   "g_num_streams_log":6})
 
     #######################
     # Anti-hairpin LU drops
@@ -170,11 +175,12 @@ def tb_dbe_switch_1_0_setup(lib,ui,root):
     allowIng     = "b\"1111\""
     allowHairpin = "b\"0000\""
     allowEgr     = "b\"1111\""
-    testbench.add_config(name=f"DbeSwitch_lu_drops_no_hairpin",
+    testbench.add_config(name=f"DbeSwitch_ing_drops_no_hairpin",
                          generics={"g_port_mapping":portMapping,
                                    "g_allow_ing":allowIng,
                                    "g_allow_hairpin":allowHairpin,
-                                   "g_allow_egr":allowEgr})
+                                   "g_allow_egr":allowEgr,
+                                   "g_num_streams_log":6})
 
     #######################
     # LU drops due to no egress
@@ -188,8 +194,9 @@ def tb_dbe_switch_1_0_setup(lib,ui,root):
     allowIng     = "b\"1111\""
     allowHairpin = "b\"1111\""
     allowEgr     = "b\"0000\""
-    testbench.add_config(name=f"DbeSwitch_lu_drops_no_egr",
+    testbench.add_config(name=f"DbeSwitch_ing_drops_no_egr",
                          generics={"g_port_mapping":portMapping,
                                    "g_allow_ing":allowIng,
                                    "g_allow_hairpin":allowHairpin,
-                                   "g_allow_egr":allowEgr})
+                                   "g_allow_egr":allowEgr,
+                                   "g_num_streams_log":6})

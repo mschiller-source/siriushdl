@@ -483,13 +483,13 @@ for stream in range(numStreamsInTest):
   packetizerConfig.streamConfigs[stream].udpDp                = 0
   packetizerConfig.streamConfigs[stream].udpSp                = 0
   # Total number of streams shared between clients so keep first half of streams aligned with size used by second half of streams
-  packetizerConfig.streamConfigs[stream].pktSize              = 2000 # + 10 * stream
+  packetizerConfig.streamConfigs[stream].pktSize              = 2000 + 10 * stream
   packetizerConfig.streamConfigs[stream].txRate               = 0
   packetizerConfig.streamConfigs[stream].egrPortId            = stream % numExternalEthMacs
   packetizerConfig.streamConfigs[stream].broadcast            = 0
   packetizerConfig.streamConfigs[stream].snoop                = 0
 
-dataGenBytes = int(1E5)
+dataGenBytes = int(1E6)
 # Initialize the generation config
 packetizerConfig.addGenConfig(OutputPacketizerGenConfig(numInternalClients=2))
 packetizerConfig.genConfig.internalClientConfigs[0].genMode = 2

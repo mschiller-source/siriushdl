@@ -98,6 +98,7 @@ shdl.add_source_files("".join([script_dir, "/ip/dbe_output_packetizer/testbench/
 sp.tb_seg_bus_bfm_1_0_setup(shdl)
 sp.tb_packet_filter_1_0_setup(shdl)
 sp.tb_dbe_switch_1_0_setup(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
+sp.tb_dbe_output_packetizer_1_0_setup(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
 ###############################
 # GHDL Options

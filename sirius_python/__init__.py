@@ -37,4 +37,5 @@ from sirius_python.compile_siriushdl import compile_siriushdl
 from sirius_python.tb_dbe_subband_generator_demo_1_0 import tb_dbe_subband_generator_demo_1_0
 from sirius_python.sirius_mmap import *
 from sirius_python.tb_seg_bus_bfm_1_0 import tb_seg_bus_bfm_1_0_setup
-from sirius_python.dbe_switch_tb_setup import *
+from sirius_python.tb_dbe_switch_1_0 import *
+from sirius_python.tb_dbe_output_packetizer_1_0 import *

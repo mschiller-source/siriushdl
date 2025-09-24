@@ -99,10 +99,10 @@ def getTestSwitchConfig(dut, numPorts:int)->SwitchConfig:
   return switchConfig
 
 def getGeneratorTxConfig(dut, switchConfig:SwitchConfig)->list[TbGenTxConfig]:
-  genTxPktsMin = 1000
+  genTxPktsMin = 2000
   genTxPktsMax = genTxPktsMin + 200
 
-  genTxErrorsMin = 100
+  genTxErrorsMin = 200
   genTxErrorsMax = genTxErrorsMin + 20
 
   numPorts = 4
