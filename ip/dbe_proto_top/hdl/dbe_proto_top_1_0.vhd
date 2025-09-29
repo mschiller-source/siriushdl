@@ -1180,7 +1180,11 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
     i_jesd_xcvr_clk       => i_j204_phy_clk,
     i_jesd_frame_clk      => i_j204_frame_clk,
     i_ddra_clk            => i_ddra_clock,
-    i_ddrb_clk            => i_ddrb_clock
+    i_ddrb_clk            => i_ddrb_clock,
+    i_eth_mac_0_tx_pll_lock => '1',
+    i_eth_mac_0_tx_clk      => eth_mac_400g_0_if_clk,
+    i_eth_mac_1_tx_pll_lock => '1',
+    i_eth_mac_1_tx_clk      => eth_mac_400g_1_if_clk
   );
 
 -- Create a vector to hold multiple sources for the egress port (in this test example there is only one source)
