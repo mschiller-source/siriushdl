@@ -25747,14 +25747,13 @@ Timestamp To apply subband config change at
 Timestamp::
 Timestamp in Sample units.  LSB=16 Samples
 BankID::
-BankID to use in SubbandConfig Memory
-The Subband Configuration RAM is divided into 64 Subband Configs each consisting of 32 Bytes of configuration data
-The Top address bits are used as follows:
-11:10 - BankID  Software will use the SubbandGenatorScheduleTimestamp to indicate when a Bank of configs should begin.  Software will use this to pre-program the next mode of operation
-09:08 - IFFT Processor number, each Subband Processor has upto 4 IFFT processors allowing subbands to partially overlap.  Software will distribute subband configs over the 4 processors in such a way to prevent overlaps within one processors
-07:05 - Each IFFT Processor can process upto 8 non-overlapping subbands as indicated by a subband_seq_num in these address bits
+BankID to use in SubbandConfig Memory +
+The Subband Configuration RAM is divided into 64 Subband Configs each consisting of 32 Bytes of configuration data +
+The Top address bits are used as follows: +
+11:10 - BankID  Software will use the SubbandGenatorScheduleTimestamp to indicate when a Bank of configs should begin.  Software will use this to pre-program the next mode of operation +
+09:08 - IFFT Processor number, each Subband Processor has upto 4 IFFT processors allowing subbands to partially overlap.  Software will distribute subband configs over the 4 processors in such a way to prevent overlaps within one processors +
+07:05 - Each IFFT Processor can process upto 8 non-overlapping subbands as indicated by a subband_seq_num in these address bits +
 04:00 - Each Subband is configured via 32 subband configuration as defined below:
-
 
 === SubG0.SubbandConfigRam.SubbandConfigRAMDesc.0.SubbandModeConfig
 [horizontal]
