@@ -49,6 +49,11 @@
 |ClockCount_Eth_MAC_1_TX_CLK
 |ClockCount_Eth_MAC_1_TX_CLK
 
+|0x24
+|REG
+|ClockCount_DSP_CLK625
+|ClockCount_DSP_CLK625
+
 |0x28-0x2f
 |SUBMAP
 |ClkCntReset
@@ -141,7 +146,7 @@ Indicates the current Status of Reset
 | 1
 | 0
 
-| -
+s| dsp_clk625_pll_lock
 s| eth_mac_1_tx_pll_lock
 s| eth_mac_0_tx_pll_lock
 s| SYSLock
@@ -165,6 +170,8 @@ eth_mac_0_tx_pll_lock::
 Ethernet MAC 0 TX PLL locked
 eth_mac_1_tx_pll_lock::
 Ethernet MAC 1 TX PLL locked
+dsp_clk625_pll_lock::
+DSP Clock 625 PLL Lock
 
 === ClockCount_AXI
 [horizontal]
@@ -613,6 +620,62 @@ Counter on Ethernet MAC 1 TX Clock Domain
 | 0
 
 8+s| ClockCount_Eth_MAC_1_TX_CLK[7:0]
+|===
+=== ClockCount_DSP_CLK625
+[horizontal]
+HDL name:: ClockCount_DSP_CLK625
+address:: 0x24
+block offset:: 0x24
+access mode:: ro
+
+Counter on DSP Clock 625Mhz
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ClockCount_DSP_CLK625[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ClockCount_DSP_CLK625[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ClockCount_DSP_CLK625[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ClockCount_DSP_CLK625[7:0]
 |===
 === ClkCntReset.ResetControl
 [horizontal]

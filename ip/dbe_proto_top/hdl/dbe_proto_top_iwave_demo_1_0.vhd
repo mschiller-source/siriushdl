@@ -308,6 +308,8 @@ entity dbe_proto_top_iwave_demo_1_0 is
       i_dsp_clk_div2                : in std_logic;
       i_dsp_clk_div3                : in std_logic;
       i_dsp_clk625                  : in std_logic;
+      i_dsp_clk625_lock             : in std_logic;
+
       i_clk525                      : in std_logic;
       --i_dsp_reset                   : in std_logic
 
@@ -701,6 +703,7 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     i_dsp_clk_div3        => i_dsp_clk_div3,
 
     i_dsp_clk625          => i_dsp_clk625,
+    i_dsp_clk625_lock     => i_dsp_clk625_lock,
     i_clk525              => i_clk525,
     --------------------
     -- 400G Eth MAC 0

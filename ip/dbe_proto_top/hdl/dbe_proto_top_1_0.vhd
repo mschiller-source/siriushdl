@@ -93,6 +93,7 @@ entity dbe_proto_top_1_0 is
       i_dsp_clk_div2                : in std_logic; -- @suppress "Unused port: i_dsp_clk_div2 is not used in siriushdl.dbe_proto_top_1_0(dbe_proto_top_1_0_arch)"
       i_dsp_clk_div3                : in std_logic;
       i_dsp_clk625                  : in std_logic;
+      i_dsp_clk625_lock             : in std_logic;
       i_clk525                      : in std_logic; -- slower clock for data collector, and a bit more timing margin.
       --i_dsp_reset                   : in std_logic
 
@@ -1172,6 +1173,7 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
     i_aximm_c_to_w        => ClockCheck_aximm_c_to_w,
     o_aximm_w_to_c        => ClockCheck_aximm_w_to_c,
     i_dsp_pll_lock        => i_dsp_pll_lock,
+    i_dsp625_pll_lock     => i_dsp_clk625_lock,
     i_jesd_fpga_pll_lock  => i_jesd_fpga_pll_lock,
     i_sys_pll_lock        => i_sys_pll_lock,
     i_jesd_locked_to_ref  => i_jesd_locked_to_ref,
@@ -1181,6 +1183,7 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
     i_jesd_frame_clk      => i_j204_frame_clk,
     i_ddra_clk            => i_ddra_clock,
     i_ddrb_clk            => i_ddrb_clock,
+    i_dsp625_clk          => i_dsp_clk625,
     i_eth_mac_0_tx_pll_lock => '1',
     i_eth_mac_0_tx_clk      => eth_mac_400g_0_if_clk,
     i_eth_mac_1_tx_pll_lock => '1',
