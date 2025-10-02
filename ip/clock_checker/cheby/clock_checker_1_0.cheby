@@ -42,6 +42,10 @@ memory-map:
             name: eth_mac_1_tx_pll_lock
             description: Ethernet MAC 1 TX PLL locked
             range: 6
+        - field:
+            name: dsp_clk625_pll_lock
+            description: DSP Clock 625 PLL Lock
+            range: 7
   - reg:
       name: ClockCount_AXI
       description: Counter on AXI Clock Domain
@@ -98,7 +102,14 @@ memory-map:
       access: ro
       x-hdl:
         type: wire
+  - reg:
+      name: ClockCount_DSP_CLK625
+      description: Counter on DSP Clock 625Mhz
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
   - submap:
       name: ClkCntReset
-      description: Bit0 = dsp clk,Bit1 = Frame Clock, Bit 2 = XCVR, bit 3 = DDRA, bit4 = DDRB, bit5 = Eth MAC 0 TX clk, bit6 = Eth MAC 1 TX clk
+      description: Bit0 = dsp clk,Bit1 = Frame Clock, Bit 2 = XCVR, bit 3 = DDRA, bit4 = DDRB, bit5 = Eth MAC 0 TX clk, bit6 = Eth MAC 1 TX clk, bit7 = DSP625 Clock Reset
       filename: ../../aximm_reset/cheby/aximm_reset_1_0.cheby

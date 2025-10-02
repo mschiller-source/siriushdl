@@ -7789,6 +7789,11 @@
 |ClockCheck.ClockCount_Eth_MAC_1_TX_CLK
 |ClockCheck_ClockCount_Eth_MAC_1_TX_CLK
 
+|0x08024
+|REG
+|ClockCheck.ClockCount_DSP_CLK625
+|ClockCheck_ClockCount_DSP_CLK625
+
 |0x08028-0x0802f
 |SUBMAP
 |ClockCheck.ClkCntReset

@@ -893,6 +893,7 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     i_dsp_clk_div3        => i_dsp_clk_div3,
 
     i_dsp_clk625          => i_dsp_clk625,
+    i_dsp_clk625_lock     => '1',
     i_clk525              => i_dsp_clk, -- note this isn't actually 525 on intel yet!!!
 
     --------------------

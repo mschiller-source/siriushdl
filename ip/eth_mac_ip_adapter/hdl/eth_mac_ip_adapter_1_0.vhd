@@ -60,12 +60,7 @@ entity eth_mac_ip_adapter_1_0 is
     -- IP Clocks/Resets
     --------------------
     i_tx_clk                        : in std_logic;
-    i_tx_clk_arst                   : in std_logic;
-    i_tx_clk_srst                   : in std_logic;
-
     i_rx_clk                        : in std_logic;
-    i_rx_clk_arst                   : in std_logic;
-    i_rx_clk_srst                   : in std_logic;
 
     -- Resets (generated internally)
     o_reconfig_reset                : out std_logic;
@@ -147,9 +142,6 @@ architecture rtl of eth_mac_ip_adapter_1_0 is
   signal ip_resets_aximm_w_to_c                   : t_axi_mm_lite32_w_to_c;
   signal ip_reset_clks_slv                        : std_logic_vector(4 downto 0);
   signal ip_resets_slv                            : std_logic_vector(4 downto 0);
-  signal mac_tx_clk_srst0                         : std_logic;
-  signal mac_tx_clk_srst1                         : std_logic;
-  signal mac_tx_clk_srst2                         : std_logic;
 
   -- Status
   signal mac_status_slv_async                     : std_logic_vector(10 downto 0);
@@ -352,17 +344,8 @@ o_rx_arst_n_sync <= '0';
   o_arst_n         <= not(ip_resets_slv(1));
   o_tx_arst_n      <= not(ip_resets_slv(2));
   o_rx_arst_n      <= not(ip_resets_slv(3));
+  o_mac_tx_clk_srst <= ip_resets_slv(4);
 
-  p_mac_tx_clk_sync : process(i_tx_clk)
-  begin
-    if(i_tx_clk'event and i_tx_clk='1') then
-        mac_tx_clk_srst0 <= ip_resets_slv(4);
-        mac_tx_clk_srst1 <= mac_tx_clk_srst0;
-        mac_tx_clk_srst2 <= mac_tx_clk_srst1;
-    end if;
-  end process;
-
-  o_mac_tx_clk_srst <= mac_tx_clk_srst2; 
     
   -----------------------------
   -- TX
@@ -383,7 +366,7 @@ o_rx_arst_n_sync <= '0';
 
   gen_tx_seg_bus_if_regs : if(g_tx_seg_bus_if_regs) generate
   begin
-    p_tx_if_ctrl_xlat : process(i_tx_clk, i_tx_clk_arst)
+    p_tx_if_ctrl_xlat : process(i_tx_clk)
       procedure reset is
       begin
         o_tx_mac_valid     <= '0';
@@ -393,10 +376,8 @@ o_rx_arst_n_sync <= '0';
         o_tx_mac_skip_crc  <= (others=>'0');
       end procedure;
     begin
-      if(arst0_srst1='0' and i_tx_clk_arst=rst_act_lvl) then
-         reset;
-      elsif(i_tx_clk'event and i_tx_clk='1') then
-        if(arst0_srst1='1' and i_tx_clk_srst=rst_act_lvl) then
+      if(i_tx_clk'event and i_tx_clk='1') then
+        if(ip_resets_slv(4)=rst_act_lvl) then
           reset;
         else
           -- The significance of the IP's interface flows from right to left byte-wise.
@@ -516,7 +497,7 @@ o_rx_arst_n_sync <= '0';
 
   gen_rx_seg_bus_if_regs : if(g_rx_seg_bus_if_regs) generate
   begin
-    p_rx_if_ctrl_xlat : process(i_rx_clk, i_rx_clk_arst)
+    p_rx_if_ctrl_xlat : process(i_rx_clk)
       procedure reset is
       begin
         seg_bus_if_ctrl_null(rx_mac_seg_bus_if_ctrl);
@@ -525,10 +506,8 @@ o_rx_arst_n_sync <= '0';
         rx_mac_seg_bus_if_status    <= (others=>(others=>'0'));
       end procedure;
     begin
-      if(arst0_srst1='0' and i_rx_clk_arst=rst_act_lvl) then
-        reset;
-      elsif(i_rx_clk'event and i_rx_clk='1') then
-        if(arst0_srst1='1' and i_rx_clk_srst=rst_act_lvl) then
+      if(i_rx_clk'event and i_rx_clk='1') then
+        if(ip_resets_slv(4)=rst_act_lvl) then
           reset;
         else
           -- The significance of the IP's interface flows from right to left byte-wise.

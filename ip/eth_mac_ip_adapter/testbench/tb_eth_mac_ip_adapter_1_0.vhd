@@ -1084,18 +1084,15 @@ begin
       --------------------
       -- From Ethernet MAC IP
       i_tx_clk                        => tx_clk,
-      i_tx_clk_arst                   => not(rst_config.active_lvl),
-      i_tx_clk_srst                   => tx_clk_srst,
-
       i_rx_clk                        => rx_clk,
-      i_rx_clk_arst                   => not(rst_config.active_lvl),
-      i_rx_clk_srst                   => rx_clk_srst,
 
       -- Resets (generated internally)
       o_reconfig_reset                => ip_o_reconfig_reset,
       o_arst_n                        => ip_o_arst_n,
       o_tx_arst_n                     => ip_o_tx_arst_n,
       o_rx_arst_n                     => ip_o_rx_arst_n,
+      o_mac_tx_clk_srst               => open,
+      o_avl_byte_en_inv               => open,
 
       --------------------
       -- IP IF

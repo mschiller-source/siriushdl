@@ -410,12 +410,7 @@ begin
       -- IP Clocks/Resets
       --------------------
       i_tx_clk                        => i_eth_mac_400g_0_if_clk,
-      i_tx_clk_arst                   => '0',
-      i_tx_clk_srst                   => eth_mac_400g_0_if_clk_srst,
-
       i_rx_clk                        => i_eth_mac_400g_0_if_clk,
-      i_rx_clk_arst                   => '0',
-      i_rx_clk_srst                   => eth_mac_400g_0_if_clk_srst,
     
       -- Resets (generated internally)
       o_reconfig_reset                => o_eth_mac_400g_0_reconfig_reset,
@@ -502,11 +497,7 @@ begin
       --------------------
       -- From Ethernet MAC IP
       i_tx_clk                        => i_eth_mac_400g_1_if_clk,
-      i_tx_clk_arst                   => '0',
-      i_tx_clk_srst                   => eth_mac_400g_1_if_clk_srst,
       i_rx_clk                        => i_eth_mac_400g_1_if_clk,
-      i_rx_clk_arst                   => '0',
-      i_rx_clk_srst                   => eth_mac_400g_1_if_clk_srst,
     
       -- Resets (generated internally)
       o_reconfig_reset                => o_eth_mac_400g_1_reconfig_reset,

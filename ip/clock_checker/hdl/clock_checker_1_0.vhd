@@ -30,6 +30,7 @@ entity clock_checker_1_0 is
     o_aximm_w_to_c          : out   t_axi_mm_lite32_w_to_c;
 
     i_dsp_pll_lock          : in std_logic;
+    i_dsp625_pll_lock       : in std_logic;
     i_jesd_fpga_pll_lock    : in std_logic;
     i_sys_pll_lock          : in std_logic;
     i_jesd_locked_to_ref    : in std_logic;
@@ -39,6 +40,7 @@ entity clock_checker_1_0 is
     i_jesd_frame_clk        : in std_logic;
     i_ddra_clk              : in std_logic;
     i_ddrb_clk              : in std_logic;
+    i_dsp625_clk            : in std_logic;   
     i_eth_mac_0_tx_pll_lock : in std_logic;
     i_eth_mac_0_tx_clk      : in std_logic;
     i_eth_mac_1_tx_pll_lock : in std_logic;
@@ -49,11 +51,14 @@ end clock_checker_1_0;
 architecture clock_checker_1_0_arch of clock_checker_1_0 is
 signal axi_counter                  : unsigned(31 downto 0);
 signal dsp_counter                  : unsigned(31 downto 0);
+signal dsp_counter625               : unsigned(31 downto 0);
 signal frame_counter                : unsigned(31 downto 0);
 signal xcvr_counter                 : unsigned(31 downto 0);
 
 signal dsp_counter_axi_clk          : std_logic_vector(31 downto 0);
+signal dsp_counter625_axi_clk       : std_logic_vector(31 downto 0);
 signal dsp_counter_cc_ready         : std_logic;
+signal dsp_counter625_cc_ready      : std_logic;
 
 signal jesd_frame_counter_axi_clk   : std_logic_vector(31 downto 0);
 signal frame_counter_cc_ready       : std_logic;
@@ -75,6 +80,7 @@ signal eth_mac_0_tx_cnt_axi_clk     : std_logic_vector(31 downto 0);
 signal eth_mac_1_tx_cnt_axi_clk     : std_logic_vector(31 downto 0);
 signal reset_frame_clk              : std_logic;
 signal reset_dsp                    : std_logic;
+signal reset_dsp625                 : std_logic;
 signal reset_xcvr_clk               : std_logic;
 signal reset_ddra_clk               : std_logic;
 signal reset_ddrb_clk               : std_logic;
@@ -87,7 +93,7 @@ begin
 aximm_reset_1_0_inst : entity work.aximm_reset_1_0
   generic map(
     g_pipereset         => (others => 0),
-    g_num_reset_outputs => 7
+    g_num_reset_outputs => 8
   )
   port map(
     i_aximm_clk    => i_aximm_clk,
@@ -101,6 +107,7 @@ aximm_reset_1_0_inst : entity work.aximm_reset_1_0
     i_reset_clk(4) => i_ddrb_clk,
     i_reset_clk(5) => i_eth_mac_0_tx_clk,
     i_reset_clk(6) => i_eth_mac_1_tx_clk,
+    i_reset_clk(7) => i_dsp625_clk,
 
     o_reset(0)     => reset_dsp,
     o_reset(1)     => reset_frame_clk,
@@ -108,7 +115,8 @@ aximm_reset_1_0_inst : entity work.aximm_reset_1_0
     o_reset(3)     => reset_ddra_clk,
     o_reset(4)     => reset_ddrb_clk,
     o_reset(5)     => reset_eth_mac_0_tx_clk,
-    o_reset(6)     => reset_eth_mac_1_tx_clk
+    o_reset(6)     => reset_eth_mac_1_tx_clk,
+    o_reset(7)     => reset_dsp625
   );
 
 
@@ -165,9 +173,10 @@ axi_cheby_inst : entity work.clock_checker_cheby_1_0
     ClkCntReset_rvalid_i                 => reset_aximm_w_to_c.rvalid,
     ClkCntReset_rready_o                 => reset_aximm_c_to_w.rready,
     ClkCntReset_rdata_i                  => reset_aximm_w_to_c.rdata,
-    ClkCntReset_rresp_i                  => reset_aximm_w_to_c.rresp
+    ClkCntReset_rresp_i                  => reset_aximm_w_to_c.rresp,
+    ClockCount_DSP_CLK625_i              => dsp_counter625_axi_clk
   );
-PLLStatus_axi_clk(31 downto 7) <= (others => '0');
+PLLStatus_axi_clk(31 downto 8) <= (others => '0');
 
 axi_cnt : process (i_aximm_clk)
 begin
@@ -208,6 +217,14 @@ begin
     end if;
 end process eth_mac_1_tx_cnt;
 
+dsp625_clk_cnt : process (i_dsp625_clk)
+begin
+    if rising_edge(i_dsp625_clk) then
+        dsp_counter625 <= dsp_counter625 + 1;
+    end if;
+end process dsp625_clk_cnt;
+
+
 dsp_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
@@ -224,6 +241,24 @@ dsp_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
     o_data                    => dsp_counter_axi_clk,
+    o_data_valid              => open
+  );
+dsp625_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
+    g_data_width              => dsp_counter'length
+  )
+  port map(
+    i_clkA                    => i_dsp625_clk,
+    i_reset_clkA              => reset_dsp625,
+    i_data_clkA               => std_logic_vector(dsp_counter625),
+    i_data_valid_clkA         => dsp_counter625_cc_ready,
+    o_data_ready_clkA         => dsp_counter625_cc_ready,
+    o_data_ack_clkA           => open,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
+    o_data                    => dsp_counter625_axi_clk,
     o_data_valid              => open
   );
 
@@ -438,6 +473,17 @@ eth_mac_1_tx_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
       rst_n_a_i => '1', -- don't reset these
       d_i(0)    => i_eth_mac_1_tx_pll_lock,
       q_o(0)    => PLLStatus_axi_clk(c_CLOCK_CHECKER_PLLSTATUS_ETH_MAC_1_TX_PLL_LOCK_OFFSET)
+    );
+  dsp625_clk_pll_lock_cc : entity cern_general_cores.gc_sync_register
+    generic map(
+      g_no_timing => true,
+      g_width   => 1
+    ) 
+    port map(
+      clk_i     => i_aximm_clk,
+      rst_n_a_i => '1', -- don't reset these
+      d_i(0)    => i_dsp625_pll_lock,
+      q_o(0)    => PLLStatus_axi_clk(c_CLOCK_CHECKER_PLLSTATUS_DSP_CLK625_PLL_LOCK_OFFSET)
     );
 end architecture clock_checker_1_0_arch;
 
