@@ -37,6 +37,8 @@ def compile_siriushdl(vu,script_dir,args):
   # axi bypass
   shdl.add_source_files(join(script_dir,"ip/aximm_bypass/hdl/*.vhd"),allow_empty=True)
 
+  # aximm CC
+  shdl.add_source_files(join(script_dir,"ip/aximm_cc/hdl/*.vhd"),allow_empty=True)
 
   # clock checker
   shdl.add_source_files(join(script_dir,"ip/clock_checker/hdl/*.vhd"),allow_empty=True)

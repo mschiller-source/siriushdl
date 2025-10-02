@@ -44,28 +44,13 @@ script_dir,_ = split(abspath(__file__))
 sp.compile_casper(vu,script_dir,args)
 # Compile Cern General Cores
 cgc=sp.compile_cern_general_cores(vu,script_dir,args)
-# compile Siriushdl (no testbenches)
+# Compile verilog_axi (required by wb2axip)
+verilog_axi = sp.compile_verilog_axi(vu,script_dir,args)
+# Compile wb2axip (required by siriushdl)
+wb2axip = sp.compile_wb2axip(vu,script_dir,args)
+# Compile Siriushdl (no testbenches)
 shdl = sp.compile_siriushdl(vu,script_dir,args)
 
-
-verilog_axi = vu.add_library("verilog_axi")
-
-
-verilog_axi.add_source_files(join(script_dir,"external_ip/verilog-axi/rtl/axi_adapter_wr.v"))
-verilog_axi.add_source_files(join(script_dir,"external_ip/verilog-axi/rtl/axi_adapter_rd.v"))
-verilog_axi.add_source_files(join(script_dir,"external_ip/verilog-axi/rtl/axi_adapter.v"))
-
-#verilog_axi.add_source_files(join(script_dir,"external_ip/verilog-axi/rtl/*.v"))
-wb2axip = vu.add_library("wb2axip")
-#wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/*.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axis2mm.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/skidbuffer.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/wb2axip_afifo.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/wb2axip_sfifo.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/addrdecode.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axisbroadcast.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axixbar.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axixclk.v"))
 # Finally we can add the VHDL wrappers for those
 shdl.add_source_files(join(script_dir,"ip/aximm_adapter/hdl/*.vhd"),allow_empty=True)
 shdl.add_source_files(join(script_dir,"ip/aximm_cc/hdl/*.vhd"),allow_empty=True)

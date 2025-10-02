@@ -1,7 +1,7 @@
 #################################################################################
 ## NRAO ngVLA
 #################################################################################
-## VUnit Python run script for NCO design
+## VUnit Python run script for DBE Ethernet components 
 #################################################################################
 ## Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
 ## Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
@@ -57,28 +57,16 @@ shdl = sp.compile_siriushdl(vu,script_dir,None)
 ###############################
 # Add library source files
 ###############################
-verilog_axi = vu.add_library("verilog_axi")
-verilog_axi.add_source_files(join(script_dir,"external_ip/verilog-axi/rtl/axi_adapter_wr.v"))
-verilog_axi.add_source_files(join(script_dir,"external_ip/verilog-axi/rtl/axi_adapter_rd.v"))
-verilog_axi.add_source_files(join(script_dir,"external_ip/verilog-axi/rtl/axi_adapter.v"))
-
-wb2axip = vu.add_library("wb2axip")
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axis2mm.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/skidbuffer.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/wb2axip_afifo.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/wb2axip_sfifo.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/addrdecode.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axisbroadcast.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axixbar.v"))
-wb2axip.add_source_files(join(script_dir,"external_ip/wb2axip/rtl/axixclk.v"))
+verilog_axi = sp.compile_verilog_axi(vu,script_dir,None)
+wb2axip = sp.compile_wb2axip(vu,script_dir,None)
 
 # Finally we can add the VHDL wrappers using verilog_axi and wb2axip
-shdl.add_source_files("./ip/aximm_adapter/hdl/*.vhd",allow_empty=True)
-shdl.add_source_files("./ip/aximm_cc/hdl/*.vhd",allow_empty=True)
-shdl.add_source_files("./ip/aximm_cross_bar/hdl/*.vhd",allow_empty=True)
-shdl.add_source_files("./ip/axis_to_aximm/hdl/*.vhd",allow_empty=True)
-shdl.add_source_files("./ip/aximm_datacollector_ddr/hdl/*.vhd",allow_empty=True)
-shdl.add_source_files("./ip/axis_broadcast/hdl/*.vhd",allow_empty=True)
+#shdl.add_source_files("./ip/aximm_adapter/hdl/*.vhd",allow_empty=True)
+#shdl.add_source_files("./ip/aximm_cc/hdl/*.vhd",allow_empty=True)
+#shdl.add_source_files("./ip/aximm_cross_bar/hdl/*.vhd",allow_empty=True)
+#shdl.add_source_files("./ip/axis_to_aximm/hdl/*.vhd",allow_empty=True)
+#shdl.add_source_files("./ip/aximm_datacollector_ddr/hdl/*.vhd",allow_empty=True)
+#shdl.add_source_files("./ip/axis_broadcast/hdl/*.vhd",allow_empty=True)
 #shdl.add_source_files("./ip/dbe_proto_top/hdl/*.vhd",allow_empty=True)
 
 ###############################
