@@ -490,24 +490,26 @@ for stream in range(numStreamsInTest):
   packetizerConfig.streamConfigs[stream].snoop                = 0
 
 dataGenBytes = int(1E6)
-# Initialize the generation config
-packetizerConfig.addGenConfig(OutputPacketizerGenConfig(numInternalClients=2))
-packetizerConfig.genConfig.internalClientConfigs[0].genMode = 2
-packetizerConfig.genConfig.internalClientConfigs[0].genNumStreams = 32
-packetizerConfig.genConfig.internalClientConfigs[0].genStartStreamId = 0
-packetizerConfig.genConfig.internalClientConfigs[0].genLimit = dataGenBytes
-packetizerConfig.genConfig.internalClientConfigs[0].queueUpdateCycles = 17
-packetizerConfig.genConfig.internalClientConfigs[0].queueUpdateBytes = 1008
+# Initialize the client config
+packetizerConfig.addInternalClientConfig(OutputPacketizerInternalClientConfig(clientId=0))
+packetizerConfig.internalClientConfigs[0].genMode = 2
+packetizerConfig.internalClientConfigs[0].genNumStreams = 32
+packetizerConfig.internalClientConfigs[0].genStartStreamId = 0
+packetizerConfig.internalClientConfigs[0].genLimit = dataGenBytes
+packetizerConfig.internalClientConfigs[0].queueUpdateCycles = 17
+packetizerConfig.internalClientConfigs[0].queueUpdateBytes = 1008
 
-packetizerConfig.genConfig.internalClientConfigs[1].genMode = 2
-packetizerConfig.genConfig.internalClientConfigs[1].genNumStreams = 32
-packetizerConfig.genConfig.internalClientConfigs[1].genStartStreamId = 32
-packetizerConfig.genConfig.internalClientConfigs[1].genLimit = dataGenBytes
-packetizerConfig.genConfig.internalClientConfigs[1].queueUpdateCycles = 17
-packetizerConfig.genConfig.internalClientConfigs[1].queueUpdateBytes = 1008
+packetizerConfig.addInternalClientConfig(OutputPacketizerInternalClientConfig(clientId=0))
+packetizerConfig.internalClientConfigs[1].genMode = 2
+packetizerConfig.internalClientConfigs[1].genNumStreams = 32
+packetizerConfig.internalClientConfigs[1].genStartStreamId = 32
+packetizerConfig.internalClientConfigs[1].genLimit = dataGenBytes
+packetizerConfig.internalClientConfigs[1].queueUpdateCycles = 17
+packetizerConfig.internalClientConfigs[1].queueUpdateBytes = 1008
 
-packetizerConfig.genConfig.schedGenMode = 0 # 0 --> Infinite; 1 --> Packet-based Limits
-packetizerConfig.genConfig.schedGenLimit = 1 # Number of packets to generate
+packetizerConfig.addSchedConfig(OutputPacketizerConfig())
+packetizerConfig.schedConfig.schedGenMode = 0 # 0 --> Infinite; 1 --> Packet-based Limits
+packetizerConfig.schedConfig.schedGenLimit = 1 # Number of packets to generate
 
 ####################################################
 # Config for the DBE Switch
