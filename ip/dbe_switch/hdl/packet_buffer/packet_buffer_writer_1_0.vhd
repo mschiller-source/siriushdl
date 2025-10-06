@@ -600,8 +600,9 @@ begin
       ------------------------------
       -- Pipelines
       ------------------------------
-      wr_seg_bus_if_data_pipe(wr_pipe_lat downto 1) <= wr_seg_bus_if_data_pipe(wr_pipe_lat-1 downto 1) & wr_seg_bus_if.data; -- DEFAULT
-
+      
+      wr_seg_bus_if_data_pipe(wr_pipe_lat downto 2) <= wr_seg_bus_if_data_pipe(wr_pipe_lat-1 downto 1); -- DEFAULT
+      wr_seg_bus_if_data_pipe(1)                    <= wr_seg_bus_if.data; -- DEFAULT
       ------------------------------
       -- Stage 3
       ------------------------------
