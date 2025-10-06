@@ -60,7 +60,7 @@ cgc=sp.compile_cern_general_cores(vu,script_dir,args)
 #wb2axip = sp.compile_wb2axip(vu,script_dir,args)
 
 # Compile Siriushdl (no testbenches)
-shdl = sp.compile_siriushdl(vu,script_dir,None)
+shdl = sp.compile_siriushdl(vu,script_dir,False,None)
 
 ###############################
 # Setup Testbenches

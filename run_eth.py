@@ -51,14 +51,15 @@ sp.compile_casper(vu,script_dir,args)
 # Compile Cern General Cores
 cgc=sp.compile_cern_general_cores(vu,script_dir,args)
 
-# Compile Siriushdl (no testbenches)
-shdl = sp.compile_siriushdl(vu,script_dir,None)
+
 
 ###############################
 # Add library source files
 ###############################
 verilog_axi = sp.compile_verilog_axi(vu,script_dir,None)
 wb2axip = sp.compile_wb2axip(vu,script_dir,None)
+# Compile Siriushdl (no testbenches)
+shdl = sp.compile_siriushdl(vu,script_dir,True,None)
 
 # Finally we can add the VHDL wrappers using verilog_axi and wb2axip
 #shdl.add_source_files("./ip/aximm_adapter/hdl/*.vhd",allow_empty=True)

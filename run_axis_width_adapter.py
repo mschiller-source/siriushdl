@@ -47,7 +47,7 @@ cgc=sp.compile_cern_general_cores(vu,script_dir,args)
 # Compile wb2axip (required by siriushdl)
 #wb2axip = sp.compile_wb2axip(vu,script_dir,args)
 # compile Siriushdl (no testbenches)
-shdl = sp.compile_siriushdl(vu,script_dir,args)
+shdl = sp.compile_siriushdl(vu,script_dir,False,args)
 
 #shdl.add_source_files("./ip/cc_bus_ack_sync/testbench/*.vhd",allow_empty=True)
 #shdl.add_source_files("./ip/dual_port_memory/testbench/*.vhd",allow_empty=True)

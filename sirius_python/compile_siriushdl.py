@@ -1,6 +1,6 @@
 from os.path import join
 from vunit.sim_if.factory import SIMULATOR_FACTORY
-def compile_siriushdl(vu,script_dir,args):
+def compile_siriushdl(vu,script_dir,includeverilog,args):
   # note this version exclude verilog files, any module that relies on a verilog file is not compiled here!
   # use compile_siriushdl_mixedlang to compile both verilog and VHDL modules
   shdl = vu.add_library("siriushdl")
@@ -38,7 +38,8 @@ def compile_siriushdl(vu,script_dir,args):
   shdl.add_source_files(join(script_dir,"ip/aximm_bypass/hdl/*.vhd"),allow_empty=True)
 
   # aximm CC
-  shdl.add_source_files(join(script_dir,"ip/aximm_cc/hdl/*.vhd"),allow_empty=True)
+  if includeverilog:
+    shdl.add_source_files(join(script_dir,"ip/aximm_cc/hdl/*.v"),allow_empty=True)
 
   # clock checker
   shdl.add_source_files(join(script_dir,"ip/clock_checker/hdl/*.vhd"),allow_empty=True)

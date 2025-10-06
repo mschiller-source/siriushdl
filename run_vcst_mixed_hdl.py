@@ -49,7 +49,7 @@ verilog_axi = sp.compile_verilog_axi(vu,script_dir,args)
 # Compile wb2axip (required by siriushdl)
 wb2axip = sp.compile_wb2axip(vu,script_dir,args)
 # Compile Siriushdl (no testbenches)
-shdl = sp.compile_siriushdl(vu,script_dir,args)
+shdl = sp.compile_siriushdl(vu,script_dir,True,args)
 
 # Finally we can add the VHDL wrappers for those
 shdl.add_source_files(join(script_dir,"ip/aximm_adapter/hdl/*.vhd"),allow_empty=True)
