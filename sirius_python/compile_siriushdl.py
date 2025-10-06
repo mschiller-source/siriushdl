@@ -79,18 +79,19 @@ def compile_siriushdl(vu,script_dir,includeverilog,args):
   # Compile the Reset_Sync block
   shdl.add_source_files(join(script_dir,"ip/reset_sync/hdl/*.vhd"),allow_empty=True)
 
-  # Ethernet Blocks needs to be compiled to allow the top level to be compiled
-  shdl.add_source_files(join(script_dir,"ip/pkg_ethernet/hdl/*.vhd"),allow_empty=True)
-  shdl.add_source_files(join(script_dir,"ip/eth_mac_ip_adapter/hdl/*.vhd"),allow_empty=True)
-  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/eth_stats/*.vhd"),allow_empty=True)
-  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_filter/*.vhd"),allow_empty=True)
-  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_buffer/*.vhd"),allow_empty=True)
-  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/ingress_port/*.vhd"),allow_empty=True)
-  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/egress_port/*.vhd"),allow_empty=True)
-  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/*.vhd"),allow_empty=True)
+
 
   # DBE Output Packetizer
   if includeverilog:
+    # Ethernet Blocks needs to be compiled to allow the top level to be compiled
+    shdl.add_source_files(join(script_dir,"ip/pkg_ethernet/hdl/*.vhd"),allow_empty=True)
+    shdl.add_source_files(join(script_dir,"ip/eth_mac_ip_adapter/hdl/*.vhd"),allow_empty=True)
+    shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/eth_stats/*.vhd"),allow_empty=True)
+    shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_filter/*.vhd"),allow_empty=True)
+    shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_buffer/*.vhd"),allow_empty=True)
+    shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/ingress_port/*.vhd"),allow_empty=True)
+    shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/egress_port/*.vhd"),allow_empty=True)
+    shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/*.vhd"),allow_empty=True)
     shdl.add_source_files(join(script_dir,"ip/dbe_output_packetizer/hdl/*.vhd"),allow_empty=True)
 
   # compile axis_arb_mux
