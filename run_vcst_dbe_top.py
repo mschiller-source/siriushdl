@@ -51,18 +51,10 @@ wb2axip = sp.compile_wb2axip(vu,script_dir,args)
 # compile Siriushdl (no testbenches)
 shdl = sp.compile_siriushdl(vu,script_dir,True,args)
 
-# Finally we can add the VHDL wrappers for those
-shdl.add_source_files("./ip/aximm_adapter/hdl/*.vhd",allow_empty=True)
-shdl.add_source_files("./ip/aximm_cc/hdl/*.vhd",allow_empty=True)
-shdl.add_source_files("./ip/aximm_cross_bar/hdl/*.vhd",allow_empty=True)
 
-shdl.add_source_files("./ip/axis_to_aximm/hdl/*.vhd",allow_empty=True)
-shdl.add_source_files("./ip/aximm_datacollector_ddr/hdl/*.vhd",allow_empty=True)
-#shdl.add_source_files("./ip/aximm_datacollector_ddr/testbench/*.vhd",allow_empty=True)
-#sp.tb_aximm_datacollector_ddr_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
-shdl.add_source_files("./ip/axis_broadcast/hdl/*.vhd",allow_empty=True)
-shdl.add_source_files("./ip/dbe_proto_top/hdl/*.vhd",allow_empty=True)
+
+
 shdl.add_source_files("./ip/dbe_proto_top/testbench/dbe_proto_top_intel_demo_cocotb_1_0.vhd",allow_empty=True)
 sp.tb_dbe_proto_top_setup_1_0(shdl,vu,Path(os.path.abspath(Path(__file__).parent)))
 
