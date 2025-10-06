@@ -307,6 +307,36 @@ nvc_dbe_input:   # This job runs in the test stage.
 #      junit: ./licensed_questa_nojesd.xml
 #
 #
+
+Riviera_ethernet:   
+  stage: RivieraSim    
+  image: $RIVIERA_IMAGE
+  needs: ["Riviera_mixed_hdl"]
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 18h
+  tags:
+    - nrp_nrao
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=rivierapro
+    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2024.10-x64/bin
+    - export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
+    - cd .
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - ./spin_riviera.sh
+    - python3 run_eth.py --xunit-xml ./riviera_vcst_eth.xml 
+  artifacts:
+    when: always
+    paths:
+      - ./riviera_vcst_eth.xml
+      - ./vunit_out/**/output.txt
+      - ./vunit_out/**/*.mat
+      - ./vunit_out/**/twiddle*.txt
+    expire_in: 1 week
+    reports:
+      junit: ./rriviera_vcst_eth.xml
+
 Riviera_subband_gen_top:   
   stage: RivieraSim    
   image: $RIVIERA_IMAGE

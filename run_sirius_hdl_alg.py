@@ -43,9 +43,9 @@ sp.compile_casper(vu,script_dir,args)
 # Compile Cern General Cores
 cgc=sp.compile_cern_general_cores(vu,script_dir,args)
 # Compile verilog_axi (required by wb2axip)
-verilog_axi = sp.compile_verilog_axi(vu,script_dir,args)
+#verilog_axi = sp.compile_verilog_axi(vu,script_dir,args)
 # Compile wb2axip (required by siriushdl)
-wb2axip = sp.compile_wb2axip(vu,script_dir,args)
+#wb2axip = sp.compile_wb2axip(vu,script_dir,args)
 # compile Siriushdl (no testbenches)
 shdl = sp.compile_siriushdl(vu,script_dir,args)
 
