@@ -10,23 +10,11 @@
 --  - The indexing on the process_flags_record follows the indexing shown here (i.e. process_flags(1) --> configurer)
 --					
 -- Segmented Bus BFM Test Bench:
---  - Test cases iterate over all combinations of:
---    - Frame Len Mode:
---      - Random
---      - Incrementing
---
+--  - Test case uses:
+--    - Frame Len Mode
 --    - Tx Rate
---      - Full bus capacity (tx_rate_gbps<0.0)
---      - 1/2 bus capacity
---
---    - SOP Segment Mode:
---      - Optimal
---      - Random
---
+--    - SOP Segment Mode
 --    - TX Errors
---      - None
---      - FCS Error
---      - Explicit TX Error
 --
 --  Expectations:
 --      - Correct accounting of all packets (RX = TX; TX Errors = RX Errors)
@@ -37,6 +25,9 @@
 -- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
 -- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 --------------------------------------------------------------------------------
+library vunit_lib;
+  context vunit_lib.vunit_context;
+
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
@@ -54,9 +45,15 @@ library siriushdl;
 
 entity tb_seg_bus_bfm is
   generic(
-    seg_bus_width     : natural;
-    num_segs          : natural;
-    rx_rate_tolerance : real
+    g_seg_bus_width              : natural;
+    g_num_segs                   : natural;
+    g_rx_rate_tolerance          : real;
+    g_test_param_valid_mode      : natural;
+    g_test_param_frame_len_mode  : natural;
+    g_test_param_tx_rate_gbps    : real;
+    g_test_param_sop_seg_mode    : natural;
+    g_test_param_err_inject_mode : natural;
+    runner_cfg                   : string -- Required for VUnit
   );
 end entity;
 
@@ -67,6 +64,7 @@ architecture tb of tb_seg_bus_bfm is
   --------------------------------------------
   --------------------------------------------
   type test_case is record
+    valid_mode      : natural;
     frame_len_mode  : natural;
     tx_rate_gbps    : real;
     sop_seg_mode    : natural;
@@ -87,31 +85,6 @@ architecture tb of tb_seg_bus_bfm is
   --------------------------------------------
   --------------------------------------------
 
-  function generate_test_cases(test_params_frame_len_mode  : natural_array;
-                               test_params_tx_rate_gpbs    : real_array;
-                               test_params_sop_seg_mode    : natural_array;
-                               test_params_err_inject_mode : natural_array) return test_case_array is
-    constant num_test_cases : natural := test_params_frame_len_mode'length * test_params_tx_rate_gpbs'length *
-                                         test_params_sop_seg_mode'length * test_params_err_inject_mode'length;
-    variable test_case_index : natural;
-    variable test_cases : test_case_array(num_test_cases-1 downto 0);
-  begin
-    for frame_len_mode_index in test_params_frame_len_mode'range loop
-      for tx_rate_gbps_index in test_params_tx_rate_gpbs'range loop
-        for sop_seg_mode_index in test_params_sop_seg_mode'range loop
-          for err_inject_mode_index in test_params_err_inject_mode'range loop
-            test_cases(test_case_index).frame_len_mode  := test_params_frame_len_mode(frame_len_mode_index);
-            test_cases(test_case_index).tx_rate_gbps    := test_params_tx_rate_gpbs(tx_rate_gbps_index);
-            test_cases(test_case_index).sop_seg_mode    := test_params_sop_seg_mode(sop_seg_mode_index);
-            test_cases(test_case_index).err_inject_mode := test_params_err_inject_mode(err_inject_mode_index);
-            test_case_index := test_case_index + 1;
-          end loop;
-        end loop;
-      end loop;
-    end loop;
-    return test_cases;
-  end function;
-
   --------------------------------------------
   --------------------------------------------
   -- Constants
@@ -127,9 +100,11 @@ architecture tb of tb_seg_bus_bfm is
 
   constant num_clks : natural := 1;
 
+  -- Interface clock
   constant mac_tx_clk_mhz       : real := 415.078125;
   constant mac_tx_clk_period_ns : time := (1.0/(mac_tx_clk_mhz/1.0E3)) * 1.0 ns;
 
+  -- Effective clock
   constant eth_400g_tx_clk_mhz : real := 390.625;
 
   constant clk_config : clk_config_array(num_clks-1 downto 0) := (
@@ -149,41 +124,47 @@ architecture tb of tb_seg_bus_bfm is
     rx_config    => rx_config_null
   );
 
-  constant seg_width_bits  : natural := seg_bus_width/num_segs;
+  constant seg_width_bits  : natural := g_seg_bus_width/g_num_segs;
   constant seg_width_bytes : natural := seg_width_bits/8;
   -- +1 to make sure there are enough bits to actually represent the number
   -- E.g. Representing 8 takes 4 bits but f_log2_ceil(8) = 3
   constant eop_empty_bits  : natural := f_log2_ceil((seg_width_bytes-1)+1);
 
-  -- Test with different packet size arrival patterns
-  constant test_params_frame_len_mode : natural_array(1 downto 0) := (
-    0 => 2, -- Random packet sizes
-    1 => 1  -- Incrementing packet size
-  );
+  -----------------------------------------------------
+  -- Converting this to a VUnit testbench.
+  -- Instead of defining multiplie test cases via arrays,
+  -- load generics into an array to run a single test case.
+  -- Test case generation is managed in Python a layer above
+  -----------------------------------------------------
+  ---- Test with different packet size arrival patterns
+  --constant test_params_frame_len_mode : natural_array(1 downto 0) := (
+  --  0 => 2, -- Random packet sizes
+  --  1 => 1  -- Incrementing packet size
+  --);
 
-  constant test_params_tx_rate_gpbs : real_array(1 downto 0) := (
-    0 => -1.0,                                                  -- Full bus capacity w/ optimal packing
-    1 => (real(seg_bus_width) * eth_400g_tx_clk_mhz)/1.0E3/2.0  -- 1/2 bus capacity
-  );
+  --constant test_params_tx_rate_gpbs : real_array(1 downto 0) := (
+  --  0 => -1.0,                                                  -- Full bus capacity w/ optimal packing
+  --  1 => (real(g_seg_bus_width) * eth_400g_tx_clk_mhz)/1.0E3/2.0  -- 1/2 bus capacity
+  --);
 
-  constant test_params_sop_seg_mode : natural_array(1 downto 0) := (
-    0 => 0, -- Optimal
-    1 => 1  -- Random
-  );
+  --constant test_params_sop_seg_mode : natural_array(1 downto 0) := (
+  --  0 => 0, -- Optimal
+  --  1 => 1  -- Random
+  --);
 
-  constant test_params_err_inject_mode : natural_array(2 downto 0) := (
-    0 => 0, -- No errors
-    1 => 1, -- Fixed number of packets with a single bit error (FCS error)
-    2 => 2  -- Fixed number of packets with an explicit tx_error
-  );
+  --constant test_params_err_inject_mode : natural_array(2 downto 0) := (
+  --  0 => 0, -- No errors
+  --  1 => 1, -- Fixed number of packets with a single bit error (FCS error)
+  --  2 => 2  -- Fixed number of packets with an explicit tx_error
+  --);
 
-  constant num_test_cases : natural := test_params_frame_len_mode'length * test_params_tx_rate_gpbs'length *
-                                       test_params_sop_seg_mode'length * test_params_err_inject_mode'length;
-  
-  constant test_cases : test_case_array(num_test_cases-1 downto 0) := generate_test_cases(test_params_frame_len_mode,
-                                                                                          test_params_tx_rate_gpbs,
-                                                                                          test_params_sop_seg_mode,
-                                                                                          test_params_err_inject_mode);
+  constant test_cases : test_case_array(0 downto 0) := (
+    0 => ( valid_mode       => g_test_param_valid_mode,
+           frame_len_mode   => g_test_param_frame_len_mode,
+           tx_rate_gbps     => g_test_param_tx_rate_gbps,
+           sop_seg_mode     => g_test_param_sop_seg_mode,
+           err_inject_mode  => g_test_param_err_inject_mode)
+  );
 
   constant num_tests : natural := test_cases'length;
   constant run_test : run_test_array(num_tests-1 downto 0) := (others=>true);
@@ -205,21 +186,21 @@ architecture tb of tb_seg_bus_bfm is
   
   -- Generator
   signal seg_bus_tx_if  : seg_bus_if_record(
-                            data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                            inframe(num_segs-1 downto 0),
-                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                            data(g_num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                            inframe(g_num_segs-1 downto 0),
+                            eop_empty(g_num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                           );
-  signal tx_error       : std_logic_vector(num_segs-1 downto 0);
+  signal tx_error       : std_logic_vector(g_num_segs-1 downto 0);
   signal tx_stats       : tx_stats_record;
   
   -- Receiever
   signal seg_bus_ready  : std_logic;
   signal seg_bus_rx_if  : seg_bus_if_record(
-                            data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
-                            inframe(num_segs-1 downto 0),
-                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
+                            data(g_num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                            inframe(g_num_segs-1 downto 0),
+                            eop_empty(g_num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                           );
-  signal rx_error       : std_logic_vector(num_segs-1 downto 0);
+  signal rx_error       : std_logic_vector(g_num_segs-1 downto 0);
   signal rx_stats       : rx_stats_record;
 begin
   -----------------------------
@@ -257,6 +238,9 @@ begin
   -----------------------------
   p_test_sequencer : process
   begin
+    test_runner_setup(runner, runner_cfg); -- Required by VUnit
+    disable_stop(default_logger, error); -- Don't stop the simulator for errors
+
     -- Control flow of tests here
     init_all_test_flags(test_flags);
     init_all_process_sequencer_flags(process_flags);
@@ -292,12 +276,14 @@ begin
 
       -- Final test reporting
       report_on_test(tb_name, test_select, test_flags);
+      check(test_flags(test_select).test_passed='1', tb_name & ": Test " & integer'image(test_select) & " failed!"); -- VUnit function
     end loop;
 
     -- Summarize the results
     report_test_summary(tb_name, test_flags);
 
     -- Final wait to end process
+    test_runner_cleanup(runner); -- VUnit function
     wait;
   end process;
 
@@ -339,11 +325,13 @@ begin
 
         -- Configure the transmitter
         test_config_i.tx_config                   := tx_config_null; -- DEFAULT
-        test_config_i.tx_config.seg_bus_width     := seg_bus_width;
-        test_config_i.tx_config.num_segs          := num_segs;
-        test_config_i.tx_config.bus_clk_mhz       := eth_400g_tx_clk_mhz; -- Effective clk rate
-        test_config_i.tx_config.tx_latency        := test_select+1; -- tx_latency is a positive so the range is 0 to ...
+        test_config_i.tx_config.seg_bus_width     := g_seg_bus_width;
+        test_config_i.tx_config.num_segs          := g_num_segs;
+        test_config_i.tx_config.valid_mode        := test_cases(test_select).valid_mode;
+        test_config_i.tx_config.tx_latency        := test_select+1; -- tx_latency is a positive so the range is 1 to ...
         test_config_i.tx_config.num_tx_pkts       := num_tx_pkts;	
+        test_config_i.tx_config.bp_src            := 0; -- externally generated
+        test_config_i.tx_config.bp_config         := bp_config_null; -- unused
         test_config_i.tx_config.tx_rate_gbps      := test_cases(test_select).tx_rate_gbps; -- Negative indicates to transmit as quickly as the bus allows
         test_config_i.tx_config.sop_seg_mode      := test_cases(test_select).sop_seg_mode;
         test_config_i.tx_config.frame_len_mode    := test_cases(test_select).frame_len_mode;
@@ -357,12 +345,15 @@ begin
         test_config_i.tx_config.err_inject_cnt    := 100;
 
         -- Configure the receiver
-        test_config_i.rx_config                            := rx_config_null; -- DEFAULT
-        test_config_i.rx_config.seg_bus_width              := seg_bus_width;
-        test_config_i.rx_config.num_segs                   := num_segs;
-        test_config_i.rx_config.actual_seg_bus_clk_mhz     := mac_tx_clk_mhz;
-        test_config_i.rx_config.target_avg_seg_bus_clk_mhz := eth_400g_tx_clk_mhz;
-        test_config_i.rx_config.num_rx_pkts                := num_tx_pkts;	
+        test_config_i.rx_config                                      := rx_config_null; -- DEFAULT
+        test_config_i.rx_config.seg_bus_width                        := g_seg_bus_width;
+        test_config_i.rx_config.num_segs                             := g_num_segs;
+        test_config_i.rx_config.num_rx_pkts                          := num_tx_pkts;	
+        test_config_i.rx_config.valid_mode                           := test_config_i.tx_config.valid_mode;
+        test_config_i.rx_config.expected_rx_latency                  := test_config_i.tx_config.tx_latency;
+        test_config_i.rx_config.bp_config.bp_mode                    := 2; -- Clock rate based backpressure
+        test_config_i.rx_config.bp_config.actual_seg_bus_clk_mhz     := mac_tx_clk_mhz;
+        test_config_i.rx_config.bp_config.target_avg_seg_bus_clk_mhz := eth_400g_tx_clk_mhz;
 
         -- Format a generic Ethernet frame to set expectations between TX and RX
         test_config_i.frame_config                                       := ethernet_frame_def_null; -- DEFAULT
@@ -466,55 +457,60 @@ begin
 
         -- Expecting to receive as many packets as transmitted
         if(rx_stats.rx_pkts/=test_config.tx_config.num_tx_pkts) then
-          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of packets." severity error;
+          report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of packets." severity error;
           process_error(p_3_ana, process_flags);
         end if;
 
         -- Expecting to receive as many bytes as transmitted
         if(rx_stats.rx_bytes /= tx_stats.tx_bytes) then
-          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of bytes." severity error;
+          report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of bytes." severity error;
           process_error(p_3_ana, process_flags);
         end if;
 
         -- Expecting to receive identical distribution of packets so min/max should match
         if(rx_stats.min_rx_frame /= tx_stats.min_tx_frame) then
-          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected min frame size." severity error;
+          report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected min frame size." severity error;
           process_error(p_3_ana, process_flags);
         end if;
 
         -- Expecting to receive identical distribution of packets so min/max should match
         if(rx_stats.max_rx_frame /= tx_stats.max_tx_frame) then
-          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected max frame size." severity error;
+          report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected max frame size." severity error;
           process_error(p_3_ana, process_flags);
         end if;
 
         target_rx_rate_gbps := tx_stats.tx_rate_gbps;
-        tolerance_gbps :=  target_rx_rate_gbps * rx_rate_tolerance;
+        tolerance_gbps :=  target_rx_rate_gbps * g_rx_rate_tolerance;
         delta_gbps := target_rx_rate_gbps- rx_stats.rx_rate_gbps;
         if(abs(delta_gbps)>tolerance_gbps) then
-          assert (false) report "tb_seg_bus_bfm.vhd: Analyzer receive rate outside of spec." severity error;
+          report "tb_seg_bus_bfm.vhd: Analyzer receive rate outside of spec." severity error;
           process_error(p_3_ana, process_flags);
         end if;
 
         -- Update as the test_params_err_inject_mode increases to include new modes
         if(test_config.tx_config.err_inject_mode=0) then
           if(rx_stats.fcs_errs /= 0) then
-            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received at least one FCS error." severity error;
+            report "tb_seg_bus_bfm.vhd: Analyzer received at least one FCS error." severity error;
             process_error(p_3_ana, process_flags);
           end if;
 
         elsif(test_config.tx_config.err_inject_mode=1) then
           if(rx_stats.fcs_errs /= test_config.tx_config.err_inject_cnt) then
-            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of FCS errors." severity error;
+            report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of FCS errors." severity error;
             process_error(p_3_ana, process_flags);
           end if;
         elsif(test_config.tx_config.err_inject_mode=2) then
           if(rx_stats.rx_errs/= test_config.tx_config.err_inject_cnt) then
-            assert (false) report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of RX errors." severity error;
+            report "tb_seg_bus_bfm.vhd: Analyzer received an unexpected number of RX errors." severity error;
             process_error(p_3_ana, process_flags);
           end if;
         else
-          assert (false) report "tb_seg_bus_bfm.vhd: Unexpected err_inject_mode. Unable to evaluate results." severity error;
+          report "tb_seg_bus_bfm.vhd: Unexpected err_inject_mode. Unable to evaluate results." severity error;
+          process_error(p_3_ana, process_flags);
+        end if;
+
+        if(rx_stats.rx_latency_errs/= 0) then
+          report "tb_seg_bus_bfm.vhd: Analyzer received valid signal from TX client at a latency different than expected." severity error;
           process_error(p_3_ana, process_flags);
         end if;
         -- Let the other processes know the analyzer has finished

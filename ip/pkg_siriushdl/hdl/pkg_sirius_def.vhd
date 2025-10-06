@@ -38,7 +38,9 @@ function f_log2_ceil(N : natural)                 return positive;
 type unsigned_array is array(natural range <>)      of unsigned;
 type unsigned_tensor is array(natural range <>)     of unsigned_array;
 type slv_array is array(natural range <>)           of std_logic_vector;
-type slv_array_pipe is array(natural range <>)      of slv_array;
+type slv_tensor is array(natural range <>)    of slv_array;
+subtype slv_array_pipe is slv_tensor;
+type slv_tensor_pipe is array(natural range <>)     of slv_tensor;
 type signed_array is array(natural range <>)        of signed;
 type signed_tensor is array(natural range <>)       of signed_array;
 type integer_array is array(natural range <>)       of integer;
@@ -55,6 +57,8 @@ function f_lowest_zero (data : std_logic_vector) return integer;
 function f_div_ceil(dividend, divisor : integer) return integer;
 function f_sum_slv(slv : std_logic_vector) return natural;
 function f_normalize_slv_range_downto(slv : std_logic_vector) return std_logic_vector;
+function f_slv_array_to_slv(slva : slv_array) return std_logic_vector;
+function f_slv_to_slv_array(slv : std_logic_vector; constant c_bin_size : natural) return slv_array;
       
 end package pkg_sirius_def;
 
@@ -161,7 +165,7 @@ package body pkg_sirius_def is
     return sum;
   end function;
 
-  -- Takes an SLV of unknown range type and normalizes it to use a downto range type.
+  -- Takes an unconstrained SLV and normalizes it to use a downto range type.
   -- Helpful when a user is expected to pass in a value on a generic with an unconstrained range
   -- or pass in a signal on a port with an unconstrained range.
   function f_normalize_slv_range_downto(slv : std_logic_vector) return std_logic_vector is
@@ -173,5 +177,32 @@ package body pkg_sirius_def is
 
     return normalized_slv;
   end function;
+
+-- Takes an unconstrained slv_array and concatenates the elements together to form a single slv.
+-- Returns an SLV using the downto range.
+function f_slv_array_to_slv(slva : slv_array) return std_logic_vector is
+  constant c_bin_size : natural := slva(0)'length;
+  constant c_slv_len  : natural := slva'length * c_bin_size;
+  variable v_slv      : std_logic_vector(c_slv_len-1 downto 0);
+begin
+  for bin in slva'range loop
+    v_slv((bin+1)*c_bin_size-1 downto bin*c_bin_size) := slva(bin);
+  end loop;
+  return v_slv;
+end function;
+
+-- Takes an unconstrained slv and separates the elements into bin_size bins to form an slv_array.
+-- Returns an slv_array using the downto range for both ranges.
+function f_slv_to_slv_array(slv : std_logic_vector; constant c_bin_size : natural) return slv_array is
+  constant c_num_bins : natural := slv'length/c_bin_size;
+  constant c_div_rem  : natural := slv'length mod c_bin_size;
+  variable v_slva     : slv_array(c_num_bins-1 downto 0)(c_bin_size-1 downto 0);
+begin
+  assert (c_div_rem=0) report "pkg_sirius_def.vhd, f_slv_to_slv_array: bin_size must evenly divide length of slv." severity failure;
+  for bin in c_num_bins-1 downto 0 loop
+    v_slva(bin) := slv((bin+1)*c_bin_size-1 downto bin*c_bin_size);
+  end loop;
+  return v_slva;
+end function;
   
 end package body pkg_sirius_def;

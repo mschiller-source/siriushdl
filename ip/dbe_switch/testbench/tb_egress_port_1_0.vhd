@@ -68,6 +68,7 @@ library siriushdl;
 
 entity tb_egress_port_1_0 is
   generic (
+    runner_cfg        : string; -- Required by VUnit
     num_srcs          : natural;
     seg_bus_width     : natural range 64 to 1024;
     num_segs          : natural range 1 to 16;
@@ -381,6 +382,8 @@ begin
   -----------------------------
   p_test_sequencer : process
   begin
+    test_runner_setup(runner, runner_cfg); -- Required by VUnit
+
     -- Control flow of tests here
     init_all_test_flags(test_flags);
     init_all_process_sequencer_flags(process_flags);

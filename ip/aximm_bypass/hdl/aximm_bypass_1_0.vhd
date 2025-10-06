@@ -2,7 +2,7 @@
 -- NRAO ngVLA
 -- SiriusHDL Library
 --------------------------------------------------------------------------------
--- AXI-MM fake
+-- AXI-MM bypass
 -- Responds to AXI-MM writes and reads with fake responses as soon as controller
 -- bus allows for a response. Allows for software to not crash when executing
 -- reads to AXI-MM blocks that are optimized away for quick debug builds.

@@ -1,0 +1,57 @@
+###############################################################################
+# NRAO ngVLA
+# SiriusHDL Library
+###############################################################################
+# Cheby file for DBE Switch
+################################################################################
+# Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+# Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+################################################################################
+memory-map:
+  bus: axi4-lite-32
+  name: dbe_switch
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+    - reg:
+        name: switch_config
+        description: Build-time switch configuration
+        width: 32
+        access: ro
+        children:
+        - field:
+            name: num_ports
+            description: Number of ports
+            range: 2-0
+        - field:
+            name:  ing_allowed
+            description: 0 --> port cannot ingress data (ingress block does not exist); 1 --> port can ingress data (ingress block exists)
+            range: 7-4
+        - field:
+            name:  egr_allowed
+            description: 0 --> port cannot egress data (egress block does not exist); 1 --> port can egress data (egress block exists)
+            range: 11-8
+        - field:
+            name:  hairpin_allowed
+            description: 0 --> port cannot fwd data back to itself (connection does not exist; LU dropped); 1 --> port allowed to fwd data back to itself
+            range: 15-12
+        - field:
+            name:  num_streams
+            description: Number of streams that can be configured in the ing_port classifier
+            range: 23-16
+    - repeat:
+        name: ing_ports
+        count: 4
+        children:
+        - submap:
+            name: ing_port
+            description: Config for Ingress Port
+            filename: ./ingress_port_1_0.cheby
+    - repeat:
+        name: egr_ports
+        count: 4
+        children:
+        - submap:
+            name: egr_port
+            description: Config for Ingress Port
+            filename: ./egress_port_1_0.cheby

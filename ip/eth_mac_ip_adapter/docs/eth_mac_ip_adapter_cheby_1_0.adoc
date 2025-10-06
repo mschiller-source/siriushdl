@@ -1,0 +1,759 @@
+== Memory map summary
+(no description)
+
+|===
+|HW address | Type | Name | HDL name
+
+|0x00-0x07
+|SUBMAP
+|ip_resets
+|ip_resets
+
+|0x00
+|REG
+|ip_resets.ResetControl
+|ip_resets_ResetControl
+
+|0x04
+|REG
+|ip_resets.ResetStatus
+|ip_resets_ResetStatus
+
+|0x08
+|REG
+|ip_reset_acks
+|ip_reset_acks
+
+|0x0c
+|REG
+|ip_tx_stats
+|ip_tx_stats
+
+|0x10
+|REG
+|ip_rx_stats
+|ip_rx_stats
+
+|0x14
+|REG
+|data_path_ctrl
+|data_path_ctrl
+
+|0x18
+|REG
+|avl_bus_ctrl
+|avl_bus_ctrl
+
+|0x1c
+|REG
+|xcvr_regs_ctrl
+|xcvr_regs_ctrl
+|===
+
+== Registers description
+=== ip_resets.ResetControl
+[horizontal]
+HDL name:: ip_resets_ResetControl
+address:: 0x0
+block offset:: 0x0
+access mode:: rw
+
+Controls Reset for a Reset Domain.  Each bit indicates a different staged reset domain
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R1::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R2::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R3::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R4::
+RNegative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R5::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R6::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R7::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R8::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R9::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R10::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R11::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R12::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R13::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R14::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+R15::
+Negative asserted Reset, set to '0' to reset a domain, set to '1' to release reset
+
+=== ip_resets.ResetStatus
+[horizontal]
+HDL name:: ip_resets_ResetStatus
+address:: 0x4
+block offset:: 0x4
+access mode:: ro
+
+Indicates the current Status of Reset
+
+[cols="8*^"]
+|===
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+s| R15
+s| R14
+s| R13
+s| R12
+s| R11
+s| R10
+s| R9
+s| R8
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+s| R7
+s| R6
+s| R5
+s| R4
+s| R3
+s| R2
+s| R1
+s| R0
+|===
+
+R0::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R1::
+Postive Asserted Reset Status'1' indicates reset is asserted, '0' indicates reset is not asserted
+R2::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R3::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R4::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R5::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R6::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R7::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R8::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R9::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R10::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R11::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R12::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R13::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R14::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+R15::
+Postive Asserted Reset Status '1' indicates reset is asserted, '0' indicates reset is not asserted
+
+=== ip_reset_acks
+[horizontal]
+HDL name:: ip_reset_acks
+address:: 0x8
+block offset:: 0x8
+access mode:: ro
+
+IP reset ACK_Ns (reset must remain asserted until ACK'd here with 0)
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+s| rx_rst_ack_n
+s| tx_rst_ack_n
+s| rst_ack_n
+|===
+
+rst_ack_n::
+global IP reset ACK_N
+tx_rst_ack_n::
+TX reset ACK_N
+rx_rst_ack_n::
+RX reset ACK_N
+
+=== ip_tx_stats
+[horizontal]
+HDL name:: ip_tx_stats
+address:: 0xc
+block offset:: 0xc
+access mode:: ro
+
+TX stats from IP necessary to ensure clean IP boot-up
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+s| tx_lanes_stable
+s| tx_pll_locked
+s| sys_pll_locked
+|===
+
+sys_pll_locked::
+System PLL Locked
+tx_pll_locked::
+TX PLL Locked
+tx_lanes_stable::
+TX Lanes Stable
+
+=== ip_rx_stats
+[horizontal]
+HDL name:: ip_rx_stats
+address:: 0x10
+block offset:: 0x10
+access mode:: ro
+
+RX stats from IP necessary to ensure clean IP boot-up
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+s| rx_pcs_ready
+s| rx_pcs_fully_aligned
+s| rx_am_lock
+s| rx_block_lock
+s| rx_cdr_pll_locked
+|===
+
+rx_cdr_pll_locked::
+RX CDR PLL Locked
+rx_block_lock::
+RX Block Locked
+rx_am_lock::
+RX AM Locked
+rx_pcs_fully_aligned::
+RX PCS fully aligned
+rx_pcs_ready::
+RX PCS Ready
+
+=== data_path_ctrl
+[horizontal]
+HDL name:: data_path_ctrl
+address:: 0x14
+block offset:: 0x14
+access mode:: rw
+
+Control reg for interface to/from Ethernet MAC
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+s| rx_data_path_en
+s| tx_data_path_en
+|===
+
+tx_data_path_en::
+Allow FPGA to send packets to the Ethernet MAC's TX interface
+rx_data_path_en::
+Allow FPGA to send packets to the Ethernet MAC's RX interface
+
+=== avl_bus_ctrl
+[horizontal]
+HDL name:: avl_bus_ctrl
+address:: 0x18
+block offset:: 0x18
+access mode:: rw
+
+Control reg for Avalon bus to/from Ethernet MAC
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+s| avl_byte_en_inv
+|===
+
+avl_byte_en_inv::
+Invert Avalon bus byte enable polarity
+
+=== xcvr_regs_ctrl
+[horizontal]
+HDL name:: xcvr_regs_ctrl
+address:: 0x1c
+block offset:: 0x1c
+access mode:: rw
+
+Control over AXI bus connected to the XCVR register interfaces
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+4+s| avl_addr_ext[3:0]
+4+s| xcvr_select[3:0]
+|===
+
+xcvr_select::
+Select which XCVR to connect the AXI bus to
+avl_addr_ext::
+There aren't enough address bits to properly include the XCVR address space into the current design
+

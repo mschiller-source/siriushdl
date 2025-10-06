@@ -22,6 +22,7 @@ library cern_general_cores;
 library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
+use siriushdl.pkg_sirius_avl_def.all;
 use siriushdl.seg_bus_package_common.all;
 use siriushdl.seg_bus_package.all;
 
@@ -131,14 +132,23 @@ entity dbe_proto_top_iwave_demo_1_0 is
       -- 400G Eth MAC 0
       --------------------
       -- Clocks
-      i_eth_mac_400g_0_if_clk              : in  std_logic;
-      i_eth_mac_400g_0_sys_clk             : in  std_logic;
+      i_eth_mac_400g_0_if_clk                : in  std_logic;
 
       -- Resets
-      o_eth_mac_400g_0_reconfig_reset      : out std_logic;
-      o_eth_mac_400g_0_arst_n              : out std_logic;
-      o_eth_mac_400g_0_tx_arst_n           : out std_logic;
-      o_eth_mac_400g_0_rx_arst_n           : out std_logic;
+      o_eth_mac_400g_0_reconfig_reset        : out std_logic;
+      o_eth_mac_400g_0_arst_n                : out std_logic;
+      o_eth_mac_400g_0_tx_arst_n             : out std_logic;
+      o_eth_mac_400g_0_rx_arst_n             : out std_logic;
+
+      -- Eth 0 MAC Avalon Bus
+      o_eth_mac_400g_0_regs_address          :  out   std_logic_vector(15 downto 2);
+      o_eth_mac_400g_0_regs_writedata        :  out   std_logic_vector(31 downto 0);
+      o_eth_mac_400g_0_regs_byteenable       :  out   std_logic_vector(3 downto 0);
+      o_eth_mac_400g_0_regs_read             :  out   std_logic;
+      o_eth_mac_400g_0_regs_write            :  out   std_logic;
+      i_eth_mac_400g_0_regs_readdata         :  in    std_logic_vector(31 downto 0);
+      i_eth_mac_400g_0_regs_readdatavalid    :  in    std_logic;
+      i_eth_mac_400g_0_regs_waitrequest      :  in    std_logic;
 
       -- Status
       i_eth_mac_400g_0_rst_ack_n             : in  std_logic;
@@ -176,13 +186,22 @@ entity dbe_proto_top_iwave_demo_1_0 is
       --------------------
       -- Clocks
       i_eth_mac_400g_1_if_clk                : in  std_logic;
-      i_eth_mac_400g_1_sys_clk               : in  std_logic;
 
       -- Resets
       o_eth_mac_400g_1_reconfig_reset        : out std_logic;
       o_eth_mac_400g_1_arst_n                : out std_logic;
       o_eth_mac_400g_1_tx_arst_n             : out std_logic;
       o_eth_mac_400g_1_rx_arst_n             : out std_logic;
+
+      -- Eth 1 MAC Avalon Bus
+      o_eth_mac_400g_1_regs_address          :  out   std_logic_vector(15 downto 2);
+      o_eth_mac_400g_1_regs_writedata        :  out   std_logic_vector(31 downto 0);
+      o_eth_mac_400g_1_regs_byteenable       :  out   std_logic_vector(3 downto 0);
+      o_eth_mac_400g_1_regs_read             :  out   std_logic;
+      o_eth_mac_400g_1_regs_write            :  out   std_logic;
+      i_eth_mac_400g_1_regs_readdata         :  in    std_logic_vector(31 downto 0);
+      i_eth_mac_400g_1_regs_readdatavalid    :  in    std_logic;
+      i_eth_mac_400g_1_regs_waitrequest      :  in    std_logic;
 
       -- Status
       i_eth_mac_400g_1_rst_ack_n             : in  std_logic;
@@ -215,6 +234,101 @@ entity dbe_proto_top_iwave_demo_1_0 is
       i_eth_mac_400g_1_rx_mac_error          : in  std_logic_vector(num_segs*2-1 downto 0);
       i_eth_mac_400g_1_rx_mac_status         : in  std_logic_vector(num_segs*3-1 downto 0);
 
+      --------------------
+      -- 400G Eth XCVR 0
+      --------------------
+      o_eth_xcvr_0_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_0_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_0_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_0_regs_read                 :  out   std_logic;
+      o_eth_xcvr_0_regs_write                :  out   std_logic;
+      i_eth_xcvr_0_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_0_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_0_regs_waitrequest          :  in    std_logic;
+
+      --------------------
+      -- 400G Eth XCVR 1
+      --------------------
+      o_eth_xcvr_1_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_1_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_1_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_1_regs_read                 :  out   std_logic;
+      o_eth_xcvr_1_regs_write                :  out   std_logic;
+      i_eth_xcvr_1_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_1_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_1_regs_waitrequest          :  in    std_logic;
+
+      --------------------
+      -- 400G Eth XCVR 2
+      --------------------
+      o_eth_xcvr_2_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_2_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_2_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_2_regs_read                 :  out   std_logic;
+      o_eth_xcvr_2_regs_write                :  out   std_logic;
+      i_eth_xcvr_2_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_2_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_2_regs_waitrequest          :  in    std_logic;
+
+      --------------------
+      -- 400G Eth XCVR 3
+      --------------------
+      o_eth_xcvr_3_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_3_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_3_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_3_regs_read                 :  out   std_logic;
+      o_eth_xcvr_3_regs_write                :  out   std_logic;
+      i_eth_xcvr_3_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_3_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_3_regs_waitrequest          :  in    std_logic;
+
+      --------------------
+      -- 400G Eth XCVR 4
+      --------------------
+      o_eth_xcvr_4_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_4_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_4_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_4_regs_read                 :  out   std_logic;
+      o_eth_xcvr_4_regs_write                :  out   std_logic;
+      i_eth_xcvr_4_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_4_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_4_regs_waitrequest          :  in    std_logic;
+
+      --------------------
+      -- 400G Eth XCVR 5
+      --------------------
+      o_eth_xcvr_5_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_5_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_5_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_5_regs_read                 :  out   std_logic;
+      o_eth_xcvr_5_regs_write                :  out   std_logic;
+      i_eth_xcvr_5_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_5_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_5_regs_waitrequest          :  in    std_logic;
+
+      --------------------
+      -- 400G Eth XCVR 6
+      --------------------
+      o_eth_xcvr_6_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_6_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_6_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_6_regs_read                 :  out   std_logic;
+      o_eth_xcvr_6_regs_write                :  out   std_logic;
+      i_eth_xcvr_6_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_6_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_6_regs_waitrequest          :  in    std_logic;
+
+      --------------------
+      -- 400G Eth XCVR 7
+      --------------------
+      o_eth_xcvr_7_regs_address              :  out   std_logic_vector(19 downto 2);
+      o_eth_xcvr_7_regs_writedata            :  out   std_logic_vector(31 downto 0);
+      o_eth_xcvr_7_regs_byteenable           :  out   std_logic_vector(3 downto 0);
+      o_eth_xcvr_7_regs_read                 :  out   std_logic;
+      o_eth_xcvr_7_regs_write                :  out   std_logic;
+      i_eth_xcvr_7_regs_readdata             :  in    std_logic_vector(31 downto 0);
+      i_eth_xcvr_7_regs_readdatavalid        :  in    std_logic;
+      i_eth_xcvr_7_regs_waitrequest          :  in    std_logic;
 
       -- Controller Ports (to/from downstream Workers)
       --DDRA Memery Controller ports
@@ -343,33 +457,16 @@ signal j204_phy_data                    : slv_array(1 downto 0)(255 downto 0);
 
 signal aximm_reset_synced               : std_logic;
 signal pps_simulated                    : std_logic := '0';
+-- AXI for 400G Ethernet MAC IP from dbe_proto_top to dbe_proto_top_eth
+signal eth_ip_if_aximm_c_to_w           : t_axi_mm_lite32_c_to_w;
+signal eth_ip_if_aximm_w_to_c           : t_axi_mm_lite32_w_to_c;
+
 
 -- 400G Ethernet MAC 0
---signal reconfig_clk_arst                    : std_logic;
-signal eth_mac_400g_0_if_clk_arst           : std_logic; -- @suppress "Signal eth_mac_400g_0_if_clk_arst is never read"
-signal eth_mac_400g_0_if_clk_srst           : std_logic;
-signal eth_mac_400g_0_sys_clk_arst          : std_logic; -- @suppress "Signal eth_mac_400g_0_sys_clk_arst is never read"
-signal eth_mac_400g_0_sys_clk_srst          : std_logic;
-signal eth_mac_400g_0_sys_tx_mac_ready      : std_logic;
---signal eth_mac_400g_0_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
---                                                seg_bus(
---                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
---                                                  inframe(num_segs-1 downto 0),
---                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
---                                                ),
---                                                error(num_segs-1 downto 0),
---                                               skip_crc(num_segs-1 downto 0)
---                                              );  
---signal eth_mac_400g_0_sys_rx_mac_seg_bus_if : rx_mac_seg_bus_if_record(
---                                                seg_bus(
---                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
---                                                  inframe(num_segs-1 downto 0),
---                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
---                                                ),
---                                                fcs_error(num_segs-1 downto 0),
---                                                error(num_segs-1 downto 0)(1 downto 0),
---                                                status(num_segs-1 downto 0)(2 downto 0)
---                                              );  
+signal eth_mac_400g_0_if_clk_srst       : std_logic;
+signal eth_mac_400G_0_avl_c_to_w        : t_avl_mm_c_to_w;
+signal eth_mac_400G_0_avl_w_to_c        : t_avl_mm_w_to_c;
+signal eth_mac_400g_0_sys_tx_mac_ready  : std_logic;
 signal eth_mac_400g_0_seg_bus_rx_if     : seg_bus_if_record(
                                             data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
                                             inframe(num_segs-1 downto 0),
@@ -384,30 +481,12 @@ signal eth_mac_400g_0_seg_bus_tx_if     : seg_bus_if_record(
                                           );
 
 -- 400G Ethernet MAC 1
-signal eth_mac_400g_1_if_clk_arst           : std_logic; -- @suppress "Signal eth_mac_400g_1_if_clk_arst is never read"
-signal eth_mac_400g_1_if_clk_srst           : std_logic;
-signal eth_mac_400g_1_sys_clk_arst          : std_logic; -- @suppress "Signal eth_mac_400g_1_sys_clk_arst is never read"
-signal eth_mac_400g_1_sys_clk_srst          : std_logic;
-signal eth_mac_400g_1_sys_tx_mac_ready      : std_logic;
---signal eth_mac_400g_1_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
---                                                seg_bus(
---                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
---                                                  inframe(num_segs-1 downto 0),
---                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
---                                                ),
---                                                error(num_segs-1 downto 0),
---                                                skip_crc(num_segs-1 downto 0)
---                                              );  
---signal eth_mac_400g_1_sys_rx_mac_seg_bus_if : rx_mac_seg_bus_if_record(
---                                                seg_bus(
---                                                  data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
---                                                  inframe(num_segs-1 downto 0),
---                                                  eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
---                                                ),
---                                                fcs_error(num_segs-1 downto 0),
---                                                error(num_segs-1 downto 0)(1 downto 0),
---                                                status(num_segs-1 downto 0)(2 downto 0)
---                                              );  
+signal eth_mac_400g_1_if_clk_srst       : std_logic;
+signal eth_mac_400G_1_avl_c_to_w        : t_avl_mm_c_to_w;
+signal eth_mac_400G_1_avl_w_to_c        : t_avl_mm_w_to_c;
+signal eth_xcvrs_avl_c_to_w             : t_array_avl_mm_c_to_w(7 downto 0);
+signal eth_xcvrs_avl_w_to_c             : t_array_avl_mm_w_to_c(7 downto 0);
+signal eth_mac_400g_1_sys_tx_mac_ready  : std_logic;
 
 signal eth_mac_400g_1_seg_bus_rx_if     : seg_bus_if_record(
                                             data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
@@ -421,7 +500,6 @@ signal eth_mac_400g_1_seg_bus_tx_if     : seg_bus_if_record(
                                             inframe(num_segs-1 downto 0),
                                             eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                                           );
-
 
 signal pps_counter : integer range 0 to (g_pps_clock_hz-1);
 begin
@@ -507,26 +585,132 @@ j204_phy_data_ready(1)(7)         <= i_j204_phy_data_ready and i_j204_datalane15
 j204_status(15 downto 0)          <= i_lane_lock_to_ref;
 j204_status(31 downto 16)         <= i_lane_lock_to_data;
 
-eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
+-- Eth MAC 0 Avalon break outs
+o_eth_mac_400g_0_regs_address           <= std_logic_vector(eth_mac_400g_0_avl_c_to_w.address(15 downto 2));
+o_eth_mac_400g_0_regs_writedata         <= eth_mac_400g_0_avl_c_to_w.writedata;
+o_eth_mac_400g_0_regs_byteenable        <= eth_mac_400g_0_avl_c_to_w.byteenable;
+o_eth_mac_400g_0_regs_read              <= eth_mac_400g_0_avl_c_to_w.avl_read;
+o_eth_mac_400g_0_regs_write             <= eth_mac_400g_0_avl_c_to_w.avl_write;
+eth_mac_400g_0_avl_w_to_c.readdata      <= i_eth_mac_400g_0_regs_readdata;
+eth_mac_400g_0_avl_w_to_c.readdatavalid <= i_eth_mac_400g_0_regs_readdatavalid;
+eth_mac_400g_0_avl_w_to_c.waitrequest   <= i_eth_mac_400g_0_regs_waitrequest;
+
+-- Eth MAC 1 Avalon break outs
+o_eth_mac_400g_1_regs_address           <= std_logic_vector(eth_mac_400g_1_avl_c_to_w.address(15 downto 2));
+o_eth_mac_400g_1_regs_writedata         <= eth_mac_400g_1_avl_c_to_w.writedata;
+o_eth_mac_400g_1_regs_byteenable        <= eth_mac_400g_1_avl_c_to_w.byteenable;
+o_eth_mac_400g_1_regs_read              <= eth_mac_400g_1_avl_c_to_w.avl_read;
+o_eth_mac_400g_1_regs_write             <= eth_mac_400g_1_avl_c_to_w.avl_write;
+eth_mac_400g_1_avl_w_to_c.readdata      <= i_eth_mac_400g_1_regs_readdata;
+eth_mac_400g_1_avl_w_to_c.readdatavalid <= i_eth_mac_400g_1_regs_readdatavalid;
+eth_mac_400g_1_avl_w_to_c.waitrequest   <= i_eth_mac_400g_1_regs_waitrequest;
+
+-- Eth XCVR 0 Avalon break outs
+o_eth_xcvr_0_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(0).address(19 downto 2));
+o_eth_xcvr_0_regs_writedata             <= eth_xcvrs_avl_c_to_w(0).writedata;
+o_eth_xcvr_0_regs_byteenable            <= eth_xcvrs_avl_c_to_w(0).byteenable;
+o_eth_xcvr_0_regs_read                  <= eth_xcvrs_avl_c_to_w(0).avl_read;
+o_eth_xcvr_0_regs_write                 <= eth_xcvrs_avl_c_to_w(0).avl_write;
+eth_xcvrs_avl_w_to_c(0).readdata        <= i_eth_xcvr_0_regs_readdata;
+eth_xcvrs_avl_w_to_c(0).readdatavalid   <= i_eth_xcvr_0_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(0).waitrequest     <= i_eth_xcvr_0_regs_waitrequest;
+
+-- Eth XCVR 1 Avalon break outs
+o_eth_xcvr_1_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(1).address(19 downto 2));
+o_eth_xcvr_1_regs_writedata             <= eth_xcvrs_avl_c_to_w(1).writedata;
+o_eth_xcvr_1_regs_byteenable            <= eth_xcvrs_avl_c_to_w(1).byteenable;
+o_eth_xcvr_1_regs_read                  <= eth_xcvrs_avl_c_to_w(1).avl_read;
+o_eth_xcvr_1_regs_write                 <= eth_xcvrs_avl_c_to_w(1).avl_write;
+eth_xcvrs_avl_w_to_c(1).readdata        <= i_eth_xcvr_1_regs_readdata;
+eth_xcvrs_avl_w_to_c(1).readdatavalid   <= i_eth_xcvr_1_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(1).waitrequest     <= i_eth_xcvr_1_regs_waitrequest;
+
+-- Eth XCVR 2 Avalon break outs
+o_eth_xcvr_2_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(2).address(19 downto 2));
+o_eth_xcvr_2_regs_writedata             <= eth_xcvrs_avl_c_to_w(2).writedata;
+o_eth_xcvr_2_regs_byteenable            <= eth_xcvrs_avl_c_to_w(2).byteenable;
+o_eth_xcvr_2_regs_read                  <= eth_xcvrs_avl_c_to_w(2).avl_read;
+o_eth_xcvr_2_regs_write                 <= eth_xcvrs_avl_c_to_w(2).avl_write;
+eth_xcvrs_avl_w_to_c(2).readdata        <= i_eth_xcvr_2_regs_readdata;
+eth_xcvrs_avl_w_to_c(2).readdatavalid   <= i_eth_xcvr_2_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(2).waitrequest     <= i_eth_xcvr_2_regs_waitrequest;
+
+-- Eth XCVR 3 Avalon break outs
+o_eth_xcvr_3_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(3).address(19 downto 2));
+o_eth_xcvr_3_regs_writedata             <= eth_xcvrs_avl_c_to_w(3).writedata;
+o_eth_xcvr_3_regs_byteenable            <= eth_xcvrs_avl_c_to_w(3).byteenable;
+o_eth_xcvr_3_regs_read                  <= eth_xcvrs_avl_c_to_w(3).avl_read;
+o_eth_xcvr_3_regs_write                 <= eth_xcvrs_avl_c_to_w(3).avl_write;
+eth_xcvrs_avl_w_to_c(3).readdata        <= i_eth_xcvr_3_regs_readdata;
+eth_xcvrs_avl_w_to_c(3).readdatavalid   <= i_eth_xcvr_3_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(3).waitrequest     <= i_eth_xcvr_3_regs_waitrequest;
+
+-- Eth XCVR 4 Avalon break outs
+o_eth_xcvr_4_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(4).address(19 downto 2));
+o_eth_xcvr_4_regs_writedata             <= eth_xcvrs_avl_c_to_w(4).writedata;
+o_eth_xcvr_4_regs_byteenable            <= eth_xcvrs_avl_c_to_w(4).byteenable;
+o_eth_xcvr_4_regs_read                  <= eth_xcvrs_avl_c_to_w(4).avl_read;
+o_eth_xcvr_4_regs_write                 <= eth_xcvrs_avl_c_to_w(4).avl_write;
+eth_xcvrs_avl_w_to_c(4).readdata        <= i_eth_xcvr_4_regs_readdata;
+eth_xcvrs_avl_w_to_c(4).readdatavalid   <= i_eth_xcvr_4_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(4).waitrequest     <= i_eth_xcvr_4_regs_waitrequest;
+
+-- Eth XCVR 5 Avalon break outs
+o_eth_xcvr_5_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(5).address(19 downto 2));
+o_eth_xcvr_5_regs_writedata             <= eth_xcvrs_avl_c_to_w(5).writedata;
+o_eth_xcvr_5_regs_byteenable            <= eth_xcvrs_avl_c_to_w(5).byteenable;
+o_eth_xcvr_5_regs_read                  <= eth_xcvrs_avl_c_to_w(5).avl_read;
+o_eth_xcvr_5_regs_write                 <= eth_xcvrs_avl_c_to_w(5).avl_write;
+eth_xcvrs_avl_w_to_c(5).readdata        <= i_eth_xcvr_5_regs_readdata;
+eth_xcvrs_avl_w_to_c(5).readdatavalid   <= i_eth_xcvr_5_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(5).waitrequest     <= i_eth_xcvr_5_regs_waitrequest;
+
+-- Eth XCVR 6 Avalon break outs
+o_eth_xcvr_6_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(6).address(19 downto 2));
+o_eth_xcvr_6_regs_writedata             <= eth_xcvrs_avl_c_to_w(6).writedata;
+o_eth_xcvr_6_regs_byteenable            <= eth_xcvrs_avl_c_to_w(6).byteenable;
+o_eth_xcvr_6_regs_read                  <= eth_xcvrs_avl_c_to_w(6).avl_read;
+o_eth_xcvr_6_regs_write                 <= eth_xcvrs_avl_c_to_w(6).avl_write;
+eth_xcvrs_avl_w_to_c(6).readdata        <= i_eth_xcvr_6_regs_readdata;
+eth_xcvrs_avl_w_to_c(6).readdatavalid   <= i_eth_xcvr_6_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(6).waitrequest     <= i_eth_xcvr_6_regs_waitrequest;
+
+-- Eth XCVR 7 Avalon break outs
+o_eth_xcvr_7_regs_address               <= std_logic_vector(eth_xcvrs_avl_c_to_w(7).address(19 downto 2));
+o_eth_xcvr_7_regs_writedata             <= eth_xcvrs_avl_c_to_w(7).writedata;
+o_eth_xcvr_7_regs_byteenable            <= eth_xcvrs_avl_c_to_w(7).byteenable;
+o_eth_xcvr_7_regs_read                  <= eth_xcvrs_avl_c_to_w(7).avl_read;
+o_eth_xcvr_7_regs_write                 <= eth_xcvrs_avl_c_to_w(7).avl_write;
+eth_xcvrs_avl_w_to_c(7).readdata        <= i_eth_xcvr_7_regs_readdata;
+eth_xcvrs_avl_w_to_c(7).readdatavalid   <= i_eth_xcvr_7_regs_readdatavalid;
+eth_xcvrs_avl_w_to_c(7).waitrequest     <= i_eth_xcvr_7_regs_waitrequest;
+
+
+eth_wrapper : entity siriushdl.eth_ip_if_1_0
   port map(
     -------------------------------
-    -- Reconfig clock/reset
+    -- AXI
     -------------------------------
-    i_arst                                 => i_aximm_reset,
-    i_reconfig_clk                         => i_aximm_clk,
+    i_aximm_clk                            => i_aximm_clk,
+    i_aximm_reset                          => aximm_reset_synced,
+    i_aximm_c_to_w                         => eth_ip_if_aximm_c_to_w,
+    o_aximm_w_to_c                         => eth_ip_if_aximm_w_to_c,
 
     -------------------------------
     -- 400G Eth MAC 0 IP IF
     -------------------------------
     -- Clocks
     i_eth_mac_400g_0_if_clk                => i_eth_mac_400g_0_if_clk,
-    i_eth_mac_400g_0_sys_clk               => i_eth_mac_400g_0_sys_clk,
 
     -- Resets to IP (generated internally)
     o_eth_mac_400g_0_reconfig_reset        => o_eth_mac_400g_0_reconfig_reset,
     o_eth_mac_400g_0_arst_n                => o_eth_mac_400g_0_arst_n,
     o_eth_mac_400g_0_tx_arst_n             => o_eth_mac_400g_0_tx_arst_n,
     o_eth_mac_400g_0_rx_arst_n             => o_eth_mac_400g_0_rx_arst_n,
+
+    -- Avalon Regs IF
+    o_eth_mac_0_avl_c_to_w                 => eth_mac_400g_0_avl_c_to_w,
+    i_eth_mac_0_avl_w_to_c                 => eth_mac_400g_0_avl_w_to_c,
                                               
     -- Status
     i_eth_mac_400g_0_rst_ack_n             => i_eth_mac_400g_0_rst_ack_n,
@@ -563,10 +747,7 @@ eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
     -- 400G Eth MAC 0 System IF
     -------------------------------
     -- Resets to System blocks using MAC provided tx_clk
-    o_eth_mac_400g_0_if_clk_arst           => eth_mac_400g_0_if_clk_arst,
     o_eth_mac_400g_0_if_clk_srst           => eth_mac_400g_0_if_clk_srst,
-    o_eth_mac_400g_0_sys_clk_arst          => eth_mac_400g_0_sys_clk_arst,
-    o_eth_mac_400g_0_sys_clk_srst          => eth_mac_400g_0_sys_clk_srst,
                                              
     -- TX Seg Bus (system defined version) synchronous to eth_mac_400g_0_if_clk
     o_eth_mac_400g_0_tx_mac_ready          => eth_mac_400g_0_sys_tx_mac_ready,
@@ -581,13 +762,16 @@ eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
     -------------------------------
     -- Clocks
     i_eth_mac_400g_1_if_clk                => i_eth_mac_400g_1_if_clk,
-    i_eth_mac_400g_1_sys_clk               => i_eth_mac_400g_1_sys_clk,
                                               
     -- Resets to IP (generated internally)
     o_eth_mac_400g_1_reconfig_reset        => o_eth_mac_400g_1_reconfig_reset,
     o_eth_mac_400g_1_arst_n                => o_eth_mac_400g_1_arst_n,
     o_eth_mac_400g_1_tx_arst_n             => o_eth_mac_400g_1_tx_arst_n,
     o_eth_mac_400g_1_rx_arst_n             => o_eth_mac_400g_1_rx_arst_n,
+
+    -- Avalon Regs IF
+    o_eth_mac_1_avl_c_to_w                 => eth_mac_400g_1_avl_c_to_w,
+    i_eth_mac_1_avl_w_to_c                 => eth_mac_400g_1_avl_w_to_c,
                                               
     -- Status
     i_eth_mac_400g_1_rst_ack_n             => i_eth_mac_400g_1_rst_ack_n,
@@ -624,10 +808,7 @@ eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
     -- 400G Eth MAC 1 System IF
     -------------------------------
     -- Resets to System blocks using MAC provided tx_clk
-    o_eth_mac_400g_1_if_clk_arst           => eth_mac_400g_1_if_clk_arst,
     o_eth_mac_400g_1_if_clk_srst           => eth_mac_400g_1_if_clk_srst,
-    o_eth_mac_400g_1_sys_clk_arst          => eth_mac_400g_1_sys_clk_arst,
-    o_eth_mac_400g_1_sys_clk_srst          => eth_mac_400g_1_sys_clk_srst,
                                              
     -- TX Seg Bus (system defined version) synchronous to eth_mac_400g_1_if_clk
     o_eth_mac_400g_1_tx_mac_ready          => eth_mac_400g_1_sys_tx_mac_ready,
@@ -635,7 +816,15 @@ eth_wrapper : entity siriushdl.dbe_proto_top_eth_1_0
                                              
     -- RX Seg Bus (system defined version) synchronous to eth_mac_400g_1_if_clk
     o_eth_mac_400g_1_seg_bus_rx_if         => eth_mac_400g_1_seg_bus_rx_if,
-    o_eth_mac_400g_1_seg_bus_rx_abort      => eth_mac_400g_1_seg_bus_rx_abort
+    o_eth_mac_400g_1_seg_bus_rx_abort      => eth_mac_400g_1_seg_bus_rx_abort,
+
+    -------------------------------
+    -- XCVR IP IF
+    -------------------------------
+    -- Avalon Regs IF
+    o_xcvrs_avl_c_to_w                     => eth_xcvrs_avl_c_to_w,
+    i_xcvrs_avl_w_to_c                     => eth_xcvrs_avl_w_to_c
+    
   );
 
 dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
@@ -705,39 +894,40 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     i_dsp_clk625          => i_dsp_clk625,
     i_dsp_clk625_lock     => i_dsp_clk625_lock,
     i_clk525              => i_clk525,
+
+    --------------------
+    -- All Eth MAC IP Regs
+    --------------------
+    o_eth_ip_if_aximm_c_to_w           => eth_ip_if_aximm_c_to_w,
+    i_eth_ip_if_aximm_w_to_c           => eth_ip_if_aximm_w_to_c,
+
     --------------------
     -- 400G Eth MAC 0
     --------------------
     -- Clock/Reset
-    eth_mac_400g_0_if_clk             => i_eth_mac_400g_0_if_clk,
-    eth_mac_400g_0_if_clk_arst        => '0',
-    eth_mac_400g_0_if_clk_srst        => eth_mac_400g_0_if_clk_srst,
-    eth_mac_400g_0_sys_clk            => i_eth_mac_400g_0_sys_clk,
-    eth_mac_400g_0_sys_clk_arst       => '0',
-    eth_mac_400g_0_sys_clk_srst       => eth_mac_400g_0_sys_clk_srst,
+    i_eth_mac_400g_0_if_clk_pll_lock   => i_eth_mac_400g_0_tx_pll_locked,
+    i_eth_mac_400g_0_if_clk            => i_eth_mac_400g_0_if_clk,
+    i_eth_mac_400g_0_if_clk_srst       => eth_mac_400g_0_if_clk_srst,
 
     -- Seg Bus Interfaces
-    eth_mac_400g_0_tx_mac_ready       => eth_mac_400g_0_sys_tx_mac_ready,
-    eth_mac_400g_0_seg_bus_tx_if      => eth_mac_400g_0_seg_bus_tx_if,
-    eth_mac_400g_0_seg_bus_rx_if      => eth_mac_400g_0_seg_bus_rx_if,
-    eth_mac_400g_0_seg_bus_rx_abort   => eth_mac_400g_0_seg_bus_rx_abort,
+    i_eth_mac_400g_0_tx_mac_ready      => eth_mac_400g_0_sys_tx_mac_ready,
+    o_eth_mac_400g_0_seg_bus_tx_if     => eth_mac_400g_0_seg_bus_tx_if,
+    i_eth_mac_400g_0_seg_bus_rx_if     => eth_mac_400g_0_seg_bus_rx_if,
+    i_eth_mac_400g_0_seg_bus_rx_abort  => eth_mac_400g_0_seg_bus_rx_abort,
 
     --------------------
     -- 400G Eth MAC 1
     --------------------
     -- Clock/Reset
-    eth_mac_400g_1_if_clk             => i_eth_mac_400g_1_if_clk,
-    eth_mac_400g_1_if_clk_arst        => '0',
-    eth_mac_400g_1_if_clk_srst        => eth_mac_400g_1_if_clk_srst,
-    eth_mac_400g_1_sys_clk            => i_eth_mac_400g_1_sys_clk,
-    eth_mac_400g_1_sys_clk_arst       => '0',
-    eth_mac_400g_1_sys_clk_srst       => eth_mac_400g_1_sys_clk_srst,
+    i_eth_mac_400g_1_if_clk_pll_lock   => i_eth_mac_400g_1_tx_pll_locked,
+    i_eth_mac_400g_1_if_clk            => i_eth_mac_400g_1_if_clk,
+    i_eth_mac_400g_1_if_clk_srst       => eth_mac_400g_1_if_clk_srst,
 
     -- Seg Bus Interfaces
-    eth_mac_400g_1_tx_mac_ready       => eth_mac_400g_1_sys_tx_mac_ready,
-    eth_mac_400g_1_seg_bus_tx_if      => eth_mac_400g_1_seg_bus_tx_if,
-    eth_mac_400g_1_seg_bus_rx_if      => eth_mac_400g_1_seg_bus_rx_if,
-    eth_mac_400g_1_seg_bus_rx_abort   => eth_mac_400g_1_seg_bus_rx_abort,
+    i_eth_mac_400g_1_tx_mac_ready      => eth_mac_400g_1_sys_tx_mac_ready,
+    o_eth_mac_400g_1_seg_bus_tx_if     => eth_mac_400g_1_seg_bus_tx_if,
+    i_eth_mac_400g_1_seg_bus_rx_if     => eth_mac_400g_1_seg_bus_rx_if,
+    i_eth_mac_400g_1_seg_bus_rx_abort  => eth_mac_400g_1_seg_bus_rx_abort,
 
     i_ddra_clock                      => i_ddra_clock,
     o_ddra_c_to_w                     => host_axi_busI_c_to_w,

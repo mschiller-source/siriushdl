@@ -20,6 +20,8 @@ $PYTHONBIN -m venv .venv_vcst
 pip install -r requirements_vcst.txt
 pip install -e .
 pip install --upgrade pip
+pip install -e ../../../soc_dbe_scripts/packages/dbe_ip_utils/
+cp -f ./sirius_python/sirius_mmap/*.py ../../../soc_dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
 
 # Create the VUNIT venv
 $PYTHONBIN -m venv .venv_vunit

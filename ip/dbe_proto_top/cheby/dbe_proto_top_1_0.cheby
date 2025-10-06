@@ -41,3 +41,19 @@ memory-map:
       name: ClockCheck
       description: Clock Checker
       filename: ../../clock_checker/cheby/clock_checker_1_0.cheby
+  - submap:
+      name: eth_ip_if
+      description: 400G Ethernet MAC IP Interface
+      filename: ../../eth_ip_if/cheby/eth_ip_if_1_0.cheby
+  - submap:
+      name: dbe_switch
+      description: Multi-port 400G Ethernet Switch
+      filename: ../../dbe_switch/cheby/dbe_switch_1_0.cheby
+  - submap:
+      name: output_packetizer0
+      description: Packetizer of the Subband Generator
+      filename: ../../dbe_output_packetizer/cheby/dbe_output_packetizer_1_0.cheby
+  - submap:
+      name: output_packetizer1
+      description: Packetizer of the Subband Generator
+      filename: ../../dbe_output_packetizer/cheby/dbe_output_packetizer_1_0.cheby

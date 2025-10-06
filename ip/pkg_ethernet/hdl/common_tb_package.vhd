@@ -15,9 +15,6 @@ library ieee;
 library siriushdl;
   use siriushdl.pkg_sirius_def.natural_array;
 
---library vunit_lib; 
---  context vunit_lib.vunit_context;
-
 package common_tb_package is
   --------------------------------------------
   --------------------------------------------
@@ -395,7 +392,6 @@ package body common_tb_package is
       v_vu_pass := false;
     end if;
 
-    --check(v_vu_pass=true, tb_name & ": Test " & integer'image(test_select) & " failed!"); -- VUnit function
     wait for 1 ns;
   end procedure;
 

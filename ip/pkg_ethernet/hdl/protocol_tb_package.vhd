@@ -44,9 +44,7 @@ library ieee;
 
 library siriushdl;
   use siriushdl.pkg_sirius_def.slv_array;
-
---library work;
-  use work.random_tb_package.rand_int;
+  use siriushdl.random_tb_package.rand_int;
 
 package protocol_tb_package is
   --------------------------------------------
@@ -76,6 +74,8 @@ package protocol_tb_package is
     frame_byte_len  : natural;
     frame_data      : slv_array(0 to 16383)(7 downto 0);
   end record;
+
+  type protocol_frame_record_array is array (natural range <>) of protocol_frame_record;
 
   --------------------------------
   -- Config/State Structures

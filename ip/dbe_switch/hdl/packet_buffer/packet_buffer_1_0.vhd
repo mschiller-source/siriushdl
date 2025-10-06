@@ -90,7 +90,6 @@
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
-  use ieee.std_logic_misc.or_reduce; -- @suppress "Non-standard package"
 
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_div_ceil;
@@ -152,7 +151,7 @@ entity packet_buffer_1_0 is
     rd_byte_length        : in  std_logic_vector(f_log2_ceil(max_frame_size_bytes) downto 0);
 
     -- Rd Segmented Bus
-    rd_en                 : in  std_logic;
+    rd_opp                : in  std_logic;
     rd_seg_bus_if         : out seg_bus_if_record;
     rd_sop                : out std_logic_vector(num_segs-1 downto 0);
     rd_seg_en             : out std_logic_vector(num_segs-1 downto 0);
@@ -473,7 +472,7 @@ rd_pkt_ram_underflow <= '0';
       rd_byte_length        => rd_byte_length(max_frame_size_bytes_log downto 0),
                                
       -- Rd Segmented Bus
-      rd_en                 => rd_en,
+      rd_opp                => rd_opp,
       rd_seg_bus_if         => rd_seg_bus_if,
       rd_sop                => rd_sop,
       rd_seg_en             => rd_seg_en,

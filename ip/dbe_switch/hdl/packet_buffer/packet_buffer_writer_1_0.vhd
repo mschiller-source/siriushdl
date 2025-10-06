@@ -11,7 +11,6 @@
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;
-  use ieee.std_logic_misc.or_reduce; -- @suppress "Non-standard package"
   
 library siriushdl;
   use siriushdl.pkg_sirius_def.f_div_ceil;
@@ -118,6 +117,7 @@ architecture rtl of packet_buffer_writer_1_0 is
                                               inframe(num_segs-1 downto 0),
                                               eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
                                             );
+  signal last_valid_inframe               : std_logic_vector(num_segs-1 downto 0);
   signal wr_pkt_abort_pipe                : slv_array(wr_pipe_lat downto 1)(num_segs-1 downto 0);
   signal wr_seg_bus_sop_pipe              : slv_array(wr_pipe_lat downto 1)(num_segs-1 downto 0);
   signal wr_seg_bus_eop_pipe              : slv_array(wr_pipe_lat downto 1)(num_segs-1 downto 0);
@@ -139,6 +139,7 @@ architecture rtl of packet_buffer_writer_1_0 is
   signal sop_word                         : std_logic_vector(num_segs-1 downto 0);
   signal next_sop_word                    : std_logic_vector(num_segs-1 downto 0);
   signal eop_sum_pipe                     : unsigned_array(wr_pipe_lat downto 2)(num_segs_log downto 0);
+  signal sop_last_valid_s1                : std_logic_vector(num_segs-1 downto 0);
 
   -- Assigned in Stage 2
   signal wr_state                         : wr_state_t;
@@ -179,6 +180,7 @@ begin
         wr_seg_bus_if_ctrl_pipe(stage).inframe   <= (others=>'0');
         wr_seg_bus_if_ctrl_pipe(stage).eop_empty <= (others=>(others=>'0'));
       end loop;
+      last_valid_inframe             <= (others=>'0');
       wr_pkt_abort_pipe              <= (others=>(others=>'0'));
       wr_seg_bus_sop_pipe            <= (others=>(others=>'0'));
       wr_seg_bus_eop_pipe            <= (others=>(others=>'0'));
@@ -199,6 +201,7 @@ begin
       sop_loc_reg                    <= (others=>'0');
       sop_word                       <= (others=>'0');
       next_sop_word                  <= (others=>'0');
+      sop_last_valid_s1              <= (others=>'0');
       -- Stage 2
       wr_state                       <= idle;
       wr_dest                        <= (others=>(others=>'0'));
@@ -257,28 +260,31 @@ begin
         any_abort_pipe(1)          <= '0'; -- DEFAULT
         wr_pkt_abort_pipe(1)       <= (others=>'0'); -- DEFAULT
         for seg in 0 to num_segs-1 loop
-          if(seg=num_segs-1) then
-            -- If looking at the most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
-            -- SOP segments
-            if(wr_seg_bus_if.inframe(seg)='1' and wr_seg_bus_if_ctrl_pipe(1).inframe(0)='0') then
-              wr_seg_bus_sop_pipe(1)(seg) <= '1';
-              wr_seg_bus_sop_any_pipe(1)  <= '1';
-            end if;
-            -- EOP segments
-            if(wr_seg_bus_if.inframe(seg)='0' and wr_seg_bus_if_ctrl_pipe(1).inframe(0)='1') then
-              wr_seg_bus_eop_pipe(1)(seg) <= '1';
-              wr_seg_bus_eop_any_pipe(1)  <= '1';
-            end if;
-          else
-            -- SOP segments
-            if(wr_seg_bus_if.inframe(seg)='1' and wr_seg_bus_if.inframe(seg+1)='0') then
-              wr_seg_bus_sop_pipe(1)(seg) <= '1';
-              wr_seg_bus_sop_any_pipe(1)  <= '1';
-            end if;
-            -- EOP segments
-            if(wr_seg_bus_if.inframe(seg)='0' and wr_seg_bus_if.inframe(seg+1)='1') then
-              wr_seg_bus_eop_pipe(1)(seg) <= '1';
-              wr_seg_bus_eop_any_pipe(1)  <= '1';
+          if(wr_seg_bus_if.valid='1') then
+            last_valid_inframe <= wr_seg_bus_if.inframe;
+            if(seg=num_segs-1) then
+              -- If looking at the most significant segment, need to check the last segment of the previous cycle to infer SOP/EOP
+              -- SOP segments
+              if(wr_seg_bus_if.inframe(seg)='1' and last_valid_inframe(0)='0') then
+                wr_seg_bus_sop_pipe(1)(seg) <= '1';
+                wr_seg_bus_sop_any_pipe(1)  <= '1';
+              end if;
+              -- EOP segments
+              if(wr_seg_bus_if.inframe(seg)='0' and last_valid_inframe(0)='1') then
+                wr_seg_bus_eop_pipe(1)(seg) <= '1';
+                wr_seg_bus_eop_any_pipe(1)  <= '1';
+              end if;
+            else
+              -- SOP segments
+              if(wr_seg_bus_if.inframe(seg)='1' and wr_seg_bus_if.inframe(seg+1)='0') then
+                wr_seg_bus_sop_pipe(1)(seg) <= '1';
+                wr_seg_bus_sop_any_pipe(1)  <= '1';
+              end if;
+              -- EOP segments
+              if(wr_seg_bus_if.inframe(seg)='0' and wr_seg_bus_if.inframe(seg+1)='1') then
+                wr_seg_bus_eop_pipe(1)(seg) <= '1';
+                wr_seg_bus_eop_any_pipe(1)  <= '1';
+              end if;
             end if;
           end if;
 
@@ -328,7 +334,7 @@ begin
           -- Can distinguish an error strictly from wr_pkt_abort signal if there is only one packet active on a given clock cycle
           abort_on_or_before_eop <= '0'; -- DEFAULT
           for seg in num_segs-1 downto 0  loop
-            if(wr_seg_bus_eop_pipe(1)(seg)='1' and or_reduce(wr_pkt_abort_pipe(1)(num_segs-1 downto seg))='1') then
+            if(wr_seg_bus_eop_pipe(1)(seg)='1' and or(wr_pkt_abort_pipe(1)(num_segs-1 downto seg))='1') then
               abort_on_or_before_eop <='1';
             end if;
           end loop;
@@ -338,7 +344,7 @@ begin
           abort_on_or_after_sop <= '0'; -- DEFAULT
           sop_abort_seg_en_mask <= (others=>'0');
           for seg in num_segs-1 downto 0  loop
-            if(wr_seg_bus_sop_pipe(1)(seg)='1' and or_reduce(wr_pkt_abort_pipe(1)(seg downto 0))='1') then
+            if(wr_seg_bus_sop_pipe(1)(seg)='1' and or(wr_pkt_abort_pipe(1)(seg downto 0))='1') then
               abort_on_or_after_sop <='1';
               sop_abort_seg_en_mask(seg downto 0) <= (others=>'1');
             end if;
@@ -349,7 +355,7 @@ begin
           -- This is used later to find out if a packet is completed in one cycle
           eop_after_sop<='0'; -- DEFAULT
           for seg in num_segs-1 downto 1 loop
-            if(wr_seg_bus_sop_pipe(1)(seg)='1' and or_reduce(wr_seg_bus_eop_pipe(1)(seg-1 downto 0))='1') then
+            if(wr_seg_bus_sop_pipe(1)(seg)='1' and or(wr_seg_bus_eop_pipe(1)(seg-1 downto 0))='1') then
               eop_after_sop<='1';
             end if;
           end loop;
@@ -369,9 +375,10 @@ begin
 
           -- Handle the first/second part of the SOP word
           -- No need to maintain next_sop_word since it is safe to assign it as sop_word now
+          sop_last_valid_s1 <= wr_seg_bus_sop_pipe(1);
           sop_word      <= (others=>'0'); -- DEFAULT
           for seg in num_segs-1 downto 0 loop
-            if(wr_seg_bus_sop_pipe(2)(seg)='1') then
+            if(sop_last_valid_s1(seg)='1') then
               sop_word(num_segs-1 downto seg+1) <= (num_segs-1 downto seg+1 => '1');
             elsif(wr_seg_bus_sop_pipe(1)(seg)='1') then
               sop_word(seg downto 0) <= (seg downto 0 => '1');
@@ -382,7 +389,7 @@ begin
           -- Only need to look downto to segment 1 since an EOP on segment 0 means that a second packet can't start (hence next_sop_word is 0's)
           next_sop_word <= (others=>'0'); -- DEFAULT
           for seg in num_segs-1 downto 1 loop
-            if(wr_seg_bus_eop_pipe(1)(seg)='1' and or_reduce(wr_seg_bus_sop_pipe(1)(seg-1 downto 0))='1') then
+            if(wr_seg_bus_eop_pipe(1)(seg)='1' and or(wr_seg_bus_sop_pipe(1)(seg-1 downto 0))='1') then
               -- SOP after an EOP
               next_sop_word(seg-1 downto 0) <= (seg-1 downto 0 => '1');
             end if;
@@ -404,7 +411,6 @@ begin
           when idle =>
             -- Don't need to reset addresses/abort metadata for aborts from idle since the packet never starts
             reset_addrs_pipe(3) <= '0';
-            any_abort_reg <= '0';
             abort_req <= '0';
 
             for src_seg in num_segs-1 downto 0 loop
@@ -421,12 +427,17 @@ begin
             wr_drop_event <= '0'; -- DEFAULT
             wr_drop_cnt   <= "00"; -- DEFAULT
             seg_en <= (others=>'0'); -- DEFAULT
+            any_abort_reg <= '0'; -- DEFAULT
             if(wr_seg_bus_if_ctrl_pipe(2).valid='1') then
               --if(abort_on_or_after_sop='1') then
               --  -- Possible to safely drop this packet without actually committing it to the buffer
               --  wr_drop_event <= '1';
               --  wr_drop_cnt   <= "01";
               if(wr_seg_bus_sop_any_pipe(2)='1') then
+                -- Any abort is associated with the packet
+                if(any_abort_pipe(2)='1') then
+                  any_abort_reg <= '1';
+                end if;
                 if(eop_after_sop='1') then
                   -- EOP after an SOP on the same cycle means a packet finished in one clock cycle
                   seg_en <= wr_seg_bus_if_ctrl_pipe(2).inframe;
@@ -479,6 +490,7 @@ begin
                 -- Request that an abort signal be written to the metadata FIFO
                 -- Only request an abort for the packet ending here
                 -- If the new packet is aborted as well, the sop_abort_seg_en_mask + returning to idle takes care of it
+                any_abort_reg <= '0'; -- Clear out any_abort_reg in case we return to in_packet
                 if(any_abort_reg='1' or abort_on_or_before_eop='1') then
                   abort_req <= '1';
                   wr_drop_event <= '1';

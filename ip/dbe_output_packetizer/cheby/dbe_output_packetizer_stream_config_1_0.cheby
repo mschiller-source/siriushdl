@@ -1,0 +1,112 @@
+###############################################################################
+# NRAO ngVLA
+# SiriusHDL Library
+###############################################################################
+# Cheby file for Output Packetizer Stream Config
+# The Stream Config RAM is accessed through the bus provided here.
+# To connect the wide Stream Config RAM to the 32-bit cheby registers, the address
+# space of both must align. 8 x 32-bit regs are defined here which allows for
+# the 32-bit regs to map to a 4-byte chunk in a 256-bit word RAM.
+# Arbitration and access to the RAM is handled externally.
+# Extending the number of regs here requires adjustments to the arbitration logic.
+################################################################################
+# Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+# Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+################################################################################
+memory-map:
+  bus: axi4-lite-32
+  name: stream_config
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+  - repeat:
+      name: streams
+      count: 128
+      children:
+      - reg:
+          name: stream_con_0
+          description: Config for a Stream
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: ip_da_0
+              description: IPv4 DA (full) /IPv6 DA [31:0]
+              range: 31-0
+      - reg:
+          name: stream_con_1
+          description: Config for a Stream
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: ip_da_1
+              description: IPv6 DA [63:32]
+              range: 31-0
+      - reg:
+          name: stream_con_2
+          description: Config for a Stream
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: ip_da_2
+              description: IPv6 DA [95:64]
+              range: 31-0
+      - reg:
+          name: stream_con_3
+          description: Config for a Stream
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: ip_da_3
+              description: IPv6 DA [127:96]
+              range: 31-0
+      - reg:
+          name: stream_con_4
+          description: Config for a Stream
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: pkt_size
+              description: Size (bytes) of transmitted packet for this stream
+              range: 15-0
+      - reg:
+          name: stream_con_5
+          description: Config for a Stream
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: tx_rate
+              description: Number of clocks until this stream is allowed to transmit again (0 to disable shaping)
+              range: 31-0
+      - reg:
+          name: stream_con_6
+          description: Config for a Stream
+          width: 32
+          access: rw
+          children:
+          - field:
+              name: stream_valid
+              description: 0 -> don't schedule; 1 -> stream will be scheduled and TX'd
+              range: 0
+          - field:
+              name: egr_port
+              description: 0 -> Network Port; 1 -> Ring Port
+              range: 1
+          - field:
+              name: broadcast
+              description: 0 -> Use egr_port config exclusively; 1 -> Transmit to both egress ports regardless of egr_port config
+              range: 2
+          - field:
+              name: snoop
+              description: 0 -> Use egr_port+broadcast config exclusively; 1 -> Additionally transmit to the on-board anazlyer port
+              range: 3
+      - reg:
+          name: stream_con_7
+          description: Reserved
+          width: 32
+          access: rw

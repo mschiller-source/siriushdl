@@ -1,0 +1,75 @@
+###############################################################################
+# NRAO ngVLA
+# SiriusHDL Library
+###############################################################################
+# Cheby file for DBE Switch Ingress Ports
+################################################################################
+# Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
+# Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+################################################################################
+memory-map:
+  bus: axi4-lite-32
+  name: dbe_switch_ingress_port
+  x-hdl:
+    name-suffix: _cheby_1_0
+  children:
+    - reg:
+        name: class_con
+        description: Classification config
+        width: 32
+        access: rw
+        children:
+        - field:
+            name: lu_mode
+            description: Lookup Mode; 0 -> ingress-port-based lookups; 1 -> stream-ID-based lookups
+            range: 1-0
+    - reg:
+        name: drops
+        description: Drop bits for the ingress port
+        width: 32
+        access: rw
+        children:
+        - field:
+            name: pkt_filt_drop_2_sops
+            description: 1 --> ingress port pkt_filter dropped a packet because there were 2 SOPs on the same clock cycle
+            range: 0
+            x-hdl:
+              type: or-clr
+        - field:
+            name: pkt_filt_drop_2_eops
+            description: 1 --> ingress port pkt_filter dropped a packet because there were 2 EOPs on the same clock cycle
+            range: 1
+            x-hdl:
+              type: or-clr
+        - field:
+            name: pkt_filt_drop_congestion
+            description: 1 --> ingress port pkt_filter dropped a packet because the packet buffer was too full
+            range: 2
+            x-hdl:
+              type: or-clr
+        - field:
+            name: pkt_filt_drop_short
+            description: 1 --> ingress port pkt_filter dropped a packet because the packet was smaller than 1 word
+            range: 3
+            x-hdl:
+              type: or-clr
+        - field:
+            name: pkt_filt_drop_prev_pad
+            description: 1 --> ingress port pkt_filter dropped a packet because a prior packet was padded to be at least one word
+            range: 4
+            x-hdl:
+              type: or-clr
+        - field:
+            name: ouput_selector_drop
+            description: 1 --> ingress port output selector dropped a packet (either LU drop or explicit drop)
+            range: 5
+            x-hdl:
+              type: or-clr
+    - submap:
+        name: eth_stats
+        description: Ethernet Statistics
+        filename: ./eth_stats_1_0.cheby
+    - submap:
+        name: lu_config
+        description: Config for Ingress Port Classifier
+        filename: ./lu_config_1_0.cheby
