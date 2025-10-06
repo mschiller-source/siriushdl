@@ -314,7 +314,8 @@ begin
       ------------------------------
       -- Pipelines
       ------------------------------
-      src_seg_bus_if_data_pipe(c_parser_lat downto 1) <= src_seg_bus_if_data_pipe(c_parser_lat-1 downto 1) & i_src_seg_bus_if.data;
+      src_seg_bus_if_data_pipe(c_parser_lat downto 2) <= src_seg_bus_if_data_pipe(c_parser_lat-1 downto 1);
+      src_seg_bus_if_data_pipe(1)                     <= i_src_seg_bus_if.data;
     end if;
   end process;
 
