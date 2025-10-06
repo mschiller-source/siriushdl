@@ -90,7 +90,8 @@ def compile_siriushdl(vu,script_dir,includeverilog,args):
   shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/*.vhd"),allow_empty=True)
 
   # DBE Output Packetizer
-  shdl.add_source_files(join(script_dir,"ip/dbe_output_packetizer/hdl/*.vhd"),allow_empty=True)
+  if includeverilog:
+    shdl.add_source_files(join(script_dir,"ip/dbe_output_packetizer/hdl/*.vhd"),allow_empty=True)
 
   # compile axis_arb_mux
   shdl.add_source_files(join(script_dir,"ip/axis_arb_mux/hdl/*.vhd"),allow_empty=True)
