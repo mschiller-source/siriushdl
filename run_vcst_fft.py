@@ -49,7 +49,7 @@ cgc=sp.compile_cern_general_cores(vu,script_dir,args)
 # Compile wb2axip (required by siriushdl)
 #wb2axip = sp.compile_wb2axip(vu,script_dir,args)
 # compile Siriushdl (no testbenches)
-shdl = sp.compile_siriushdl(vu,script_dir,True,args)
+shdl = sp.compile_siriushdl(vu,script_dir,False,args)
 
 #shdl.add_source_files("./ip/dbe_subband_generator/hdl/*.vhd",allow_empty=True)
 #shdl.add_source_files("./ip/dbe_subband_generator/testbench/*.vhd",allow_empty=True)
