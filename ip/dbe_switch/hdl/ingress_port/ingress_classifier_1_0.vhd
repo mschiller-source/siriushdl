@@ -178,8 +178,10 @@ begin
       ------------------------------
       -- Pipelines
       ------------------------------
-      src_seg_bus_if_data_pipe <= src_seg_bus_if_data_pipe(c_classifier_lat-2 downto 0) & i_src_seg_bus_if.data;
-      src_pkt_attr_pipe <= src_pkt_attr_pipe(c_classifier_lat-2 downto 0) & i_src_pkt_attr;
+      src_seg_bus_if_data_pipe(c_classifier_lat-1 downto 1) <= src_seg_bus_if_data_pipe(c_classifier_lat-2 downto 0);
+      src_seg_bus_if_data_pipe(0)                           <= i_src_seg_bus_if.data; -- DEFAULT
+      src_pkt_attr_pipe(c_classifier_lat-1 downto 1) <= src_pkt_attr_pipe(c_classifier_lat-2 downto 0);
+      src_pkt_attr_pipe(0)                           <= i_src_pkt_attr; -- DEFAULT
     end if;
   end process;
 
