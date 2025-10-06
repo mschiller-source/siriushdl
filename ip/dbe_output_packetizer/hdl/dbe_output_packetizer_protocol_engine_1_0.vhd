@@ -301,10 +301,14 @@ begin
   process(i_clk)
   begin
     if(i_clk'event and i_clk='1') then
-      raw_data_pipe        <= raw_data_pipe(c_checksum_calc_lat-2 downto 0) & raw_data;
-      eop_empty_bytes_pipe <= eop_empty_bytes_pipe(c_checksum_calc_lat-2 downto 0) & eop_empty_bytes;
-      vlan_tag_cnt_pipe    <= vlan_tag_cnt_pipe(c_checksum_calc_lat-2 downto 0) & vlan_tag_cnt;
-      shift_index_pipe     <= shift_index_pipe(c_checksum_calc_lat-2 downto 0) & shift_index;
+      raw_data_pipe(c_checksum_calc_lat-1 downto 1)        <= raw_data_pipe(c_checksum_calc_lat-2 downto 0);
+      raw_data_pipe(0)                                     <= raw_data;
+      eop_empty_bytes_pipe(c_checksum_calc_lat-1 downto 1) <= eop_empty_bytes_pipe(c_checksum_calc_lat-2 downto 0);
+      eop_empty_bytes_pipe(0)                              <= eop_empty_bytes;
+      vlan_tag_cnt_pipe(c_checksum_calc_lat-1 downto 1)    <= vlan_tag_cnt_pipe(c_checksum_calc_lat-2 downto 0);
+      vlan_tag_cnt_pipe(0)                                 <= vlan_tag_cnt;
+      shift_index_pipe(c_checksum_calc_lat-1 downto 1)     <= shift_index_pipe(c_checksum_calc_lat-2 downto 0);
+      shift_index_pipe(0)                                  <= shift_index;
     end if;
   end process;
 
