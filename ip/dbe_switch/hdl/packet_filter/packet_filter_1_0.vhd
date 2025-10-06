@@ -667,7 +667,9 @@ begin
       ------------------------------
       -- Pipelines
       ------------------------------
-      src_seg_bus_if_data_pipe(pipe_lat downto 1) <= src_seg_bus_if_data_pipe(pipe_lat-1 downto 1) & src_seg_bus_if.data; -- DEFAULT
+      src_seg_bus_if_data_pipe(pipe_lat downto 2) <= src_seg_bus_if_data_pipe(pipe_lat-1 downto 1) & src_seg_bus_if.data;
+      src_seg_bus_if_data_pipe(1) <= src_seg_bus_if.data; -- DEFAULT
+      
     end if;
 
   end process;
