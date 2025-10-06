@@ -39,7 +39,7 @@ def compile_siriushdl(vu,script_dir,includeverilog,args):
 
   # aximm CC
   if includeverilog:
-    shdl.add_source_files(join(script_dir,"ip/aximm_cc/hdl/*.v"),allow_empty=True)
+    shdl.add_source_files(join(script_dir,"ip/aximm_cc/hdl/*.vhd"),allow_empty=True)
 
   # clock checker
   shdl.add_source_files(join(script_dir,"ip/clock_checker/hdl/*.vhd"),allow_empty=True)
