@@ -21,9 +21,9 @@ variables:
 stages:          # List of stages for jobs, and their order of execution
   - GHDLSim
   - NVCSim
-  - RivieraSim
+  - LicensedSim
   - SimTop
-  #- RivieraSim
+  #- LicensedSim
 
 ghdl_axi_buffer:   
   stage: GHDLSim    
@@ -324,8 +324,8 @@ nvc_dbe_input:   # This job runs in the test stage.
 #
 #
 
-Riviera_ethernet:   
-  stage: RivieraSim    
+Questa_ethernet:   
+  stage: LicensedSim    
   image: $QUESTA_IMAGE
   needs: ["Riviera_mixed_hdl"]
   variables:
@@ -344,7 +344,7 @@ Riviera_ethernet:
     - pip install -e .
     - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - ./spin_intelqsim.sh
+    #- ./spin_intelqsim.sh
     - python3 run_eth.py --xunit-xml ./riviera_vcst_eth.xml 
   artifacts:
     when: always
@@ -358,7 +358,7 @@ Riviera_ethernet:
       junit: ./rriviera_vcst_eth.xml
 
 Riviera_subband_gen_top:   
-  stage: RivieraSim    
+  stage: LicensedSim    
   image: $RIVIERA_IMAGE
   needs: ["Riviera_mixed_hdl"]
   variables:
@@ -390,7 +390,7 @@ Riviera_subband_gen_top:
 
 
 Riviera_mixed_hdl:   # This job runs in the test stage.
-  stage: RivieraSim    # It only starts when the job in the build stage completes successfully.
+  stage: LicensedSim    # It only starts when the job in the build stage completes successfully.
   needs: []
   image: $RIVIERA_IMAGE
   variables:
@@ -457,7 +457,7 @@ Riviera_toplevel:   # This job runs in the test stage.
     reports:
       junit: ./riviera_top.xml
 #Riviera:   # This job runs in the test stage.
-#  stage: RivieraSim    # It only starts when the job in the build stage completes successfully.
+#  stage: LicensedSim    # It only starts when the job in the build stage completes successfully.
 #  needs: []
 #  image: $RIVIERA_IMAGE
 #  variables:
