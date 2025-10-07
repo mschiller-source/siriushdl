@@ -326,7 +326,7 @@ nvc_dbe_input:   # This job runs in the test stage.
 
 Riviera_ethernet:   
   stage: RivieraSim    
-  image: $RIVIERA_IMAGE
+  image: $QUESTA_IMAGE
   needs: ["Riviera_mixed_hdl"]
   variables:
     RUNNER_SCRIPT_TIMEOUT: 18h
@@ -334,15 +334,17 @@ Riviera_ethernet:
     - nrp_nrao
   script:
     - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=rivierapro
-    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2024.10-x64/bin
+    #- export VUNIT_SIMULATOR=rivierapro
+    #- export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2024.10-x64/bin
+    - export VUNIT_SIMULATOR=modelsim
+    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.1/questa_fe/bin
     - export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
     - cd .
     - echo Starting Vunit in python3
     - pip install -e .
     - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - ./spin_riviera.sh
+    - ./spin_intelqsim.sh
     - python3 run_eth.py --xunit-xml ./riviera_vcst_eth.xml 
   artifacts:
     when: always

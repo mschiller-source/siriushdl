@@ -117,8 +117,12 @@ entity dbe_proto_top_1_0 is
 
       -- Seg Bus Interfaces
       i_eth_mac_400g_0_tx_mac_ready     : in  std_logic;
-      o_eth_mac_400g_0_seg_bus_tx_if    : out seg_bus_if_record;
-      i_eth_mac_400g_0_seg_bus_rx_if    : in  seg_bus_if_record;
+      o_eth_mac_400g_0_seg_bus_tx_if    : out seg_bus_if_record(data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                                                    inframe(num_segs-1 downto 0),
+                                                    eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0));
+      i_eth_mac_400g_0_seg_bus_rx_if    : in  seg_bus_if_record(data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                                                    inframe(num_segs-1 downto 0),
+                                                    eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0));
       i_eth_mac_400g_0_seg_bus_rx_abort : in  std_logic_vector;
 
       --------------------
@@ -131,8 +135,12 @@ entity dbe_proto_top_1_0 is
 
       -- Seg Bus Interfaces
       i_eth_mac_400g_1_tx_mac_ready     : in  std_logic;
-      o_eth_mac_400g_1_seg_bus_tx_if    : out seg_bus_if_record;
-      i_eth_mac_400g_1_seg_bus_rx_if    : in  seg_bus_if_record;
+      o_eth_mac_400g_1_seg_bus_tx_if    : out seg_bus_if_record(data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                                                    inframe(num_segs-1 downto 0),
+                                                    eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0));
+      i_eth_mac_400g_1_seg_bus_rx_if    : in  seg_bus_if_record(data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
+                                                    inframe(num_segs-1 downto 0),
+                                                    eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0));
       i_eth_mac_400g_1_seg_bus_rx_abort : in  std_logic_vector;
 
 
