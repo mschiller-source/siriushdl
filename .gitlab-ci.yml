@@ -36,6 +36,8 @@ ghdl_axi_buffer:
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - echo Starting Vunit in python3
     - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     - python3 run_axis_buffer.py --xunit-xml ./ghdl_axis_buffer.xml  --num-threads `nproc`
   artifacts:
     when: always
@@ -57,6 +59,8 @@ ghdl_axi_width_adapter:
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - echo Starting Vunit in python3
     - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     - python3 run_axis_width_adapter.py --xunit-xml ./ghdl_axi_width_adapter.xml  --num-threads `nproc`
   artifacts:
     when: always
@@ -78,6 +82,8 @@ ghdl_sirius_hdl_alg:
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - echo Starting Vunit in python3
     - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     - python3 run_sirius_hdl_alg.py --xunit-xml ./ghdl_sirius_hdl_alg.xml  --num-threads `nproc`
   artifacts:
     when: always
@@ -99,6 +105,8 @@ ghdl_sirius_hdl_misc:
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - echo Starting Vunit in python3
     - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     - python3 run_sirius_hdl_misc.py --xunit-xml ./ghdl_sirius_hdl_misc.xml  --num-threads `nproc`
   artifacts:
     when: always
@@ -120,6 +128,8 @@ ghdl_vcst_subband_gen:
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - echo Starting Vunit in python3
     - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     - python3 run_vcst_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads `nproc`
   artifacts:
     when: always
@@ -141,6 +151,8 @@ ghdl_vcst_fft:
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - echo Starting Vunit in python3
     - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     - python3 run_vcst_fft.py --xunit-xml ./ghdl_vcst_fft.xml  --num-threads `nproc`
   artifacts:
     when: always
@@ -162,6 +174,8 @@ ghdl_vcst_subband_nco:
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - echo Starting Vunit in python3
     - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     - python3 run_nco.py --xunit-xml ./ghdl_vcst_subband_nco.xml  --num-threads `nproc`
   artifacts:
     when: always
@@ -184,6 +198,8 @@ nvc_dbe_input:   # This job runs in the test stage.
     - echo Attempting to start Vunit Tests
     - echo Starting Vunit in python3
     - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     - python3 run_dbe_input.py --xunit-xml ./nvc_sim.xml  --num-threads `nproc`
   artifacts:
     when: always
@@ -324,6 +340,8 @@ Riviera_ethernet:
     - cd .
     - echo Starting Vunit in python3
     - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     - ./spin_riviera.sh
     - python3 run_eth.py --xunit-xml ./riviera_vcst_eth.xml 
   artifacts:
@@ -353,6 +371,8 @@ Riviera_subband_gen_top:
     - cd .
     - echo Starting Vunit in python3
     - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     - ./spin_riviera.sh
     - python3 run_vcst_subg_top.py --xunit-xml ./riviera_vcst_subband_gen_top.xml 
   artifacts:
@@ -383,6 +403,8 @@ Riviera_mixed_hdl:   # This job runs in the test stage.
     - cd .
     - echo Starting Vunit in python3
     - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     - ./spin_riviera.sh
     - python3 run_vcst_mixed_hdl.py --xunit-xml ./riviera_mixed_hdl.xml
   artifacts:
@@ -417,6 +439,8 @@ Riviera_toplevel:   # This job runs in the test stage.
     - cd .
     - echo Starting Vunit in python3
     - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     - ./spin_riviera.sh
     - python3 run_vcst_dbe_top.py --verbose --xunit-xml ./riviera_top.xml
   dependencies: []

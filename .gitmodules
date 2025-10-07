@@ -21,3 +21,6 @@
 [submodule "external_ip/cheby"]
 	path = external_ip/cheby
 	url = https://github.com/tgingold-cern/cheby.git
+[submodule "external_ip/dbe_scripts"]
+	path = external_ip/dbe_scripts
+	url = ../dbe_scripts.git
