@@ -95,6 +95,7 @@ def compile_siriushdl(vu,script_dir,includeverilog,args):
     shdl.add_source_files(join(script_dir,"ip/aximm_datacollector_ddr/hdl/*.vhd"),allow_empty=True)
     shdl.add_source_files(join(script_dir,"ip/axis_broadcast/hdl/*.vhd"),allow_empty=True)
     shdl.add_source_files(join(script_dir,"ip/eth_mac_ip_adapter/hdl/*.vhd"),allow_empty=True)
+    shdl.add_source_files(join(script_dir,"ip/dbe_subband_generator/hdl/*.vhd"),allow_empty=True)
     shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/eth_stats/*.vhd"),allow_empty=True)
     shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_filter/*.vhd"),allow_empty=True)
     shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_buffer/*.vhd"),allow_empty=True)
