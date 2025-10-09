@@ -138,7 +138,7 @@ constant c_fft_mode                     : t_fft :=
                                                   stat_data_sz        => 2,
                                                   pipe_reo_in_place   => false
                                                 );
-
+constant c_fft_pipeline_dsp             : t_fft_pipeline := (1, 4, 5, 2, 1, 0, 1);
 signal in_data_axis                     : t_axi_s_c_to_w(tdata(c_in_data_width-1 downto 0),tstrb(c_in_tstrb_tkeep_length-1 downto 0),tkeep(c_in_tstrb_tkeep_length-1 downto 0),tid(i_fft_axis_in.tid'length-1 downto 0),tuser(i_fft_axis_in.tuser'length-1 downto 0),tdest(i_fft_axis_in.tdest'length-1 downto 0));
 signal in_data_axis_p                   : t_axi_s_c_to_w(tdata(c_in_data_width-1 downto 0),tstrb(c_in_tstrb_tkeep_length-1 downto 0),tkeep(c_in_tstrb_tkeep_length-1 downto 0),tid(i_fft_axis_in.tid'length-1 downto 0),tuser(i_fft_axis_in.tuser'length-1 downto 0),tdest(i_fft_axis_in.tdest'length-1 downto 0));
 signal in_data_axis_tr                  : t_axi_s_w_to_c;
@@ -499,8 +499,8 @@ wb_fft_inst : entity wb_fft_lib.fft_r2_wide
   generic map(
     g_fft             => c_fft_mode,
     g_do_ifft         => not(g_do_fft),
-    g_pft_pipeline    => c_fft_pipeline,
-    g_fft_pipeline    => c_fft_pipeline,
+    g_pft_pipeline    => c_fft_pipeline_dsp,
+    g_fft_pipeline    => c_fft_pipeline_dsp,
     g_alt_output      => true,
     g_use_variant     => "4DSP",
     g_use_dsp         => "yes",
