@@ -138,7 +138,7 @@ constant c_fft_mode                     : t_fft :=
                                                   stat_data_sz        => 2,
                                                   pipe_reo_in_place   => false
                                                 );
-constant c_fft_pipeline_dsp             : t_fft_pipeline := (2, 4, 5, 2, 1, 0, 1);
+constant c_fft_pipeline_dsp             : t_fft_pipeline := (3, 4, 5, 2, 1, 0, 1);
 signal in_data_axis                     : t_axi_s_c_to_w(tdata(c_in_data_width-1 downto 0),tstrb(c_in_tstrb_tkeep_length-1 downto 0),tkeep(c_in_tstrb_tkeep_length-1 downto 0),tid(i_fft_axis_in.tid'length-1 downto 0),tuser(i_fft_axis_in.tuser'length-1 downto 0),tdest(i_fft_axis_in.tdest'length-1 downto 0));
 signal in_data_axis_p                   : t_axi_s_c_to_w(tdata(c_in_data_width-1 downto 0),tstrb(c_in_tstrb_tkeep_length-1 downto 0),tkeep(c_in_tstrb_tkeep_length-1 downto 0),tid(i_fft_axis_in.tid'length-1 downto 0),tuser(i_fft_axis_in.tuser'length-1 downto 0),tdest(i_fft_axis_in.tdest'length-1 downto 0));
 signal in_data_axis_tr                  : t_axi_s_w_to_c;
