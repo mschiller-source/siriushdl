@@ -220,7 +220,7 @@ nvc_dbe_input:   # This job runs in the test stage.
 #  script:
 #    - echo Attempting to start Vunit Tests
 #    - export VUNIT_SIMULATOR=modelsim
-#    - export VUNIT_MODELSIM_PATH=/tools/quartus/2024.3/questa_fse/bin  
+#    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3/questa_fse/bin  
 #    - ifconfig
 #    - echo $LM_LICENSE_FILE
 #    - cat /tools/quartus/quartus_docker.dat
@@ -248,7 +248,7 @@ nvc_dbe_input:   # This job runs in the test stage.
 #  script:
 #    - echo Attempting to start Vunit Tests
 #    - export VUNIT_SIMULATOR=modelsim
-#    - export VUNIT_MODELSIM_PATH=/tools/quartus/2024.3/questa_fse/bin  
+#    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3/questa_fse/bin  
 #    - ifconfig
 #    - echo $LM_LICENSE_FILE
 #    - cat /tools/quartus/quartus_docker.dat
@@ -276,7 +276,7 @@ nvc_dbe_input:   # This job runs in the test stage.
 #  script:
 #    - echo Attempting to start Vunit Tests
 #    - export VUNIT_SIMULATOR=modelsim
-#    - export VUNIT_MODELSIM_PATH=/tools/quartus/2024.3/questa_fse/bin  
+#    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3/questa_fse/bin  
 #    - ifconfig
 #    - echo $LM_LICENSE_FILE
 #    - cat /tools/quartus/quartus_docker.dat
@@ -305,7 +305,7 @@ nvc_dbe_input:   # This job runs in the test stage.
 #    - echo Attempting to start Vunit Tests
 #    #- sudo ifconfig eth0 hw ether 08:bf:b8:6b:28:ea
 #    - export VUNIT_SIMULATOR=modelsim
-#    - export VUNIT_MODELSIM_PATH=/tools/quartus/2024.3/questa_fe/bin
+#    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3/questa_fe/bin
 #    #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
 #    #- export LM_LICENSE_FILE=29000@146.88.9.29
 #    - cd .
@@ -337,7 +337,7 @@ Questa_ethernet:
     #- export VUNIT_SIMULATOR=rivierapro
     #- export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2024.10-x64/bin
     - export VUNIT_SIMULATOR=modelsim
-    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.1/questa_fe/bin
+    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3/questa_fe/bin
     - export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
     - cd .
     - echo Starting Vunit in python3
