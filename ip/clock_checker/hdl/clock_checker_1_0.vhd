@@ -36,7 +36,7 @@ entity clock_checker_1_0 is
     i_jesd_locked_to_ref    : in std_logic;
     i_jesd_locked_to_data   : in std_logic;
     i_dsp_clk               : in std_logic;
-    i_jesd_xcvr_clk         : in std_logic;
+    i_jesd_xcvr_clk         : in std_logic_vector(1 downto 0);
     i_jesd_frame_clk        : in std_logic;
     i_ddra_clk              : in std_logic;
     i_ddrb_clk              : in std_logic;
@@ -53,7 +53,8 @@ signal axi_counter                  : unsigned(31 downto 0);
 signal dsp_counter                  : unsigned(31 downto 0);
 signal dsp_counter625               : unsigned(31 downto 0);
 signal frame_counter                : unsigned(31 downto 0);
-signal xcvr_counter                 : unsigned(31 downto 0);
+signal xcvrA_counter                : unsigned(31 downto 0);
+signal xcvrB_counter                : unsigned(31 downto 0);
 
 signal dsp_counter_axi_clk          : std_logic_vector(31 downto 0);
 signal dsp_counter625_axi_clk       : std_logic_vector(31 downto 0);
@@ -63,9 +64,13 @@ signal dsp_counter625_cc_ready      : std_logic;
 signal jesd_frame_counter_axi_clk   : std_logic_vector(31 downto 0);
 signal frame_counter_cc_ready       : std_logic;
 
-signal jesd_xcvr_axi_clk            : std_logic_vector(31 downto 0);
+signal jesdA_xcvr_axi_clk           : std_logic_vector(31 downto 0);
+signal jesdB_xcvr_axi_clk           : std_logic_vector(31 downto 0);
+
 signal PLLStatus_axi_clk            : std_logic_vector(31 downto 0);
-signal xcvr_counter_cc_ready        : std_logic;
+signal xcvrA_counter_cc_ready       : std_logic;
+signal xcvrB_counter_cc_ready       : std_logic;
+
 signal ddra_counter                 : unsigned(31 downto 0);
 signal ddrb_counter                 : unsigned(31 downto 0);
 signal ddra_counter_cc_ready        : std_logic;
@@ -81,7 +86,7 @@ signal eth_mac_1_tx_cnt_axi_clk     : std_logic_vector(31 downto 0);
 signal reset_frame_clk              : std_logic;
 signal reset_dsp                    : std_logic;
 signal reset_dsp625                 : std_logic;
-signal reset_xcvr_clk               : std_logic;
+signal reset_xcvr_clk               : std_logic_vector(1 downto 0);
 signal reset_ddra_clk               : std_logic;
 signal reset_ddrb_clk               : std_logic;
 signal reset_eth_mac_0_tx_clk       : std_logic;
@@ -93,7 +98,7 @@ begin
 aximm_reset_1_0_inst : entity work.aximm_reset_1_0
   generic map(
     g_pipereset         => (others => 0),
-    g_num_reset_outputs => 8
+    g_num_reset_outputs => 9
   )
   port map(
     i_aximm_clk    => i_aximm_clk,
@@ -102,21 +107,21 @@ aximm_reset_1_0_inst : entity work.aximm_reset_1_0
     o_aximm_w_to_c => reset_aximm_w_to_c,
     i_reset_clk(0) => i_dsp_clk,
     i_reset_clk(1) => i_jesd_frame_clk,
-    i_reset_clk(2) => i_jesd_xcvr_clk,
-    i_reset_clk(3) => i_ddra_clk,
-    i_reset_clk(4) => i_ddrb_clk,
-    i_reset_clk(5) => i_eth_mac_0_tx_clk,
-    i_reset_clk(6) => i_eth_mac_1_tx_clk,
-    i_reset_clk(7) => i_dsp625_clk,
+    i_reset_clk(3 downto 2) => i_jesd_xcvr_clk,
+    i_reset_clk(4) => i_ddra_clk,
+    i_reset_clk(5) => i_ddrb_clk,
+    i_reset_clk(6) => i_eth_mac_0_tx_clk,
+    i_reset_clk(7) => i_eth_mac_1_tx_clk,
+    i_reset_clk(8) => i_dsp625_clk,
 
     o_reset(0)     => reset_dsp,
     o_reset(1)     => reset_frame_clk,
-    o_reset(2)     => reset_xcvr_clk,
-    o_reset(3)     => reset_ddra_clk,
-    o_reset(4)     => reset_ddrb_clk,
-    o_reset(5)     => reset_eth_mac_0_tx_clk,
-    o_reset(6)     => reset_eth_mac_1_tx_clk,
-    o_reset(7)     => reset_dsp625
+    o_reset(3 downto 2)     => reset_xcvr_clk,
+    o_reset(4)     => reset_ddra_clk,
+    o_reset(5)     => reset_ddrb_clk,
+    o_reset(6)     => reset_eth_mac_0_tx_clk,
+    o_reset(7)     => reset_eth_mac_1_tx_clk,
+    o_reset(8)     => reset_dsp625
   );
 
 
@@ -149,7 +154,7 @@ axi_cheby_inst : entity work.clock_checker_cheby_1_0
     ClockCount_AXI_i    => std_logic_vector(axi_counter),
     ClockCount_DSP_i    => dsp_counter_axi_clk,
     ClockCount_JESD_FRAME_i => jesd_frame_counter_axi_clk,
-    ClockCount_JESD_XCVR_i => jesd_xcvr_axi_clk,
+    ClockCount_JESDA_XCVR_i => jesdA_xcvr_axi_clk,
     ClockCount_Eth_MAC_0_TX_CLK_i => eth_mac_0_tx_cnt_axi_clk,
     ClockCount_Eth_MAC_1_TX_CLK_i => eth_mac_1_tx_cnt_axi_clk,
 
@@ -174,7 +179,8 @@ axi_cheby_inst : entity work.clock_checker_cheby_1_0
     ClkCntReset_rready_o                 => reset_aximm_c_to_w.rready,
     ClkCntReset_rdata_i                  => reset_aximm_w_to_c.rdata,
     ClkCntReset_rresp_i                  => reset_aximm_w_to_c.rresp,
-    ClockCount_DSP_CLK625_i              => dsp_counter625_axi_clk
+    ClockCount_DSP_CLK625_i              => dsp_counter625_axi_clk,
+    ClockCount_JESDB_XCVR_i => jesdB_xcvr_axi_clk
   );
 PLLStatus_axi_clk(31 downto 8) <= (others => '0');
 
@@ -289,29 +295,54 @@ frame_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   );
 
 
-xcvr_cnt : process (i_jesd_xcvr_clk)
+xcvr_cntA : process (i_jesd_xcvr_clk(0))
 begin
-    if rising_edge(i_jesd_xcvr_clk) then
-        xcvr_counter   <= xcvr_counter + 1;
+    if rising_edge(i_jesd_xcvr_clk(0)) then
+        xcvrA_counter   <= xcvrA_counter + 1;
     end if;
-end process xcvr_cnt;
+end process xcvr_cntA;
+xcvr_cntB : process (i_jesd_xcvr_clk(1))
+begin
+    if rising_edge(i_jesd_xcvr_clk(1)) then
+        xcvrB_counter   <= xcvrB_counter + 1;
+    end if;
+end process xcvr_cntB;
 
-xcvr_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
+
+xcvrA_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
     g_extra_pipe_regs         => 0,
-    g_data_width              => xcvr_counter'length
+    g_data_width              => xcvrA_counter'length
   )
   port map(
-    i_clkA                    => i_jesd_xcvr_clk,
-    i_reset_clkA              => reset_xcvr_clk,
-    i_data_clkA               => std_logic_vector(xcvr_counter),
-    i_data_valid_clkA         => xcvr_counter_cc_ready,
-    o_data_ready_clkA         => xcvr_counter_cc_ready,
+    i_clkA                    => i_jesd_xcvr_clk(0),
+    i_reset_clkA              => reset_xcvr_clk(0),
+    i_data_clkA               => std_logic_vector(xcvrA_counter),
+    i_data_valid_clkA         => xcvrA_counter_cc_ready,
+    o_data_ready_clkA         => xcvrA_counter_cc_ready,
     o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
-    o_data                    => jesd_xcvr_axi_clk,
+    o_data                    => jesdA_xcvr_axi_clk,
+    o_data_valid              => open
+  );
+xcvrB_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
+    g_data_width              => xcvrB_counter'length
+  )
+  port map(
+    i_clkA                    => i_jesd_xcvr_clk(1),
+    i_reset_clkA              => reset_xcvr_clk(1),
+    i_data_clkA               => std_logic_vector(xcvrB_counter),
+    i_data_valid_clkA         => xcvrB_counter_cc_ready,
+    o_data_ready_clkA         => xcvrB_counter_cc_ready,
+    o_data_ack_clkA           => open,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
+    o_data                    => jesdB_xcvr_axi_clk,
     o_data_valid              => open
   );
 

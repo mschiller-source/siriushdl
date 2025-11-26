@@ -307,6 +307,7 @@ begin
     port map(
       i_clk               => clkA,
       i_data              => in_data,
+      i_div2_en           => '0', -- don't divide by 2.
       i_pipe(0)           => in_data_valid,
       o_data              => out_data,
       o_pipe(0)           => out_data_valid,

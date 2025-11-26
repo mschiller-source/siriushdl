@@ -156,7 +156,7 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
   -- Constants
   --------------------------------------------
   --------------------------------------------
-  constant tb_name : string := "dbe_output_packetizer_cocotb_1_0.vhd";
+  constant tb_name : string := "dbe_output_packetizer_cocotb_1_0.vhd"; -- @suppress "Unused declaration"
 
   constant num_processes : natural := 12;
   --constant p_0_sequencer : natural := 0;
@@ -260,7 +260,7 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
   signal now_ns                      : std_logic_vector(31 downto 0);
 
   signal axi_clk                     : std_logic; 
-  signal axi_srst                    : std_logic; 
+  signal axi_srst                    : std_logic;  -- @suppress "Signal axi_srst is never read"
 
   signal ing_clk_inputs              : std_logic_vector(c_num_ports-1 downto 0); 
   signal ing_srst_inputs             : std_logic_vector(c_num_ports-1 downto 0); 
@@ -317,8 +317,8 @@ architecture tb of dbe_output_packetizer_cocotb_1_0 is
   signal data_log_1_frame_valid      : std_logic;
   signal data_log_1_frame            : protocol_frame_record;
 
-  signal data_log_2_frame_valid      : std_logic;
-  signal data_log_2_frame            : protocol_frame_record;
+  signal data_log_2_frame_valid      : std_logic; -- @suppress "Signal data_log_2_frame_valid is never read"
+  signal data_log_2_frame            : protocol_frame_record; -- @suppress "Signal data_log_2_frame is never read"
 
   -- Monitors
   signal parser0_etype_err_cnt       : natural;
@@ -930,7 +930,7 @@ begin
     variable v_eth_hdr             : ethernet_frame_def;
     variable v_eth_inner_protocol  : protocol_frame_record;
     variable v_ipv4_hdr            : ipv4_header_def;
-    variable v_ipv4_inner_protocol : protocol_frame_record;
+    variable v_ipv4_inner_protocol : protocol_frame_record; -- @suppress "Variable v_ipv4_inner_protocol is never read"
     variable v_ipv4_checksum_err   : boolean;
   begin
     -- Start setup and control sequence here
@@ -996,7 +996,7 @@ begin
     variable v_eth_hdr             : ethernet_frame_def;
     variable v_eth_inner_protocol  : protocol_frame_record;
     variable v_ipv4_hdr            : ipv4_header_def;
-    variable v_ipv4_inner_protocol : protocol_frame_record;
+    variable v_ipv4_inner_protocol : protocol_frame_record; -- @suppress "Variable v_ipv4_inner_protocol is never read"
     variable v_ipv4_checksum_err   : boolean;
   begin
     -- Start setup and control sequence here
@@ -1062,7 +1062,7 @@ begin
     variable v_eth_hdr             : ethernet_frame_def;
     variable v_eth_inner_protocol  : protocol_frame_record;
     variable v_ipv4_hdr            : ipv4_header_def;
-    variable v_ipv4_inner_protocol : protocol_frame_record;
+    variable v_ipv4_inner_protocol : protocol_frame_record; -- @suppress "Variable v_ipv4_inner_protocol is never read"
     variable v_ipv4_checksum_err   : boolean;
   begin
     -- Start setup and control sequence here

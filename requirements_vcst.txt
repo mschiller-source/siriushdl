@@ -1,4 +1,4 @@
-casper_r2sdf_fft==0.0.6
+
 ./external_ip/cheby
 cocotb==1.9.2
 cocotb-bus==0.2.1

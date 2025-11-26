@@ -29,15 +29,15 @@ from sirius_python.tb_dbe_subband_generator_scheduler_1_0 import tb_dbe_subband_
 from sirius_python.tb_dbe_subband_generator_ifft_processor_1_0 import tb_dbe_subband_generator_ifft_processor_1_0
 from sirius_python.tb_dbe_subband_generator_nco_1_0 import tb_dbe_subband_generator_nco_1_0
 from sirius_python.tb_math_casper_wb_fft_dbe_axi_2_0 import tb_math_casper_wb_fft_dbe_axi_2_0
+from sirius_python.tb_math_fft_engine_1_0 import tb_math_fft_engine_1_0
 from sirius_python.tb_pseudo_random_gen_1_0 import tb_pseudo_random_gen_1_0_setup
 from sirius_python.tb_math_mult_wide_1_0 import tb_math_mult_wide_1_0_setup
-from sirius_python.compile_casper import compile_casper
 from sirius_python.compile_cern_general_cores import compile_cern_general_cores
 from sirius_python.compile_verilog_axi import compile_verilog_axi
 from sirius_python.compile_wb2axip import compile_wb2axip
 from sirius_python.compile_siriushdl import compile_siriushdl
 from sirius_python.tb_dbe_subband_generator_demo_1_0 import tb_dbe_subband_generator_demo_1_0
-from sirius_python.sirius_mmap import *
+from sirius_python.sirius_mmap import * # pyright: ignore[reportWildcardImportFromLibrary]
 from sirius_python.tb_seg_bus_bfm_1_0 import tb_seg_bus_bfm_1_0_setup
-from sirius_python.tb_dbe_switch_1_0 import *
-from sirius_python.tb_dbe_output_packetizer_1_0 import *
+from sirius_python.tb_dbe_switch_1_0 import * # pyright: ignore[reportWildcardImportFromLibrary]
+from sirius_python.tb_dbe_output_packetizer_1_0 import * # pyright: ignore[reportWildcardImportFromLibrary]

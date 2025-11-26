@@ -108,9 +108,9 @@ begin
   dsp625_clk_gen : process
   begin
     dsp625_clk <= '0';
-    wait for 800 ps;  --625MHz clock 
+    wait for 633.3333 ps;  --600MHz clock 
     dsp625_clk <= '1';
-    wait for 800 ps;
+    wait for 633.3333 ps;
     if test_done='1' then
       wait;
     end if;

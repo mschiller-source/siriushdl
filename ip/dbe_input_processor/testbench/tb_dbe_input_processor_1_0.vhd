@@ -209,7 +209,8 @@ uut : entity work.dbe_input_processor_1_0
     g_output_samples_wide  => c_output_samples_wide
   )
   port map(
-    i_phy_clk             => jclk, -- we don't use this in the testbench
+    i_phy_clk(0)          => jclk, -- we don't use this in the testbench
+    i_phy_clk(1)          => jclk,
     o_phy_reset           => open,
     i_pps_no_clock        => pps,
     --i_j204_rx_rst         => reset_jclk,

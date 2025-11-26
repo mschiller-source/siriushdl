@@ -7766,45 +7766,50 @@
 
 |0x08010
 |REG
-|ClockCheck.ClockCount_JESD_XCVR
-|ClockCheck_ClockCount_JESD_XCVR
+|ClockCheck.ClockCount_JESDA_XCVR
+|ClockCheck_ClockCount_JESDA_XCVR
 
 |0x08014
+|REG
+|ClockCheck.ClockCount_JESDB_XCVR
+|ClockCheck_ClockCount_JESDB_XCVR
+
+|0x08018
 |REG
 |ClockCheck.ClockCount_DDRA
 |ClockCheck_ClockCount_DDRA
 
-|0x08018
+|0x0801c
 |REG
 |ClockCheck.ClockCount_DDRB
 |ClockCheck_ClockCount_DDRB
 
-|0x0801c
+|0x08020
 |REG
 |ClockCheck.ClockCount_Eth_MAC_0_TX_CLK
 |ClockCheck_ClockCount_Eth_MAC_0_TX_CLK
 
-|0x08020
+|0x08024
 |REG
 |ClockCheck.ClockCount_Eth_MAC_1_TX_CLK
 |ClockCheck_ClockCount_Eth_MAC_1_TX_CLK
 
-|0x08024
+|0x08028
 |REG
 |ClockCheck.ClockCount_DSP_CLK625
 |ClockCheck_ClockCount_DSP_CLK625
 
-|0x08028-0x0802f
+|0x08030-0x08037
 |SUBMAP
 |ClockCheck.ClkCntReset
 |ClockCheck_ClkCntReset
 
-|0x08028
+|0x08030
 |REG
 |ClockCheck.ClkCntReset.ResetControl
 |ClockCheck_ClkCntReset_ResetControl
 
-|0x0802c
+|0x08034
 |REG
 |ClockCheck.ClkCntReset.ResetStatus
 |ClockCheck_ClkCntReset_ResetStatus

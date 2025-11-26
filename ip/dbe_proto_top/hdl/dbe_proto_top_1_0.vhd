@@ -71,11 +71,11 @@ entity dbe_proto_top_1_0 is
       i_jesd_locked_to_ref          : in std_logic;
       i_jesd_locked_to_data         : in std_logic;
       -- i_j204_rx_clk clock domain!
-			i_j204_phy_clk                : in std_logic;             -- 425Mhz From PHY
+			i_j204_phy_clk                : in std_logic_vector(1 downto 0);             -- 425Mhz From PHY
       i_j204_phy_data               : in slv_array(1 downto 0)(255 downto 0); -- needs to be parsed from Intel's phy interface!
       i_j204_phy_data_ready         : in slv_array(1 downto 0)(7 downto 0);
-      i_j204_status                 : in std_logic_vector(31 downto 0);
-      o_j204_phy_reset              : out std_logic;
+      i_j204_status                 : in std_logic_vector(31 downto 0); -- bits 15 downto 8 and 31 downto 24 are on phyclk 1, bits 23 downto 16 and bit 7 downto 0 are on phy clk 0
+      o_j204_phy_reset              : out std_logic_vector(1 downto 0); 
 
       
 
@@ -184,7 +184,7 @@ signal jesd_axis_to_subg_tready         : t_array_axi_s_w_to_c(c_jesd_count-1 do
 constant c_fftout_sample_width          : integer := 18;
 constant c_fftout_data_width            : integer := c_fftout_sample_width*2*c_output_samples_wide;
 constant c_fftout_tstrb_tkeep_length    : integer := integer(ceil(real(c_fftout_data_width)/8.0)); -- this might not be correct if c_data_length isn't a multiple of 8... think before changing c_data_length....
-constant c_fftout_tuser_width           : integer := 192+32;
+constant c_fftout_tuser_width           : integer := 1;
 
 signal fft_out_axis                     : t_axi_s_c_to_w(tdata(c_fftout_data_width-1 downto 0),tstrb(c_fftout_tstrb_tkeep_length-1 downto 0),tkeep(c_fftout_tstrb_tkeep_length-1 downto 0),tid(0 downto 0),tuser(c_fftout_tuser_width-1 downto 0),tdest(0 downto 0));
 signal fft_out_axis_tr                  : t_axi_s_w_to_c;
@@ -228,7 +228,7 @@ signal speca_out                        : t_axi_s_c_to_w(tdata(31 downto 0),tstr
 signal dsp_reset                        : std_logic;
 signal clk525_reset                     : std_logic;
 
-signal j204_phy_reset                   : std_logic;
+signal j204_phy_reset                   : std_logic_vector(1 downto 0);
 
 signal j204_frame_reset                 : std_logic;
 signal j204c_rx_avst_data               : slv_array(1 downto 0)(479 downto 0);
@@ -323,7 +323,7 @@ signal subg_message_axis                : t_axi_s_c_to_w(tdata(c_subg_out_dlen-1
 signal subg_message_axis_tready         : t_axi_s_w_to_c;
 
 -- This component is for the siriushdl_private subband generator which is not opensource due to patented content.
-component dbe_subband_generator_1_0
+component dbe_subband_generator_1_0 -- @suppress "Component declaration 'dbe_subband_generator_1_0' has none or multiple matching entity declarations"
   generic(
     g_fft_size                       : integer := 8192;
     g_ifft_size                      : integer := 512;
@@ -395,8 +395,8 @@ begin
         g_sh_unlock_threshold => 16
       )
       port map(
-        i_phy_clk             => i_j204_phy_clk,
-        i_phy_clk_reset       => j204_phy_reset,
+        i_phy_clk             => i_j204_phy_clk(idx),
+        i_phy_clk_reset       => j204_phy_reset(idx),
         i_data_from_phy       => i_j204_phy_data(idx),
         i_data_from_phy_valid => i_j204_phy_data_ready(idx),
         i_sys_ref             => i_sys_ref,
@@ -471,7 +471,7 @@ use_dbe_input_proc : if g_modules_to_include(2 downto 0)="111" generate
     );
 else generate
   j204_frame_reset              <= '1';
-  j204_phy_reset                <= '1';
+  j204_phy_reset                <= "11";
   validated_pps                 <= "00";
   jesd_axis(0).tdata            <= (others => '0');
   jesd_axis(0).tstart           <= '0';
@@ -1113,26 +1113,19 @@ gen_fft : if (g_modules_to_include(3)='1') and g_modules_to_include(2 downto 0)=
       g_input_has_tstart        => true,
       g_bitrevoutput            => false,
       g_use_fftshift            => false,
-      g_use_seperate            => false,
-      g_output_msb_order        => false,
       g_wb_factor               => c_output_samples_wide,
       g_fft_size                => g_nci_fft_size,
       g_input_width             => c_sample_width,
       g_output_width            => c_fftout_sample_width,
-      g_guard_w                 => 0,
       g_twiddle_width           => 18,
       g_stage_dat_w             => 18,
-      g_ovflw_behav             => "SATURATE",
-      g_use_round               => "ROUND",
-      g_use_mult_round          => "ROUND",
+
+      g_do_rounding             => true,
+      g_do_saturation           => true,
       g_meta_fifo_depth         => 16,
       g_data_buffsize           => 1024,
       g_data_almost_full_thresh => 768,
-      g_async_fifo              => false,
-      g_use_tid                 => false,
-      g_use_tdest               => false,
-      g_use_tuser               => true,
-      g_fft_cell_to_capture_ts  => 0
+      g_async_fifo              => false
     )
     port map(
       i_aximm_clk               => i_aximm_clk,
@@ -1252,7 +1245,7 @@ ClockCheck_inst : entity siriushdl.clock_checker_1_0
     i_jesd_locked_to_ref    => i_jesd_locked_to_ref,
     i_jesd_locked_to_data   => i_jesd_locked_to_data,
     i_dsp_clk               => i_dsp_clk_div2,
-    i_jesd_xcvr_clk         => i_j204_phy_clk,
+    i_jesd_xcvr_clk         => i_j204_phy_clk, -- we should add a clock checker for the other clock
     i_jesd_frame_clk        => i_j204_frame_clk,
     i_ddra_clk              => i_ddra_clock,
     i_ddrb_clk              => i_ddrb_clock,

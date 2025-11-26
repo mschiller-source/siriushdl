@@ -100,7 +100,7 @@ package dbe_subband_generator_pkg_1_0 is
 
 
 -- The Trailer word passes Math Overflow and Fifo Overflow information downstream
-  constant c_dbe_subg_footer_width            : integer := 4;
+  constant c_dbe_subg_footer_width            : integer := 8;
   constant c_dbe_subg_ftr_fft_mathoverflow    : integer := 0;  --BIT0 = MathOverflow, BIT1=SampleLoss
   constant c_dbe_subg_ftr_fft_sampleloss      : integer := 1;
   constant c_dbe_subg_ftr_ifft_mathoverflow   : integer := 2;  --BIT0 = MathOverflow, BIT1=SampleLoss

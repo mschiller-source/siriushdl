@@ -32,7 +32,6 @@ pip install tk
 pip install wheel
 pip install pytest
 pip install numpy
-pip install casper_r2sdf_fft
 pip install external_ip/vunit/.
 pip install external_ip/cheby/.
 pip install -e .

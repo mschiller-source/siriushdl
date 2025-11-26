@@ -42,9 +42,9 @@ entity dbe_input_processor_1_0 is
   );
   port(
       -- This block doesn't use the phy clock directly, but we do provide a phy reset signal output synced to the other
-      i_phy_clk                     : in std_logic;
-      i_jesd_status                 : in std_logic_vector(31 downto 0);
-      o_phy_reset                   : out std_logic;
+      i_phy_clk                     : in std_logic_vector(1 downto 0);
+      i_jesd_status                 : in std_logic_vector(31 downto 0); -- bits 15 downto 8 and 31 downto 24 are on phyclk 1, bits 23 downto 16 and bit 7 downto 0 are on phy clk 0
+      o_phy_reset                   : out std_logic_vector(1 downto 0);
 
       -- no defined clock
       i_pps_no_clock                : in std_logic;
@@ -122,8 +122,10 @@ signal dsp_reset_p1                 : std_logic;
 signal reset_aximm_c_to_w           : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal reset_aximm_w_to_c           : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 signal jesd_status_aximm            : std_logic_vector(31 downto 0);
-signal jesd_status_cc_ready         : std_logic;
-signal phy_reset                    : std_logic;
+signal jesd_statusA_cc_ready        : std_logic;
+signal jesd_statusB_cc_ready        : std_logic;
+
+signal phy_reset                    : std_logic_vector(1 downto 0);
 signal start_channel_pair           : std_logic_vector(g_input_processor_cnt-1 downto 0);
 signal start_channel_local          : std_logic_vector(g_input_processor_cnt-1 downto 0);
 begin
@@ -248,7 +250,7 @@ end generate dbe_message_resize_gen;
 reset_gen : entity siriushdl.aximm_reset_1_0
   generic map(
     g_pipereset         => (others => 0),
-    g_num_reset_outputs => 5
+    g_num_reset_outputs => 6
   )
   port map(
     i_aximm_clk    => i_aximm_clk,
@@ -259,12 +261,12 @@ reset_gen : entity siriushdl.aximm_reset_1_0
     i_reset_clk(1) => i_dsp_clk,
     i_reset_clk(2) => i_aximm_clk,
     i_reset_clk(3) => i_j204_rx_clk,
-    i_reset_clk(4) => i_phy_clk,
+    i_reset_clk(5 downto 4) => i_phy_clk,
     o_reset(0)     => j204_rx_rst,
     o_reset(1)     => dsp_reset_p3,
     o_reset(2)     => o_jesd_pllreset,
     o_reset(3)     => o_jesd_reset,
-    o_reset(4)     => phy_reset
+    o_reset(5 downto 4)     => phy_reset
   );
 o_phy_reset <= phy_reset;
 reg_reset_delay : process (i_dsp_clk)
@@ -276,24 +278,48 @@ begin
   end if;
 end process reg_reset_delay;
 
-jesd_status_cc : entity work.cc_bus_ack_sync_1_0
+jesd_status_ccA : entity work.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
-    g_extra_pipe_regs => 0,
-    g_data_width              => i_jesd_status'length
+    g_extra_pipe_regs         => 0,
+    g_data_width              => 16
   )
   port map(
-    i_clkA                    => i_phy_clk,
-    i_reset_clkA              => phy_reset,
-    i_data_clkA               => std_logic_vector(i_jesd_status),
-    i_data_valid_clkA         => jesd_status_cc_ready,
-    o_data_ready_clkA         => jesd_status_cc_ready,
+    i_clkA                    => i_phy_clk(0),
+    i_reset_clkA              => phy_reset(0),
+    i_data_clkA(07 downto 00) => std_logic_vector(i_jesd_status(07 downto 00)),
+    i_data_clkA(15 downto 08) => std_logic_vector(i_jesd_status(23 downto 16)),
+    i_data_valid_clkA         => jesd_statusA_cc_ready,
+    o_data_ready_clkA         => jesd_statusA_cc_ready,
     o_data_ack_clkA           => open,
     i_clkB                    => i_aximm_clk,
     i_reset_clkB              => i_aximm_reset,
-    o_data                    => jesd_status_aximm,
+    o_data(07 downto 00)      => jesd_status_aximm(07 downto 00),
+    o_data(15 downto 08)      => jesd_status_aximm(23 downto 16),
     o_data_valid              => open
   );
+
+jesd_status_ccB : entity work.cc_bus_ack_sync_1_0
+  generic map(
+    g_delay_valid_clkb_cycles => 2,
+    g_extra_pipe_regs         => 0,
+    g_data_width              => 16
+  )
+  port map(
+    i_clkA                    => i_phy_clk(1),
+    i_reset_clkA              => phy_reset(1),
+    i_data_clkA(07 downto 00) => std_logic_vector(i_jesd_status(15 downto 08)),
+    i_data_clkA(15 downto 08) => std_logic_vector(i_jesd_status(31 downto 24)),
+    i_data_valid_clkA         => jesd_statusB_cc_ready,
+    o_data_ready_clkA         => jesd_statusB_cc_ready,
+    o_data_ack_clkA           => open,
+    i_clkB                    => i_aximm_clk,
+    i_reset_clkB              => i_aximm_reset,
+    o_data(07 downto 00)      => jesd_status_aximm(15 downto 08),
+    o_data(15 downto 08)      => jesd_status_aximm(31 downto 24),
+    o_data_valid              => open
+  );
+
 
 jesd_axi_mm_inst : entity work.dbe_input_processor_cheby_1_0
   port map(

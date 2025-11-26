@@ -284,9 +284,9 @@ architecture tb of tb_eth_mac_ip_adapter_1_0 is
   signal eth_mac_pll_clk       : std_logic;
   signal eth_mac_pll_srst      : std_logic;
   signal tx_clk                : std_logic;
-  signal tx_clk_srst           : std_logic;
+  signal tx_clk_srst           : std_logic; -- @suppress "Signal tx_clk_srst is never read"
   signal rx_clk                : std_logic;
-  signal rx_clk_srst           : std_logic;
+  signal rx_clk_srst           : std_logic; -- @suppress "Signal rx_clk_srst is never read"
 
   -- Receiever
   signal seg_bus_rx_ready : std_logic; -- @suppress "Signal seg_bus_rx_ready is never read"

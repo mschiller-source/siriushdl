@@ -11,10 +11,10 @@
 #--------------------------------------------------------------------------------
 import typing
 import cocotb
-from vcst.utils import set_top_level,parameterize_test
-from cocotb.result import TestSuccess, TestFailure
-from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout
-from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame
+from vcst.utils import set_top_level,parameterize_test # pyright: ignore[reportMissingImports]
+from cocotb.result import TestSuccess, TestFailure # pyright: ignore[reportMissingImports]
+from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout # pyright: ignore[reportMissingImports]
+from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame # pyright: ignore[reportMissingImports]
 from decimal import Decimal
 #from sirius_hdl_coco_helpers_1_0 import reset_dut,sg_sched_params,release_axi_reset,sirius_helpers.sg_sched_subband_config
 import sirius_python.sirius_hdl_coco_helpers_1_0 as sirius_helpers
@@ -25,7 +25,9 @@ from sirius_python.sirius_mmap import dbe_proto_top_consts as dbe_mm
 import logging
 import itertools
 import numpy as np
-from casper_r2sdf_fft import twiddle_gen,pfft,roundsat
+#from casper_r2sdf_fft import twiddle_gen,pfft,roundsat
+from sirius_python.math_fft_engine_1_0 import twiddle_gen,pfft
+from sirius_python.math_round_sat_1_0 import roundsat
 from scipy import io
 from scipy.fft import fft, ifft,fftshift
 import math
@@ -236,7 +238,7 @@ async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,da
 
 
 
-@cocotb.coroutine
+@cocotb.coroutine  # pyright: ignore[reportAttributeAccessIssue]
 async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_config16k:sirius_helpers.sg_demo_params,data_to_transmit8192,data_to_transmit16k,nco,idle_inserter=None,backpressure_inserter=None):
     await sirius_helpers.reset_dut(resetsig=dut.aximm_reset,clksig=dut.aximm_clk, duration_ns=500)
     dut._log.info(f"Releasing AXI Resets")
@@ -347,7 +349,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
         out_samples_dec=out_samples//4
 
 
-    sink_taskA = cocotb.start_soon(check_odata(dut,axis_sinkout,test_config,data_to_transmit,fnbase,out_samples_dec,nco))
+    sink_taskA = cocotb.start_soon(check_odata(dut,axis_sinkout,test_config,data_to_transmit,fnbase,out_samples_dec,nco))  # pyright: ignore[reportAttributeAccessIssue]
     #sink_task_fftin = cocotb.start_soon(process_gen_packet(dut,axis_sinkfftin,test_config,data_to_transmit,"sg_fftin.mat",8192,1,12))
     #sink_task_fftout = cocotb.start_soon(process_gen_packet(dut,axis_sinkfftout,test_config,data_to_transmit,"sg_fftout.mat",8192,1,18))
 #
@@ -428,7 +430,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
                                         FirstPacketStartTime=test_config.ovbuff_params.first_packet_sample_num[ov_bufidx],
                                         FFTScaleSchedule=test_config.ovbuff_params.fft_scale_sched[ov_bufidx],
                                         samples_per_word=test_config.ovbuff_params.samples_per_dword)
-    error_task = cocotb.start_soon(check_errors(dut,axil_master,100))
+    error_task = cocotb.start_soon(check_errors(dut,axil_master,100)) # pyright: ignore[reportAttributeAccessIssue]
     await Timer(time=Decimal(value=1000), units="ns")
     
     # Now we need to send the data over the AXI Bus
@@ -683,7 +685,7 @@ ditherPrngMaxPhaseBits = 8
 #####################
 # Defer loading the ROMs until testbench is up and running
 # Load ROMs from testbench top level
-nco = DbeSubbandGeneratorNco(samplesPerWord, bitsPerIQ, phaseAccumBits, lutTableDepthLog, ditherScalarLog, ditherPrngMaxPhaseBits, hdlFullCosineLut=None, hdlFullSineLut=None)
+nco = DbeSubbandGeneratorNco(samplesPerWord, bitsPerIQ, phaseAccumBits, lutTableDepthLog, ditherScalarLog, ditherPrngMaxPhaseBits, hdlFullCosineLut=None, hdlFullSineLut=None) # pyright: ignore[reportArgumentType]
 
 
 basic_config8192 = create_config(8192,512)

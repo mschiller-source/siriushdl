@@ -25,7 +25,7 @@ library cern_general_cores;
 
 entity eth_mac_ip_adapter_1_0 is
   generic (
-    arst0_srst1          : std_logic;
+    arst0_srst1          : std_logic; -- @suppress "Unused generic: arst0_srst1 is not used in siriushdl.eth_mac_ip_adapter_1_0(rtl)"
     rst_act_lvl          : std_logic;
     seg_bus_width        : natural range 64 to 1024;
     num_segs             : natural range 1 to 16;

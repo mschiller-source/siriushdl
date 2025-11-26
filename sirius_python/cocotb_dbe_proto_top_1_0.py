@@ -27,7 +27,8 @@ from sirius_python.sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,wr
 import logging
 from sirius_mmap import dbe_proto_top_consts as dbe_mm
 from scipy.io import loadmat
-from casper_r2sdf_fft import pfft
+from sirius_python.math_fft_engine_1_0 import twiddle_gen,pfft
+from sirius_python.math_round_sat_1_0 import roundsat
 import sirius_python.dsp_nci_spec_analyzer_1_0 as dsp_nci
 
 def print_header(header):

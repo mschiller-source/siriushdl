@@ -68,8 +68,15 @@ memory-map:
       x-hdl:
         type: wire
   - reg:
-      name: ClockCount_JESD_XCVR
-      description: Counter on JESD XCVR Clock Domain
+      name: ClockCount_JESDA_XCVR
+      description: Counter on JESDA XCVR Clock Domain
+      width: 32
+      access: ro
+      x-hdl:
+        type: wire
+  - reg:
+      name: ClockCount_JESDB_XCVR
+      description: Counter on JESDB XCVR Clock Domain
       width: 32
       access: ro
       x-hdl:

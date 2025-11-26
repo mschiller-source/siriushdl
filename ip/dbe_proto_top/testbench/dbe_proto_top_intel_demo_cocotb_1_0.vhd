@@ -29,8 +29,9 @@ use siriushdl.jesd_input_processor_with_aximm_cheby_1_0_consts_pkg.all;
 use siriushdl.dbe_input_processor_cheby_1_0_consts_pkg.all;
 use work.aximm_fpga_version_cheby_1_0_consts_pkg.all;
 use std.textio.all;
-library r2sdf_fft_lib;
-use r2sdf_fft_lib.twiddlesPkg.all;
+use siriushdl.math_fft_pkg_1_0.all;
+use siriushdl.pkg_testbench_def.all;
+
 
 entity dbe_proto_top_intel_demo_cocotb_1_0 is
   generic (     
@@ -76,7 +77,7 @@ entity dbe_proto_top_intel_demo_cocotb_1_0 is
 
       aximml_awvalid                : in    std_logic;
       aximml_awready                : out   std_logic;
-      aximml_awaddr                 : in    std_logic_vector(15 downto 0);
+      aximml_awaddr                 : in    std_logic_vector(19 downto 0);
       aximml_awprot                 : in    std_logic_vector(2 downto 0);
       aximml_wvalid                 : in    std_logic;
       aximml_wready                 : out   std_logic;
@@ -87,7 +88,7 @@ entity dbe_proto_top_intel_demo_cocotb_1_0 is
       aximml_bresp                  : out   std_logic_vector(1 downto 0);
       aximml_arvalid                : in    std_logic;
       aximml_arready                : out   std_logic;
-      aximml_araddr                 : in    std_logic_vector(15 downto 0);
+      aximml_araddr                 : in    std_logic_vector(19 downto 0);
       aximml_arprot                 : in    std_logic_vector(2 downto 0);
       aximml_rvalid                 : out   std_logic;
       aximml_rready                 : in    std_logic;
@@ -203,6 +204,7 @@ architecture dbe_proto_top_intel_demo_cocotb_1_0_arch of dbe_proto_top_intel_dem
 
 constant c_fft_size_log2 : integer := 13;
 constant c_twiddle_width : integer := 18;
+signal nc_phy_reset : std_logic; -- @suppress "Signal nc_phy_reset is never read"
 
 begin
 phy_gen : process
@@ -329,14 +331,14 @@ dumptwidroms : PROCESS
 
       report "FFTsize = " & integer'image(fftsize) & " Twiddle Width = " & integer'image(c_twiddle_width) severity note;
       for k in 0 to fftsize-1 loop
-          twidI           := gen_twiddle_factor(k,0,stageidx,1,c_twiddle_width,false,true);
+          twidI           := gen_twiddle_factor(k,fftsize,c_twiddle_width,false,true);
           --twidIR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,true);
           temp_number     := to_integer(twidI);
           write(line_var,temp_number);
           writeline(text_file,line_var);
           --write(line_var,twidIR);
           --writeline(textR_file,line_var);
-          twidQ           := gen_twiddle_factor(k,0,stageidx,1,c_twiddle_width,false,false);
+          twidQ           := gen_twiddle_factor(k,fftsize,c_twiddle_width,false,false);
           --twidQR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,false);
           temp_number     := to_integer(twidQ);
           write(line_var,temp_number);
@@ -375,7 +377,8 @@ uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
         i_sys_pll_lock                          => '1',
         i_jesd_locked_to_ref                    => '1',
         i_jesd_locked_to_data                   => '1',
-        i_j204_phy_clk                          => j204_phy_clk,
+        i_j204_phy_clk(0)                       => j204_phy_clk,
+        i_j204_phy_clk(1)                       => j204_phy_clk,
         i_j204_datalane0                        => i_data_from_phyA(31 downto 0),
         i_j204_datalane0_valid                  => i_data_from_phyA_valid,
         i_j204_datalane1                        => i_data_from_phyA(63 downto 32),
@@ -411,7 +414,8 @@ uut : entity siriushdl.dbe_proto_top_intel_demo_1_0
         i_j204_phy_data_ready                   => i_j204_phy_data_ready,
         i_lane_lock_to_ref                      => i_lane_lock_to_ref,
         i_lane_lock_to_data                     => i_lane_lock_to_data,
-        o_j204_phy_reset                        => o_j204_phy_reset,
+        o_j204_phy_reset(0)                     => o_j204_phy_reset,
+        o_j204_phy_reset(1)                     => nc_phy_reset,
         i_j204_frame_clk                        => j204_frame_clk,
         i_aximm_clk                             => aximm_clk,
         i_aximm_reset                           => i_aximm_reset,

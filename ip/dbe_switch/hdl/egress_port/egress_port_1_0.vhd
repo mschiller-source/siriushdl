@@ -296,7 +296,9 @@ begin
       eth_stats_arready_i                      => eth_stats_axi_w_to_c.arready,
       eth_stats_rvalid_i                       => eth_stats_axi_w_to_c.rvalid,
       eth_stats_rdata_i                        => eth_stats_axi_w_to_c.rdata ,
-      eth_stats_rresp_i                        => eth_stats_axi_w_to_c.rresp
+      eth_stats_rresp_i                        => eth_stats_axi_w_to_c.rresp,
+      eth_stats_ctrl_stats_req_clear_o         => open,
+      eth_stats_ctrl_stats_req_sample_o        => open
   );
 
 

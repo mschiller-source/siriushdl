@@ -11,10 +11,10 @@
 #--------------------------------------------------------------------------------
 import typing
 import cocotb
-from vcst.utils import set_top_level,parameterize_test
-from cocotb.result import TestSuccess, TestFailure
-from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout
-from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame
+from vcst.utils import set_top_level,parameterize_test # pyright: ignore[reportMissingImports]
+from cocotb.result import TestSuccess, TestFailure # pyright: ignore[reportMissingImports]
+from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout # pyright: ignore[reportMissingImports]
+from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame # pyright: ignore[reportMissingImports]
 from decimal import Decimal
 from sirius_python.sirius_hdl_coco_helpers_1_0 import reset_dut,sg_sched_params,release_axi_reset,sg_sched_subband_config
 #from cocotb_subband_generator_helpers import gen_header_word,ifft_filt_write,subband_config_write,start_scheduler,ifft_proc_model
@@ -23,7 +23,8 @@ from sirius_python.sirius_mmap import dbe_proto_top_consts as dbe_mm
 import logging
 import itertools
 import numpy as np
-from casper_r2sdf_fft import twiddle_gen,pfft,roundsat
+from sirius_python.math_fft_engine_1_0 import twiddle_gen,pfft
+from sirius_python.math_round_sat_1_0 import roundsat
 from scipy import io
 from scipy.fft import fft, ifft,fftshift
 import math
@@ -34,7 +35,7 @@ async def tb_load_roms(dut, nco):
   hdlFullSineLut = np.zeros(2**(nco.lutTableDepthLog+2), dtype=np.int32)
   for addr in range(2**(nco.lutTableDepthLog+2)):
     dut.i_phase_addr.value = addr
-    await Timer(1, units="ns")
+    await Timer(1, units="ns") # type: ignore
     hdlFullCosineLut[addr] = nco.to_signed_int(int(dut.o_cosine_rom.value), nco.bitsPerIQ)
     hdlFullSineLut[addr] = nco.to_signed_int(int(dut.o_sine_rom.value), nco.bitsPerIQ)
 
@@ -216,7 +217,22 @@ async def gen_ifft_proc_in(dut,axis_source,test_config:sg_sched_params,data_to_s
       #print(f"pck={dword}") # type: ignore
       await axis_source.send(dword) # type: ignore
       await axis_source.wait()
-      for waitidx in range(24): # 24clocks between packets should create darn near 8GSPS*1.3333 = 10.667GSPS at 700MHz.
+      for waitidx in range(22): # The spacing at 8192 FFT is 224 frequency cells between FFTs, with 4 IFFTs implemented this processor will typically not be assigned again for quite some time
+                                    # example 
+                                    # IFFT0 = 1000 (start)
+                                    # IFFT1 = 1224 (Start)
+                                    # IFFT2 = 1448 (Start)
+                                    # IFFT3 = 1672 (start)
+                                    # IFFT0 (processing 4) = 1896
+                                    # Since we are processing 512 cells, IFFT0 ended with 1511 (inclusive)  1896-1512 = 384/16 = 24-2(header/footer) = 22 cycles between packets
+                                    # This ASSUMES the clock rate is high enough that buffering isn't being used to save the day.  [by taking advantage of the extra clocks at the beginning/end of the FFT that exist because we don't process ~20% of bandwidth]
+                                    # But that should be the case, as the real block plans to use 1024 IFFT
+                                    # What would this be for 1024?
+                                    # IFFT0 = 1000 (Start)
+                                    # IFFT1 = 1448
+                                    # IFFT2 = 1896
+                                    # IFFT3 = 2344
+                                    # IFFT0(4) = 2792 (start)  IFFT0 ended with 2023 (inclusive), 2792-2024 = 768/16 = 48-2 (header/footer) = 46 cycles between packets [which is why we sim the harder 512 case]
           await RisingEdge(dut.dsp_clk)
       # Prep for the next packet to transmit
       if input_packet>20:
@@ -225,7 +241,7 @@ async def gen_ifft_proc_in(dut,axis_source,test_config:sg_sched_params,data_to_s
           link_valid=1
     return packets_to_sim
 
-@cocotb.coroutine
+@cocotb.coroutine # pyright: ignore[reportAttributeAccessIssue]
 async def sg_scheduler_test(dut,test_config:sg_sched_params,nco,idle_inserter=None,backpressure_inserter=None):
     
     packets_to_sim = test_config.packets_to_sim
@@ -241,8 +257,8 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,nco,idle_inserter=No
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximm"),
                                 dut.aximm_clk,
                                 dut.aximm_reset)
-    axil_master.write_if.log.setLevel(logging.WARN)
-    axil_master.read_if.log.setLevel(logging.WARN)
+    axil_master.write_if.log.setLevel(logging.WARN) # type: ignore
+    axil_master.read_if.log.setLevel(logging.WARN) # type: ignore
     if idle_inserter is not None:
         axis_source.set_pause_generator(idle_inserter())
     if backpressure_inserter is not None:
@@ -303,7 +319,7 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,nco,idle_inserter=No
     #print(f"Max real fftdata={np.max(np.abs(np.real(fftdata)))} Max imag fftdata={np.max(np.abs(np.imag(fftdata)))}")
     data_to_send = roundsat(fftdata/8,1,17,0,1,1,1)
     #print(f"Max real data_to_send={np.max(np.abs(np.real(data_to_send)))} Max imag data_to_send={np.max(np.abs(np.imag(data_to_send)))}")
-    sink_task = cocotb.start_soon(check_ifft_proc_out(dut,axis_sink,test_config,coef_real,coef_imag,data_to_send,nco))
+    sink_task = cocotb.start_soon(check_ifft_proc_out(dut,axis_sink,test_config,coef_real,coef_imag,data_to_send,nco)) # pyright: ignore[reportAttributeAccessIssue]
 
 
     matdict = {}
@@ -344,7 +360,7 @@ ditherPrngMaxPhaseBits = 8
 #####################
 # Defer loading the ROMs until testbench is up and running
 # Load ROMs from testbench top level
-nco = DbeSubbandGeneratorNco(samplesPerWord, bitsPerIQ, phaseAccumBits, lutTableDepthLog, ditherScalarLog, ditherPrngMaxPhaseBits, hdlFullCosineLut=None, hdlFullSineLut=None)
+nco = DbeSubbandGeneratorNco(samplesPerWord, bitsPerIQ, phaseAccumBits, lutTableDepthLog, ditherScalarLog, ditherPrngMaxPhaseBits, hdlFullCosineLut=None, hdlFullSineLut=None) # type: ignore
 
 # to test the parsing at different shifts we shift subband_center by 225
 # since 225 mod 16 = 1, that causes all possible 16 shifts to be tested at least once

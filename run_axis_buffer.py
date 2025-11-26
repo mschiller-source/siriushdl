@@ -38,8 +38,6 @@ vu.add_random()
 vu.add_verification_components()
 script_dir,_ = split(abspath(__file__))
 
-# Compile Casper
-sp.compile_casper(vu,script_dir,args)
 # Compile Cern General Cores
 cgc=sp.compile_cern_general_cores(vu,script_dir,args)
 # Compile verilog_axi (required by wb2axip)

@@ -220,8 +220,8 @@ versal_generate_notm_gen : if g_is_xilinx  generate
         end if;          
       end if;
     end process cmplmult_oreg_versal;
-    o_data_real                           <= pr(o_data_real'length-1 downto 0);
-    o_data_imag                           <= pi(o_data_imag'length-1 downto 0);
+    o_data_real                           <= resize(pr,o_data_real'length);
+    o_data_imag                           <= resize(pi,o_data_imag'length);
     o_pipe                                <= pipe_d(c_versal_pipe_delay-1)(g_pipe_width downto 1);
     o_data_valid                          <= pipe_d(c_versal_pipe_delay-1)(0);
 end generate versal_generate_notm_gen; 

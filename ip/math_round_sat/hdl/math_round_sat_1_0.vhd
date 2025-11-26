@@ -37,6 +37,7 @@ entity math_round_sat_1_0 is
     --i_reset                   : in  std_logic;
     
     i_data                    : in  signed(g_input_int_width+g_input_frac_width downto 0);  -- Data S<g_input_int_width>.<g_input_frac_width> for (g_input_frac_width+g_input_int_width)+1 total bit
+    i_div2_en                 : in std_logic := '0';
     i_pipe                    : in  std_logic_vector(g_pipe_width-1 downto 0) := (others => '0');
     
     
@@ -50,9 +51,9 @@ entity math_round_sat_1_0 is
 end entity math_round_sat_1_0;
 
 architecture math_round_sat_1_0_arch of math_round_sat_1_0 is
-constant c_bits_to_round        : integer := g_input_frac_width-g_output_frac_width;
+constant c_bits_to_round        : integer := g_input_frac_width-g_output_frac_width+1;
 
-signal pre_round_data           : signed(g_input_int_width+g_input_frac_width+1 downto 0); 
+signal pre_round_data           : signed(g_input_int_width+g_input_frac_width+2 downto 0); 
 signal pre_round_pipe           : std_logic_vector(g_pipe_width-1 downto 0);
 signal rounded_pipe             : std_logic_vector(g_pipe_width-1 downto 0);
 signal rounded_data             : signed(g_input_int_width+g_output_frac_width+1 downto 0); 
@@ -60,7 +61,11 @@ begin
 input_register : process (i_clk)
 begin
   if rising_edge(i_clk) then
-    pre_round_data              <= resize(i_data,pre_round_data'length); -- Increase by 1 bit for potential round off overflow.
+    if i_div2_en='1' then --implement div2 support
+      pre_round_data            <= resize(i_data,pre_round_data'length); -- Increase by 1 bit for potential round off overflow.
+    else
+      pre_round_data            <= resize(i_data & "0",pre_round_data'length); -- Increase by 1 bit for potential round off overflow.
+    end if;
     pre_round_pipe              <= i_pipe;
   end if;
 end process input_register;
@@ -151,7 +156,7 @@ else generate
   begin
     if rising_edge(i_clk) then
       assert (g_input_int_width+g_output_frac_width+2)=(g_input_int_width+g_input_frac_width+2) report "Unexpected data widths in generate" severity failure;
-      rounded_data                        <= pre_round_data; -- @suppress "Incorrect array size in assignment: expected (<g_input_int_width + g_output_frac_width + 2>) but was (<g_input_int_width + g_input_frac_width + 2>)" -- @suppress "Incorrect array size in assignment: expected (<g_input_int_width + g_output_frac_width + 2>) but was (<g_input_frac_width + g_input_int_width + 2>)"
+      rounded_data                        <= pre_round_data(pre_round_data'length-1 downto 1); -- @suppress "Incorrect array size in assignment: expected (<g_input_int_width + g_output_frac_width + 2>) but was (<g_input_int_width + g_input_frac_width + 2>)" -- @suppress "Incorrect array size in assignment: expected (<g_input_int_width + g_output_frac_width + 2>) but was (<g_input_frac_width + g_input_int_width + 2>)"
       rounded_pipe                        <= pre_round_pipe;
     end if;
   end process noround_proc;

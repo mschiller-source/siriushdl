@@ -26,45 +26,50 @@
 
 |0x10
 |REG
-|ClockCount_JESD_XCVR
-|ClockCount_JESD_XCVR
+|ClockCount_JESDA_XCVR
+|ClockCount_JESDA_XCVR
 
 |0x14
 |REG
-|ClockCount_DDRA
-|ClockCount_DDRA
+|ClockCount_JESDB_XCVR
+|ClockCount_JESDB_XCVR
 
 |0x18
 |REG
-|ClockCount_DDRB
-|ClockCount_DDRB
+|ClockCount_DDRA
+|ClockCount_DDRA
 
 |0x1c
 |REG
-|ClockCount_Eth_MAC_0_TX_CLK
-|ClockCount_Eth_MAC_0_TX_CLK
+|ClockCount_DDRB
+|ClockCount_DDRB
 
 |0x20
 |REG
+|ClockCount_Eth_MAC_0_TX_CLK
+|ClockCount_Eth_MAC_0_TX_CLK
+
+|0x24
+|REG
 |ClockCount_Eth_MAC_1_TX_CLK
 |ClockCount_Eth_MAC_1_TX_CLK
 
-|0x24
+|0x28
 |REG
 |ClockCount_DSP_CLK625
 |ClockCount_DSP_CLK625
 
-|0x28-0x2f
+|0x30-0x37
 |SUBMAP
 |ClkCntReset
 |ClkCntReset
 
-|0x28
+|0x30
 |REG
 |ClkCntReset.ResetControl
 |ClkCntReset_ResetControl
 
-|0x2c
+|0x34
 |REG
 |ClkCntReset.ResetStatus
 |ClkCntReset_ResetStatus
@@ -341,14 +346,14 @@ Counter on JESD FRAME Clock Domain
 
 8+s| ClockCount_JESD_FRAME[7:0]
 |===
-=== ClockCount_JESD_XCVR
+=== ClockCount_JESDA_XCVR
 [horizontal]
-HDL name:: ClockCount_JESD_XCVR
+HDL name:: ClockCount_JESDA_XCVR
 address:: 0x10
 block offset:: 0x10
 access mode:: ro
 
-Counter on JESD XCVR Clock Domain
+Counter on JESDA XCVR Clock Domain
 
 [cols="8*^"]
 |===
@@ -362,7 +367,7 @@ Counter on JESD XCVR Clock Domain
 | 25
 | 24
 
-8+s| ClockCount_JESD_XCVR[31:24]
+8+s| ClockCount_JESDA_XCVR[31:24]
 
 | 23
 | 22
@@ -373,7 +378,7 @@ Counter on JESD XCVR Clock Domain
 | 17
 | 16
 
-8+s| ClockCount_JESD_XCVR[23:16]
+8+s| ClockCount_JESDA_XCVR[23:16]
 
 | 15
 | 14
@@ -384,7 +389,7 @@ Counter on JESD XCVR Clock Domain
 | 9
 | 8
 
-8+s| ClockCount_JESD_XCVR[15:8]
+8+s| ClockCount_JESDA_XCVR[15:8]
 
 | 7
 | 6
@@ -395,13 +400,69 @@ Counter on JESD XCVR Clock Domain
 | 1
 | 0
 
-8+s| ClockCount_JESD_XCVR[7:0]
+8+s| ClockCount_JESDA_XCVR[7:0]
+|===
+=== ClockCount_JESDB_XCVR
+[horizontal]
+HDL name:: ClockCount_JESDB_XCVR
+address:: 0x14
+block offset:: 0x14
+access mode:: ro
+
+Counter on JESDB XCVR Clock Domain
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| ClockCount_JESDB_XCVR[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| ClockCount_JESDB_XCVR[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| ClockCount_JESDB_XCVR[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| ClockCount_JESDB_XCVR[7:0]
 |===
 === ClockCount_DDRA
 [horizontal]
 HDL name:: ClockCount_DDRA
-address:: 0x14
-block offset:: 0x14
+address:: 0x18
+block offset:: 0x18
 access mode:: ro
 
 Counter on DDRA Clock Domain
@@ -456,8 +517,8 @@ Counter on DDRA Clock Domain
 === ClockCount_DDRB
 [horizontal]
 HDL name:: ClockCount_DDRB
-address:: 0x18
-block offset:: 0x18
+address:: 0x1c
+block offset:: 0x1c
 access mode:: ro
 
 Counter on DDRB Clock Domain
@@ -512,8 +573,8 @@ Counter on DDRB Clock Domain
 === ClockCount_Eth_MAC_0_TX_CLK
 [horizontal]
 HDL name:: ClockCount_Eth_MAC_0_TX_CLK
-address:: 0x1c
-block offset:: 0x1c
+address:: 0x20
+block offset:: 0x20
 access mode:: ro
 
 Counter on Ethernet MAC 0 TX Clock Domain
@@ -568,8 +629,8 @@ Counter on Ethernet MAC 0 TX Clock Domain
 === ClockCount_Eth_MAC_1_TX_CLK
 [horizontal]
 HDL name:: ClockCount_Eth_MAC_1_TX_CLK
-address:: 0x20
-block offset:: 0x20
+address:: 0x24
+block offset:: 0x24
 access mode:: ro
 
 Counter on Ethernet MAC 1 TX Clock Domain
@@ -624,8 +685,8 @@ Counter on Ethernet MAC 1 TX Clock Domain
 === ClockCount_DSP_CLK625
 [horizontal]
 HDL name:: ClockCount_DSP_CLK625
-address:: 0x24
-block offset:: 0x24
+address:: 0x28
+block offset:: 0x28
 access mode:: ro
 
 Counter on DSP Clock 625Mhz
@@ -680,7 +741,7 @@ Counter on DSP Clock 625Mhz
 === ClkCntReset.ResetControl
 [horizontal]
 HDL name:: ClkCntReset_ResetControl
-address:: 0x28
+address:: 0x30
 block offset:: 0x0
 access mode:: rw
 
@@ -762,7 +823,7 @@ Negative asserted Reset, set to '0' to reset a domain, set to '1' to release res
 === ClkCntReset.ResetStatus
 [horizontal]
 HDL name:: ClkCntReset_ResetStatus
-address:: 0x2c
+address:: 0x34
 block offset:: 0x4
 access mode:: ro
 

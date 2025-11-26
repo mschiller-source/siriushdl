@@ -65,7 +65,7 @@ entity dbe_output_packetizer_scheduler_1_0 is
     -- Status
     o_client_event_miss             : out std_logic_vector(g_num_clients-1 downto 0);
     o_queue_status_sched_event_miss : out std_logic;
-    o_shaper_fifo_recirc_event_miss : out std_logic;
+    o_shaper_fifo_recirc_event_miss : out std_logic; -- @suppress "Unused port: o_shaper_fifo_recirc_event_miss is not used in siriushdl.dbe_output_packetizer_scheduler_1_0(rtl)"
     o_shaper_fifo_overflow          : out std_logic;
     o_shaper_fifo_underflow         : out std_logic
 
@@ -104,7 +104,7 @@ architecture rtl of dbe_output_packetizer_scheduler_1_0 is
     shaper_fifo_wait
   );
 
-  type t_shaper_state is (
+  type t_shaper_state is ( -- @suppress "Unused declaration"
     idle,
     shape_rd_wait,
     shape_decision,
@@ -155,7 +155,7 @@ architecture rtl of dbe_output_packetizer_scheduler_1_0 is
   signal shaper_fifo_wr_en                    : std_logic;
   signal shaper_fifo_rd_data                  : std_logic_vector(queue_status_sched_data'range);
   signal shaper_fifo_rd_valid                 : std_logic;
-  signal shaper_fifo_empty                    : std_logic;
+  signal shaper_fifo_empty                    : std_logic; -- @suppress "Signal shaper_fifo_empty is never read"
   signal shaper_fifo_full                     : std_logic;
   signal shaper_fifo_cnt                      : unsigned(g_num_streams_log downto 0);
   signal shaper_fifo_recirc_req               : std_logic;

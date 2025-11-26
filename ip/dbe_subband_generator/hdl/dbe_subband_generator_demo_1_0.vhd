@@ -221,25 +221,17 @@ begin
       g_input_has_tstart                  => true,
       g_bitrevoutput                      => true,
       g_use_fftshift                      => true,
-      g_use_seperate                      => false,
-      g_input_msb_order                   => false,
-      g_output_msb_order                  => false,
       g_wb_factor                         => g_samples_wide,
       g_fft_size                          => g_fft_size,
       g_input_width                       => g_input_bits_per_sample,
       g_output_width                      => g_fft_output_bits,
-      g_guard_w                           => 0,
       g_twiddle_width                     => 18,
       g_stage_dat_w                       => 18,
-      g_ovflw_behav                       => "SATURATE",
-      g_use_round                         => "ROUND",
-      g_use_mult_round                    => "ROUND",
-      g_meta_fifo_depth                   => 16,
+      g_do_rounding                       => true, -- We may be able to get away with the FFT being operated without rounding, TBD if we change this. 
+      g_do_saturation                     => true,
+      g_meta_fifo_depth                   => 32,
       g_data_buffsize                     => 1024,
-      g_data_almost_full_thresh           => 768,
-      g_use_tid                           => false,
-      g_use_tdest                         => false,
-      g_fft_cell_to_capture_ts            => 0
+      g_data_almost_full_thresh           => 768
     )
     port map(
       i_aximm_clk                         => i_aximm_clock,

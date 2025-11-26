@@ -38,8 +38,6 @@ vu.add_random()
 vu.add_verification_components()
 script_dir,_ = split(abspath(__file__))
 
-# Compile Casper
-sp.compile_casper(vu,script_dir,args)
 # Compile Cern General Cores
 cgc=sp.compile_cern_general_cores(vu,script_dir,args)
 # Compile verilog_axi (required by wb2axip)
@@ -143,8 +141,8 @@ shdl.add_source_files("./ip/jesd_ti_jmode30/testbench/tb_jesd204c_crc12_1_0.vhd"
 
 # compile math_casper_wb_fft_axi
 # compile the dsp_nci_block
-shdl.add_source_files("./ip/math_casper_wb_fft_axi/testbench/*.vhd",allow_empty=True)
-sp.tb_math_casper_wb_fft_axi_setup_1_0(shdl)
+#shdl.add_source_files("./ip/math_casper_wb_fft_axi/testbench/*.vhd",allow_empty=True)
+#sp.tb_math_casper_wb_fft_axi_setup_1_0(shdl)
 # note we deliberately don't test FFT 2.0 as that's a cocotb test and will need it's own script using vcst
 
 

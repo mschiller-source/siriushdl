@@ -12,7 +12,8 @@
 from sirius_python.sirius_mmap import dbe_proto_top_consts as dbe_mm
 import sirius_python.sirius_hdl_coco_helpers_1_0 as coco_helpers
 import numpy as np
-from casper_r2sdf_fft import twiddle_gen,pfft,roundsat
+from sirius_python.math_fft_engine_1_0 import twiddle_gen,pfft
+from sirius_python.math_round_sat_1_0 import roundsat
 from scipy import io
 from scipy.fft import fft, ifft,fftshift
 import math

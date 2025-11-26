@@ -46,6 +46,7 @@ package pkg_testbench_def is
 
   function hchar_to_slv(c : character) return std_logic_vector;
   function hstring_to_slv(s : string; bits_of_slv : integer) return std_logic_vector;
+  impure function file_exists(filename : in string) return boolean;
 end package pkg_testbench_def;
 
 package body pkg_testbench_def is
@@ -185,7 +186,20 @@ package body pkg_testbench_def is
   end function hstring_to_slv;
 
 
-
+    impure function file_exists(
+      filename : in string
+  ) return boolean is
+      variable open_status :FILE_OPEN_STATUS;
+      file     infile      :text;
+  begin
+      file_open(open_status, infile, filename, read_mode);
+      if open_status /= open_ok then
+          return false;
+      else
+          file_close(infile);
+          return true;
+      end if;
+  end function;
 
 
 

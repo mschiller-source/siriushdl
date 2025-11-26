@@ -379,6 +379,7 @@ begin
       port map(
           i_clk       => i_dsp_clk,
           i_data      => bandshape_cmult_outI,
+          i_div2_en   => '0',
           i_pipe(0)   => bandshape_cmult_out_valid,
           o_data      => bandshape_roundI(idx), 
           o_pipe(0)   => bandshape_round_valid(idx),
@@ -398,6 +399,7 @@ begin
       port map(
         i_clk       => i_dsp_clk,
         i_data      => bandshape_cmult_outQ,
+        i_div2_en   => '0',
         i_pipe(0)   => '0',
         o_data      => bandshape_roundQ(idx), 
         o_pipe      => open,

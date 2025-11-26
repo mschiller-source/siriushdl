@@ -25,3 +25,4 @@ ip/jesd_ti_jmode30/testbench/vsim.wlf
 twiddlepkg_*.txt
 build/*
 sirius_python.egg-info/*
+ip/math_fft_wb/test_proj/*

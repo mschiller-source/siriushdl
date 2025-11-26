@@ -140,6 +140,52 @@ ghdl_vcst_subband_gen:
     reports:
       junit: ./ghdl_vcst_subband_gen.xml
 
+ghdl_vcst_fft_engine8192:   
+  stage: GHDLSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_vcst_math_fft_engine.py --xunit-xml ./ghdl_vcst_fft_engine8192.xml  --num-threads `nproc` *8192*
+  artifacts:
+    when: always
+    paths:
+      - ./ghdl_vcst_fft_engine8192.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./ghdl_vcst_fft_engine8192.xml
+      
+ghdl_vcst_fft_engine16384:   
+  stage: GHDLSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_vcst_math_fft_engine.py --xunit-xml ./ghdl_vcst_fft_engine16384.xml  --num-threads `nproc` *16384*
+  artifacts:
+    when: always
+    paths:
+      - ./ghdl_vcst_fft_engine16384.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./ghdl_vcst_fft_engine16384xml
+
 ghdl_vcst_fft:   
   stage: GHDLSim    
   image: $GHDL_VCST_IMAGE
@@ -329,23 +375,30 @@ Questa_ethernet:
   image: $QUESTA_IMAGE
   needs: ["Riviera_mixed_hdl"]
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 18h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   tags:
     - nrp_nrao
   script:
     - echo Attempting to start Vunit Tests
     #- export VUNIT_SIMULATOR=rivierapro
-    #- export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2024.10-x64/bin
+    #- export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2025.04-x64/bin
     - export VUNIT_SIMULATOR=modelsim
-    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3/questa_fe/bin
-    - export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
+    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3/questa_fse/bin
+    #- export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
+    #- export SALT_LICENSE_SERVER=27009@creon.cv.nrao.edu
+    #- echo SALT = $SALT_LICENSE_SERVER
+    #- echo ALDEC = $ALDEC_LICENSE_FILE
+    #- echo LM = $LM_LICENSE_FILE
+    #- /tools/quartus/2025.3/flexlm/lmutil lmdiag
+    #- /tools/quartus/2025.3/flexlm/lmutil lmstat -c 27009@creon.cv.nrao.edu -f intelqsim
+    #- /tools/quartus/2025.3/flexlm/lmutil lmstat -c $SALT_LICENSE_SERVER -f intelqsim
     - cd .
     - echo Starting Vunit in python3
     - pip install -e .
     - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    #- ./spin_intelqsim.sh
-    - python3 run_eth.py --xunit-xml ./riviera_vcst_eth.xml 
+    #- ./spin_intelqsim_fse.sh
+    - python3 run_eth.py --xunit-xml ./riviera_vcst_eth.xml --num-threads `nproc`
   artifacts:
     when: always
     paths:
@@ -355,7 +408,7 @@ Questa_ethernet:
       - ./vunit_out/**/twiddle*.txt
     expire_in: 1 week
     reports:
-      junit: ./rriviera_vcst_eth.xml
+      junit: ./riviera_vcst_eth.xml
 
 Riviera_subband_gen_top:   
   stage: LicensedSim    
@@ -368,8 +421,8 @@ Riviera_subband_gen_top:
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=rivierapro
-    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2024.10-x64/bin
-    - export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
+    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2025.04-x64/bin
+    #- export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
     - cd .
     - echo Starting Vunit in python3
     - pip install -e .
@@ -400,8 +453,9 @@ Riviera_mixed_hdl:   # This job runs in the test stage.
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=rivierapro
-    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2024.10-x64/bin
-    - export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
+    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2025.04-x64/bin
+    #- export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
+    - /tools/aldec/Riviera-PRO-2025.04-x64/bin/vsim -version
     - cd .
     - echo Starting Vunit in python3
     - pip install -e .
@@ -436,8 +490,8 @@ Riviera_toplevel:   # This job runs in the test stage.
     - mkdir -p ./vunit_out/test_output/dbe_top_sim
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=rivierapro
-    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2024.10-x64/bin
-    - export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
+    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2025.04-x64/bin
+    #- export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
     - cd .
     - echo Starting Vunit in python3
     - pip install -e .
