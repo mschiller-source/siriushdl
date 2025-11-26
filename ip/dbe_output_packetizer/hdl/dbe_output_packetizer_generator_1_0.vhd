@@ -386,6 +386,7 @@ begin
         -------------------------
         i_enabled                    => i_enabled,
         o_running                    => eng_running(eng),
+        o_ipv4_checksum_err          => open,
       
         -------------------------
         -- Bus Control IF
@@ -403,6 +404,7 @@ begin
         i_egr_port_0_config          => i_egr_port_0_config,
         i_egr_port_1_config          => i_egr_port_1_config,
 
+        o_gen_config_err             => open,
         -------------------------
         -- Payload IF
         -------------------------

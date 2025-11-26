@@ -1,0 +1,205 @@
+# -------------------------------------------------------------------------- #
+#
+# Copyright (C) 2025  Altera Corporation. All rights reserved.
+# Your use of Altera Corporation's design tools, logic functions 
+# and other software and tools, and any partner logic 
+# functions, and any output files from any of the foregoing 
+# (including device programming or simulation files), and any 
+# associated documentation or information are expressly subject 
+# to the terms and conditions of the Altera Program License 
+# Subscription Agreement, the Altera Quartus Prime License Agreement,
+# the Altera IP License Agreement, or other applicable license
+# agreement, including, without limitation, that your use is for
+# the sole purpose of programming logic devices manufactured by
+# Altera and sold by Altera or its authorized distributors.  Please
+# refer to the Altera Software License Subscription Agreements 
+# on the Quartus Prime software download page.
+#
+# -------------------------------------------------------------------------- #
+#
+# Quartus Prime
+# Version 25.3.0 Build 109 09/24/2025 SC Pro Edition
+# Date created = 12:39:37  October 22, 2025
+#
+# -------------------------------------------------------------------------- #
+set_global_assignment -name TOP_LEVEL_ENTITY math_fft_par_engine_1_0
+set_global_assignment -name ORIGINAL_QUARTUS_VERSION 25.3.0
+set_global_assignment -name PROJECT_CREATION_TIME_DATE "12:39:37  OCTOBER 22, 2025"
+set_global_assignment -name LAST_QUARTUS_VERSION "25.3.0 Pro Edition"
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name FAMILY "Agilex 7"
+set_global_assignment -name DEVICE AGIB027R31B1E1VB
+set_global_assignment -name BOARD "Agilex 7 FPGA I-Series Transceiver-SoC Development Kit 4xF-Tile DK-SI-AGI027FC"
+set_global_assignment -name EDA_SIMULATION_TOOL "Questa Intel FPGA (Verilog)"
+set_global_assignment -name EDA_TIME_SCALE "1 ps" -section_id eda_simulation
+set_global_assignment -name EDA_OUTPUT_DATA_FORMAT "VERILOG HDL" -section_id eda_simulation
+set_global_assignment -name PWRMGT_VOLTAGE_OUTPUT_FORMAT "LINEAR FORMAT"
+set_global_assignment -name PWRMGT_LINEAR_FORMAT_N "-12"
+set_global_assignment -name VHDL_FILE ../hdl/math_fft_bitrevorder_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../hdl/math_fft_pipe_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../hdl/math_fft_output_reorder_1_0.vhd -library siriushdl
+set_global_assignment -name VERILOG_FILE ../hdl/math_fft_quad_port_verilog_1_0.v -library siriushdl
+set_global_assignment -name VHDL_FILE ../hdl/math_fft_quad_port_ram_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../../dbe_subband_generator/hdl/dbe_subband_generator_cheby_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../../dbe_subband_generator/hdl/dbe_subband_lut_and_complex_mult_cheby_consts_pkg_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../../dbe_subband_generator/hdl/dbe_subband_generator_cheby_consts_pkg_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../../dbe_subband_generator/hdl/dbe_subband_generator_config_ram_cheby_consts_pkg_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../hdl/math_fft_par_engine_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../hdl/math_fft_par_stage_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../hdl/math_fft_twiddle_rom_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../hdl/math_fft_stage_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../hdl/math_fft_butterfly_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../hdl/math_fft_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/math_mult/hdl/math_mult_2_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/math_mult_add/hdl/math_mult_add_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/math_mult_wide/hdl/math_mult_wide_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/pseudo_random_gen/hdl/pseudo_random_gen_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/math_nco_with_cmult/hdl/math_nco_with_cmult_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/math_nco_with_cmult/hdl/math_nco_package.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/axis_arb_mux/hdl/axis_arb_mux_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/pkg_siriushdl/hdl/pkg_sirius_avl_def.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_datacollector_ddr/hdl/dbe_iq_split_2_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_datacollector_ddr/hdl/aximm_datacollector_ddr_2_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_datacollector_ddr/hdl/aximm_datacollector_cheby_2_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_datacollector_ddr/hdl/aximm_datacollector_consts_pkg_2_0.vhd -library siriushdl
+#set_global_assignment -name VHDL_FILE ../../../ip/math_casper_wb_fft_axi/hdl/math_casper_wb_fft_dbe_axi_error_consts_pkg_2_0.vhd -library siriushdl
+#set_global_assignment -name VHDL_FILE ../../../ip/math_casper_wb_fft_axi/hdl/math_casper_wb_fft_dbe_axi_2_0.vhd -library siriushdl
+#set_global_assignment -name VHDL_FILE ../../../ip/math_casper_wb_fft_axi/hdl/math_casper_wb_fft_axi_2_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_subband_generator/hdl/dbe_subband_generator_pkg_1_0.vhd -library siriushdl
+
+set_global_assignment -name SDC_ENTITY_FILE ../../../external_ip/cern_general_cores/inferred_async_fifo.sdc -entity inferred_async_fifo -library cern_general_cores
+set_global_assignment -name SDC_ENTITY_FILE ../../../external_ip/wb2axip/rtl/wb2axip_afifo.sdc -entity wb2axip_afifo
+set_global_assignment -name SDC_ENTITY_FILE ../../../ip/cc_bus_ack_sync/hdl/cc_bus_ack_sync_1_0.sdc -entity cc_bus_ack_sync_1_0 -library siriushdl
+set_global_assignment -name VERILOG_FILE ../../../external_ip/wb2axip/rtl/axixbar.v
+set_global_assignment -name VERILOG_FILE ../../../external_ip/wb2axip/rtl/axixclk.v
+set_global_assignment -name VERILOG_FILE "../../../external_ip/verilog-axi/rtl/axi_adapter_wr.v"
+set_global_assignment -name VERILOG_FILE "../../../external_ip/verilog-axi/rtl/axi_adapter_rd.v"
+set_global_assignment -name VERILOG_FILE "../../../external_ip/verilog-axi/rtl/axi_adapter.v"
+set_global_assignment -name VERILOG_FILE ../../../external_ip/wb2axip/rtl/axis2mm.v
+set_global_assignment -name VERILOG_FILE ../../../external_ip/wb2axip/rtl/skidbuffer.v
+set_global_assignment -name VERILOG_FILE ../../../external_ip/wb2axip/rtl/wb2axip_afifo.v
+set_global_assignment -name VERILOG_FILE ../../../external_ip/wb2axip/rtl/wb2axip_sfifo.v
+set_global_assignment -name VERILOG_FILE ../../../external_ip/wb2axip/rtl/addrdecode.v
+set_global_assignment -name VERILOG_FILE ../../../external_ip/wb2axip/rtl/axisbroadcast.v
+set_global_assignment -name VHDL_FILE ../../../ip/axis_width_adapter/hdl/axis_width_adapter_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/pkg_siriushdl/hdl/pkg_sirius_def.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/pkg_siriushdl/hdl/pkg_sirius_axi_def.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/fifo_sync/hdl/fifo_sync_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/fifo_async/hdl/fifo_async_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/cc_pulse_sync/hdl/cc_pulse_sync_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/cc_bus_ack_sync/hdl/cc_bus_ack_sync_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/axis_start_packet_generator/hdl/axis_start_packet_generator_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/axis_buffer/hdl/axis_buffer_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_bypass/hdl/aximm_bypass_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/memory_loader_pkg.vhd -hdl_version VHDL_2008 -library cern_general_cores
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/inferred_sync_fifo.vhd -hdl_version VHDL_2008 -library cern_general_cores
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/inferred_async_fifo.vhd -hdl_version VHDL_2008 -library cern_general_cores
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/genram_pkg.vhd -hdl_version VHDL_2008 -library cern_general_cores
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/generic_dpram_split.vhd -hdl_version VHDL_2008 -library cern_general_cores
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/generic_dpram_sameclock.vhd -library cern_general_cores
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/generic_dpram_dualclock.vhd -hdl_version VHDL_2008 -library cern_general_cores
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/generic_dpram.vhd -hdl_version VHDL_2008 -library cern_general_cores
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/gencores_pkg.vhd -hdl_version VHDL_2008 -library cern_general_cores
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/gc_sync_word_rd.vhd -hdl_version VHDL_2008 -library cern_general_cores
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/gc_sync_register.vhd -hdl_version VHDL_2008 -library cern_general_cores
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/gc_sync_ffs.vhd -hdl_version VHDL_2008 -library cern_general_cores
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/gc_sync.vhd -hdl_version VHDL_2008 -library cern_general_cores
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/gc_pulse_synchronizer2.vhd -hdl_version VHDL_2008 -library cern_general_cores
+set_global_assignment -name VHDL_FILE ../../../external_ip/cern_general_cores/gc_edge_detect.vhd -hdl_version VHDL_2008 -library cern_general_cores
+#set_global_assignment -name VHDL_FILE ../../../ip/math_casper_wb_fft_axi/hdl/math_casper_wb_fft_axi_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+#set_global_assignment -name VHDL_FILE ../../../ip/math_casper_wb_fft_axi/hdl/math_casper_wb_fft_dbe_axi_cheby_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+#set_global_assignment -name VHDL_FILE ../../../ip/math_casper_wb_fft_axi/hdl/math_casper_wb_fft_dbe_axi_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+#set_global_assignment -name VHDL_FILE ../../../ip/math_casper_wb_fft_axi/hdl/math_casper_wb_fft_dbe_axi_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_fifo_fpga_to_sw/hdl/aximm_fifo_fpga_to_sw_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_fifo_fpga_to_sw/hdl/aximm_fifo_fpga_to_sw_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_fifo_fpga_to_sw/hdl/aximm_fifo_fpga_to_sw_cheby_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_fpga_version/hdl/aximm_fpga_version_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_fpga_version/hdl/aximm_fpga_version_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_fpga_version/hdl/aximm_fpga_version_cheby_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_reset/hdl/aximm_reset_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_reset/hdl/aximm_reset_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_reset/hdl/aximm_reset_cheby_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/clock_checker/hdl/clock_checker_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/clock_checker/hdl/clock_checker_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/clock_checker/hdl/clock_checker_cheby_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_input_processor/hdl/jesd_input_processor_with_aximm_cheby_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_input_processor/hdl/jesd_input_processor_with_aximm_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_input_processor/hdl/jesd_input_processor_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_input_processor/hdl/jesd_input_processor_with_aximm_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_input_processor/hdl/dbe_message_resize_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_input_processor/hdl/dbe_input_processor_cheby_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_input_processor/hdl/dbe_input_processor_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_input_processor/hdl/dbe_input_processor_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/math_mult/hdl/math_mult_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/math_complex_mult_altiq_dual/hdl/math_complex_mult_altiq_dual_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/math_complex_mult/hdl/math_complex_mult_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/math_round_sat/hdl/math_round_sat_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/math_log10/hdl/math_log10_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/math_log10/hdl/math_log10_axis_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dual_port_memory/hdl/dual_port_memory_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dsp_nci_spec_analyzer/hdl/dsp_nci_spec_analyzer_engine_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dsp_nci_spec_analyzer/hdl/dsp_nci_spec_analyzer_cheby_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dsp_nci_spec_analyzer/hdl/dsp_nci_spec_analyzer_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dsp_nci_spec_analyzer/hdl/dsp_nci_spec_analyzer_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_cross_bar/hdl/aximm_cross_bar_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_cc/hdl/axilmm_cc_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_cc/hdl/aximm_cc_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_adapter/hdl/aximm_adapter_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/axis_broadcast/hdl/axis_broadcast_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/axis_to_aximm/hdl/axis_to_aximm_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/axis_to_aximm/hdl/axis_to_aximm_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_datacollector_ddr/hdl/dbe_iq_split_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_datacollector_ddr/hdl/aximm_datacollector_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_datacollector_ddr/hdl/aximm_datacollector_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/aximm_datacollector_ddr/hdl/aximm_datacollector_ddr_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/jesd_ti_jmode30/hdl/jesd204c_descrambler64_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/jesd_ti_jmode30/hdl/jesd204c_crc12_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/jesd_ti_jmode30/hdl/jesd_ti_jmode30_cheby_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/jesd_ti_jmode30/hdl/jesd_ti_jmode30_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/jesd_ti_jmode30/hdl/jesd_mode30_lane_align_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/jesd_ti_jmode30/hdl/jesd_ti_jmode30_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name SDC_FILE ../../../external_ip/cern_general_cores/gc_sync_register.sdc
+set_global_assignment -name SDC_FILE ../../../external_ip/cern_general_cores/gc_sync.sdc
+set_global_assignment -name VHDL_FILE ../../../ip/reset_sync/hdl/reset_sync_1_0.vhd -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/eth_mac_ip_adapter/hdl/eth_mac_ip_adapter_cheby_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/eth_mac_ip_adapter/hdl/eth_mac_ip_adapter_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/eth_mac_ip_adapter/hdl/eth_mac_ip_adapter_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/eth_ip_if/hdl/eth_ip_if_cheby_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/eth_ip_if/hdl/eth_ip_if_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/eth_ip_if/hdl/eth_ip_if_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_output_packetizer/hdl/dbe_output_packetizer_cheby_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_output_packetizer/hdl/dbe_output_packetizer_package.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_output_packetizer/hdl/dbe_output_packetizer_scheduler_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_output_packetizer/hdl/dbe_output_packetizer_protocol_engine_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_output_packetizer/hdl/dbe_output_packetizer_generator_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_output_packetizer/hdl/dbe_output_packetizer_simple_client_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_output_packetizer/hdl/dbe_output_packetizer_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_output_packetizer/hdl/dbe_output_packetizer_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/packet_filter/packet_filter_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/packet_buffer/packet_buffer_writer_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/packet_buffer/packet_buffer_reader_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/packet_buffer/packet_buffer_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/ingress_port/ingress_parser_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/ingress_port/ingress_classifier_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/ingress_port/ingress_output_selector_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/ingress_port/ingress_port_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/ingress_port/ingress_port_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/egress_port/sched_fifo_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/egress_port/egress_scheduler_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/egress_port/egress_port_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/egress_port/egress_port_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/eth_stats/eth_stats_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/eth_stats/eth_stats_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/dbe_switch_cheby_consts_pkg_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/dbe_switch_cheby_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/dbe_switch/hdl/dbe_switch_1_0.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/pkg_ethernet/hdl/seg_bus_package_common.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name VHDL_FILE ../../../ip/pkg_ethernet/hdl/seg_bus_package_intel_agilex_7.vhd -hdl_version VHDL_2008 -library siriushdl
+set_global_assignment -name SDC_FILE ../../../external_ip/wb2axip/rtl/axixclk.sdc
+set_global_assignment -name POWER_APPLY_THERMAL_MARGIN ADDITIONAL
+set_global_assignment -name VHDL_INPUT_VERSION VHDL_2008
+set_global_assignment -name RTL_ANALYSIS_DEBUG_MODE ON
+set_global_assignment -name OPTIMIZATION_MODE "SUPERIOR PERFORMANCE WITH MAXIMUM PLACEMENT EFFORT"
+set_global_assignment -name ALLOW_ANY_RAM_SIZE_FOR_RECOGNITION ON
+set_global_assignment -name ALLOW_ANY_SHIFT_REGISTER_SIZE_FOR_RECOGNITION ON
+set_global_assignment -name VERILOG_ALLOW_RAM_INFERRED_IN_GENERATE_LOOP ON

@@ -61,7 +61,7 @@ entity dbe_proto_top_intel_demo_1_0 is
       i_jesd_locked_to_ref          : in std_logic;
       i_jesd_locked_to_data         : in std_logic;
       -- i_j204_rx_clk clock domain!
-      i_j204_phy_clk                : in  std_logic;             -- J204 Receiver clock from GTX
+      i_j204_phy_clk                : in  std_logic_vector(1 downto 0);             -- J204 Receiver clock from GTX
       i_j204_datalane0              : in std_logic_vector(31 downto 0);
       i_j204_datalane0_valid        : in std_logic;
       i_j204_datalane1              : in std_logic_vector(31 downto 0);
@@ -97,7 +97,7 @@ entity dbe_proto_top_intel_demo_1_0 is
       i_j204_phy_data_ready         : in std_logic;
       i_lane_lock_to_ref            : in std_logic_vector(15 downto 0);
       i_lane_lock_to_data           : in std_logic_vector(15 downto 0);                 
-      o_j204_phy_reset              : out std_logic;
+      o_j204_phy_reset              : out std_logic_vector(1 downto 0);
 
       i_j204_frame_clk              : in std_logic;              -- From local PLL, but should be same frequency as i_j204_rx_clk
       

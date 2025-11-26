@@ -325,25 +325,17 @@ ifft_inst : entity work.math_casper_wb_fft_dbe_axi_2_0
     g_input_has_tstart        => true,
     g_bitrevoutput            => true,
     g_use_fftshift            => true,
-    g_use_seperate            => false,
-    g_input_msb_order         => false,
-    g_output_msb_order        => false,
     g_wb_factor               => g_samples_wide,
     g_fft_size                => g_ifft_size,
     g_input_width             => g_bits_per_sample,
     g_output_width            => g_bits_per_sample,
-    g_guard_w                 => 0,
     g_twiddle_width           => 18,
     g_stage_dat_w             => 18,
-    g_ovflw_behav             => "SATURATE",
-    g_use_round               => "ROUND",
-    g_use_mult_round          => "ROUND",
+    g_do_rounding             => true,
+    g_do_saturation           => true,
     g_meta_fifo_depth         => 32,
     g_data_buffsize           => 1024,
-    g_data_almost_full_thresh => 768,
-    g_use_tid                 => FALSE,
-    g_use_tdest               => FALSE,
-    g_fft_cell_to_capture_ts  => 0
+    g_data_almost_full_thresh => 768
   )
   port map(
     i_aximm_clk          => i_aximm_clk,
@@ -598,6 +590,7 @@ begin
   port map(
     i_clk       => i_dsp_clk,
     i_data      => dI_post_gain(idx),
+    i_div2_en   => '0',
     i_pipe(0)   => d_post_gain_valid(idx),
     o_data      => dI_post_gainrnd(idx), -- @suppress "Incorrect array size in assignment: expected (<g_bits_per_sample>) but was (<18>)"
     o_pipe(0)   => d_post_gainrnd_valid(idx),
@@ -617,6 +610,7 @@ begin
   port map(
     i_clk       => i_dsp_clk,
     i_data      => dQ_post_gain(idx),
+    i_div2_en   => '0',
     i_pipe(0)   => '0',
     o_data      => dQ_post_gainrnd(idx), -- @suppress "Incorrect array size in assignment: expected (<g_bits_per_sample>) but was (<18>)"
     o_pipe      => open,

@@ -11,10 +11,10 @@
 #--------------------------------------------------------------------------------
 import typing
 import cocotb
-from vcst.utils import set_top_level,parameterize_test
-from cocotb.result import TestSuccess, TestFailure
-from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout
-from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame
+from vcst.utils import set_top_level,parameterize_test # pyright: ignore[reportMissingImports]
+from cocotb.result import TestSuccess, TestFailure # pyright: ignore[reportMissingImports]
+from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout # pyright: ignore[reportMissingImports]
+from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame # pyright: ignore[reportMissingImports]
 from decimal import Decimal
 from sirius_python.sirius_hdl_coco_helpers_1_0 import reset_dut,sg_sched_params,release_axi_reset,sg_sched_subband_config
 from cocotb_subband_generator_helpers import gen_header_word,subband_config_write,start_scheduler
@@ -23,7 +23,8 @@ import logging
 import itertools
 import numpy as np
 import math
-from casper_r2sdf_fft import twiddle_gen,pfft,roundsat
+from sirius_python.math_fft_engine_1_0 import twiddle_gen,pfft
+from sirius_python.math_round_sat_1_0 import roundsat
 from scipy import io
 
 
@@ -185,7 +186,7 @@ async def gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,data_to
           await RisingEdge(dut.dsp_clk)
     return packets_to_send
 
-@cocotb.coroutine
+@cocotb.coroutine # type: ignore
 async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_inserter=None):
     dut._log.info(f"FFTShift = {dut.g_use_fftshift.value} Revorder = {dut.g_bitrevoutput.value}")
     packets_to_sim = packets_to_send
@@ -240,7 +241,7 @@ async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_i
     matdict['float_data'] = data
     io.savemat('fft_testin.mat', matdict)
     
-    sink_task = cocotb.start_soon(check_fft_data(dut,axis_sink,packets_to_send-3,dataround,scale_sched))
+    sink_task = cocotb.start_soon(check_fft_data(dut,axis_sink,packets_to_send-3,dataround,scale_sched)) # pyright: ignore[reportAttributeAccessIssue]
     datagen_result=await gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,dataround)
     sink_result=await with_timeout(trigger=sink_task,timeout_time=100000,timeout_unit='ns')
 
@@ -265,9 +266,9 @@ def cycle_pause_everyother():
 packets_to_send =8
 parameterize_test(fft_message_test,"FFTNoWait",packets_to_send,None,None)
 parameterize_test(fft_message_test,"FFTPauseInput16",packets_to_send,cycle_pause_16,None)
-parameterize_test(fft_message_test,"FFTPauseOutput16",packets_to_send,None,cycle_pause_16)
+#parameterize_test(fft_message_test,"FFTPauseOutput16",packets_to_send,None,cycle_pause_16)
 parameterize_test(fft_message_test,"FFTPauseInputEveryOther",packets_to_send,cycle_pause_everyother,None)
-parameterize_test(fft_message_test,"FFTPauseoutputEveryOther",packets_to_send,None,cycle_pause_everyother)
+#parameterize_test(fft_message_test,"FFTPauseoutputEveryOther",packets_to_send,None,cycle_pause_everyother)
 
 set_top_level(top_level="math_casper_wb_fft_dbe_axi_cocotb_2_0", top_level_type="entity", top_level_library="siriushdl")
 

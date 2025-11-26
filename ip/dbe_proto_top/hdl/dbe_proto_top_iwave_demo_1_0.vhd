@@ -61,7 +61,7 @@ entity dbe_proto_top_iwave_demo_1_0 is
       i_jesd_locked_to_ref          : in std_logic;
       i_jesd_locked_to_data         : in std_logic;
       -- i_j204_rx_clk clock domain!
-      i_j204_phy_clk                : in  std_logic;             -- J204 Receiver clock from GTX
+      i_j204_phy_clk                : in  std_logic_vector(1 downto 0);             -- J204 Receiver clock from GTX
       i_j204_datalane0              : in std_logic_vector(31 downto 0);
       i_j204_datalane0_valid        : in std_logic;
       i_j204_datalane1              : in std_logic_vector(31 downto 0);
@@ -94,10 +94,10 @@ entity dbe_proto_top_iwave_demo_1_0 is
       i_j204_datalane14_valid       : in std_logic;
       i_j204_datalane15             : in std_logic_vector(31 downto 0);
       i_j204_datalane15_valid       : in std_logic;
-      i_j204_phy_data_ready         : in std_logic;
+      i_j204_phy_data_ready         : in std_logic_vector(1 downto 0);
       i_lane_lock_to_ref            : in std_logic_vector(15 downto 0);
       i_lane_lock_to_data           : in std_logic_vector(15 downto 0);                 
-      o_j204_phy_reset              : out std_logic;
+      o_j204_phy_reset              : out std_logic_vector(1 downto 0);
 
       i_j204_frame_clk              : in std_logic;              -- From local PLL, but should be same frequency as i_j204_rx_clk
       
@@ -555,14 +555,14 @@ j204_phy_data(0)(159 downto 128)  <= i_j204_datalane4;
 j204_phy_data(0)(191 downto 160)  <= i_j204_datalane5;
 j204_phy_data(0)(223 downto 192)  <= i_j204_datalane6;
 j204_phy_data(0)(255 downto 224)  <= i_j204_datalane7;
-j204_phy_data_ready(0)(0)         <= i_j204_phy_data_ready and i_j204_datalane0_valid;
-j204_phy_data_ready(0)(1)         <= i_j204_phy_data_ready and i_j204_datalane1_valid;
-j204_phy_data_ready(0)(2)         <= i_j204_phy_data_ready and i_j204_datalane2_valid;
-j204_phy_data_ready(0)(3)         <= i_j204_phy_data_ready and i_j204_datalane3_valid;
-j204_phy_data_ready(0)(4)         <= i_j204_phy_data_ready and i_j204_datalane4_valid;
-j204_phy_data_ready(0)(5)         <= i_j204_phy_data_ready and i_j204_datalane5_valid;
-j204_phy_data_ready(0)(6)         <= i_j204_phy_data_ready and i_j204_datalane6_valid;
-j204_phy_data_ready(0)(7)         <= i_j204_phy_data_ready and i_j204_datalane7_valid;
+j204_phy_data_ready(0)(0)         <= i_j204_phy_data_ready(0) and i_j204_datalane0_valid;
+j204_phy_data_ready(0)(1)         <= i_j204_phy_data_ready(0) and i_j204_datalane1_valid;
+j204_phy_data_ready(0)(2)         <= i_j204_phy_data_ready(0) and i_j204_datalane2_valid;
+j204_phy_data_ready(0)(3)         <= i_j204_phy_data_ready(0) and i_j204_datalane3_valid;
+j204_phy_data_ready(0)(4)         <= i_j204_phy_data_ready(0) and i_j204_datalane4_valid;
+j204_phy_data_ready(0)(5)         <= i_j204_phy_data_ready(0) and i_j204_datalane5_valid;
+j204_phy_data_ready(0)(6)         <= i_j204_phy_data_ready(0) and i_j204_datalane6_valid;
+j204_phy_data_ready(0)(7)         <= i_j204_phy_data_ready(0) and i_j204_datalane7_valid;
 
 
 j204_phy_data(1)(031 downto 000)  <= i_j204_datalane8;
@@ -573,14 +573,14 @@ j204_phy_data(1)(159 downto 128)  <= i_j204_datalane12;
 j204_phy_data(1)(191 downto 160)  <= i_j204_datalane13;
 j204_phy_data(1)(223 downto 192)  <= i_j204_datalane14;
 j204_phy_data(1)(255 downto 224)  <= i_j204_datalane15;
-j204_phy_data_ready(1)(0)         <= i_j204_phy_data_ready and i_j204_datalane8_valid;
-j204_phy_data_ready(1)(1)         <= i_j204_phy_data_ready and i_j204_datalane9_valid;
-j204_phy_data_ready(1)(2)         <= i_j204_phy_data_ready and i_j204_datalane10_valid;
-j204_phy_data_ready(1)(3)         <= i_j204_phy_data_ready and i_j204_datalane11_valid;
-j204_phy_data_ready(1)(4)         <= i_j204_phy_data_ready and i_j204_datalane12_valid;
-j204_phy_data_ready(1)(5)         <= i_j204_phy_data_ready and i_j204_datalane13_valid;
-j204_phy_data_ready(1)(6)         <= i_j204_phy_data_ready and i_j204_datalane14_valid;
-j204_phy_data_ready(1)(7)         <= i_j204_phy_data_ready and i_j204_datalane15_valid;
+j204_phy_data_ready(1)(0)         <= i_j204_phy_data_ready(1) and i_j204_datalane8_valid;
+j204_phy_data_ready(1)(1)         <= i_j204_phy_data_ready(1) and i_j204_datalane9_valid;
+j204_phy_data_ready(1)(2)         <= i_j204_phy_data_ready(1) and i_j204_datalane10_valid;
+j204_phy_data_ready(1)(3)         <= i_j204_phy_data_ready(1) and i_j204_datalane11_valid;
+j204_phy_data_ready(1)(4)         <= i_j204_phy_data_ready(1) and i_j204_datalane12_valid;
+j204_phy_data_ready(1)(5)         <= i_j204_phy_data_ready(1) and i_j204_datalane13_valid;
+j204_phy_data_ready(1)(6)         <= i_j204_phy_data_ready(1) and i_j204_datalane14_valid;
+j204_phy_data_ready(1)(7)         <= i_j204_phy_data_ready(1) and i_j204_datalane15_valid;
 
 j204_status(15 downto 0)          <= i_lane_lock_to_ref;
 j204_status(31 downto 16)         <= i_lane_lock_to_data;

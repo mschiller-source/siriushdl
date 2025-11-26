@@ -514,6 +514,7 @@ begin
       i_clk               => i_dsp_clk,
 
       i_data              => cmult_data_real,
+      i_div2_en           => '0',
       i_pipe(0)           => cmult_data_valid,
 
       o_data              => round_data_real,
@@ -537,6 +538,7 @@ begin
       i_clk               => i_dsp_clk,
 
       i_data              => cmult_data_imag,
+      i_div2_en           => '0',
       i_pipe(0)           => cmult_data_valid,
 
       o_data              => round_data_imag,

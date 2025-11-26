@@ -33,14 +33,9 @@
 			<locationURI>sigasiresource:/vhdl/2008/STD</locationURI>
 		</link>
 		<link>
-			<name>Common Libraries/altera_mf</name>
+			<name>Common Libraries/altera_mf_ver</name>
 			<type>2</type>
-			<location>/tools/quartus/2024.3/quartus/libraries/vhdl/altera_mf</location>
-		</link>
-		<link>
-			<name>Common Libraries/lpm</name>
-			<type>2</type>
-			<location>/tools/quartus/2024.3/quartus/libraries/vhdl/lpm</location>
+			<locationURI>SIGASI_LIBRARY_ALTERA_MF_VER</locationURI>
 		</link>
 	</linkedResources>
 </projectDescription>

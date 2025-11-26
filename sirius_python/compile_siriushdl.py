@@ -1,8 +1,17 @@
 from os.path import join
 from vunit.sim_if.factory import SIMULATOR_FACTORY
 def compile_siriushdl(vu,script_dir,includeverilog,args):
-  # note this version exclude verilog files, any module that relies on a verilog file is not compiled here!
-  # use compile_siriushdl_mixedlang to compile both verilog and VHDL modules
+
+  if includeverilog:
+    sim_name=vu.get_simulator_name()
+    print("Including Verilog sources, setting up altera_mf library for simulator:",sim_name)
+    if sim_name=="modelsim":
+      vu.add_external_library("altera_mf","/tools/quartus/2025.3/questa_fe/intel/verilog/altera_mf")
+    elif sim_name=="rivierapro":
+      vu.add_external_library("altera_mf_ver","/tools/aldec/vendor_libs/2025.04/intel_25.1_verilog/altera_mf_ver")
+    else:
+      print("Warning: Verilog sources included, but no altera_mf library path specified for simulator:",sim_name)
+
   shdl = vu.add_library("siriushdl")
   shdl.add_source_files(join(script_dir,"ip/pkg_siriushdl/hdl/*.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/cc_pulse_sync/hdl/*.vhd"),allow_empty=True)
@@ -57,6 +66,30 @@ def compile_siriushdl(vu,script_dir,includeverilog,args):
   # compile the dsp_nci_block
   shdl.add_source_files(join(script_dir,"ip/dsp_nci_spec_analyzer/hdl/*.vhd"),allow_empty=True)
 
+  # compile the FFT block
+  if includeverilog:
+    shdl.add_source_files(join(script_dir,"ip/math_fft_wb/testbench/math_fft_quad_port_verilog_1_0.v"),allow_empty=True)
+  else:
+    # use the VHDL model for the quad port ram
+    shdl.add_source_files(join(script_dir,"ip/math_fft_wb/testbench/math_fft_quad_port_verilog_1_0.vhd"),allow_empty=True)
+    #amf=vu.add_library("altera_mf_sim")
+    #amf.add_source_files(join(script_dir,"ip/math_fft_wb/testbench/altera_mf.v"),allow_empty=True)
+    
+    #shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/quad_port_ram.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/math_fft_quad_port_ram_1_0.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/math_fft_pkg_1_0.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/math_fft_butterfly_1_0.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/math_fft_twiddle_rom_1_0.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/math_fft_stage_1_0.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/math_fft_par_stage_1_0.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/math_fft_output_reorder_1_0.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/math_fft_pipe_1_0.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/math_fft_bitrevorder_1_0.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/math_fft_par_engine_1_0.vhd"),allow_empty=True)
+
+
+  shdl.add_source_files(join(script_dir,"ip/dsp_nci_spec_analyzer/hdl/*.vhd"),allow_empty=True)
+  
   shdl.add_source_files(join(script_dir,"ip/dbe_input_processor/hdl/*.vhd"),allow_empty=True)
   # Add the Jesd Blocks
   shdl.add_source_files(join(script_dir,"ip/jesd_ti_jmode30/hdl/jesd204c_descrambler64_1_0.vhd"),allow_empty=True)

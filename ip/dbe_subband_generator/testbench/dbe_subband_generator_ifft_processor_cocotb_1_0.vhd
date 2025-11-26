@@ -21,10 +21,10 @@ use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
 use siriushdl.pkg_sirius_avl_def.all;
 use siriushdl.dbe_subband_generator_cheby_1_0_consts_pkg.all;
-library r2sdf_fft_lib;
-use r2sdf_fft_lib.twiddlesPkg.all;
-use std.textio.all;
+use siriushdl.math_fft_pkg_1_0.all;
+use siriushdl.pkg_testbench_def.all;
 use siriushdl.math_nco_package.all;
+use std.textio.all;
 
 
 entity dbe_subband_generator_ifft_processor_cocotb_1_0 is
@@ -127,9 +127,9 @@ begin
   dsp_clk_gen : process
   begin
     dsp_clk <= '0';
-    wait for 714.29 ps;  --700MHz clock 
+    wait for 840.336 ps;  --595 clock 
     dsp_clk <= '1';
-    wait for 714.29 ps;
+    wait for 840.336 ps;
     if test_done='1' then
       wait;
     end if;
@@ -160,7 +160,6 @@ begin
   end process inp_message_start_gen;
 
 
-
   twid_gen : if g_get_twiddle_files generate
   begin
       
@@ -177,50 +176,59 @@ begin
     begin
       for stageidx in 0 to 16 loop
         fftsize := 2**stageidx;
-        file_open(text_file,"twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
-        --file_open(textR_file,output_path & "/" & "twiddlepkgR_twidth" & integer'image(g_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
+        if not(file_exists("twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt")) then         
+          file_open(text_file,"twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
+          --file_open(textR_file,output_path & "/" & "twiddlepkgR_twidth" & integer'image(g_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
 
-        report "FFTsize = " & integer'image(fftsize) & " Twiddle Width = " & integer'image(c_twiddle_width) severity note;
-        for k in 0 to fftsize-1 loop
-            twidI           := gen_twiddle_factor(k,0,stageidx,1,c_twiddle_width,false,true);
-            --twidIR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,true);
-            temp_number     := to_integer(twidI);
-            write(line_var,temp_number);
-            writeline(text_file,line_var);
-            --write(line_var,twidIR);
-            --writeline(textR_file,line_var);
-            twidQ           := gen_twiddle_factor(k,0,stageidx,1,c_twiddle_width,false,false);
-            --twidQR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,false);
-            temp_number     := to_integer(twidQ);
-            write(line_var,temp_number);
-            writeline(text_file,line_var);
-            --write(line_var,twidQR);
-            --writeline(textR_file,line_var);
-        end loop;
-        file_close(text_file);
+          report "FFTsize = " & integer'image(fftsize) & " Twiddle Width = " & integer'image(c_twiddle_width) severity note;
+          for k in 0 to fftsize-1 loop
+            --gen_twiddle_factor(k: integer; fftsize: integer; constant twiddle_width : integer; constant do_ifft : boolean; constant gen_real : boolean)
+              twidI           := gen_twiddle_factor(k,fftsize,c_twiddle_width,false,true);
+              --twidIR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,true);
+              temp_number     := to_integer(twidI);
+              write(line_var,temp_number);
+              writeline(text_file,line_var);
+              --write(line_var,twidIR);
+              --writeline(textR_file,line_var);
+              twidQ           := gen_twiddle_factor(k,fftsize,c_twiddle_width,false,false);
+              --twidQR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,false);
+              temp_number     := to_integer(twidQ);
+              write(line_var,temp_number);
+              writeline(text_file,line_var);
+              --write(line_var,twidQR);
+              --writeline(textR_file,line_var);
+          end loop;
+          file_close(text_file);
+        else
+          report "Skipping Twiddle file generation for fftsize="  & integer'image(fftsize) severity note;
+        end if;
         fftsize := 2**stageidx;
-        file_open(text_file,"twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_ifftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
-        --file_open(textR_file,output_path & "/" & "twiddlepkgR_twidth" & integer'image(g_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
+        if not(file_exists("twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_ifftsize" & integer'image(fftsize) & ".txt")) then
+          
+          file_open(text_file,"twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_ifftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
+          --file_open(textR_file,output_path & "/" & "twiddlepkgR_twidth" & integer'image(g_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
 
-        report "IFFTsize = " & integer'image(fftsize) & " Twiddle Width = " & integer'image(c_twiddle_width) severity note;
-        for k in 0 to fftsize-1 loop
-            twidI           := gen_twiddle_factor(k,0,stageidx,1,c_twiddle_width,true,true);
-            --twidIR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,true);
-            temp_number     := to_integer(twidI);
-            write(line_var,temp_number);
-            writeline(text_file,line_var);
-            --write(line_var,twidIR);
-            --writeline(textR_file,line_var);
-            twidQ           := gen_twiddle_factor(k,0,stageidx,1,c_twiddle_width,true,false);
-            --twidQR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,false);
-            temp_number     := to_integer(twidQ);
-            write(line_var,temp_number);
-            writeline(text_file,line_var);
-            --write(line_var,twidQR);
-            --writeline(textR_file,line_var);
-        end loop;    
-        file_close(text_file);
-
+          report "IFFTsize = " & integer'image(fftsize) & " Twiddle Width = " & integer'image(c_twiddle_width) severity note;
+          for k in 0 to fftsize-1 loop
+              twidI           := gen_twiddle_factor(k,fftsize,c_twiddle_width,true,true);
+              --twidIR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,true);
+              temp_number     := to_integer(twidI);
+              write(line_var,temp_number);
+              writeline(text_file,line_var);
+              --write(line_var,twidIR);
+              --writeline(textR_file,line_var);
+              twidQ           := gen_twiddle_factor(k,fftsize,c_twiddle_width,true,false);
+              --twidQR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,false);
+              temp_number     := to_integer(twidQ);
+              write(line_var,temp_number);
+              writeline(text_file,line_var);
+              --write(line_var,twidQR);
+              --writeline(textR_file,line_var);
+          end loop;    
+          file_close(text_file);
+        else
+          report "Skipping Twiddle file generation for fftsize="  & integer'image(fftsize) severity note;
+        end if;
       end loop;
       wait;
     end process twid_genproc;

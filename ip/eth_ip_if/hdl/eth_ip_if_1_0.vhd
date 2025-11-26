@@ -186,7 +186,7 @@ architecture struct of eth_ip_if_1_0 is
   signal eth_mac_ip_adapter_0_aximm_w_to_c    : t_axi_mm_lite32_w_to_c;
   signal eth_mac_400g_0_avl_bus_byte_en_inv   : std_logic;
   signal eth_mac_400g_0_avl_bus_byteenable    : std_logic_vector(3 downto 0);
-  signal eth_mac_400g_0_if_clk_srst           : std_logic;
+  --signal eth_mac_400g_0_if_clk_srst           : std_logic;
   signal eth_mac_400g_0_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
                                                   seg_bus(
                                                     data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
@@ -212,7 +212,7 @@ architecture struct of eth_ip_if_1_0 is
   signal eth_mac_ip_adapter_1_aximm_w_to_c    : t_axi_mm_lite32_w_to_c;
   signal eth_mac_400g_1_avl_bus_byte_en_inv   : std_logic;
   signal eth_mac_400g_1_avl_bus_byteenable    : std_logic_vector(3 downto 0);
-  signal eth_mac_400g_1_if_clk_srst           : std_logic;
+  --signal eth_mac_400g_1_if_clk_srst           : std_logic;
   signal eth_mac_400g_1_sys_tx_mac_seg_bus_if : tx_mac_seg_bus_if_record(
                                                   seg_bus(
                                                     data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
