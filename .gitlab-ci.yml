@@ -483,7 +483,7 @@ Riviera_toplevel:   # This job runs in the test stage.
     - when: manual
       allow_failure: true
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 18h
+    RUNNER_SCRIPT_TIMEOUT: 48h
   tags:
     - nrp_nrao
   script:
