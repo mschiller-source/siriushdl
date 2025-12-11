@@ -31,21 +31,25 @@ memory-map:
             description: JESD PLL Status lock data
             range: 3
         - field:
-            name: SYSLock
-            description: SYS PLL Lock
+            name: SYSLockA
+            description: SYS PLL LockA
             range: 4
+        - field:
+            name: SYSLockB
+            description: SYS PLL LockB
+            range: 5            
         - field:
             name: eth_mac_0_tx_pll_lock
             description: Ethernet MAC 0 TX PLL locked
-            range: 5
+            range: 6
         - field:
             name: eth_mac_1_tx_pll_lock
             description: Ethernet MAC 1 TX PLL locked
-            range: 6
+            range: 7
         - field:
             name: dsp_clk625_pll_lock
             description: DSP Clock 625 PLL Lock
-            range: 7
+            range: 8
   - reg:
       name: ClockCount_AXI
       description: Counter on AXI Clock Domain
