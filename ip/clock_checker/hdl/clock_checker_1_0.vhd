@@ -182,7 +182,7 @@ axi_cheby_inst : entity work.clock_checker_cheby_1_0
     ClockCount_DSP_CLK625_i              => dsp_counter625_axi_clk,
     ClockCount_JESDB_XCVR_i => jesdB_xcvr_axi_clk
   );
-PLLStatus_axi_clk(31 downto 8) <= (others => '0');
+PLLStatus_axi_clk(31 downto c_CLOCK_CHECKER_PLLSTATUS_DSP_CLK625_PLL_LOCK_OFFSET+1) <= (others => '0');
 
 axi_cnt : process (i_aximm_clk)
 begin
