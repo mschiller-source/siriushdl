@@ -608,7 +608,7 @@ IQ_Split_instA : entity siriushdl.dbe_iq_split_2_0
     g_out_buffsize                  => g_iq_split_buffsize,
     g_sample_width                  => 12,
     g_samples_wide                  => 16,
-    g_reset_dly                     => 2,
+    g_reset_dly                     => 4,
     g_max_packet_size               => g_iq_split_max_packet_size
   )
   port map(
@@ -646,7 +646,7 @@ IQ_Split_instA : entity siriushdl.dbe_iq_split_2_0
     g_out_buffsize                  => g_iq_split_buffsize,
     g_sample_width                  => 18,
     g_samples_wide                  => 16,
-    g_reset_dly                     => 3,
+    g_reset_dly                     => 4,
     g_max_packet_size               => g_iq_split_max_packet_size
   )
   port map(
