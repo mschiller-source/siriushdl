@@ -32,7 +32,7 @@ entity clock_checker_1_0 is
     i_dsp_pll_lock          : in std_logic;
     i_dsp625_pll_lock       : in std_logic;
     i_jesd_fpga_pll_lock    : in std_logic;
-    i_sys_pll_lock          : in std_logic_vector(1 downto 0);
+    i_sys_pll_lock          : in std_logic_vector(3 downto 0);
     i_jesd_locked_to_ref    : in std_logic;
     i_jesd_locked_to_data   : in std_logic;
     i_dsp_clk               : in std_logic;
@@ -473,13 +473,13 @@ eth_mac_1_tx_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   syslock_data_cc : entity cern_general_cores.gc_sync_register
     generic map(
       g_no_timing => true,
-      g_width   => 2
+      g_width   => 4
     ) 
     port map(
       clk_i     => i_aximm_clk,
       rst_n_a_i => '1', -- don't reset these
       d_i       => i_sys_pll_lock,
-      q_o       => PLLStatus_axi_clk(c_CLOCK_CHECKER_PLLSTATUS_SYSLOCKB_OFFSET downto c_CLOCK_CHECKER_PLLSTATUS_SYSLOCKA_OFFSET)
+      q_o       => PLLStatus_axi_clk(c_CLOCK_CHECKER_PLLSTATUS_SYSLOCKD_OFFSET downto c_CLOCK_CHECKER_PLLSTATUS_SYSLOCKA_OFFSET)
     );
 
   eth_mac_0_tx_pll_lock_cc : entity cern_general_cores.gc_sync_register

@@ -853,7 +853,9 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     i_dsp_pll_lock        => i_dsp_pll_lock,
     i_jesd_fpga_pll_lock  => i_jesd_fpga_pll_lock,
     i_sys_pll_lock(0)     => i_sys_pll_lock,
-    i_sys_pll_lock(1)     => i_sys_pll_lock, -- eventually this might have two as well but hack it for now
+    i_sys_pll_lock(1)     => i_sys_pll_lock, -- eventually this might have four as well but hack it for now
+    i_sys_pll_lock(2)     => i_sys_pll_lock, -- eventually this might have four as well but hack it for now
+    i_sys_pll_lock(3)     => i_sys_pll_lock, -- eventually this might have four as well but hack it for now
     i_jesd_locked_to_ref  => i_jesd_locked_to_ref,
     i_jesd_locked_to_data => i_jesd_locked_to_data,
     i_j204_phy_clk        => i_j204_phy_clk,

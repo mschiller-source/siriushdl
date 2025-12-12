@@ -37,19 +37,27 @@ memory-map:
         - field:
             name: SYSLockB
             description: SYS PLL LockB
-            range: 5            
+            range: 5
+        - field:
+            name: SYSLockC
+            description: SYS PLL LockC
+            range: 6     
+        - field:
+            name: SYSLockD
+            description: SYS PLL LockD
+            range: 7            
         - field:
             name: eth_mac_0_tx_pll_lock
             description: Ethernet MAC 0 TX PLL locked
-            range: 6
+            range: 8
         - field:
             name: eth_mac_1_tx_pll_lock
             description: Ethernet MAC 1 TX PLL locked
-            range: 7
+            range: 9
         - field:
             name: dsp_clk625_pll_lock
             description: DSP Clock 625 PLL Lock
-            range: 8
+            range: 10
   - reg:
       name: ClockCount_AXI
       description: Counter on AXI Clock Domain

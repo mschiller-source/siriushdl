@@ -138,9 +138,9 @@ Indicates the current Status of Reset
 | -
 | -
 | -
-| -
-| -
 s| dsp_clk625_pll_lock
+s| eth_mac_1_tx_pll_lock
+s| eth_mac_0_tx_pll_lock
 
 | 7
 | 6
@@ -151,8 +151,8 @@ s| dsp_clk625_pll_lock
 | 1
 | 0
 
-s| eth_mac_1_tx_pll_lock
-s| eth_mac_0_tx_pll_lock
+s| SYSLockD
+s| SYSLockC
 s| SYSLockB
 s| SYSLockA
 s| JESDXCVRPLLLOCKDATA
@@ -173,6 +173,10 @@ SYSLockA::
 SYS PLL LockA
 SYSLockB::
 SYS PLL LockB
+SYSLockC::
+SYS PLL LockC
+SYSLockD::
+SYS PLL LockD
 eth_mac_0_tx_pll_lock::
 Ethernet MAC 0 TX PLL locked
 eth_mac_1_tx_pll_lock::
