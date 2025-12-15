@@ -62,8 +62,9 @@ entity axis_broadcast_1_0 is
 end entity axis_broadcast_1_0;
 
 architecture axis_broadcast_1_0_arch of axis_broadcast_1_0 is
-signal w00_axis_w_to_c              : t_array_axi_s_w_to_c(g_num_ctrl_ports-1 downto 0); 
-
+signal w00_axis_w_to_c              : t_array_axi_s_w_to_c(g_num_ctrl_ports-1 downto 0);
+signal w00_axis_w_to_c_d1           : t_array_axi_s_w_to_c(g_num_ctrl_ports-1 downto 0); 
+signal w00_axis_c_to_w_d1           : t_array_axi_s_c_to_w(g_num_ctrl_ports-1 downto 0)(tdata(i_worker_axis_c_to_w.tdata'length-1 downto 0),tuser(i_worker_axis_c_to_w.tuser'length-1 downto 0),tid(i_worker_axis_c_to_w.tid'length-1 downto 0),tdest(i_worker_axis_c_to_w.tdest'length-1 downto 0),tstrb(i_worker_axis_c_to_w.tstrb'length-1 downto 0),tkeep(i_worker_axis_c_to_w.tkeep'length-1 downto 0));
 signal w00_axis_c_to_w              : t_array_axi_s_c_to_w(g_num_ctrl_ports-1 downto 0)(tdata(i_worker_axis_c_to_w.tdata'length-1 downto 0),tuser(i_worker_axis_c_to_w.tuser'length-1 downto 0),tid(i_worker_axis_c_to_w.tid'length-1 downto 0),tdest(i_worker_axis_c_to_w.tdest'length-1 downto 0),tstrb(i_worker_axis_c_to_w.tstrb'length-1 downto 0),tkeep(i_worker_axis_c_to_w.tkeep'length-1 downto 0));
 signal tready_int                   : std_logic;
 signal worker_axis_c_to_w           : t_axi_s_c_to_w(tdata(i_worker_axis_c_to_w.tdata'length-1 downto 0),tuser(i_worker_axis_c_to_w.tuser'length-1 downto 0),tid(i_worker_axis_c_to_w.tid'length-1 downto 0),tdest(i_worker_axis_c_to_w.tdest'length-1 downto 0),tstrb(i_worker_axis_c_to_w.tstrb'length-1 downto 0),tkeep(i_worker_axis_c_to_w.tkeep'length-1 downto 0));
@@ -114,15 +115,25 @@ end process w00_axis_c_to_w_proc;
 
 
 
-tready_proc : process(w00_axis_w_to_c,i_enable_controller)
+tready_proc : process(w00_axis_w_to_c_d1,i_enable_controller)
 Begin
   tready_int  <= '1';
   for idx in 0 to (g_num_ctrl_ports-1) loop
-    if w00_axis_w_to_c(idx).tready='0' and i_enable_controller(idx)='1' then 
+    if w00_axis_w_to_c_d1(idx).tready='0' and i_enable_controller(idx)='1' then 
       tready_int <= '0';
     end if;
   end loop;
 end process tready_proc;
+
+proc_input : process (i_clk)
+begin
+  if rising_edge(i_clk) then
+    w00_axis_c_to_w_d1  <= w00_axis_c_to_w;
+    w00_axis_w_to_c_d1  <= w00_axis_w_to_c;
+  end if;
+end process proc_input;
+
+
 
 buffer_gen : for idx in 0 to g_num_ctrl_ports-1 generate
 begin
@@ -147,7 +158,7 @@ begin
     port map(
       i_axis_wclk     => i_clk,
       i_axis_wreset   => i_reset,
-      i_w00_axis      => w00_axis_c_to_w(idx),
+      i_w00_axis      => w00_axis_c_to_w_d1(idx),
       o_w00_axis      => w00_axis_w_to_c(idx),
       o_meta_fifo_ovf => o_meta_fifo_ovf(idx),
       o_data_fifo_ovf => o_data_fifo_ovf(idx),
