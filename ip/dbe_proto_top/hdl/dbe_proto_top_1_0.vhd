@@ -68,8 +68,8 @@ entity dbe_proto_top_1_0 is
       i_dsp_pll_lock                : in std_logic;
       i_jesd_fpga_pll_lock          : in std_logic;
       i_sys_pll_lock                : in std_logic_vector(3 downto 0);
-      i_jesd_locked_to_ref          : in std_logic;
-      i_jesd_locked_to_data         : in std_logic;
+      i_jesd_locked_to_ref          : in std_logic_vector(1 downto 0);
+      i_jesd_locked_to_data         : in std_logic_vector(1 downto 0);
       -- i_j204_rx_clk clock domain!
 			i_j204_phy_clk                : in std_logic_vector(1 downto 0);             -- 425Mhz From PHY
       i_j204_phy_data               : in slv_array(1 downto 0)(255 downto 0); -- needs to be parsed from Intel's phy interface!

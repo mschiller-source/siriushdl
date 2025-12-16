@@ -58,8 +58,8 @@ entity dbe_proto_top_iwave_demo_1_0 is
       i_dsp_pll_lock                : in std_logic;
       i_jesd_fpga_pll_lock          : in std_logic;
       i_sys_pll_lock                : in std_logic_vector(3 downto 0);
-      i_jesd_locked_to_ref          : in std_logic;
-      i_jesd_locked_to_data         : in std_logic;
+      i_jesd_locked_to_ref          : in std_logic_vector(15 downto 0);
+      i_jesd_locked_to_data         : in std_logic_vector(15 downto 0);
       -- i_j204_rx_clk clock domain!
       i_j204_phy_clk                : in  std_logic_vector(1 downto 0);             -- J204 Receiver clock from GTX
       i_j204_datalane0              : in std_logic_vector(31 downto 0);
@@ -852,8 +852,10 @@ dbe_proto_inst : entity siriushdl.dbe_proto_top_1_0
     i_dsp_pll_lock        => i_dsp_pll_lock,
     i_jesd_fpga_pll_lock  => i_jesd_fpga_pll_lock,
     i_sys_pll_lock        => i_sys_pll_lock,
-    i_jesd_locked_to_ref  => i_jesd_locked_to_ref,
-    i_jesd_locked_to_data => i_jesd_locked_to_data,
+    i_jesd_locked_to_ref(0)  => or(i_jesd_locked_to_ref(07 downto 00)),
+    i_jesd_locked_to_ref(1)  => or(i_jesd_locked_to_ref(15 downto 08)),
+    i_jesd_locked_to_data(0) => or(i_jesd_locked_to_data(07 downto 00)),
+    i_jesd_locked_to_data(1) => or(i_jesd_locked_to_data(15 downto 08)),
     i_j204_phy_clk        => i_j204_phy_clk,
     i_j204_phy_data       => j204_phy_data,
     i_j204_phy_data_ready => j204_phy_data_ready,

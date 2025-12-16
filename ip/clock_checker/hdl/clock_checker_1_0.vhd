@@ -33,8 +33,8 @@ entity clock_checker_1_0 is
     i_dsp625_pll_lock       : in std_logic;
     i_jesd_fpga_pll_lock    : in std_logic;
     i_sys_pll_lock          : in std_logic_vector(3 downto 0);
-    i_jesd_locked_to_ref    : in std_logic;
-    i_jesd_locked_to_data   : in std_logic;
+    i_jesd_locked_to_ref    : in std_logic_vector(1 downto 0);
+    i_jesd_locked_to_data   : in std_logic_vector(1 downto 0);
     i_dsp_clk               : in std_logic;
     i_jesd_xcvr_clk         : in std_logic_vector(1 downto 0);
     i_jesd_frame_clk        : in std_logic;
@@ -449,31 +449,31 @@ eth_mac_1_tx_counter_cc : entity siriushdl.cc_bus_ack_sync_1_0
   lock_ref_cc : entity cern_general_cores.gc_sync_register
     generic map(
       g_no_timing => true,
-      g_width   => 1
+      g_width   => i_jesd_locked_to_ref'length
     ) 
     port map(
       clk_i     => i_aximm_clk,
       rst_n_a_i => '1', -- don't reset these
-      d_i(0)    => i_jesd_locked_to_ref,
-      q_o(0)    => PLLStatus_axi_clk(c_CLOCK_CHECKER_PLLSTATUS_JESDXCVRPLLLOCKREF_OFFSET)
+      d_i       => i_jesd_locked_to_ref,
+      q_o       => PLLStatus_axi_clk(c_CLOCK_CHECKER_PLLSTATUS_JESDXCVRPLLLOCKREFB_OFFSET downto c_CLOCK_CHECKER_PLLSTATUS_JESDXCVRPLLLOCKREFA_OFFSET)
     );
 
   lock_data_cc : entity cern_general_cores.gc_sync_register
     generic map(
       g_no_timing => true,
-      g_width   => 1
+      g_width   => i_jesd_locked_to_data'length
     ) 
     port map(
       clk_i     => i_aximm_clk,
       rst_n_a_i => '1', -- don't reset these
-      d_i(0)    => i_jesd_locked_to_data,
-      q_o(0)    => PLLStatus_axi_clk(c_CLOCK_CHECKER_PLLSTATUS_JESDXCVRPLLLOCKDATA_OFFSET)
+      d_i       => i_jesd_locked_to_data,
+      q_o       => PLLStatus_axi_clk(c_CLOCK_CHECKER_PLLSTATUS_JESDXCVRPLLLOCKDATAB_OFFSET downto c_CLOCK_CHECKER_PLLSTATUS_JESDXCVRPLLLOCKDATAA_OFFSET)
     );
 
   syslock_data_cc : entity cern_general_cores.gc_sync_register
     generic map(
       g_no_timing => true,
-      g_width   => 4
+      g_width   => i_sys_pll_lock'length
     ) 
     port map(
       clk_i     => i_aximm_clk,
