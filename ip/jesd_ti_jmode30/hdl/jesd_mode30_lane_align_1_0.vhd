@@ -737,7 +737,7 @@ begin
         end if;
       when lanerun =>
         -- there is no way out of here basically until jesd_enable is released.
-        if or(lane_fifo_almost_empty)='1' then
+        if or(lane_fifo_empty)='1' then
           -- we shouldn't get an empty lane but if we do go to the error state
           lane_fifo_rden        <= '0';
           jesd_lane_read_state  <= jesd_lane_error;
