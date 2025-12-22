@@ -96,7 +96,6 @@ signal multi_block_lock           : std_logic_vector(g_lanes-1 downto 0);
 signal frame_crc_error            : std_logic_vector(g_lanes-1 downto 0);
 
 
-signal lane_fifo_empty            : std_logic_vector(g_lanes-1 downto 0); -- @suppress "Signal lane_fifo_empty is never read"
 signal lane_fifo_rden             : std_logic;
 signal lane_fifo_rd_data          : slv_array(g_lanes-1 downto 0)(66 downto 0);
 signal lane_fifo_rd_data_valid    : std_logic_vector(g_lanes-1 downto 0);
@@ -122,6 +121,7 @@ signal bit_rev_crc_phyclk         : std_logic;
 signal inv_lane                   : std_logic_vector(g_lanes-1 downto 0);
 signal lane_fifo_cnt              : unsigned_array(g_lanes-1 downto 0)(f_log2_ceil(g_lane_fifo_size) downto 0);
 signal data_running_low           : std_logic_vector(g_lanes-1 downto 0);
+signal data_running_low_d1        : std_logic;
 begin
 
 o_frame_bit_error   <= frame_bit_error;
@@ -589,8 +589,8 @@ begin
       g_pipe_width             => 1,
       g_size                   => g_lane_fifo_size,
       g_show_ahead             => false,
-      g_almost_empty_threshold => 8,
-      g_almost_full_threshold  => 8
+      g_almost_empty_threshold => 12,
+      g_almost_full_threshold  => 12
     )
     port map(
       i_wrclk               => i_clk,
@@ -693,11 +693,12 @@ begin
     
     -- create error bit if lanes don't align as expected after the fifo
     for laneidx in 0 to (g_lanes-1) loop
-      if lane_fifo_cnt(laneidx)<4 then
+      if lane_fifo_cnt(laneidx)<=4 then
         data_running_low(laneidx)     <= '1';
       else
         data_running_low(laneidx)     <= '0';
       end if;
+      data_running_low_d1             <= or(data_running_low);
       if lane_fifo_rd_data_valid(laneidx)/=lane_fifo_rd_data_valid(0) then
         lane_alignment_error          <= '1';
         o_link_ready                  <= '0';
@@ -744,8 +745,8 @@ begin
         end if;
       when lanerun =>
         -- there is no way out of here basically until jesd_enable is released.
-        if or(data_running_low)='1' then
-          -- we shouldn't get an empty lane but if we do go to the error state
+        if or(data_running_low)='1' and data_running_low_d1='1' then
+          -- we shouldn't get an empty lane but if we do go to the error state, if we're running low for two clocks something really bad has happened
           lane_fifo_rden        <= '0';
           jesd_lane_read_state  <= jesd_lane_error;
         end if;
