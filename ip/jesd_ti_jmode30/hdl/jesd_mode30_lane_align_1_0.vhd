@@ -120,6 +120,8 @@ signal reset_err_reset_phy        : std_logic;
 signal bit_rev_ctl_phy_clk        : std_logic;
 signal bit_rev_crc_phyclk         : std_logic;
 signal inv_lane                   : std_logic_vector(g_lanes-1 downto 0);
+signal lane_fifo_cnt              : unsigned_array(g_lanes-1 downto 0)(f_log2_ceil(g_lane_fifo_size) downto 0);
+signal data_running_low           : std_logic_vector(g_lanes-1 downto 0);
 begin
 
 o_frame_bit_error   <= frame_bit_error;
@@ -606,9 +608,9 @@ begin
       o_rd_data             => lane_fifo_rd_data(laneidx),
       o_rddata_valid        => lane_fifo_rd_data_valid(laneidx),
       o_rd_pipe             => open,
-      o_empty_rdclk         => lane_fifo_empty(laneidx),
+      o_empty_rdclk         => open,
       o_almost_empty_rdclk  => lane_fifo_almost_empty(laneidx),
-      o_count_rdclk         => open,
+      o_count_rdclk         => lane_fifo_cnt(laneidx),
       o_fifo_underflow      => o_lane_fifo_underflow(laneidx)
     );
   
@@ -675,6 +677,7 @@ begin
 
     lane_fifo_rd_data_valid_d     <= lane_fifo_rd_data_valid_d(lane_fifo_rd_data_valid_d'length-2 downto 0) & lane_fifo_rden;
 
+
     jesd_enable           <= jesd_enable(6 downto 0) & i_enable_jesd;
     sys_ref_delay         <= i_sys_ref_delay;
     sys_ref               <= i_sys_ref;
@@ -690,7 +693,11 @@ begin
     
     -- create error bit if lanes don't align as expected after the fifo
     for laneidx in 0 to (g_lanes-1) loop
-      
+      if lane_fifo_cnt(laneidx)<4 then
+        data_running_low(laneidx)     <= '1';
+      else
+        data_running_low(laneidx)     <= '0';
+      end if;
       if lane_fifo_rd_data_valid(laneidx)/=lane_fifo_rd_data_valid(0) then
         lane_alignment_error          <= '1';
         o_link_ready                  <= '0';
@@ -737,7 +744,7 @@ begin
         end if;
       when lanerun =>
         -- there is no way out of here basically until jesd_enable is released.
-        if or(lane_fifo_empty)='1' then
+        if or(data_running_low)='1' then
           -- we shouldn't get an empty lane but if we do go to the error state
           lane_fifo_rden        <= '0';
           jesd_lane_read_state  <= jesd_lane_error;
