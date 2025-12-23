@@ -33,6 +33,8 @@ entity jesd_mode30_lane_align_1_0 is
   generic (
     g_lanes                   : integer := 8;
     g_lane_fifo_size          : integer := 1024;
+    g_start_margin            : integer := 16;
+    g_error_margin            : integer := 4;
     g_sh_lock_threshold       : integer := 64;
     g_sh_unlock_threshold     : integer := 16
     );
@@ -123,6 +125,11 @@ signal lane_fifo_cnt              : unsigned_array(g_lanes-1 downto 0)(f_log2_ce
 signal data_running_low           : std_logic_vector(g_lanes-1 downto 0);
 signal data_running_low_d1        : std_logic;
 begin
+
+assert g_lane_fifo_size>g_error_margin report "Jesd Lane fifo too small" severity failure;
+assert g_lane_fifo_size>g_start_margin report "Jesd lane fifo too small" severity failure;
+assert g_start_margin>(g_error_margin+8) report "Jesd lane fifo start margin too small" severity failure;
+
 
 o_frame_bit_error   <= frame_bit_error;
 o_lane_lock_status  <= sh_lock_status;
@@ -589,8 +596,8 @@ begin
       g_pipe_width             => 1,
       g_size                   => g_lane_fifo_size,
       g_show_ahead             => false,
-      g_almost_empty_threshold => 12,
-      g_almost_full_threshold  => 12
+      g_almost_empty_threshold => g_start_margin,
+      g_almost_full_threshold  => g_start_margin
     )
     port map(
       i_wrclk               => i_clk,
@@ -693,7 +700,7 @@ begin
     
     -- create error bit if lanes don't align as expected after the fifo
     for laneidx in 0 to (g_lanes-1) loop
-      if lane_fifo_cnt(laneidx)<=4 then
+      if lane_fifo_cnt(laneidx)<=g_error_margin then
         data_running_low(laneidx)     <= '1';
       else
         data_running_low(laneidx)     <= '0';

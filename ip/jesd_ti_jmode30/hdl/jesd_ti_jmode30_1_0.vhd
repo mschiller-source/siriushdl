@@ -30,6 +30,8 @@ entity jesd_ti_jmode30_1_0 is
   generic (
     --g_lanes                   : integer := 8;
     g_lane_fifo_size              : integer := 1024;
+    g_lane_fifo_start_margin      : integer := 16;
+    g_lane_fifo_error_margin      : integer := 4;
     g_sh_lock_threshold           : integer := 64;
     g_sh_unlock_threshold         : integer := 16
     );
@@ -162,6 +164,8 @@ lane_align_inst : entity siriushdl.jesd_mode30_lane_align_1_0
   generic map(
     g_lanes               => c_lane_count,
     g_lane_fifo_size      => g_lane_fifo_size,
+    g_start_margin        => g_lane_fifo_start_margin,
+    g_error_margin        => g_lane_fifo_error_margin,
     g_sh_lock_threshold   => g_sh_lock_threshold,
     g_sh_unlock_threshold => g_sh_unlock_threshold
   )
