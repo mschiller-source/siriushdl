@@ -391,8 +391,8 @@ begin
     jesd_input_inst : entity siriushdl.jesd_ti_jmode30_1_0
       generic map(
         g_lane_fifo_size      => 1024,
-        g_lane_fifo_start_margin => 16,
-        g_lane_fifo_error_margin => 4,
+        g_lane_fifo_start_margin => 24,
+        g_lane_fifo_error_margin => 8,
         g_sh_lock_threshold   => 64,
         g_sh_unlock_threshold => 16
       )

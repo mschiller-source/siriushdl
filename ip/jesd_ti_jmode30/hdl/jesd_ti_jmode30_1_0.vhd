@@ -30,8 +30,8 @@ entity jesd_ti_jmode30_1_0 is
   generic (
     --g_lanes                   : integer := 8;
     g_lane_fifo_size              : integer := 1024;
-    g_lane_fifo_start_margin      : integer := 16;
-    g_lane_fifo_error_margin      : integer := 4;
+    g_lane_fifo_start_margin      : integer := 24;
+    g_lane_fifo_error_margin      : integer := 8;
     g_sh_lock_threshold           : integer := 64;
     g_sh_unlock_threshold         : integer := 16
     );
