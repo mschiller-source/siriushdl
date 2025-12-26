@@ -165,9 +165,13 @@ signal axia_enabled                     : std_logic;
 signal axib_enabled                     : std_logic;
 signal axi_enable                       : std_logic_vector(1 downto 0);
 signal axi_enable_dspclk                : std_logic_vector(1 downto 0);
+signal axi_enable_dv_dspclk             : std_logic;
 signal axi_enable_ddraclk               : std_logic_vector(1 downto 0);
 signal axi_enable_ddrbclk               : std_logic_vector(1 downto 0);
 signal new_axi_enable                   : std_logic;
+signal aximm_write_finished_ddrclkA     : std_logic;
+signal aximm_write_finished_ddrclkB     : std_logic;
+signal aximm_write_finished_dspclk      : std_logic_vector(1 downto 0);
 
 begin
 
@@ -534,18 +538,50 @@ end process hostaccess_proc;
 axi_enable_proc : process(i_dsp_clk)
 begin
   if rising_edge(i_dsp_clk) then
-    if axi_enable_dspclk="01" then
-      axia_enabled  <= '1';
-    else
-      axia_enabled  <= '0';
+    if axi_enable_dv_dspclk='1' then
+      if axi_enable_dspclk="01" then
+        axia_enabled  <= '1';
+      else
+        axia_enabled  <= '0';
+      end if;
+      if axi_enable_dspclk="10" then
+        axib_enabled  <= '1';
+      else
+        axib_enabled  <= '0';
+      end if;
     end if;
-    if axi_enable_dspclk="10" then
-      axib_enabled  <= '1';
-    else
-      axib_enabled  <= '0';
+    -- when the downstream blocks indicate they are done.  disable the input.
+    if aximm_write_finished_dspclk/="00" and axib_enabled='1' then
+      axib_enabled    <= '0';
+    end if;
+    if aximm_write_finished_dspclk/="00" and axia_enabled='1' then
+      axia_enabled    <= '0';
     end if;
   end if;
 end process;
+
+cc_axiwr_finishedA : entity siriushdl.cc_pulse_sync_1_0
+  port map(
+    i_clkA                 => i_ddra_clock,
+    i_clkA_reset           => ddra_reset,
+    i_input_pulse_clkA     => aximm_write_finished_ddrclkA,
+    o_ready_for_pulse_clkA => open,
+    o_pulse_ack_clkA       => open,
+    i_clkB                 => i_dsp_clk,
+    i_clkB_reset           => dsp_reset,
+    o_output_pulse_clkB    => aximm_write_finished_dspclk(0)
+  );
+cc_axiwr_finishedB : entity siriushdl.cc_pulse_sync_1_0
+  port map(
+    i_clkA                 => i_ddrb_clock,
+    i_clkA_reset           => ddrb_reset,
+    i_input_pulse_clkA     => aximm_write_finished_ddrclkB,
+    o_ready_for_pulse_clkA => open,
+    o_pulse_ack_clkA       => open,
+    i_clkB                 => i_dsp_clk,
+    i_clkB_reset           => dsp_reset,
+    o_output_pulse_clkB    => aximm_write_finished_dspclk(1)
+  );
 
 cc_axi_enable_dsp : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
@@ -563,7 +599,7 @@ cc_axi_enable_dsp : entity siriushdl.cc_bus_ack_sync_1_0
     i_clkB            => i_dsp_clk,
     i_reset_clkB      => dsp_reset,
     o_data            => axi_enable_dspclk,
-    o_data_valid      => open
+    o_data_valid      => axi_enable_dv_dspclk
   );
 
   cc_axi_enable_ddra : entity siriushdl.cc_bus_ack_sync_1_0
@@ -706,7 +742,7 @@ I_axis_to_aximm : entity siriushdl.axis_to_aximm_1_0
     o_axis_w_to_c                   => ddrI_message_tready,
     o_aximm_c_to_w                  => dc64w_axi_busI_c_to_w,
     i_aximm_w_to_c                  => dc64w_axi_busI_w_to_c,
-    o_aximm_write_finished          => open
+    o_aximm_write_finished          => aximm_write_finished_ddrclkA
   );
 
 Q_axis_to_aximm : entity siriushdl.axis_to_aximm_1_0
@@ -728,7 +764,7 @@ Q_axis_to_aximm : entity siriushdl.axis_to_aximm_1_0
     o_axis_w_to_c                   => ddrQ_message_tready,
     o_aximm_c_to_w                  => dc64w_axi_busQ_c_to_w,
     i_aximm_w_to_c                  => dc64w_axi_busQ_w_to_c,
-    o_aximm_write_finished          => open
+    o_aximm_write_finished          => aximm_write_finished_ddrclkB
   );
 
 

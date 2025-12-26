@@ -90,6 +90,7 @@ signal dsp_reset_dly                    : std_logic_vector(g_reset_dly-1 downto 
 signal dsp_reset                        : std_logic;
 signal obuf_ovfQ                        : std_logic;
 signal obuf_ovfI                        : std_logic;
+signal axi_enabled_gated                : std_logic;
 begin
 
 dsp_rst_dly_proc : process (i_dsp_clk)
@@ -104,6 +105,17 @@ begin
 end process dsp_rst_dly_proc;
 dsp_reset <= dsp_reset_dly(dsp_reset_dly'length-1);
 
+
+
+axi_enable_protection_proc : process (i_dsp_clk)
+begin
+  if rising_edge(i_dsp_clk) then
+    -- make the axi enable only take effect on a tlast, this will allow axi enable to change while data is flowing.
+    if i_inputmessage_axis.tvalid and tready_int and i_inputmessage_axis.tlast then
+      axi_enabled_gated <= i_axi_enabled;
+    end if;
+  end if;
+end process axi_enable_protection_proc;
 
 
 
@@ -129,8 +141,8 @@ dsp_reset <= dsp_reset_dly(dsp_reset_dly'length-1);
 -- That means the expected input bus is 384 bits wide.
 tready_int <= axis_in0_tready.tready and axis_in1_tready.tready;
 
-axis_in0.tvalid          <= i_inputmessage_axis.tvalid and tready_int and i_axi_enabled;
-axis_in1.tvalid          <= i_inputmessage_axis.tvalid and tready_int and i_axi_enabled;
+axis_in0.tvalid          <= i_inputmessage_axis.tvalid and tready_int and axi_enabled_gated;
+axis_in1.tvalid          <= i_inputmessage_axis.tvalid and tready_int and axi_enabled_gated;
 axis_in0.tstart          <= i_inputmessage_axis.tstart;
 axis_in1.tstart          <= i_inputmessage_axis.tstart;
 axis_in0.tlast           <= i_inputmessage_axis.tlast;
