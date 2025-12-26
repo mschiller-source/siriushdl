@@ -586,7 +586,7 @@ cc_axiwr_finishedB : entity siriushdl.cc_pulse_sync_1_0
 cc_axi_enable_dsp : entity siriushdl.cc_bus_ack_sync_1_0
   generic map(
     g_delay_valid_clkb_cycles => 2,
-    g_extra_pipe_regs         => 0,
+    g_extra_pipe_regs         => 6,
     g_data_width              => 2
   )
   port map(
