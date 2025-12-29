@@ -98,9 +98,9 @@ begin
   if rising_edge(i_dsp_clk) then
     dsp_reset_dly(dsp_reset_dly'length-1 downto 1) <= dsp_reset_dly(dsp_reset_dly'length-2 downto 0); 
     dsp_reset_dly(0) <= i_dsp_reset;
-    if i_dsp_reset='1' then
-      dsp_reset_dly <= (others => '1');
-    end if;
+    --if i_dsp_reset='1' then
+    --  dsp_reset_dly <= (others => '1');
+    --end if;
   end if;
 end process dsp_rst_dly_proc;
 dsp_reset <= dsp_reset_dly(dsp_reset_dly'length-1);
