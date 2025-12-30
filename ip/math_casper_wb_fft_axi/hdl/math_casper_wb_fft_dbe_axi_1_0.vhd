@@ -74,7 +74,7 @@ entity math_casper_wb_fft_dbe_axi_1_0 is
     
     -- This will generally come from a register upstream
 
-    i_fft_axis_in               : in t_axi_s_c_to_w;  -- axis worker in from the DBE input processor
+    i_fft_axis_in               : in t_axi_s_c_to_w;  -- axis worker in from the DBE input processor, must have headers, but no footers
     o_fft_axis_in               : out t_axi_s_w_to_c; -- Tready out to DBE input processor
     
 
@@ -84,11 +84,7 @@ entity math_casper_wb_fft_dbe_axi_1_0 is
 
     i_out_clk                   : in std_logic;
     --i_out_reset                 : in std_logic;
-
-    -- Output TUSER definition
-    -- TUser 63:00 = Timestamp
-    -- Tuser 95:64 = FFT Cell Count
-    -- Tuser >=96 = User generated (will be captured at the start of the packet) 
+    -- No headers or footers on output!!!!! This is really designed only for NCI processing on DBE
     o_fft_axis_out              : out t_axi_s_c_to_w;
     i_fft_axis_out              : in t_axi_s_w_to_c
 
@@ -99,9 +95,9 @@ end math_casper_wb_fft_dbe_axi_1_0;
 
 architecture math_casper_wb_fft_dbe_axi_1_0_arch of math_casper_wb_fft_dbe_axi_1_0 is
 --constant c_tuser_width            : integer := 192+32;
-constant c_jesd_out_dlen          : integer := 2*g_wb_factor*(g_input_width);
-constant c_jesd_out_tstrb_len     : integer := integer(ceil(real(c_jesd_out_dlen)/8.0));
-signal data_to_fft_axis           : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
+constant c_jesd_in_dlen          : integer := 2*g_wb_factor*(g_input_width);
+constant c_jesd_in_tstrb_len     : integer := integer(ceil(real(c_jesd_in_dlen)/8.0));
+signal data_to_fft_axis           : t_axi_s_c_to_w(tdata(c_jesd_in_dlen-1 downto 0),tstrb(c_jesd_in_tstrb_len-1 downto 0),tkeep(c_jesd_in_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal data_to_fft_axis_tready    : t_axi_s_w_to_c;
 signal scale_sched_aximm          : std_logic_vector(31 downto 0);
 signal scale_sched_inclk          : std_logic_vector(31 downto 0);
@@ -127,53 +123,56 @@ signal reset_aximm_w_to_c         : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_
   constant c_do_fftshift  : boolean := g_do_fft and g_use_fftshift;
   signal samp_lost_error : std_logic_vector(31 downto 0);
   signal math_overflow_error : std_logic_vector(31 downto 0);
+  constant c_jesd_out_dlen          : integer := 2*g_wb_factor*(g_output_width);
+  constant c_jesd_out_tstrb_len     : integer := integer(ceil(real(c_jesd_out_dlen)/8.0));
+  signal fft_axis_out               : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tuser(0 downto 0),tid(0 downto 0),tdest(0 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0));
+  
+  
+  -- AXI Buffer signals
+  signal buffer_input               : t_axi_s_c_to_w(tdata(c_jesd_out_dlen-1 downto 0),tuser(0 downto 0),tid(0 downto 0),tdest(0 downto 0),tstrb(c_jesd_out_tstrb_len-1 downto 0),tkeep(c_jesd_out_tstrb_len-1 downto 0));
+  signal buffer_input_ready         : t_axi_s_w_to_c;
+
+signal stored_tstart     : std_logic := '0';
+
 
 
 begin
 
--- Input data starts with a header word, of this format:
 
--- W0 =>
--- 191    - channel change_flag '0' when channel is changing '1' when channel is stable inpacket.
--- 190     - jesd_link_valid  ('1' when jesd link is valid for all cells in packet)
--- 189:160 - Samples / Packet
--- 159:152 - Transciver ID1 (Q) 0xFF when not used
--- 151:144 - FPGA channel number of starting cell in packet1(Q) 0xFF when not used
--- 143:136 - Transciver ID0 (I)
--- 135:128 - FPGA channel number of starting cell in packet0(I)
--- 127:64  - Sample Count of starting cell
--- 63:32   - SW Provided Epoch Second
--- 31:00   - StreamNumber of the first data sample in packet (could be changing mid packet bit channel_change_n is '0')
--- data is then contained in the AXI streaming message in a format that should be compatiable with g_input_msb_order=false of the underlying FFT streaming block
+-- We use the input buffer but hard code it to use the FFTsize and not actually overlap.
+  overlap_buffer_inst : entity siriushdl.dbe_subband_generator_overlap_buffer_1_0
+    generic map(
+      g_check_headers                     => true,
+      g_samples_wide                      => g_wb_factor,
+      g_bits_per_sample                   => g_input_width,
+      g_out_buffsize                      => 32,
+      g_circular_buffer_depth_log2        => 12
+    )   
+    port map(   
+      i_aximm_clock                       => i_aximm_clk,
+      i_aximm_reset                       => i_aximm_reset,
+      i_packet_size                       => to_unsigned(g_fft_size/g_wb_factor,12),
+      i_packet_samples_acked              => to_unsigned(g_fft_size/g_wb_factor,12),
+      i_first_packet_sample_num           => to_unsigned(0,(64-f_log2_ceil(g_wb_factor))),
+      i_scale_schedule                    => scale_sched_aximm(15 downto 0),
+      i_new_config                        => new_scale_sched_aximm,
+      o_cmd_fifo_err                      => open,
+      i_dsp550_clk                        => i_in_clk,
+      i_dsp550_reset                      => in_reset,
+      i_dsp625_clk                        => i_in_clk,
+      i_dsp625_reset                      => in_reset,
+      i_inputmessage_axis                 => i_fft_axis_in,
+      o_inputmessage_axis_tready          => o_fft_axis_in,
+      o_stream_write_error                => open,
+      o_of_error                          => open,
+      o_header_error                      => open,
+      o_buffer_error                      => open,
+      o_outmessage_axis                   => data_to_fft_axis,
+      i_outmessage_axis_tready            => data_to_fft_axis_tready
+    );
 
--- This is converted to the FFT's Tuser method:
-    -- Input TUSER definition
-    -- TUser 63:00 = Timestamp
-    -- Tuser 95:64 = Scale Schedule (gain inside FFT)
-    -- Tuser >=96  = 191 downto 128 & 63 downto 00 from header
 
 
-o_fft_axis_in.tready  <= data_to_fft_axis_tready.tready;
-
-slipstream_scale_sched_proc : process (i_fft_axis_in,scale_sched_inclk_d2)
-begin
-  data_to_fft_axis.tdata <= i_fft_axis_in.tdata;
-  if i_fft_axis_in.tstart='1' then
-    if g_do_fft then
-      data_to_fft_axis.tdata(c_dbe_subg_hdr_fft_scale_sched_msb downto c_dbe_subg_hdr_fft_scale_sched_lsb) <= scale_sched_inclk_d2(15 downto 0);
-    else
-      data_to_fft_axis.tdata(c_dbe_subg_hdr_ifft_scale_sched_msb downto c_dbe_subg_hdr_ifft_scale_sched_lsb) <= scale_sched_inclk_d2(11 downto 0);
-    end if;
-  end if;
-end process;
-data_to_fft_axis.tvalid <= i_fft_axis_in.tvalid;
-data_to_fft_axis.tstart <= i_fft_axis_in.tstart;
-data_to_fft_axis.tlast  <= i_fft_axis_in.tlast;
-data_to_fft_axis.tstrb  <= (others => '1');
-data_to_fft_axis.tkeep  <= (others => '1');
-data_to_fft_axis.tid    <= (others => '0');
-data_to_fft_axis.tdest  <= (others => '0');
-data_to_fft_axis.tuser  <= (others => '0');
 
 
 assert g_do_dif report "math_casper_wb_fft_dbe_axi_1_0: Does not support dit mode yet" severity Failure;
@@ -197,7 +196,7 @@ math_fft_par_engine_1_0_inst : entity work.math_fft_par_engine_1_0
     g_stageout_width                 => (others => g_stage_dat_w),
     g_twiddle_width                  => (others => g_twiddle_width),
     g_bits_to_round_off              => (others => 0),
-    g_use_footer                     => false,
+    g_use_footer                     => true,
     g_do_ifft                        => not(g_do_fft),
     g_do_rounding                    => g_do_rounding,
     g_do_saturation                  => g_do_saturation,
@@ -213,9 +212,74 @@ math_fft_par_engine_1_0_inst : entity work.math_fft_par_engine_1_0
     o_in_axi_w_to_c       => data_to_fft_axis_tready,
     i_out_clk             => i_out_clk,
     i_out_clk_reset       => out_reset,
-    o_out_axi_c_to_w      => o_fft_axis_out,
-    i_out_axi_w_to_c      => i_fft_axis_out
+    o_out_axi_c_to_w      => fft_axis_out,
+    i_out_axi_w_to_c      => buffer_input_ready
   );
+
+remove_header_footer : process (i_out_clk)
+variable dcount          : integer range 0 to (g_fft_size / g_wb_factor)+2 := 0; 
+begin
+  if rising_edge(i_out_clk) then
+    buffer_input          <= fft_axis_out;
+    buffer_input.tvalid   <= fft_axis_out.tvalid and buffer_input_ready.tready;
+    if fft_axis_out.tlast='1' then
+      buffer_input.tvalid <= '0';
+    end if;
+    if fft_axis_out.tvalid='1' and buffer_input_ready.tready='1' then
+      dcount              := dcount + 1;
+    end if;
+    if fft_axis_out.tstart='1' and fft_axis_out.tvalid='1' and buffer_input_ready.tready='1' then
+      buffer_input.tvalid <= '0';
+      dcount              := 1; 
+      stored_tstart       <= '1';
+    end if;
+    if stored_tstart='1' and fft_axis_out.tvalid='1' and buffer_input_ready.tready='1' then
+      buffer_input.tstart <= '1';
+      stored_tstart       <= '0';
+    end if;
+    if dcount=(g_fft_size / g_wb_factor) then
+      buffer_input.tlast  <= '1';
+      dcount              := 0;
+    end if;
+  end if;
+end process remove_header_footer;
+    
+
+
+
+-- AXI Buffer instantiation
+output_axis_buffer : entity siriushdl.axis_buffer_1_0
+  generic map(
+    g_data_buffsize           => 32,
+    g_meta_buffsize           => 16,
+    g_data_almost_full_thresh => 8,
+    g_meta_almost_full_thresh => 8,
+    g_axi_mode_input          => false,
+    g_axi_mode_output         => true,
+    g_tstart_exists           => true,
+    g_packet_mode             => false,
+    g_max_packet_size         => (g_fft_size / g_wb_factor),
+    g_use_meta_fifo           => false,
+    g_use_tid                 => false,
+    g_use_tuser               => false,
+    g_use_tdest               => false,
+    g_async_fifo              => false
+  )
+  port map(
+    i_axis_wclk               => i_out_clk,
+    i_axis_wreset             => out_reset,
+    i_w00_axis                => buffer_input,
+    o_w00_axis                => buffer_input_ready,
+    o_meta_fifo_ovf           => open,
+    o_data_fifo_ovf           => open,
+    i_axis_cclk               => i_out_clk,
+    i_axis_creset             => out_reset,
+    o_c00_axis                => o_fft_axis_out,
+    i_c00_axis                => i_fft_axis_out,
+    o_out_fifo_ovf            => open,
+    o_data_fifo_uf            => open
+  );
+
 
 
 reset_pipe_inclk_proc : process (i_in_clk)
@@ -359,31 +423,6 @@ begin
 end generate;
 
 
-scale_sched_cc_inst : entity work.cc_bus_ack_sync_1_0
-  generic map(
-    g_delay_valid_clkb_cycles => 2,
-    g_extra_pipe_regs         => 0,
-    g_data_width              => scale_sched_aximm'length
-  )
-  port map(
-    i_clkA                    => i_aximm_clk,
-    i_reset_clkA              => i_aximm_reset,
-    i_data_clkA               => scale_sched_aximm,
-    i_data_valid_clkA         => new_scale_sched_aximm,
-    o_data_ready_clkA         => open,
-    o_data_ack_clkA           => open,
-    i_clkB                    => i_in_clk,
-    i_reset_clkB              => in_reset,
-    o_data                    => scale_sched_inclk,
-    o_data_valid              => open
-  );
 
- pipeline_inclk_proc : process (i_in_clk)
- begin
-  if rising_edge(i_in_clk) then
-    scale_sched_inclk_d1 <= scale_sched_inclk;
-    scale_sched_inclk_d2 <= scale_sched_inclk_d1;
-  end if;
-end process pipeline_inclk_proc;
 
 end architecture math_casper_wb_fft_dbe_axi_1_0_arch;
