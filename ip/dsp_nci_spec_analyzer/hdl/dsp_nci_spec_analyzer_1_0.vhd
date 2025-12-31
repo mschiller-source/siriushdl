@@ -87,7 +87,7 @@ signal engine_error             : std_logic_vector(g_wb_factor*8-1 downto 0);
 --signal log10_error              : std_logic_vector(2 downto 0);
 
 signal function_select          : unsigned(3 downto 0);
-signal frames_per_output        : unsigned(15 downto 0);
+signal frames_per_output        : unsigned(31 downto 0);
 signal settings_updated         : std_logic;
 
 
@@ -120,8 +120,8 @@ signal swdata_axis_tready                 : t_axi_s_w_to_c;
 signal buf_aximm_c_to_w                   : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal buf_aximm_w_to_c                   : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 
-signal nci_mode_axi_clk                   : std_logic_vector(31 downto 0);
-signal nci_mode_fpga_clk                  : std_logic_vector(31 downto 0);
+signal nci_mode_axi_clk                   : std_logic_vector(63 downto 0);
+signal nci_mode_fpga_clk                  : std_logic_vector(63 downto 0);
 signal nci_mode_update_axi_clk            : std_logic;
 signal offset_axi_clk                     : std_logic_vector(31 downto 0);
 signal offset_update_axi_clk              : std_logic;
@@ -412,8 +412,10 @@ aximm_interface_inst : entity siriushdl.dsp_nci_spec_analyzer_cheby_1_0
     rready                           => i_aximm_c_to_w.rready,
     rdata                            => o_aximm_w_to_c.rdata,
     rresp                            => o_aximm_w_to_c.rresp,
-    nci_mode_o                       => nci_mode_axi_clk,
+    nci_mode_o                       => nci_mode_axi_clk(31 downto 0),
     nci_mode_wr_o                    => nci_mode_update_axi_clk,
+    fft_frames_per_output_o          => nci_mode_axi_clk(63 downto 32),
+    fft_frames_per_output_wr_o       => open,
     offset_o                         => offset_axi_clk,
     offset_wr_o                      => offset_update_axi_clk,
     engine_errors_0_engine_errorN_i  => engine_errors_axi_clk(31 downto 0),
@@ -481,7 +483,7 @@ cc_ncifunction_inst : entity siriushdl.cc_bus_ack_sync_1_0
     o_data_valid              => settings_updated
   );
   function_select     <= unsigned(nci_mode_fpga_clk(3+c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_FUNCTION_SELECT_OFFSET downto c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_FUNCTION_SELECT_OFFSET));
-  frames_per_output   <= unsigned(nci_mode_fpga_clk(15+c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_FFT_FRAMES_PER_OUTPUT_OFFSET downto c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_FFT_FRAMES_PER_OUTPUT_OFFSET));
+  frames_per_output   <= unsigned(nci_mode_fpga_clk(63 downto 32));
   aximm_enable        <= nci_mode_fpga_clk(c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_AXIMM_ENABLE_OFFSET);
   axis_enable         <= nci_mode_fpga_clk(c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_AXIS_ENABLE_OFFSET);
 axis_buffer_error_cc_gen : for idx in 0 to axis_buff_error'length-1 generate
