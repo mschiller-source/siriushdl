@@ -11,55 +11,60 @@
 
 |0x04
 |REG
+|fft_frames_per_output
+|fft_frames_per_output
+
+|0x08
+|REG
 |offset
 |offset
 
-|0x08-0x17
+|0x0c-0x1b
 |BLOCK
 |engine_errors
 |engine_errors
 
-|0x08-0x0b
+|0x0c-0x0f
 |BLOCK
 |engine_errors.0
 |engine_errors_0
 
-|0x08
+|0x0c
 |REG
 |engine_errors.0.engine_errorN
 |engine_errors_0_engine_errorN
 
-|0x0c-0x0f
+|0x10-0x13
 |BLOCK
 |engine_errors.1
 |engine_errors_1
 
-|0x0c
+|0x10
 |REG
 |engine_errors.1.engine_errorN
 |engine_errors_1_engine_errorN
 
-|0x10-0x13
+|0x14-0x17
 |BLOCK
 |engine_errors.2
 |engine_errors_2
 
-|0x10
+|0x14
 |REG
 |engine_errors.2.engine_errorN
 |engine_errors_2_engine_errorN
 
-|0x14-0x17
+|0x18-0x1b
 |BLOCK
 |engine_errors.3
 |engine_errors_3
 
-|0x14
+|0x18
 |REG
 |engine_errors.3.engine_errorN
 |engine_errors_3_engine_errorN
 
-|0x18
+|0x1c
 |REG
 |outbuffererrors
 |outbuffererrors
@@ -127,7 +132,14 @@ Mode for NCI block
 | 25
 | 24
 
-8+s| fft_frames_per_output[15:8]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 23
 | 22
@@ -138,7 +150,14 @@ Mode for NCI block
 | 17
 | 16
 
-8+s| fft_frames_per_output[7:0]
+| -
+| -
+| -
+| -
+| -
+| -
+| -
+| -
 
 | 15
 | 14
@@ -180,14 +199,68 @@ aximm_enable::
 When '1', data will be sent to AXIS output
 function_select::
 0=Decimate, 1=NCI, 2=Maximum, 3=Minimum, others for future use.
-fft_frames_per_output::
-When '1', indicates Fifo Is Empty
 
+=== fft_frames_per_output
+[horizontal]
+HDL name:: fft_frames_per_output
+address:: 0x4
+block offset:: 0x4
+access mode:: rw
+
+Indicates the number of frames to add/max/min over for each output
+
+[cols="8*^"]
+|===
+
+| 31
+| 30
+| 29
+| 28
+| 27
+| 26
+| 25
+| 24
+
+8+s| fft_frames_per_output[31:24]
+
+| 23
+| 22
+| 21
+| 20
+| 19
+| 18
+| 17
+| 16
+
+8+s| fft_frames_per_output[23:16]
+
+| 15
+| 14
+| 13
+| 12
+| 11
+| 10
+| 9
+| 8
+
+8+s| fft_frames_per_output[15:8]
+
+| 7
+| 6
+| 5
+| 4
+| 3
+| 2
+| 1
+| 0
+
+8+s| fft_frames_per_output[7:0]
+|===
 === offset
 [horizontal]
 HDL name:: offset
-address:: 0x4
-block offset:: 0x4
+address:: 0x8
+block offset:: 0x8
 access mode:: rw
 
 Offset to add to dB data U24.8 format
@@ -242,7 +315,7 @@ Offset to add to dB data U24.8 format
 === engine_errors.0.engine_errorN
 [horizontal]
 HDL name:: engine_errors_0_engine_errorN
-address:: 0x8
+address:: 0xc
 block offset:: 0x0
 access mode:: rw
 
@@ -366,7 +439,7 @@ when '1' the meta fifo has underflowed in Engine Np3
 === engine_errors.1.engine_errorN
 [horizontal]
 HDL name:: engine_errors_1_engine_errorN
-address:: 0xc
+address:: 0x10
 block offset:: 0x0
 access mode:: rw
 
@@ -490,7 +563,7 @@ when '1' the meta fifo has underflowed in Engine Np3
 === engine_errors.2.engine_errorN
 [horizontal]
 HDL name:: engine_errors_2_engine_errorN
-address:: 0x10
+address:: 0x14
 block offset:: 0x0
 access mode:: rw
 
@@ -614,7 +687,7 @@ when '1' the meta fifo has underflowed in Engine Np3
 === engine_errors.3.engine_errorN
 [horizontal]
 HDL name:: engine_errors_3_engine_errorN
-address:: 0x14
+address:: 0x18
 block offset:: 0x0
 access mode:: rw
 
@@ -738,8 +811,8 @@ when '1' the meta fifo has underflowed in Engine Np3
 === outbuffererrors
 [horizontal]
 HDL name:: outbuffererrors
-address:: 0x18
-block offset:: 0x18
+address:: 0x1c
+block offset:: 0x1c
 access mode:: rw
 
 Error Register for the output buffers

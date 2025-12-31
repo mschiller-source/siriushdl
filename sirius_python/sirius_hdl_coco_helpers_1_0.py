@@ -631,12 +631,13 @@ async def start_AXIS_MM_capture(axil_master,dut,ram_to_enable,bytes_to_capture,a
 
 async def set_nci_settings(axil_master,dut,baseaddr,nci_offset,nci_func,use_axis,use_aximm,frames_per_output):
     await write_axi_int(axil_master,baseaddr+dbe_mm.ADDR_DSP_NCI_SPEC_ANALYZER_OFFSET,nci_offset)
+    await write_axi_int(axil_master,baseaddr+dbe_mm.ARR_DSP_NCI_SPEC_ANALYZER_FFT_FRAMES_PER_OUTPUT,frames_per_output)
     temp_slv = nci_func%(dbe_mm.DSP_NCI_SPEC_ANALYZER_NCI_MODE_FUNCTION_SELECT)
     if use_axis:
         temp_slv = temp_slv + dbe_mm.DSP_NCI_SPEC_ANALYZER_NCI_MODE_AXIS_ENABLE
     if use_aximm:
         temp_slv = temp_slv + dbe_mm.DSP_NCI_SPEC_ANALYZER_NCI_MODE_AXIMM_ENABLE
-    temp_slv = temp_slv + ((frames_per_output<<dbe_mm.DSP_NCI_SPEC_ANALYZER_NCI_MODE_FFT_FRAMES_PER_OUTPUT_OFFSET) & dbe_mm.DSP_NCI_SPEC_ANALYZER_NCI_MODE_FFT_FRAMES_PER_OUTPUT)
+    #temp_slv = temp_slv + ((frames_per_output<<dbe_mm.DSP_NCI_SPEC_ANALYZER_NCI_MODE_FFT_FRAMES_PER_OUTPUT_OFFSET) & dbe_mm.DSP_NCI_SPEC_ANALYZER_NCI_MODE_FFT_FRAMES_PER_OUTPUT)
     await write_axi_int(axil_master,baseaddr+dbe_mm.ADDR_DSP_NCI_SPEC_ANALYZER_NCI_MODE,temp_slv)
 
 async def get_nci_aximm_data(axil_master,dut,baseaddr,words_to_read,aximm_poll_rate,file_path):

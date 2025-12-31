@@ -59,7 +59,7 @@ entity dsp_nci_spec_analyzer_engine_1_0 is
 
 
     i_function_select           : in unsigned(3 downto 0);
-    i_packets_per_output        : in unsigned(15 downto 0);  -- 0 disables the NCI block
+    i_packets_per_output        : in unsigned(31 downto 0);  -- 0 disables the NCI block
     i_updated_config            : in std_logic;
 
     o_meta_fifo_ovf             : out std_logic;
@@ -109,8 +109,8 @@ signal ram_write_enable_d1    : std_logic;
 signal ram_read_data          : unsigned(g_accum_width-1 downto 0);
 signal ram_read_data_d5       : unsigned(g_accum_width-1 downto 0);
 signaL ram_read_data_d6       : unsigned(g_accum_width-1 downto 0);
-signal cur_target_frame_cnt   : integer range 0 to 65535;
-signal cur_target_frame_cnt_d2: integer range 0 to 65535;
+signal cur_target_frame_cnt   : integer range 0 to 2147483647;
+signal cur_target_frame_cnt_d2: integer range 0 to 2147483647;
 signal cur_func               : integer range 0 to 15;
 signal cur_func_d2            : integer range 0 to 15;
 signal cur_func_d3            : integer range 0 to 15;
@@ -126,7 +126,7 @@ signal use_ram_data_d6        : std_logic;
 signal output_data_to_axi     : std_logic;
 signal output_data_to_axi_d4  : std_logic;
 signal reset_frame_cnt        : std_logic;
-signal frame_cnt              : integer range 0 to 65535;
+signal frame_cnt              : integer range 0 to 2147483647;
 signal validated_tvalid_d1    : std_logic;
 signal tstart_d1              : std_logic;
 signal output_data_to_axi_d5  : std_logic;
@@ -258,7 +258,7 @@ begin
     if validated_tvalid='1' and i_worker_axis.tstart='1' then
       -- it's the start of a new frame, we need to decide if we are using the current ram data to calculate an output or not.
       if latched_update_config='1' then
-        cur_target_frame_cnt  <= to_integer(i_packets_per_output);
+        cur_target_frame_cnt  <= to_integer(i_packets_per_output(30 downto 0));
         cur_func              <= to_integer(i_function_select);
         reset_frame_cnt       <= '1';
         latched_update_config <= '0';

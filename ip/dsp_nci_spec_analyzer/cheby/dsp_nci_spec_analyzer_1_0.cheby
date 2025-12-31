@@ -32,12 +32,14 @@ memory-map:
             range: 3-0
             x-hdl:
               type: reg
-        - field:
-            name: fft_frames_per_output
-            description: When '1', indicates Fifo Is Empty
-            range: 31-16
-            x-hdl:
-              type: reg
+  - reg:
+      name: fft_frames_per_output
+      description: Indicates the number of frames to add/max/min over for each output
+      width: 32
+      access: rw
+      x-hdl:
+        write-strobe: True
+      type: unsigned
   - reg:
       name: offset
       description: Offset to add to dB data U24.8 format
