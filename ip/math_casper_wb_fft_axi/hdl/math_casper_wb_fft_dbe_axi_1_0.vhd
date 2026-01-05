@@ -7,9 +7,12 @@
 -- Unit name:   math_casper_wb_fft_dbe_axi_1_0
 -- Created by: Matthew Schiller
 -- Created on: Feb 27, 2024
--- Description: Converts the DBE Axi "message" format to the FFT format using TUSER
--- Generates a sample counter in Tuser
--- Assumption: AXI Message length is already the FFT size! (eg via dbe_message_resize_1_0 inside the dbe_input_processor_1_0)
+-- Description: 
+-- Includes the buffer the SiriusHDL dbe_subband_generator_overlap_buffer_1_0 block to allow for proper FFT framing
+-- Accepts input data in DBE JESD format (header, but no footer)
+-- Uses an AXI Register to get FFTscale schedule and inserts it into the header (Via the overlap buffer block)
+-- Outputs data with NO header or Footer
+
 
 --------------------------------------------------------------------------------
 -- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
@@ -100,9 +103,9 @@ constant c_jesd_in_tstrb_len     : integer := integer(ceil(real(c_jesd_in_dlen)/
 signal data_to_fft_axis           : t_axi_s_c_to_w(tdata(c_jesd_in_dlen-1 downto 0),tstrb(c_jesd_in_tstrb_len-1 downto 0),tkeep(c_jesd_in_tstrb_len-1 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0));
 signal data_to_fft_axis_tready    : t_axi_s_w_to_c;
 signal scale_sched_aximm          : std_logic_vector(31 downto 0);
-signal scale_sched_inclk          : std_logic_vector(31 downto 0);
-signal scale_sched_inclk_d1       : std_logic_vector(31 downto 0);
-signal scale_sched_inclk_d2       : std_logic_vector(31 downto 0);
+--signal scale_sched_inclk          : std_logic_vector(31 downto 0);
+--signal scale_sched_inclk_d1       : std_logic_vector(31 downto 0);
+--signal scale_sched_inclk_d2       : std_logic_vector(31 downto 0);
 
 signal new_scale_sched_aximm      : std_logic;
 --signal inclk_error                : std_logic_vector(c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_FFT_DATA_FIFO_OVFB_OFFSET downto c_MATH_CASPER_WB_FFT_DBE_AXI_FFT_ERRORS_PREBUF_META_FIFO_OVF_OFFSET);
@@ -222,6 +225,11 @@ begin
   if rising_edge(i_out_clk) then
     buffer_input          <= fft_axis_out;
     buffer_input.tvalid   <= fft_axis_out.tvalid and buffer_input_ready.tready;
+    if dcount>(g_fft_size / g_wb_factor)
+    then
+      -- ignore any extra samples after a tlast
+      buffer_input.tvalid <= '0';
+    end if;
     if fft_axis_out.tlast='1' then
       buffer_input.tvalid <= '0';
     end if;
@@ -236,10 +244,13 @@ begin
     if stored_tstart='1' and fft_axis_out.tvalid='1' and buffer_input_ready.tready='1' then
       buffer_input.tstart <= '1';
       stored_tstart       <= '0';
+    else
+      buffer_input.tstart <= '0';
     end if;
     if dcount=(g_fft_size / g_wb_factor) then
       buffer_input.tlast  <= '1';
-      dcount              := 0;
+    else
+      buffer_input.tlast  <= '0';
     end if;
   end if;
 end process remove_header_footer;
@@ -277,7 +288,9 @@ output_axis_buffer : entity siriushdl.axis_buffer_1_0
     o_c00_axis                => o_fft_axis_out,
     i_c00_axis                => i_fft_axis_out,
     o_out_fifo_ovf            => open,
-    o_data_fifo_uf            => open
+    o_data_fifo_uf            => open,
+    o_meta_fifo_uf            => open,
+    i_read_packet             => '1'
   );
 
 
