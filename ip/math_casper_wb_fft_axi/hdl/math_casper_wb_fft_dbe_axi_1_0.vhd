@@ -238,7 +238,7 @@ begin
     end if;
     if fft_axis_out.tstart='1' and fft_axis_out.tvalid='1' and buffer_input_ready.tready='1' then
       buffer_input.tvalid <= '0';
-      dcount              := 1; 
+      dcount              := 0; 
       stored_tstart       <= '1';
     end if;
     if stored_tstart='1' and fft_axis_out.tvalid='1' and buffer_input_ready.tready='1' then
