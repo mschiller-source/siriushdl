@@ -176,6 +176,8 @@ data_from_phy_valid <= (others => i_data_from_phy_valid);
 uut : entity siriushdl.jesd_ti_jmode30_1_0
   generic map(
     g_lane_fifo_size      => g_lane_fifo_size,
+    g_lane_fifo_start_margin => 24,
+    g_lane_fifo_error_margin => 8,
     g_sh_lock_threshold   => g_sh_lock_threshold,
     g_sh_unlock_threshold => g_sh_unlock_threshold
   )

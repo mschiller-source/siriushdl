@@ -14,7 +14,7 @@ entity dbe_proto_top_cheby_1_0 is
     awvalid              : in    std_logic;
     awready              : out   std_logic;
     awaddr               : in    std_logic_vector(19 downto 2);
-    awprot               : in    std_logic_vector(2 downto 0);
+    awprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: awprot is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     wvalid               : in    std_logic;
     wready               : out   std_logic;
     wdata                : in    std_logic_vector(31 downto 0);
@@ -25,7 +25,7 @@ entity dbe_proto_top_cheby_1_0 is
     arvalid              : in    std_logic;
     arready              : out   std_logic;
     araddr               : in    std_logic_vector(19 downto 2);
-    arprot               : in    std_logic_vector(2 downto 0);
+    arprot               : in    std_logic_vector(2 downto 0); -- @suppress "Unused port: arprot is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     rvalid               : out   std_logic;
     rready               : in    std_logic;
     rdata                : out   std_logic_vector(31 downto 0);
@@ -42,7 +42,7 @@ entity dbe_proto_top_cheby_1_0 is
     jesd_mode30A_wstrb_o : out   std_logic_vector(3 downto 0);
     jesd_mode30A_bvalid_i : in    std_logic;
     jesd_mode30A_bready_o : out   std_logic;
-    jesd_mode30A_bresp_i : in    std_logic_vector(1 downto 0);
+    jesd_mode30A_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_mode30A_bresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     jesd_mode30A_arvalid_o : out   std_logic;
     jesd_mode30A_arready_i : in    std_logic;
     jesd_mode30A_araddr_o : out   std_logic_vector(5 downto 2);
@@ -50,7 +50,7 @@ entity dbe_proto_top_cheby_1_0 is
     jesd_mode30A_rvalid_i : in    std_logic;
     jesd_mode30A_rready_o : out   std_logic;
     jesd_mode30A_rdata_i : in    std_logic_vector(31 downto 0);
-    jesd_mode30A_rresp_i : in    std_logic_vector(1 downto 0);
+    jesd_mode30A_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_mode30A_rresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
 
     -- AXI-4 lite bus jesd_mode30B
     jesd_mode30B_awvalid_o : out   std_logic;
@@ -63,7 +63,7 @@ entity dbe_proto_top_cheby_1_0 is
     jesd_mode30B_wstrb_o : out   std_logic_vector(3 downto 0);
     jesd_mode30B_bvalid_i : in    std_logic;
     jesd_mode30B_bready_o : out   std_logic;
-    jesd_mode30B_bresp_i : in    std_logic_vector(1 downto 0);
+    jesd_mode30B_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_mode30B_bresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     jesd_mode30B_arvalid_o : out   std_logic;
     jesd_mode30B_arready_i : in    std_logic;
     jesd_mode30B_araddr_o : out   std_logic_vector(5 downto 2);
@@ -71,7 +71,7 @@ entity dbe_proto_top_cheby_1_0 is
     jesd_mode30B_rvalid_i : in    std_logic;
     jesd_mode30B_rready_o : out   std_logic;
     jesd_mode30B_rdata_i : in    std_logic_vector(31 downto 0);
-    jesd_mode30B_rresp_i : in    std_logic_vector(1 downto 0);
+    jesd_mode30B_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: jesd_mode30B_rresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
 
     -- AXI-4 lite bus dbe_input_processor
     dbe_input_processor_awvalid_o : out   std_logic;
@@ -84,7 +84,7 @@ entity dbe_proto_top_cheby_1_0 is
     dbe_input_processor_wstrb_o : out   std_logic_vector(3 downto 0);
     dbe_input_processor_bvalid_i : in    std_logic;
     dbe_input_processor_bready_o : out   std_logic;
-    dbe_input_processor_bresp_i : in    std_logic_vector(1 downto 0);
+    dbe_input_processor_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: dbe_input_processor_bresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     dbe_input_processor_arvalid_o : out   std_logic;
     dbe_input_processor_arready_i : in    std_logic;
     dbe_input_processor_araddr_o : out   std_logic_vector(10 downto 2);
@@ -92,7 +92,7 @@ entity dbe_proto_top_cheby_1_0 is
     dbe_input_processor_rvalid_i : in    std_logic;
     dbe_input_processor_rready_o : out   std_logic;
     dbe_input_processor_rdata_i : in    std_logic_vector(31 downto 0);
-    dbe_input_processor_rresp_i : in    std_logic_vector(1 downto 0);
+    dbe_input_processor_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: dbe_input_processor_rresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
 
     -- AXI-4 lite bus fft_processor
     fft_processor_awvalid_o : out   std_logic;
@@ -105,7 +105,7 @@ entity dbe_proto_top_cheby_1_0 is
     fft_processor_wstrb_o : out   std_logic_vector(3 downto 0);
     fft_processor_bvalid_i : in    std_logic;
     fft_processor_bready_o : out   std_logic;
-    fft_processor_bresp_i : in    std_logic_vector(1 downto 0);
+    fft_processor_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: fft_processor_bresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     fft_processor_arvalid_o : out   std_logic;
     fft_processor_arready_i : in    std_logic;
     fft_processor_araddr_o : out   std_logic_vector(4 downto 2);
@@ -113,7 +113,7 @@ entity dbe_proto_top_cheby_1_0 is
     fft_processor_rvalid_i : in    std_logic;
     fft_processor_rready_o : out   std_logic;
     fft_processor_rdata_i : in    std_logic_vector(31 downto 0);
-    fft_processor_rresp_i : in    std_logic_vector(1 downto 0);
+    fft_processor_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: fft_processor_rresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
 
     -- AXI-4 lite bus nci_processor
     nci_processor_awvalid_o : out   std_logic;
@@ -126,7 +126,7 @@ entity dbe_proto_top_cheby_1_0 is
     nci_processor_wstrb_o : out   std_logic_vector(3 downto 0);
     nci_processor_bvalid_i : in    std_logic;
     nci_processor_bready_o : out   std_logic;
-    nci_processor_bresp_i : in    std_logic_vector(1 downto 0);
+    nci_processor_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: nci_processor_bresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     nci_processor_arvalid_o : out   std_logic;
     nci_processor_arready_i : in    std_logic;
     nci_processor_araddr_o : out   std_logic_vector(5 downto 2);
@@ -134,7 +134,7 @@ entity dbe_proto_top_cheby_1_0 is
     nci_processor_rvalid_i : in    std_logic;
     nci_processor_rready_o : out   std_logic;
     nci_processor_rdata_i : in    std_logic_vector(31 downto 0);
-    nci_processor_rresp_i : in    std_logic_vector(1 downto 0);
+    nci_processor_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: nci_processor_rresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
 
     -- AXI-4 lite bus fpga_ver
     fpga_ver_awvalid_o   : out   std_logic;
@@ -147,7 +147,7 @@ entity dbe_proto_top_cheby_1_0 is
     fpga_ver_wstrb_o     : out   std_logic_vector(3 downto 0);
     fpga_ver_bvalid_i    : in    std_logic;
     fpga_ver_bready_o    : out   std_logic;
-    fpga_ver_bresp_i     : in    std_logic_vector(1 downto 0);
+    fpga_ver_bresp_i     : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: fpga_ver_bresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     fpga_ver_arvalid_o   : out   std_logic;
     fpga_ver_arready_i   : in    std_logic;
     fpga_ver_araddr_o    : out   std_logic_vector(10 downto 2);
@@ -155,7 +155,7 @@ entity dbe_proto_top_cheby_1_0 is
     fpga_ver_rvalid_i    : in    std_logic;
     fpga_ver_rready_o    : out   std_logic;
     fpga_ver_rdata_i     : in    std_logic_vector(31 downto 0);
-    fpga_ver_rresp_i     : in    std_logic_vector(1 downto 0);
+    fpga_ver_rresp_i     : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: fpga_ver_rresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
 
     -- AXI-4 lite bus datacollector
     datacollector_awvalid_o : out   std_logic;
@@ -168,7 +168,7 @@ entity dbe_proto_top_cheby_1_0 is
     datacollector_wstrb_o : out   std_logic_vector(3 downto 0);
     datacollector_bvalid_i : in    std_logic;
     datacollector_bready_o : out   std_logic;
-    datacollector_bresp_i : in    std_logic_vector(1 downto 0);
+    datacollector_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: datacollector_bresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     datacollector_arvalid_o : out   std_logic;
     datacollector_arready_i : in    std_logic;
     datacollector_araddr_o : out   std_logic_vector(7 downto 2);
@@ -176,7 +176,7 @@ entity dbe_proto_top_cheby_1_0 is
     datacollector_rvalid_i : in    std_logic;
     datacollector_rready_o : out   std_logic;
     datacollector_rdata_i : in    std_logic_vector(31 downto 0);
-    datacollector_rresp_i : in    std_logic_vector(1 downto 0);
+    datacollector_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: datacollector_rresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
 
     -- AXI-4 lite bus SubG0
     SubG0_awvalid_o      : out   std_logic;
@@ -189,7 +189,7 @@ entity dbe_proto_top_cheby_1_0 is
     SubG0_wstrb_o        : out   std_logic_vector(3 downto 0);
     SubG0_bvalid_i       : in    std_logic;
     SubG0_bready_o       : out   std_logic;
-    SubG0_bresp_i        : in    std_logic_vector(1 downto 0);
+    SubG0_bresp_i        : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: SubG0_bresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     SubG0_arvalid_o      : out   std_logic;
     SubG0_arready_i      : in    std_logic;
     SubG0_araddr_o       : out   std_logic_vector(13 downto 2);
@@ -197,7 +197,7 @@ entity dbe_proto_top_cheby_1_0 is
     SubG0_rvalid_i       : in    std_logic;
     SubG0_rready_o       : out   std_logic;
     SubG0_rdata_i        : in    std_logic_vector(31 downto 0);
-    SubG0_rresp_i        : in    std_logic_vector(1 downto 0);
+    SubG0_rresp_i        : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: SubG0_rresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
 
     -- AXI-4 lite bus ClockCheck
     ClockCheck_awvalid_o : out   std_logic;
@@ -210,7 +210,7 @@ entity dbe_proto_top_cheby_1_0 is
     ClockCheck_wstrb_o   : out   std_logic_vector(3 downto 0);
     ClockCheck_bvalid_i  : in    std_logic;
     ClockCheck_bready_o  : out   std_logic;
-    ClockCheck_bresp_i   : in    std_logic_vector(1 downto 0);
+    ClockCheck_bresp_i   : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: ClockCheck_bresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     ClockCheck_arvalid_o : out   std_logic;
     ClockCheck_arready_i : in    std_logic;
     ClockCheck_araddr_o  : out   std_logic_vector(5 downto 2);
@@ -218,7 +218,7 @@ entity dbe_proto_top_cheby_1_0 is
     ClockCheck_rvalid_i  : in    std_logic;
     ClockCheck_rready_o  : out   std_logic;
     ClockCheck_rdata_i   : in    std_logic_vector(31 downto 0);
-    ClockCheck_rresp_i   : in    std_logic_vector(1 downto 0);
+    ClockCheck_rresp_i   : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: ClockCheck_rresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
 
     -- AXI-4 lite bus eth_ip_if
     eth_ip_if_awvalid_o  : out   std_logic;
@@ -231,7 +231,7 @@ entity dbe_proto_top_cheby_1_0 is
     eth_ip_if_wstrb_o    : out   std_logic_vector(3 downto 0);
     eth_ip_if_bvalid_i   : in    std_logic;
     eth_ip_if_bready_o   : out   std_logic;
-    eth_ip_if_bresp_i    : in    std_logic_vector(1 downto 0);
+    eth_ip_if_bresp_i    : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: eth_ip_if_bresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     eth_ip_if_arvalid_o  : out   std_logic;
     eth_ip_if_arready_i  : in    std_logic;
     eth_ip_if_araddr_o   : out   std_logic_vector(17 downto 2);
@@ -239,7 +239,7 @@ entity dbe_proto_top_cheby_1_0 is
     eth_ip_if_rvalid_i   : in    std_logic;
     eth_ip_if_rready_o   : out   std_logic;
     eth_ip_if_rdata_i    : in    std_logic_vector(31 downto 0);
-    eth_ip_if_rresp_i    : in    std_logic_vector(1 downto 0);
+    eth_ip_if_rresp_i    : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: eth_ip_if_rresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
 
     -- AXI-4 lite bus dbe_switch
     dbe_switch_awvalid_o : out   std_logic;
@@ -252,7 +252,7 @@ entity dbe_proto_top_cheby_1_0 is
     dbe_switch_wstrb_o   : out   std_logic_vector(3 downto 0);
     dbe_switch_bvalid_i  : in    std_logic;
     dbe_switch_bready_o  : out   std_logic;
-    dbe_switch_bresp_i   : in    std_logic_vector(1 downto 0);
+    dbe_switch_bresp_i   : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: dbe_switch_bresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     dbe_switch_arvalid_o : out   std_logic;
     dbe_switch_arready_i : in    std_logic;
     dbe_switch_araddr_o  : out   std_logic_vector(12 downto 2);
@@ -260,7 +260,7 @@ entity dbe_proto_top_cheby_1_0 is
     dbe_switch_rvalid_i  : in    std_logic;
     dbe_switch_rready_o  : out   std_logic;
     dbe_switch_rdata_i   : in    std_logic_vector(31 downto 0);
-    dbe_switch_rresp_i   : in    std_logic_vector(1 downto 0);
+    dbe_switch_rresp_i   : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: dbe_switch_rresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
 
     -- AXI-4 lite bus output_packetizer0
     output_packetizer0_awvalid_o : out   std_logic;
@@ -273,7 +273,7 @@ entity dbe_proto_top_cheby_1_0 is
     output_packetizer0_wstrb_o : out   std_logic_vector(3 downto 0);
     output_packetizer0_bvalid_i : in    std_logic;
     output_packetizer0_bready_o : out   std_logic;
-    output_packetizer0_bresp_i : in    std_logic_vector(1 downto 0);
+    output_packetizer0_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: output_packetizer0_bresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     output_packetizer0_arvalid_o : out   std_logic;
     output_packetizer0_arready_i : in    std_logic;
     output_packetizer0_araddr_o : out   std_logic_vector(12 downto 2);
@@ -281,7 +281,7 @@ entity dbe_proto_top_cheby_1_0 is
     output_packetizer0_rvalid_i : in    std_logic;
     output_packetizer0_rready_o : out   std_logic;
     output_packetizer0_rdata_i : in    std_logic_vector(31 downto 0);
-    output_packetizer0_rresp_i : in    std_logic_vector(1 downto 0);
+    output_packetizer0_rresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: output_packetizer0_rresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
 
     -- AXI-4 lite bus output_packetizer1
     output_packetizer1_awvalid_o : out   std_logic;
@@ -294,7 +294,7 @@ entity dbe_proto_top_cheby_1_0 is
     output_packetizer1_wstrb_o : out   std_logic_vector(3 downto 0);
     output_packetizer1_bvalid_i : in    std_logic;
     output_packetizer1_bready_o : out   std_logic;
-    output_packetizer1_bresp_i : in    std_logic_vector(1 downto 0);
+    output_packetizer1_bresp_i : in    std_logic_vector(1 downto 0); -- @suppress "Unused port: output_packetizer1_bresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
     output_packetizer1_arvalid_o : out   std_logic;
     output_packetizer1_arready_i : in    std_logic;
     output_packetizer1_araddr_o : out   std_logic_vector(12 downto 2);
@@ -302,7 +302,7 @@ entity dbe_proto_top_cheby_1_0 is
     output_packetizer1_rvalid_i : in    std_logic;
     output_packetizer1_rready_o : out   std_logic;
     output_packetizer1_rdata_i : in    std_logic_vector(31 downto 0);
-    output_packetizer1_rresp_i : in    std_logic_vector(1 downto 0)
+    output_packetizer1_rresp_i : in    std_logic_vector(1 downto 0) -- @suppress "Unused port: output_packetizer1_rresp_i is not used in siriushdl.dbe_proto_top_cheby_1_0(syn)"
   );
 end dbe_proto_top_cheby_1_0;
 
@@ -400,7 +400,7 @@ begin
   bvalid <= axi_wdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for registers 'wr_addr', 'wr_data', 'wr_sel'"
         wr_req <= '0';
         axi_awset <= '0';
         axi_wset <= '0';
@@ -439,7 +439,7 @@ begin
   rvalid <= axi_rdone;
   process (aclk) begin
     if rising_edge(aclk) then
-      if areset_n = '0' then
+      if areset_n = '0' then -- @suppress "Incomplete reset branch: missing synchronous reset for register 'rd_addr'"
         rd_req <= '0';
         axi_arset <= '0';
         axi_rdone <= '0';
