@@ -150,7 +150,7 @@ async def dbe_top_test(dut):
     adc_data_to_transmit: int = params.adc_samples_to_transmit
     d_indices = np.arange(0,adc_data_to_transmit)
     # Generate a near full scale CW
-    adc_data = np.round(500*np.exp(1.0j * 2*np.pi * d_indices*(250e6/8e9)))
+    adc_data = np.round(500*np.exp(1.0j * 2*np.pi * d_indices*(200e6/8e9)) + np.random.normal(0.0,2,adc_data_to_transmit) + 1j*np.random.normal(0.0,2,adc_data_to_transmit))
     dut._log.info(f"Starting JESD Data Gen")
     for input_proc_idx in range(2):
         dut._log.info(f"Starting Input proc PPSsync {input_proc_idx}")
