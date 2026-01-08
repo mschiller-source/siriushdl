@@ -255,6 +255,30 @@ nvc_dbe_input:   # This job runs in the test stage.
     expire_in: 1 week
     reports:
       junit: ./nvc_sim.xml
+      
+nvc_sirius_hdl_alg:   
+  stage: NVCSim    
+  image: $NVC_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_sirius_hdl_alg.py --xunit-xml ./nvc_sirius_hdl_alg.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - ./nvc_sirius_hdl_alg.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./nvc_sirius_hdl_alg.xml
+
 #questa_starter_edition_subband:   # This job runs in the test stage.
 #  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
 #  needs: []
