@@ -303,7 +303,7 @@ begin
     generic map(
       g_is_xilinx              => g_is_xilinx,
       g_wb_factor              => g_wb_factor,
-      g_accum_width            => 52,
+      g_accum_width            => 64,
       g_max_cells              => 8192,
       g_engine_buffer_depth    => 1024,
       g_use_tid                => false,

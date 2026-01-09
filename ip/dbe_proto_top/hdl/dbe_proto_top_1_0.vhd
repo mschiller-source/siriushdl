@@ -222,7 +222,7 @@ signal output_packetizer0_aximm_w_to_c  : t_axi_mm_lite32_w_to_c := c_t_axi_mm_l
 signal output_packetizer1_aximm_c_to_w  : t_axi_mm_lite32_c_to_w := c_t_axi_mm_lite32_c_to_w_init;
 signal output_packetizer1_aximm_w_to_c  : t_axi_mm_lite32_w_to_c := c_t_axi_mm_lite32_w_to_c_init;
 
-constant c_nci_accum_width              : integer := 52;
+constant c_nci_accum_width              : integer := 64;
 signal speca_out                        : t_axi_s_c_to_w(tdata(31 downto 0),tstrb(3 downto 0),tkeep(3 downto 0),tid(0 downto 0),tuser(c_fftout_tuser_width-1 downto 0),tdest(0 downto 0)); -- @suppress "Signal speca_out is never read"
 
 signal dsp_reset                        : std_logic;
