@@ -153,7 +153,7 @@ package body pkg_dsp_nci_def Is
     temp_slv := std_logic_vector(to_signed(nci_settings.offset,32));
     write_bus(net,axil_bus,baseaddr+c_DSP_NCI_SPEC_ANALYZER_OFFSET_ADDR,temp_slv,"1111");
     -- write the mode/frames_per_output into the hardware
-    temp_slv := std_logic_vector(to_unsigned(nci_settings.frames_per_output,16));
+    temp_slv := std_logic_vector(to_unsigned(nci_settings.frames_per_output,32));
     write_bus(net,axil_bus,baseaddr+c_DSP_NCI_SPEC_ANALYZER_FFT_FRAMES_PER_OUTPUT_ADDR,temp_slv,"1111");
     -- Write Mode
     temp_slv(c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_FUNCTION_SELECT_OFFSET+3 downto c_DSP_NCI_SPEC_ANALYZER_NCI_MODE_FUNCTION_SELECT_OFFSET) := std_logic_vector(to_unsigned(nci_settings.nci_func,4));
