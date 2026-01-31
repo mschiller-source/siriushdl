@@ -11,12 +11,12 @@ image: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
 variables:
   #GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_JOB_ID/$CI_CONCURRENT_PROJECT_ID/$CI_JOB_ID/$CI_PROJECT_NAME
   GIT_SUBMODULE_STRATEGY: recursive
-  GHDL_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_ghdl:latest
-  GHDL_VCST_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_vcst_ghdl:latest
-  NVC_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_ghdl:latest
-  QUESTA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
-  RIVIERA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
-  QUESTA_STARTER_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
+  #GHDL_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_ghdl:latest
+  #GHDL_VCST_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_vcst_ghdl:latest
+  #NVC_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_ghdl:latest
+  #QUESTA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
+  #RIVIERA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
+  #QUESTA_STARTER_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
 
 stages:          # List of stages for jobs, and their order of execution
   - python_environment
@@ -44,7 +44,7 @@ create_python_environment:
 ghdl_axi_buffer:   
   stage: GHDLSim    
   #image: $GHDL_IMAGE
-  needs: []
+  needs: [create_python_environment]
   dependencies:
     - create_python_environment
   variables:
@@ -70,7 +70,7 @@ ghdl_axi_buffer:
 ghdl_axi_width_adapter:   
   stage: GHDLSim    
   #image: $GHDL_IMAGE
-  needs: []
+  needs: [create_python_environment]
   dependencies:
     - create_python_environment
   variables:
@@ -96,7 +96,7 @@ ghdl_axi_width_adapter:
 ghdl_sirius_hdl_alg:   
   stage: GHDLSim    
   #image: $GHDL_IMAGE
-  needs: []
+  needs: [create_python_environment]
   dependencies:
     - create_python_environment
   variables:
@@ -122,7 +122,7 @@ ghdl_sirius_hdl_alg:
 ghdl_sirius_hdl_misc:   
   stage: GHDLSim    
   #image: $GHDL_IMAGE
-  needs: []
+  needs: [create_python_environment]
   dependencies:
     - create_python_environment
   variables:
@@ -148,7 +148,7 @@ ghdl_sirius_hdl_misc:
 ghdl_vcst_subband_gen:   
   stage: GHDLSim    
   #image: $GHDL_VCST_IMAGE
-  needs: []
+  needs: [create_python_environment]
   dependencies:
     - create_python_environment
   variables:
@@ -174,7 +174,7 @@ ghdl_vcst_subband_gen:
 ghdl_vcst_fft_engine8192:   
   stage: GHDLSim    
   #image: $GHDL_VCST_IMAGE
-  needs: []
+  needs: [create_python_environment]
   dependencies:
     - create_python_environment
   variables:
@@ -200,7 +200,7 @@ ghdl_vcst_fft_engine8192:
 ghdl_vcst_fft_engine16384:   
   stage: GHDLSim    
   #image: $GHDL_VCST_IMAGE
-  needs: []
+  needs: [create_python_environment]
   dependencies:
     - create_python_environment
   variables:
@@ -226,7 +226,7 @@ ghdl_vcst_fft_engine16384:
 ghdl_vcst_fft:   
   stage: GHDLSim    
   #image: $GHDL_VCST_IMAGE
-  needs: []
+  needs: [create_python_environment]
   dependencies:
     - create_python_environment
   variables:
@@ -252,7 +252,7 @@ ghdl_vcst_fft:
 ghdl_vcst_subband_nco:   
   stage: GHDLSim    
   #image: $GHDL_VCST_IMAGE
-  needs: []
+  needs: [create_python_environment]
   dependencies:
     - create_python_environment
   variables:
@@ -278,7 +278,7 @@ ghdl_vcst_subband_nco:
 
 nvc_dbe_input:   # This job runs in the test stage.
   stage: NVCSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
+  needs: [create_python_environment]
   dependencies:
     - create_python_environment
   #image: $NVC_IMAGE
@@ -305,7 +305,7 @@ nvc_dbe_input:   # This job runs in the test stage.
 nvc_sirius_hdl_alg:   
   stage: NVCSim    
   #image: $NVC_IMAGE
-  needs: []
+  needs: [create_python_environment]
   dependencies:
     - create_python_environment
   variables:
@@ -446,7 +446,7 @@ nvc_sirius_hdl_alg:
 Questa_ethernet:   
   stage: LicensedSim    
   image: $QUESTA_IMAGE
-  needs: ["Riviera_mixed_hdl"]
+  needs: ["Riviera_mixed_hdl",create_python_environment]
   dependencies:
     - create_python_environment
   variables:
@@ -489,7 +489,7 @@ Questa_ethernet:
 Riviera_subband_gen_top:   
   stage: LicensedSim    
   #image: $RIVIERA_IMAGE
-  needs: ["Riviera_mixed_hdl"]
+  needs: ["Riviera_mixed_hdl",create_python_environment]
   dependencies:
     - create_python_environment
   variables:
@@ -564,6 +564,7 @@ Riviera_toplevel:   # This job runs in the test stage.
       allow_failure: false
     - when: manual
       allow_failure: true
+  needs: [create_python_environment]
   dependencies:
     - create_python_environment
   variables:
@@ -585,7 +586,6 @@ Riviera_toplevel:   # This job runs in the test stage.
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     #- ./spin_riviera.sh
     - srun python3 --exclusive --nodes=1  run_vcst_dbe_top.py --verbose --xunit-xml ./riviera_top.xml --num-threads 12
-  dependencies: []
   artifacts:
     when: always
     paths:
