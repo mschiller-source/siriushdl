@@ -52,12 +52,12 @@ ghdl_axi_buffer:
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vunit/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun python3 --exclusive --nodes=1  run_axis_buffer.py --xunit-xml ./ghdl_axis_buffer.xml  --num-threads 12
+    - srun --exclusive --nodes=1 python3   run_axis_buffer.py --xunit-xml ./ghdl_axis_buffer.xml  --num-threads 12
   artifacts:
     when: always
     paths:
@@ -80,12 +80,12 @@ ghdl_axi_width_adapter:
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vunit/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun python3 --exclusive --nodes=1  run_axis_width_adapter.py --xunit-xml ./ghdl_axi_width_adapter.xml  --num-threads 12
+    - srun --exclusive --nodes=1 python3   run_axis_width_adapter.py --xunit-xml ./ghdl_axi_width_adapter.xml  --num-threads 12
   artifacts:
     when: always
     paths:
@@ -108,12 +108,12 @@ ghdl_sirius_hdl_alg:
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vunit/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun python3 --exclusive --nodes=1  run_sirius_hdl_alg.py --xunit-xml ./ghdl_sirius_hdl_alg.xml  --num-threads 12
+    - srun --exclusive --nodes=1 python3   run_sirius_hdl_alg.py --xunit-xml ./ghdl_sirius_hdl_alg.xml  --num-threads 12
   artifacts:
     when: always
     paths:
@@ -136,12 +136,12 @@ ghdl_sirius_hdl_misc:
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vunit/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun python3 --exclusive --nodes=1  run_sirius_hdl_misc.py --xunit-xml ./ghdl_sirius_hdl_misc.xml  --num-threads 12
+    - srun --exclusive --nodes=1 python3   run_sirius_hdl_misc.py --xunit-xml ./ghdl_sirius_hdl_misc.xml  --num-threads 12
   artifacts:
     when: always
     paths:
@@ -164,12 +164,12 @@ ghdl_vcst_subband_gen:
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun python3 --exclusive --nodes=1  run_vcst_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads 12
+    - srun --exclusive --nodes=1 python3   run_vcst_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads 12
   artifacts:
     when: always
     paths:
@@ -192,12 +192,12 @@ ghdl_vcst_fft_engine8192:
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun python3 --exclusive --nodes=1  run_vcst_math_fft_engine.py --xunit-xml ./ghdl_vcst_fft_engine8192.xml  --num-threads 12 *8192*
+    - srun --exclusive --nodes=1 python3   run_vcst_math_fft_engine.py --xunit-xml ./ghdl_vcst_fft_engine8192.xml  --num-threads 12 *8192*
   artifacts:
     when: always
     paths:
@@ -220,12 +220,12 @@ ghdl_vcst_fft_engine16384:
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun python3 --exclusive --nodes=1  run_vcst_math_fft_engine.py --xunit-xml ./ghdl_vcst_fft_engine16384.xml  --num-threads 12 *16384*
+    - srun --exclusive --nodes=1 python3   run_vcst_math_fft_engine.py --xunit-xml ./ghdl_vcst_fft_engine16384.xml  --num-threads 12 *16384*
   artifacts:
     when: always
     paths:
@@ -248,12 +248,12 @@ ghdl_vcst_fft:
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun python3 --exclusive --nodes=1  run_vcst_fft.py --xunit-xml ./ghdl_vcst_fft.xml  --num-threads 12
+    - srun --exclusive --nodes=1 python3   run_vcst_fft.py --xunit-xml ./ghdl_vcst_fft.xml  --num-threads 12
   artifacts:
     when: always
     paths:
@@ -276,12 +276,12 @@ ghdl_vcst_subband_nco:
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun python3 --exclusive --nodes=1  run_nco.py --xunit-xml ./ghdl_vcst_subband_nco.xml  --num-threads 12
+    - srun --exclusive --nodes=1 python3   run_nco.py --xunit-xml ./ghdl_vcst_subband_nco.xml  --num-threads 12
   artifacts:
     when: always
     paths:
@@ -305,12 +305,12 @@ nvc_dbe_input:   # This job runs in the test stage.
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vunit/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun python3 --exclusive --nodes=1  run_dbe_input.py --xunit-xml ./nvc_sim.xml  --num-threads 12
+    - srun --exclusive --nodes=1 python3   run_dbe_input.py --xunit-xml ./nvc_sim.xml  --num-threads 12
   artifacts:
     when: always
     paths:
@@ -333,12 +333,12 @@ nvc_sirius_hdl_alg:
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vunit/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun python3 --exclusive --nodes=1  run_sirius_hdl_alg.py --xunit-xml ./nvc_sirius_hdl_alg.xml  --num-threads 12
+    - srun --exclusive --nodes=1 python3   run_sirius_hdl_alg.py --xunit-xml ./nvc_sirius_hdl_alg.xml  --num-threads 12
   artifacts:
     when: always
     paths:
@@ -364,8 +364,8 @@ nvc_sirius_hdl_alg:
 #    - echo $LM_LICENSE_FILE
 #    - cat /tools/quartus/quartus_docker.dat
 #    - cd .
-#    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
-#    - srun python3 --exclusive --nodes=1  run_vcst.py --unique-sim --with-attribute .subbandgen --xunit-xml ./starter_questa_subband.xml --num-threads 12
+#    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
+#    - srun --exclusive --nodes=1 python3   run_vcst.py --unique-sim --with-attribute .subbandgen --xunit-xml ./starter_questa_subband.xml --num-threads 12
 #  artifacts:
 #    when: always
 #    paths:
@@ -392,8 +392,8 @@ nvc_sirius_hdl_alg:
 #    - echo $LM_LICENSE_FILE
 #    - cat /tools/quartus/quartus_docker.dat
 #    - cd .
-#    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
-#    - srun python3 --exclusive --nodes=1  run_vcst.py --unique-sim --without-attribute .subbandgen  --without-attribute .noquestafree --without-attribute .axis_buffer_task --without-attribute .dbe_top --xunit-xml ./starter_questa.xml --num-threads 12
+#    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
+#    - srun --exclusive --nodes=1 python3   run_vcst.py --unique-sim --without-attribute .subbandgen  --without-attribute .noquestafree --without-attribute .axis_buffer_task --without-attribute .dbe_top --xunit-xml ./starter_questa.xml --num-threads 12
 #  artifacts:
 #    when: always
 #    paths:
@@ -420,8 +420,8 @@ nvc_sirius_hdl_alg:
 #    - echo $LM_LICENSE_FILE
 #    - cat /tools/quartus/quartus_docker.dat
 #    - cd .
-#    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
-#    - srun python3 --exclusive --nodes=1  run_vcst.py --unique-sim --without-attribute .subbandgen --without-attribute .noquestafree --with-attribute .axis_buffer_task --without-attribute .dbe_top --xunit-xml ./starter_questa.xml --num-threads 12
+#    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
+#    - srun --exclusive --nodes=1 python3   run_vcst.py --unique-sim --without-attribute .subbandgen --without-attribute .noquestafree --with-attribute .axis_buffer_task --without-attribute .dbe_top --xunit-xml ./starter_questa.xml --num-threads 12
 #  artifacts:
 #    when: always
 #    paths:
@@ -448,9 +448,9 @@ nvc_sirius_hdl_alg:
 #    #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
 #    #- export LM_LICENSE_FILE=29000@146.88.9.29
 #    - cd .
-#    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+#    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
 #    - ./spin_intelqsim.sh
-#    - srun python3 --exclusive --nodes=1  run_vcst.py --without-attribute .subbandgen --with-attribute .licquestaonly --without-attribute .jesdti --without-attribute .dbe_top  --xunit-xml ./licensed_questa_nojesd.xml
+#    - srun --exclusive --nodes=1 python3   run_vcst.py --without-attribute .subbandgen --with-attribute .licquestaonly --without-attribute .jesdti --without-attribute .dbe_top  --xunit-xml ./licensed_questa_nojesd.xml
 #  artifacts:
 #    when: always
 #    paths:
@@ -488,13 +488,13 @@ Questa_ethernet:
     #- /tools/quartus/2025.3/flexlm/lmutil lmstat -c 27009@creon.cv.nrao.edu -f intelqsim
     #- /tools/quartus/2025.3/flexlm/lmutil lmstat -c $SALT_LICENSE_SERVER -f intelqsim
     - cd .
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     #- ./spin_intelqsim_fse.sh
-    - srun python3 --exclusive --nodes=1  run_eth.py --xunit-xml ./riviera_vcst_eth.xml --num-threads 12
+    - srun --exclusive --nodes=1 python3   run_eth.py --xunit-xml ./riviera_vcst_eth.xml --num-threads 12
   artifacts:
     when: always
     paths:
@@ -523,13 +523,13 @@ Riviera_subband_gen_top:
     - source /tools/tools.sh
     #- export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
     - cd .
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     #- ./spin_riviera.sh
-    - srun python3 --exclusive --nodes=1  run_vcst_subg_top.py --xunit-xml ./riviera_vcst_subband_gen_top.xml --num-threads 12
+    - srun --exclusive --nodes=1 python3   run_vcst_subg_top.py --xunit-xml ./riviera_vcst_subband_gen_top.xml --num-threads 12
   artifacts:
     when: always
     paths:
@@ -558,13 +558,13 @@ Riviera_mixed_hdl:   # This job runs in the test stage.
     - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3.1/questa_fse/bin
     - source /tools/tools.sh
     - cd .
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     #- ./spin_riviera.sh
-    - srun python3 --exclusive --nodes=1  run_vcst_mixed_hdl.py --xunit-xml ./riviera_mixed_hdl.xml --num-threads 12
+    - srun --exclusive --nodes=1 python3   run_vcst_mixed_hdl.py --xunit-xml ./riviera_mixed_hdl.xml --num-threads 12
   artifacts:
     when: always
     paths:
@@ -599,13 +599,13 @@ Riviera_toplevel:   # This job runs in the test stage.
     - source /tools/tools.sh
     #- export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
     - cd .
-    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
+    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
     - source /nethome/gitlab-runner/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     #- ./spin_riviera.sh
-    - srun python3 --exclusive --nodes=1  run_vcst_dbe_top.py --verbose --xunit-xml ./riviera_top.xml --num-threads 12
+    - srun --exclusive --nodes=1 python3   run_vcst_dbe_top.py --verbose --xunit-xml ./riviera_top.xml --num-threads 12
   artifacts:
     when: always
     paths:
@@ -632,8 +632,8 @@ Riviera_toplevel:   # This job runs in the test stage.
 #    - ifconfig
 #    - echo $ALDEC_LICENSE_FILE
 #    - cd .
-#    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
-#    - /usr/bin/srun python3 --exclusive --nodes=1  run_vcst.py --xunit-xml ./riviera.xml  --num-threads 1
+#    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
+#    - /usr/bin/srun --exclusive --nodes=1 python3   run_vcst.py --xunit-xml ./riviera.xml  --num-threads 1
 #  when: manual
 #  artifacts:
 #    when: always
@@ -656,8 +656,8 @@ Riviera_toplevel:   # This job runs in the test stage.
 #    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
 #    - echo Attempting to start Vunit Tests
 #    - cd .
-#    - echo Starting Vunit in srun python3 --exclusive --nodes=1 
-#    - /usr/bin/srun python3 --exclusive --nodes=1  run.py --without-attribute .nonvc --xunit-xml ./nvc_sim.xml  --num-threads 28
+#    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
+#    - /usr/bin/srun --exclusive --nodes=1 python3   run.py --without-attribute .nonvc --xunit-xml ./nvc_sim.xml  --num-threads 28
 #  artifacts:
 #    when: always
 #    paths:
