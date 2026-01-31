@@ -41,7 +41,7 @@ create_python_environment:
   artifacts:
     when: always
     paths:
-      - ./.vunit_hdl/
+      - ./.venv_vunit/
       - ./.venv_vcst/
 ghdl_axi_buffer:   
   stage: GHDLSim    
