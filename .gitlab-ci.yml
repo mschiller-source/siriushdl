@@ -35,7 +35,7 @@ create_python_environment:
     - slurm
   script:
     - echo Creating python environment
-    - source ./create_venv.sh
+    - source ./create_venv.sh /usr/bin/python3.13
   artifacts:
     when: always
     paths:
