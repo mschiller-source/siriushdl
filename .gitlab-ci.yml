@@ -524,7 +524,7 @@ Riviera_subband_gen_top:
 
 Riviera_mixed_hdl:   # This job runs in the test stage.
   stage: LicensedSim    # It only starts when the job in the build stage completes successfully.
-  needs: []
+  needs: [create_python_environment]
   dependencies:
     - create_python_environment
   #image: $RIVIERA_IMAGE
