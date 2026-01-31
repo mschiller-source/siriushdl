@@ -31,6 +31,8 @@ create_python_environment:
   #image: $GHDL_IMAGE
   variables:
     RUNNER_SCRIPT_TIMEOUT: 30m
+  tags:
+    - slurm
   script:
     - echo Creating python environment
     - source ./create_venv.sh
@@ -49,6 +51,8 @@ ghdl_axi_buffer:
     - create_python_environment
   variables:
     RUNNER_SCRIPT_TIMEOUT: 1h
+  tags:
+    - slurm
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
@@ -75,6 +79,8 @@ ghdl_axi_width_adapter:
     - create_python_environment
   variables:
     RUNNER_SCRIPT_TIMEOUT: 1h
+  tags:
+    - slurm
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
@@ -101,6 +107,8 @@ ghdl_sirius_hdl_alg:
     - create_python_environment
   variables:
     RUNNER_SCRIPT_TIMEOUT: 1h
+  tags:
+    - slurm
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
@@ -127,6 +135,8 @@ ghdl_sirius_hdl_misc:
     - create_python_environment
   variables:
     RUNNER_SCRIPT_TIMEOUT: 1h
+  tags:
+    - slurm
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
@@ -153,6 +163,8 @@ ghdl_vcst_subband_gen:
     - create_python_environment
   variables:
     RUNNER_SCRIPT_TIMEOUT: 1h
+  tags:
+    - slurm
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
@@ -179,6 +191,8 @@ ghdl_vcst_fft_engine8192:
     - create_python_environment
   variables:
     RUNNER_SCRIPT_TIMEOUT: 1h
+  tags:
+    - slurm
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
@@ -205,6 +219,8 @@ ghdl_vcst_fft_engine16384:
     - create_python_environment
   variables:
     RUNNER_SCRIPT_TIMEOUT: 1h
+  tags:
+    - slurm
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
@@ -231,6 +247,8 @@ ghdl_vcst_fft:
     - create_python_environment
   variables:
     RUNNER_SCRIPT_TIMEOUT: 1h
+  tags:
+    - slurm
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
@@ -257,6 +275,8 @@ ghdl_vcst_subband_nco:
     - create_python_environment
   variables:
     RUNNER_SCRIPT_TIMEOUT: 1h
+  tags:
+    - slurm
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
@@ -284,6 +304,8 @@ nvc_dbe_input:   # This job runs in the test stage.
   #image: $NVC_IMAGE
   variables:
     RUNNER_SCRIPT_TIMEOUT: 4h
+  tags:
+    - slurm
   script:
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
@@ -310,6 +332,8 @@ nvc_sirius_hdl_alg:
     - create_python_environment
   variables:
     RUNNER_SCRIPT_TIMEOUT: 1h
+  tags:
+    - slurm
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
@@ -452,7 +476,7 @@ Questa_ethernet:
   variables:
     RUNNER_SCRIPT_TIMEOUT: 3h
   tags:
-    - nrp_nrao
+    - slurm
   script:
     - echo Attempting to start Vunit Tests
     #- export VUNIT_SIMULATOR=rivierapro
@@ -495,7 +519,7 @@ Riviera_subband_gen_top:
   variables:
     RUNNER_SCRIPT_TIMEOUT: 18h
   tags:
-    - nrp_nrao
+    - slurm
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
@@ -531,7 +555,7 @@ Riviera_mixed_hdl:   # This job runs in the test stage.
   variables:
     RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
-    - nrp_nrao
+    - slurm
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=modelsim
@@ -570,7 +594,7 @@ Riviera_toplevel:   # This job runs in the test stage.
   variables:
     RUNNER_SCRIPT_TIMEOUT: 48h
   tags:
-    - nrp_nrao
+    - slurm
   script:
     - mkdir -p ./vunit_out/test_output/dbe_top_sim
     - echo Attempting to start Vunit Tests
