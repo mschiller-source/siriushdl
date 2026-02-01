@@ -42,7 +42,7 @@ else
   pip install external_ip/vunit/.
   pip install external_ip/cheby/.
   pip install -e .
-  python_name=`find .venv_vunit/lib/ -depth -maxdepth 1 -type d -name py*`
-  echo pyt=$python_name
-  ln -sf $python_name/site-packages/vunit/vhdl .vunit_hdl
+  #python_name=`find /nethome/gitlab-runner/pyenv/$2/.venv_vunit/lib/ -depth -maxdepth 1 -type d -name py*`
+  #echo pyt=$python_name
+  #ln -sf $python_name/site-packages/vunit/vhdl .vunit_hdl
 fi
