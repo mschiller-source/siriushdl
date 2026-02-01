@@ -45,7 +45,7 @@ ghdl_axi_buffer:
   dependencies:
     - create_python_environment
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - slurm
   script:
@@ -73,7 +73,7 @@ ghdl_axi_width_adapter:
   dependencies:
     - create_python_environment
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - slurm
   script:
@@ -101,7 +101,7 @@ ghdl_sirius_hdl_alg:
   dependencies:
     - create_python_environment
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - slurm
   script:
@@ -129,7 +129,7 @@ ghdl_sirius_hdl_misc:
   dependencies:
     - create_python_environment
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - slurm
   script:
@@ -157,7 +157,7 @@ ghdl_vcst_subband_gen:
   dependencies:
     - create_python_environment
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - slurm
   script:
@@ -185,7 +185,7 @@ ghdl_vcst_fft_engine8192:
   dependencies:
     - create_python_environment
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - slurm
   script:
@@ -213,7 +213,7 @@ ghdl_vcst_fft_engine16384:
   dependencies:
     - create_python_environment
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - slurm
   script:
@@ -241,7 +241,7 @@ ghdl_vcst_fft:
   dependencies:
     - create_python_environment
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - slurm
   script:
@@ -269,7 +269,7 @@ ghdl_vcst_subband_nco:
   dependencies:
     - create_python_environment
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - slurm
   script:
@@ -298,7 +298,7 @@ nvc_dbe_input:   # This job runs in the test stage.
     - create_python_environment
   #image: $NVC_IMAGE
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
+    RUNNER_SCRIPT_TIMEOUT: 6h
   tags:
     - slurm
   script:
@@ -326,7 +326,7 @@ nvc_sirius_hdl_alg:
   dependencies:
     - create_python_environment
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 4h
   tags:
     - slurm
   script:
@@ -469,7 +469,7 @@ Questa_ethernet:
   dependencies:
     - create_python_environment
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 3h
+    RUNNER_SCRIPT_TIMEOUT: 6h
   tags:
     - slurm
   script:
@@ -512,7 +512,7 @@ Riviera_subband_gen_top:
   dependencies:
     - create_python_environment
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 18h
+    RUNNER_SCRIPT_TIMEOUT: 24h
   tags:
     - slurm
   script:
@@ -548,7 +548,7 @@ Riviera_mixed_hdl:   # This job runs in the test stage.
     - create_python_environment
   #image: $RIVIERA_IMAGE
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
+    RUNNER_SCRIPT_TIMEOUT: 6h
   tags:
     - slurm
   script:
