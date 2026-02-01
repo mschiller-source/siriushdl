@@ -31,7 +31,7 @@ if [ -d "/nethome/gitlab-runner/pyenv/$2/.venv_vunit" ]; then
   echo "Skipping creation of VUNIT venv."
 else
   mkdir -p /nethome/gitlab-runner/pyenv/$2
-  $PYTHONBIN -m venv /nethome/gitlab-runner/pyenv/$2/.venv_vcst/.venv_vunit
+  $PYTHONBIN -m venv /nethome/gitlab-runner/pyenv/$2/.venv_vunit
   . /nethome/gitlab-runner/pyenv/$2/.venv_vunit/bin/activate
   pip install --upgrade pip
   pip install scipy
