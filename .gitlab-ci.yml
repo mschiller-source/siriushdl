@@ -35,14 +35,9 @@ create_python_environment:
     - slurm
   script:
     - echo Creating python environment
-    - rm -rf .venv_vunit
-    - rm -rf .venv_vcst
-    - source ./create_venv.sh /usr/bin/python3.13
-  artifacts:
-    when: always
-    paths:
-      - ./.venv_vunit/
-      - ./.venv_vcst/
+    #- rm -rf .venv_vunit
+    #- rm -rf .venv_vcst
+    - source ./create_venv.sh /usr/bin/python3.13 $CI_COMMIT_SHORT_SHA
 ghdl_axi_buffer:   
   stage: GHDLSim    
   #image: $GHDL_IMAGE
@@ -57,7 +52,7 @@ ghdl_axi_buffer:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vunit/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vunit/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
@@ -85,7 +80,7 @@ ghdl_axi_width_adapter:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vunit/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vunit/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
@@ -113,7 +108,7 @@ ghdl_sirius_hdl_alg:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vunit/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vunit/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
@@ -141,7 +136,7 @@ ghdl_sirius_hdl_misc:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vunit/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vunit/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
@@ -169,7 +164,7 @@ ghdl_vcst_subband_gen:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vcst/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
@@ -197,7 +192,7 @@ ghdl_vcst_fft_engine8192:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vcst/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
@@ -225,7 +220,7 @@ ghdl_vcst_fft_engine16384:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vcst/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
@@ -253,7 +248,7 @@ ghdl_vcst_fft:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vcst/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
@@ -281,7 +276,7 @@ ghdl_vcst_subband_nco:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vcst/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
@@ -310,7 +305,7 @@ nvc_dbe_input:   # This job runs in the test stage.
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vunit/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vunit/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
@@ -338,7 +333,7 @@ nvc_sirius_hdl_alg:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vunit/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vunit/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
@@ -493,7 +488,7 @@ Questa_ethernet:
     #- /tools/quartus/2025.3/flexlm/lmutil lmstat -c $SALT_LICENSE_SERVER -f intelqsim
     - cd .
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vcst/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
@@ -528,7 +523,7 @@ Riviera_subband_gen_top:
     #- export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
     - cd .
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vcst/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
@@ -563,7 +558,7 @@ Riviera_mixed_hdl:   # This job runs in the test stage.
     - source /tools/tools.sh
     - cd .
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vcst/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
@@ -604,7 +599,7 @@ Riviera_toplevel:   # This job runs in the test stage.
     #- export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
     - cd .
     - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source ./.venv_vcst/bin/activate
+    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
     #- pip install -e .
     #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
