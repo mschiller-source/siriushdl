@@ -37,7 +37,7 @@ create_python_environment:
     - echo Creating python environment
     #- rm -rf .venv_vunit
     #- rm -rf .venv_vcst
-    - source ./create_venv.sh /usr/bin/python3.13 $CI_COMMIT_SHORT_SHA
+    - source ./create_venv_ci.sh /usr/bin/python3.13 $CI_COMMIT_SHORT_SHA
 ghdl_axi_buffer:   
   stage: GHDLSim    
   #image: $GHDL_IMAGE
