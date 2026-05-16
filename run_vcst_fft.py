@@ -35,7 +35,7 @@ cli.parser.add_argument('--use_quartus_ip',action = 'store_true',help = 'Run wit
 args = cli.parse_args()
 vu = VCST.from_args(args = args)
 
-vu.add_builtins() 
+vu.add_vhdl_builtins() 
 vu.add_random()
 vu.add_verification_components()
 script_dir,_ = split(abspath(__file__))
