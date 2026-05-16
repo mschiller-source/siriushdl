@@ -24,18 +24,18 @@ pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
 cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
 
 # Create the VUNIT venv
-$PYTHONBIN -m venv .venv_vunit
-. .venv_vunit/bin/activate
-pip install --upgrade pip
-pip install scipy
-pip install tk
-pip install wheel
-pip install pytest
-pip install numpy
-pip install external_ip/vunit/.
-pip install external_ip/cheby/.
-pip install -e .
-python_name=`find .venv_vunit/lib/ -depth -maxdepth 1 -type d -name py*`
+#$PYTHONBIN -m venv .venv_vunit
+#. .venv_vunit/bin/activate
+#pip install --upgrade pip
+#pip install scipy
+#pip install tk
+#pip install wheel
+#pip install pytest
+#pip install numpy
+#pip install external_ip/vunit/.
+#pip install external_ip/cheby/.
+#pip install -e .
+python_name=`find .venv_vcst/lib/ -depth -maxdepth 1 -type d -name py*`
 echo pyt=$python_name
 ln -sf $python_name/site-packages/vunit/vhdl .vunit_hdl
 exit
