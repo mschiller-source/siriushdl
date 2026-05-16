@@ -7,56 +7,38 @@
 #--------------------------------------------------------------------------------
 #-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA.
 #--------------------------------------------------------------------------------
-image: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
+image: localhost/gitlabvunit
 variables:
   #GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_JOB_ID/$CI_CONCURRENT_PROJECT_ID/$CI_JOB_ID/$CI_PROJECT_NAME
   GIT_SUBMODULE_STRATEGY: recursive
-  #GHDL_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_ghdl:latest
-  #GHDL_VCST_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_vcst_ghdl:latest
-  #NVC_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_ghdl:latest
-  #QUESTA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
-  #RIVIERA_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
-  #QUESTA_STARTER_IMAGE: gitlab-registry.nrp-nautilus.io/ngvla_dbe_nrp/dbe_fpga_vol:latest
+  GHDL_IMAGE: localhost/gitlabvunit
+  GHDL_VCST_IMAGE: localhost/gitlabvunit
+  NVC_IMAGE: localhost/gitlabvunit
+  QUESTA_IMAGE: localhost/gitlabvunit
+  RIVIERA_IMAGE: localhost/gitlabvunit
+  QUESTA_STARTER_IMAGE: localhost/gitlabvunit
 
 stages:          # List of stages for jobs, and their order of execution
-  - python_environment
   - GHDLSim
   - NVCSim
-  - LicensedSim
-  - SimTop
+  #- LicensedSim
+  #- SimTop
   #- LicensedSim
 
-create_python_environment:
-  stage: python_environment
-  #image: $GHDL_IMAGE
-  variables:
-    RUNNER_SCRIPT_TIMEOUT: 30m
-  tags:
-    - slurm
-  script:
-    - echo Creating python environment
-    #- rm -rf .venv_vunit
-    #- rm -rf .venv_vcst
-    - source ./create_venv_ci.sh /usr/bin/python3.13 $CI_COMMIT_SHORT_SHA
 ghdl_axi_buffer:   
   stage: GHDLSim    
-  #image: $GHDL_IMAGE
-  needs: [create_python_environment]
-  dependencies:
-    - create_python_environment
+  image: $GHDL_IMAGE
+  needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
-  tags:
-    - slurm
+    RUNNER_SCRIPT_TIMEOUT: 1h
   script:
     - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vunit/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun --exclusive --nodes=1 python3   run_axis_buffer.py --xunit-xml ./ghdl_axis_buffer.xml  --num-threads 12
+    - python3 run_axis_buffer.py --xunit-xml ./ghdl_axis_buffer.xml  --num-threads `nproc`
   artifacts:
     when: always
     paths:
@@ -66,25 +48,43 @@ ghdl_axi_buffer:
     reports:
       junit: ./ghdl_axis_buffer.xml
 
-ghdl_axi_width_adapter:   
-  stage: GHDLSim    
-  #image: $GHDL_IMAGE
-  needs: [create_python_environment]
-  dependencies:
-    - create_python_environment
+nvc_axi_buffer:   
+  stage: NVCSim    
+  image: $GHDL_IMAGE
+  needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
-  tags:
-    - slurm
+    RUNNER_SCRIPT_TIMEOUT: 1h
   script:
     - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vunit/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun --exclusive --nodes=1 python3   run_axis_width_adapter.py --xunit-xml ./ghdl_axi_width_adapter.xml  --num-threads 12
+    - python3 run_axis_buffer.py --xunit-xml ./nvc_axis_buffer.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - ./nvc_axis_buffer.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./nvc_axis_buffer.xml
+
+ghdl_axi_width_adapter:   
+  stage: GHDLSim    
+  image: $GHDL_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_axis_width_adapter.py --xunit-xml ./ghdl_axi_width_adapter.xml  --num-threads `nproc`
   artifacts:
     when: always
     paths:
@@ -94,25 +94,43 @@ ghdl_axi_width_adapter:
     reports:
       junit: ./ghdl_axi_width_adapter.xml
 
-ghdl_sirius_hdl_alg:   
-  stage: GHDLSim    
-  #image: $GHDL_IMAGE
-  needs: [create_python_environment]
-  dependencies:
-    - create_python_environment
+nvc_axi_width_adapter:   
+  stage: NVCSim    
+  image: $GHDL_IMAGE
+  needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
-  tags:
-    - slurm
+    RUNNER_SCRIPT_TIMEOUT: 1h
   script:
     - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vunit/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun --exclusive --nodes=1 python3   run_sirius_hdl_alg.py --xunit-xml ./ghdl_sirius_hdl_alg.xml  --num-threads 12
+    - python3 run_axis_width_adapter.py --xunit-xml ./nvc_axi_width_adapter.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - ./nvc_axi_width_adapter.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./nvc_axi_width_adapter.xml
+
+ghdl_sirius_hdl_alg:   
+  stage: GHDLSim    
+  image: $GHDL_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_sirius_hdl_alg.py --xunit-xml ./ghdl_sirius_hdl_alg.xml  --num-threads `nproc`
   artifacts:
     when: always
     paths:
@@ -122,222 +140,20 @@ ghdl_sirius_hdl_alg:
     reports:
       junit: ./ghdl_sirius_hdl_alg.xml
 
-ghdl_sirius_hdl_misc:   
-  stage: GHDLSim    
-  #image: $GHDL_IMAGE
-  needs: [create_python_environment]
-  dependencies:
-    - create_python_environment
-  variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
-  tags:
-    - slurm
-  script:
-    - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vunit/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
-    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun --exclusive --nodes=1 python3   run_sirius_hdl_misc.py --xunit-xml ./ghdl_sirius_hdl_misc.xml  --num-threads 12
-  artifacts:
-    when: always
-    paths:
-      - ./ghdl_sirius_hdl_misc.xml
-      - ./vunit_out/**/output.txt
-    expire_in: 1 week
-    reports:
-      junit: ./ghdl_sirius_hdl_misc.xml
-
-ghdl_vcst_subband_gen:   
-  stage: GHDLSim    
-  #image: $GHDL_VCST_IMAGE
-  needs: [create_python_environment]
-  dependencies:
-    - create_python_environment
-  variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
-  tags:
-    - slurm
-  script:
-    - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
-    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun --exclusive --nodes=1 python3   run_vcst_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads 12
-  artifacts:
-    when: always
-    paths:
-      - ./ghdl_vcst_subband_gen.xml
-      - ./vunit_out/**/output.txt
-    expire_in: 1 week
-    reports:
-      junit: ./ghdl_vcst_subband_gen.xml
-
-ghdl_vcst_fft_engine8192:   
-  stage: GHDLSim    
-  #image: $GHDL_VCST_IMAGE
-  needs: [create_python_environment]
-  dependencies:
-    - create_python_environment
-  variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
-  tags:
-    - slurm
-  script:
-    - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
-    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun --exclusive --nodes=1 python3   run_vcst_math_fft_engine.py --xunit-xml ./ghdl_vcst_fft_engine8192.xml  --num-threads 12 *8192*
-  artifacts:
-    when: always
-    paths:
-      - ./ghdl_vcst_fft_engine8192.xml
-      - ./vunit_out/**/output.txt
-    expire_in: 1 week
-    reports:
-      junit: ./ghdl_vcst_fft_engine8192.xml
-      
-ghdl_vcst_fft_engine16384:   
-  stage: GHDLSim    
-  #image: $GHDL_VCST_IMAGE
-  needs: [create_python_environment]
-  dependencies:
-    - create_python_environment
-  variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
-  tags:
-    - slurm
-  script:
-    - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
-    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun --exclusive --nodes=1 python3   run_vcst_math_fft_engine.py --xunit-xml ./ghdl_vcst_fft_engine16384.xml  --num-threads 12 *16384*
-  artifacts:
-    when: always
-    paths:
-      - ./ghdl_vcst_fft_engine16384.xml
-      - ./vunit_out/**/output.txt
-    expire_in: 1 week
-    reports:
-      junit: ./ghdl_vcst_fft_engine16384xml
-
-ghdl_vcst_fft:   
-  stage: GHDLSim    
-  #image: $GHDL_VCST_IMAGE
-  needs: [create_python_environment]
-  dependencies:
-    - create_python_environment
-  variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
-  tags:
-    - slurm
-  script:
-    - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
-    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun --exclusive --nodes=1 python3   run_vcst_fft.py --xunit-xml ./ghdl_vcst_fft.xml  --num-threads 12
-  artifacts:
-    when: always
-    paths:
-      - ./ghdl_vcst_fft.xml
-      - ./vunit_out/**/output.txt
-    expire_in: 1 week
-    reports:
-      junit: ./ghdl_vcst_fft.xml
-
-ghdl_vcst_subband_nco:   
-  stage: GHDLSim    
-  #image: $GHDL_VCST_IMAGE
-  needs: [create_python_environment]
-  dependencies:
-    - create_python_environment
-  variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
-  tags:
-    - slurm
-  script:
-    - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/bin
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
-    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun --exclusive --nodes=1 python3   run_nco.py --xunit-xml ./ghdl_vcst_subband_nco.xml  --num-threads 12
-  artifacts:
-    when: always
-    paths:
-      - ./ghdl_vcst_subband_nco.xml
-      - ./vunit_out/**/output.txt
-    expire_in: 1 week
-    reports:
-      junit: ./ghdl_vcst_subband_nco.xml
-
-
-nvc_dbe_input:   # This job runs in the test stage.
-  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
-  needs: [create_python_environment]
-  dependencies:
-    - create_python_environment
-  #image: $NVC_IMAGE
-  variables:
-    RUNNER_SCRIPT_TIMEOUT: 6h
-  tags:
-    - slurm
-  script:
-    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
-    - echo Attempting to start Vunit Tests
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vunit/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
-    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun --exclusive --nodes=1 python3   run_dbe_input.py --xunit-xml ./nvc_sim.xml  --num-threads 12
-  artifacts:
-    when: always
-    paths:
-      - ./nvc_sim.xml
-      - ./vunit_out/**/output.txt
-    expire_in: 1 week
-    reports:
-      junit: ./nvc_sim.xml
-      
 nvc_sirius_hdl_alg:   
   stage: NVCSim    
-  #image: $NVC_IMAGE
-  needs: [create_python_environment]
-  dependencies:
-    - create_python_environment
+  image: $GHDL_IMAGE
+  needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
-  tags:
-    - slurm
+    RUNNER_SCRIPT_TIMEOUT: 1h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vunit/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    - srun --exclusive --nodes=1 python3   run_sirius_hdl_alg.py --xunit-xml ./nvc_sirius_hdl_alg.xml  --num-threads 12
+    - python3 run_sirius_hdl_alg.py --xunit-xml ./nvc_sirius_hdl_alg.xml  --num-threads `nproc`
   artifacts:
     when: always
     paths:
@@ -347,325 +163,325 @@ nvc_sirius_hdl_alg:
     reports:
       junit: ./nvc_sirius_hdl_alg.xml
 
-#questa_starter_edition_subband:   # This job runs in the test stage.
-#  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-#  needs: []
-#  image: $QUESTA_STARTER_IMAGE
-#  variables:
-#    RUNNER_SCRIPT_TIMEOUT: 12h
-#  tags:
-#    - fpga_vol
-#  script:
-#    - echo Attempting to start Vunit Tests
-#    - export VUNIT_SIMULATOR=modelsim
-#    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3/questa_fse/bin  
-#    - ifconfig
-#    - echo $LM_LICENSE_FILE
-#    - cat /tools/quartus/quartus_docker.dat
-#    - cd .
-#    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-#    - srun --exclusive --nodes=1 python3   run_vcst.py --unique-sim --with-attribute .subbandgen --xunit-xml ./starter_questa_subband.xml --num-threads 12
-#  artifacts:
-#    when: always
-#    paths:
-#      - ./starter_questa_subband.xml
-#      - ./vunit_out/**/output*.txt
-#      - ./vunit_out/**/*.xml
-#    expire_in: 1 week
-#    reports:
-#      junit: ./starter_questa_subband.xml
-#
-#questa_starter_edition:   # This job runs in the test stage.
-#  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-#  needs: []
-#  image: $QUESTA_STARTER_IMAGE
-#  variables:
-#    RUNNER_SCRIPT_TIMEOUT: 8h
-#  tags:
-#    - fpga_vol
-#  script:
-#    - echo Attempting to start Vunit Tests
-#    - export VUNIT_SIMULATOR=modelsim
-#    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3/questa_fse/bin  
-#    - ifconfig
-#    - echo $LM_LICENSE_FILE
-#    - cat /tools/quartus/quartus_docker.dat
-#    - cd .
-#    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-#    - srun --exclusive --nodes=1 python3   run_vcst.py --unique-sim --without-attribute .subbandgen  --without-attribute .noquestafree --without-attribute .axis_buffer_task --without-attribute .dbe_top --xunit-xml ./starter_questa.xml --num-threads 12
-#  artifacts:
-#    when: always
-#    paths:
-#      - ./starter_questa.xml
-#      - ./vunit_out/**/output*.txt
-#      - ./vunit_out/**/*.xml
-#    expire_in: 1 week
-#    reports:
-#      junit: ./starter_questa.xml
-#
-#questa_starter_edition_axibuffer:   # This job runs in the test stage.
-#  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-#  needs: []
-#  image: $QUESTA_STARTER_IMAGE
-#  variables:
-#    RUNNER_SCRIPT_TIMEOUT: 8h
-#  tags:
-#    - fpga_vol
-#  script:
-#    - echo Attempting to start Vunit Tests
-#    - export VUNIT_SIMULATOR=modelsim
-#    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3/questa_fse/bin  
-#    - ifconfig
-#    - echo $LM_LICENSE_FILE
-#    - cat /tools/quartus/quartus_docker.dat
-#    - cd .
-#    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-#    - srun --exclusive --nodes=1 python3   run_vcst.py --unique-sim --without-attribute .subbandgen --without-attribute .noquestafree --with-attribute .axis_buffer_task --without-attribute .dbe_top --xunit-xml ./starter_questa.xml --num-threads 12
-#  artifacts:
-#    when: always
-#    paths:
-#      - ./starter_questa.xml
-#      - ./vunit_out/**/output*.txt
-#      - ./vunit_out/**/*.xml
-#    expire_in: 1 week
-#    reports:
-#      junit: ./starter_questa.xml
-#
-#questa_fpga_edition_nojesdti:   # This job runs in the test stage.
-#  stage: QuestaSim    # It only starts when the job in the build stage completes successfully.
-#  needs: []
-#  image: $QUESTA_IMAGE
-#  variables:
-#    RUNNER_SCRIPT_TIMEOUT: 8h
-#  tags:
-#    - questa
-#  script:
-#    - echo Attempting to start Vunit Tests
-#    #- sudo ifconfig eth0 hw ether 08:bf:b8:6b:28:ea
-#    - export VUNIT_SIMULATOR=modelsim
-#    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3/questa_fe/bin
-#    #- export LM_LICENSE_FILE=/tools/quartus/quartus_temp_minos.dat:$LM_LICENSE_FILE
-#    #- export LM_LICENSE_FILE=29000@146.88.9.29
-#    - cd .
-#    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-#    - ./spin_intelqsim.sh
-#    - srun --exclusive --nodes=1 python3   run_vcst.py --without-attribute .subbandgen --with-attribute .licquestaonly --without-attribute .jesdti --without-attribute .dbe_top  --xunit-xml ./licensed_questa_nojesd.xml
-#  artifacts:
-#    when: always
-#    paths:
-#      - ./licensed_questa_nojesd.xml
-#      - ./vunit_out/**/output*.txt
-#      - ./vunit_out/**/*.xml
-#    expire_in: 1 week
-#    reports:
-#      junit: ./licensed_questa_nojesd.xml
-#
-#
-
-Questa_ethernet:   
-  stage: LicensedSim    
-  image: $QUESTA_IMAGE
-  needs: ["Riviera_mixed_hdl",create_python_environment]
-  dependencies:
-    - create_python_environment
+ghdl_sirius_hdl_misc:   
+  stage: GHDLSim    
+  image: $GHDL_IMAGE
+  needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 6h
-  tags:
-    - slurm
+    RUNNER_SCRIPT_TIMEOUT: 1h
   script:
     - echo Attempting to start Vunit Tests
-    #- export VUNIT_SIMULATOR=rivierapro
-    #- export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-PRO-2025.04-x64/bin
-    - export VUNIT_SIMULATOR=modelsim
-    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3.1/questa_fse/bin
-    #- export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
-    #- export SALT_LICENSE_SERVER=27009@creon.cv.nrao.edu
-    #- echo SALT = $SALT_LICENSE_SERVER
-    #- echo ALDEC = $ALDEC_LICENSE_FILE
-    #- echo LM = $LM_LICENSE_FILE
-    #- /tools/quartus/2025.3/flexlm/lmutil lmdiag
-    #- /tools/quartus/2025.3/flexlm/lmutil lmstat -c 27009@creon.cv.nrao.edu -f intelqsim
-    #- /tools/quartus/2025.3/flexlm/lmutil lmstat -c $SALT_LICENSE_SERVER -f intelqsim
-    - cd .
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    #- ./spin_intelqsim_fse.sh
-    - srun --exclusive --nodes=1 python3   run_eth.py --xunit-xml ./riviera_vcst_eth.xml --num-threads 12
+    - python3 run_sirius_hdl_misc.py --xunit-xml ./ghdl_sirius_hdl_misc.xml  --num-threads `nproc`
   artifacts:
     when: always
     paths:
-      - ./riviera_vcst_eth.xml
+      - ./ghdl_sirius_hdl_misc.xml
       - ./vunit_out/**/output.txt
-      - ./vunit_out/**/*.mat
-      - ./vunit_out/**/twiddle*.txt
     expire_in: 1 week
     reports:
-      junit: ./riviera_vcst_eth.xml
+      junit: ./ghdl_sirius_hdl_misc.xml
 
-Riviera_subband_gen_top:   
-  stage: LicensedSim    
-  #image: $RIVIERA_IMAGE
-  needs: ["Riviera_mixed_hdl",create_python_environment]
-  dependencies:
-    - create_python_environment
+nvc_sirius_hdl_misc:   
+  stage: NVCSim    
+  image: $GHDL_IMAGE
+  needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 24h
-  tags:
-    - slurm
+    RUNNER_SCRIPT_TIMEOUT: 1h
   script:
     - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=modelsim
-    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3.1/questa_fse/bin
-    - source /tools/tools.sh
-    #- export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
-    - cd .
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    #- ./spin_riviera.sh
-    - srun --exclusive --nodes=1 python3   run_vcst_subg_top.py --xunit-xml ./riviera_vcst_subband_gen_top.xml --num-threads 12
+    - python3 run_sirius_hdl_misc.py --xunit-xml ./nvc_sirius_hdl_misc.xml  --num-threads `nproc`
   artifacts:
     when: always
     paths:
-      - ./riviera_vcst_subband_gen_top.xml
+      - ./nvc_sirius_hdl_misc.xml
       - ./vunit_out/**/output.txt
-      - ./vunit_out/**/*.mat
-      - ./vunit_out/**/twiddle*.txt
     expire_in: 1 week
     reports:
-      junit: ./riviera_vcst_subband_gen_top.xml
+      junit: ./nvc_sirius_hdl_misc.xml
 
-
-Riviera_mixed_hdl:   # This job runs in the test stage.
-  stage: LicensedSim    # It only starts when the job in the build stage completes successfully.
-  needs: [create_python_environment]
-  dependencies:
-    - create_python_environment
-  #image: $RIVIERA_IMAGE
+ghdl_vcst_subband_gen:   
+  stage: GHDLSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 6h
-  tags:
-    - slurm
+    RUNNER_SCRIPT_TIMEOUT: 1h
   script:
     - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=modelsim
-    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3.1/questa_fse/bin
-    - source /tools/tools.sh
-    - cd .
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    #- ./spin_riviera.sh
-    - srun --exclusive --nodes=1 python3   run_vcst_mixed_hdl.py --xunit-xml ./riviera_mixed_hdl.xml --num-threads 12
+    - python3 run_vcst_subg.py --xunit-xml ./ghdl_vcst_subband_gen.xml  --num-threads `nproc`
   artifacts:
     when: always
     paths:
-      - ./riviera_mixed_hdl.xml
-      - ./vunit_out/**/output*.txt
-      - ./vunit_out/**/*.xml
+      - ./ghdl_vcst_subband_gen.xml
+      - ./vunit_out/**/output.txt
     expire_in: 1 week
     reports:
-      junit: ./riviera_mixed_hdl.xml
-#
-Riviera_toplevel:   # This job runs in the test stage.
-  stage: SimTop    # It only starts when the job in the build stage completes successfully.
-  #image: $RIVIERA_IMAGE
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "schedule"
-      when: always
-      allow_failure: false
-    - when: manual
-      allow_failure: true
-  needs: [create_python_environment]
-  dependencies:
-    - create_python_environment
+      junit: ./ghdl_vcst_subband_gen.xml
+
+nvc_vcst_subband_gen:   
+  stage: NVCSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 48h
-  tags:
-    - slurm
+    RUNNER_SCRIPT_TIMEOUT: 1h
   script:
-    - mkdir -p ./vunit_out/test_output/dbe_top_sim
     - echo Attempting to start Vunit Tests
-    - export VUNIT_SIMULATOR=modelsim
-    - export VUNIT_MODELSIM_PATH=/tools/quartus/2025.3.1/questa_fse/bin
-    - source /tools/tools.sh
-    #- export ALDEC_LICENSE_FILE=27009@creon.cv.nrao.edu
-    - cd .
-    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-    - source /nethome/gitlab-runner/pyenv/$CI_COMMIT_SHORT_SHA/.venv_vcst/bin/activate
-    #- pip install -e .
-    #- pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
-    #- ./spin_riviera.sh
-    - srun --exclusive --nodes=1 python3   run_vcst_dbe_top.py --verbose --xunit-xml ./riviera_top.xml --num-threads 12
+    - python3 run_vcst_subg.py --xunit-xml ./nvc_vcst_subband_gen.xml  --num-threads `nproc`
   artifacts:
     when: always
     paths:
-      - ./riviera_top.xml
-      - ./vunit_out/**/output*.txt
-      - ./vunit_out/test_output/dbe_top_sim/*.*
-      - ./vunit_out/**/*.xml
+      - ./nvc_vcst_subband_gen.xml
+      - ./vunit_out/**/output.txt
     expire_in: 1 week
     reports:
-      junit: ./riviera_top.xml
-#Riviera:   # This job runs in the test stage.
-#  stage: LicensedSim    # It only starts when the job in the build stage completes successfully.
-#  needs: []
-#  image: $RIVIERA_IMAGE
-#  variables:
-#    RUNNER_SCRIPT_TIMEOUT: 4h
-#  tags:
-#    - fpga_vol
-#  script:
-#    - echo Attempting to start Vunit Tests
-#    - export VUNIT_SIMULATOR=rivierapro
-#    - export VUNIT_RIVIERAPRO_PATH=/tools/aldec/Riviera-Pro-2024.04-x64/bin
-#    - export ALDEC_LICENSE_FILE=27009@minos.cv.nrao.edu
-#    - ifconfig
-#    - echo $ALDEC_LICENSE_FILE
-#    - cd .
-#    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-#    - /usr/bin/srun --exclusive --nodes=1 python3   run_vcst.py --xunit-xml ./riviera.xml  --num-threads 1
-#  when: manual
-#  artifacts:
-#    when: always
-#    paths:
-#      - ./riviera.xml
-#      - ./vunit_out/**/output*.txt
-#    expire_in: 1 week
-#    reports:
-#      junit: ./riviera.xml
+      junit: ./nvc_vcst_subband_gen.xml
 
-#nvc_sim:   # This job runs in the test stage.
-#  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
-#  needs: []
-#  image: $NVC_IMAGE
-#  tags:
-#    - fpga_vol
-#  variables:
-#    RUNNER_SCRIPT_TIMEOUT: 4h
-#  script:
-#    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
-#    - echo Attempting to start Vunit Tests
-#    - cd .
-#    - echo Starting Vunit in srun --exclusive --nodes=1 python3  
-#    - /usr/bin/srun --exclusive --nodes=1 python3   run.py --without-attribute .nonvc --xunit-xml ./nvc_sim.xml  --num-threads 28
-#  artifacts:
-#    when: always
-#    paths:
-#      - ./nvc_sim.xml
-#      - ./vunit_out/**/output.txt
-#    expire_in: 1 week
-#    reports:
-#      junit: ./nvc_sim.xml
-#include: 
-#  - '.gitlab-ci-ghdl.yml'
-#  - '.gitlab-ci-nvc.yml'
-#  - '.gitlab-ci-questa.yml'
+ghdl_vcst_fft_engine8192:   
+  stage: GHDLSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_vcst_math_fft_engine.py --xunit-xml ./ghdl_vcst_fft_engine8192.xml  --num-threads `nproc` *8192*
+  artifacts:
+    when: always
+    paths:
+      - ./ghdl_vcst_fft_engine8192.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./ghdl_vcst_fft_engine8192.xml
+
+nvc_vcst_fft_engine8192:   
+  stage: NVCSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_vcst_math_fft_engine.py --xunit-xml ./nvc_vcst_fft_engine8192.xml  --num-threads `nproc` *8192*
+  artifacts:
+    when: always
+    paths:
+      - ./nvc_vcst_fft_engine8192.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./nvc_vcst_fft_engine8192.xml
+
+ghdl_vcst_fft_engine16384:   
+  stage: GHDLSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_vcst_math_fft_engine.py --xunit-xml ./ghdl_vcst_fft_engine16384.xml  --num-threads `nproc` *16384*
+  artifacts:
+    when: always
+    paths:
+      - ./ghdl_vcst_fft_engine16384.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./ghdl_vcst_fft_engine16384xml
+
+nvc_vcst_fft_engine16384:   
+  stage: NVCSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_vcst_math_fft_engine.py --xunit-xml ./nvc_vcst_fft_engine16384.xml  --num-threads `nproc` *16384*
+  artifacts:
+    when: always
+    paths:
+      - ./nvc_vcst_fft_engine16384.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./nvc_vcst_fft_engine16384
+
+ghdl_vcst_fft:   
+  stage: GHDLSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_vcst_fft.py --xunit-xml ./ghdl_vcst_fft.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - ./ghdl_vcst_fft.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./ghdl_vcst_fft.xml
+
+nvc_vcst_fft:   
+  stage: NVCSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_vcst_fft.py --xunit-xml ./nvc_vcst_fft.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - ./nvc_vcst_fft.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./nvc_vcst_fft.xml
+
+
+ghdl_vcst_subband_nco:   
+  stage: GHDLSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_nco.py --xunit-xml ./ghdl_vcst_subband_nco.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - ./ghdl_vcst_subband_nco.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./ghdl_vcst_subband_nco.xml
+
+nvc_vcst_subband_nco:   
+  stage: NVCSim    
+  image: $GHDL_VCST_IMAGE
+  needs: []
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 1h
+  script:
+    - echo Attempting to start Vunit Tests
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_nco.py --xunit-xml ./nvc_vcst_subband_nco.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - ./nvc_vcst_subband_nco.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./nvc_vcst_subband_nco.xml
+
+ghdl_dbe_input:   # This job runs in the test stage.
+  stage: GHDLSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
+  image: $NVC_IMAGE
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 4h
+  script:
+    - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
+    - echo Attempting to start Vunit Tests
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_dbe_input.py --xunit-xml ./ghdl_sim.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - ./ghdl_sim.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./ghdl_sim.xml
+
+nvc_dbe_input:   # This job runs in the test stage.
+  stage: NVCSim    # It only starts when the job in the build stage completes successfully.
+  needs: []
+  image: $NVC_IMAGE
+  variables:
+    RUNNER_SCRIPT_TIMEOUT: 4h
+  script:
+    - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
+    - echo Attempting to start Vunit Tests
+    - echo Starting Vunit in python3
+    - pip install -e .
+    - pip install -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+    - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+    - python3 run_dbe_input.py --xunit-xml ./nvc_sim.xml  --num-threads `nproc`
+  artifacts:
+    when: always
+    paths:
+      - ./nvc_sim.xml
+      - ./vunit_out/**/output.txt
+    expire_in: 1 week
+    reports:
+      junit: ./nvc_sim.xml
