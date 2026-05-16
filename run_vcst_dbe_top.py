@@ -79,6 +79,8 @@ shdl.set_sim_option("modelsim.vsim_flags",["-voptargs=+acc","-suppress 14408"])
 vu.set_sim_option("ghdl.sim_flags",["--max-stack-alloc=8192"]) # type: ignore
 vu.set_compile_option("ghdl.a_flags", ["-frelaxed","-fsynopsys","-fexplicit","-Wno-hide"]) # type: ignore
 vu.set_sim_option("ghdl.elab_flags", ["-frelaxed","-fsynopsys","-fexplicit","--syn-binding"]) # type: ignore
+vu.set_compile_option("nvc.a_flags",["--relaxed"])
+
 #vu.set_sim_option("nvc.heap_size", "512m")
 #vu.set_sim_option("nvc.global_flags", ["-M512m"]) # type: ignore
 #if args.use_quartus_ip:
