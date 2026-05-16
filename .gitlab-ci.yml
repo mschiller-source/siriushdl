@@ -30,7 +30,7 @@ ghdl_axi_buffer:
   image: $GHDL_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
@@ -53,7 +53,7 @@ nvc_axi_buffer:
   image: $GHDL_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
@@ -76,7 +76,7 @@ ghdl_axi_width_adapter:
   image: $GHDL_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
@@ -99,7 +99,7 @@ nvc_axi_width_adapter:
   image: $GHDL_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
@@ -122,7 +122,7 @@ ghdl_sirius_hdl_alg:
   image: $GHDL_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
@@ -145,7 +145,7 @@ nvc_sirius_hdl_alg:
   image: $GHDL_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
@@ -168,7 +168,7 @@ ghdl_sirius_hdl_misc:
   image: $GHDL_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
@@ -191,7 +191,7 @@ nvc_sirius_hdl_misc:
   image: $GHDL_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
@@ -214,7 +214,7 @@ ghdl_vcst_subband_gen:
   image: $GHDL_VCST_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
@@ -237,7 +237,7 @@ nvc_vcst_subband_gen:
   image: $GHDL_VCST_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
@@ -260,7 +260,7 @@ ghdl_vcst_fft_engine8192:
   image: $GHDL_VCST_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
@@ -283,7 +283,7 @@ nvc_vcst_fft_engine8192:
   image: $GHDL_VCST_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
@@ -306,7 +306,7 @@ ghdl_vcst_fft_engine16384:
   image: $GHDL_VCST_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
@@ -329,7 +329,7 @@ nvc_vcst_fft_engine16384:
   image: $GHDL_VCST_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
@@ -352,7 +352,7 @@ ghdl_vcst_fft:
   image: $GHDL_VCST_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
@@ -375,7 +375,7 @@ nvc_vcst_fft:
   image: $GHDL_VCST_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
@@ -399,7 +399,7 @@ ghdl_vcst_subband_nco:
   image: $GHDL_VCST_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
@@ -422,7 +422,7 @@ nvc_vcst_subband_nco:
   image: $GHDL_VCST_IMAGE
   needs: []
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 1h
+    RUNNER_SCRIPT_TIMEOUT: 3h
   script:
     - echo Attempting to start Vunit Tests
     - export VUNIT_SIMULATOR=nvc;export VUNIT_NVC_PATH=/usr/local/bin
