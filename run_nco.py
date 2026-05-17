@@ -39,7 +39,7 @@ args = cli.parse_args()
 vu = VCST.from_args(args = args)
 
 # Include libraries built in to VUnit
-vu.add_builtins() 
+vu.add_vhdl_builtins() 
 vu.add_verification_components()
 
 script_dir,_ = split(abspath(__file__))
