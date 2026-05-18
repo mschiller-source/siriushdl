@@ -114,6 +114,7 @@ begin
             ffloat_mult       := 1.0/real(2**(g_output_frac_width+2));
             ffloat            := real(ridx)*ffloat_mult - real(c_directed_round_test_cases/2)*ffloat_mult; -- we test above and below 0
             input_data_fixed  := to_sfixed(ffloat,input_data_fixed);
+            report "input_data_fixed=" & real'image(to_real(input_data_fixed)) severity note;
             in_data_sfix      <= input_data_fixed;
             in_data           <= signed(to_slv(input_data_fixed)); --take a binary representation of the signed value as input data;
             in_data_valid     <= '1';
@@ -133,6 +134,7 @@ begin
           -- the saturated in data size
           input_data_fixed                        := (others => '1');
           input_data_fixed(input_data_fixed'left) := '0';
+          report "input_data_fixed=" & real'image(to_real(input_data_fixed)) severity note;
           in_data_sfix                            <= input_data_fixed;
           in_data                                 <= signed(to_slv(input_data_fixed)); --take a binary representation of the signed value as input data;
           in_data_valid                           <= '1';
@@ -146,6 +148,7 @@ begin
           -- Let's verify the saturation flag resets properly for non saturated data
           input_data_fixed                        := (others => '0');
           input_data_fixed(input_data_fixed'left) := '0';
+          report "input_data_fixed=" & real'image(to_real(input_data_fixed)) severity note;
           in_data_sfix                            <= input_data_fixed;
           in_data                                 <= signed(to_slv(input_data_fixed)); --take a binary representation of the signed value as input data;
           in_data_valid                           <= '1';
@@ -159,6 +162,7 @@ begin
            -- Let's verify Negative Saturations
           input_data_fixed                        := (others => '0');
           input_data_fixed(input_data_fixed'left) := '1';
+          report "input_data_fixed=" & real'image(to_real(input_data_fixed)) severity note;
           in_data_sfix                            <= input_data_fixed;
           in_data                                 <= signed(to_slv(input_data_fixed)); --take a binary representation of the signed value as input data;
           in_data_valid                           <= '1';
@@ -174,6 +178,7 @@ begin
           -- Format but would be in the output format, but not due to rounding.
           -- eg in the default case of 7 integer bits in 5 integer bits out we send in +2^6
           input_data_fixed                        := to_sfixed(real(2**(g_output_int_width+1)),input_data_fixed);
+          report "input_data_fixed=" & real'image(to_real(input_data_fixed)) severity note;
           in_data_sfix                            <= input_data_fixed;
           in_data                                 <= signed(to_slv(input_data_fixed)); --take a binary representation of the signed value as input data;
           in_data_valid                           <= '1';
@@ -188,6 +193,9 @@ begin
           -- Format but would be in the output format, but not due to rounding.
           -- eg in the default case of 7 integer bits in 5 integer bits out we send in -2^6
           input_data_fixed                        := to_sfixed(0.0-real(2**(g_output_int_width+1)),input_data_fixed);
+          report "chkBinput_data_fixed=" & real'image(to_real(input_data_fixed)) & " = 0x" & to_hstring(input_data_fixed)  severity note;
+          input_data_fixed                        := to_sfixed(real(-2**(g_output_int_width+1)),input_data_fixed);
+          report "chkAinput_data_fixed=" & real'image(to_real(input_data_fixed)) & " = 0x" & to_hstring(input_data_fixed) severity note;
           in_data_sfix                            <= input_data_fixed;
           in_data                                 <= signed(to_slv(input_data_fixed)); --take a binary representation of the signed value as input data;
           in_data_valid                           <= '1';
@@ -201,6 +209,7 @@ begin
           -- Let's verify  Saturation due to rounding. positive side.
 
           input_data_fixed                        := to_sfixed(real(2**(g_output_int_width))-(1.0/(2.0**(g_input_frac_width))),input_data_fixed);
+          report "input_data_fixed=" & real'image(to_real(input_data_fixed)) severity note;
           in_data_sfix                            <= input_data_fixed;
           in_data                                 <= signed(to_slv(input_data_fixed)); --take a binary representation of the signed value as input data;
           in_data_valid                           <= '1';
@@ -216,8 +225,10 @@ begin
           in_data_valid                           <= '0';
           idx                                     := idx + 1;          
           -- Let's verify  Saturation due to rounding. negative side.
-
           input_data_fixed                        := to_sfixed(0.0-(real(2**(g_output_int_width))-(1.0/(2.0**(g_input_frac_width)))),input_data_fixed);
+          report "chkBinput_data_fixed=" & real'image(to_real(input_data_fixed)) & " = 0x" & to_hstring(input_data_fixed) severity note;
+          input_data_fixed                        := to_sfixed((real(-2**(g_output_int_width))+(1.0/(2.0**(g_input_frac_width)))),input_data_fixed);
+          report "chkAinput_data_fixed=" & real'image(to_real(input_data_fixed)) & " = 0x" & to_hstring(input_data_fixed) severity note;
           in_data_sfix                            <= input_data_fixed;
           in_data                                 <= signed(to_slv(input_data_fixed)); --take a binary representation of the signed value as input data;
           in_data_valid                           <= '1';
@@ -231,6 +242,7 @@ begin
           -- Let's verify the saturation flag resets properly for non saturated data
           input_data_fixed                        := (others => '0');
           input_data_fixed(input_data_fixed'left) := '0';
+          report "input_data_fixed=" & real'image(to_real(input_data_fixed)) severity note;
           in_data_sfix                            <= input_data_fixed;
           in_data                                 <= signed(to_slv(input_data_fixed)); --take a binary representation of the signed value as input data;
           in_data_valid                           <= '1';
@@ -242,8 +254,10 @@ begin
           in_data_valid                           <= '0';                         
           idx                                     := idx + 1;          
           -- Let's verify  Saturation due to rounding. negative side.
-
           input_data_fixed                        := to_sfixed(0.0-(real(2**(g_output_int_width))+(3.0/(2.0**(g_output_frac_width)))),input_data_fixed);
+          report "chkBinput_data_fixed=" & real'image(to_real(input_data_fixed)) & " = 0x" & to_hstring(input_data_fixed) severity note;
+          input_data_fixed                        := to_sfixed((real(-2**(g_output_int_width))-(3.0/(2.0**(g_output_frac_width)))),input_data_fixed);
+          report "chkAinput_data_fixed=" & real'image(to_real(input_data_fixed)) & " = 0x" & to_hstring(input_data_fixed) severity note;
           in_data_sfix                            <= input_data_fixed;
           in_data                                 <= signed(to_slv(input_data_fixed)); --take a binary representation of the signed value as input data;
           in_data_valid                           <= '1';
