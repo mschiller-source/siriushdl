@@ -29,7 +29,6 @@ import sirius_python as sp
 # VUnit setup
 ###############################
 vu = VUnit.from_argv()
-vu.add_builtins()
 
 # Create VUnit instance by parsing command line arguments
 cli = VUnitCLI()
