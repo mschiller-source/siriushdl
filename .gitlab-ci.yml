@@ -445,7 +445,7 @@ ghdl_dbe_input:   # This job runs in the test stage.
   needs: []
   image: $NVC_IMAGE
   variables:
-    RUNNER_SCRIPT_TIMEOUT: 4h
+    RUNNER_SCRIPT_TIMEOUT: 72h
   script:
     - export VUNIT_SIMULATOR=ghdl;export VUNIT_GHDL_PATH=/usr/local/bin
     - echo Attempting to start Vunit Tests

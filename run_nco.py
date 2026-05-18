@@ -85,6 +85,7 @@ shdl.set_sim_option("disable_ieee_warnings",1)
 
 vu.set_sim_option("ghdl.sim_flags",["--max-stack-alloc=8192"]) # type: ignore
 vu.set_compile_option("ghdl.a_flags", ["-frelaxed","-fsynopsys","-fexplicit","-Wno-hide"]) # type: ignore
+vu.set_compile_option("nvc.a_flags", ["--relaxed"]) # type: ignore
 vu.set_sim_option("ghdl.elab_flags", ["-frelaxed","-fsynopsys","-fexplicit","--syn-binding"]) # type: ignore
 
 ###############################
