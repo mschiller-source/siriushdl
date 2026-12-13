@@ -11,7 +11,6 @@
 import typing
 import cocotb
 from vcst.utils import set_top_level, parameterize_test
-from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import FallingEdge, RisingEdge,Timer,First,with_timeout
 from cocotb.clock import Clock
 from cocotbext.axi import AxiStreamBus,AxiBus,AxiLiteBus, AxiLiteMaster,AxiMaster,AxiRam,AxiStreamSource
@@ -66,14 +65,14 @@ def read_ddr_data_header(filename,offset=0):
     return first_header
 
 async def readmem(axil_master,dut):
-    await Timer(time=Decimal(value=250), units="us")
+    await Timer(time=Decimal(value=250), unit="us")
     dut._log.info(f"Begin Reading I/Q DDR")
     dut._log.info(f"Reading I DDR")
     await read_file_ddr(axil_master,dut,0,256,'../test_output/dbe_top_sim/testI.bin')
     dut._log.info(f"Parse I DDR")
     fhIdata=read_ddr_data_header('../test_output/dbe_top_sim/testI.bin')
     dut._log.info(f"Wait to Read Q DDR")
-    await Timer(time=Decimal(value=50), units="us")
+    await Timer(time=Decimal(value=50), unit="us")
     dut._log.info(f"Read Q DDR")
     await read_file_ddr(axil_master,dut,1,256,'../test_output/dbe_top_sim/testQ.bin')
     dut._log.info(f"Parse Q DDR")
@@ -85,7 +84,6 @@ async def readmem(axil_master,dut):
 
 
 
-@cocotb.coroutine
 async def dbe_top_test(dut):
     try:
         os.makedirs("../test_output/dbe_top_sim", exist_ok=True)
@@ -117,7 +115,7 @@ async def dbe_top_test(dut):
     cocotb.start_soon(reset_dut(resetsig=dut.i_aximm_reset,clksig=dut.aximm_clk_delay, duration_ns=1000))
     cocotb.start_soon(reset_dut(resetsig=dut.i_ddra_reset,clksig=dut.ddra_clock, duration_ns=2000))
     await FallingEdge(dut.i_ddra_reset)
-    await Timer(time=Decimal(value=1500), units="ns")
+    await Timer(time=Decimal(value=1500), unit="ns")
     
 
     # some blocks have their own reset which we probably should release
@@ -177,7 +175,7 @@ async def dbe_top_test(dut):
     await set_input_processor_settings(axil_master,dut,[3],2,5000)
     dut._log.info(f"Waiting for bottom of the second")
 
-    await Timer(time=Decimal(value=500), units="us")
+    await Timer(time=Decimal(value=500), unit="us")
     # select the JESD input port
     await write_axi_int(axil_master,dbe_mm.ADDR_DBE_PROTO_TOP_DATACOLLECTOR+dbe_mm.ADDR_AXIMM_DATACOLLECTOR_DDR_MUXCTRL_AXIENABLE,1)
     
@@ -246,17 +244,17 @@ async def dbe_top_test(dut):
             if max_diff_abs<4:
                 dut._log.info(f"Diff={max_diff_abs} VHDL and Python agree to +/- 4!")
                 dut._log.info("NCI Test Passed!")
-                raise TestSuccess("FFT Data as expected, NCI Test Passed")
+                cocotb.pass_test("FFT Data as expected, NCI Test Passed")
             else:
                 dut._log.info(f"Diff={max_diff_abs} NCI Test Failed")
-                raise TestFailure("NCI Test Failure")
+                raise AssertionError("NCI Test Failure")
         else:
             dut._log.info("FFT Test passed NCI test Skipped")
-            raise TestSuccess("FFT Data as expected, NCI Test skipped")
+            cocotb.pass_test("FFT Data as expected, NCI Test skipped")
         
     else:
         print("FFT Data Did not match!")
-        raise TestFailure("FFT Data Match Failure")
+        raise AssertionError("FFT Data Match Failure")
     
 
 parameterize_test(dbe_top_test,"Basic_Streaming")

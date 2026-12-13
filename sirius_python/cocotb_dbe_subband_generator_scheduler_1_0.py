@@ -12,7 +12,6 @@
 import typing
 import cocotb
 from vcst.utils import set_top_level,parameterize_test
-from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout
 from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame
 from decimal import Decimal
@@ -128,7 +127,6 @@ async def gen_sg_scheduler_data(dut,axis_source,test_config:sg_sched_params):
           link_valid=1
     return packets_to_sim
 
-@cocotb.coroutine
 async def sg_scheduler_test(dut,test_config:sg_sched_params,idle_inserter=None,backpressure_inserter=None):
     
     packets_to_sim = test_config.packets_to_sim
@@ -176,7 +174,7 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,idle_inserter=None,b
                             baseaddr=0,
                             bankid=test_config.bank_id[bidx],
                             timestamp=test_config.bank_timeswap[bidx])
-    await Timer(time=Decimal(value=1000), units="ns")
+    await Timer(time=Decimal(value=1000), unit="ns")
     sinka_task = cocotb.start_soon(check_sg_sched_data(dut,axis_sinkA,test_config,0))
     sinkb_task = cocotb.start_soon(check_sg_sched_data(dut,axis_sinkB,test_config,1))
     sinkc_task = cocotb.start_soon(check_sg_sched_data(dut,axis_sinkC,test_config,2))
@@ -190,7 +188,7 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,idle_inserter=None,b
     sinkd_result=await with_timeout(trigger=sinka_task,timeout_time=5000,timeout_unit='ns')
 
     dut._log.info(f"Sent {datagen_result} packets Received {sinka_result},{sinkb_result},{sinkc_result},{sinkd_result} Packets Successfully")       
-    raise TestSuccess("Test passed.")
+    cocotb.pass_test("Test passed.")
 
 # The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
 logging.basicConfig(level=logging.WARN)

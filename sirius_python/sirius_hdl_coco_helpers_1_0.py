@@ -11,7 +11,6 @@
 import typing
 import cocotb
 from vcst.utils import set_top_level, parameterize_test
-from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import FallingEdge, RisingEdge,Timer,First,with_timeout
 from cocotb.clock import Clock
 from cocotbext.axi import AxiStreamBus,AxiBus,AxiLiteBus, AxiLiteMaster,AxiMaster,AxiRam,AxiStreamSource
@@ -145,7 +144,7 @@ class sg_demo_params:
 async def reset_dut(resetsig,clksig,duration_ns) -> None:
     resetsig._log.debug("Reset Asserted")
     resetsig.value = 1
-    await Timer(duration_ns, units="ns")
+    await Timer(duration_ns, unit="ns")
     await RisingEdge(clksig)
     resetsig.value = 0
     resetsig._log.debug("Reset complete")
@@ -169,7 +168,7 @@ async def release_axi_reset(axil_master,addr,dut,data=255):
     await write_axi_int(axil_master,addr,data)
     # because this is a generic reader we don't error if a reset is not the expected value after reset
     # but we do read back the reset status to confirm and print that in the log
-    await Timer(time=Decimal(value=1000), units="ns")
+    await Timer(time=Decimal(value=1000), unit="ns")
     reset_status = await read_axi_int(axil_master,addr)
     dut._log.info(f"Reset Status Post Release Addr = {addr:0>8x} data = {reset_status:0>8x}")
 
@@ -399,7 +398,7 @@ async def gen_jesd_data(adc_data,params,sig_data_from_phy,sig_data_from_phy_vali
     await RisingEdge(signal=dut_phy_clk)
     while dut_phy_reset.value==1:
        await RisingEdge(signal=dut_phy_clk) 
-    await Timer(time=Decimal(15000), units="ns")
+    await Timer(time=Decimal(15000), unit="ns")
     await RisingEdge(signal=dut_phy_clk)
     await RisingEdge(signal=dut_phy_clk)
     await RisingEdge(signal=dut_phy_clk)
@@ -657,8 +656,8 @@ async def get_nci_aximm_data(axil_master,dut,baseaddr,words_to_read,aximm_poll_r
             fifo_count_temp = fifo_count_temp-1
             next_idx = next_idx + 1
             words_to_read = words_to_read-1
-            await Timer(time=Decimal(value=50), units="ns")
-        await Timer(time=Decimal(value=aximm_poll_rate), units="ns")
+            await Timer(time=Decimal(value=50), unit="ns")
+        await Timer(time=Decimal(value=aximm_poll_rate), unit="ns")
     matdict = {}
     matdict['nci_data'] = data_out
     savemat(file_path, matdict)
@@ -674,7 +673,7 @@ async def save_data(dut,clksig,datasig,enablesig,readysig,tstartsig,keep_start,c
             dut._log.info(f"Save_data: Captured {data_captured} of {cells_to_save} for {name_of_data}")
             #because the bus could be very large we need to decode the data as numpy doesn't do arbitrary width integers
             for widx in range(bus_mult):
-                temp_data = (datasig.value>>(widx*bit_width))%(2**bit_width)
+                temp_data = (int(datasig.value)>>(widx*bit_width))%(2**bit_width)
                 data_out[data_captured] = temp_data
                 data_captured = data_captured + 1
     matdict = {}

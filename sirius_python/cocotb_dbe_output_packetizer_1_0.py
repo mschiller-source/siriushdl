@@ -6,7 +6,6 @@
 ##################################################################################
 import cocotb, logging
 from vcst.utils import set_top_level,parameterize_test
-from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import Edge, Timer
 from cocotbext.axi import AxiLiteBus, AxiLiteMaster
 from sirius_hdl_coco_helpers_1_0 import reset_dut, write_axi_int, read_axi_int
@@ -339,7 +338,6 @@ async def checkTestResults(dut,
 #############################################
 # Test
 #############################################
-@cocotb.coroutine
 async def packetGenTest(dut, dataGenBytes:int, packetizerConfig:OutputPacketizerConfig, switchConfig:SwitchConfig, enableDebug:bool):
   # Setup root-level logging provided by cocotb
   dut._log.setLevel(logging.INFO)
@@ -418,10 +416,10 @@ async def packetGenTest(dut, dataGenBytes:int, packetizerConfig:OutputPacketizer
   # Start the external client (might not be used depending on the output_packetizer configuration)
   await tbStartExtClient(dut) 
 
-  #await Timer(100, units='us')
+  #await Timer(100, unit='us')
 
   #await cocotb.external(dutCore.disableAll)()
-  #await Timer(1, units='us')
+  #await Timer(1, unit='us')
   #await cocotb.external(dutCore.enableAll)()
 
   # Wait for generators/analyzers to finish
@@ -439,7 +437,7 @@ async def packetGenTest(dut, dataGenBytes:int, packetizerConfig:OutputPacketizer
   # Check results!
   await checkTestResults(dut, gen0StreamStats, dbeSwitchCore, ana0StreamStats, ana1StreamStats, ana2StreamStats)
 
-  raise TestSuccess("Test passed.")
+  cocotb.pass_test("Test passed.")
 
 ####################################################
 # Config for the Output Packetizer

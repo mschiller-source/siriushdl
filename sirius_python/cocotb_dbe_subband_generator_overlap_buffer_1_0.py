@@ -12,7 +12,6 @@
 import typing
 import cocotb
 from vcst.utils import set_top_level,parameterize_test
-from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout
 from cocotbext.axi import AxiStreamBus,AxiStreamSource,AxiStreamSink,AxiStreamFrame
 from decimal import Decimal
@@ -77,7 +76,6 @@ async def check_ovbuff_data(axis_sink,test_config:sg_ovbuff_params) -> int:
     return rx_packet_count
     
 
-@cocotb.coroutine
 async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params,idle_inserter=None,backpressure_inserter=None):
     #dut._log.setLevel(logging.WARN)
     packets_to_sim = test_config.packets_to_sim
@@ -94,7 +92,7 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params,idle_inserter=None
 
     cocotb.start_soon(reset_dut(resetsig=dut.dsp_reset,clksig=dut.dsp_clk, duration_ns=500))
     checkdata_ss = cocotb.start_soon(coro=check_ovbuff_data(axis_sink,test_config))
-    await Timer(time=Decimal(value=1000), units="ns")
+    await Timer(time=Decimal(value=1000), unit="ns")
     # Block Should be ready
     sample_count = test_config.init_sample_count # initialize the sample count to a non-zero value, that is a multiple of 16.
     link_valid = 0
@@ -148,10 +146,10 @@ async def sg_ovl_buffer_test(dut,test_config:sg_ovbuff_params,idle_inserter=None
             link_valid=1
     packets_processed=await with_timeout(trigger=checkdata_ss,timeout_time=15000,timeout_unit='ns')
     assert packets_processed==test_config.packets_to_check,"Not enough packets received"
-    #wait Timer(time=Decimal(value=5000), units="ns")
+    #wait Timer(time=Decimal(value=5000), unit="ns")
     dut._log.info(f"Received {packets_processed} Packets Successfully")        
-    #raise TestFailure(f"Counter value did not reset to 0.")
-    raise TestSuccess("Test passed.")
+    #raise AssertionError(f"Counter value did not reset to 0.")
+    cocotb.pass_test("Test passed.")
 
 # The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
 def cycle_pause_16():

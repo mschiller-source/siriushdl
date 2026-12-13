@@ -79,7 +79,7 @@ async def tb_load_roms(dut, nco):
   hdlFullSineLut = np.zeros(2**(nco.lutTableDepthLog+2), dtype=np.int32)
   for addr in range(2**(nco.lutTableDepthLog+2)):
     dut.i_phase_addr.value = addr
-    await Timer(1, units="ns")
+    await Timer(1, unit="ns")
     hdlFullCosineLut[addr] = nco.to_signed_int(int(dut.o_cosine_rom.value), nco.bitsPerIQ)
     hdlFullSineLut[addr] = nco.to_signed_int(int(dut.o_sine_rom.value), nco.bitsPerIQ)
 
@@ -470,7 +470,6 @@ def evaluateComplexResults(dut, errorDataComplex, errorSinusoidsComplex, errorTh
 #############################################
 # Test Definition
 #############################################
-@cocotb.coroutine
 async def dbe_subband_generator_nco_scaled_sine_test(dut,
                                                      nco,
                                                      streamConfig:sg_sched_params,

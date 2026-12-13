@@ -11,7 +11,6 @@
 import typing
 import cocotb
 from vcst.utils import set_top_level, parameterize_test
-from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import FallingEdge, RisingEdge,Timer,First,with_timeout
 from cocotb.clock import Clock
 from cocotbext.axi import AxiLiteBus, AxiLiteMaster
@@ -32,12 +31,12 @@ import logging
 async def check_jesd_data(j204_rx_clk,j204c_rx_avst_data,j204c_rx_avst_valid,j204c_link_ready,j204c_rx_cmd_valid,params:jesd_check_params) -> int:
     # first we want to look for the link ready signal to rise high
     t1 = RisingEdge(signal=j204c_link_ready)
-    t2 = Timer(time=Decimal(value=500), units='us') # we should see link ready in 500uS, if not FAIL
+    t2 = Timer(time=Decimal(value=500), unit='us') # we should see link ready in 500uS, if not FAIL
     await First(t1, t2)
     assert j204c_link_ready.value==1, "Expected J204C Link ready in less than 500uS"
     # now that the link is ready, we should be able to wait until a Rising edge of the rx_cmd_valid signal
     t1 = RisingEdge(signal=j204c_rx_cmd_valid)
-    t2 = Timer(time=Decimal(value=10), units='us')
+    t2 = Timer(time=Decimal(value=10), unit='us')
     await First(t1, t2)
     await FallingEdge(signal=j204_rx_clk)
     frame_cnt = 0
@@ -47,7 +46,7 @@ async def check_jesd_data(j204_rx_clk,j204c_rx_avst_data,j204c_rx_avst_valid,j20
     # at this point we should be synchronized with a multi-frame, but we don't really know where in the data we are.
     # since that might change depending on lane delays...
     # let's go ahead and take our starting counter from the actual data
-    counter_value = j204c_rx_avst_data.value % (2**12)
+    counter_value = int(j204c_rx_avst_data.value) % (2**12)
     Samples_processed = 0
     while j204c_rx_avst_valid.value==1 and Samples_processed<params.adc_samples_expected:
         if len(params.not_ready_samples)>0:
@@ -65,7 +64,7 @@ async def check_jesd_data(j204_rx_clk,j204c_rx_avst_data,j204c_rx_avst_valid,j20
         else:
             assert j204c_rx_cmd_valid.value==0,"Unexpected CMD valid"
         for sampleidx in range(0,40):
-            data_to_check = (j204c_rx_avst_data.value//(2**(12*sampleidx))) % (2**12)
+            data_to_check = (int(j204c_rx_avst_data.value)//(2**(12*sampleidx))) % (2**12)
             if len(params.samples_to_not_check)>0:
                 #print(f"samples_to_not_check.len = {len(samples_to_not_check)} sample_to_not_check={samples_to_not_check[0]} samples_processed = {Samples_processed}")
                 if params.samples_to_not_check[0]==Samples_processed:
@@ -95,7 +94,6 @@ async def check_jesd_data(j204_rx_clk,j204c_rx_avst_data,j204c_rx_avst_valid,j20
         
 
         
-@cocotb.coroutine
 async def jesd_test(dut,params_list:list[jesd_check_params]):
     enable_cnt = 0
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximm"),
@@ -107,12 +105,12 @@ async def jesd_test(dut,params_list:list[jesd_check_params]):
     cocotb.start_soon(reset_dut(resetsig=dut.i_aximm_reset,clksig=dut.aximm_clk_delta, duration_ns=500))
     cocotb.start_soon(reset_dut(resetsig=dut.i_phy_clk_reset,clksig=dut.phy_clk, duration_ns=1000))
     cocotb.start_soon(reset_dut(resetsig=dut.i_jesd_reset,clksig=dut.j204_rx_clk, duration_ns=1500))
-    await Timer(time=Decimal(value=200), units="ns")
+    await Timer(time=Decimal(value=200), unit="ns")
     dut._log.info(f"AXIMM Reset = {dut.i_aximm_reset.value}")
     dut._log.info(f"Phy Reset = {dut.i_phy_clk_reset.value}")
     dut._log.info(f"JESD Reset = {dut.i_jesd_reset.value}")
     await FallingEdge(dut.i_jesd_reset)
-    await Timer(time=Decimal(value=1500), units="ns")
+    await Timer(time=Decimal(value=1500), unit="ns")
 
     
     dut._log.info(f"AXIMM Reset = {dut.i_aximm_reset.value}")
@@ -143,24 +141,24 @@ async def jesd_test(dut,params_list:list[jesd_check_params]):
         dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}")
         
         data_to_write = 0 
-        await axil_master.write(address=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data=data_to_write.to_bytes(4,'little'))
-        axi_temp_data = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value)
+        await axil_master.write(address=int(dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value), data=data_to_write.to_bytes(4,'little'))
+        axi_temp_data = await read_axi_int(axil_master=axil_master,addr=int(dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value))
         dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {hex(axi_temp_data)}")
         data_to_write = 2**31 + 2**29
-        await axil_master.write(address=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data=data_to_write.to_bytes(4,'little'))
-        axi_temp_data = await read_axi_int(axil_master=axil_master,addr=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value)
+        await axil_master.write(address=int(dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value), data=data_to_write.to_bytes(4,'little'))
+        axi_temp_data = await read_axi_int(axil_master=axil_master,addr=int(dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value))
         dut._log.info(f"JESD Control Address = {dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value}  Data = {hex(axi_temp_data)}")
         
         dut._log.info(f"Checking initial status, with expected CRC errors")
 
         dut._log.info(f"Checking initial status, with no expected CRC errors")
         cocotb.start_soon(coro=jesd_axi_status_check(axil_master=axil_master,
-                                                    dut=dut,baseaddr=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value,
+                                                    dut=dut,baseaddr=int(dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value),
                                                     checks_to_exec=len(params.expect_frame_lock),
                                                     expect_errors=params))
 
         #done_datagen_datacheck = Combine(gendata_ss,checkdata_ss)
-        #max_time=Timer(5, units="ms")
+        #max_time=Timer(5, unit="ms")
         Samples_processed=await with_timeout(trigger=checkdata_ss,timeout_time=100,timeout_unit='ms')
         unchecked_samples = 0
         while dut.o_j204c_link_ready.value==1:
@@ -172,14 +170,14 @@ async def jesd_test(dut,params_list:list[jesd_check_params]):
         assert Samples_processed>0,"Samples Processed =0?"
         # Clear the JESD Enable
         data_to_write = 0 
-        await axil_master.write(address=dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value, data=data_to_write.to_bytes(4,'little'))
-        await Timer(time=Decimal(10000), units="ns")
+        await axil_master.write(address=int(dut.ctb_JESD_TI_JMODE30_JESDCONTROL_ADDR.value), data=data_to_write.to_bytes(4,'little'))
+        await Timer(time=Decimal(10000), unit="ns")
         assert dut.o_j204c_rx_avst_valid.value==0,f"Data Valid expected to be 0 after JESD disable"
         assert dut.o_j204c_link_ready.value==0,f"Link Ready expected to be 0 after JESD disable"
         enable_cnt = enable_cnt + 1
 
-    #raise TestFailure(f"Counter value did not reset to 0.")
-    raise TestSuccess("Test passed.")
+    #raise AssertionError(f"Counter value did not reset to 0.")
+    cocotb.pass_test("Test passed.")
 
 # The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
 

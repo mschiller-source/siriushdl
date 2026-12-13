@@ -1,0 +1,9 @@
+# Python packages the testbenches need on top of what the fpga_docker image provides
+# (VCST, VUnit, cocotb, pytest). Installed with --upgrade, so CI runs the newest versions.
+# The run scripts use VUnit 5 options (e.g. nvc.global_flags); VUnit 5 is only on PyPI as
+# pre-releases so far, and naming one here is what lets pip pick them.
+vunit_hdl>=5.0.0.dev16
+cocotb>=2.1
+cocotbext-axi>=0.1.28
+numpy
+scipy

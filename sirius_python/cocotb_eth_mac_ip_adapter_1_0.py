@@ -6,7 +6,6 @@
 ##################################################################################
 import cocotb, logging, math
 from vcst.utils import set_top_level,parameterize_test
-from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import RisingEdge, Timer
 from cocotbext.axi import AxiLiteBus, AxiLiteMaster
 from sirius_hdl_coco_helpers_1_0 import reset_dut, write_axi_int, read_axi_int
@@ -27,7 +26,7 @@ async def initTbSignals(dut):
 # Function to wait for the tb o_init_done signal to be asserted
 async def tbInitDone(dut):
   while dut.o_init_done.value!=1:
-    await Timer(10, units='ns')
+    await Timer(10, unit='ns')
 
 # Function to declare that config via AXIMM is not done
 async def configDone(dut, done:bool):
@@ -39,17 +38,17 @@ async def configDone(dut, done:bool):
 # Function to wait for the tb o_config_req signal to be asserted
 async def waitForConfigReq(dut):
   while dut.o_config_req.value!=1:
-    await Timer(10, units='ns')
+    await Timer(10, unit='ns')
 
 # Function to wait for the tb o_config_req signal to be asserted
 async def waitForConfigAck(dut):
   while dut.o_config_req.value!=0:
-    await Timer(10, units='ns')
+    await Timer(10, unit='ns')
 
 # Function to wait for the tb o_test_case_done signal to be asserted
 async def tbTestCaseDone(dut):
   while dut.o_test_case_done.value!=1:
-    await Timer(10, units='ns')
+    await Timer(10, unit='ns')
   
 
 #############################################
@@ -69,7 +68,7 @@ async def resetMacIp(dut, dutCore:Core):
   #   resetAckN[2] --> rx reset ack_n
   while any(ackNStatus):
     ackNStatus = await cocotb.external(dutCore.getIpResetAckNStatus)()
-    await Timer(10, units='ns')
+    await Timer(10, unit='ns')
 
   dut._log.info("MAC IP Acknowledged Resets")
   dut._log.info("Releasing MAC IP resets")
@@ -85,7 +84,7 @@ async def resetMacIp(dut, dutCore:Core):
   #   txInitStatus[2] --> TX Lanes stable
   while not all(txInitStatus):
     txInitStatus = await cocotb.external(dutCore.getIpTxInitStatus)()
-    await Timer(10, units='ns')
+    await Timer(10, unit='ns')
   dut._log.info("MAC IP TX initialized")
 
   dut._log.info("Waiting for MAC IP RX to initialize")
@@ -98,14 +97,13 @@ async def resetMacIp(dut, dutCore:Core):
   #   rxInitStatus[4] --> RX PCS ready
   while not all(rxInitStatus):
     rxInitStatus = await cocotb.external(dutCore.getIpRxInitStatus)()
-    await Timer(10, units='ns')
+    await Timer(10, unit='ns')
   dut._log.info("MAC IP RX initialized")
 
 
 #############################################
 # Test
 #############################################
-@cocotb.coroutine
 async def ethernetMacIpAdapterTest(dut, enableDebug:bool):
   # Setup root-level logging provided by cocotb
   dut._log.setLevel(logging.INFO)
@@ -168,7 +166,7 @@ async def ethernetMacIpAdapterTest(dut, enableDebug:bool):
 
   # The VHDL-portion of test will assert with an error/failure if the expectations weren't met
   # If we've made it this far the test was a success
-  raise TestSuccess("Test passed.")
+  cocotb.pass_test("Test passed.")
 
 parameterize_test(ethernetMacIpAdapterTest,"EthernetMacIpAdapter_All", False)
 set_top_level(top_level="tb_eth_mac_ip_adapter_1_0", top_level_type="entity", top_level_library="siriushdl")

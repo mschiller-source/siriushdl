@@ -24,14 +24,11 @@
   <Mappings Location=".vunit_hdl/osvvm/ScoreboardPkg_slv_c.vhd" Library="not mapped"/>
   <Mappings Location=".vunit_hdl/osvvm/VendorCovApiPkg_Aldec.vhd" Library="not mapped"/>
   <Mappings Location="Common Libraries" Library="not mapped"/>
-  <Mappings Location="external_ip/cheby" Library="not mapped"/>
-  <Mappings Location="external_ip/vcst" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axi/.github" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axi/syn" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axi/tb" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axis/rtl/axis_frame_length_adjust_fifo.v" Library="not mapped"/>
   <Mappings Location="external_ip/verilog-axis/tb" Library="not mapped"/>
-  <Mappings Location="external_ip/vunit" Library="not mapped"/>
   <Mappings Location="external_ip/wb2axip" Library="not mapped"/>
   <Mappings Location="ip/dbe_input_processor/testbench/quartus_ip/jesd_core" Library="not mapped"/>
   <Mappings Location="ip/dbe_input_processor/testbench/quartus_ip/jesd_io_pll/jesd_io_pll_inst.vhd" Library="not mapped"/>

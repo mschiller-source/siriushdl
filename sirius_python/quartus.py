@@ -43,7 +43,6 @@ from pathlib import Path
 from vunit import VUnit
 from vunit.sim_if.factory import SIMULATOR_FACTORY
 import os 
-import tkinter as tk
 import subprocess as sp
 from shutil import copyfile
 
@@ -116,6 +115,8 @@ def run_tcl_script(script_name, *args):
     """
     function to run tcl script with argumnet
     """
+    # Imported here: only the Quartus IP flow needs Tcl/Tk, and the CI image has no tkinter
+    import tkinter as tk
     tcl = tk.Tk()
     tcl.tk.eval('set argv0 {{{}}}'.format(script_name))
     tcl.tk.eval('set argv {}; set argc 0')

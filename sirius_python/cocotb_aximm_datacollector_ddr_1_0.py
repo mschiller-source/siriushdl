@@ -11,7 +11,6 @@
 import typing
 import cocotb
 from vcst.utils import set_top_level, parameterize_test
-from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import FallingEdge, RisingEdge,Timer,First,with_timeout
 from cocotb.clock import Clock
 from cocotbext.axi import AxiStreamBus,AxiBus,AxiLiteBus, AxiLiteMaster,AxiMaster,AxiRam,AxiStreamSource
@@ -82,7 +81,6 @@ async def test_axif_interface(dut,axil_master,ram_to_test:int,testbytes:int,test
         assert check_bytes==data_from_ram,f"Ram Read did not match expected check bytes"
 
         
-@cocotb.coroutine
 async def dc_test(dut,params_list:list[dc_params]):
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximml"),
                                 dut.aximml_clk,
@@ -100,11 +98,11 @@ async def dc_test(dut,params_list:list[dc_params]):
     ddrb_mem.write_if.log.setLevel(logging.WARNING) # type: ignore
     ddrb_mem.read_if.log.setLevel(logging.WARNING) # type: ignore       
     cocotb.start_soon(reset_dut(resetsig=dut.i_aximm_reset,clksig=dut.aximml_clk, duration_ns=500))
-    await Timer(time=Decimal(value=1000), units="ns")
+    await Timer(time=Decimal(value=1000), unit="ns")
     # Main AXI registers should be available
     # Release the remaining resets via AXI control
-    await release_axi_reset(axil_master,dut.ctb_dc_reset_reg_addr.value,dut)
-    await Timer(time=Decimal(value=100), units="ns")
+    await release_axi_reset(axil_master,int(dut.ctb_dc_reset_reg_addr.value),dut)
+    await Timer(time=Decimal(value=100), unit="ns")
     # Check that resets are released
     dut._log.info(f"AXIMM Reset = {dut.uut.i_aximml_reset.value}")
     dut._log.info(f"Axi Host Reset = {dut.uut.axi_host_reset.value}")
@@ -127,8 +125,8 @@ async def dc_test(dut,params_list:list[dc_params]):
             print('Test Mode NOT implemented yet')
         
 
-    #raise TestFailure(f"Counter value did not reset to 0.")
-    raise TestSuccess("Test passed.")
+    #raise AssertionError(f"Counter value did not reset to 0.")
+    cocotb.pass_test("Test passed.")
 
 # The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
 

@@ -4,18 +4,9 @@
 [submodule "external_ip/verilog-axi"]
 	path = external_ip/verilog-axi
 	url = https://github.com/alexforencich/verilog-axi.git
-[submodule "external_ip/vcst"]
-	path = external_ip/vcst
-	url = https://github.com/mschiller-source/vcst.git
 [submodule "external_ip/verilog-axis"]
 	path = external_ip/verilog-axis
 	url = https://github.com/mschiller-nrao/verilog-axis.git
-[submodule "external_ip/vunit"]
-	path = external_ip/vunit
-	url = https://github.com/VUnit/vunit.git
-[submodule "external_ip/cheby"]
-	path = external_ip/cheby
-	url = https://github.com/tgingold-cern/cheby.git
 [submodule "external_ip/dbe_scripts"]
 	path = external_ip/dbe_scripts
 	url = ../dbe_scripts.git

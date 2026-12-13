@@ -12,7 +12,6 @@
 import typing
 import cocotb
 from vcst.utils import set_top_level,parameterize_test # pyright: ignore[reportMissingImports]
-from cocotb.result import TestSuccess, TestFailure # pyright: ignore[reportMissingImports]
 from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout # pyright: ignore[reportMissingImports]
 from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame # pyright: ignore[reportMissingImports]
 from decimal import Decimal
@@ -35,7 +34,7 @@ async def tb_load_roms(dut, nco):
   hdlFullSineLut = np.zeros(2**(nco.lutTableDepthLog+2), dtype=np.int32)
   for addr in range(2**(nco.lutTableDepthLog+2)):
     dut.i_phase_addr.value = addr
-    await Timer(1, units="ns") # type: ignore
+    await Timer(1, unit="ns") # type: ignore
     hdlFullCosineLut[addr] = nco.to_signed_int(int(dut.o_cosine_rom.value), nco.bitsPerIQ)
     hdlFullSineLut[addr] = nco.to_signed_int(int(dut.o_sine_rom.value), nco.bitsPerIQ)
 
@@ -241,7 +240,6 @@ async def gen_ifft_proc_in(dut,axis_source,test_config:sg_sched_params,data_to_s
           link_valid=1
     return packets_to_sim
 
-@cocotb.coroutine # pyright: ignore[reportAttributeAccessIssue]
 async def sg_scheduler_test(dut,test_config:sg_sched_params,nco,idle_inserter=None,backpressure_inserter=None):
     
     packets_to_sim = test_config.packets_to_sim
@@ -296,7 +294,7 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,nco,idle_inserter=No
     coefI = coef_real_unsigned.tolist()
     coefQ = coef_imag_unsigned.tolist()
     await sg_helpers.ifft_filt_write(axil_master,dut,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR0,coefI,coefQ)
-    await Timer(time=Decimal(value=1000), units="ns")
+    await Timer(time=Decimal(value=1000), unit="ns")
     
     #sinkb_task = cocotb.start_soon(check_sg_sched_data(dut,axis_sinkB,test_config,1))
     #sinkc_task = cocotb.start_soon(check_sg_sched_data(dut,axis_sinkC,test_config,2))
@@ -335,7 +333,7 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,nco,idle_inserter=No
     #sinkd_result=await with_timeout(trigger=sinka_task,timeout_time=5000,timeout_unit='ns')
 
     dut._log.info(f"Sent {datagen_result} packets Received {sink_result} Packets Successfully")       
-    raise TestSuccess("Test passed.")
+    cocotb.pass_test("Test passed.")
 
 # The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
 logging.basicConfig(level=logging.WARN)

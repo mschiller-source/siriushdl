@@ -12,7 +12,6 @@
 import typing
 import cocotb
 from vcst.utils import set_top_level,parameterize_test # pyright: ignore[reportMissingImports]
-from cocotb.result import TestSuccess, TestFailure # pyright: ignore[reportMissingImports]
 from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout # pyright: ignore[reportMissingImports]
 from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame # pyright: ignore[reportMissingImports]
 from decimal import Decimal
@@ -38,7 +37,7 @@ async def tb_load_roms(dut, nco):
   hdlFullSineLut = np.zeros(2**(nco.lutTableDepthLog+2), dtype=np.int32)
   for addr in range(2**(nco.lutTableDepthLog+2)):
     dut.i_phase_addr.value = addr
-    await Timer(1, units="ns")
+    await Timer(1, unit="ns")
     hdlFullCosineLut[addr] = nco.to_signed_int(int(dut.o_cosine_rom.value), nco.bitsPerIQ)
     hdlFullSineLut[addr] = nco.to_signed_int(int(dut.o_sine_rom.value), nco.bitsPerIQ)
 
@@ -49,29 +48,29 @@ async def check_errors(dut,aximm,tests):
     for idx in range(tests):
         print(f"Checking AXI Errors")
         buff_error= await sirius_helpers.read_axi_int(aximm,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_OVERLAPBUFFERERRORS)
-        await Timer(time=Decimal(value=100), units="ns")
+        await Timer(time=Decimal(value=100), unit="ns")
         assert buff_error==0,f"Buff Error Detected 0x{buff_error:#x}"
         fft_ovfl = await sirius_helpers.read_axi_int(aximm,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_FFT_OVERFLOW)
-        await Timer(time=Decimal(value=100), units="ns")
+        await Timer(time=Decimal(value=100), unit="ns")
         assert fft_ovfl==0,f"FFT Overflow Detected 0x{fft_ovfl:#x}"
         ffterr = await sirius_helpers.read_axi_int(aximm,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_FFT_ERRORS)
-        await Timer(time=Decimal(value=100), units="ns")
+        await Timer(time=Decimal(value=100), unit="ns")
         assert ffterr==0,f"FFT Error Detected 0x{ffterr:#x}"
         scherr = await sirius_helpers.read_axi_int(aximm,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROC0ERRORREG)
-        await Timer(time=Decimal(value=100), units="ns")
+        await Timer(time=Decimal(value=100), unit="ns")
         assert scherr==0,f"Scheduler Error detected 0x{scherr:#x}"
         for procidx in range(4):
             baseaddr = dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROC0ERRORREG+procidx*12
             procerr = await sirius_helpers.read_axi_int(aximm,baseaddr)
-            await Timer(time=Decimal(value=100), units="ns")
+            await Timer(time=Decimal(value=100), unit="ns")
             assert procerr==0,f"IFFT Proc {procidx} error detected 0x{procerr:#x}"
             procffterr = await sirius_helpers.read_axi_int(aximm,baseaddr+4)
-            await Timer(time=Decimal(value=100), units="ns")
+            await Timer(time=Decimal(value=100), unit="ns")
             assert procerr==0,f"IFFT Proc {procidx} iffterror detected 0x{procffterr:#x}"
             procfftovf = await sirius_helpers.read_axi_int(aximm,baseaddr+8)
-            await Timer(time=Decimal(value=100), units="ns")
+            await Timer(time=Decimal(value=100), unit="ns")
             assert procfftovf==0,f"IFFT Proc {procidx} ifftovfl detected 0x{procfftovf:#x}"
-        #await Timer(time=Decimal(value=1000), units="ns")
+        #await Timer(time=Decimal(value=1000), unit="ns")
     return 0
 
 
@@ -238,11 +237,10 @@ async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,da
 
 
 
-@cocotb.coroutine  # pyright: ignore[reportAttributeAccessIssue]
 async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_config16k:sirius_helpers.sg_demo_params,data_to_transmit8192,data_to_transmit16k,nco,idle_inserter=None,backpressure_inserter=None):
     await sirius_helpers.reset_dut(resetsig=dut.aximm_reset,clksig=dut.aximm_clk, duration_ns=500)
     dut._log.info(f"Releasing AXI Resets")
-    await Timer(time=Decimal(value=100), units="ns")
+    await Timer(time=Decimal(value=100), unit="ns")
     if dut.g_fft_size.value==8192:
         test_config=test_config8192
         data_to_transmit=data_to_transmit8192
@@ -399,7 +397,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
                             baseaddr=0,
                             bankid=test_config.sched_params.bank_id[bidx],
                             timestamp=test_config.sched_params.bank_timeswap[bidx])
-    await Timer(time=Decimal(value=1000), units="ns")
+    await Timer(time=Decimal(value=1000), unit="ns")
 
 
     
@@ -420,7 +418,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
     await sg_helpers.ifft_filt_write(axil_master,dut,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR1,coefI,coefQ)
     await sg_helpers.ifft_filt_write(axil_master,dut,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR2,coefI,coefQ)
     await sg_helpers.ifft_filt_write(axil_master,dut,dbe_mm.ADDR_DBE_SUBBAND_GENERATOR_IFFTPROCESSOR3,coefI,coefQ)
-    await Timer(time=Decimal(value=1000), units="ns")
+    await Timer(time=Decimal(value=1000), unit="ns")
 
     for ov_bufidx in range(len(test_config.ovbuff_params.first_packet_sample_num)):
         await sg_helpers.start_overlap_buffer(axil_master=axil_master,
@@ -431,7 +429,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
                                         FFTScaleSchedule=test_config.ovbuff_params.fft_scale_sched[ov_bufidx],
                                         samples_per_word=test_config.ovbuff_params.samples_per_dword)
     error_task = cocotb.start_soon(check_errors(dut,axil_master,100)) # pyright: ignore[reportAttributeAccessIssue]
-    await Timer(time=Decimal(value=1000), units="ns")
+    await Timer(time=Decimal(value=1000), unit="ns")
     
     # Now we need to send the data over the AXI Bus
     input_packet_size = test_config.input_packet_size // test_config.ovbuff_params.samples_per_dword
@@ -494,7 +492,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
         #    link_valid=1
 
     #dut._log.info(f"Sent {datagen_result} packets Received {sink_result} Packets Successfully")       
-    raise TestSuccess("Test passed.")
+    cocotb.pass_test("Test passed.")
 
 logging.basicConfig(level=logging.WARN)
 

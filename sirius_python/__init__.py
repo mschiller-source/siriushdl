@@ -10,6 +10,9 @@
 #--------------------------------------------------------------------------------
 import os
 import sys
+# The cocotb testbenches read signals before the designs have driven them (e.g. tready before reset),
+# and rely on U/X/Z reading as 0. VCST sets this only for cocotb 1.x; cocotb 2.1 and later need it too.
+os.environ.setdefault("COCOTB_RESOLVE_X", "zeros")
 from sirius_python.tb_dual_port_memory_1_0 import tb_dual_port_memory_1_0_setup
 from sirius_python.tb_math_round_sat_1_0 import tb_math_round_sat_1_0_setup
 from sirius_python.tb_dbe_input_processor_1_0 import tb_dbe_input_processor_1_0_setup

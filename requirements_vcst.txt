@@ -1,20 +1,17 @@
 
-./external_ip/cheby
-cocotb
+# Register map generator (the "cheby" command). On PyPI plain "cheby" is something else.
+cheby-hdl>=1.8.0
+-r requirements_ci.txt
 cocotb-bus
-cocotbext-axi
 colorama
 find_libpython
 iniconfig
 logging
-numpy
 packaging
 pathlib
 pluggy
 pytest
 PyYAML
-scipy
 tk
-./external_ip/vcst
-./external_ip/vunit
+vcst-ng @ git+https://github.com/joshrsmith/vcst@main
 wheel

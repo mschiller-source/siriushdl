@@ -6,7 +6,6 @@
 ##################################################################################
 import cocotb, logging, random
 from vcst.utils import set_top_level,parameterize_test
-from cocotb.result import TestSuccess, TestFailure
 from cocotb.triggers import Edge
 from cocotbext.axi import AxiLiteBus, AxiLiteMaster
 from sirius_hdl_coco_helpers_1_0 import reset_dut, write_axi_int, read_axi_int
@@ -77,7 +76,8 @@ def getTestSwitchConfig(dut, numPorts:int)->SwitchConfig:
   switchConfig = SwitchConfig()
 
   for ipId in range(numPorts):
-    if(dut.g_allow_ing.value[ipId]==1):
+    # str() of a value is its bits from left to right, which is how cocotb 1.x indexed values
+    if(str(dut.g_allow_ing.value)[ipId]=="1"):
       switchConfig.addIngressPortConfig(SwitchIngressPortConfig())
       # Populate the Ingress Port config
       switchConfig.ingPortConfigs[ipId].ingPortId = ipId
@@ -89,8 +89,7 @@ def getTestSwitchConfig(dut, numPorts:int)->SwitchConfig:
       switchConfig.ingPortConfigs[ipId].luEntries[0].entryId   = ipId
 
       # Grab the egress port from the SLV (has downto range)
-      egrPortBits = [0] * 2
-      egrPortBits[0:1] = dut.g_port_mapping.value[ipId*2:(ipId+1)*2-1]
+      egrPortBits = str(dut.g_port_mapping.value)[ipId*2:(ipId+1)*2]
       switchConfig.ingPortConfigs[ipId].luEntries[0].egrPortId = int(f"{egrPortBits[1]}{egrPortBits[0]}",2)
 
       switchConfig.ingPortConfigs[ipId].luEntries[0].broadcast = 0
@@ -305,7 +304,6 @@ async def checkTestResults(dut,
 #############################################
 # Test
 #############################################
-@cocotb.coroutine
 async def switchTest(dut, enableDebug:bool):
   # Setup root-level logging provided by cocotb
   dut._log.setLevel(logging.INFO)
@@ -401,11 +399,11 @@ async def switchTest(dut, enableDebug:bool):
     o_gen_tx_ok_min    = getattr(dut, f"o_gen{ipId}_tx_ok_min")
     o_gen_tx_ok_max    = getattr(dut, f"o_gen{ipId}_tx_ok_max")
     genStreamStats[ipId][ipId].pkts       = genTxConfigs[ipId].txPkts
-    genStreamStats[ipId][ipId].bytes      = o_gen_tx_bytes.value
+    genStreamStats[ipId][ipId].bytes      = int(o_gen_tx_bytes.value)
     genStreamStats[ipId][ipId].errs       = genTxConfigs[ipId].txErrors
-    genStreamStats[ipId][ipId].errBytes   = o_gen_tx_err_bytes.value
-    genStreamStats[ipId][ipId].pktSizeMin = o_gen_tx_ok_min.value
-    genStreamStats[ipId][ipId].pktSizeMax = o_gen_tx_ok_max.value
+    genStreamStats[ipId][ipId].errBytes   = int(o_gen_tx_err_bytes.value)
+    genStreamStats[ipId][ipId].pktSizeMin = int(o_gen_tx_ok_min.value)
+    genStreamStats[ipId][ipId].pktSizeMax = int(o_gen_tx_ok_max.value)
 
   # Run the model again to update outputs based on switch config
   ingStreamStats, egrStreamStats = getIngEgrExpectations(dut,
@@ -432,7 +430,7 @@ async def switchTest(dut, enableDebug:bool):
                          ingStreamStats,
                          egrStreamStats)
 
-  raise TestSuccess("Test passed.")
+  cocotb.pass_test("Test passed.")
 
 
 parameterize_test(switchTest,

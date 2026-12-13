@@ -32,8 +32,6 @@ cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip
 #pip install wheel
 #pip install pytest
 #pip install numpy
-#pip install external_ip/vunit/.
-#pip install external_ip/cheby/.
 #pip install -e .
 python_name=`find .venv_vcst/lib/ -depth -maxdepth 1 -type d -name py*`
 echo pyt=$python_name

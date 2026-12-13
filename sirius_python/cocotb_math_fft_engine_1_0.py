@@ -12,7 +12,6 @@
 import typing
 import cocotb
 from vcst.utils import set_top_level,parameterize_test # pyright: ignore[reportMissingImports]
-from cocotb.result import TestSuccess, TestFailure # pyright: ignore[reportMissingImports]
 from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout # pyright: ignore[reportMissingImports]
 from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame # pyright: ignore[reportMissingImports]
 from decimal import Decimal
@@ -194,7 +193,6 @@ async def gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,data_to
       for waitidx in range(24): # 24clocks between packets should create darn near 8GSPS*1.3333 = 10.667GSPS at 700MHz.
           await RisingEdge(dut.dsp_clk)
     return packets_to_send
-@cocotb.coroutine # pyright: ignore[reportAttributeAccessIssue]
 async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_inserter=None):
     dut._log.info(f"FFTShift = {dut.g_use_fftshift.value} Revorder = {dut.g_bitrevoutput.value}")
     packets_to_sim = packets_to_send
@@ -214,7 +212,7 @@ async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_i
     dut._log.info(f"Releasing AXI/DSP Resets")
     await reset_dut(resetsig=dut.dsp_reset,clksig=dut.dsp_clk, duration_ns=500)
 
-    await Timer(time=Decimal(value=1000), units="ns")
+    await Timer(time=Decimal(value=1000), unit="ns")
 
     
    
@@ -257,7 +255,7 @@ async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_i
 
 
     dut._log.info(f"Sent {datagen_result} packets Received {sink_result} Packets Successfully")       
-    raise TestSuccess("Test passed.")
+    cocotb.pass_test("Test passed.")
 
 # The default expect errors configures to wait for Lane Lock and also to expect a CRC error on first check
 logging.basicConfig(level=logging.WARN)
