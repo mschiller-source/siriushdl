@@ -1,0 +1,188 @@
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  run.py
+#-- Created by: Matthew Schiller
+#-- Description: VUnit/VCST run script for every SiriusHDL testbench
+#
+#--------------------------------------------------------------------------------
+#--Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA.
+#-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
+#--------------------------------------------------------------------------------
+#
+# One script for all testbenches, so that a single run can keep every processor core busy:
+#
+#   python run.py --num-threads $(nproc)             every VHDL-only testbench (what CI runs)
+#   python run.py "*axis_buffer*"                    only the tests matching a pattern
+#   python run.py --list                             list the tests
+#   python run.py --long                             longer variants of some testbenches
+#   python run.py --mixed_hdl                        also the testbenches that need Verilog sources
+#   python run.py --eth                              also the Ethernet testbenches (implies --mixed_hdl)
+#
+# The simulator is chosen with the VUNIT_SIMULATOR environment variable (nvc, ghdl, modelsim, ...).
+# --mixed_hdl and --eth need a simulator that handles VHDL and Verilog together (Questa, Riviera-PRO).
+import os
+import sys
+from os.path import join, abspath, split
+from pathlib import Path
+from vcst import VCST
+from vunit import VUnitCLI
+
+script_dir, _ = split(abspath(__file__))
+sys.path.append(script_dir)
+sys.path.append(join(script_dir, "sirius_python"))
+import sirius_python as sp
+
+root = Path(script_dir)
+
+###############################
+# Command line
+###############################
+cli = VUnitCLI()
+cli.parser.add_argument('--long', action='store_true', help='Run the long Tests')
+cli.parser.add_argument('--versal', action='store_true', help='Run with Versal DSP components')
+cli.parser.add_argument('--xilinx', action='store_true', help='Run with xilinx (pre-versal) DSP components')
+cli.parser.add_argument('--mixed_hdl', action='store_true',
+                        help='Also run the testbenches that need Verilog sources (needs a mixed language simulator)')
+cli.parser.add_argument('--eth', action='store_true',
+                        help='Also run the Ethernet switch and packetizer testbenches (implies --mixed_hdl)')
+args = cli.parse_args()
+mixed_hdl = args.mixed_hdl or args.eth
+
+vu = VCST.from_args(args=args)
+vu.add_vhdl_builtins()
+vu.add_random()
+vu.add_verification_components()
+
+###############################
+# Libraries
+###############################
+cgc = sp.compile_cern_general_cores(vu, script_dir, args)
+if mixed_hdl:
+  # verilog_axi is required by wb2axip, wb2axip by the Verilog-dependent parts of siriushdl
+  verilog_axi = sp.compile_verilog_axi(vu, script_dir, args)
+  wb2axip = sp.compile_wb2axip(vu, script_dir, args)
+# Siriushdl without testbenches
+shdl = sp.compile_siriushdl(vu, script_dir, mixed_hdl, args)
+
+
+def add_tb(pattern):
+  shdl.add_source_files(join(script_dir, pattern), allow_empty=True)
+
+
+###############################
+# VUnit testbenches
+###############################
+# Basic building blocks
+add_tb("ip/cc_bus_ack_sync/testbench/*.vhd")
+add_tb("ip/dual_port_memory/testbench/*.vhd")
+sp.tb_dual_port_memory_1_0_setup(shdl)
+add_tb("ip/fifo_sync/testbench/*.vhd")
+add_tb("ip/fifo_async/testbench/*.vhd")
+add_tb("ip/math_round_sat/testbench/*.vhd")
+sp.tb_math_round_sat_1_0_setup(shdl)
+add_tb("ip/math_mult/testbench/*.vhd")
+add_tb("ip/math_complex_mult/testbench/*.vhd")
+sp.tb_math_complex_mult_1_0_setup(shdl)
+add_tb("ip/math_log10/testbench/*.vhd")
+add_tb("ip/math_complex_mult_altiq_dual/testbench/*.vhd")
+add_tb("ip/math_mult_wide/testbench/tb_math_mult_wide_1_0.vhd")
+sp.tb_math_mult_wide_1_0_setup(shdl)
+add_tb("ip/pseudo_random_gen/testbench/*.vhd")
+sp.tb_pseudo_random_gen_1_0_setup(shdl)
+
+# AXI memory mapped and AXI stream blocks
+add_tb("ip/aximm_fpga_version/testbench/*.vhd")
+add_tb("ip/aximm_fifo_fpga_to_sw/testbench/*.vhd")
+sp.tb_aximm_fifo_fpga_to_sw_1_0_setup(shdl)
+add_tb("ip/axis_start_packet_generator/testbench/*.vhd")
+add_tb("ip/axis_arb_mux/testbench/*.vhd")
+add_tb("ip/axis_buffer/testbench/*.vhd")
+sp.tb_axis_buffer_1_0_setup(shdl, vu, 0 if args.long else 1)
+add_tb("ip/axis_width_adapter/testbench/*.vhd")
+sp.tb_axis_width_adapter_1_0_setup(shdl, vu)
+
+# Signal processing
+add_tb("ip/dsp_nci_spec_analyzer/testbench/*.vhd")
+sp.tb_dsp_nci_spec_analyzer_1_0_setup(shdl, 0 if args.long else 1)
+
+# JESD and the DBE input processor
+if mixed_hdl:
+  add_tb("ip/jesd_ti_jmode30/testbench/*.vhd")
+else:
+  add_tb("ip/jesd_ti_jmode30/testbench/tb_jesd204c_descrambler64_1_0.vhd")
+  add_tb("ip/jesd_ti_jmode30/testbench/tb_jesd204c_crc12_1_0.vhd")
+add_tb("ip/dbe_input_processor/testbench/pkg_dbe_input_processor_def.vhd")
+add_tb("ip/dbe_input_processor/testbench/tb_dbe_input_processor_1_0.vhd")
+sp.tb_dbe_input_processor_1_0_setup(shdl)
+
+###############################
+# cocotb testbenches
+###############################
+# Subband generator
+add_tb("ip/dbe_subband_generator/testbench/*.vhd")
+sp.tb_dbe_subband_generator_overlap_buffer_1_0(shdl, vu, root)
+sp.tb_dbe_subband_generator_scheduler_1_0(shdl, vu, root)
+sp.tb_dbe_subband_generator_ifft_processor_1_0(shdl, vu, root)
+sp.tb_dbe_subband_generator_nco_1_0(shdl, vu, root)
+
+# FFTs
+add_tb("ip/math_casper_wb_fft_axi/testbench/*.vhd")
+sp.tb_math_casper_wb_fft_dbe_axi_2_0(shdl, vu, root)
+add_tb("ip/math_fft_wb/testbench/math_fft_engine_cocotb_1_0.vhd")
+sp.tb_math_fft_engine_1_0(shdl, vu, root)
+
+###############################
+# Testbenches that need Verilog sources
+###############################
+if mixed_hdl:
+  sp.tb_dbe_subband_generator_demo_1_0(shdl, vu, root)
+  add_tb("ip/aximm_datacollector_ddr/testbench/*.vhd")
+  sp.tb_aximm_datacollector_ddr_1_0(shdl, vu, root)
+  sp.tb_aximm_datacollector_ddr_2_0(shdl, vu, root)
+  sp.tb_jesd_ti_jmode30_1_0(shdl, vu, root)
+  add_tb("ip/dbe_proto_top/testbench/dbe_proto_top_intel_demo_cocotb_1_0.vhd")
+  sp.tb_dbe_proto_top_setup_1_0(shdl, vu, root)
+
+if args.eth:
+  add_tb("ip/pkg_ethernet/testbench/*.vhd")
+  add_tb("ip/dbe_switch/testbench/tb_packet_filter_1_0.vhd")
+  add_tb("ip/dbe_switch/testbench/dbe_switch_cocotb_1_0.vhd")
+  add_tb("ip/dbe_output_packetizer/testbench/*.vhd")
+  sp.tb_seg_bus_bfm_1_0_setup(shdl)
+  sp.tb_packet_filter_1_0_setup(shdl)
+  sp.tb_dbe_switch_1_0_setup(shdl, vu, root)
+  sp.tb_dbe_output_packetizer_1_0_setup(shdl, vu, root)
+
+###############################
+# Simulator options
+###############################
+# The options for all testbenches come first: setting an option on the project or a library
+# replaces what was set on the testbenches in it.
+vu.set_compile_option("ghdl.a_flags", ["-frelaxed", "-fsynopsys", "-fexplicit", "-Wno-hide"])
+vu.set_compile_option("nvc.a_flags", ["--relaxed"])
+vu.set_sim_option("ghdl.sim_flags", ["--max-stack-alloc=8192"])
+vu.set_sim_option("ghdl.elab_flags", ["-frelaxed", "-fsynopsys", "-fexplicit", "--syn-binding"])
+shdl.set_sim_option("ghdl.elab_flags", ["-frelaxed", "-Wshared"])
+shdl.set_sim_option("disable_ieee_warnings", 1)
+# Don't optimize in GUI mode
+shdl.set_sim_option("modelsim.vsim_flags.gui", ["-voptargs=+acc", "-suppress 14408"])
+if mixed_hdl:
+  shdl.set_sim_option("modelsim.vsim_flags", ["-voptargs=+acc", "-suppress 14408"])
+else:
+  shdl.set_sim_option("modelsim.vsim_flags", ["-suppress 14408"])
+
+# Testbenches with needs of their own
+# The input processor needs more memory than NVC gives a simulation by default
+tb_input = shdl.test_bench("tb_dbe_input_processor_1_0")
+tb_input.set_sim_option("nvc.heap_size", "512m")
+tb_input.set_sim_option("nvc.global_flags", ["-M512m"])
+# Questa options of the multiplier, random generator and NCO testbenches
+for name in ("tb_math_mult_2_0", "tb_math_mult_wide_1_0", "tb_pseudo_random_gen_1_0",
+             "dbe_subband_generator_nco_cocotb_1_0"):
+  shdl.test_bench(name).set_sim_option(
+      "modelsim.vsim_flags", ["-t 1ps", "+vhdlvariable", "-fatal 86", "-suppress 14408", "-voptargs=+acc"])
+
+###############################
+# Main
+###############################
+vu.main()

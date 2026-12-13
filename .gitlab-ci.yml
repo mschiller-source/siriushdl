@@ -8,37 +8,37 @@
 #-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA.
 #--------------------------------------------------------------------------------
 #
-# Every job runs one VUnit/VCST run script with one simulator, in the fpga_docker image
-# (fpga_dev/fpga_docker on this GitLab). The image provides GHDL, NVC and a Python
-# environment with VCST, VUnit, cocotb and pytest, all on PATH, so no simulator paths are
-# set here. VUNIT_SIMULATOR chooses the simulator for VUnit, VCST and cocotb.
+# One job per simulator runs every testbench with run.py, in the fpga_docker image
+# (fpga_dev/fpga_docker on this GitLab). There is a single runner, and one run with as many
+# threads as the machine has cores keeps all of them busy; separate jobs would not.
 #
-# The image comes from the fpga_docker project's container registry: that project has to
-# list this one under Settings > CI/CD > Job token permissions for the pull to work.
+# NVC runs on every pipeline. GHDL is slower, so its job only runs when started by hand,
+# and the pipeline does not wait for it.
 #
-# To add a test suite, add one job per simulator at the end of this file:
+# The image provides GHDL, NVC and a Python environment with VCST, VUnit, cocotb and pytest,
+# all on PATH. VUNIT_SIMULATOR chooses the simulator for VUnit, VCST and cocotb.
 #
-#   ghdl_my_suite:
-#     extends: .ghdl
-#     variables:
-#       RUN_SCRIPT: run_my_suite.py
-#       TEST_PATTERN: "*some_tests*"     # optional, the default is every test
-#       RUNNER_SCRIPT_TIMEOUT: 6h        # optional, the default is 3h
+# The image comes from the fpga_docker project's container registry, and the dbe_scripts
+# submodule from its project: both have to list this project under
+# Settings > CI/CD > Job token permissions.
+#
+# To run only some tests, start a pipeline (or the manual GHDL job) with the variable
+# TEST_PATTERN set, e.g. TEST_PATTERN="*axis_buffer*".
 
 variables:
   FPGA_IMAGE: $CI_REGISTRY/fpga_dev/fpga_docker:latest
   GIT_SUBMODULE_STRATEGY: recursive
+  # Which tests to run; empty means all of them
+  TEST_PATTERN: ""
 
 stages:
-  - GHDLSim
-  - NVCSim
+  - Sim
 
 .sim:
+  stage: Sim
   image: $FPGA_IMAGE
   needs: []
   variables:
-    TEST_PATTERN: ""
-    RUNNER_SCRIPT_TIMEOUT: 3h
     PIP_DISABLE_PIP_VERSION_CHECK: "1"
   before_script:
     # Newest VUnit and cocotb, and the packages the image does not have
@@ -48,9 +48,9 @@ stages:
     - fpga-env-check || true
     - pip list | grep -i -E "^(vunit|cocotb|vcst)"
   script:
-    - echo "Running $RUN_SCRIPT with $VUNIT_SIMULATOR"
+    - echo "Running all testbenches with $VUNIT_SIMULATOR on $(nproc) threads"
     # The pattern is quoted so that the shell does not expand it against files in the checkout
-    - python "$RUN_SCRIPT" --xunit-xml "$CI_JOB_NAME.xml" --num-threads "$(nproc)" ${TEST_PATTERN:+"$TEST_PATTERN"}
+    - python run.py --xunit-xml "$CI_JOB_NAME.xml" --num-threads "$(nproc)" ${TEST_PATTERN:+"$TEST_PATTERN"}
   artifacts:
     when: always
     paths:
@@ -60,126 +60,17 @@ stages:
     reports:
       junit: $CI_JOB_NAME.xml
 
-.ghdl:
+nvc_sim:
   extends: .sim
-  stage: GHDLSim
-  variables:
-    VUNIT_SIMULATOR: ghdl
-
-.nvc:
-  extends: .sim
-  stage: NVCSim
   variables:
     VUNIT_SIMULATOR: nvc
+    RUNNER_SCRIPT_TIMEOUT: 24h
 
-#--------------------------------------------------------------------------------
-# VUnit testbenches
-#--------------------------------------------------------------------------------
-ghdl_axi_buffer:
-  extends: .ghdl
+ghdl_sim:
+  extends: .sim
   variables:
-    RUN_SCRIPT: run_axis_buffer.py
-
-nvc_axi_buffer:
-  extends: .nvc
-  variables:
-    RUN_SCRIPT: run_axis_buffer.py
-
-ghdl_axi_width_adapter:
-  extends: .ghdl
-  variables:
-    RUN_SCRIPT: run_axis_width_adapter.py
-
-nvc_axi_width_adapter:
-  extends: .nvc
-  variables:
-    RUN_SCRIPT: run_axis_width_adapter.py
-
-ghdl_sirius_hdl_alg:
-  extends: .ghdl
-  variables:
-    RUN_SCRIPT: run_sirius_hdl_alg.py
-
-nvc_sirius_hdl_alg:
-  extends: .nvc
-  variables:
-    RUN_SCRIPT: run_sirius_hdl_alg.py
-
-ghdl_sirius_hdl_misc:
-  extends: .ghdl
-  variables:
-    RUN_SCRIPT: run_sirius_hdl_misc.py
-
-nvc_sirius_hdl_misc:
-  extends: .nvc
-  variables:
-    RUN_SCRIPT: run_sirius_hdl_misc.py
-
-ghdl_dbe_input:
-  extends: .ghdl
-  variables:
-    RUN_SCRIPT: run_dbe_input.py
+    VUNIT_SIMULATOR: ghdl
     RUNNER_SCRIPT_TIMEOUT: 72h
-
-nvc_dbe_input:
-  extends: .nvc
-  variables:
-    RUN_SCRIPT: run_dbe_input.py
-    RUNNER_SCRIPT_TIMEOUT: 4h
-
-#--------------------------------------------------------------------------------
-# VCST (VUnit + cocotb) testbenches
-#--------------------------------------------------------------------------------
-ghdl_vcst_subband_gen:
-  extends: .ghdl
-  variables:
-    RUN_SCRIPT: run_vcst_subg.py
-
-nvc_vcst_subband_gen:
-  extends: .nvc
-  variables:
-    RUN_SCRIPT: run_vcst_subg.py
-
-ghdl_vcst_subband_nco:
-  extends: .ghdl
-  variables:
-    RUN_SCRIPT: run_nco.py
-
-nvc_vcst_subband_nco:
-  extends: .nvc
-  variables:
-    RUN_SCRIPT: run_nco.py
-
-ghdl_vcst_fft:
-  extends: .ghdl
-  variables:
-    RUN_SCRIPT: run_vcst_fft.py
-
-nvc_vcst_fft:
-  extends: .nvc
-  variables:
-    RUN_SCRIPT: run_vcst_fft.py
-
-ghdl_vcst_fft_engine8192:
-  extends: .ghdl
-  variables:
-    RUN_SCRIPT: run_vcst_math_fft_engine.py
-    TEST_PATTERN: "*8192*"
-
-nvc_vcst_fft_engine8192:
-  extends: .nvc
-  variables:
-    RUN_SCRIPT: run_vcst_math_fft_engine.py
-    TEST_PATTERN: "*8192*"
-
-ghdl_vcst_fft_engine16384:
-  extends: .ghdl
-  variables:
-    RUN_SCRIPT: run_vcst_math_fft_engine.py
-    TEST_PATTERN: "*16384*"
-
-nvc_vcst_fft_engine16384:
-  extends: .nvc
-  variables:
-    RUN_SCRIPT: run_vcst_math_fft_engine.py
-    TEST_PATTERN: "*16384*"
+  # Started by hand; allow_failure keeps the pipeline from waiting for it
+  when: manual
+  allow_failure: true

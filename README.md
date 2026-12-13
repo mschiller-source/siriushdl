@@ -27,7 +27,7 @@ Files will be organized into the following directory structure
 2. external_ip
      - GIT submodules of dependent libraries. 
 3. scripts (scripts for simulating the whole library or other tasks not specific to an ip)
-4. run.py (Vunit configuration file)
+4. run.py (VUnit/VCST run script for all testbenches, see the comments at its top)
 5. README.md
 5. LICENSE
 ## Planned Modules
