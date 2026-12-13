@@ -1,0 +1,64 @@
+{
+    "name": "SiriusHDL",
+    // The image the CI jobs run in (.gitlab-ci.yml), built by the fpga_dev/fpga_docker project.
+    // This file follows .devcontainer/devcontainer.json of that project; keep them in step.
+    // Needs a one-time `docker login gitlab.tail516d2.ts.net:5050` on the host.
+    "image": "gitlab.tail516d2.ts.net:5050/fpga_dev/fpga_docker:latest",
+    // VS Code only pulls an image that is missing; this fetches a newer :latest on every
+    // (re)build of the container. If the registry is unreachable the local copy is used.
+    "initializeCommand": "docker pull gitlab.tail516d2.ts.net:5050/fpga_dev/fpga_docker:latest || echo 'Could not pull the image, using the local copy if there is one'",
+    "remoteUser": "ubuntu",
+    "init": true,
+    "mounts": [
+        // Vivado / Quartus installs on the host. Set FPGA_TOOLS_DIR on the host to use another location.
+        "source=${localEnv:FPGA_TOOLS_DIR:/tools},target=/tools,type=bind",
+        // Host Claude Code login, settings and history, shared with the Claude extension in the container.
+        "source=${localEnv:HOME}/.claude,target=/home/ubuntu/.claude,type=bind",
+        // Chrome profile (logins, cookies, bookmarks) in a named volume, so it survives container rebuilds.
+        "source=fpga-dev-chrome-profile,target=/home/ubuntu/.config/google-chrome,type=volume"
+    ],
+    "runArgs": [
+        // Host runs SELinux in enforcing mode; without this the bind mounts are unreadable.
+        "--security-opt", "label=disable",
+        // XRDP passes screen contents through shared memory; Docker's 64 MB default is tight.
+        "--shm-size=512m",
+        // Chrome's sandbox needs user namespaces, which Docker's default seccomp profile blocks.
+        "--security-opt", "seccomp=unconfined",
+        // Fixed MAC address the node-locked licenses are tied to, the same as the fpga_docker dev
+        // container. Only one container with this address can run per Docker network, so stop
+        // other FPGA dev containers before starting this one.
+        "--mac-address", "02:82:ed:d2:1b:62"
+    ],
+    "containerEnv": {
+        // Keeps all Claude Code state, including .claude.json, inside the mounted directory.
+        "CLAUDE_CONFIG_DIR": "/home/ubuntu/.claude",
+        // RDP login is "ubuntu" with this password. Set RDP_PASSWORD on the host to change it.
+        "RDP_PASSWORD": "${localEnv:RDP_PASSWORD:ubuntu}"
+    },
+    // XFCE desktop: connect an RDP client on the host to localhost:33890
+    "forwardPorts": [33890],
+    "portsAttributes": {
+        "33890": {
+            "label": "RDP desktop",
+            "onAutoForward": "silent",
+            "requireLocalPort": true
+        }
+    },
+    // A lock left by the previous container would make Chrome refuse the profile.
+    "postStartCommand": "rm -f /home/ubuntu/.config/google-chrome/Singleton*; start-xrdp",
+    // Submodules and the project's Python packages, see the script.
+    "postCreateCommand": "bash .devcontainer/post-create.sh",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "anthropic.claude-code",
+                "ms-python.python",
+                "hbohlin.vhdl-ls"
+            ],
+            "settings": {
+                "python.defaultInterpreterPath": "/opt/venv/bin/python",
+                "terminal.integrated.defaultProfile.linux": "bash"
+            }
+        }
+    }
+}
