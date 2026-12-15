@@ -9,12 +9,19 @@
 #--------------------------------------------------------------------------------
 #
 # One job per simulator runs every testbench with run.py, in the fpga_docker image
-# (fpga_dev/fpga_docker on this GitLab). There is a single runner, and one run with as many
+# (fpga_dev/fpga_docker on this GitLab). All jobs have the fpga tag and run on one runner, and one run with as many
 # threads as the machine has cores keeps all of them busy; separate jobs would not.
 #
 # NVC runs on every pipeline. GHDL is slower, so its job only runs when started by hand,
 # and the pipeline does not wait for it. The GHDL job leaves out the testbenches with the
 # .noghdl attribute, which take many hours in GHDL.
+#
+# The ModelSim job is started by hand too. It runs Questa Altera Starter Edition, which is
+# not in the image. The fpga tag puts the jobs on the runner that mounts the host's
+# tool installs on /tools (read-only) and gives the job container the MAC address the license
+# in /tools/altera_license.dat is tied to. That runner puts its containers on their own Docker
+# network, so the dev container, which has the same MAC address, can keep running.
+# The job leaves out the testbenches with the .noquestafree attribute.
 #
 # The image provides GHDL, NVC and a Python environment with VCST, VUnit, cocotb and pytest,
 # all on PATH. VUNIT_SIMULATOR chooses the simulator for VUnit, VCST and cocotb.
@@ -39,6 +46,9 @@ stages:
   stage: Sim
   image: $FPGA_IMAGE
   needs: []
+  # The runner with /tools and the licensed MAC address, which the ModelSim job needs
+  tags:
+    - fpga
   variables:
     PIP_DISABLE_PIP_VERSION_CHECK: "1"
     # Show each test result in the job log when it happens, not in blocks
@@ -77,6 +87,22 @@ ghdl_sim:
     VUNIT_SIMULATOR: ghdl
     RUN_ARGS: --without-attributes .noghdl
     RUNNER_SCRIPT_TIMEOUT: 72h
+  # Started by hand; allow_failure keeps the pipeline from waiting for it
+  when: manual
+  allow_failure: true
+
+modelsim_sim:
+  extends: .sim
+  variables:
+    VUNIT_SIMULATOR: modelsim
+    RUN_ARGS: --without-attributes .noquestafree
+    RUNNER_SCRIPT_TIMEOUT: 72h
+  script:
+    # Questa comes from the runner's /tools mount, not from the image. Job shells are not
+    # login shells, so the script that puts it on PATH and sets the license is read here.
+    - . /etc/profile.d/fpga-tools.sh
+    - command -v vsim || { echo "vsim not found - the runner has to mount the tool installs on /tools, see the top of .gitlab-ci.yml"; exit 1; }
+    - !reference [.sim, script]
   # Started by hand; allow_failure keeps the pipeline from waiting for it
   when: manual
   allow_failure: true
