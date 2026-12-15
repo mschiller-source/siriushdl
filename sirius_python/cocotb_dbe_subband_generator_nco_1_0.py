@@ -564,6 +564,11 @@ async def dbe_subband_generator_nco_scaled_sine_test(dut,
   errorThresh=1
   evaluateComplexResults(dut, errorDataComplex, errorSinusoidsComplex, errorThresh)
 
+  # End the test on a timer. The receive tasks finish on a clock edge, and GHDL ignores the
+  # request to finish the simulation when cocotb makes it from a value change callback: the
+  # simulation then runs forever after the test has passed.
+  await Timer(1, unit="ns")
+
 #########################################
 # Define Test
 #########################################

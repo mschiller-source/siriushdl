@@ -13,7 +13,8 @@
 # threads as the machine has cores keeps all of them busy; separate jobs would not.
 #
 # NVC runs on every pipeline. GHDL is slower, so its job only runs when started by hand,
-# and the pipeline does not wait for it.
+# and the pipeline does not wait for it. The GHDL job leaves out the testbenches with the
+# .noghdl attribute, which take many hours in GHDL.
 #
 # The image provides GHDL, NVC and a Python environment with VCST, VUnit, cocotb and pytest,
 # all on PATH. VUNIT_SIMULATOR chooses the simulator for VUnit, VCST and cocotb.
@@ -40,6 +41,10 @@ stages:
   needs: []
   variables:
     PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    # Show each test result in the job log when it happens, not in blocks
+    PYTHONUNBUFFERED: "1"
+    # More arguments for run.py, set by the jobs
+    RUN_ARGS: ""
   before_script:
     # Newest VUnit and cocotb, and the packages the image does not have
     - pip install --quiet --upgrade -r requirements_ci.txt
@@ -50,7 +55,7 @@ stages:
   script:
     - echo "Running all testbenches with $VUNIT_SIMULATOR on $(nproc) threads"
     # The pattern is quoted so that the shell does not expand it against files in the checkout
-    - python run.py --xunit-xml "$CI_JOB_NAME.xml" --num-threads "$(nproc)" ${TEST_PATTERN:+"$TEST_PATTERN"}
+    - python run.py --xunit-xml "$CI_JOB_NAME.xml" --num-threads "$(nproc)" $RUN_ARGS ${TEST_PATTERN:+"$TEST_PATTERN"}
   artifacts:
     when: always
     paths:
@@ -70,6 +75,7 @@ ghdl_sim:
   extends: .sim
   variables:
     VUNIT_SIMULATOR: ghdl
+    RUN_ARGS: --without-attributes .noghdl
     RUNNER_SCRIPT_TIMEOUT: 72h
   # Started by hand; allow_failure keeps the pipeline from waiting for it
   when: manual
