@@ -101,7 +101,9 @@ modelsim_sim:
   stage: ModelSim
   variables:
     VUNIT_SIMULATOR: modelsim
-    RUN_ARGS: --without-attributes .noquestafree
+    # --unique-sim starts a simulator for each test. With one simulator kept for all the tests
+    # of a thread, a test now and then never returns when its simulation stops.
+    RUN_ARGS: --without-attributes .noquestafree --unique-sim
     RUNNER_SCRIPT_TIMEOUT: 72h
   script:
     # Questa comes from the runner's /tools mount, not from the image. Job shells are not

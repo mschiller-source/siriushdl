@@ -164,6 +164,10 @@ vu.set_sim_option("ghdl.sim_flags", ["--max-stack-alloc=8192"])
 vu.set_sim_option("ghdl.elab_flags", ["-frelaxed", "-fsynopsys", "-fexplicit", "--syn-binding"])
 shdl.set_sim_option("ghdl.elab_flags", ["-frelaxed", "-Wshared"])
 shdl.set_sim_option("disable_ieee_warnings", 1)
+# Questa: optimize each design once in a step of its own, before its simulations. Otherwise every
+# simulation optimizes into the shared library, and tests running in parallel wait for each
+# other's lock or hang (VUnit issue #899).
+shdl.set_sim_option("modelsim.three_step_flow", True)
 # Don't optimize in GUI mode
 shdl.set_sim_option("modelsim.vsim_flags.gui", ["-voptargs=+acc", "-suppress 14408"])
 if mixed_hdl:
