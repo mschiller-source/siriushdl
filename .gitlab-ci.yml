@@ -39,8 +39,12 @@ variables:
   # Which tests to run; empty means all of them
   TEST_PATTERN: ""
 
+# One stage per simulator. The jobs have needs: [], so the stages only group them in the
+# pipeline view: the manual jobs can be started without waiting for the NVC stage.
 stages:
   - Sim
+  - GHDL
+  - ModelSim
 
 .sim:
   stage: Sim
@@ -83,6 +87,7 @@ nvc_sim:
 
 ghdl_sim:
   extends: .sim
+  stage: GHDL
   variables:
     VUNIT_SIMULATOR: ghdl
     RUN_ARGS: --without-attributes .noghdl
@@ -93,6 +98,7 @@ ghdl_sim:
 
 modelsim_sim:
   extends: .sim
+  stage: ModelSim
   variables:
     VUNIT_SIMULATOR: modelsim
     RUN_ARGS: --without-attributes .noquestafree
