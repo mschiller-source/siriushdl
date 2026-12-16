@@ -21,7 +21,10 @@
 # The simulator is chosen with the VUNIT_SIMULATOR environment variable (nvc, ghdl, modelsim, ...).
 # --mixed_hdl and --eth need a simulator that handles VHDL and Verilog together (Questa, Riviera-PRO).
 import os
+import signal
 import sys
+import threading
+import time
 from os.path import join, abspath, split
 from pathlib import Path
 from vcst import VCST
@@ -185,6 +188,44 @@ for name in ("tb_math_mult_2_0", "tb_math_mult_wide_1_0", "tb_pseudo_random_gen_
              "dbe_subband_generator_nco_cocotb_1_0"):
   shdl.test_bench(name).set_sim_option(
       "modelsim.vsim_flags", ["-t 1ps", "+vhdlvariable", "-fatal 86", "-suppress 14408", "-voptargs=+acc"])
+
+###############################
+# Questa end-of-simulation guard
+###############################
+def end_stuck_questa(test_output, idle_seconds=120, period=30):
+  """End Questa simulations that have finished their test but never return.
+
+  Now and then Questa (seen with Altera Starter 2025.2) spins forever in the stop that ends a
+  simulation, after the testbench has written test_suite_done to its results file. VUnit reads the
+  verdict from that file, so ending the simulator loses nothing: the test is reported as usual.
+  """
+  while True:
+    time.sleep(period)
+    for proc in Path("/proc").glob("[0-9]*"):
+      try:
+        if (proc / "comm").read_text().strip() != "vsimk":
+          continue
+        # A simulator of a test logs to <output of the test>/modelsim/transcript
+        words = (proc / "cmdline").read_bytes().decode(errors="replace").split("\0")
+        transcript = Path(words[words.index("-l") + 1])
+        if not str(transcript).startswith(test_output):
+          continue
+        results = transcript.parent.parent / "vunit_results"
+        written = results.stat().st_mtime
+        if ("test_suite_done" in results.read_text() and written > proc.stat().st_mtime
+            and time.time() - written > idle_seconds):
+          print(f"Ending Questa process {proc.name}: its test finished but the simulator "
+                f"did not return ({results.parent.name})", flush=True)
+          os.kill(int(proc.name), signal.SIGTERM)
+      except (OSError, ValueError):
+        pass  # The process or its results file went away
+
+
+# Only with a simulator per test (--unique-sim): a simulator shared by the tests of a thread
+# cannot be ended without losing the tests after it.
+if os.environ.get("VUNIT_SIMULATOR") == "modelsim" and args.unique_sim:
+  threading.Thread(target=end_stuck_questa, daemon=True,
+                   args=(join(abspath(args.output_path), "test_output"),)).start()
 
 ###############################
 # Main
