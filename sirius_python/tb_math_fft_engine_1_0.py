@@ -9,6 +9,7 @@
 #--Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
 #-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 #--------------------------------------------------------------------------------
+from sirius_python.math_fft_engine_1_0 import twiddle_file_dir
 from vunit import VUnit, VUnitCLI
 from vunit.sim_if.factory import SIMULATOR_FACTORY
 
@@ -95,3 +96,5 @@ def tb_math_fft_engine_1_0(lib,ui,root):
             name=f"IFFT{fftsize}_test_normal_order_wb16",
             generics=dict(g_use_footer=c_use_footer,g_fft_size=fftsize,g_do_fft=c_do_fft,g_use_fftshift=c_use_fftshift,g_bitrev_input=c_bitrevinput,g_bitrevoutput=c_bitrevoutput,g_wb_factor=c_wb_factor))   
      
+    # Applies to every configuration above
+    testbench.set_generic("g_twiddle_file_dir", twiddle_file_dir())

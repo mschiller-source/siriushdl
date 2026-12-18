@@ -165,7 +165,9 @@ begin
     while test_suite loop
       test_runner_setup(runner, runner_cfg);
       --inst_string <= rnd'instance_name;
-      rnd.InitSeed("RandSeedA");
+      -- VUnit's seed for this test: new data in every run, and --seed repeats a run. The process
+      -- that checks the output seeds its generator the same way, to expect the same data.
+      rnd.InitSeed(string'(get_seed(runner_cfg)));
       axi_worker_clk_reset      <= '1';
       axi_controller_clk_reset  <= '1';
       tdata                     := (others => '0');
@@ -349,7 +351,8 @@ begin
     wait for 200 ns;
     --while test_suite loop
     --instance_name := pop(dqueue);
-    rnd.InitSeed("RandSeedA");
+    -- Same seed as the process that sends the data
+    rnd.InitSeed(string'(get_seed(runner_cfg)));
     ctdata                    := (others => '0');
     ctdest                    := (others => '0');
     ctuser                    := (others => '0');

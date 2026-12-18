@@ -10,7 +10,7 @@
 #--------------------------------------------------------------------------------
 import typing
 import cocotb
-from vcst.utils import set_top_level, parameterize_test
+from vcst.utils import set_top_level
 from cocotb.triggers import FallingEdge, RisingEdge,Timer,First,with_timeout
 from cocotb.clock import Clock
 from cocotbext.axi import AxiStreamBus,AxiBus,AxiLiteBus, AxiLiteMaster,AxiMaster,AxiRam,AxiStreamSource
@@ -139,6 +139,44 @@ class sg_demo_params:
         self.data_start_timestamp = data_start_timestamp
 
         
+
+
+def parameterize_test(coroutine, test_name, *args, **kwargs):
+    """Make a cocotb test named test_name of coroutine(dut, *args, **kwargs), in the calling module.
+
+    Use this in place of vcst.utils.parameterize_test. It does the same and also ends every test on
+    a timer: GHDL ignores the request to finish the simulation when cocotb makes it from a value
+    change callback, which is where a test ends whose last await was for a clock edge or for a task
+    that finishes on one. The simulation then runs forever after the test has passed.
+    """
+    module_globals = sys._getframe(1).f_globals
+    if test_name in module_globals:
+        raise Exception(f"{test_name} is already defined on cocotb module {module_globals['__name__']}")
+
+    async def test_helper(dut):
+        await coroutine(dut, *args, **kwargs)
+        await Timer(1, unit="ns")
+
+    # cocotb uses __qualname__ in its results and the name to select the test: make them the same
+    test_helper.__name__ = test_name
+    test_helper.__qualname__ = test_name
+    test_helper.__doc__ = "None"
+    test_helper.__module__ = module_globals["__name__"]
+    test = cocotb.test()(test_helper)
+    module_globals[test_name] = test
+    return test
+
+
+def output_file_path(filename) -> str:
+    """Path of a file in the output directory of the test that is running.
+
+    Tests write their debug files (.mat, .npy, ...) there, so that tests running in parallel do not
+    overwrite each other's files and nothing lands in the directory run.py was started from.
+    VCST puts the cocotb results file in the test's output directory; without it (a test started
+    outside VCST) the file goes to the working directory.
+    """
+    results_file = os.environ.get("COCOTB_RESULTS_FILE")
+    return os.path.join(os.path.dirname(results_file) if results_file else ".", filename)
 
 
 async def reset_dut(resetsig,clksig,duration_ns) -> None:

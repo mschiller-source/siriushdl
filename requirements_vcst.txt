@@ -1,17 +1,15 @@
-
-# Register map generator (the "cheby" command). On PyPI plain "cheby" is something else.
-cheby-hdl>=1.8.0
+# Everything for a virtual environment outside the fpga_docker image (scripts/create_venv.sh):
+# the packages of requirements_ci.txt plus VCST and what it needs. Versions are pinned, see
+# requirements_ci.txt.
 -r requirements_ci.txt
-cocotb-bus
-colorama
-find_libpython
-iniconfig
-logging
-packaging
-pathlib
-pluggy
-pytest
-PyYAML
-tk
-vcst-ng @ git+https://github.com/joshrsmith/vcst@main
-wheel
+cocotb-bus==0.3.0
+colorama==0.4.6
+find_libpython==0.5.1
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+pytest==9.2.0
+PyYAML==6.0.4
+wheel==0.48.0
+# VCST has no releases on PyPI: pinned to the commit the image was built from
+vcst-ng @ git+https://github.com/joshrsmith/vcst@356dbbd921214ead933326279afca3da8056d7ef

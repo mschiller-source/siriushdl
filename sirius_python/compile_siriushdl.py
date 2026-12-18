@@ -1,3 +1,5 @@
+import os
+import shutil
 from os.path import join
 from vunit.sim_if.factory import SIMULATOR_FACTORY
 def compile_siriushdl(vu,script_dir,includeverilog,args):
@@ -6,7 +8,10 @@ def compile_siriushdl(vu,script_dir,includeverilog,args):
     sim_name=vu.get_simulator_name()
     print("Including Verilog sources, setting up altera_mf library for simulator:",sim_name)
     if sim_name=="modelsim":
-      vu.add_external_library("altera_mf","/tools/quartus/2025.3/questa_fe/intel/verilog/altera_mf")
+      # The Questa editions that come with Quartus have the Intel libraries compiled next to bin/
+      vsim = shutil.which("vsim")
+      questa_root = os.path.dirname(os.path.dirname(vsim)) if vsim else "/tools/quartus/2025.3/questa_fe"
+      vu.add_external_library("altera_mf", join(questa_root, "intel/verilog/altera_mf"))
     elif sim_name=="rivierapro":
       vu.add_external_library("altera_mf_ver","/tools/aldec/vendor_libs/2025.04/intel_25.1_verilog/altera_mf_ver")
     else:
@@ -121,14 +126,15 @@ def compile_siriushdl(vu,script_dir,includeverilog,args):
 
   # DBE Output Packetizer
   shdl.add_source_files(join(script_dir,"ip/pkg_ethernet/hdl/*.vhd"),allow_empty=True)
+  # Pure VHDL, so these are compiled (and tested) with every simulator
+  shdl.add_source_files(join(script_dir,"ip/axis_broadcast/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/eth_mac_ip_adapter/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/eth_ip_if/hdl/*.vhd"),allow_empty=True)
   if includeverilog:
     # Ethernet Blocks needs to be compiled to allow the top level to be compiled
     #
     shdl.add_source_files(join(script_dir,"ip/axis_to_aximm/hdl/*.vhd"),allow_empty=True)
     shdl.add_source_files(join(script_dir,"ip/aximm_datacollector_ddr/hdl/*.vhd"),allow_empty=True)
-    shdl.add_source_files(join(script_dir,"ip/axis_broadcast/hdl/*.vhd"),allow_empty=True)
-    shdl.add_source_files(join(script_dir,"ip/eth_ip_if/hdl/*.vhd"),allow_empty=True)
-    shdl.add_source_files(join(script_dir,"ip/eth_mac_ip_adapter/hdl/*.vhd"),allow_empty=True)
     shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/eth_stats/*.vhd"),allow_empty=True)
     shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_filter/*.vhd"),allow_empty=True)
     shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_buffer/*.vhd"),allow_empty=True)

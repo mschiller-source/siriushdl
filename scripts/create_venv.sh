@@ -1,8 +1,8 @@
 #!/bin/bash
 # note the path to python hard coded here might not be available on your machine!
 # if so you can pass the path as a command line argument
-echo $#
-echo $0
+# The virtual environment and the paths below are relative to the top of the checkout
+cd "$(dirname "$0")/.." || exit 1
 if [ "$#" -eq 0 ]; then
   if [ -f "/usr/bin/python3.12" ]; then
     echo "Assuming we should use /usr/bin/python3.12 as the python version, if you'd prefer another version pass as the first argument"

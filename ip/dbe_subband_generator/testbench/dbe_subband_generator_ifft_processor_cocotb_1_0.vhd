@@ -33,7 +33,10 @@ entity dbe_subband_generator_ifft_processor_cocotb_1_0 is
     g_ifft_size            : integer := 512;
     g_lut_depth_log        : natural := 12;
     g_bits_per_sample      : integer := 18;
-    g_get_twiddle_files    : boolean := true
+    g_get_twiddle_files    : boolean := true;
+    -- Directory for the twiddle tables this testbench writes and the Python model reads. run.py sets it to a
+    -- directory in the VUnit output path; all tests of a run share the tables.
+    g_twiddle_file_dir    : string := "."
   );
   port(
 
@@ -176,8 +179,8 @@ begin
     begin
       for stageidx in 0 to 16 loop
         fftsize := 2**stageidx;
-        if not(file_exists("twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt")) then         
-          file_open(text_file,"twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
+        if not(file_exists(g_twiddle_file_dir & "/twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt")) then         
+          file_open(text_file,g_twiddle_file_dir & "/twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
           --file_open(textR_file,output_path & "/" & "twiddlepkgR_twidth" & integer'image(g_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
 
           report "FFTsize = " & integer'image(fftsize) & " Twiddle Width = " & integer'image(c_twiddle_width) severity note;
@@ -203,9 +206,9 @@ begin
           report "Skipping Twiddle file generation for fftsize="  & integer'image(fftsize) severity note;
         end if;
         fftsize := 2**stageidx;
-        if not(file_exists("twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_ifftsize" & integer'image(fftsize) & ".txt")) then
+        if not(file_exists(g_twiddle_file_dir & "/twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_ifftsize" & integer'image(fftsize) & ".txt")) then
           
-          file_open(text_file,"twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_ifftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
+          file_open(text_file,g_twiddle_file_dir & "/twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_ifftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
           --file_open(textR_file,output_path & "/" & "twiddlepkgR_twidth" & integer'image(g_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
 
           report "IFFTsize = " & integer'image(fftsize) & " Twiddle Width = " & integer'image(c_twiddle_width) severity note;

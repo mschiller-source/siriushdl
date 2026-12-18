@@ -12,7 +12,7 @@
 from sirius_python.sirius_mmap import dbe_proto_top_consts as dbe_mm
 import sirius_python.sirius_hdl_coco_helpers_1_0 as coco_helpers
 import numpy as np
-from sirius_python.math_fft_engine_1_0 import twiddle_gen,pfft
+from sirius_python.math_fft_engine_1_0 import twiddle_gen,pfft,twiddle_file_dir
 from sirius_python.math_round_sat_1_0 import roundsat
 from scipy import io
 from scipy.fft import fft, ifft,fftshift
@@ -210,7 +210,7 @@ def ifft_proc_model(coefI,coefQ,datain,scale_sched,decim,len_out_data,post_ifft_
         else:
             g_bits_to_round_off[bit_idx]=0
     print(f"dshape = {bandpass_roundsat.shape} fftsize_log2 = {fftsize_log2} g_output_widthshape={g_output_width.shape} g_bits_to_round_offshape={g_bits_to_round_off.shape}")
-    ifft_out,stagedebug = pfft(np.fft.fftshift(bandpass_roundsat),fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,1,True,"./")
+    ifft_out,stagedebug = pfft(np.fft.fftshift(bandpass_roundsat),fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,1,True,twiddle_file_dir())
     start_sample = len(coefI)-len_out_data
     if decim==1:
         ifft_out = ifft_out[start_sample::2]
@@ -256,7 +256,7 @@ def do_fft(data,scale_sched,fftsize=8192):
         else:
             g_bits_to_round_off[bit_idx]=0
                                   
-    odata,debug = pfft(data,fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,1,False,"./")
+    odata,debug = pfft(data,fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,1,False,twiddle_file_dir())
     return np.fft.fftshift(odata)
 
 

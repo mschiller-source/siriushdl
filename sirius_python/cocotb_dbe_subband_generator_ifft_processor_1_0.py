@@ -11,7 +11,8 @@
 #--------------------------------------------------------------------------------
 import typing
 import cocotb
-from vcst.utils import set_top_level,parameterize_test # pyright: ignore[reportMissingImports]
+from vcst.utils import set_top_level # pyright: ignore[reportMissingImports]
+from sirius_python.sirius_hdl_coco_helpers_1_0 import parameterize_test
 from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout # pyright: ignore[reportMissingImports]
 from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame # pyright: ignore[reportMissingImports]
 from decimal import Decimal
@@ -25,6 +26,7 @@ import numpy as np
 from sirius_python.math_fft_engine_1_0 import twiddle_gen,pfft
 from sirius_python.math_round_sat_1_0 import roundsat
 from scipy import io
+from sirius_python.sirius_hdl_coco_helpers_1_0 import output_file_path
 from scipy.fft import fft, ifft,fftshift
 import math
 from sirius_python.dbe_subband_generator_nco_model_1_0 import DbeSubbandGeneratorNco
@@ -133,7 +135,7 @@ async def check_ifft_proc_out(dut,axis_sink,test_config:sg_sched_params,coefI,co
         matdict = {}
         matdict['vhdl_cdata'] = vhdl_cdata
         matdict['compare_data'] = compare_data
-        io.savemat('ifft_testout.mat', matdict)
+        io.savemat(output_file_path('ifft_testout.mat'), matdict)
         assert  np.array_equal(compare_data[idx,:],vhdl_cdata[idx,:]),f"Compare data does not match vhdl"
         sample_count = sample_count + test_config.subbandconfig_ifft[bnk_id][sinkid].subband_overlap[sbidx]
         if idx>20:
@@ -323,7 +325,7 @@ async def sg_scheduler_test(dut,test_config:sg_sched_params,nco,idle_inserter=No
     matdict = {}
     matdict['data'] = data_to_send
     matdict['float_data'] = fftdata
-    io.savemat('ifft_testin.mat', matdict)
+    io.savemat(output_file_path('ifft_testin.mat'), matdict)
 
     # Next we probably want to start sending packets.
     datagen_result=await gen_ifft_proc_in(dut,axis_source,test_config,data_to_send)

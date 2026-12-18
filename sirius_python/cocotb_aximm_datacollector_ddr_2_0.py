@@ -10,7 +10,8 @@
 #--------------------------------------------------------------------------------
 import typing
 import cocotb
-from vcst.utils import set_top_level, parameterize_test
+from vcst.utils import set_top_level
+from sirius_python.sirius_hdl_coco_helpers_1_0 import parameterize_test
 from cocotb.triggers import FallingEdge, RisingEdge,Timer,First,with_timeout
 from cocotb.clock import Clock
 from cocotbext.axi import AxiStreamBus,AxiBus,AxiLiteBus, AxiLiteMaster,AxiMaster,AxiRam,AxiStreamSource

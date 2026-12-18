@@ -12,6 +12,10 @@
 # (fpga_dev/fpga_docker on this GitLab). All jobs have the fpga tag and run on one runner, and one run with as many
 # threads as the machine has cores keeps all of them busy; separate jobs would not.
 #
+# The lint job comes first and takes a few minutes: static checks of the Python sources, a check
+# that run.py compiles every testbench file, and analysis of all VHDL sources by NVC and GHDL.
+# The NVC job waits for it, so a mistake it finds does not cost a full simulation run.
+#
 # NVC runs on every pipeline. GHDL is slower, so its job only runs when started by hand,
 # and the pipeline does not wait for it. The GHDL job leaves out the testbenches with the
 # .noghdl attribute, which take many hours in GHDL.
@@ -22,6 +26,11 @@
 # in /tools/altera_license.dat is tied to. That runner puts its containers on their own Docker
 # network, so the dev container, which has the same MAC address, can keep running.
 # The job leaves out the testbenches with the .noquestafree attribute.
+#
+# The mixed language job runs the same simulator with --mixed_hdl: all testbenches again, with
+# the Verilog sources in place of their VHDL models, plus the testbenches that need Verilog.
+# It runs in scheduled pipelines (Build > Pipeline schedules, e.g. nightly) and can be started
+# by hand in any other pipeline.
 #
 # The image provides GHDL, NVC and a Python environment with VCST, VUnit, cocotb and pytest,
 # all on PATH. VUNIT_SIMULATOR chooses the simulator for VUnit, VCST and cocotb.
@@ -42,30 +51,49 @@ variables:
 # One stage per simulator. The jobs have needs: [], so the stages only group them in the
 # pipeline view: the manual jobs can be started without waiting for the NVC stage.
 stages:
+  - Lint
   - Sim
   - GHDL
   - ModelSim
 
-.sim:
-  stage: Sim
+# What every job needs: the image, the runner and the Python packages
+.setup:
   image: $FPGA_IMAGE
   needs: []
-  # The runner with /tools and the licensed MAC address, which the ModelSim job needs
+  # The runner with /tools and the licensed MAC address, which the ModelSim jobs need
   tags:
     - fpga
   variables:
     PIP_DISABLE_PIP_VERSION_CHECK: "1"
     # Show each test result in the job log when it happens, not in blocks
     PYTHONUNBUFFERED: "1"
-    # More arguments for run.py, set by the jobs
-    RUN_ARGS: ""
   before_script:
-    # Newest VUnit and cocotb, and the packages the image does not have
-    - pip install --quiet --upgrade -r requirements_ci.txt
+    # The pinned versions of VUnit, cocotb and the packages the image does not have
+    - pip install --quiet -r requirements_ci.txt
     - pip install --quiet -e . -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
     - cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
     - fpga-env-check || true
     - pip list | grep -i -E "^(vunit|cocotb|vcst)"
+
+lint:
+  extends: .setup
+  stage: Lint
+  script:
+    # Python: syntax errors, undefined names and the like (ruff.toml)
+    - ruff check .
+    # No testbench file left out of run.py
+    - python scripts/check_testbenches.py
+    # Every VHDL source analyzes with both free simulators. GHDL only simulates in a manual job,
+    # so this is where code that GHDL rejects is noticed.
+    - VUNIT_SIMULATOR=nvc python run.py --compile --output-path vunit_out/lint_nvc
+    - VUNIT_SIMULATOR=ghdl python run.py --compile --output-path vunit_out/lint_ghdl
+
+.sim:
+  extends: .setup
+  stage: Sim
+  variables:
+    # More arguments for run.py, set by the jobs
+    RUN_ARGS: ""
   script:
     - echo "Running all testbenches with $VUNIT_SIMULATOR on $(nproc) threads"
     # The pattern is quoted so that the shell does not expand it against files in the checkout
@@ -81,6 +109,8 @@ stages:
 
 nvc_sim:
   extends: .sim
+  # Not worth a simulation run when the static checks fail
+  needs: [lint]
   variables:
     VUNIT_SIMULATOR: nvc
     RUNNER_SCRIPT_TIMEOUT: 24h
@@ -96,14 +126,12 @@ ghdl_sim:
   when: manual
   allow_failure: true
 
-modelsim_sim:
+# Both ModelSim jobs
+.modelsim:
   extends: .sim
   stage: ModelSim
   variables:
     VUNIT_SIMULATOR: modelsim
-    # --unique-sim starts a simulator for each test. With one simulator kept for all the tests
-    # of a thread, a test now and then never returns when its simulation stops.
-    RUN_ARGS: --without-attributes .noquestafree --unique-sim
     RUNNER_SCRIPT_TIMEOUT: 72h
   script:
     # Questa comes from the runner's /tools mount, not from the image. Job shells are not
@@ -111,6 +139,24 @@ modelsim_sim:
     - . /etc/profile.d/fpga-tools.sh
     - command -v vsim || { echo "vsim not found - the runner has to mount the tool installs on /tools, see the top of .gitlab-ci.yml"; exit 1; }
     - !reference [.sim, script]
+
+modelsim_sim:
+  extends: .modelsim
+  variables:
+    # --unique-sim starts a simulator for each test: run.py can then end a simulator that has
+    # finished its test but does not return, which Questa does now and then.
+    RUN_ARGS: --without-attributes .noquestafree --unique-sim
   # Started by hand; allow_failure keeps the pipeline from waiting for it
   when: manual
   allow_failure: true
+
+modelsim_mixed_sim:
+  extends: .modelsim
+  variables:
+    RUN_ARGS: --mixed_hdl --without-attributes .noquestafree --unique-sim
+  # In scheduled pipelines it runs by itself; in the others it is started by hand
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      allow_failure: true
+    - when: manual
+      allow_failure: true

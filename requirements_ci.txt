@@ -1,9 +1,21 @@
 # Python packages the testbenches need on top of what the fpga_docker image provides
-# (VCST, VUnit, cocotb, pytest). Installed with --upgrade, so CI runs the newest versions.
+# (VCST, VUnit, cocotb, pytest).
+#
+# Every version is pinned, so that a pipeline only changes when this repository does. These are
+# the versions the image has: with them installed, "pip install -r" changes nothing. To move to
+# newer versions, change them here (and rebuild the image) in a commit of its own, so that a
+# pipeline that breaks points at the upgrade.
+#
 # The run scripts use VUnit 5 options (e.g. nvc.global_flags); VUnit 5 is only on PyPI as
-# pre-releases so far, and naming one here is what lets pip pick them.
-vunit_hdl>=5.0.0.dev16
-cocotb>=2.1
-cocotbext-axi>=0.1.28
-numpy
-scipy
+# pre-releases so far.
+vunit_hdl==5.0.0.dev16
+cocotb==2.1.0
+cocotbext-axi==0.1.28
+numpy==2.5.5
+scipy==1.18.1
+
+# Register map generator (the "cheby" command). On PyPI plain "cheby" is something else.
+cheby-hdl==1.8.0
+
+# Static checks (the lint job in .gitlab-ci.yml)
+ruff==0.17.8

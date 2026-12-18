@@ -51,6 +51,11 @@ cli.parser.add_argument('--eth', action='store_true',
 args = cli.parse_args()
 mixed_hdl = args.mixed_hdl or args.eth
 
+# The FFT testbenches write their twiddle tables to this directory and the Python models read them
+# from it (see twiddle_file_dir in sirius_python/math_fft_engine_1_0.py)
+os.environ["SIRIUS_TWIDDLE_DIR"] = join(abspath(args.output_path), "twiddle_tables")
+os.makedirs(os.environ["SIRIUS_TWIDDLE_DIR"], exist_ok=True)
+
 vu = VCST.from_args(args=args)
 vu.add_vhdl_builtins()
 vu.add_random()
@@ -76,6 +81,9 @@ def add_tb(pattern):
 # VUnit testbenches
 ###############################
 # Basic building blocks
+add_tb("ip/pkg_siriushdl/testbench/*.vhd")
+add_tb("ip/reset_sync/testbench/*.vhd")
+add_tb("ip/cc_pulse_sync/testbench/*.vhd")
 add_tb("ip/cc_bus_ack_sync/testbench/*.vhd")
 add_tb("ip/dual_port_memory/testbench/*.vhd")
 sp.tb_dual_port_memory_1_0_setup(shdl)
@@ -92,13 +100,20 @@ add_tb("ip/math_mult_wide/testbench/tb_math_mult_wide_1_0.vhd")
 sp.tb_math_mult_wide_1_0_setup(shdl)
 add_tb("ip/pseudo_random_gen/testbench/*.vhd")
 sp.tb_pseudo_random_gen_1_0_setup(shdl)
+add_tb("ip/math_mult_add/testbench/*.vhd")
+add_tb("ip/math_nco_with_cmult/testbench/*.vhd")
+add_tb("ip/clock_checker/testbench/*.vhd")
 
 # AXI memory mapped and AXI stream blocks
 add_tb("ip/aximm_fpga_version/testbench/*.vhd")
+add_tb("ip/aximm_reset/testbench/*.vhd")
+add_tb("ip/aximm_bypass/testbench/*.vhd")
 add_tb("ip/aximm_fifo_fpga_to_sw/testbench/*.vhd")
 sp.tb_aximm_fifo_fpga_to_sw_1_0_setup(shdl)
 add_tb("ip/axis_start_packet_generator/testbench/*.vhd")
 add_tb("ip/axis_arb_mux/testbench/*.vhd")
+add_tb("ip/axis_broadcast/testbench/*.vhd")
+add_tb("ip/eth_ip_if/testbench/*.vhd")
 add_tb("ip/axis_buffer/testbench/*.vhd")
 sp.tb_axis_buffer_1_0_setup(shdl, vu, 0 if args.long else 1)
 add_tb("ip/axis_width_adapter/testbench/*.vhd")
@@ -138,6 +153,9 @@ sp.tb_math_fft_engine_1_0(shdl, vu, root)
 # Testbenches that need Verilog sources
 ###############################
 if mixed_hdl:
+  add_tb("ip/aximm_adapter/testbench/*.vhd")
+  add_tb("ip/aximm_cc/testbench/*.vhd")
+  add_tb("ip/axis_to_aximm/testbench/*.vhd")
   sp.tb_dbe_subband_generator_demo_1_0(shdl, vu, root)
   add_tb("ip/aximm_datacollector_ddr/testbench/*.vhd")
   sp.tb_aximm_datacollector_ddr_1_0(shdl, vu, root)
@@ -170,7 +188,9 @@ shdl.set_sim_option("disable_ieee_warnings", 1)
 # Questa: optimize each design once in a step of its own, before its simulations. Otherwise every
 # simulation optimizes into the shared library, and tests running in parallel wait for each
 # other's lock or hang (VUnit issue #899).
-shdl.set_sim_option("modelsim.three_step_flow", True)
+# Not with the Verilog sources: Questa then loses the widths of Verilog ports that are connected
+# to unconstrained VHDL record ports, and the designs that wrap wb2axip and verilog-axi do not load.
+shdl.set_sim_option("modelsim.three_step_flow", not mixed_hdl)
 # Don't optimize in GUI mode
 shdl.set_sim_option("modelsim.vsim_flags.gui", ["-voptargs=+acc", "-suppress 14408"])
 if mixed_hdl:

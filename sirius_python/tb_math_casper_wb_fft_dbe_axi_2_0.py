@@ -9,6 +9,7 @@
 #--Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
 #-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 #--------------------------------------------------------------------------------
+from sirius_python.math_fft_engine_1_0 import twiddle_file_dir
 from vunit import VUnit, VUnitCLI
 from vunit.sim_if.factory import SIMULATOR_FACTORY
 
@@ -43,3 +44,5 @@ def tb_math_casper_wb_fft_dbe_axi_2_0(lib,ui,root):
     #testbench.add_config(
     #    name=f"IFFT_test_bitrev_order",
     #    generics=dict(g_do_fft=c_do_fft,g_bitrevoutput=c_bitrevoutput))     
+    # Applies to every configuration above
+    testbench.set_generic("g_twiddle_file_dir", twiddle_file_dir())

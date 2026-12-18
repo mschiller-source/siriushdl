@@ -5,7 +5,8 @@
 # Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 ##################################################################################
 import cocotb, logging, random
-from vcst.utils import set_top_level,parameterize_test
+from vcst.utils import set_top_level
+from sirius_python.sirius_hdl_coco_helpers_1_0 import parameterize_test
 from cocotb.triggers import Edge
 from cocotbext.axi import AxiLiteBus, AxiLiteMaster
 from sirius_hdl_coco_helpers_1_0 import reset_dut, write_axi_int, read_axi_int

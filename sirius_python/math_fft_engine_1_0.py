@@ -13,6 +13,7 @@ import numpy as np
 import sys
 import os 
 import logging
+import time
 from pathlib import Path
 #from scipy import io
 logger = logging.getLogger(__name__)
@@ -23,6 +24,34 @@ logger = logging.getLogger(__name__)
 #path_to_siriushdl_ip = os.path.join(dir_path,"../")
 #sys.path.append(path_to_siriushdl_ip)
 import sirius_python.math_round_sat_1_0 as mrnd
+
+def twiddle_file_dir():
+    """Directory the testbenches write the VHDL twiddle tables to, and the models read them from.
+
+    run.py sets SIRIUS_TWIDDLE_DIR to a directory in the VUnit output path, shared by all tests of
+    a run. Without it the tables are in the working directory, as they used to be.
+    """
+    return os.environ.get("SIRIUS_TWIDDLE_DIR", ".")
+
+
+def load_twiddle_file(coefpath, fftsize, timeout=120):
+    """Read a twiddle table written by a testbench: 2*fftsize integers, I and Q in turn.
+
+    The table may be one that a test running in parallel is still writing, so wait until it is
+    complete.
+    """
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            data = np.loadtxt(coefpath, dtype="int", ndmin=1)
+        except ValueError:  # a partly written number
+            data = np.empty(0, dtype="int")
+        if data.size == 2 * fftsize:
+            return data
+        if time.monotonic() > deadline:
+            raise RuntimeError(f"{coefpath} has {data.size} values, expected {2 * fftsize}")
+        time.sleep(0.5)
+
 
 def twiddle_gen(fftsize,g_twiddle_width,g_do_rounding,g_do_saturation,g_do_ifft,g_use_vhdl,coef_base):
     if g_do_ifft:
@@ -42,7 +71,7 @@ def twiddle_gen(fftsize,g_twiddle_width,g_do_rounding,g_do_saturation,g_do_ifft,
         # /export/home/creon/mschiller_ngvla_project/casper_dspdevel/r2sdf_fft/vunit_out/test_output/r2sdf_fft_lib.tb_vu_twiddlepkg.Twiddle_w18b_8192_a070bdfd1c276c4964716de8a2ae80049f2966b7/fortwidddlepkg_twidth18_fftsize8192.txt
         # Add the file to Source control inside the directory that contains this script
         logging.debug("Using Prestored VHDL coefficients for this size")
-        data = np.loadtxt(coefpath,dtype="int")
+        data = load_twiddle_file(coefpath,fftsize)
         logging.debug(f"Loading Twiddles from: {str(coefpath)}")
         coeffs = data[0:data.size:2]+1j*data[1:data.size:2]
         coeffs = coeffs / (2**(g_twiddle_width-1))

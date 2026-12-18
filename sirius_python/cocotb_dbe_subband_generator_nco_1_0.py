@@ -7,10 +7,11 @@
 ## Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 #################################################################################
 import cocotb
-from vcst.utils import set_top_level,parameterize_test
+from vcst.utils import set_top_level
+from sirius_python.sirius_hdl_coco_helpers_1_0 import parameterize_test
 from cocotb.triggers import Timer,FallingEdge,RisingEdge
 from cocotbext.axi import AxiStreamBus,AxiStreamSource,AxiStreamSink
-from sirius_python.sirius_hdl_coco_helpers_1_0 import sg_sched_params,sg_sched_subband_config
+from sirius_python.sirius_hdl_coco_helpers_1_0 import sg_sched_params,sg_sched_subband_config,output_file_path
 from sirius_python.cocotb_subband_generator_helpers import gen_header_word
 from sirius_python.dbe_subband_generator_nco_model_1_0 import DbeSubbandGeneratorNco
 
@@ -553,21 +554,17 @@ async def dbe_subband_generator_nco_scaled_sine_test(dut,
   #####################################################################
   if(debug):
     # Save off more conveniently for plotting with matplotlib
-    np.save("nco_txData.npy", txData)
-    np.save("nco_expectedRxSinusoids.npy", expectedRxSinusoids)
-    np.save("nco_expectedRxData.npy", expectedRxData)
-    np.save("nco_rxData.npy", rxData)
-    np.save("nco_rxData_error.npy", errorDataComplex)
-    np.save("nco_rxSinusoids.npy", rxSinusoids)
-    np.save("nco_rxSinusoids_error.npy", errorSinusoidsComplex)
+    np.save(output_file_path("nco_txData.npy"), txData)
+    np.save(output_file_path("nco_expectedRxSinusoids.npy"), expectedRxSinusoids)
+    np.save(output_file_path("nco_expectedRxData.npy"), expectedRxData)
+    np.save(output_file_path("nco_rxData.npy"), rxData)
+    np.save(output_file_path("nco_rxData_error.npy"), errorDataComplex)
+    np.save(output_file_path("nco_rxSinusoids.npy"), rxSinusoids)
+    np.save(output_file_path("nco_rxSinusoids_error.npy"), errorSinusoidsComplex)
 
   errorThresh=1
   evaluateComplexResults(dut, errorDataComplex, errorSinusoidsComplex, errorThresh)
 
-  # End the test on a timer. The receive tasks finish on a clock edge, and GHDL ignores the
-  # request to finish the simulation when cocotb makes it from a value change callback: the
-  # simulation then runs forever after the test has passed.
-  await Timer(1, unit="ns")
 
 #########################################
 # Define Test

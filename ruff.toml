@@ -1,0 +1,15 @@
+# Static checks for the Python sources (the lint job in .gitlab-ci.yml): "ruff check".
+# Only the rules that find real mistakes are on: syntax errors and what pyflakes finds, such as
+# names that are not defined.
+# Other projects' code (submodules) and generated files are not ours to check
+extend-exclude = ["external_ip", "vunit_out"]
+
+[lint]
+select = ["E9", "F"]
+ignore = [
+    "F401",  # unused imports: the test modules import many helpers they use only some of
+    "F403",  # star imports of the generated register map constants
+    "F405",  # names that may come from those star imports
+    "F541",  # f-strings without placeholders
+    "F841",  # variables assigned and not used, common in the testbench code
+]

@@ -11,7 +11,8 @@
 #--------------------------------------------------------------------------------
 import typing
 import cocotb
-from vcst.utils import set_top_level,parameterize_test # pyright: ignore[reportMissingImports]
+from vcst.utils import set_top_level # pyright: ignore[reportMissingImports]
+from sirius_python.sirius_hdl_coco_helpers_1_0 import parameterize_test
 from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout # pyright: ignore[reportMissingImports]
 from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame # pyright: ignore[reportMissingImports]
 from decimal import Decimal
@@ -22,9 +23,10 @@ import logging
 import itertools
 import numpy as np
 import math
-from sirius_python.math_fft_engine_1_0 import twiddle_gen,pfft
+from sirius_python.math_fft_engine_1_0 import twiddle_gen,pfft,twiddle_file_dir
 from sirius_python.math_round_sat_1_0 import roundsat
 from scipy import io
+from sirius_python.sirius_hdl_coco_helpers_1_0 import output_file_path
 
 
 async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sched):
@@ -97,12 +99,12 @@ async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sc
             else:
                 g_bits_to_round_off[bit_idx]=0
         if do_fft:
-            expected_cdata,stagedebug=pfft(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize],fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,not(do_fft),"./")
+            expected_cdata,stagedebug=pfft(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize],fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,not(do_fft),twiddle_file_dir())
         elif dut.g_use_fftshift.value:
             # do the FFTshift before the FFT, because this is an IFFT
-            expected_cdata,stagedebug=pfft(np.fft.fftshift(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize]),fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,not(do_fft),"./")
+            expected_cdata,stagedebug=pfft(np.fft.fftshift(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize]),fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,not(do_fft),twiddle_file_dir())
         else:
-            expected_cdata,stagedebug=pfft(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize],fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,not(do_fft),"./")            
+            expected_cdata,stagedebug=pfft(data_in_to_fft[packetidx*fftsize:(packetidx+1)*fftsize],fftsize_log2,18,1,1,g_output_width,g_bits_to_round_off,1,0,dut.g_bitrevoutput.value,not(do_fft),twiddle_file_dir())            
         matdict = {}
         matdict['vhdl_cdata'] = np.squeeze(vhdl_cdata[packetidx,:])
         matdict['stagedebug'] = stagedebug
@@ -112,7 +114,7 @@ async def check_fft_data(dut,axis_sink,packets_to_expect,data_in_to_fft,scale_sc
         else:
             matdict['expected_cdata'] = np.squeeze(expected_cdata)
         matdict['input_cdata'] = data_in_to_fft
-        io.savemat('fft_testout.mat', matdict)
+        io.savemat(output_file_path('fft_testout.mat'), matdict)
 
         if dut.g_use_fftshift.value and dut.g_bitrevoutput.value and do_fft:        
             assert  np.array_equal(np.squeeze(np.fft.fftshift(expected_cdata)),np.squeeze(vhdl_cdata[packetidx,:])),f"Packet {packetidx} (fftshift) Data did not match as expected expected_cdata shape{expected_cdata.shape} vhdl_cdata shape{vhdl_cdata.shape}"    
@@ -237,7 +239,7 @@ async def fft_message_test(dut,packets_to_send,idle_inserter=None,backpressure_i
     matdict = {}
     matdict['vhdl_cdata'] = dataround
     matdict['float_data'] = data
-    io.savemat('fft_testin.mat', matdict)
+    io.savemat(output_file_path('fft_testin.mat'), matdict)
     
     sink_task = cocotb.start_soon(check_fft_data(dut,axis_sink,packets_to_send-3,dataround,scale_sched)) # pyright: ignore[reportAttributeAccessIssue]
     datagen_result=await gen_fft_input_data(dut,axis_source,packets_to_send,scale_sched,dataround)

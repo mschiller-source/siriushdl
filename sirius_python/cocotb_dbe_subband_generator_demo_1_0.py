@@ -11,7 +11,8 @@
 #--------------------------------------------------------------------------------
 import typing
 import cocotb
-from vcst.utils import set_top_level,parameterize_test # pyright: ignore[reportMissingImports]
+from vcst.utils import set_top_level # pyright: ignore[reportMissingImports]
+from sirius_python.sirius_hdl_coco_helpers_1_0 import parameterize_test
 from cocotb.triggers import Timer,RisingEdge,FallingEdge,with_timeout # pyright: ignore[reportMissingImports]
 from cocotbext.axi import AxiStreamBus,AxiLiteBus,AxiStreamSource,AxiStreamSink,AxiLiteMaster,AxiStreamFrame # pyright: ignore[reportMissingImports]
 from decimal import Decimal
@@ -132,10 +133,10 @@ async def process_gen_packet(dut,axis_sink,test_config:sirius_helpers.sg_demo_pa
         #matdict['header_data'] = rcved_header
         #if idx%256==16: 
         print(f"Saving {filename} at idx={idx}")
-        io.savemat(filename, matdict)
+        io.savemat(sirius_helpers.output_file_path(filename), matdict)
         msgidx[chidx] = msgidx[chidx] + out_samples
     print(f"Saving {filename} at sim end")
-    io.savemat(filename, matdict)
+    io.savemat(sirius_helpers.output_file_path(filename), matdict)
 
 
 async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,data_transmitted,filename, out_samples,nco,channels=16,dout_width=18,trust_headers=True):
@@ -224,7 +225,7 @@ async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,da
         #matdict['header_data'] = rcved_header
         if idx%256==16: 
             print(f"Saving {filename} at idx={idx}")
-            io.savemat(filename, matdict)
+            io.savemat(sirius_helpers.output_file_path(filename), matdict)
         if idx%channels==(channels-1):
             sg_modelobj.get_next_fft()
           
@@ -232,7 +233,7 @@ async def check_odata(dut,axis_sink,test_config:sirius_helpers.sg_demo_params,da
         msgidx[chidx] = msgidx[chidx] + out_samples
 
     print(f"Saving {filename} at sim end")
-    io.savemat(filename, matdict)
+    io.savemat(sirius_helpers.output_file_path(filename), matdict)
 
 
 

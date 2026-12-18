@@ -30,6 +30,9 @@ entity math_fft_engine_cocotb_1_0 is
     g_do_fft                        : boolean := true;  --set to false to execute an IFFT
     --g_do_dif                        : boolean := true;  --WHen True = do Decimation in Frequency, when False = Do Decimation in Time.
     g_get_twiddle_files             : boolean := true;
+    -- Directory for the twiddle tables this testbench writes and the Python model reads. run.py sets it to a
+    -- directory in the VUnit output path; all tests of a run share the tables.
+    g_twiddle_file_dir             : string := ".";
     g_bitrev_input                  : boolean := false;
     g_bitrevoutput                  : boolean := true;  -- set to true to output in "block normal order", set to false to output in bitrev order
                                                         -- Block Normal works in this way:
@@ -190,8 +193,8 @@ architecture math_fft_engine_cocotb_1_0_arch of math_fft_engine_cocotb_1_0 is
     begin
       for stageidx in 0 to 16 loop
         fftsize := 2**stageidx;
-        if not(file_exists("twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt")) then         
-          file_open(text_file,"twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
+        if not(file_exists(g_twiddle_file_dir & "/twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt")) then         
+          file_open(text_file,g_twiddle_file_dir & "/twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
           --file_open(textR_file,output_path & "/" & "twiddlepkgR_twidth" & integer'image(g_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
 
           report "FFTsize = " & integer'image(fftsize) & " Twiddle Width = " & integer'image(c_twiddle_width) severity note;
@@ -217,9 +220,9 @@ architecture math_fft_engine_cocotb_1_0_arch of math_fft_engine_cocotb_1_0 is
           report "Skipping Twiddle file generation for fftsize="  & integer'image(fftsize) severity note;
         end if;
         fftsize := 2**stageidx;
-        if not(file_exists("twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_ifftsize" & integer'image(fftsize) & ".txt")) then
+        if not(file_exists(g_twiddle_file_dir & "/twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_ifftsize" & integer'image(fftsize) & ".txt")) then
           
-          file_open(text_file,"twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_ifftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
+          file_open(text_file,g_twiddle_file_dir & "/twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_ifftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
           --file_open(textR_file,output_path & "/" & "twiddlepkgR_twidth" & integer'image(g_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
 
           report "IFFTsize = " & integer'image(fftsize) & " Twiddle Width = " & integer'image(c_twiddle_width) severity note;
