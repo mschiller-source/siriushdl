@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Check that run.py compiles every testbench file, so that none is left out of the runs unnoticed.
 
-Compares the VHDL files in ip/*/testbench that Git tracks with the file patterns in run.py and
+Compares the VHDL files in ip/*/testbench with the file patterns in run.py and
 sirius_python/compile_siriushdl.py. Run from anywhere: python scripts/check_testbenches.py
 """
 import fnmatch
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -32,10 +31,10 @@ def patterns():
 
 
 def main():
-    tracked = subprocess.run(["git", "ls-files", "ip/*/testbench/*.vhd"], cwd=ROOT, check=True,
-                             capture_output=True, text=True).stdout.split()
-    # Only the files directly in a testbench directory: below it are generated vendor IP files
-    tracked = [name for name in tracked if name.count("/") == 3]
+    # Only the files directly in a testbench directory: below it are generated vendor IP files.
+    # Read from the folder, not from Git: Git refuses to run in the CI container, where the
+    # checkout belongs to another user.
+    tracked = sorted(path.relative_to(ROOT).as_posix() for path in ROOT.glob("ip/*/testbench/*.vhd"))
     compiled = patterns()
     missing = [name for name in tracked
                if name not in NOT_RUN and not any(fnmatch.fnmatch(name, pattern) for pattern in compiled)]
