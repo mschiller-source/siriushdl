@@ -68,6 +68,10 @@ stages:
     # Show each test result in the job log when it happens, not in blocks
     PYTHONUNBUFFERED: "1"
   before_script:
+    # The checkout belongs to another user than the one in the container, and Git then
+    # refuses to work in it. Trust it, so that scripts in the jobs can call Git.
+    - git config --global --add safe.directory '*'
+    - git log -1 --format='Commit %h %s'
     # The pinned versions of VUnit, cocotb and the packages the image does not have
     - pip install --quiet -r requirements_ci.txt
     - pip install --quiet -e . -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
