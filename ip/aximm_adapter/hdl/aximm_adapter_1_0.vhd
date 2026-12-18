@@ -200,11 +200,15 @@ o_worker_aximm_w_to_c.rid <= unsigned(temp_s_axi_rid);
 ctrl_aximm_c_to_w.awid    <= unsigned(temp_m_axi_awid);
 
 ctrl_aximm_c_to_w.awaddr(c_axiaddr_width-1 downto c_address_bits_to_zero)  <= unsigned(temp_m_axi_awaddr(c_axiaddr_width-1 downto c_address_bits_to_zero));
-ctrl_aximm_c_to_w.awaddr(c_address_bits_to_zero-1 downto 0) <= (others => '0');
+-- The low address bits are only cleared for bursts as wide as the output bus. A narrower
+-- burst needs them to say which byte lanes it uses.
+ctrl_aximm_c_to_w.awaddr(c_address_bits_to_zero-1 downto 0) <= (others => '0') when unsigned(temp_m_axi_awsize) >= c_address_bits_to_zero
+                                                               else unsigned(temp_m_axi_awaddr(c_address_bits_to_zero-1 downto 0));
 ctrl_aximm_c_to_w.awlen   <= unsigned(temp_m_axi_awlen);
 ctrl_aximm_c_to_w.awsize  <= unsigned(temp_m_axi_awsize);
 ctrl_aximm_c_to_w.araddr(c_axiaddr_width-1 downto c_address_bits_to_zero)  <= unsigned(temp_m_axi_araddr(c_axiaddr_width-1 downto c_address_bits_to_zero));
-ctrl_aximm_c_to_w.araddr (c_address_bits_to_zero-1 downto 0) <= (others => '0');
+ctrl_aximm_c_to_w.araddr (c_address_bits_to_zero-1 downto 0) <= (others => '0') when unsigned(temp_m_axi_arsize) >= c_address_bits_to_zero
+                                                               else unsigned(temp_m_axi_araddr(c_address_bits_to_zero-1 downto 0));
 ctrl_aximm_c_to_w.arlen   <= unsigned(temp_m_axi_arlen);
 ctrl_aximm_c_to_w.arsize  <= unsigned(temp_m_axi_arsize);
 

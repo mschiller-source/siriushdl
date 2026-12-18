@@ -178,7 +178,8 @@ package body pkg_testbench_def is
     cur_idx := input_string'length;
     cur_bit_idx := 4;
     while cur_idx>2 loop
-      out_slv := out_slv(cur_bit_idx-1 downto cur_bit_idx-4) & hchar_to_slv(input_string(cur_idx));
+      -- The last character is the least significant digit
+      out_slv(cur_bit_idx-1 downto cur_bit_idx-4) := hchar_to_slv(input_string(cur_idx));
       cur_idx := cur_idx-1;
       cur_bit_idx := cur_bit_idx + 4;
     end loop;

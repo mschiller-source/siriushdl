@@ -43,24 +43,44 @@ signal pulse_ready_clka : std_logic;
 signal pulse_ready_clka_d1  : std_logic;
 signal pulse_ack_clka_d1 : std_logic;
 signal input_pulse_clkA : std_logic;
+signal ready_clka       : std_logic;  -- the synchronizer's ready, registered for the output
+signal ready_mask_clka  : std_logic;  -- '1' from a taken pulse until ready_clka shows it
+signal ready_out_clka   : std_logic;  -- copy of the ready output, to read it back
 signal reset_n_clkb     : std_logic;
 signal q_p_o_clkb       : std_logic;
 signal q_p_o_clkb_d1    : std_logic;
 begin
 reg_input : process (i_clkA)
+variable v_ready_mask : std_logic;
 begin
   if rising_edge(i_clkA) then
     reset_n_clka              <= not(i_clkA_reset);
-    input_pulse_clkA          <= i_input_pulse_clkA;
+    -- Only a pulse sent while ready is taken
+    input_pulse_clkA          <= i_input_pulse_clkA and ready_out_clka;
+    -- The synchronizer's ready takes four clocks to show a pulse that was taken. Until it does, the
+    -- mask keeps the ready output low, so that a pulse sent while the output says ready is never lost.
+    v_ready_mask              := ready_mask_clka;
+    if i_input_pulse_clkA='1' and ready_out_clka='1' then
+      v_ready_mask            := '1';
+    elsif ready_clka='0' then
+      v_ready_mask            := '0';
+    end if;
+    ready_mask_clka           <= v_ready_mask;
+    ready_out_clka            <= pulse_ready_clka_d1 and not v_ready_mask;
+    o_ready_for_pulse_clkA    <= pulse_ready_clka_d1 and not v_ready_mask;
     d_p_i_clka                <= input_pulse_clkA and pulse_ready_clka;
     o_pulse_ack_clkA          <= pulse_ack_clka_d1;
     pulse_ack_clka_d1         <= pulse_ack_clka;
     pulse_ready_clka_d1       <= pulse_ready_clka;
-    o_ready_for_pulse_clkA    <= pulse_ready_clka_d1;
+    ready_clka                <= pulse_ready_clka_d1;
     if i_clkA_reset='1' then
       d_p_i_clka              <= '0';
       o_pulse_ack_clkA        <= '0';
+      ready_clka              <= '0';
+      ready_out_clka          <= '0';
       o_ready_for_pulse_clkA  <= '0';
+      ready_mask_clka         <= '0';
+      input_pulse_clkA        <= '0';
     end if;
   end if;
 end process reg_input;

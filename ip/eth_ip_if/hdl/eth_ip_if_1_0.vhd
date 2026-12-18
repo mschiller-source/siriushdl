@@ -286,7 +286,7 @@ begin
       -- Avalon bus eth_xcvr_n_regs
       unsigned(eth_xcvr_n_regs_address_o)       => eth_xcvr_n_avl_c_to_w.address(15 downto 2),
       eth_xcvr_n_regs_writedata_o               => eth_xcvr_n_avl_c_to_w.writedata,
-      eth_xcvr_n_regs_byteenable_o              => eth_mac_400g_0_avl_bus_byteenable, --o_eth_xcvr_n_avl_c_to_w.byteenable,
+      eth_xcvr_n_regs_byteenable_o              => eth_xcvr_n_avl_c_to_w.byteenable,
       eth_xcvr_n_regs_read_o                    => eth_xcvr_n_avl_c_to_w.avl_read,
       eth_xcvr_n_regs_write_o                   => eth_xcvr_n_avl_c_to_w.avl_write,
 

@@ -45,6 +45,10 @@ architecture aximm_bypass_1_0_rtl of aximm_bypass_1_0 is
   signal rd_req_pending  : std_logic;
   signal wr_ack          : std_logic;
   signal rd_ack          : std_logic;
+  -- The ready outputs, to read them back
+  signal awready         : std_logic;
+  signal wready          : std_logic;
+  signal arready         : std_logic;
 
 begin
 
@@ -58,14 +62,17 @@ begin
   -- AXI-MM fake must hold-off on generating a respond until the controller is ready to receive the response
 
   o_axi_mm_w_to_c.bvalid <= wr_ack;
+  o_axi_mm_w_to_c.awready <= awready;
+  o_axi_mm_w_to_c.wready  <= wready;
+  o_axi_mm_w_to_c.arready <= arready;
   o_axi_mm_w_to_c.rvalid <= rd_ack;
 
   p_axi_mm_resp : process(i_axi_mm_clk)
     procedure reset is
     begin
-      o_axi_mm_w_to_c.awready <= '0';
-      o_axi_mm_w_to_c.wready  <= '0';
-      o_axi_mm_w_to_c.arready <= '0';
+      awready                 <= '0';
+      wready                  <= '0';
+      arready                 <= '0';
       wr_addr_pending         <= '0';
       wr_req_pending          <= '0';
       rd_req_pending          <= '0';
@@ -80,26 +87,27 @@ begin
         --------------------------------
         -- Writes
         --------------------------------
-        -- Latch write address
+        -- Latch write address. A request is pending once it has been accepted (valid and ready):
+        -- ready is low in reset, and a valid that is already high then must not count twice.
         if(wr_ack='1') then
           wr_addr_pending <= '0';
-          o_axi_mm_w_to_c.awready <= '1';
+          awready <= '1';
         elsif(wr_addr_pending='0') then
-          o_axi_mm_w_to_c.awready <= not i_axi_mm_c_to_w.awvalid;
-          wr_addr_pending <= i_axi_mm_c_to_w.awvalid;
+          awready <= not (i_axi_mm_c_to_w.awvalid and awready);
+          wr_addr_pending <= i_axi_mm_c_to_w.awvalid and awready;
         else -- After the request but before the ACK
-          o_axi_mm_w_to_c.awready <= '0';
+          awready <= '0';
         end if;
 
         -- Latch write requests
         if(wr_ack='1') then
           wr_req_pending <= '0';
-          o_axi_mm_w_to_c.wready <= '1';
+          wready <= '1';
         elsif(wr_req_pending='0') then
-          o_axi_mm_w_to_c.wready <= not i_axi_mm_c_to_w.wvalid;
-          wr_req_pending <= i_axi_mm_c_to_w.wvalid;
+          wready <= not (i_axi_mm_c_to_w.wvalid and wready);
+          wr_req_pending <= i_axi_mm_c_to_w.wvalid and wready;
         else -- After the request but before the ACK
-          o_axi_mm_w_to_c.wready <= '0';
+          wready <= '0';
         end if;
 
         -- Need to give ACKs time to clear pending signals before considering next op
@@ -116,12 +124,12 @@ begin
         -- Latch read requests
         if(rd_ack='1') then
           rd_req_pending <= '0';
-          o_axi_mm_w_to_c.arready <= '1';
+          arready <= '1';
         elsif(rd_req_pending='0') then
-          o_axi_mm_w_to_c.arready <= not i_axi_mm_c_to_w.arvalid;
-          rd_req_pending <= i_axi_mm_c_to_w.arvalid;
+          arready <= not (i_axi_mm_c_to_w.arvalid and arready);
+          rd_req_pending <= i_axi_mm_c_to_w.arvalid and arready;
         else -- After the request but before the ACK
-          o_axi_mm_w_to_c.arready <= '0';
+          arready <= '0';
         end if;
 
         -- Need to give ACKs time to clear pending signals before considering next op

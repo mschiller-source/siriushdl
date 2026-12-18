@@ -186,6 +186,7 @@ signal meta_fifo_out_rdclk              : std_logic_vector(c_meta_width-1 downto
 
 signal start_c00_axis                   : t_axi_s_c_to_w(tdata(i_w00_axis.tdata'length-1 downto 0),tuser(i_w00_axis.tuser'length-1 downto 0),tid(i_w00_axis.tid'length-1 downto 0),tdest(i_w00_axis.tdest'length-1 downto 0),tstrb(i_w00_axis.tstrb'length-1 downto 0),tkeep(i_w00_axis.tkeep'length-1 downto 0));
 signal tready_to_w00_axis               : std_logic;
+signal start_gen_tready                 : std_logic;
 
 signal meta_fifo_almostfull_wrclk       : std_logic;
 signal data_fifo_almostfull_wrclk       : std_logic;
@@ -233,10 +234,15 @@ tstart_create_gen : if g_tstart_exists=false generate
       i_axis_clk          => i_axis_wclk,
       i_axis_reset        => i_axis_wreset,
       i_w00_axis          => i_w00_axis,
-      o_w00_axis          => o_w00_axis,
+      o_w00_axis          => open,
       o_c00_axis          => start_c00_axis,
-      i_c00_axis.tready   => tready_to_w00_axis
+      i_c00_axis.tready   => start_gen_tready
     );
+  -- Without AXI back-pressure on the input (g_axi_mode_input=false) every valid word is
+  -- written, whatever the ready flag says, so the start generator has to count every
+  -- valid word too. Otherwise TSTART lands on the wrong word after the flag has been low.
+  start_gen_tready  <= tready_to_w00_axis when g_axi_mode_input else '1';
+  o_w00_axis.tready <= tready_to_w00_axis;
 else generate
   -- we already have a start bit, so the input can just pass through!
   start_c00_axis    <= i_w00_axis;
