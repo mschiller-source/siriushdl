@@ -79,6 +79,20 @@ def add_tb(pattern):
   shdl.add_source_files(join(script_dir, pattern), allow_empty=True)
 
 
+# Attributes that let a run pick out a group of testbenches (see the CI jobs):
+#   --with-attributes .mixed_hdl   the testbenches that only exist with --mixed_hdl or --eth
+#   --with-attributes .long        the testbenches that --long makes longer
+def tb_names():
+  return {tb.name for tb in shdl.get_test_benches()}
+
+
+def tag_new(attribute, before):
+  """Sets the attribute on every testbench added since the set of names 'before' was taken."""
+  for tb in shdl.get_test_benches():
+    if tb.name not in before:
+      tb.set_attribute(attribute, "true")
+
+
 ###############################
 # VUnit testbenches
 ###############################
@@ -118,16 +132,20 @@ add_tb("ip/axis_broadcast/testbench/*.vhd")
 add_tb("ip/eth_ip_if/testbench/*.vhd")
 add_tb("ip/axis_buffer/testbench/*.vhd")
 sp.tb_axis_buffer_1_0_setup(shdl, vu, 0 if args.long else 1)
+shdl.test_bench("tb_axis_buffer_1_0").set_attribute(".long", "true")
 add_tb("ip/axis_width_adapter/testbench/*.vhd")
 sp.tb_axis_width_adapter_1_0_setup(shdl, vu)
 
 # Signal processing
 add_tb("ip/dsp_nci_spec_analyzer/testbench/*.vhd")
 sp.tb_dsp_nci_spec_analyzer_1_0_setup(shdl, 0 if args.long else 1)
+shdl.test_bench("tb_dsp_nci_spec_analyzer_1_0").set_attribute(".long", "true")
 
 # JESD and the DBE input processor
 if mixed_hdl:
+  before = tb_names()
   add_tb("ip/jesd_ti_jmode30/testbench/*.vhd")
+  tag_new(".mixed_hdl", before | {"tb_jesd204c_descrambler64_1_0", "tb_jesd204c_crc12_1_0"})
 else:
   add_tb("ip/jesd_ti_jmode30/testbench/tb_jesd204c_descrambler64_1_0.vhd")
   add_tb("ip/jesd_ti_jmode30/testbench/tb_jesd204c_crc12_1_0.vhd")
@@ -155,6 +173,7 @@ sp.tb_math_fft_engine_1_0(shdl, vu, root)
 # Testbenches that need Verilog sources
 ###############################
 if mixed_hdl:
+  before = tb_names()
   add_tb("ip/aximm_adapter/testbench/*.vhd")
   add_tb("ip/aximm_cc/testbench/*.vhd")
   add_tb("ip/axis_to_aximm/testbench/*.vhd")
@@ -165,8 +184,12 @@ if mixed_hdl:
   sp.tb_jesd_ti_jmode30_1_0(shdl, vu, root)
   add_tb("ip/dbe_proto_top/testbench/dbe_proto_top_intel_demo_cocotb_1_0.vhd")
   sp.tb_dbe_proto_top_setup_1_0(shdl, vu, root)
+  tag_new(".mixed_hdl", before)
+  # Checks 32 packets for a channel instead of 4 with --long
+  shdl.test_bench("dbe_subband_generator_demo_cocotb_1_0").set_attribute(".long", "true")
 
 if args.eth:
+  before = tb_names()
   add_tb("ip/pkg_ethernet/testbench/*.vhd")
   add_tb("ip/dbe_switch/testbench/tb_packet_filter_1_0.vhd")
   add_tb("ip/dbe_switch/testbench/dbe_switch_cocotb_1_0.vhd")
@@ -175,6 +198,7 @@ if args.eth:
   sp.tb_packet_filter_1_0_setup(shdl)
   sp.tb_dbe_switch_1_0_setup(shdl, vu, root)
   sp.tb_dbe_output_packetizer_1_0_setup(shdl, vu, root)
+  tag_new(".mixed_hdl", before)
 
 ###############################
 # Simulator options

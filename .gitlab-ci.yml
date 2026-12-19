@@ -27,14 +27,18 @@
 # network, so the dev container, which has the same MAC address, can keep running.
 # The job leaves out the testbenches with the .noquestafree attribute.
 #
-# The mixed language job runs the same simulator with --mixed_hdl: all testbenches again, with
-# the Verilog sources in place of their VHDL models, plus the testbenches that need Verilog.
-# It runs in scheduled pipelines (Build > Pipeline schedules, e.g. nightly) and can be started
-# by hand in any other pipeline.
+# The other two ModelSim jobs do not repeat what the ModelSim job runs. run.py gives the
+# testbenches attributes for that:
+#   .mixed_hdl   the testbenches that only exist with --mixed_hdl
+#   .long        the testbenches that --long makes longer
 #
-# The long job adds --long to that: the long variants of the testbenches, among them the
-# subband generator demo with 32 packets for a channel instead of 4. It is started by hand
-# and takes a day or more.
+# The mixed language job runs with --mixed_hdl and only the .mixed_hdl testbenches: the blocks
+# that wrap Verilog sources. It runs in scheduled pipelines (Build > Pipeline schedules, e.g.
+# nightly) and can be started by hand in any other pipeline.
+#
+# The long job runs with --long and only the .long testbenches: the AXI stream buffer, the
+# spectrum analyzer and the subband generator demo (32 packets for a channel instead of 4).
+# It is started by hand and takes several hours.
 #
 # The image provides GHDL, NVC and a Python environment with VCST, VUnit, cocotb and pytest,
 # all on PATH. VUNIT_SIMULATOR chooses the simulator for VUnit, VCST and cocotb.
@@ -158,20 +162,21 @@ modelsim_sim:
   when: manual
   allow_failure: true
 
-# The long variants of the testbenches, among them the subband generator demo with 32 packets
-# for a channel instead of 4. Expect it to take a day or more.
+# Only the testbenches that --long makes longer. --mixed_hdl is there because the subband
+# generator demo is only registered with it. Expect several hours.
 modelsim_long_sim:
   extends: .modelsim
   variables:
-    RUN_ARGS: --long --mixed_hdl --without-attributes .noquestafree --unique-sim
+    RUN_ARGS: --long --mixed_hdl --with-attributes .long --without-attributes .noquestafree --unique-sim
   # Started by hand; allow_failure keeps the pipeline from waiting for it
   when: manual
   allow_failure: true
 
+# Only the testbenches that exist with --mixed_hdl alone; modelsim_sim runs the others
 modelsim_mixed_sim:
   extends: .modelsim
   variables:
-    RUN_ARGS: --mixed_hdl --without-attributes .noquestafree --unique-sim
+    RUN_ARGS: --mixed_hdl --with-attributes .mixed_hdl --without-attributes .noquestafree --unique-sim
   # In scheduled pipelines it runs by itself; in the others it is started by hand
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"

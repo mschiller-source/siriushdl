@@ -51,6 +51,8 @@ python run.py --list                                          # list the tests
 python run.py --long                                          # longer variants of some testbenches
 python run.py --mixed_hdl                                     # also the testbenches that need Verilog (Questa)
 python run.py --eth                                           # also the Ethernet testbenches (implies --mixed_hdl)
+python run.py --mixed_hdl --with-attributes .mixed_hdl        # only the testbenches that need --mixed_hdl
+python run.py --long --with-attributes .long                  # only the testbenches that --long makes longer
 python run.py --seed <seed> <test>                            # repeat a run with the seed it printed
 ```
 
@@ -80,8 +82,8 @@ Things to know:
 | `nvc_sim` | all VHDL-only testbenches with NVC | always, after `lint` |
 | `ghdl_sim` | the same with GHDL, without `.noghdl` | started by hand |
 | `modelsim_sim` | the same with Questa Altera Starter, without `.noquestafree` | started by hand |
-| `modelsim_mixed_sim` | Questa with `--mixed_hdl` | scheduled pipelines, or by hand |
-| `modelsim_long_sim` | Questa with `--long --mixed_hdl`: the long variants, a day or more | started by hand |
+| `modelsim_mixed_sim` | Questa with `--mixed_hdl`, only the testbenches that need it (`--with-attributes .mixed_hdl`) | scheduled pipelines, or by hand |
+| `modelsim_long_sim` | Questa with `--long`, only the testbenches it makes longer (`--with-attributes .long`), several hours | started by hand |
 
 All jobs have the `fpga` tag and run on the runner that has the tool installs and the license.
 
