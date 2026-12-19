@@ -429,7 +429,26 @@ begin
     signal slave_rresp : std_logic_vector(1 downto 0);
     signal slave_bid   : std_logic_vector(c_id_width-1 downto 0);
     signal slave_rid   : std_logic_vector(c_id_width-1 downto 0);
+    signal awid_slv   : std_logic_vector(ctrl_c_to_w(idx).awid'range);
+    signal awaddr_slv : std_logic_vector(ctrl_c_to_w(idx).awaddr'range);
+    signal awlen_slv  : std_logic_vector(ctrl_c_to_w(idx).awlen'range);
+    signal awsize_slv : std_logic_vector(ctrl_c_to_w(idx).awsize'range);
+    signal arid_slv   : std_logic_vector(ctrl_c_to_w(idx).arid'range);
+    signal araddr_slv : std_logic_vector(ctrl_c_to_w(idx).araddr'range);
+    signal arlen_slv  : std_logic_vector(ctrl_c_to_w(idx).arlen'range);
+    signal arsize_slv : std_logic_vector(ctrl_c_to_w(idx).arsize'range);
   begin
+    -- The memory models have unconstrained ports, which cannot take a type conversion
+    -- in the port map, so the record fields go through these signals
+    awid_slv   <= std_logic_vector(ctrl_c_to_w(idx).awid);
+    awaddr_slv <= std_logic_vector(ctrl_c_to_w(idx).awaddr);
+    awlen_slv  <= std_logic_vector(ctrl_c_to_w(idx).awlen);
+    awsize_slv <= std_logic_vector(ctrl_c_to_w(idx).awsize);
+    arid_slv   <= std_logic_vector(ctrl_c_to_w(idx).arid);
+    araddr_slv <= std_logic_vector(ctrl_c_to_w(idx).araddr);
+    arlen_slv  <= std_logic_vector(ctrl_c_to_w(idx).arlen);
+    arsize_slv <= std_logic_vector(ctrl_c_to_w(idx).arsize);
+
 
     ----------------------------------------------------------------------------
     -- Worker side: a process for each channel
@@ -592,10 +611,10 @@ begin
         aclk          => ctrl_clk,
         awvalid       => ctrl_c_to_w(idx).awvalid,
         awready       => ctrl_w_to_c(idx).awready,
-        awid          => std_logic_vector(ctrl_c_to_w(idx).awid),
-        awaddr        => std_logic_vector(ctrl_c_to_w(idx).awaddr),
-        awlen         => std_logic_vector(ctrl_c_to_w(idx).awlen),
-        awsize        => std_logic_vector(ctrl_c_to_w(idx).awsize),
+        awid          => awid_slv,
+        awaddr        => awaddr_slv,
+        awlen         => awlen_slv,
+        awsize        => awsize_slv,
         awburst       => ctrl_c_to_w(idx).awburst,
         wvalid        => ctrl_c_to_w(idx).wvalid,
         wready        => ctrl_w_to_c(idx).wready,
@@ -613,10 +632,10 @@ begin
         aclk          => ctrl_clk,
         arvalid       => ctrl_c_to_w(idx).arvalid,
         arready       => ctrl_w_to_c(idx).arready,
-        arid          => std_logic_vector(ctrl_c_to_w(idx).arid),
-        araddr        => std_logic_vector(ctrl_c_to_w(idx).araddr),
-        arlen         => std_logic_vector(ctrl_c_to_w(idx).arlen),
-        arsize        => std_logic_vector(ctrl_c_to_w(idx).arsize),
+        arid          => arid_slv,
+        araddr        => araddr_slv,
+        arlen         => arlen_slv,
+        arsize        => arsize_slv,
         arburst       => ctrl_c_to_w(idx).arburst,
         rvalid        => ctrl_w_to_c(idx).rvalid,
         rready        => ctrl_c_to_w(idx).rready,

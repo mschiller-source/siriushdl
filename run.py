@@ -55,6 +55,8 @@ mixed_hdl = args.mixed_hdl or args.eth
 # from it (see twiddle_file_dir in sirius_python/math_fft_engine_1_0.py)
 os.environ["SIRIUS_TWIDDLE_DIR"] = join(abspath(args.output_path), "twiddle_tables")
 os.makedirs(os.environ["SIRIUS_TWIDDLE_DIR"], exist_ok=True)
+# cocotb tests run inside the simulator and cannot see the options; this tells them about --long
+os.environ["SIRIUS_LONG_TESTS"] = "1" if args.long else "0"
 
 vu = VCST.from_args(args=args)
 vu.add_vhdl_builtins()

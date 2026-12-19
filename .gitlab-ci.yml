@@ -32,6 +32,10 @@
 # It runs in scheduled pipelines (Build > Pipeline schedules, e.g. nightly) and can be started
 # by hand in any other pipeline.
 #
+# The long job adds --long to that: the long variants of the testbenches, among them the
+# subband generator demo with 32 packets for a channel instead of 4. It is started by hand
+# and takes a day or more.
+#
 # The image provides GHDL, NVC and a Python environment with VCST, VUnit, cocotb and pytest,
 # all on PATH. VUNIT_SIMULATOR chooses the simulator for VUnit, VCST and cocotb.
 #
@@ -130,7 +134,7 @@ ghdl_sim:
   when: manual
   allow_failure: true
 
-# Both ModelSim jobs
+# All ModelSim jobs
 .modelsim:
   extends: .sim
   stage: ModelSim
@@ -150,6 +154,16 @@ modelsim_sim:
     # --unique-sim starts a simulator for each test: run.py can then end a simulator that has
     # finished its test but does not return, which Questa does now and then.
     RUN_ARGS: --without-attributes .noquestafree --unique-sim
+  # Started by hand; allow_failure keeps the pipeline from waiting for it
+  when: manual
+  allow_failure: true
+
+# The long variants of the testbenches, among them the subband generator demo with 32 packets
+# for a channel instead of 4. Expect it to take a day or more.
+modelsim_long_sim:
+  extends: .modelsim
+  variables:
+    RUN_ARGS: --long --mixed_hdl --without-attributes .noquestafree --unique-sim
   # Started by hand; allow_failure keeps the pipeline from waiting for it
   when: manual
   allow_failure: true

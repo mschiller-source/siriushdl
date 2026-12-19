@@ -9,6 +9,7 @@
 #--Copyright (C) 2025 Associated Universities, Inc. Washington DC, USA. 
 #-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 #--------------------------------------------------------------------------------
+import os
 import typing
 import cocotb
 from vcst.utils import set_top_level # pyright: ignore[reportMissingImports]
@@ -404,7 +405,7 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
     
     coef_real = fftshift(coef_real)
     coef_imag = fftshift(coef_imag)
-    if dut.g_ifft_size==512:
+    if dut.g_ifft_size.value==512:
         coef_real = coef_real[3840:4352]
         coef_imag = coef_imag[3840:4352]
     else:
@@ -449,6 +450,9 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
     data_to_send_qtemp = np.where(data_to_send_qtemp<0,data_to_send_qtemp+(2**din_width),data_to_send_qtemp)
     sample_idx = 0
     for input_packet in range(packets_to_sim):
+        # Every output packet has been checked: no need to send the rest of the input
+        if sink_taskA.done():
+            break
         dut._log.info(f"Sending Packet {input_packet} packet_size = {input_packet_size} sample_count={sample_count}")
         for widx in range(input_packet_size+1):
             if widx==0:
@@ -493,6 +497,9 @@ async def sg_demo_test(dut,test_config8192:sirius_helpers.sg_demo_params,test_co
         #    link_valid=1
 
     #dut._log.info(f"Sent {datagen_result} packets Received {sink_result} Packets Successfully")       
+    # The test only passes when the checker has seen all its packets. If the input runs out
+    # first, this ends with a timeout instead of a pass with packets unchecked.
+    await with_timeout(sink_taskA, 100, 'us')
     cocotb.pass_test("Test passed.")
 
 logging.basicConfig(level=logging.WARN)
@@ -561,8 +568,11 @@ def create_config(fftsize,ifftsize):
         #if stage==4:
         #    ifftscale_schedB = ifftscale_schedB + 2**stage
 
-    packets_to_sim = 128
-    packets_to_check = 120
+    # Output packets checked on each of the 16 channels. The Python model needs about a minute
+    # for a packet, so the normal run checks 4 and run.py --long checks 32.
+    packets_to_check = 32 if os.environ.get("SIRIUS_LONG_TESTS") == "1" else 4
+    # A few more go in than are checked, so that the last checked packet comes out
+    packets_to_sim = packets_to_check + 8
     if fftsize==8192:
         overlap=6144
     else:
@@ -657,7 +667,8 @@ def create_data(fftsize,ifftsize):
     for idx in range(len(freq)):
         data = data + amp[idx]*np.exp(1.0j * 2*np.pi * d_indices*(freq[idx]/8000))
 
-    noise = np.random.normal(0, 5.5, size=(data.shape[0]))
+    # A fixed seed: every run gets the same noise, so a failure can be repeated
+    noise = np.random.default_rng(20250110).normal(0, 5.5, size=(data.shape[0]))
     data = data + noise
 
     data_to_transmit = roundsat(data,1,input_bits-1,0,1,1,1)

@@ -591,7 +591,16 @@ begin
     signal slave_bid    : std_logic_vector(c_id_width-1 downto 0);
     signal slave_bresp  : std_logic_vector(1 downto 0);
     signal axi_clk      : std_logic := '0';
+    signal awid_slv   : std_logic_vector(aximm_c_to_w.awid'range);
+    signal awlen_slv  : std_logic_vector(aximm_c_to_w.awlen'range);
+    signal awsize_slv : std_logic_vector(aximm_c_to_w.awsize'range);
   begin
+    -- The memory models have unconstrained ports, which cannot take a type conversion
+    -- in the port map, so the record fields go through these signals
+    awid_slv   <= std_logic_vector(aximm_c_to_w.awid);
+    awlen_slv  <= std_logic_vector(aximm_c_to_w.awlen);
+    awsize_slv <= std_logic_vector(aximm_c_to_w.awsize);
+
 
     -- The clock of the memory mapped bus and the stream has no relation to the register clock
     axi_clk_gen : process
@@ -703,10 +712,10 @@ begin
         aclk          => axi_clk,
         awvalid       => aximm_c_to_w.awvalid,
         awready       => aximm_w_to_c.awready,
-        awid          => std_logic_vector(aximm_c_to_w.awid),
+        awid          => awid_slv,
         awaddr        => slave_awaddr,
-        awlen         => std_logic_vector(aximm_c_to_w.awlen),
-        awsize        => std_logic_vector(aximm_c_to_w.awsize),
+        awlen         => awlen_slv,
+        awsize        => awsize_slv,
         awburst       => aximm_c_to_w.awburst,
         wvalid        => aximm_c_to_w.wvalid,
         wready        => aximm_w_to_c.wready,
