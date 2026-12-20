@@ -34,14 +34,15 @@ entity gc_sync is
     rst_n_a_i : in  std_logic; -- @suppress "Unused port: rst_n_a_i is not used in cern_general_cores.gc_sync(rtl)"
     d_i       : in  std_logic;
     q_o       : out std_logic);
+  -- An attribute of a port has to be specified in the entity (LRM 7.2)
+  attribute keep                        : string;
+  attribute keep of clk_i               : signal is "true"; -- @suppress "Clock signal 'clk_i' not used as clock"
 end gc_sync;
 
 -- make Altera Quartus quiet regarding unknown attributes:
 -- altera message_off 10335
 architecture rtl of gc_sync is
 
-  attribute keep                        : string;
-  attribute keep of clk_i               : signal is "true"; -- @suppress "Clock signal 'clk_i' not used as clock"
   attribute keep_hierarchy        : string;
   attribute keep_hierarchy of rtl : architecture is "true";
   

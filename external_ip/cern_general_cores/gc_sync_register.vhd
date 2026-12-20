@@ -34,6 +34,8 @@ entity gc_sync_register is
     rst_n_a_i : in  std_logic; -- @suppress "Unused port: rst_n_a_i is not used in cern_general_cores.gc_sync_register(rtl)"
     d_i       : in  std_logic_vector(g_width-1 downto 0);
     q_o       : out std_logic_vector(g_width-1 downto 0));
+  attribute keep                        : string;
+  attribute keep of clk_i               : signal is "true"; -- @suppress "Clock signal 'clk_i' not used as clock"
 
 end gc_sync_register;
 
@@ -42,8 +44,6 @@ end gc_sync_register;
 
 architecture rtl of gc_sync_register is
 
-  attribute keep                        : string;
-  attribute keep of clk_i               : signal is "true"; -- @suppress "Clock signal 'clk_i' not used as clock"
   attribute keep_hierarchy        : string;
   attribute keep_hierarchy of rtl : architecture is "true";
   
