@@ -31,15 +31,15 @@ import logging
     
 async def check_jesd_data(j204_rx_clk,j204c_rx_avst_data,j204c_rx_avst_valid,j204c_link_ready,j204c_rx_cmd_valid,params:jesd_check_params) -> int:
     # first we want to look for the link ready signal to rise high
-    t1 = RisingEdge(signal=j204c_link_ready)
+    t1 = RisingEdge(j204c_link_ready)
     t2 = Timer(time=Decimal(value=500), unit='us') # we should see link ready in 500uS, if not FAIL
     await First(t1, t2)
     assert j204c_link_ready.value==1, "Expected J204C Link ready in less than 500uS"
     # now that the link is ready, we should be able to wait until a Rising edge of the rx_cmd_valid signal
-    t1 = RisingEdge(signal=j204c_rx_cmd_valid)
+    t1 = RisingEdge(j204c_rx_cmd_valid)
     t2 = Timer(time=Decimal(value=10), unit='us')
     await First(t1, t2)
-    await FallingEdge(signal=j204_rx_clk)
+    await FallingEdge(j204_rx_clk)
     frame_cnt = 0
     assert j204c_rx_cmd_valid.value==1, "A CMD valid should occur within 32 clocks of the link ready but no Rising edge was detected"
     assert j204c_rx_avst_valid.value==1, "Data should be valid at this point!"

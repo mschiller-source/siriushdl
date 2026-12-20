@@ -36,8 +36,6 @@ from sirius_python.tb_math_fft_engine_1_0 import tb_math_fft_engine_1_0
 from sirius_python.tb_pseudo_random_gen_1_0 import tb_pseudo_random_gen_1_0_setup
 from sirius_python.tb_math_mult_wide_1_0 import tb_math_mult_wide_1_0_setup
 from sirius_python.compile_cern_general_cores import compile_cern_general_cores
-from sirius_python.compile_verilog_axi import compile_verilog_axi
-from sirius_python.compile_wb2axip import compile_wb2axip
 from sirius_python.compile_siriushdl import compile_siriushdl
 from sirius_python.tb_dbe_subband_generator_demo_1_0 import tb_dbe_subband_generator_demo_1_0
 from sirius_python.sirius_mmap import * # pyright: ignore[reportWildcardImportFromLibrary]

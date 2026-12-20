@@ -4,10 +4,11 @@
 -- 
 --------------------------------------------------------------------------------
 --
--- Unit name:  aximm_cc_1_0
+-- Unit name:  aximm_adapter_1_0
 -- Created by: Matthew Schiller
 -- Created on: June 20, 2024
--- Description: Wraps the wb2axip axixclk.v into SiriusHDL style HDL structures
+-- Description: AXI4 data width adapter with SiriusHDL record ports, around axi_adapter_1_0
+--              (the VHDL translation of the verilog-axi axi_adapter)
 --------------------------------------------------------------------------------
 -- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
 -- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause 
@@ -21,9 +22,7 @@ library cern_general_cores;
 library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
-library verilog_axi;
 
-library wb2axip;
 
 entity aximm_adapter_1_0 is
   generic(
@@ -75,121 +74,6 @@ signal nc_m_axi_wuser       : std_logic_vector(0 downto 0); -- @suppress "Signal
 signal nc_m_axi_arregion    : std_logic_vector(3 downto 0); -- @suppress "Signal nc_m_axi_arregion is never read"
 signal nc_m_axi_aruser      : std_logic_vector(0 downto 0); -- @suppress "Signal nc_m_axi_aruser is never read"
 
-component axi_adapter
-	generic(
-		ADDR_WIDTH           : integer;
-		S_DATA_WIDTH         : integer;
-		S_STRB_WIDTH         : integer;
-		M_DATA_WIDTH         : integer;
-		M_STRB_WIDTH         : integer;
-		ID_WIDTH             : integer;
-		AWUSER_ENABLE        : integer;
-		AWUSER_WIDTH         : integer;
-		WUSER_ENABLE         : integer;
-		WUSER_WIDTH          : integer;
-		BUSER_ENABLE         : integer;
-		BUSER_WIDTH          : integer;
-		ARUSER_ENABLE        : integer;
-		ARUSER_WIDTH         : integer;
-		RUSER_ENABLE         : integer;
-		RUSER_WIDTH          : integer;
-		CONVERT_BURST        : integer;
-		CONVERT_NARROW_BURST : integer;
-		FORWARD_ID           : integer
-	);
-	port(
-		clk            : in  std_logic;
-		rst            : in  std_logic;
-		s_axi_awid     : in  std_logic_vector(ID_WIDTH-1 downto 0);
-		s_axi_awaddr   : in  std_logic_vector(ADDR_WIDTH-1 downto 0);
-		s_axi_awlen    : in  std_logic_vector(7 downto 0);
-		s_axi_awsize   : in  std_logic_vector(2 downto 0);
-		s_axi_awburst  : in  std_logic_vector(1 downto 0);
-		s_axi_awlock   : in  std_logic;
-		s_axi_awcache  : in  std_logic_vector;
-		s_axi_awprot   : in  std_logic_vector;
-		s_axi_awqos    : in  std_logic_vector;
-		s_axi_awregion : in  std_logic_vector;
-		s_axi_awuser   : in  std_logic_vector;
-		s_axi_awvalid  : in  std_logic;
-		s_axi_awready  : out std_logic;
-		s_axi_wdata    : in  std_logic_vector(S_DATA_WIDTH-1 downto 0);
-		s_axi_wstrb    : in  std_logic_vector;
-		s_axi_wlast    : in  std_logic;
-		s_axi_wuser    : in  std_logic_vector;
-		s_axi_wvalid   : in  std_logic;
-		s_axi_wready   : out std_logic;
-		s_axi_bid      : out std_logic_vector(ID_WIDTH-1 downto 0);
-		s_axi_bresp    : out std_logic_vector;
-		s_axi_buser    : out std_logic_vector;
-		s_axi_bvalid   : out std_logic;
-		s_axi_bready   : in  std_logic;
-		s_axi_arid     : in  std_logic_vector(ID_WIDTH-1 downto 0);
-		s_axi_araddr   : in  std_logic_vector(ADDR_WIDTH-1 downto 0);
-		s_axi_arlen    : in  std_logic_vector(7 downto 0);
-		s_axi_arsize   : in  std_logic_vector(2 downto 0);
-		s_axi_arburst  : in  std_logic_vector;
-		s_axi_arlock   : in  std_logic;
-		s_axi_arcache  : in  std_logic_vector;
-		s_axi_arprot   : in  std_logic_vector;
-		s_axi_arqos    : in  std_logic_vector;
-		s_axi_arregion : in  std_logic_vector;
-		s_axi_aruser   : in  std_logic_vector;
-		s_axi_arvalid  : in  std_logic;
-		s_axi_arready  : out std_logic;
-		s_axi_rid      : out std_logic_vector(ID_WIDTH-1 downto 0);
-		s_axi_rdata    : out std_logic_vector(S_DATA_WIDTH-1 downto 0);
-		s_axi_rresp    : out std_logic_vector;
-		s_axi_rlast    : out std_logic;
-		s_axi_ruser    : out std_logic_vector;
-		s_axi_rvalid   : out std_logic;
-		s_axi_rready   : in  std_logic;
-		m_axi_awid     : out std_logic_vector(ID_WIDTH-1 downto 0);
-		m_axi_awaddr   : out std_logic_vector(ADDR_WIDTH-1 downto 0);
-		m_axi_awlen    : out std_logic_vector(7 downto 0);
-		m_axi_awsize   : out std_logic_vector(2 downto 0);
-		m_axi_awburst  : out std_logic_vector;
-		m_axi_awlock   : out std_logic;
-		m_axi_awcache  : out std_logic_vector;
-		m_axi_awprot   : out std_logic_vector;
-		m_axi_awqos    : out std_logic_vector;
-		m_axi_awregion : out std_logic_vector;
-		m_axi_awuser   : out std_logic_vector;
-		m_axi_awvalid  : out std_logic;
-		m_axi_awready  : in  std_logic;
-		m_axi_wdata    : out std_logic_vector(M_DATA_WIDTH-1 downto 0);
-		m_axi_wstrb    : out std_logic_vector;
-		m_axi_wlast    : out std_logic;
-		m_axi_wuser    : out std_logic_vector;
-		m_axi_wvalid   : out std_logic;
-		m_axi_wready   : in  std_logic;
-		m_axi_bid      : in  std_logic_vector(ID_WIDTH-1 downto 0);
-		m_axi_bresp    : in  std_logic_vector;
-		m_axi_buser    : in  std_logic_vector;
-		m_axi_bvalid   : in  std_logic;
-		m_axi_bready   : out std_logic;
-		m_axi_arid     : out std_logic_vector(ID_WIDTH-1 downto 0);
-		m_axi_araddr   : out std_logic_vector(ADDR_WIDTH-1 downto 0);
-		m_axi_arlen    : out std_logic_vector(7 downto 0);
-		m_axi_arsize   : out std_logic_vector(2 downto 0);
-		m_axi_arburst  : out std_logic_vector;
-		m_axi_arlock   : out std_logic;
-		m_axi_arcache  : out std_logic_vector;
-		m_axi_arprot   : out std_logic_vector;
-		m_axi_arqos    : out std_logic_vector;
-		m_axi_arregion : out std_logic_vector;
-		m_axi_aruser   : out std_logic_vector;
-		m_axi_arvalid  : out std_logic;
-		m_axi_arready  : in  std_logic;
-		m_axi_rid      : in  std_logic_vector(ID_WIDTH-1 downto 0);
-		m_axi_rdata    : in  std_logic_vector(M_DATA_WIDTH-1 downto 0);
-		m_axi_rresp    : in  std_logic_vector;
-		m_axi_rlast    : in  std_logic;
-		m_axi_ruser    : in  std_logic_vector;
-		m_axi_rvalid   : in  std_logic;
-		m_axi_rready   : out std_logic
-	);
-end component axi_adapter;
 begin
 o_ctrl_aximm_c_to_w <= ctrl_aximm_c_to_w;
 ctrl_aximm_w_to_c   <= i_ctrl_aximm_w_to_c;
@@ -212,7 +96,7 @@ ctrl_aximm_c_to_w.araddr (c_address_bits_to_zero-1 downto 0) <= (others => '0') 
 ctrl_aximm_c_to_w.arlen   <= unsigned(temp_m_axi_arlen);
 ctrl_aximm_c_to_w.arsize  <= unsigned(temp_m_axi_arsize);
 
-width_adapter_inst : component axi_adapter
+width_adapter_inst : entity siriushdl.axi_adapter_1_0
   generic map(
     ADDR_WIDTH           => c_axiaddr_width,
     S_DATA_WIDTH         => c_data_width_in,

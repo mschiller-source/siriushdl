@@ -8,7 +8,7 @@
 -- Created by: Claude (Anthropic)
 -- Created on: 2026-12-18
 -- Description: VUnit testbench for aximm_cc_1_0, the AXI4 memory mapped clock
---   crossing (a wrapper of the Verilog wb2axip axixclk: mixed language simulators only).
+--   crossing (a wrapper of axixclk_1_0).
 --   Three instances are tested, one for each value of g_ports_to_use:
 --     0 : write and read channels
 --     1 : write channels only

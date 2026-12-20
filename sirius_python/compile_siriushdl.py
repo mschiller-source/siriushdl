@@ -1,21 +1,7 @@
 import os
-import shutil
 from os.path import join
 from vunit.sim_if.factory import SIMULATOR_FACTORY
-def compile_siriushdl(vu,script_dir,includeverilog,args):
-
-  if includeverilog:
-    sim_name=vu.get_simulator_name()
-    print("Including Verilog sources, setting up altera_mf library for simulator:",sim_name)
-    if sim_name=="modelsim":
-      # The Questa editions that come with Quartus have the Intel libraries compiled next to bin/
-      vsim = shutil.which("vsim")
-      questa_root = os.path.dirname(os.path.dirname(vsim)) if vsim else "/tools/quartus/2025.3/questa_fe"
-      vu.add_external_library("altera_mf", join(questa_root, "intel/verilog/altera_mf"))
-    elif sim_name=="rivierapro":
-      vu.add_external_library("altera_mf_ver","/tools/aldec/vendor_libs/2025.04/intel_25.1_verilog/altera_mf_ver")
-    else:
-      print("Warning: Verilog sources included, but no altera_mf library path specified for simulator:",sim_name)
+def compile_siriushdl(vu,script_dir,args):
 
   shdl = vu.add_library("siriushdl")
   shdl.add_source_files(join(script_dir,"ip/pkg_siriushdl/hdl/*.vhd"),allow_empty=True)
@@ -51,11 +37,11 @@ def compile_siriushdl(vu,script_dir,includeverilog,args):
   # axi bypass
   shdl.add_source_files(join(script_dir,"ip/aximm_bypass/hdl/*.vhd"),allow_empty=True)
 
-  # aximm CC
-  if includeverilog:
-    shdl.add_source_files(join(script_dir,"ip/aximm_cc/hdl/*.vhd"),allow_empty=True)
-    shdl.add_source_files(join(script_dir,"ip/aximm_cross_bar/hdl/*.vhd"),allow_empty=True)
-    shdl.add_source_files(join(script_dir,"ip/aximm_adapter/hdl/*.vhd"),allow_empty=True)
+  # AXI4 clock crossing, crossbar and width adapter, with the skid buffer they share
+  shdl.add_source_files(join(script_dir,"ip/skidbuffer/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/aximm_cc/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/aximm_cross_bar/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/aximm_adapter/hdl/*.vhd"),allow_empty=True)
 
 
   # clock checker
@@ -72,15 +58,9 @@ def compile_siriushdl(vu,script_dir,includeverilog,args):
   shdl.add_source_files(join(script_dir,"ip/dsp_nci_spec_analyzer/hdl/*.vhd"),allow_empty=True)
 
   # compile the FFT block
-  if includeverilog:
-    shdl.add_source_files(join(script_dir,"ip/math_fft_wb/testbench/math_fft_quad_port_verilog_1_0.v"),allow_empty=True)
-  else:
-    # use the VHDL model for the quad port ram
-    shdl.add_source_files(join(script_dir,"ip/math_fft_wb/testbench/math_fft_quad_port_verilog_1_0.vhd"),allow_empty=True)
-    #amf=vu.add_library("altera_mf_sim")
-    #amf.add_source_files(join(script_dir,"ip/math_fft_wb/testbench/altera_mf.v"),allow_empty=True)
-    
-    #shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/quad_port_ram.vhd"),allow_empty=True)
+  # The quad port RAM is Verilog (math_fft_quad_port_verilog_1_0.v), written so that Quartus
+  # infers the memory. Simulations use its VHDL model.
+  shdl.add_source_files(join(script_dir,"ip/math_fft_wb/testbench/math_fft_quad_port_verilog_1_0.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/math_fft_quad_port_ram_1_0.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/math_fft_pkg_1_0.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/math_fft_wb/hdl/math_fft_butterfly_1_0.vhd"),allow_empty=True)
@@ -130,19 +110,17 @@ def compile_siriushdl(vu,script_dir,includeverilog,args):
   shdl.add_source_files(join(script_dir,"ip/axis_broadcast/hdl/*.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/eth_mac_ip_adapter/hdl/*.vhd"),allow_empty=True)
   shdl.add_source_files(join(script_dir,"ip/eth_ip_if/hdl/*.vhd"),allow_empty=True)
-  if includeverilog:
-    # Ethernet Blocks needs to be compiled to allow the top level to be compiled
-    #
-    shdl.add_source_files(join(script_dir,"ip/axis_to_aximm/hdl/*.vhd"),allow_empty=True)
-    shdl.add_source_files(join(script_dir,"ip/aximm_datacollector_ddr/hdl/*.vhd"),allow_empty=True)
-    shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/eth_stats/*.vhd"),allow_empty=True)
-    shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_filter/*.vhd"),allow_empty=True)
-    shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_buffer/*.vhd"),allow_empty=True)
-    shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/ingress_port/*.vhd"),allow_empty=True)
-    shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/egress_port/*.vhd"),allow_empty=True)
-    shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/*.vhd"),allow_empty=True)
-    shdl.add_source_files(join(script_dir,"ip/dbe_output_packetizer/hdl/*.vhd"),allow_empty=True)
-    shdl.add_source_files("./ip/dbe_proto_top/hdl/*.vhd",allow_empty=True)
+  # The Ethernet blocks have to be compiled for the top level to compile
+  shdl.add_source_files(join(script_dir,"ip/axis_to_aximm/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/aximm_datacollector_ddr/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/eth_stats/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_filter/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/packet_buffer/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/ingress_port/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/egress_port/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/dbe_switch/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files(join(script_dir,"ip/dbe_output_packetizer/hdl/*.vhd"),allow_empty=True)
+  shdl.add_source_files("./ip/dbe_proto_top/hdl/*.vhd",allow_empty=True)
 
 
   shdl.add_compile_option("ghdl.a_flags",["-frelaxed","-Wshared"])

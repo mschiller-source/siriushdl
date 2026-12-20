@@ -35,11 +35,6 @@ siriushdl.exclude = [
 cern_general_cores.files = ["external_ip/cern_general_cores/*.vhd"]
 cern_general_cores.is_third_party = true
 
-# Verilog libraries (run.py --mixed_hdl). VHDL LS does not read Verilog; the empty libraries
-# let "library wb2axip;" resolve, the Verilog modules instantiated from them stay unknown to it.
-wb2axip.files = []
-verilog_axi.files = []
-
 # VUnit, as add_vhdl_builtins(), add_random() and add_verification_components() compile it for
 # VHDL-2008. The excluded files are the variants for other VHDL standards.
 vunit_lib.files = [

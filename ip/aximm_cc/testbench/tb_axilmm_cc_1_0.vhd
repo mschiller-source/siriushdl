@@ -8,8 +8,7 @@
 -- Created by: Claude (Anthropic)
 -- Created on: 2026-12-18
 -- Description: VUnit testbench for axilmm_cc_1_0, the AXI4-Lite clock crossing
---   (aximm_cc_1_0 with AXI4-Lite records; needs the Verilog wb2axip axixclk:
---   mixed language simulators only).
+--   (aximm_cc_1_0 with AXI4-Lite records).
 --   Worker side (i_worker_*): the VUnit axi_lite_master. Between it and the design
 --   every channel is held off at random, so that requests arrive with gaps and the
 --   responses meet back-pressure.

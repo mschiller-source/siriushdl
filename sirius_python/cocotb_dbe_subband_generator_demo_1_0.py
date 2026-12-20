@@ -568,8 +568,8 @@ def create_config(fftsize,ifftsize):
         #if stage==4:
         #    ifftscale_schedB = ifftscale_schedB + 2**stage
 
-    # Output packets checked on each of the 16 channels. The Python model needs about a minute
-    # for a packet, so the normal run checks 4 and run.py --long checks 32.
+    # Output packets checked on each of the 16 channels. Simulating the design takes about half a
+    # minute of run time for a packet, so the normal run checks 4 and run.py --long checks 32.
     packets_to_check = 32 if os.environ.get("SIRIUS_LONG_TESTS") == "1" else 4
     # A few more go in than are checked, so that the last checked packet comes out
     packets_to_sim = packets_to_check + 8

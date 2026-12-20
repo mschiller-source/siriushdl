@@ -18,4 +18,7 @@ def tb_dbe_proto_top_setup_1_0(lib,ui,root):
     testbench.set_attribute(".noquestafree","true")  # these tests for have issues in free questa, so only run them in other tools
     testbench.set_attribute(".licquestaonly","true")
     testbench.set_attribute(".dbe_top","true")
-    testbench.add_config(name="ShortPPS",generics={"g_pps_clock_hz": 5000})
+    testbench.add_config(name="ShortPPS",generics={
+        "g_pps_clock_hz": 5000,
+        # an absolute path, simulators do not all start in the same directory
+        "g_build_rom_filename": str(root / "ip/aximm_fpga_version/testbench/dpram_init.txt")})

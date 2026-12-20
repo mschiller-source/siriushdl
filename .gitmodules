@@ -1,9 +1,3 @@
-[submodule "external_ip/verilog-axi"]
-	path = external_ip/verilog-axi
-	url = https://github.com/alexforencich/verilog-axi.git
-[submodule "external_ip/verilog-axis"]
-	path = external_ip/verilog-axis
-	url = https://github.com/mschiller-nrao/verilog-axis.git
 [submodule "external_ip/dbe_scripts"]
 	path = external_ip/dbe_scripts
 	url = ../dbe_scripts.git

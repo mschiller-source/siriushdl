@@ -433,13 +433,13 @@ async def gen_jesd_data(adc_data,params,sig_data_from_phy,sig_data_from_phy_vali
     #print("Gen_jesd_data: Waiting for reset")
     sig_data_from_phy._log.info("gen_jesd_data: Waiting for Reset!")
     #await RisingEdge(dut_phy_reset)
-    await RisingEdge(signal=dut_phy_clk)
+    await RisingEdge(dut_phy_clk)
     while dut_phy_reset.value==1:
-       await RisingEdge(signal=dut_phy_clk) 
+       await RisingEdge(dut_phy_clk) 
     await Timer(time=Decimal(15000), unit="ns")
-    await RisingEdge(signal=dut_phy_clk)
-    await RisingEdge(signal=dut_phy_clk)
-    await RisingEdge(signal=dut_phy_clk)
+    await RisingEdge(dut_phy_clk)
+    await RisingEdge(dut_phy_clk)
+    await RisingEdge(dut_phy_clk)
 
     # Now we should be able to use a while loop to pop 32 bit values off the data
     # When we form data:
@@ -472,7 +472,7 @@ async def gen_jesd_data(adc_data,params,sig_data_from_phy,sig_data_from_phy_vali
         sigphy_valid_cnt: int = sigphy_valid_cnt + 1
         sig_data_from_phy.value = temp
         sig_data_from_phy_valid.value = 1
-        await RisingEdge(signal=dut_phy_clk)
+        await RisingEdge(dut_phy_clk)
     sig_data_from_phy.value = 0
     sig_data_from_phy_valid.value = 0
     #print("Gen_jesd_data: Clean Up")

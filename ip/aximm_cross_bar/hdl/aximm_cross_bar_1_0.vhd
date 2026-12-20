@@ -7,7 +7,7 @@
 -- Unit name:  aximm_cross_bar_1_0
 -- Created by: Matthew Schiller
 -- Created on: June 20, 2024
--- Description: Wraps the wb2axip axixbar.v file for easier VHDL use with structures etc, also uses the wrapped axixclk to do clock transitions.
+-- Description: AXI4 crossbar with record ports. Wraps axixbar_1_0 (the VHDL translation of the wb2axip axixbar.v) and uses aximm_cc for the clock crossings.
 --------------------------------------------------------------------------------
 -- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
 -- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause 
@@ -21,7 +21,6 @@ library cern_general_cores;
 library siriushdl;
 use siriushdl.pkg_sirius_def.all;
 use siriushdl.pkg_sirius_axi_def.all;
-library wb2axip;
 
 entity aximm_cross_bar_1_0 is
   generic(
@@ -191,99 +190,6 @@ architecture aximm_cross_bar_1_0_arch of aximm_cross_bar_1_0 is
   signal M_AXI_RLAST                : std_logic_vector(g_downstream_workers-1 downto 0);
 
 
-component axixbar
-	generic(
-		C_AXI_DATA_WIDTH : integer;
-		C_AXI_ADDR_WIDTH : integer;
-		C_AXI_ID_WIDTH   : integer;
-		NM               : integer;
-		NS               : integer;
-		SLAVE_ADDR       : std_logic_vector;
-		SLAVE_MASK       : std_logic_vector;
-		OPT_LOWPOWER     : integer;
-		OPT_LINGER       : integer;
-		OPT_QOS          : integer;
-		LGMAXBURST       : integer
-	);
-	port(
-		S_AXI_ACLK    : in  std_logic;
-		S_AXI_ARESETN : in  std_logic;
-		S_AXI_AWVALID : in  std_logic_vector(NM-1 downto 0);
-		S_AXI_AWREADY : out std_logic_vector(NM-1 downto 0);
-		S_AXI_AWID    : in  std_logic_vector((NM*C_AXI_ID_WIDTH)-1 downto 0);
-		S_AXI_AWADDR  : in  std_logic_vector((NM*C_AXI_ADDR_WIDTH)-1 downto 0);
-		S_AXI_AWLEN   : in  std_logic_vector((NM*8)-1 downto 0);
-		S_AXI_AWSIZE  : in  std_logic_vector((NM*3)-1 downto 0);
-		S_AXI_AWBURST : in  std_logic_vector((NM*2)-1 downto 0);
-		S_AXI_AWLOCK  : in  std_logic_vector(NM-1 downto 0);
-		S_AXI_AWCACHE : in  std_logic_vector((NM*4)-1 downto 0);
-		S_AXI_AWPROT  : in  std_logic_vector((NM*3)-1 downto 0);
-		S_AXI_AWQOS   : in  std_logic_vector((NM*4)-1 downto 0);
-		S_AXI_WVALID  : in  std_logic_vector(NM-1 downto 0);
-		S_AXI_WREADY  : out std_logic_vector(NM-1 downto 0);
-		S_AXI_WDATA   : in  std_logic_vector((NM*C_AXI_DATA_WIDTH)-1 downto 0);
-		S_AXI_WSTRB   : in  std_logic_vector((NM*(C_AXI_DATA_WIDTH/8))-1 downto 0);
-		S_AXI_WLAST   : in  std_logic_vector(NM-1 downto 0);
-		S_AXI_BVALID  : out std_logic_vector(NM-1 downto 0);
-		S_AXI_BREADY  : in  std_logic_vector(NM-1 downto 0);
-		S_AXI_BID     : out std_logic_vector((NM*C_AXI_ID_WIDTH)-1 downto 0);
-		S_AXI_BRESP   : out std_logic_vector((NM*2)-1 downto 0);
-		S_AXI_ARVALID : in  std_logic_vector(NM-1 downto 0);
-		S_AXI_ARREADY : out std_logic_vector(NM-1 downto 0);
-		S_AXI_ARID    : in  std_logic_vector((NM*C_AXI_ID_WIDTH)-1 downto 0);
-		S_AXI_ARADDR  : in  std_logic_vector((NM*C_AXI_ADDR_WIDTH)-1 downto 0);
-		S_AXI_ARLEN   : in  std_logic_vector((NM*8)-1 downto 0);
-		S_AXI_ARSIZE  : in  std_logic_vector((NM*3)-1 downto 0);
-		S_AXI_ARBURST : in  std_logic_vector((NM*2)-1 downto 0);
-		S_AXI_ARLOCK  : in  std_logic_vector(NM-1 downto 0);
-		S_AXI_ARCACHE : in  std_logic_vector((NM*4)-1 downto 0);
-		S_AXI_ARPROT  : in  std_logic_vector((NM*3)-1 downto 0);
-		S_AXI_ARQOS   : in  std_logic_vector((NM*4)-1 downto 0);
-		S_AXI_RVALID  : out std_logic_vector(NM-1 downto 0);
-		S_AXI_RREADY  : in  std_logic_vector(NM-1 downto 0);
-		S_AXI_RID     : out std_logic_vector((NM*C_AXI_ID_WIDTH)-1 downto 0);
-		S_AXI_RDATA   : out std_logic_vector((NM*C_AXI_DATA_WIDTH)-1 downto 0);
-		S_AXI_RRESP   : out std_logic_vector((NM*2)-1 downto 0);
-		S_AXI_RLAST   : out std_logic_vector(NM-1 downto 0);
-		M_AXI_AWVALID : out std_logic_vector(NS-1 downto 0);
-		M_AXI_AWREADY : in  std_logic_vector(NS-1 downto 0);
-		M_AXI_AWID    : out std_logic_vector((NS*C_AXI_ID_WIDTH)-1 downto 0);
-		M_AXI_AWADDR  : out std_logic_vector((NS*C_AXI_ADDR_WIDTH)-1 downto 0);
-		M_AXI_AWLEN   : out std_logic_vector((NS*8)-1 downto 0);
-		M_AXI_AWSIZE  : out std_logic_vector((NS*3)-1 downto 0);
-		M_AXI_AWBURST : out std_logic_vector((NS*2)-1 downto 0);
-		M_AXI_AWLOCK  : out std_logic_vector(NS-1 downto 0);
-		M_AXI_AWCACHE : out std_logic_vector((NS*4)-1 downto 0);
-		M_AXI_AWPROT  : out std_logic_vector((NS*3)-1 downto 0);
-		M_AXI_AWQOS   : out std_logic_vector((NS*4)-1 downto 0);
-		M_AXI_WVALID  : out std_logic_vector(NS-1 downto 0);
-		M_AXI_WREADY  : in  std_logic_vector(NS-1 downto 0);
-		M_AXI_WDATA   : out std_logic_vector((NS*C_AXI_DATA_WIDTH)-1 downto 0);
-		M_AXI_WSTRB   : out std_logic_vector((NS*(C_AXI_DATA_WIDTH/8))-1 downto 0);
-		M_AXI_WLAST   : out std_logic_vector(NS-1 downto 0);
-		M_AXI_BVALID  : in  std_logic_vector(NS-1 downto 0);
-		M_AXI_BREADY  : out std_logic_vector(NS-1 downto 0);
-		M_AXI_BID     : in  std_logic_vector((NS*C_AXI_ID_WIDTH)-1 downto 0);
-		M_AXI_BRESP   : in  std_logic_vector((NS*2)-1 downto 0);
-		M_AXI_ARVALID : out std_logic_vector(NS-1 downto 0);
-		M_AXI_ARREADY : in  std_logic_vector(NS-1 downto 0);
-		M_AXI_ARID    : out std_logic_vector((NS*C_AXI_ID_WIDTH)-1 downto 0);
-		M_AXI_ARADDR  : out std_logic_vector((NS*C_AXI_ADDR_WIDTH)-1 downto 0);
-		M_AXI_ARLEN   : out std_logic_vector((NS*8)-1 downto 0);
-		M_AXI_ARSIZE  : out std_logic_vector((NS*3)-1 downto 0);
-		M_AXI_ARBURST : out std_logic_vector((NS*2)-1 downto 0);
-		M_AXI_ARLOCK  : out std_logic_vector(NS-1 downto 0);
-		M_AXI_ARCACHE : out std_logic_vector((NS*4)-1 downto 0);
-		M_AXI_ARQOS   : out std_logic_vector((NS*4)-1 downto 0);
-		M_AXI_ARPROT  : out std_logic_vector((NS*3)-1 downto 0);
-		M_AXI_RVALID  : in  std_logic_vector(NS-1 downto 0);
-		M_AXI_RREADY  : out std_logic_vector(NS-1 downto 0);
-		M_AXI_RID     : in  std_logic_vector((NS*C_AXI_ID_WIDTH)-1 downto 0);
-		M_AXI_RDATA   : in  std_logic_vector((NS*C_AXI_DATA_WIDTH)-1 downto 0);
-		M_AXI_RRESP   : in  std_logic_vector((NS*2)-1 downto 0);
-		M_AXI_RLAST   : in  std_logic_vector(NS-1 downto 0)
-	);
-end component axixbar;
 function f_unroll (data : unsigned_array(g_downstream_workers-1 downto 0)) return std_logic_vector is
 variable data_to_return : std_logic_vector((g_downstream_workers*g_axi_addr_width)-1 downto 0);
 begin
@@ -453,7 +359,7 @@ begin
     end if;
   end process rst_gen_proc;
 
-  xbar_inst : component axixbar
+  xbar_inst : entity siriushdl.axixbar_1_0
     generic map(
       C_AXI_DATA_WIDTH => g_axi_data_width,
       C_AXI_ADDR_WIDTH => g_axi_addr_width,

@@ -9,8 +9,7 @@
 -- Created on: 2026-12-18
 -- Description: VUnit testbench for axis_to_aximm_1_0, which writes an AXI stream to
 --   an AXI4 memory mapped bus under control of AXI4-Lite registers on a clock of their
---   own (a wrapper of the Verilog wb2axip axis2mm and of axilmm_cc_1_0: mixed language
---   simulators only). Two instances are tested:
+--   own (a wrapper of axis2mm_1_0 and of axilmm_cc_1_0). Two instances are tested:
 --     0 : the default generics, 64 bit stream data, AXI clock faster than the
 --         register clock
 --     1 : 32 bit addresses of which 24 are used, a 4 bit ID of 9, lengths of up to

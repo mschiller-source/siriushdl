@@ -8,8 +8,7 @@
 -- Created by: Claude (Anthropic)
 -- Created on: 2026-12-18
 -- Description: VUnit testbench for aximm_adapter_1_0, the AXI4 memory mapped data
---   width adapter (a wrapper of the Verilog verilog-axi axi_adapter: mixed language
---   simulators only). Four instances are tested:
+--   width adapter (a wrapper of axi_adapter_1_0). Four instances are tested:
 --     0 : 32 bit to  64 bit (the default of g_data_width_out)
 --     1 : 64 bit to  32 bit
 --     2 : 64 bit to  64 bit

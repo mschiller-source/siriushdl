@@ -98,8 +98,8 @@ async def dbe_top_test(dut):
     dut.i_sys_ref.value=0
     dut.i_data_from_phyA.value=0
     dut.i_data_from_phyB.value=0
-    dut.i_data_from_phyA_valid=0
-    dut.i_data_from_phyB_valid=0
+    dut.i_data_from_phyA_valid.value=0
+    dut.i_data_from_phyB_valid.value=0
 
 
     axil_master = AxiLiteMaster(AxiLiteBus.from_prefix(entity=dut, prefix="aximml"),

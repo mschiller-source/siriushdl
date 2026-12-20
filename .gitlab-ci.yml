@@ -20,25 +20,12 @@
 # and the pipeline does not wait for it. The GHDL job leaves out the testbenches with the
 # .noghdl attribute, which take many hours in GHDL.
 #
-# The ModelSim job is started by hand too. It runs Questa Altera Starter Edition, which is
-# not in the image. The fpga tag puts the jobs on the runner that mounts the host's
-# tool installs on /tools (read-only) and gives the job container the MAC address the license
-# in /tools/altera_license.dat is tied to. That runner puts its containers on their own Docker
-# network, so the dev container, which has the same MAC address, can keep running.
-# The job leaves out the testbenches with the .noquestafree attribute.
+# The long job runs NVC with --long and only the testbenches that --long makes longer (run.py
+# gives them the .long attribute): the AXI stream buffer, the spectrum analyzer and the subband
+# generator demo (which takes hours and only runs here). It is started by hand.
 #
-# The other two ModelSim jobs do not repeat what the ModelSim job runs. run.py gives the
-# testbenches attributes for that:
-#   .mixed_hdl   the testbenches that only exist with --mixed_hdl
-#   .long        the testbenches that --long makes longer
-#
-# The mixed language job runs with --mixed_hdl and only the .mixed_hdl testbenches: the blocks
-# that wrap Verilog sources. It runs in scheduled pipelines (Build > Pipeline schedules, e.g.
-# nightly) and can be started by hand in any other pipeline.
-#
-# The long job runs with --long and only the .long testbenches: the AXI stream buffer, the
-# spectrum analyzer and the subband generator demo (32 packets for a channel instead of 4).
-# It is started by hand and takes several hours.
+# All of the library is VHDL, so no job needs a commercial simulator. The jobs still have the
+# fpga tag: FPGA simulation and place and route jobs always run on that runner.
 #
 # The image provides GHDL, NVC and a Python environment with VCST, VUnit, cocotb and pytest,
 # all on PATH. VUNIT_SIMULATOR chooses the simulator for VUnit, VCST and cocotb.
@@ -62,13 +49,13 @@ stages:
   - Lint
   - Sim
   - GHDL
-  - ModelSim
+  - Long
 
 # What every job needs: the image, the runner and the Python packages
 .setup:
   image: $FPGA_IMAGE
   needs: []
-  # The runner with /tools and the licensed MAC address, which the ModelSim jobs need
+  # FPGA simulation jobs always run on the FPGA runner
   tags:
     - fpga
   variables:
@@ -138,48 +125,14 @@ ghdl_sim:
   when: manual
   allow_failure: true
 
-# All ModelSim jobs
-.modelsim:
+# Only the testbenches that --long makes longer
+nvc_long_sim:
   extends: .sim
-  stage: ModelSim
+  stage: Long
   variables:
-    VUNIT_SIMULATOR: modelsim
+    VUNIT_SIMULATOR: nvc
+    RUN_ARGS: --long --with-attributes .long
     RUNNER_SCRIPT_TIMEOUT: 72h
-  script:
-    # Questa comes from the runner's /tools mount, not from the image. Job shells are not
-    # login shells, so the script that puts it on PATH and sets the license is read here.
-    - . /etc/profile.d/fpga-tools.sh
-    - command -v vsim || { echo "vsim not found - the runner has to mount the tool installs on /tools, see the top of .gitlab-ci.yml"; exit 1; }
-    - !reference [.sim, script]
-
-modelsim_sim:
-  extends: .modelsim
-  variables:
-    # --unique-sim starts a simulator for each test: run.py can then end a simulator that has
-    # finished its test but does not return, which Questa does now and then.
-    RUN_ARGS: --without-attributes .noquestafree --unique-sim
   # Started by hand; allow_failure keeps the pipeline from waiting for it
   when: manual
   allow_failure: true
-
-# Only the testbenches that --long makes longer. --mixed_hdl is there because the subband
-# generator demo is only registered with it. Expect several hours.
-modelsim_long_sim:
-  extends: .modelsim
-  variables:
-    RUN_ARGS: --long --mixed_hdl --with-attributes .long --without-attributes .noquestafree --unique-sim
-  # Started by hand; allow_failure keeps the pipeline from waiting for it
-  when: manual
-  allow_failure: true
-
-# Only the testbenches that exist with --mixed_hdl alone; modelsim_sim runs the others
-modelsim_mixed_sim:
-  extends: .modelsim
-  variables:
-    RUN_ARGS: --mixed_hdl --with-attributes .mixed_hdl --without-attributes .noquestafree --unique-sim
-  # In scheduled pipelines it runs by itself; in the others it is started by hand
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "schedule"
-      allow_failure: true
-    - when: manual
-      allow_failure: true
