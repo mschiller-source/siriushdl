@@ -77,9 +77,8 @@ async def resetMacIp(dut, dutCore:Core):
   await bridge(dutCore.releaseEthernetMacIpGlobalReset)()
   await bridge(dutCore.releaseEthernetMacIpTxReset)()
   await bridge(dutCore.releaseEthernetMacIpRxReset)()
-  # Reset 4 = the MAC TX clock domain of the adapter, which holds the bus registers (g_*_seg_bus_if_regs).
-  # EthernetMacIpAdapter has no function of its own for it.
-  await bridge(dutCore.axiResets.releaseReset)(4)
+  # The adapter's own logic in the MAC TX clock domain
+  await bridge(dutCore.releaseMacTxClkReset)()
 
   dut._log.info("Waiting for MAC IP TX to initialize")
   txInitStatus = await bridge(dutCore.getIpTxInitStatus)()
