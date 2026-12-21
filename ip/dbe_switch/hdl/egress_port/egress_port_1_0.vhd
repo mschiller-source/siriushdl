@@ -610,9 +610,10 @@ begin
     begin
       -- Dont' output to the output selector
       rd_seg_bus_if(src).valid     <= '0';
-      rd_seg_bus_if(src).inframe   <= (i_src_seg_bus_if(src).inframe'range=>'0');
-      rd_seg_bus_if(src).data      <= (i_src_seg_bus_if(src).data'range=>(i_src_seg_bus_if(src).data(0)'range=>'0'));
-      rd_seg_bus_if(src).eop_empty <= (i_src_seg_bus_if(src).eop_empty'range=>(i_src_seg_bus_if(src).eop_empty(0)'range=>'0'));
+      -- Not with the ranges of i_src_seg_bus_if(src): that element does not exist when g_num_srcs < c_max_srcs
+      rd_seg_bus_if(src).inframe   <= (others=>'0');
+      rd_seg_bus_if(src).data      <= (others=>(others=>'0'));
+      rd_seg_bus_if(src).eop_empty <= (others=>(others=>'0'));
 
       rd_pkt_avail(src) <= '0';
       rd_pkt_abort(src) <= '0';

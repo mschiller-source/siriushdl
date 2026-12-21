@@ -13,17 +13,16 @@
 --   The address of a burst picks the worker: worker k gets the bursts for which
 --   (address and g_worker_mask(k)) = g_worker_address(k). An address of no worker
 --   is answered by the crossbar itself with the response "11". Any port can have
---   a clock of its own, and a port with a clock of its own can be made write only
---   or read only.
+--   a clock of its own, and any port can be made write only or read only.
 --
 --   This file holds three design units:
 --     tb_aximm_cross_bar_1_0_pkg      the list of tests
 --     aximm_cross_bar_1_0_harness     one crossbar with everything around it, and
 --                                     the tests themselves (process stimulus)
---     tb_aximm_cross_bar_1_0          the VUnit testbench: five harnesses side by
+--     tb_aximm_cross_bar_1_0          the VUnit testbench: six harnesses side by
 --                                     side, and which test runs on which of them
 --
---   The five crossbars (a test runs on several of them at a time):
+--   The six crossbars (a test runs on several of them at a time):
 --     plain         : 3 controllers, 3 workers, 32 bit addresses, 32 bit data, 8 bit
 --                     IDs (the default generics), one clock, address map with holes
 --     datacollector : as in aximm_datacollector_ddr_1_0 and _2_0. 2 controllers, 1
@@ -36,6 +35,8 @@
 --                     both sides have clocks of their own; port 1 is write only and
 --                     port 2 is read only, on both sides. Port 3 is on the crossbar clock
 --     single        : 1 controller, 2 workers, 16 bit addresses, 16 bit data, 2 bit IDs
+--     one_clock     : 3 controllers, 3 workers. Port 1 is write only and port 2 is read
+--                     only, on both sides, as in "crossings" but all on one clock
 --
 --   Around each crossbar:
 --     * Controller side: one process per AXI channel, fed from queues by the process
@@ -67,8 +68,7 @@
 --       worker are answered with "11" and reach no worker.
 --     unmapped_writes_back_to_back_keep_their_ids : several writes to addresses of no
 --       worker, the address beat of one before the data of the one before it is through.
---       The Verilog axixbar answers the first write with the ID of the second, and this
---       test fails. All other tests keep such writes apart.
+--       (The Verilog axixbar answered the first write with the ID of the second.)
 --     worker_error_responses_reach_their_controller : workers answer some bursts with
 --       an error, also while another controller gets OKAY from the same worker.
 --     back_pressure_on_every_channel          : slow workers, slow controllers. Every
@@ -76,10 +76,9 @@
 --     write_only_controller_takes_no_reads, read_only_controller_takes_no_writes,
 --     write_only_worker_gets_no_reads, read_only_worker_gets_no_writes : the dead
 --       channels of the write only and read only ports of "crossings".
+--     one_clock_...                           : the same four checks on "one_clock".
 --     datacollector_write_only_controller_takes_no_reads : the same check for the
---       write only controller of the data collector. This port has no clock of its
---       own, and there the crossbar ignores g_upstream_controller_ports_to_use: a
---       read goes through, and this test fails. The generic says "no reads can occur".
+--       write only controller of the data collector.
 --     reset_in_the_middle_of_traffic          : reset with bursts in flight, three
 --       times; all outputs are idle afterwards and traffic passes again.
 --------------------------------------------------------------------------------
@@ -328,11 +327,9 @@ begin
 end function f_half_period;
 
 -- An address beat as it travels through the queues
--- hold: the controller keeps the beat back until it has this many write responses (-1: no wait)
-procedure push_address_beat(queue : queue_t; hold : integer; id : natural; address : unsigned; beats : positive;
+procedure push_address_beat(queue : queue_t; id : natural; address : unsigned; beats : positive;
                             burst : natural; lock : natural; cache : natural; prot : natural; qos : natural) is
 begin
-  push(queue, hold);
   push(queue, id);
   push_std_ulogic_vector(queue, std_logic_vector(address));
   push(queue, beats-1);
@@ -355,7 +352,6 @@ procedure check_at_worker(w : natural; is_write : boolean;
   variable c         : natural := 0;
   variable local     : natural;
   variable expected  : std_logic_vector(g_addr_width-1 downto 0);
-  variable hold      : integer;
 begin
   controller    := -1;
   local_address := 0;
@@ -385,7 +381,6 @@ begin
     check_failed(name & " got a burst for address " & to_hstring(address) & " that controller " & to_string(c) & " did not send to it");
     return;
   end if;
-  hold := pop_integer(queue); -- of no use here
   check_equal(id, pop_integer(queue), name & " ID");
   expected := pop_std_ulogic_vector(queue);
   check_equal(std_logic_vector(address), expected, name & " address");
@@ -455,8 +450,6 @@ begin
     variable error_value  : std_logic_vector(1 downto 0) := "00";
     variable errors_sent  : natural := 0;
     variable unmapped     : natural := 0;                                   -- bursts sent to addresses of no worker
-    variable last_unmapped : boolean_vector(0 to g_controllers-1) := (others => false); -- the last write of a controller was one of these
-    variable back_to_back : boolean := false;                               -- let two of these writes follow each other at once
     -- the last burst of write_burst, for read_back
     variable last_data    : std_logic_vector(256*g_data_width-1 downto 0);
     variable last_offset  : natural;
@@ -569,7 +562,6 @@ begin
 
     -- Queue the address beat of a burst for controller c. to_worker is where it must show up.
     procedure push_address(c : natural; is_write : boolean; to_worker : integer; id : natural; address : unsigned; beats : positive) is
-      variable hold  : integer := -1;
       variable burst : natural := 1; -- INCR
       variable lock  : natural := rnd.RandInt(0, 1);
       variable cache : natural := rnd.RandInt(0, 15);
@@ -580,21 +572,15 @@ begin
         burst := 0; -- FIXED, the same thing as INCR for a single beat
       end if;
       if is_write then
-        -- A write to an address of no worker waits for the response of the one before it,
-        -- unless a test asks for them back to back (see write_unmapped)
-        if to_worker < 0 and last_unmapped(c) and not back_to_back then
-          hold := b_expected(c);
-        end if;
-        last_unmapped(c) := to_worker < 0;
-        push_address_beat(aw_queue(c), hold, id, address, beats, burst, lock, cache, prot, qos);
+        push_address_beat(aw_queue(c), id, address, beats, burst, lock, cache, prot, qos);
         if to_worker >= 0 then
-          push_address_beat(worker_aw_queue(c*g_workers + to_worker), hold, id, address, beats, burst, lock, cache, prot, qos);
+          push_address_beat(worker_aw_queue(c*g_workers + to_worker), id, address, beats, burst, lock, cache, prot, qos);
           sent_aw(c*g_workers + to_worker) := sent_aw(c*g_workers + to_worker) + 1;
         end if;
       else
-        push_address_beat(ar_queue(c), hold, id, address, beats, burst, lock, cache, prot, qos);
+        push_address_beat(ar_queue(c), id, address, beats, burst, lock, cache, prot, qos);
         if to_worker >= 0 then
-          push_address_beat(worker_ar_queue(c*g_workers + to_worker), hold, id, address, beats, burst, lock, cache, prot, qos);
+          push_address_beat(worker_ar_queue(c*g_workers + to_worker), id, address, beats, burst, lock, cache, prot, qos);
           sent_ar(c*g_workers + to_worker) := sent_ar(c*g_workers + to_worker) + 1;
         end if;
       end if;
@@ -702,10 +688,6 @@ begin
     end procedure read_back;
 
     -- Controller c writes to an address of no worker: the crossbar takes the data and answers "11".
-    -- The address beat of such a write is kept back until the write before it has its
-    -- response, if that was such a write too: the crossbar gives the first of two such writes
-    -- the ID of the second when the second address beat comes before the last data beat of
-    -- the first. Only the test t_unmapped_back_to_back sends them without waiting.
     procedure write_unmapped(c : natural; beats : positive) is
       variable id      : natural;
       variable address : unsigned(g_addr_width-1 downto 0);
@@ -811,7 +793,6 @@ begin
       sent_ar    := (others => 0);
       write_ptr  := (others => 0);
       read_ptr   := (others => 0);
-      last_unmapped := (others => false);
       wait for 1 us;
       wait until rising_edge(xbar_clk);
       reset <= '0';
@@ -988,7 +969,6 @@ begin
       when t_unmapped_back_to_back =>
         -- The address beat of the second write is there before the data of the first is
         -- through. Each write must get its own ID back.
-        back_to_back := true;
         for c in 0 to g_controllers-1 loop
           if g_controller_ports(c)/=2 then
             for burst in 1 to 20 loop
@@ -1225,7 +1205,6 @@ begin
 
     aw_channel : process
       variable rnd  : RandomPType;
-      variable hold : integer;
     begin
       rnd.InitSeed(get_string_seed(g_seed, g_name & "aw" & to_string(c)));
       ctrl_c_to_w(c).awvalid <= '0';
@@ -1241,10 +1220,6 @@ begin
       loop
         wait until rising_edge(ctrl_clk(c));
         if reset='0' and not is_empty(aw_queue(c)) and rnd.RandInt(0, 99) < ctrl_valid_percent then
-          hold := pop_integer(aw_queue(c));
-          while reset='0' and b_done(c) < hold loop
-            wait until rising_edge(ctrl_clk(c));
-          end loop;
           ctrl_c_to_w(c).awid    <= to_unsigned(pop_integer(aw_queue(c)), g_id_width);
           ctrl_c_to_w(c).awaddr  <= unsigned(pop_std_ulogic_vector(aw_queue(c)));
           ctrl_c_to_w(c).awlen   <= to_unsigned(pop_integer(aw_queue(c)), 8);
@@ -1308,7 +1283,6 @@ begin
 
     ar_channel : process
       variable rnd  : RandomPType;
-      variable hold : integer;
     begin
       rnd.InitSeed(get_string_seed(g_seed, g_name & "ar" & to_string(c)));
       ctrl_c_to_w(c).arvalid <= '0';
@@ -1324,7 +1298,6 @@ begin
       loop
         wait until rising_edge(ctrl_clk(c));
         if reset='0' and not is_empty(ar_queue(c)) and rnd.RandInt(0, 99) < ctrl_valid_percent then
-          hold := pop_integer(ar_queue(c)); -- reads never wait
           ctrl_c_to_w(c).arid    <= to_unsigned(pop_integer(ar_queue(c)), g_id_width);
           ctrl_c_to_w(c).araddr  <= unsigned(pop_std_ulogic_vector(ar_queue(c)));
           ctrl_c_to_w(c).arlen   <= to_unsigned(pop_integer(ar_queue(c)), 8);
@@ -1769,17 +1742,18 @@ entity tb_aximm_cross_bar_1_0 is
 end entity tb_aximm_cross_bar_1_0;
 
 architecture tb_aximm_cross_bar_1_0_arch of tb_aximm_cross_bar_1_0 is
-constant c_num_uuts      : integer := 5;
+constant c_num_uuts      : integer := 6;
 constant c_plain         : integer := 0;
 constant c_datacollector : integer := 1;
 constant c_demo          : integer := 2;
 constant c_crossings     : integer := 3;
 constant c_single        : integer := 4;
+constant c_one_clock     : integer := 5;
 subtype t_uuts is std_logic_vector(0 to c_num_uuts-1);
-constant c_all           : t_uuts := "11111";
-constant c_asynchronous  : t_uuts := "01010"; -- those with clocks of their own on some ports
-constant c_two_ctrl      : t_uuts := "11110"; -- those with two or more controllers
-constant c_two_workers   : t_uuts := "10011"; -- those with two or more workers
+constant c_all           : t_uuts := "111111";
+constant c_asynchronous  : t_uuts := "010100"; -- those with clocks of their own on some ports
+constant c_two_ctrl      : t_uuts := "111101"; -- those with two or more controllers
+constant c_two_workers   : t_uuts := "100111"; -- those with two or more workers
 
 signal test         : t_test := t_every_pair;
 signal run_uut      : t_uuts := (others => '0');
@@ -1843,6 +1817,14 @@ begin
         run_on(f_only(c_crossings), t_wo_worker);
       elsif run("read_only_worker_gets_no_writes") then
         run_on(f_only(c_crossings), t_ro_worker);
+      elsif run("one_clock_write_only_controller_takes_no_reads") then
+        run_on(f_only(c_one_clock), t_wo_controller);
+      elsif run("one_clock_read_only_controller_takes_no_writes") then
+        run_on(f_only(c_one_clock), t_ro_controller);
+      elsif run("one_clock_write_only_worker_gets_no_reads") then
+        run_on(f_only(c_one_clock), t_wo_worker);
+      elsif run("one_clock_read_only_worker_gets_no_writes") then
+        run_on(f_only(c_one_clock), t_ro_worker);
       elsif run("datacollector_write_only_controller_takes_no_reads") then
         run_on(f_only(c_datacollector), t_wo_controller);
       elsif run("reset_in_the_middle_of_traffic") then
@@ -2001,5 +1983,34 @@ begin
       i_other_clocks => other_clocks,
       o_done         => done(c_single),
       o_bursts       => bursts(c_single));
+
+  -- Write only and read only ports on the clock of the crossbar
+  one_clock_inst : entity work.aximm_cross_bar_1_0_harness
+    generic map (
+      g_name                   => "one_clock",
+      g_seed                   => runner_cfg,
+      g_controllers            => 3,
+      g_controller_ports       => (0 => 0, 1 => 1, 2 => 2),
+      g_controller_async       => "000",
+      g_controller_half_period => (5 ns, 5 ns, 5 ns),
+      g_workers                => 3,
+      g_worker_ports           => (0 => 0, 1 => 1, 2 => 2),
+      g_worker_async           => "000",
+      g_worker_half_period     => (5 ns, 5 ns, 5 ns),
+      g_addr_width             => 32,
+      g_data_width             => 32,
+      g_id_width               => 4,
+      g_linger_cycles          => 4,
+      g_max_burst_log2         => 3,
+      g_worker_address         => (0 => x"10000000", 1 => x"20000000", 2 => x"80000000"),
+      g_worker_mask            => (0 => x"F0000000", 1 => x"F0000000", 2 => x"C0000000"),
+      g_memory_bits            => 16,
+      g_max_beats              => 16)
+    port map (
+      i_test         => test,
+      i_run          => run_uut(c_one_clock),
+      i_other_clocks => other_clocks,
+      o_done         => done(c_one_clock),
+      o_bursts       => bursts(c_one_clock));
 
 end architecture tb_aximm_cross_bar_1_0_arch;

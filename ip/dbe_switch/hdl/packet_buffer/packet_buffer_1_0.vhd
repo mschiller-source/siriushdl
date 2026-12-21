@@ -317,8 +317,9 @@ rd_pkt_ram_underflow <= '0';
     -- Use data from write/read side directly since wr_clk/rd_clk are synchronous
 
      -- meta_fifo_rd_en is unused since there isn't a FIFO to read from
-     meta_fifo_rd_valid    <= meta_fifo_wr_en;
-     meta_fifo_pkt_rd_blen <= meta_fifo_pkt_wr_blen;
+     meta_fifo_rd_valid     <= meta_fifo_wr_en;
+     meta_fifo_pkt_rd_abort <= meta_fifo_pkt_wr_abort;
+     meta_fifo_pkt_rd_blen  <= meta_fifo_pkt_wr_blen;
      meta_fifo_rd_count    <= (others=>'0');
 
     pkt_ram_rd_addr_min <= pkt_ram_rd_addr(0);

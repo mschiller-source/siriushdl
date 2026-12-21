@@ -8,6 +8,7 @@
 #--Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA. 
 #-- Licensed under the 3-Clause BSD License Available from: https://opensource.org/license/bsd-3-clause
 #--------------------------------------------------------------------------------
+import asyncio
 import typing
 import cocotb
 from vcst.utils import set_top_level
@@ -147,15 +148,24 @@ def parameterize_test(coroutine, test_name, *args, **kwargs):
     Use this in place of vcst.utils.parameterize_test. It does the same and also ends every test on
     a timer: GHDL ignores the request to finish the simulation when cocotb makes it from a value
     change callback, which is where a test ends whose last await was for a clock edge or for a task
-    that finishes on one. The simulation then runs forever after the test has passed.
+    that finishes on one. The simulation then runs forever after the test has passed. The timer also
+    comes after a test that failed or called cocotb.pass_test, which both end it with an exception.
     """
     module_globals = sys._getframe(1).f_globals
     if test_name in module_globals:
         raise Exception(f"{test_name} is already defined on cocotb module {module_globals['__name__']}")
 
     async def test_helper(dut):
-        await coroutine(dut, *args, **kwargs)
+        result = None
+        try:
+            await coroutine(dut, *args, **kwargs)
+        except asyncio.CancelledError:
+            raise
+        except BaseException as exc:  # a failure, or the exception with which cocotb.pass_test ends a test
+            result = exc
         await Timer(1, unit="ns")
+        if result is not None:
+            raise result
 
     # cocotb uses __qualname__ in its results and the name to select the test: make them the same
     test_helper.__name__ = test_name

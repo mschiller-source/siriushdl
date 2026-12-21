@@ -21,8 +21,8 @@
 # .noghdl attribute, which take many hours in GHDL.
 #
 # The long job runs NVC with --long and only the testbenches that --long makes longer (run.py
-# gives them the .long attribute): the AXI stream buffer, the spectrum analyzer and the subband
-# generator demo (which takes hours and only runs here). It is started by hand.
+# gives them the .long attribute): the AXI stream buffer, the spectrum analyzer, the egress port
+# of the switch and the subband generator demo (which takes hours and only runs here). It is started by hand.
 #
 # All of the library is VHDL, so no job needs a commercial simulator. The jobs still have the
 # fpga tag: FPGA simulation and place and route jobs always run on that runner.

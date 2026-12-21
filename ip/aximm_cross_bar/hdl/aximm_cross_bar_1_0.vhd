@@ -236,9 +236,24 @@ begin
 
     upstream_nocc_generate : if g_worker_clk_is_async(idx) = '0' generate
     begin
-      upstream_controller_c_to_w(idx) <= i_aximm_c_to_w(idx);
-      o_aximm_w_to_c(idx)             <= upstream_controller_w_to_c(idx);
-
+      -- A write only port takes no read requests and a read only port takes no writes, the
+      -- same as with the clock crossing: such a request is never accepted.
+      upstream_ports_proc : process(all)
+      begin
+        upstream_controller_c_to_w(idx) <= i_aximm_c_to_w(idx);
+        o_aximm_w_to_c(idx)             <= upstream_controller_w_to_c(idx);
+        if g_upstream_controller_ports_to_use(idx) = 1 then
+          upstream_controller_c_to_w(idx).arvalid <= '0';
+          o_aximm_w_to_c(idx).arready             <= '0';
+          o_aximm_w_to_c(idx).rvalid              <= '0';
+        elsif g_upstream_controller_ports_to_use(idx) = 2 then
+          upstream_controller_c_to_w(idx).awvalid <= '0';
+          upstream_controller_c_to_w(idx).wvalid  <= '0';
+          o_aximm_w_to_c(idx).awready             <= '0';
+          o_aximm_w_to_c(idx).wready              <= '0';
+          o_aximm_w_to_c(idx).bvalid              <= '0';
+        end if;
+      end process upstream_ports_proc;
     end generate upstream_nocc_generate;
 
 
@@ -305,9 +320,24 @@ begin
     downstream_nocc_generate : if g_controller_clk_is_async(idx) = '0' generate
     begin
 
-      downstream_worker_w_to_c(idx) <= i_aximm_w_to_c(idx);
-      o_aximm_c_to_w(idx)           <= downstream_worker_c_to_w(idx);
-
+      -- No read request reaches a write only worker and no write reaches a read only worker,
+      -- the same as with the clock crossing. The crossbar waits for such a request.
+      downstream_ports_proc : process(all)
+      begin
+        downstream_worker_w_to_c(idx) <= i_aximm_w_to_c(idx);
+        o_aximm_c_to_w(idx)           <= downstream_worker_c_to_w(idx);
+        if g_downstream_worker_ports_to_use(idx) = 1 then
+          o_aximm_c_to_w(idx).arvalid           <= '0';
+          downstream_worker_w_to_c(idx).arready <= '0';
+          downstream_worker_w_to_c(idx).rvalid  <= '0';
+        elsif g_downstream_worker_ports_to_use(idx) = 2 then
+          o_aximm_c_to_w(idx).awvalid           <= '0';
+          o_aximm_c_to_w(idx).wvalid            <= '0';
+          downstream_worker_w_to_c(idx).awready <= '0';
+          downstream_worker_w_to_c(idx).wready  <= '0';
+          downstream_worker_w_to_c(idx).bvalid  <= '0';
+        end if;
+      end process downstream_ports_proc;
     end generate downstream_nocc_generate;
     downstream_worker_c_to_w(idx).awvalid                                                       <= M_AXI_AWVALID(idx);
     M_AXI_AWREADY(idx)                                                                          <= downstream_worker_w_to_c(idx).awready;

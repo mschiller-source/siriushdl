@@ -52,8 +52,6 @@ cli = VUnitCLI()
 cli.parser.add_argument('--long', action='store_true', help='Run the long Tests')
 cli.parser.add_argument('--versal', action='store_true', help='Run with Versal DSP components')
 cli.parser.add_argument('--xilinx', action='store_true', help='Run with xilinx (pre-versal) DSP components')
-cli.parser.add_argument('--eth', action='store_true',
-                        help='Also run the Ethernet switch and packetizer testbenches')
 cli.parser.add_argument('--known-failures', action='store_true',
                         help='Also run the tests that show a known, open problem of a design')
 args = cli.parse_args()
@@ -170,12 +168,6 @@ add_tb("ip/aximm_cross_bar/testbench/tb_aximm_cross_bar_1_0.vhd")
 tb_xbar = shdl.test_bench("tb_aximm_cross_bar_1_0")
 # The memory models of this testbench need more than NVC's 64 MB heap
 tb_xbar.set_sim_option("nvc.heap_size", "512m")
-# Two open problems of the crossbar, the same in the Verilog original of axixbar_1_0:
-#  - two writes to addresses of no worker, one right after the other, get the wrong BID
-#  - the write only and read only generics have no effect on a controller without clock crossing
-for name in ["unmapped_writes_back_to_back_keep_their_ids",
-             "datacollector_write_only_controller_takes_no_reads"]:
-  tb_xbar.test(name).set_attribute(".known_failure", "true")
 add_tb("ip/axis_to_aximm/testbench/*.vhd")
 sp.tb_dbe_subband_generator_demo_1_0(shdl, vu, root)
 # Hours of simulation in NVC and GHDL, so only with --long (and then 32 packets for a channel)
@@ -184,26 +176,29 @@ shdl.test_bench("dbe_subband_generator_demo_cocotb_1_0").set_attribute(".long_on
 add_tb("ip/aximm_datacollector_ddr/testbench/*.vhd")
 sp.tb_aximm_datacollector_ddr_1_0(shdl, vu, root)
 sp.tb_aximm_datacollector_ddr_2_0(shdl, vu, root)
-# Not in GHDL: it stops at time 0 with "bound check failure at axis_buffer_1_0.vhd:658", in the
-# axis_buffer of dbe_iq_split (a vector length that NVC and Questa accept). An open problem.
-for name in ["aximm_datacollector_ddr_cocotb_1_0", "aximm_datacollector_ddr_cocotb_2_0"]:
-  shdl.test_bench(name).set_attribute(".noghdl", "true")
 sp.tb_jesd_ti_jmode30_1_0(shdl, vu, root)
 add_tb("ip/dbe_proto_top/testbench/dbe_proto_top_intel_demo_cocotb_1_0.vhd")
 sp.tb_dbe_proto_top_setup_1_0(shdl, vu, root)
-# This test has never run in CI (it was limited to the licensed Questa). It still expects
-# Questa's start directory for the files it writes, and stops in the first nanosecond.
-shdl.test_bench("dbe_proto_top_intel_demo_cocotb_1_0").set_attribute(".known_failure", "true")
+# About 15 minutes in NVC. Left out of the GHDL job, where it has not been tried: GHDL is much slower
+# on the large cocotb tests.
+shdl.test_bench("dbe_proto_top_intel_demo_cocotb_1_0").set_attribute(".noghdl", "true")
 
-if args.eth:
-  add_tb("ip/pkg_ethernet/testbench/*.vhd")
-  add_tb("ip/dbe_switch/testbench/tb_packet_filter_1_0.vhd")
-  add_tb("ip/dbe_switch/testbench/dbe_switch_cocotb_1_0.vhd")
-  add_tb("ip/dbe_output_packetizer/testbench/*.vhd")
-  sp.tb_seg_bus_bfm_1_0_setup(shdl)
-  sp.tb_packet_filter_1_0_setup(shdl)
-  sp.tb_dbe_switch_1_0_setup(shdl, vu, root)
-  sp.tb_dbe_output_packetizer_1_0_setup(shdl, vu, root)
+###############################
+# Ethernet blocks
+###############################
+add_tb("ip/pkg_ethernet/testbench/*.vhd")
+add_tb("ip/eth_mac_ip_adapter/testbench/*.vhd")
+add_tb("ip/dbe_switch/testbench/*.vhd")
+add_tb("ip/dbe_output_packetizer/testbench/*.vhd")
+sp.tb_seg_bus_bfm_1_0_setup(shdl)
+sp.tb_eth_mac_ip_adapter_1_0_setup(shdl, vu, root)
+sp.tb_packet_filter_1_0_setup(shdl)
+sp.tb_egress_port_1_0_setup(shdl, args.long)
+shdl.test_bench("tb_egress_port_1_0").set_attribute(".long", "true")
+sp.tb_dbe_switch_1_0_setup(shdl, vu, root)
+# The test sets ports of type real, which cocotb cannot do in GHDL
+shdl.test_bench("dbe_switch_cocotb_1_0").set_attribute(".noghdl", "true")
+sp.tb_dbe_output_packetizer_1_0_setup(shdl, vu, root)
 
 ###############################
 # Simulator options

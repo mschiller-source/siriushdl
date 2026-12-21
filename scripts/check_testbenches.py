@@ -11,12 +11,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Testbench files that no run compiles yet. Remove a file from this list when run.py adds it;
-# do not add new ones without a reason.
+# Testbench files that no run compiles. Do not add new ones without a reason.
 NOT_RUN = {
-    "ip/dbe_input_processor/testbench/tb_test_jesd_loopback.vhd": "not adapted to run.py yet",
-    "ip/dbe_switch/testbench/tb_egress_port_1_0.vhd": "not adapted to run.py yet",
-    "ip/eth_mac_ip_adapter/testbench/tb_eth_mac_ip_adapter_1_0.vhd": "not adapted to run.py yet",
+    "ip/dbe_input_processor/testbench/tb_test_jesd_loopback.vhd":
+        "simulates the encrypted JESD204C IP of Intel, which needs Quartus and Questa",
 }
 
 
@@ -45,7 +43,7 @@ def main():
         print(f"ERROR: {name} is listed in NOT_RUN in {Path(__file__).name} but is compiled by run.py or gone: remove it from the list")
     if missing or stale:
         return 1
-    print(f"All {len(tracked)} testbench files are compiled by run.py, except {len(NOT_RUN)} listed as not run yet")
+    print(f"All {len(tracked)} testbench files are compiled by run.py, except {len(NOT_RUN)} listed in NOT_RUN")
     return 0
 
 

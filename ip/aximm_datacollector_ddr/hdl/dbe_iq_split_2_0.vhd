@@ -50,7 +50,9 @@ entity dbe_iq_split_2_0 is
       -- Output data is 512bit busses on their own clock domain
       i_out_clk                     : in std_logic_vector(1 downto 0);
       i_out_clk_reset               : in std_logic_vector(1 downto 0);
-      o_outputmessage_axis          : out t_array_axi_s_c_to_w(1 downto 0); -- 0=I -- 512 bit streaming bus
+      -- The widths are spelled out because GHDL does not take them from the actual when the two
+      -- elements are connected one by one, and then stops with a bound check failure
+      o_outputmessage_axis          : out t_array_axi_s_c_to_w(1 downto 0)(tdata(511 downto 0),tstrb(63 downto 0),tkeep(63 downto 0),tid(0 downto 0),tuser(0 downto 0),tdest(0 downto 0)); -- 0=I -- 512 bit streaming bus
       i_outputmessage_axis_tready   : in t_array_axi_s_w_to_c(1 downto 0);   -- 1=Q -- 512 bit streaming bus
 
      

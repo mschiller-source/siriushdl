@@ -383,7 +383,9 @@ package seg_bus_tb_package is
 
 
   -- seg_bus_rx receives Ethernet frames over-and-over using expectations provided by the rx_config
-  procedure seg_bus_rx(       rx_config     : in  rx_config_record;
+  -- rx_config is a signal because testbenches lower num_rx_pkts while the procedure runs, when the design
+  -- drops packets. With a constant parameter only a simulator that passes it by reference sees that.
+  procedure seg_bus_rx(signal rx_config     : in  rx_config_record;
                        signal now_ns        : in  std_logic_vector(31 downto 0);
                        signal seg_bus_clk   : in  std_logic;
                        signal seg_bus_ready : out std_logic;
@@ -393,7 +395,7 @@ package seg_bus_tb_package is
 
   -- seg_bus_rx receives Ethernet frames over-and-over using expectations provided by the rx_config
   -- outputs rx_frames as protocol_frame_records to allow for additional parsing/processing
-  procedure collect_packets(       rx_config     : in  rx_config_record;
+  procedure collect_packets(signal rx_config     : in  rx_config_record;
                             signal seg_bus_clk   : in  std_logic;
                             signal seg_bus_rx_if : in  seg_bus_if_record;
                             signal rx_frame_valid: out std_logic;
@@ -1020,7 +1022,7 @@ package body seg_bus_tb_package is
     end if;
   end procedure;
 
-  procedure seg_bus_rx(       rx_config     : in  rx_config_record;
+  procedure seg_bus_rx(signal rx_config     : in  rx_config_record;
                        signal now_ns        : in  std_logic_vector(31 downto 0);
                        signal seg_bus_clk   : in  std_logic;
                        signal seg_bus_ready : out std_logic;
@@ -1240,7 +1242,7 @@ package body seg_bus_tb_package is
 
   -- seg_bus_rx receives Ethernet frames over-and-over using expectations provided by the rx_config
   -- outputs rx_frames as protocol_frame_records to allow for additional parsing/processing
-  procedure collect_packets(       rx_config     : in  rx_config_record;
+  procedure collect_packets(signal rx_config     : in  rx_config_record;
                             signal seg_bus_clk   : in  std_logic;
                             signal seg_bus_rx_if : in  seg_bus_if_record;
                             signal rx_frame_valid: out std_logic;

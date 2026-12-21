@@ -7,11 +7,12 @@
 import cocotb, logging
 from vcst.utils import set_top_level
 from sirius_python.sirius_hdl_coco_helpers_1_0 import parameterize_test
-from cocotb.triggers import Edge, Timer
+from cocotb.task import bridge
+from cocotb.triggers import ValueChange, Timer
 from cocotbext.axi import AxiLiteBus, AxiLiteMaster
 from sirius_hdl_coco_helpers_1_0 import reset_dut, write_axi_int, read_axi_int
 from dbe_ip_utils.driver_utils.object_logging import LoggedObjectManager, LoggedObject
-from dbe_ip_utils.sessions.cocotb_sessions import CocotbAxiLiteSession
+from cocotb_axi_lite_session import CocotbAxiLiteSession
 from dbe_ip_utils.fpgas.cocotb_fpga import CocotbCoreInterface
 from dbe_ip_utils.cores.output_packetizer import *
 from sirius_mmap import dbe_output_packetizer_consts as gen_mm
@@ -42,7 +43,7 @@ async def configDone(dut, done:bool):
 # Function to wait for the tb o_init_done signal to be asserted
 async def tbInitDone(dut):
   while (dut.o_init_done.value!=1):
-    await Edge(dut.o_init_done)
+    await ValueChange(dut.o_init_done)
 
 # Function to start the external client after the generator/switch have been configured
 async def tbStartExtClient(dut):
@@ -51,7 +52,7 @@ async def tbStartExtClient(dut):
 # Function to wait for the tb o_test_done signal to be asserted
 async def tbTestDone(dut):
   while (dut.o_test_done.value!=1):
-    await Edge(dut.o_test_done)
+    await ValueChange(dut.o_test_done)
 
 #############################################
 # Expectation Models
@@ -191,11 +192,11 @@ async def checkTestResults(dut,
     error = True
     errorStr += f"DBE Switch Egress Port 0 expected {ana0StreamStats.bytes} bytes but received {switchCore.egrPorts[0].portStats.getPortBytes()} bytes instead.\n"
 
-  egrPortError = await cocotb.external(switchCore.egrPorts[0].anyErrors)()
+  egrPortError = await bridge(switchCore.egrPorts[0].anyErrors)()
   if(egrPortError):
     error = True
     errorStr += f"DBE Switch Egress Port 0 had errors.\n"
-    errorStr += await cocotb.external(switchCore.egrPorts[0].getErrorStatusInfo)()
+    errorStr += await bridge(switchCore.egrPorts[0].getErrorStatusInfo)()
 
   #####################
   # Egress Port 1
@@ -208,11 +209,11 @@ async def checkTestResults(dut,
     error = True
     errorStr += f"DBE Switch Egress Port 1 expected {ana1StreamStats.bytes} bytes but received {switchCore.egrPorts[1].portStats.getPortBytes()} bytes instead.\n"
 
-  egrPortError = await cocotb.external(switchCore.egrPorts[1].anyErrors)()
+  egrPortError = await bridge(switchCore.egrPorts[1].anyErrors)()
   if(egrPortError):
     error = True
     errorStr += f"DBE Switch Egress Port 1 had errors.\n"
-    errorStr += await cocotb.external(switchCore.egrPorts[1].getErrorStatusInfo)()
+    errorStr += await bridge(switchCore.egrPorts[1].getErrorStatusInfo)()
 
   #####################
   # Egress Port 2
@@ -225,11 +226,11 @@ async def checkTestResults(dut,
     error = True
     errorStr += f"DBE Switch Egress Port 2 expected {ana2StreamStats.bytes} bytes but received {switchCore.egrPorts[2].portStats.getPortBytes()} bytes instead.\n"
   
-  egrPortError = await cocotb.external(switchCore.egrPorts[2].anyErrors)()
+  egrPortError = await bridge(switchCore.egrPorts[2].anyErrors)()
   if(egrPortError):
     error = True
     errorStr += f"DBE Switch Egress Port 2 had errors.\n"
-    errorStr += await cocotb.external(switchCore.egrPorts[2].getErrorStatusInfo)()
+    errorStr += await bridge(switchCore.egrPorts[2].getErrorStatusInfo)()
 
   #####################
   # Analyzer 0
@@ -371,7 +372,7 @@ async def packetGenTest(dut, dataGenBytes:int, packetizerConfig:OutputPacketizer
   switchRegWdith = 32
   switchSession = CocotbAxiLiteSession(switch_aximm, switchAddrBits)
   switchPyIf = CocotbCoreInterface(switchSession, switchAddrBits, switchRegWdith)
-  dbeSwitchCore = await cocotb.external(Switch)(switchAddrOffset=0, fpgaWrFunction=switchPyIf.write, fpgaRdFunction=switchPyIf.read)
+  dbeSwitchCore = await bridge(Switch)(switchAddrOffset=0, fpgaWrFunction=switchPyIf.write, fpgaRdFunction=switchPyIf.read)
 
   if(enableDebug):
     LoggedObjectManager.enableDebugging(LoggedObject.DEBUG_CALLS)
@@ -404,24 +405,24 @@ async def packetGenTest(dut, dataGenBytes:int, packetizerConfig:OutputPacketizer
 
   dut._log.info("Configuring Output Packetizer")
   await configDone(dut, False)
-  await cocotb.external(dutCore.configAll)(packetizerConfig)
+  await bridge(dutCore.configAll)(packetizerConfig)
   dut._log.info("Done configuring Output Packetizer")
   dut._log.info("Configuring DBE Switch")
-  await cocotb.external(dbeSwitchCore.configAll)(switchConfig)
+  await bridge(dbeSwitchCore.configAll)(switchConfig)
   dut._log.info("Done configuring DBE Switch")
   await configDone(dut, True)
 
   dut._log.info("Starting Generator and Analyzer")
-  await cocotb.external(dutCore.enableAll)()
+  await bridge(dutCore.enableAll)()
 
   # Start the external client (might not be used depending on the output_packetizer configuration)
   await tbStartExtClient(dut) 
 
   #await Timer(100, unit='us')
 
-  #await cocotb.external(dutCore.disableAll)()
+  #await bridge(dutCore.disableAll)()
   #await Timer(1, unit='us')
-  #await cocotb.external(dutCore.enableAll)()
+  #await bridge(dutCore.enableAll)()
 
   # Wait for generators/analyzers to finish
   await tbTestDone(dut) 
@@ -429,10 +430,10 @@ async def packetGenTest(dut, dataGenBytes:int, packetizerConfig:OutputPacketizer
   dut._log.info("Generators and Analyzers Finished! Checking results.")
 
   # Check the Switch Port Stats
-  await cocotb.external(dbeSwitchCore.updatePortStats)()
-  portStatsStr = await cocotb.external(dbeSwitchCore.getIngPortStatsInfo)()
+  await bridge(dbeSwitchCore.updatePortStats)()
+  portStatsStr = await bridge(dbeSwitchCore.getIngPortStatsInfo)()
   dut._log.info(portStatsStr)
-  portStatsStr = await cocotb.external(dbeSwitchCore.getEgrPortStatsInfo)()
+  portStatsStr = await bridge(dbeSwitchCore.getEgrPortStatsInfo)()
   dut._log.info(portStatsStr)
 
   # Check results!

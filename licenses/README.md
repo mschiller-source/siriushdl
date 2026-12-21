@@ -21,6 +21,7 @@ Changes from the originals:
 - The language: every file is a translation to VHDL-2008, without the formal properties of the original.
 - `axis2mm_1_0.vhd`: the stream skid buffer is cleared by the reset only, not between transfers. Before, stream data that arrived while the core was idle never reached the TLAST synchronisation, so a transfer could start in the middle of a packet. (SiriusHDL had made this change in its copy of the Verilog before the translation.)
 - `axis2mm_1_0.vhd` does not support `OPT_CLKGATE = 1`.
+- `axixbar_1_0.vhd`: a write to an address of no slave waits until all data of such a write before it has come in. The original answers the first of the two with the ID of the second. This was changed after the comparison described below.
 - `axixbar_1_0.vhd` and `addrdecode_1_0.vhd`: `SLAVE_ADDR`, `SLAVE_MASK` have no default value, and `ACCESS_ALLOWED` is an unconstrained vector.
 
 ## verilog-axi — MIT License

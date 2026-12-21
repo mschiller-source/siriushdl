@@ -523,6 +523,9 @@ begin
           reg_write(uut, c_control, c_abort_key);
           wait_busy(uut, '0');
           wait_axi_cycles(uut, 4);
+          -- Abort_in_Progress clears one clock after r_busy, and the read that saw r_busy = '0'
+          -- can fall between the two
+          reg_read(uut, c_control, data);
           check_equal(data(c_complete), '1', "r_complete after the abort");
           check_equal(data(c_err), '0', "r_err after the abort");
           check_equal(data(c_aborting), '0', "Abort_in_Progress once the design is idle");

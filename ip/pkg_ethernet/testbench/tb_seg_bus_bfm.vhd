@@ -47,10 +47,10 @@ entity tb_seg_bus_bfm is
   generic(
     g_seg_bus_width              : natural;
     g_num_segs                   : natural;
-    g_rx_rate_tolerance          : real;
+    g_rx_rate_tolerance          : string;
     g_test_param_valid_mode      : natural;
     g_test_param_frame_len_mode  : natural;
-    g_test_param_tx_rate_gbps    : real;
+    g_test_param_tx_rate_gbps    : string;
     g_test_param_sop_seg_mode    : natural;
     g_test_param_err_inject_mode : natural;
     runner_cfg                   : string -- Required for VUnit
@@ -161,7 +161,7 @@ architecture tb of tb_seg_bus_bfm is
   constant test_cases : test_case_array(0 downto 0) := (
     0 => ( valid_mode       => g_test_param_valid_mode,
            frame_len_mode   => g_test_param_frame_len_mode,
-           tx_rate_gbps     => g_test_param_tx_rate_gbps,
+           tx_rate_gbps     => real'value(g_test_param_tx_rate_gbps),
            sop_seg_mode     => g_test_param_sop_seg_mode,
            err_inject_mode  => g_test_param_err_inject_mode)
   );
@@ -480,7 +480,7 @@ begin
         end if;
 
         target_rx_rate_gbps := tx_stats.tx_rate_gbps;
-        tolerance_gbps :=  target_rx_rate_gbps * g_rx_rate_tolerance;
+        tolerance_gbps :=  target_rx_rate_gbps * real'value(g_rx_rate_tolerance);
         delta_gbps := target_rx_rate_gbps- rx_stats.rx_rate_gbps;
         if(abs(delta_gbps)>tolerance_gbps) then
           report "tb_seg_bus_bfm.vhd: Analyzer receive rate outside of spec." severity error;

@@ -50,7 +50,6 @@ VUNIT_SIMULATOR=nvc python run.py --num-threads $(nproc)      # all VHDL-only te
 python run.py "*axis_buffer*"                                 # the tests that match a pattern
 python run.py --list                                          # list the tests
 python run.py --long                                          # longer variants of some testbenches
-python run.py --eth                                           # also the Ethernet testbenches
 python run.py --long --with-attributes .long                  # only the testbenches that --long makes longer
 python run.py --known-failures                                # also the tests that show a known, open problem
 python run.py --seed <seed> <test>                            # repeat a run with the seed it printed
@@ -59,11 +58,11 @@ python run.py --seed <seed> <test>                            # repeat a run wit
 Things to know:
 
 - Results and each test's output are in `vunit_out/test_output/<test>/`. Tests write their debug files (`.mat`, `.npy`) there too. The FFT testbenches share the twiddle tables in `vunit_out/twiddle_tables/`.
-- Testbenches that a simulator cannot run in reasonable time carry an attribute: `.noghdl` (very slow in GHDL), `.noquestafree` (not with the free Questa Altera Starter edition). Leave them out with `--without-attributes .noghdl`.
-- Tests with the attribute `.long_only` take hours and only run with `--long` (the subband generator demo). Tests with `.known_failure` fail because of a known, open problem in a design; `run.py` names each one where it sets the attribute, and leaves them out unless `--known-failures` is given.
+- Testbenches that a simulator cannot run in reasonable time carry an attribute: `.noghdl` (very slow in GHDL, or not possible in it), `.noquestafree` (not with the free Questa Altera Starter edition). Leave them out with `--without-attributes .noghdl`.
+- Tests with the attribute `.long_only` take hours and only run with `--long` (the subband generator demo). Tests with `.known_failure` fail because of a known, open problem in a design; `run.py` names each one where it sets the attribute, and leaves them out unless `--known-failures` is given. At the moment no test has it.
 - Questa still works on a machine that has it (`VUNIT_SIMULATOR=modelsim`), but CI no longer uses it. Use `--unique-sim` with it: Questa now and then does not return after a test has finished, and with a simulator per test `run.py` ends it.
 - The one Verilog file left, `ip/math_fft_wb/hdl/math_fft_quad_port_verilog_1_0.v`, is there so that Quartus infers the quad port RAM. Simulations use its VHDL model.
-- `--eth` does not work at the moment: the `dbe_scripts` submodule uses a cocotb 1.x function that cocotb 2 removed.
+- One testbench is in no run: `tb_test_jesd_loopback.vhd` simulates Intel's encrypted JESD204C IP, which needs Quartus and Questa.
 
 ## Adding a testbench
 
@@ -89,14 +88,14 @@ All jobs have the `fpga` tag and run on the runner that has the tool installs an
 
 ## Blocks
 
-One line per block. "Tests" is the number of tests `run.py` runs for it without options; blocks marked `--eth` or `--long` are only tested with that option.
+One line per block. "Tests" is the number of tests `run.py` runs for it without options; tests marked `--long` only run with that option.
 
 | Block | What it is | Tests |
 | --- | --- | --- |
 | `aximm_adapter` | AXI4 data width adapter with SiriusHDL record ports (translated from verilog-axi axi_adapter) | 9 |
 | `aximm_bypass` | Switches an AXI4-Lite bus between two masters | 7 |
 | `aximm_cc` | AXI4 and AXI4-Lite clock crossing (translated from wb2axip axixclk) | 13 |
-| `aximm_cross_bar` | AXI4 crossbar (translated from wb2axip axixbar) | 13, 2 more with `--known-failures` |
+| `aximm_cross_bar` | AXI4 crossbar (translated from wb2axip axixbar) | 19 |
 | `aximm_datacollector_ddr` | Captures stream data into DDR memory, read out over AXI | 4 |
 | `aximm_fifo_fpga_to_sw` | FIFO written by the FPGA and read over AXI4-Lite | 64 |
 | `aximm_fpga_version` | FPGA version and build information over AXI4-Lite | 1 |
@@ -111,14 +110,14 @@ One line per block. "Tests" is the number of tests `run.py` runs for it without 
 | `cc_pulse_sync` | Clock crossing for a pulse, acknowledge based | 7 |
 | `clock_checker` | Counters on clock domains to verify clocks, read over AXI4-Lite | 5 |
 | `dbe_input_processor` | JESD input processing and channel multiplexing of the DBE | 9 |
-| `dbe_output_packetizer` | Packs subband data into Ethernet packets | `--eth` |
-| `dbe_proto_top` | Top level of the DBE prototype | 1 with `--known-failures` (the test is not ported to cocotb 2 yet) |
+| `dbe_output_packetizer` | Packs subband data into Ethernet packets | 1 |
+| `dbe_proto_top` | Top level of the DBE prototype | 1 |
 | `dbe_subband_generator` | Subband generator: scheduler, overlap buffer, IFFT processors, NCO | 13, 4 more with `--long` |
-| `dbe_switch` | Ethernet switch of the DBE: packet filter, buffers, ingress and egress ports | `--eth` |
+| `dbe_switch` | Ethernet switch of the DBE: packet filter, buffers, ingress and egress ports | 102 |
 | `dsp_nci_spec_analyzer` | Non-coherent integrating spectrum analyzer on complex stream data | 18 |
 | `dual_port_memory` | Dual port, dual clock memory | 2 |
 | `eth_ip_if` | Interface to the vendor Ethernet MAC and transceiver IP, with register map | 10 |
-| `eth_mac_ip_adapter` | Adapter between the vendor Ethernet MAC IP and AXI streams | none |
+| `eth_mac_ip_adapter` | Adapter between the vendor Ethernet MAC IP and AXI streams | 2 |
 | `fifo_async` | Asynchronous (dual clock) FIFO | 3 |
 | `fifo_sync` | Synchronous (single clock) FIFO | 3 |
 | `jesd_ti_jmode30` | JESD204C receiver blocks for TI JMODE 30: descrambler, CRC, lane alignment | 9 |
@@ -132,7 +131,7 @@ One line per block. "Tests" is the number of tests `run.py` runs for it without 
 | `math_mult_wide` | Wide multiplier built from DSP sized partial products | 34 |
 | `math_nco_with_cmult` | Numerically controlled oscillator with complex mixer | 6 |
 | `math_round_sat` | Convergent rounding (round to nearest even) and saturation | 14 |
-| `pkg_ethernet` | Ethernet type definitions and testbench bus models | `--eth` |
+| `pkg_ethernet` | Ethernet type definitions and testbench bus models | 48 |
 | `pkg_siriushdl` | Library-wide type definitions and functions | 15 |
 | `skidbuffer` | Skid buffer for a valid/ready handshake (translated from wb2axip skidbuffer) | none of its own; used by `axis_to_aximm` and `aximm_cross_bar` |
 | `pseudo_random_gen` | Pseudo random number generator | 40 |

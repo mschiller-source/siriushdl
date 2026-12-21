@@ -7,11 +7,12 @@
 import cocotb, logging, math
 from vcst.utils import set_top_level
 from sirius_python.sirius_hdl_coco_helpers_1_0 import parameterize_test
+from cocotb.task import bridge
 from cocotb.triggers import RisingEdge, Timer
 from cocotbext.axi import AxiLiteBus, AxiLiteMaster
 from sirius_hdl_coco_helpers_1_0 import reset_dut, write_axi_int, read_axi_int
 from dbe_ip_utils.driver_utils.object_logging import LoggedObjectManager, LoggedObject
-from dbe_ip_utils.sessions.cocotb_sessions import CocotbAxiLiteSession
+from cocotb_axi_lite_session import CocotbAxiLiteSession
 from dbe_ip_utils.fpgas.cocotb_fpga import CocotbCoreInterface
 from dbe_ip_utils.cores.core import Core
 from dbe_ip_utils.cores.ethernet import EthernetMacIpAdapter
@@ -57,39 +58,42 @@ async def tbTestCaseDone(dut):
 #############################################
 async def resetMacIp(dut, dutCore:Core):
   dut._log.info("Resetting MAC IP")
-  await cocotb.external(dutCore.applyEthernetMacIpGlobalReset)()
-  await cocotb.external(dutCore.applyEthernetMacIpTxReset)()
-  await cocotb.external(dutCore.applyEthernetMacIpRxReset)()
+  await bridge(dutCore.applyEthernetMacIpGlobalReset)()
+  await bridge(dutCore.applyEthernetMacIpTxReset)()
+  await bridge(dutCore.applyEthernetMacIpRxReset)()
 
   dut._log.info("Checking for MAC IP Reset ACK_Ns")
-  ackNStatus = await cocotb.external(dutCore.getIpResetAckNStatus)()
+  ackNStatus = await bridge(dutCore.getIpResetAckNStatus)()
   # We want the ACK_Ns to all be '0' so keep checking while any of them are '1'
   #   resetAckN[0] --> global reset ack_n
   #   resetAckN[1] --> tx reset ack_n
   #   resetAckN[2] --> rx reset ack_n
   while any(ackNStatus):
-    ackNStatus = await cocotb.external(dutCore.getIpResetAckNStatus)()
+    ackNStatus = await bridge(dutCore.getIpResetAckNStatus)()
     await Timer(10, unit='ns')
 
   dut._log.info("MAC IP Acknowledged Resets")
   dut._log.info("Releasing MAC IP resets")
-  await cocotb.external(dutCore.releaseEthernetMacIpGlobalReset)()
-  await cocotb.external(dutCore.releaseEthernetMacIpTxReset)()
-  await cocotb.external(dutCore.releaseEthernetMacIpRxReset)()
+  await bridge(dutCore.releaseEthernetMacIpGlobalReset)()
+  await bridge(dutCore.releaseEthernetMacIpTxReset)()
+  await bridge(dutCore.releaseEthernetMacIpRxReset)()
+  # Reset 4 = the MAC TX clock domain of the adapter, which holds the bus registers (g_*_seg_bus_if_regs).
+  # EthernetMacIpAdapter has no function of its own for it.
+  await bridge(dutCore.axiResets.releaseReset)(4)
 
   dut._log.info("Waiting for MAC IP TX to initialize")
-  txInitStatus = await cocotb.external(dutCore.getIpTxInitStatus)()
+  txInitStatus = await bridge(dutCore.getIpTxInitStatus)()
   # We want the txInitStatus to all be '1' so keep checking while any of them are '0'
   #   txInitStatus[0] --> sys PLL locked
   #   txInitStatus[1] --> TX PLL locked
   #   txInitStatus[2] --> TX Lanes stable
   while not all(txInitStatus):
-    txInitStatus = await cocotb.external(dutCore.getIpTxInitStatus)()
+    txInitStatus = await bridge(dutCore.getIpTxInitStatus)()
     await Timer(10, unit='ns')
   dut._log.info("MAC IP TX initialized")
 
   dut._log.info("Waiting for MAC IP RX to initialize")
-  rxInitStatus = await cocotb.external(dutCore.getIpRxInitStatus)()
+  rxInitStatus = await bridge(dutCore.getIpRxInitStatus)()
   # We want the rxInitStatus to all be '1' so keep checking while any of them are '0'
   #   rxInitStatus[0] --> RX CDR PLL locked
   #   rxInitStatus[1] --> RX block lock
@@ -97,7 +101,7 @@ async def resetMacIp(dut, dutCore:Core):
   #   rxInitStatus[3] --> RX PCS fully aligned
   #   rxInitStatus[4] --> RX PCS ready
   while not all(rxInitStatus):
-    rxInitStatus = await cocotb.external(dutCore.getIpRxInitStatus)()
+    rxInitStatus = await bridge(dutCore.getIpRxInitStatus)()
     await Timer(10, unit='ns')
   dut._log.info("MAC IP RX initialized")
 
@@ -147,7 +151,7 @@ async def ethernetMacIpAdapterTest(dut, enableDebug:bool):
     await resetMacIp(dut, dutCore)
 
     dut._log.info("Enabling MAC IP Adapter TX/RX")
-    await cocotb.external(dutCore.enableMacPort)()
+    await bridge(dutCore.enableMacPort)()
 
     await configDone(dut, True)
     await waitForConfigAck(dut)

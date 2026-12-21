@@ -11,11 +11,10 @@
 import typing
 import cocotb
 from vcst.utils import set_top_level
-from sirius_python.sirius_hdl_coco_helpers_1_0 import parameterize_test
+from sirius_python.sirius_hdl_coco_helpers_1_0 import parameterize_test, output_file_path
 from cocotb.triggers import FallingEdge, RisingEdge,Timer,First,with_timeout
 from cocotb.clock import Clock
 from cocotbext.axi import AxiStreamBus,AxiBus,AxiLiteBus, AxiLiteMaster,AxiMaster,AxiRam,AxiStreamSource
-import os
 import numpy as np
 import math
 import sirius_python.jesd_mode30_bfm_1_0 as jesd_bfm
@@ -27,7 +26,7 @@ from sirius_python.sirius_hdl_coco_helpers_1_0 import reset_dut, read_axi_int,wr
 import logging
 from sirius_mmap import dbe_proto_top_consts as dbe_mm
 from scipy.io import loadmat
-from sirius_python.math_fft_engine_1_0 import twiddle_gen,pfft
+from sirius_python.math_fft_engine_1_0 import twiddle_gen,pfft,twiddle_file_dir
 from sirius_python.math_round_sat_1_0 import roundsat
 import sirius_python.dsp_nci_spec_analyzer_1_0 as dsp_nci
 
@@ -69,15 +68,15 @@ async def readmem(axil_master,dut):
     await Timer(time=Decimal(value=250), unit="us")
     dut._log.info(f"Begin Reading I/Q DDR")
     dut._log.info(f"Reading I DDR")
-    await read_file_ddr(axil_master,dut,0,256,'../test_output/dbe_top_sim/testI.bin')
+    await read_file_ddr(axil_master,dut,0,256,output_file_path("testI.bin"))
     dut._log.info(f"Parse I DDR")
-    fhIdata=read_ddr_data_header('../test_output/dbe_top_sim/testI.bin')
+    fhIdata=read_ddr_data_header(output_file_path("testI.bin"))
     dut._log.info(f"Wait to Read Q DDR")
     await Timer(time=Decimal(value=50), unit="us")
     dut._log.info(f"Read Q DDR")
-    await read_file_ddr(axil_master,dut,1,256,'../test_output/dbe_top_sim/testQ.bin')
+    await read_file_ddr(axil_master,dut,1,256,output_file_path("testQ.bin"))
     dut._log.info(f"Parse Q DDR")
-    fhQdata=read_ddr_data_header('../test_output/dbe_top_sim/testQ.bin')
+    fhQdata=read_ddr_data_header(output_file_path("testQ.bin"))
     dut._log.info(f"Done Parsing I/Q")
 
 
@@ -86,16 +85,11 @@ async def readmem(axil_master,dut):
 
 
 async def dbe_top_test(dut):
-    try:
-        os.makedirs("../test_output/dbe_top_sim", exist_ok=True)
-        print("Directory created successfully")
-    except OSError as error:
-        print("Directory can not be created")
-
     dut.i_lane_lock_to_ref.value=65535
     dut.i_lane_lock_to_data.value=65535
     dut.i_j204_phy_data_ready.value=0
     dut.i_sys_ref.value=0
+    dut.i_fast_aximm_clk.value=0
     dut.i_data_from_phyA.value=0
     dut.i_data_from_phyB.value=0
     dut.i_data_from_phyA_valid.value=0
@@ -149,14 +143,15 @@ async def dbe_top_test(dut):
     adc_data_to_transmit: int = params.adc_samples_to_transmit
     d_indices = np.arange(0,adc_data_to_transmit)
     # Generate a near full scale CW
-    adc_data = np.round(500*np.exp(1.0j * 2*np.pi * d_indices*(200e6/8e9)) + np.random.normal(0.0,2,adc_data_to_transmit) + 1j*np.random.normal(0.0,2,adc_data_to_transmit))
+    rng = np.random.default_rng(20250110) # fixed seed: every run sends the same data
+    adc_data = np.round(500*np.exp(1.0j * 2*np.pi * d_indices*(200e6/8e9)) + rng.normal(0.0,2,adc_data_to_transmit) + 1j*rng.normal(0.0,2,adc_data_to_transmit))
     dut._log.info(f"Starting JESD Data Gen")
     for input_proc_idx in range(2):
         dut._log.info(f"Starting Input proc PPSsync {input_proc_idx}")
         await send_start_input_proc_cmd(axil_master,dut,False,input_proc_idx,input_proc_idx,True,False,0)
 
-    jesd_axis_fft_in = cocotb.start_soon(coro=save_data(dut,dut.dsp_clk,dut.uut.dbe_proto_inst.fft_in_data,dut.uut.dbe_proto_inst.fft_in_tvalid,dut.uut.dbe_proto_inst.fft_in_tready,dut.uut.dbe_proto_inst.fft_in_tstart,0,2*fftsize*ffts_to_capture,'../test_output/dbe_top_sim/fft_in.mat','fft_in',dut.uut.dbe_proto_inst.c_sample_width.value,dut.uut.dbe_proto_inst.c_output_samples_wide.value*2))
-    jesd_axis_fft_out = cocotb.start_soon(coro=save_data(dut,dut.dsp_clk,dut.uut.dbe_proto_inst.fft_out_data,dut.uut.dbe_proto_inst.fft_out_tvalid,dut.uut.dbe_proto_inst.fft_out_tready,dut.uut.dbe_proto_inst.fft_out_tstart,1,2*fftsize*ffts_to_capture,'../test_output/dbe_top_sim/fft_out.mat','fft_out',dut.uut.dbe_proto_inst.c_fftout_sample_width.value,dut.uut.dbe_proto_inst.c_output_samples_wide.value*2))
+    jesd_axis_fft_in = cocotb.start_soon(coro=save_data(dut,dut.dsp_clk,dut.uut.dbe_proto_inst.fft_in_data,dut.uut.dbe_proto_inst.fft_in_tvalid,dut.uut.dbe_proto_inst.fft_in_tready,dut.uut.dbe_proto_inst.fft_in_tstart,0,2*fftsize*ffts_to_capture,output_file_path("fft_in.mat"),'fft_in',dut.uut.dbe_proto_inst.c_sample_width.value,dut.uut.dbe_proto_inst.c_output_samples_wide.value*2))
+    jesd_axis_fft_out = cocotb.start_soon(coro=save_data(dut,dut.dsp_clk,dut.uut.dbe_proto_inst.fft_out_data,dut.uut.dbe_proto_inst.fft_out_tvalid,dut.uut.dbe_proto_inst.fft_out_tready,dut.uut.dbe_proto_inst.fft_out_tstart,1,2*fftsize*ffts_to_capture,output_file_path("fft_out.mat"),'fft_out',dut.uut.dbe_proto_inst.c_fftout_sample_width.value,dut.uut.dbe_proto_inst.c_output_samples_wide.value*2))
 
     gendata_ssA = cocotb.start_soon(coro=gen_jesd_data(adc_data=np.real(adc_data),params=params,
                                                     sig_data_from_phy=dut.i_data_from_phyA,
@@ -200,15 +195,15 @@ async def dbe_top_test(dut):
     #dut._log.info(f"Waiting to End Proc")
 
     read_ddr = cocotb.start_soon(coro=readmem(axil_master,dut))
-    ncifile_path =  f"../test_output/dbe_top_sim/nci_aximm.mat"
+    ncifile_path =  output_file_path("nci_aximm.mat")
     if nci_size<=ffts_to_capture:
-        await get_nci_aximm_data(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,fftsize,2000,ncifile_path)
+        read_nci = cocotb.start_soon(get_nci_aximm_data(axil_master,dut,dbe_mm.ADDR_DBE_PROTO_TOP_NCI_PROCESSOR,fftsize,2000,ncifile_path))
 
     await read_ddr
     await jesd_axis_fft_in
     await jesd_axis_fft_out
-    inputdataobj=loadmat("../test_output/dbe_top_sim/fft_in.mat")
-    vhdldataobj=loadmat("../test_output/dbe_top_sim/fft_out.mat")
+    inputdataobj=loadmat(output_file_path("fft_in.mat"))
+    vhdldataobj=loadmat(output_file_path("fft_out.mat"))
     input_data=inputdataobj['fft_in'][0].astype(np.float64)
     vhdl_data=vhdldataobj['fft_out'][0].astype(np.float64)
     input_datasigned = np.where(input_data>=2048,input_data-4096,input_data)
@@ -229,14 +224,19 @@ async def dbe_top_test(dut):
             g_bits_to_round_off[bit_idx]=1
         else:
             g_bits_to_round_off[bit_idx]=0
-    expected_cdata0,stagedebug=pfft(cdata,g_fftsize_log2,g_twiddle_width,g_do_rounding,g_do_saturation,g_output_width,g_bits_to_round_off,1,0,0,False,'siriushdl/vunit_out/test_output/dbe_top_sim')
+    expected_cdata0,stagedebug=pfft(cdata,g_fftsize_log2,g_twiddle_width,g_do_rounding,g_do_saturation,g_output_width,g_bits_to_round_off,1,0,1,False,twiddle_file_dir())
+    # The FFT puts out its cells in natural order with DC in the middle (g_bitrevoutput and g_use_fftshift)
+    expected_cdata = np.fft.fftshift(expected_cdata0[:,0].reshape(-1,fftsize),axes=1).reshape(-1)
 
     dut._log.info("Comparison Data Created")
 
-    if np.array_equal(expected_cdata0[:,0],vhdl_cdata):
+    if np.array_equal(expected_cdata,vhdl_cdata):
         dut._log.info("VHDL Matched Python FFT Data!")
         dut._log.info("FFT Test Passed!")
         if nci_size<=ffts_to_capture:
+            # Only the spectrum is left to read, one word at a time
+            dut.i_fast_aximm_clk.value=1
+            await read_nci
             ncidataobject=loadmat(ncifile_path)
             nci_data=ncidataobject['nci_data']
             python_data = dsp_nci.dsp_nci_spec_analyzer_1_0_fp(vhdl_cdata,nci_func,nci_size,fftsize,8,24,nci_offset/256)

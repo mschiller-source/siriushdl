@@ -48,9 +48,13 @@ entity dbe_proto_top_intel_demo_cocotb_1_0 is
       g_build_patch_version         : natural := 2;
       g_build_git_hash              : std_logic_vector(31 downto 0) := x"DEADBEEF";  
       g_build_rom_filename          : string  := "../../ip/aximm_fpga_version/testbench/dpram_init.txt";
-      g_modules_to_include          : std_logic_vector(15 downto 0) := x"001F" --disable the subgenerator by default
+      g_modules_to_include          : std_logic_vector(15 downto 0) := x"001F"; --disable the subgenerator by default
+      g_twiddle_file_dir            : string  := "." -- where the twiddle tables for the Python FFT model are written
   );
   port(
+      -- '1' makes the AXI4-Lite clock 16 times faster. The test sets it when all that is left to do
+      -- is reading results, which otherwise takes an hour of run time.
+      i_fast_aximm_clk              : in std_logic := '0';
       -- no defined clock for pps
       --i_pps_no_clock                : in std_logic;
       i_sys_ref                     : in std_logic;
@@ -232,9 +236,9 @@ end process j204_clk_gen;
 axi_clk_gen : process
 begin
     aximm_clk <= '0';
-    wait for 165 nS; -- really this should be 100Mhz which is 5nS here, but because we multiplied phy clock by 33 we do the same here.
+    wait for sel_a_b(i_fast_aximm_clk='1',10,165) * 1 nS; -- really this should be 100Mhz which is 5nS here, but because we multiplied phy clock by 33 we do the same here.
     aximm_clk <= '1';
-    wait for 165 nS;
+    wait for sel_a_b(i_fast_aximm_clk='1',10,165) * 1 nS;
     if test_done='1' then
         wait;
     end if;
@@ -281,8 +285,8 @@ end process dsp_clk_div3_gen;
 dsp_clk_625_gen : process
 begin
     dsp_clk625 <= '0';
-    wait for 26.4 ns;
-    dsp_clk625 <= '0';
+    wait for 26.4 ns; -- really this is 625MHz, but we multiplied by 33 above so we do the same here.
+    dsp_clk625 <= '1';
     wait for 26.4 ns;
     if test_done='1' then
         wait;
@@ -326,27 +330,30 @@ dumptwidroms : PROCESS
     wait for 1 ns;
     for stageidx in 0 to c_fft_size_log2 loop
       fftsize := 2**stageidx;
-      file_open(text_file,"../test_output/dbe_top_sim" & "/" & "twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
-      --file_open(textR_file,output_path & "/" & "twiddlepkgR_twidth" & integer'image(g_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
+      -- The tables are shared by all FFT testbenches of a run: only write the ones that are missing
+      if not(file_exists(g_twiddle_file_dir & "/" & "twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt")) then
+        file_open(text_file,g_twiddle_file_dir & "/" & "twiddlepkg_twidth" & integer'image(c_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
+        --file_open(textR_file,output_path & "/" & "twiddlepkgR_twidth" & integer'image(g_twiddle_width) & "_fftsize" & integer'image(fftsize) & ".txt",WRITE_MODE);
 
-      report "FFTsize = " & integer'image(fftsize) & " Twiddle Width = " & integer'image(c_twiddle_width) severity note;
-      for k in 0 to fftsize-1 loop
-          twidI           := gen_twiddle_factor(k,fftsize,c_twiddle_width,false,true);
-          --twidIR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,true);
-          temp_number     := to_integer(twidI);
-          write(line_var,temp_number);
-          writeline(text_file,line_var);
-          --write(line_var,twidIR);
-          --writeline(textR_file,line_var);
-          twidQ           := gen_twiddle_factor(k,fftsize,c_twiddle_width,false,false);
-          --twidQR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,false);
-          temp_number     := to_integer(twidQ);
-          write(line_var,temp_number);
-          writeline(text_file,line_var);
-          --write(line_var,twidQR);
-          --writeline(textR_file,line_var);
-      end loop;  
-      file_close(text_file);
+        report "FFTsize = " & integer'image(fftsize) & " Twiddle Width = " & integer'image(c_twiddle_width) severity note;
+        for k in 0 to fftsize-1 loop
+            twidI           := gen_twiddle_factor(k,fftsize,c_twiddle_width,false,true);
+            --twidIR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,true);
+            temp_number     := to_integer(twidI);
+            write(line_var,temp_number);
+            writeline(text_file,line_var);
+            --write(line_var,twidIR);
+            --writeline(textR_file,line_var);
+            twidQ           := gen_twiddle_factor(k,fftsize,c_twiddle_width,false,false);
+            --twidQR          := gen_twiddle_factor_real(k,0,stageidx,1,g_twiddle_width,false,false);
+            temp_number     := to_integer(twidQ);
+            write(line_var,temp_number);
+            writeline(text_file,line_var);
+            --write(line_var,twidQR);
+            --writeline(textR_file,line_var);
+        end loop;  
+        file_close(text_file);
+      end if;
       --file_close(textR_file);
     end loop;
     wait;

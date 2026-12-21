@@ -41,4 +41,5 @@ from sirius_python.tb_dbe_subband_generator_demo_1_0 import tb_dbe_subband_gener
 from sirius_python.sirius_mmap import * # pyright: ignore[reportWildcardImportFromLibrary]
 from sirius_python.tb_seg_bus_bfm_1_0 import tb_seg_bus_bfm_1_0_setup
 from sirius_python.tb_dbe_switch_1_0 import * # pyright: ignore[reportWildcardImportFromLibrary]
+from sirius_python.tb_eth_mac_ip_adapter_1_0 import tb_eth_mac_ip_adapter_1_0_setup
 from sirius_python.tb_dbe_output_packetizer_1_0 import * # pyright: ignore[reportWildcardImportFromLibrary]

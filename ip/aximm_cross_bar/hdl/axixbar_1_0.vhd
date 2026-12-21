@@ -10,7 +10,9 @@
 --
 -- A VHDL translation of axixbar.v from the WB2AXIP project (Gisselquist Technology, LLC,
 -- Apache License 2.0, https://github.com/ZipCPU/wb2axip), without its formal properties.
--- It behaves the same as the Verilog on every clock cycle. Generics and ports keep the names
+-- It behaves the same as the Verilog on every clock cycle, with one exception: a write to an
+-- address of no slave waits until all data of such a write before it has come in. The Verilog
+-- answers the first of the two with the ID of the second. Generics and ports keep the names
 -- of the Verilog; the one-bit parameters are 0 or 1. The S_AXI ports face the NM masters and
 -- the M_AXI ports face the NS slaves. Each port carries the signals of all masters (or all
 -- slaves) side by side: master k has bits k*W+W-1 downto k*W of a signal that is W bits wide.
@@ -582,9 +584,10 @@ begin
         if f_bit(slave_awready, mwindex(N)) = '0' then
           v := '0';
         end if;
-      elsif berr_valid(N) = '1' and bskd_ready(N) = '0' then
-        -- A write to no slave cannot start while the response of the one before
-        -- is stalled: its ID would be lost
+      elsif wdata_expected(N) = '1' or (berr_valid(N) = '1' and bskd_ready(N) = '0') then
+        -- A write to no slave cannot start while data of the one before is still to come,
+        -- or while its response is stalled: berr_id holds one ID only, and the one before
+        -- would be answered with the ID of this one. (The Verilog does not wait for the data.)
         v := '0';
       end if;
 

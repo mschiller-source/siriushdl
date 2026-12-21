@@ -436,9 +436,10 @@ begin
         gen_dist_pipe : for egr_port in g_num_ports-1 downto 0 generate
         begin
           dist_pipe_seg_bus_output(ing_port)(egr_port).valid     <= '0';
-          dist_pipe_seg_bus_output(ing_port)(egr_port).inframe   <= (i_src_seg_bus_if(ing_port).inframe'range=>'0');
-          dist_pipe_seg_bus_output(ing_port)(egr_port).data      <= (i_src_seg_bus_if(ing_port).data'range=>(i_src_seg_bus_if(ing_port).data(0)'range=>'0'));
-          dist_pipe_seg_bus_output(ing_port)(egr_port).eop_empty <= (i_src_seg_bus_if(ing_port).eop_empty'range=>(i_src_seg_bus_if(ing_port).eop_empty(0)'range=>'0'));
+          -- Not with the ranges of i_src_seg_bus_if(ing_port): that element does not exist when g_num_ports < c_max_ports
+          dist_pipe_seg_bus_output(ing_port)(egr_port).inframe   <= (others=>'0');
+          dist_pipe_seg_bus_output(ing_port)(egr_port).data      <= (others=>(others=>'0'));
+          dist_pipe_seg_bus_output(ing_port)(egr_port).eop_empty <= (others=>(others=>'0'));
         end generate;
     end generate;
 

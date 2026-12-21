@@ -68,16 +68,19 @@ library siriushdl;
   use siriushdl.seg_bus_tb_package.all;
   use siriushdl.random_tb_package.rand_int;
   use siriushdl.protocol_tb_package.all;
+  use siriushdl.pkg_sirius_axi_def.c_t_axi_mm_lite32_c_to_w_init;
 
 entity tb_egress_port_1_0 is
   generic (
     runner_cfg        : string; -- Required by VUnit
-    num_srcs          : natural;
-    seg_bus_width     : natural range 64 to 1024;
-    num_segs          : natural range 1 to 16;
-    async             : boolean;
-    wr_faster_than_rd : boolean;
-    rx_rate_tolerance : real
+    num_srcs          : natural range 2 to 4 := 2; -- The generator is source 0, the others are idle (the scheduler does not support 1 source)
+    seg_bus_width     : natural range 64 to 1024 := 1024;
+    num_segs          : natural range 1 to 16 := 16;
+    async             : boolean := false;
+    wr_faster_than_rd : boolean := false;
+    rx_rate_tolerance : real := 0.01;
+    num_tx_pkts_g     : natural := 20000;
+    test_select_g     : natural -- Which of the test cases to run; VUnit runs them one by one, see tb_dbe_switch_1_0.py
   );
 end entity;
 
@@ -216,7 +219,13 @@ architecture tb of tb_egress_port_1_0 is
                                                                                           test_params_err_inject_mode);
 
   constant num_tests : natural := test_cases'length;
-  constant run_test : run_test_array(num_tests-1 downto 0) := (others=> true);
+  function select_test(test_select : natural) return run_test_array is
+    variable selected : run_test_array(num_tests-1 downto 0) := (others=>false);
+  begin
+    selected(test_select) := true;
+    return selected;
+  end function;
+  constant run_test : run_test_array(num_tests-1 downto 0) := select_test(test_select_g);
 
   --------------------------------------------
   --------------------------------------------
@@ -241,7 +250,7 @@ architecture tb of tb_egress_port_1_0 is
   --signal config_wr_faster_than_rd : std_logic;
   
   -- Generator
-  signal seg_bus_tx_if : seg_bus_if_record_array(0 downto 0)(
+  signal seg_bus_tx_if : seg_bus_if_record_array(num_srcs-1 downto 0)(
                            data(num_segs-1 downto 0)(seg_width_bits-1 downto 0),
                            inframe(num_segs-1 downto 0),
                            eop_empty(num_segs-1 downto 0)(eop_empty_bits-1 downto 0)
@@ -257,6 +266,10 @@ architecture tb of tb_egress_port_1_0 is
   signal slower_clk_arst          : std_logic;
   signal slower_clk_srst          : std_logic;
   signal wr_clk                   : std_logic;
+  -- The source clocks of the UUT, assigned next to wr_clk and rd_clk so that all of them change in the same delta
+  -- cycle. An aggregate of wr_clk in the port map would add a delta, and the UUT would sample the generator's
+  -- data in the cycle in which the generator changes it.
+  signal src_clks                 : std_logic_vector(num_srcs-1 downto 0);
   signal wr_clk_arst              : std_logic;
   signal wr_clk_srst              : std_logic;
   signal rd_clk                   : std_logic;
@@ -278,27 +291,20 @@ architecture tb of tb_egress_port_1_0 is
   signal tx_drop_2_sops_cnt       : natural_array(num_srcs-1 downto 0);
   signal tx_drop_2_eops_cnt       : natural_array(num_srcs-1 downto 0);
   signal tx_drop_congestion_cnt   : natural_array(num_srcs-1 downto 0);
-  signal tx_drop_abort_cnt        : natural_array(num_srcs-1 downto 0);
   signal recal_rx_config          : rx_config_record_array(num_srcs-1 downto 0) := (others=>rx_config_null);
   
   -- UUT
   -- Src IF
-  signal src_buf_depth_max_clr    : std_logic_vector(num_srcs-1 downto 0); -- @suppress "Signal src_buf_depth_max_clr is never read"
-  signal src_buf_depth_max        : slv_array(num_srcs-1 downto 0)(15 downto 0); -- @suppress "Signal src_buf_depth_max is never read"
   signal seg_bus_tx_ready         : std_logic_vector(num_srcs-1 downto 0);
   signal src_drop_event           : std_logic_vector(num_srcs-1 downto 0);
   signal src_drop_cnt             : slv_array(num_srcs-1 downto 0)(2 downto 0);
   signal src_drop_2_sops          : std_logic_vector(num_srcs-1 downto 0);
   signal src_drop_2_eops          : std_logic_vector(num_srcs-1 downto 0);
   signal src_drop_congestion      : std_logic_vector(num_srcs-1 downto 0);
-  signal src_drop_abort           : std_logic_vector(num_srcs-1 downto 0);
   signal src_sop_err              : std_logic_vector(num_srcs-1 downto 0);
   signal src_eop_err              : std_logic_vector(num_srcs-1 downto 0);
-  signal src_req_overflow         : std_logic_vector(num_srcs-1 downto 0);
   signal src_pkt_ram_overflow     : std_logic_vector(num_srcs-1 downto 0);
-  signal src_pkt_ram_underflow    : std_logic_vector(num_srcs-1 downto 0);
   signal src_meta_fifo_overflow   : std_logic_vector(num_srcs-1 downto 0);
-  signal src_meta_fifo_underflow  : std_logic_vector(num_srcs-1 downto 0);
 
 begin
   -----------------------------
@@ -344,6 +350,7 @@ begin
   begin
     g_wr_faster_than_rd : if(wr_faster_than_rd) generate
       wr_clk      <= faster_clk;
+      src_clks    <= (others=>faster_clk);
       wr_clk_arst <= faster_clk_arst;
       wr_clk_srst <= faster_clk_srst;
       rd_clk      <= slower_clk;
@@ -353,6 +360,7 @@ begin
 
     g_rd_faster_than_wr : if(not wr_faster_than_rd) generate
       wr_clk      <= slower_clk;
+      src_clks    <= (others=>slower_clk);
       wr_clk_arst <= slower_clk_arst;
       wr_clk_srst <= slower_clk_srst;
       rd_clk      <= faster_clk;
@@ -364,6 +372,7 @@ begin
   g_sync_uut : if(not async) generate
   begin
     wr_clk      <= faster_clk;
+    src_clks    <= (others=>faster_clk);
     wr_clk_arst <= faster_clk_arst;
     wr_clk_srst <= faster_clk_srst;
     rd_clk      <= faster_clk;
@@ -409,17 +418,6 @@ begin
         -- Give them time to initialize before starting the test
         wait for 1 us;
 
-        -- The buffer depth watermark is captured incorrectly due to latency of the async_fifos initializing after reset
-        -- Clear the watermark to accurately capture the depth
-        wait until wr_clk'event and wr_clk='1';
-        src_buf_depth_max_clr <= (others=>'0');
-
-        wait until wr_clk'event and wr_clk='1';
-        src_buf_depth_max_clr <= (others=>'1');
-
-        wait until wr_clk'event and wr_clk='1';
-        src_buf_depth_max_clr <= (others=>'0');
-
         -- Start the Source Stats Monitor first to ensure that there is a valid
         -- recalibrated rx_config before the analyzer attempts to start
         start_process(p_4_src_stats_mon, process_flags);
@@ -448,6 +446,8 @@ begin
 
     -- Summarize the results
     report_test_summary(tb_name, test_flags);
+    check(test_flags(test_select_g).test_passed='1', tb_name & ": Test " & integer'image(test_select_g) & " failed!"); -- VUnit function
+    test_runner_cleanup(runner); -- VUnit function
 
     -- Final wait to end process
     wait;
@@ -476,9 +476,10 @@ begin
       
         -- Assign high-level parameters
         -- Random
-        num_tx_pkts := 100000;
+        num_tx_pkts := num_tx_pkts_g;
         -- Use a small range of packet sizes during random tests to increase coverage of packet scenarios
-        frame_len_min := 64;
+        -- Not shorter than g_min_frame_size_bytes of the UUT, which relies on the MAC for that
+        frame_len_min := 128;
         frame_len_max := 512;
 
         -- Configure the transmitter
@@ -506,11 +507,11 @@ begin
         test_config_i.rx_config.num_rx_pkts       := num_tx_pkts;	
         test_config_i.rx_config.seed1             := 1;
         test_config_i.rx_config.seed2             := 2;
-        test_config_i.rx_config.bp_mode           := test_cases(test_select).bp_mode;
-        test_config_i.rx_config.bp_min_on         := 0;
-        test_config_i.rx_config.bp_max_on         := 10;
-        test_config_i.rx_config.bp_min_off        := 0;
-        test_config_i.rx_config.bp_max_off        := 20;
+        test_config_i.rx_config.bp_config.bp_mode           := test_cases(test_select).bp_mode;
+        test_config_i.rx_config.bp_config.bp_min_on         := 0;
+        test_config_i.rx_config.bp_config.bp_max_on         := 10;
+        test_config_i.rx_config.bp_config.bp_min_off        := 0;
+        test_config_i.rx_config.bp_config.bp_max_off        := 20;
         test_config_i.rx_config.check_fcs         := true;
 
         -- Format a generic Ethernet frame to set expectations between TX and RX
@@ -717,7 +718,6 @@ begin
         tx_drop_2_sops_cnt      <= (others=>0);
         tx_drop_2_eops_cnt      <= (others=>0);
         tx_drop_congestion_cnt  <= (others=>0);
-        tx_drop_abort_cnt       <= (others=>0);
 
         -- Watch for the generator to finish
         -- After the generator finishes give the UUT several more clock cycles to finish up before proceeding
@@ -747,10 +747,6 @@ begin
               tx_drop_congestion_cnt(src) <= tx_drop_congestion_cnt(src) + 1;
             end if;
 
-            if(src_drop_abort(src)='1') then
-              tx_drop_abort_cnt(src) <= tx_drop_abort_cnt(src) + 1;
-            end if;
-
             if(src_sop_err(src)='1') then
               assert (false) report "tb_egress_port.vhd: Source Status Monitor detected an SOP error." severity error;
               process_error(p_4_src_stats_mon, process_flags);
@@ -761,28 +757,13 @@ begin
               process_error(p_4_src_stats_mon, process_flags);
             end if;
 
-            if(src_req_overflow(src)='1') then
-              assert (false) report "tb_egress_port.vhd: Source Status Monitor detected an request overflow." severity error;
-              process_error(p_4_src_stats_mon, process_flags);
-            end if;
-
             if(src_pkt_ram_overflow(src)='1') then
               assert (false) report "tb_egress_port.vhd: Source Status Monitor detected a packet RAM overflow." severity error;
               process_error(p_4_src_stats_mon, process_flags);
             end if;
 
-            if(src_pkt_ram_underflow(src)='1') then
-              assert (false) report "tb_egress_port.vhd: Source Status Monitor detected a packet RAM underflow." severity error;
-              process_error(p_4_src_stats_mon, process_flags);
-            end if;
-
             if(src_meta_fifo_overflow(src)='1') then
               assert (false) report "tb_egress_port.vhd: Source Status Monitor detected metadata FIFO overflow." severity error;
-              process_error(p_4_src_stats_mon, process_flags);
-            end if;
-
-            if(src_meta_fifo_underflow(src)='1') then
-              assert (false) report "tb_egress_port.vhd: Source Status Monitor detected metadata FIFO underflow." severity error;
               process_error(p_4_src_stats_mon, process_flags);
             end if;
 
@@ -815,60 +796,101 @@ begin
   seg_bus_tx_ready <= (others=>'1');
   rx_error <= (others=>'0');
 
+  g_idle_srcs : for src in 1 to num_srcs-1 generate
+    seg_bus_tx_if(src).valid     <= '0';
+    seg_bus_tx_if(src).inframe   <= (others=>'0');
+    seg_bus_tx_if(src).data      <= (others=>(others=>'0'));
+    seg_bus_tx_if(src).eop_empty <= (others=>(others=>'0'));
+    tx_error(src)                <= (others=>'0');
+  end generate;
+
+  -- The registers are not used: the status comes from inside the port, see below
   uut : entity siriushdl.egress_port_1_0(rtl)
     generic map(
-      arst0_srst1          => '1',
-      rst_act_lvl          => rst_config.active_lvl,
-      num_srcs             => num_srcs,
-      seg_bus_width        => seg_bus_width,
-      num_segs             => num_segs,
-      buffer_depth_bytes   => 64*1024, -- This is the largest byte depth for 32xM20Ks required by the width alone (M20Ks are 40 x 512)
-      max_frame_size_bytes => 9600,
-      min_frame_size_bytes => 128,
-      async                => async
+      g_arst0_srst1          => '1',
+      g_rst_act_lvl          => rst_config.active_lvl,
+      g_port_id              => 0,
+      g_allow_ing            => (num_srcs-1 downto 0 => '1'),
+      g_allow_hairpin        => '1',
+      g_num_srcs             => num_srcs,
+      g_seg_bus_width        => seg_bus_width,
+      g_num_segs             => num_segs,
+      g_buffer_depth_bytes   => 64*1024, -- This is the largest byte depth for 32xM20Ks required by the width alone (M20Ks are 40 x 512)
+      g_max_frame_size_bytes => 9600,
+      g_min_frame_size_bytes => 128,
+      g_stats_bits           => 38,
+      g_tod_bits             => 32,
+      g_async                => async
     )
     port map(
       ----------------------
+      -- AXI
+      ----------------------
+      i_aximm_clk              => slower_clk,
+      i_aximm_reset            => slower_clk_srst,
+      i_aximm_c_to_w           => c_t_axi_mm_lite32_c_to_w_init,
+      o_aximm_w_to_c           => open,
+
+      ----------------------
       -- Source Interfaces
       ----------------------
-      src_clk                  => wr_clk,
-      src_arst                 => wr_clk_arst,
-      src_srst                 => wr_clk_srst,
+      i_src_clk                => src_clks,
+      i_src_arst               => (num_srcs-1 downto 0 => wr_clk_arst),
+      i_src_srst               => (num_srcs-1 downto 0 => wr_clk_srst),
 
       -- Source Segmented Buses
-      src_seg_bus_if           => seg_bus_tx_if, -- @suppress "Incorrect array size in assignment: expected (<num_srcs>)(data((<(Unknown Scalar Value)>)(<(Unknown Scalar Value)>)), inframe((<(Unknown Scalar Value)>)), eop_empty((<(Unknown Scalar Value)>)(<(Unknown Scalar Value)>))) but was (<1>)(data((<num_segs>)(<seg_width_bits>)), inframe((<num_segs>)), eop_empty((<num_segs>)(<eop_empty_bits>)))"
-      src_pkt_abort            => tx_error, -- Let the tx_error signal request an abort
-
-      -- Source Status
-      src_buf_depth_max_clr    => src_buf_depth_max_clr,
-      src_buf_depth_max        => src_buf_depth_max,
-      src_drop_event           => src_drop_event,
-      src_drop_cnt             => src_drop_cnt,
-      src_drop_2_sops          => src_drop_2_sops,
-      src_drop_2_eops          => src_drop_2_eops,
-      src_drop_congestion      => src_drop_congestion,
-      src_drop_abort           => src_drop_abort,
-      src_sop_err              => src_sop_err,
-      src_eop_err              => src_eop_err,
-      src_req_overflow         => src_req_overflow,
-      src_pkt_ram_overflow     => src_pkt_ram_overflow,
-      src_pkt_ram_underflow    => src_pkt_ram_underflow,
-      src_meta_fifo_overflow   => src_meta_fifo_overflow,
-      src_meta_fifo_underflow  => src_meta_fifo_underflow,
+      i_src_seg_bus_if         => seg_bus_tx_if,
+      i_src_pkt_abort          => tx_error, -- Let the tx_error signal request an abort
 
       ----------------------
       -- Destination Interface
       ----------------------
-      dest_clk                 => rd_clk,
-      dest_arst                => rd_clk_arst,
-      dest_srst                => rd_clk_srst,
+      i_dest_clk               => rd_clk,
+      i_dest_arst              => rd_clk_arst,
+      i_dest_srst              => rd_clk_srst,
 
-      -- Destination Segmented Bus   
-      dest_port_ready          => seg_bus_rx_ready,
-      dest_seg_bus_if          => seg_bus_rx_if,
-
-      -- Destination Status
-      dest_mux_err             => open
+      -- Destination Segmented Bus
+      i_dest_port_ready        => seg_bus_rx_ready,
+      o_dest_seg_bus_if        => seg_bus_rx_if
     );
+
+  -----------------------------
+  -- Status of the UUT
+  -----------------------------
+  -- In the registers of the port these are sticky bits without counts, so take the pulses from inside
+  g_status : for src in 0 to num_srcs-1 generate
+    alias uut_drop_event         is << signal .tb_egress_port_1_0.uut.gen_max_src(src).gen_reqd_src.src_drop_event         : std_logic >>;
+    alias uut_drop_cnt           is << signal .tb_egress_port_1_0.uut.gen_max_src(src).gen_reqd_src.src_drop_cnt           : std_logic_vector(2 downto 0) >>;
+    alias uut_drop_2_sops        is << signal .tb_egress_port_1_0.uut.gen_max_src(src).gen_reqd_src.src_drop_2_sops        : std_logic >>;
+    alias uut_drop_2_eops        is << signal .tb_egress_port_1_0.uut.gen_max_src(src).gen_reqd_src.src_drop_2_eops        : std_logic >>;
+    alias uut_drop_congestion    is << signal .tb_egress_port_1_0.uut.gen_max_src(src).gen_reqd_src.src_drop_congestion    : std_logic >>;
+    alias uut_sop_err            is << signal .tb_egress_port_1_0.uut.gen_max_src(src).gen_reqd_src.src_sop_err            : std_logic >>;
+    alias uut_eop_err            is << signal .tb_egress_port_1_0.uut.gen_max_src(src).gen_reqd_src.src_eop_err            : std_logic >>;
+    alias uut_pkt_ram_overflow   is << signal .tb_egress_port_1_0.uut.gen_max_src(src).gen_reqd_src.src_pkt_ram_overflow   : std_logic >>;
+    alias uut_meta_fifo_overflow is << signal .tb_egress_port_1_0.uut.gen_max_src(src).gen_reqd_src.src_meta_fifo_overflow : std_logic >>;
+    alias uut_rd_req_err         is << signal .tb_egress_port_1_0.uut.gen_max_src(src).gen_reqd_src.dest_rd_req_err         : std_logic >>;
+    alias uut_pkt_ram_underflow  is << signal .tb_egress_port_1_0.uut.gen_max_src(src).gen_reqd_src.dest_pkt_ram_underflow  : std_logic >>;
+    alias uut_meta_fifo_underflow is << signal .tb_egress_port_1_0.uut.gen_max_src(src).gen_reqd_src.dest_meta_fifo_underflow : std_logic >>;
+  begin
+    src_drop_event(src)         <= uut_drop_event;
+    src_drop_cnt(src)           <= uut_drop_cnt;
+    src_drop_2_sops(src)        <= uut_drop_2_sops;
+    src_drop_2_eops(src)        <= uut_drop_2_eops;
+    src_drop_congestion(src)    <= uut_drop_congestion;
+    src_sop_err(src)            <= uut_sop_err;
+    src_eop_err(src)            <= uut_eop_err;
+    src_pkt_ram_overflow(src)   <= uut_pkt_ram_overflow;
+    src_meta_fifo_overflow(src) <= uut_meta_fifo_overflow;
+
+    -- These are in the clock domain of the destination
+    p_dest_errors : process(rd_clk)
+    begin
+      if(rd_clk'event and rd_clk='1' and rd_clk_srst='0') then
+        assert (uut_rd_req_err/='1') report "tb_egress_port.vhd: Read request error in the packet buffer." severity error;
+        assert (uut_pkt_ram_underflow/='1') report "tb_egress_port.vhd: Packet RAM underflow in the packet buffer." severity error;
+        assert (uut_meta_fifo_underflow/='1') report "tb_egress_port.vhd: Metadata FIFO underflow in the packet buffer." severity error;
+      end if;
+    end process;
+  end generate;
 
 end architecture;

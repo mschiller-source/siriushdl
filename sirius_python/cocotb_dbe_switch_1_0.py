@@ -7,11 +7,12 @@
 import cocotb, logging, random
 from vcst.utils import set_top_level
 from sirius_python.sirius_hdl_coco_helpers_1_0 import parameterize_test
-from cocotb.triggers import Edge
+from cocotb.task import bridge
+from cocotb.triggers import ValueChange
 from cocotbext.axi import AxiLiteBus, AxiLiteMaster
 from sirius_hdl_coco_helpers_1_0 import reset_dut, write_axi_int, read_axi_int
 from dbe_ip_utils.driver_utils.object_logging import LoggedObjectManager, LoggedObject
-from dbe_ip_utils.sessions.cocotb_sessions import CocotbAxiLiteSession
+from cocotb_axi_lite_session import CocotbAxiLiteSession
 from dbe_ip_utils.fpgas.cocotb_fpga import CocotbCoreInterface
 from dbe_ip_utils.cores.output_packetizer import *
 from sirius_mmap import dbe_output_packetizer_consts as gen_mm
@@ -62,12 +63,12 @@ async def configDone(dut, done:bool):
 # Function to wait for the tb o_init_done signal to be asserted
 async def tbInitDone(dut):
   while (dut.o_init_done.value!=1):
-    await Edge(dut.o_init_done)
+    await ValueChange(dut.o_init_done)
 
 # Function to wait for the tb o_test_done signal to be asserted
 async def tbTestDone(dut):
   while (dut.o_test_done.value!=1):
-    await Edge(dut.o_test_done)
+    await ValueChange(dut.o_test_done)
 
 #############################################
 # Config
@@ -259,11 +260,11 @@ async def checkTestResults(dut,
       error = True
       errorStr += f"DBE Switch Egress Port {epId} expected {egrStreamStats[epId].drops} drops but received {switch.egrPorts[epId].portStats.getPortDrops()} drops instead.\n"
 
-    egrPortError = await cocotb.external(switch.egrPorts[epId].anyErrors)()
+    egrPortError = await bridge(switch.egrPorts[epId].anyErrors)()
     if(egrPortError):
       error = True
       errorStr += f"DBE Switch Egress Port epId had errors.\n"
-      errorStr += await cocotb.external(switch.egrPorts[epId].getErrorStatusInfo)()
+      errorStr += await bridge(switch.egrPorts[epId].getErrorStatusInfo)()
 
 
   #####################
@@ -355,9 +356,9 @@ async def switchTest(dut, enableDebug:bool):
   ## The sequencing of when things seem to become available
   ## to cocotb makes it difficult to accomplish via __init__.
   ## For stand-alone testing, DbeFpga.py isn't available
-  #await cocotb.external(dbeSwitchCore._initFromConfig)()
+  #await bridge(dbeSwitchCore._initFromConfig)()
 
-  dbeSwitchCore = await cocotb.external(Switch)(switchAddrOffset=0, fpgaWrFunction=dutPyIf.write, fpgaRdFunction=dutPyIf.read)
+  dbeSwitchCore = await bridge(Switch)(switchAddrOffset=0, fpgaWrFunction=dutPyIf.write, fpgaRdFunction=dutPyIf.read)
   dutPyIf.addCore("switch", dbeSwitchCore)
 
 
@@ -384,7 +385,7 @@ async def switchTest(dut, enableDebug:bool):
   await prepareTbRxConfig(dut, egrStreamStats)
 
   dut._log.info("Configuring DBE Switch")
-  await cocotb.external(dbeSwitchCore.configAll)(switchConfig)
+  await bridge(dbeSwitchCore.configAll)(switchConfig)
   dut._log.info("Done configuring DBE Switch")
   await configDone(dut, True)
 
@@ -418,9 +419,9 @@ async def switchTest(dut, enableDebug:bool):
   #  ingStreamStats[ipId].bytes = getattr(dut, f"o_gen{ipId}_tx_bytes").value
 
   # Check the Switch Port Stats
-  portStatsStr = await cocotb.external(dbeSwitchCore.getIngPortStatsInfo)()
+  portStatsStr = await bridge(dbeSwitchCore.getIngPortStatsInfo)()
   dut._log.info(portStatsStr)
-  portStatsStr = await cocotb.external(dbeSwitchCore.getEgrPortStatsInfo)()
+  portStatsStr = await bridge(dbeSwitchCore.getEgrPortStatsInfo)()
   dut._log.info(portStatsStr)
 
   # Check results!
