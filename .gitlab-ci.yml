@@ -9,7 +9,7 @@
 #--------------------------------------------------------------------------------
 #
 # One job per simulator runs every testbench with run.py, in the fpga_docker image
-# (fpga_dev/fpga_docker on this GitLab). All jobs have the fpga tag and run on one runner, and one run with as many
+# (ghcr.io/mschiller-source/fpga_docker). All jobs have the fpga tag and run on one runner, and one run with as many
 # threads as the machine has cores keeps all of them busy; separate jobs would not.
 #
 # The lint job comes first and takes a few minutes: static checks of the Python sources, a check
@@ -30,15 +30,16 @@
 # The image provides GHDL, NVC and a Python environment with VCST, VUnit, cocotb and pytest,
 # all on PATH. VUNIT_SIMULATOR chooses the simulator for VUnit, VCST and cocotb.
 #
-# The image comes from the fpga_docker project's container registry, and the dbe_scripts
-# submodule from its project: both have to list this project under
-# Settings > CI/CD > Job token permissions.
+# The image is public on GHCR, built from https://github.com/mschiller-source/fpga_docker, and
+# needs no login. The fpga runner sets FPGA_MAC_ADDRESS, the MAC address the node-locked
+# licenses are tied to. The dbe_scripts submodule comes from its project, which has to list
+# this project under Settings > CI/CD > Job token permissions.
 #
 # To run only some tests, start a pipeline (or the manual GHDL job) with the variable
 # TEST_PATTERN set, e.g. TEST_PATTERN="*axis_buffer*".
 
 variables:
-  FPGA_IMAGE: $CI_REGISTRY/fpga_dev/fpga_docker:latest
+  FPGA_IMAGE: ghcr.io/mschiller-source/fpga_docker:latest
   GIT_SUBMODULE_STRATEGY: recursive
   # Which tests to run; empty means all of them
   TEST_PATTERN: ""
