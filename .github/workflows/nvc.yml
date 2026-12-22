@@ -1,0 +1,122 @@
+#--------------------------------------------------------------------------------
+#--
+#-- Unit name:  .github/workflows/nvc.yml
+#-- Description: GitHub CI for SiriusHDL: static checks and every testbench in NVC
+#
+#--------------------------------------------------------------------------------
+#-- Copyright (C) 2024 Associated Universities, Inc. Washington DC, USA.
+#--------------------------------------------------------------------------------
+#
+# The GitHub counterpart of the lint and nvc_sim jobs of .gitlab-ci.yml; keep them in step.
+# GitHub runner minutes are limited, so only NVC runs here. GHDL, the --long tests and the
+# commercial simulators (Riviera, Questa, Quartus, Vivado) run on the local GitLab runner.
+#
+# Lint and simulation are one job so that the image is pulled once per run.
+#
+# dbe_scripts calls this workflow (workflow_call) to run the same tests against one of its
+# commits, so a dbe_scripts change that breaks a testbench shows up in dbe_scripts. Both
+# repositories are public, so no token is needed to check out the other one.
+#
+# To run only some tests, start the workflow by hand (Actions > NVC > Run workflow) with a
+# test pattern, e.g. *axis_buffer*.
+
+name: NVC
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      test_pattern:
+        description: Tests to run, e.g. *axis_buffer*; empty runs all of them
+        required: false
+        default: ""
+  workflow_call:
+    inputs:
+      dbe_scripts_ref:
+        description: dbe_scripts commit to test in place of the submodule commit
+        type: string
+        required: false
+        default: ""
+
+# A newer push to the same branch or pull request cancels the run that is still going
+concurrency:
+  group: nvc-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  nvc_sim:
+    runs-on: ubuntu-latest
+    # The GitHub maximum for a hosted runner
+    timeout-minutes: 360
+    container:
+      image: ghcr.io/mschiller-source/fpga_docker:latest
+      # The workspace GitHub mounts belongs to another user than the one in the image
+      options: --user root
+    env:
+      VUNIT_SIMULATOR: nvc
+      TEST_PATTERN: ${{ inputs.test_pattern }}
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PIP_ROOT_USER_ACTION: ignore
+      # Show each test result in the job log when it happens, not in blocks
+      PYTHONUNBUFFERED: "1"
+    steps:
+      # Called from dbe_scripts, github.repository is dbe_scripts: test siriushdl main then.
+      # Otherwise the empty ref takes the commit that started the run.
+      - name: Check out siriushdl
+        uses: actions/checkout@v4
+        with:
+          repository: mschiller-source/siriushdl
+          ref: ${{ github.repository != 'mschiller-source/siriushdl' && 'main' || '' }}
+          submodules: ${{ inputs.dbe_scripts_ref == '' && 'recursive' || 'false' }}
+
+      - name: Check out dbe_scripts ${{ inputs.dbe_scripts_ref }}
+        if: inputs.dbe_scripts_ref != ''
+        uses: actions/checkout@v4
+        with:
+          repository: mschiller-source/dbe_scripts
+          ref: ${{ inputs.dbe_scripts_ref }}
+          path: external_ip/dbe_scripts
+
+      - name: Set up the Python packages
+        run: |
+          # Git refuses to work in a checkout that belongs to another user; scripts call Git
+          git config --global --add safe.directory '*'
+          git log -1 --format='Commit %h %s'
+          git -C external_ip/dbe_scripts log -1 --format='dbe_scripts %h %s'
+          # The pinned versions of VUnit, cocotb and the packages the image does not have
+          pip install --quiet -r requirements_ci.txt
+          pip install --quiet -e . -e ./external_ip/dbe_scripts/packages/dbe_ip_utils
+          cp -f ./sirius_python/sirius_mmap/*.py ./external_ip/dbe_scripts/packages/dbe_ip_utils/src/dbe_ip_utils/dbe_mmap/
+          fpga-env-check || true
+          pip list | grep -i -E "^(vunit|cocotb|vcst)"
+
+      - name: Lint
+        run: |
+          # Python: syntax errors, undefined names and the like (ruff.toml)
+          ruff check .
+          # No testbench file left out of run.py
+          python scripts/check_testbenches.py
+          # Every VHDL source analyzes in NVC
+          python run.py --compile --output-path vunit_out/lint_nvc
+
+      - name: Simulate in NVC
+        run: |
+          echo "Running all testbenches with $VUNIT_SIMULATOR on $(nproc) threads"
+          # The pattern is quoted so that the shell does not expand it against files in the checkout
+          python run.py --xunit-xml nvc_sim.xml --num-threads "$(nproc)" ${TEST_PATTERN:+"$TEST_PATTERN"}
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nvc_sim
+          path: |
+            nvc_sim.xml
+            vunit_out/**/output.txt
+          retention-days: 7
+          if-no-files-found: ignore
