@@ -3,9 +3,14 @@
     // Public image built from https://github.com/mschiller-source/fpga_docker; no login needed.
     // This file follows .devcontainer/devcontainer.json of that project; keep them in step.
     "image": "ghcr.io/mschiller-source/fpga_docker:latest",
-    // VS Code only pulls an image that is missing; this fetches a newer :latest on every
-    // (re)build of the container. If the registry is unreachable the local copy is used.
-    "initializeCommand": "docker pull ghcr.io/mschiller-source/fpga_docker:latest || echo 'Could not pull the image, using the local copy if there is one'",
+    // Run on the host before the container is created or started.
+    "initializeCommand": {
+        // VS Code only pulls an image that is missing; this fetches a newer :latest on every
+        // (re)build of the container. If the registry is unreachable the local copy is used.
+        "pull": "docker pull ghcr.io/mschiller-source/fpga_docker:latest || echo 'Could not pull the image, using the local copy if there is one'",
+        // The network of this project's container, see --network below
+        "network": "docker network inspect ${localWorkspaceFolderBasename}-dev >/dev/null 2>&1 || docker network create ${localWorkspaceFolderBasename}-dev"
+    },
     "remoteUser": "ubuntu",
     "init": true,
     "mounts": [
@@ -23,9 +28,11 @@
         "--shm-size=512m",
         // Chrome's sandbox needs user namespaces, which Docker's default seccomp profile blocks.
         "--security-opt", "seccomp=unconfined",
+        // A Docker network per project, named after its folder. The dev containers all have the MAC
+        // address below, and two containers with the same address on one network lose packets.
+        "--network", "${localWorkspaceFolderBasename}-dev",
         // Fixed MAC address the node-locked licenses are tied to, the same as the fpga_docker dev
-        // container. Set FPGA_MAC_ADDRESS on the host. Only one container with this address can
-        // run per Docker network, so stop other FPGA dev containers before starting this one.
+        // container. Set FPGA_MAC_ADDRESS on the host.
         "--mac-address", "${localEnv:FPGA_MAC_ADDRESS}"
     ],
     "containerEnv": {
