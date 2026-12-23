@@ -22,10 +22,36 @@
 
 name: NVC
 
+# A change only to these files needs no simulation run. A push that also changes anything
+# else still runs, and so does a run started by hand.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "**/docs/**"
+      - LICENSE
+      - "licenses/**"
+      - ".devcontainer/**"
+      - .gitlab-ci.yml
+      - ".vscode/**"
+      - ".settings/**"
+      - .project
+      - .library_mapping.xml
+      - vhdl_ls.toml
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "**/docs/**"
+      - LICENSE
+      - "licenses/**"
+      - ".devcontainer/**"
+      - .gitlab-ci.yml
+      - ".vscode/**"
+      - ".settings/**"
+      - .project
+      - .library_mapping.xml
+      - vhdl_ls.toml
   workflow_dispatch:
     inputs:
       test_pattern:
